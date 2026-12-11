@@ -87,7 +87,29 @@ for(let i=0;i<7;i++)box(room,'book on shelf',.16,.5+(i%3)*.1,.45,-6.5+i*.2,1.65,
 scene.add(new THREE.HemisphereLight('#fff1d5','#9a8261',2.4));const sun=new THREE.DirectionalLight('#ffdf9e',3.3);sun.position.set(2,10,5);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-12,right:12,top:12,bottom:-12,near:1,far:30});sun.shadow.normalBias=.04;scene.add(sun);const fill=new THREE.DirectionalLight('#a6c9c1',1);fill.position.set(-8,4,3);scene.add(fill);
 const raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2();let down=null,hover=null;const status=document.querySelector('#lobby-status');
 function hit(e){const r=renderer.domElement.getBoundingClientRect();pointer.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);raycaster.setFromCamera(pointer,camera);let obj=raycaster.intersectObjects(targets,false)[0]?.object;while(obj&&!obj.userData.action)obj=obj.parent;return obj;}
-renderer.domElement.addEventListener('pointerdown',e=>down={x:e.clientX,y:e.clientY});renderer.domElement.addEventListener('pointermove',e=>{hover=hit(e);renderer.domElement.style.cursor=hover?'pointer':'grab';status.textContent=hover?hover.userData.label+' ↗':'拖曳旋轉視角 · 滾輪／雙指縮放 · 點擊場景物件';});renderer.domElement.addEventListener('pointerup',e=>{if(!down||Math.hypot(e.clientX-down.x,e.clientY-down.y)>8)return;const o=hit(e);if(!o)return;const a=o.userData.action;const el=a.game?document.querySelector(`[data-game="${a.game}"]`):document.querySelector(`[data-action="${a.action}"]`);el?.click();down=null;});
+renderer.domElement.addEventListener('pointerdown', event => {
+  down = { x: event.clientX, y: event.clientY };
+});
+renderer.domElement.addEventListener('pointermove', event => {
+  hover = hit(event);
+  renderer.domElement.style.cursor = hover ? 'pointer' : 'grab';
+  status.textContent = hover ? hover.userData.label + ' ↗' : '拖曳旋轉視角 · 滾輪／雙指縮放 · 點擊場景物件';
+});
+const lobbyRoutes = {
+  shop: 'shop/',
+  redeem: 'redeem/',
+  announcement: 'news/?letter=1',
+};
+renderer.domElement.addEventListener('pointerup', event => {
+  const start = down;
+  down = null;
+  if (!start || Math.hypot(event.clientX - start.x, event.clientY - start.y) > 8) return;
+  const object = hit(event);
+  if (!object) return;
+  const { game, action } = object.userData.action;
+  const destination = game ? 'games/?game=' + encodeURIComponent(game) : lobbyRoutes[action];
+  if (destination) location.assign(new URL(destination, import.meta.url));
+});
 const cat=document.querySelector('.cat-wrap'),label=document.querySelector('.cat-label'),catAnchor=new THREE.Vector3(0,0,2);let lastW=0,lastH=0,needsRender=true;
 function home(){const mobile=host.clientWidth<700;const d=mobile?Math.max(30,9.8/(Math.tan(THREE.MathUtils.degToRad(19.5))*camera.aspect)):17;camera.position.set(mobile?3:9,mobile?d*.4:9,d);controls.target.set(0,2,0);controls.update();}document.querySelector('#reset-view').onclick=home;
 function resize(){const w=host.clientWidth,h=host.clientHeight;if(w===lastW&&h===lastH)return;lastW=w;lastH=h;needsRender=true;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h);home();}new ResizeObserver(resize).observe(host);resize();

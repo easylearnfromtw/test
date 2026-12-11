@@ -1,4 +1,27 @@
-<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#fcf2e2"><title>ORCHID 蘭亭｜每個故事，都從這裡開始</title><link rel="stylesheet" href="style.css?v=10"></head><body><header><a class="brand" href="#home"><span class="flower" aria-hidden="true">✳︎</span><span>ORCHID <small>蘭 亭</small></span></a><nav aria-label="主要導覽"><a href="#games">遊戲之森</a><a href="#news">蘭亭手札</a><button data-action="shop">小黑雜貨鋪</button><button data-action="redeem">禮物兌換</button></nav><button class="login" data-action="account">登入蘭亭 <span>↗</span></button></header><main id="home"><section class="cinema-hero" aria-labelledby="orchid-title">
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fcf2e2">
+  <title>首頁｜ORCHID 蘭亭</title>
+  <link rel="stylesheet" href="style.css?v=11">
+</head>
+<body data-page="home">
+  <a class="skip-link" href="#main">跳到主要內容</a>
+  <header>
+    <a class="brand" href="./" aria-label="ORCHID 蘭亭首頁"><span class="flower" aria-hidden="true">✳︎</span><span>ORCHID <small>蘭亭</small></span></a>
+    <nav aria-label="主要導覽">
+      <a href="lobby/" aria-label="遊戲大廳"><span class="nav-full">遊戲大廳</span><span class="nav-short" aria-hidden="true">大廳</span></a>
+      <a href="games/" aria-label="遊戲之森"><span class="nav-full">遊戲之森</span><span class="nav-short" aria-hidden="true">遊戲</span></a>
+      <a href="news/" aria-label="蘭亭手札"><span class="nav-full">蘭亭手札</span><span class="nav-short" aria-hidden="true">手札</span></a>
+      <a href="shop/" aria-label="小黑雜貨鋪"><span class="nav-full">小黑雜貨鋪</span><span class="nav-short" aria-hidden="true">商店</span></a>
+      <a href="redeem/" aria-label="禮物信箱"><span class="nav-full">禮物信箱</span><span class="nav-short" aria-hidden="true">兌換</span></a>
+    </nav>
+    <a class="login" href="account/">登入蘭亭 ↗</a>
+  </header>
+  <main id="main">
+    <section class="cinema-hero" aria-labelledby="orchid-title">
   <picture class="cinema-art">
     <source media="(max-width: 600px)" srcset="assets/orchid-coast-mobile.webp">
     <img src="assets/orchid-coast.webp" alt="蘭小黑坐在海邊村落的屋頂，望向藍色海灣、遠山和高聳的雲。" fetchpriority="high">
@@ -7,9 +30,23 @@
     <h1 id="orchid-title">ORCHID <span lang="zh-Hant">蘭亭</span></h1>
     <p>把喜歡的世界，玩成自己的故事。</p>
     <div class="cinema-actions">
-      <a class="cinema-enter" href="#lobby">走進蘭亭 <span aria-hidden="true">↓</span></a>
-      <button type="button" data-action="about">遇見蘭小黑 <span aria-hidden="true">↗</span></button>
+      <a class="cinema-enter" href="lobby/">走進蘭亭 <span aria-hidden="true">↓</span></a>
+      <a href="character/">遇見蘭小黑 <span aria-hidden="true">↗</span></a>
     </div>
   </div>
 </section>
-<section class="hero" id="lobby"><div class="hero-copy"><div class="eyebrow"><i></i> 01 / THE LITTLE LOBBY</div><h2>蘭小黑的遊戲大廳</h2><p>四個世界，一張通行證。<br>和蘭小黑一起，挑一段今天想過的生活。</p><div class="actions"><a class="primary" href="#games">選擇你的世界 <span>↗</span></a><button class="text-btn" data-action="about">蘭小黑的角色手札 ↗</button></div><div class="hero-note">01 — 04 <span>━━━━━━━━</span> YOUR NEXT ADVENTURE</div></div><div class="scene"><div id="lobby-status" role="status">正在建立 3D 大廳…</div><div id="lobby-controls" hidden><button id="reset-view">重設視角 ↺</button><button id="export-model">下載大廳模型 .GLB ↓</button></div><div class="world-title" aria-hidden="true">ORCHID<span>蘭 亭 遊 戲 大 廳</span></div><div class="room-window"></div><div class="room-floor"></div><div class="room-shelf"></div><a href="#stephen-racing" data-game="stephen-racing" class="floating-screen screen-racing world-art racing"><small>01 / RACING</small><strong>STEPHEN<br>RACING</strong><span>初代 · 踩下你的第一腳油門 ↗</span><i class="mini-road"></i></a><a href="#hantaiwan" data-game="hantaiwan" class="floating-screen screen-town world-art town"><small>02 / EVERYDAY</small><strong>閒<br>台文<span>𖤣</span></strong><span>用你的語言，講你的故事 ↗</span></a><a href="#mymic" data-game="mymic" class="floating-screen screen-mic world-art mymic"><small>03 / SIMULATION</small><strong>MYMIC<span>● REC</span></strong><span>台灣記者會模擬器 ↗</span></a><a href="#amity" data-game="amity" class="floating-screen screen-amity world-art amity"><small>04 / TOGETHER</small><strong>AMITY<span>聊落去。</span></strong><span>今晚，還有什麼想聊？ ↗</span></a><div class="room-sign">OPEN FOR<br><b>A LITTLE WONDER.</b></div><div class="desk-lamp"></div><div class="plant"><i></i><i></i><i></i><i></i></div><div class="room-coordinates">25°02′ N / 121°33′ E<br>蘭亭・故事交會的地方</div><div class="sun"></div><div class="hill back"></div><div class="hill front"></div><div class="tree t1"></div><div class="tree t2"></div><div class="tree t3"></div><span class="spark s1">✦</span><span class="spark s2">✧</span><span class="spark s3">✧</span><div class="cat-wrap"><svg id="cat" viewBox="0 0 360 440" role="img" aria-label="蘭小黑，會眨眼和揮手的黑貓"><defs><filter id="paint"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="3" result="noise"/><feDisplacementMap in="SourceGraphic" in2="noise" scale="2"/></filter><linearGradient id="coat" x2="1" y2="1"><stop stop-color="#637664"/><stop offset="1" stop-color="#344e40"/></linearGradient><linearGradient id="hat"><stop stop-color="#9da789"/><stop offset="1" stop-color="#556d54"/></linearGradient></defs><ellipse cx="185" cy="414" rx="105" ry="15" fill="#334331" opacity=".18"/><g filter="url(#paint)"><path d="M246 350 Q315 319 293 375 Q284 396 260 381" fill="none" stroke="#252a27" stroke-width="23" stroke-linecap="round"/><g id="legs"><ellipse cx="154" cy="393" rx="26" ry="24" fill="#202722"/><ellipse cx="211" cy="393" rx="26" ry="24" fill="#202722"/></g><path d="M139 285 Q115 321 124 380 Q180 401 242 379 Q246 324 221 285" fill="url(#coat)" stroke="#354b3c" stroke-width="3"/><g id="arm"><path d="M132 301 Q102 318 106 354" stroke="#526b52" stroke-width="28" fill="none" stroke-linecap="round"/><ellipse cx="107" cy="358" rx="14" ry="18" fill="#252a27"/></g><path d="M231 306 Q258 321 253 354" stroke="#526b52" stroke-width="27" fill="none" stroke-linecap="round"/><ellipse cx="253" cy="359" rx="14" ry="18" fill="#252a27"/><path d="M177 316 L177 384" stroke="#b7b496" stroke-width="2"/><circle cx="190" cy="338" r="5" fill="#c4aa68"/><circle cx="190" cy="363" r="5" fill="#c4aa68"/><g id="head"><path d="M80 206 L93 139 L136 173 Q184 149 226 171 L268 137 L282 224 Q277 292 181 300 Q91 292 80 241" fill="#202722"/><path d="M83 223 L58 213 L84 242 L53 247 L91 258 L68 277 L114 273 M276 220 L303 208 L279 242 L310 247 L273 260 L298 277 L252 274" fill="#202722"/><g class="eyes"><path d="M111 222 Q139 221 164 246 Q122 263 111 222" fill="#e3ca80"/><path d="M199 246 Q223 220 253 222 Q242 262 199 246" fill="#e3ca80"/><g id="pupils"><ellipse cx="144" cy="237" rx="10" ry="15" fill="#151d18"/><ellipse cx="219" cy="237" rx="10" ry="15" fill="#151d18"/></g></g><path d="M176 265 Q181 260 186 265 L181 270Z" fill="#cbb980"/><g fill="none" stroke="#798071" stroke-width="1.4"><path d="M112 264 L49 256 M110 273 L48 281 M254 264 L316 253 M254 273 L316 284"/></g><path d="M85 215 Q89 122 104 48 L165 119 Q186 131 199 111 L251 30 Q268 110 282 215 Q229 197 186 198 Q134 195 85 215" fill="url(#hat)" stroke="#4b604b" stroke-width="4"/><g fill="none" stroke="#c3c2a2" stroke-width="4" opacity=".55"><path d="M104 83 L145 107 M98 113 L163 143 Q205 156 259 109 M94 146 Q173 182 270 145 M90 181 Q179 211 276 179"/></g><path d="M82 211 Q179 178 283 210 L285 224 Q179 199 80 226Z" fill="#bac09c"/><path d="M122 294 L166 310 L180 296 L197 311 L239 294" fill="#c5b683"/><path d="M176 298 Q160 312 156 333 L179 320 L195 335 L190 302" fill="#bca56c"/></g></g></svg></div><button class="cat-label" data-action="wave"><span>你好，我是蘭小黑</span><small>點一下，跟我打招呼 ♡</small></button><div class="scene-caption">MOVE YOUR CURSOR · SAY HELLO</div></div></section><div class="ticker"><span>蘭亭速報</span><p>✦ 蘭亭的門，為每一位喜歡遊戲的你敞開。</p><button data-action="announcement">閱讀手札 ↗</button></div><section id="games" class="section"><div class="section-head"><div><div class="eyebrow">02 / WORLDS TO GET LOST IN</div><h2>你的下一個世界。</h2><p class="section-intro">沿著一點好奇心，走進不一樣的日常。</p></div><span class="muted">SELECT YOUR WORLD <span class="arrow">↙</span></span></div><div class="game-grid" id="game-grid"></div></section><section id="news" class="section news-section"><div class="section-head"><div><div class="eyebrow">03 / LETTERS & LITTLE WONDERS</div><h2>從蘭亭寄來的信。</h2></div><div class="filters"><button class="active" data-filter="all">全部</button><button data-filter="公告">公告</button><button data-filter="活動">活動</button></div></div><div id="news-list"></div></section><section class="gift-banner"><span class="gift-seal" aria-hidden="true"><svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="15" y="25" width="70" height="50" rx="6"/><path d="m16 30 34 27 34-27M16 72l25-23m43 23L59 49"/><circle cx="50" cy="57" r="8"/></svg></span><div><div class="eyebrow">A LITTLE GIFT FOR YOU</div><h2>口袋裡，是不是藏著一份驚喜？</h2><p>輸入你的優惠代碼，讓蘭小黑替你拆開禮物。</p></div><button class="primary" data-action="redeem">兌換我的禮物 ↗</button></section></main><footer><a class="brand" href="#home"><span class="flower" aria-hidden="true">✳︎</span> ORCHID <small>蘭亭</small></a><span>小小的遊戲，大大的世界。</span><small>© 2026 ORCHID 蘭亭 · 互動概念預覽</small></footer><dialog id="modal"><button id="close-modal" aria-label="關閉">×</button><div id="modal-content"></div></dialog><div id="toast" role="status"></div><script src="app.js?v=5"></script><script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script><script type="module" src="lobby3d.js?v=4" onerror="document.querySelector('#lobby-status').textContent='請使用遊戲選單，繼續探索蘭亭。'"></script></body></html>
+<nav class="home-links" aria-label="探索蘭亭">
+  <a href="games/"><span>遊戲之森</span><span aria-hidden="true">↗</span></a>
+  <a href="news/"><span>蘭亭手札</span><span aria-hidden="true">↗</span></a>
+  <a href="shop/"><span>小黑雜貨鋪</span><span aria-hidden="true">↗</span></a>
+</nav>
+    <noscript><p class="route-empty">開啟 JavaScript 即可使用蘭亭的互動功能。</p></noscript>
+  </main>
+  <footer>
+    <a class="brand" href="./"><span class="flower" aria-hidden="true">✳︎</span> ORCHID <small>蘭亭</small></a>
+    <small>© 2026 ORCHID 蘭亭 · 互動概念預覽</small>
+  </footer>
+  <div id="toast" role="status"></div>
+  <script src="app.js?v=6"></script>
+</body>
+</html>
