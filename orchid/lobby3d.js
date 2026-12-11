@@ -15,10 +15,57 @@ const wood=material('#8e7651'),trim=material('#bd9958'),green=material('#b2a183'
 const grain=document.createElement('canvas');grain.width=grain.height=256;const gx=grain.getContext('2d');gx.fillStyle='#af9367';gx.fillRect(0,0,256,256);for(let i=0;i<140;i++){gx.strokeStyle=`rgba(35,47,30,${.03+(i%7)*.013})`;gx.beginPath();gx.moveTo(0,i*2);gx.bezierCurveTo(70,i*2+Math.sin(i)*5,160,i*2-3,256,i*2);gx.stroke();}const grainTex=new THREE.CanvasTexture(grain);grainTex.colorSpace=THREE.SRGBColorSpace;wood.map=grainTex;
 function box(parent,name,w,h,d,x,y,z,mat){const m=new THREE.Mesh((/casing|surround|body|front|top|housing|frame/.test(name)&&Math.min(w,h,d)>.1?new RoundedBoxGeometry(w,h,d,2,Math.min(.1,w*.1,h*.1,d*.1)):new THREE.BoxGeometry(w,h,d)),mat);m.name=name;m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m;}
 function cylinder(parent,name,r1,r2,h,x,y,z,mat){const m=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,h,24),mat);m.name=name;m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m;}
-function textTexture(lines,bg='#d9c58f',fg='#344b36',type='plain'){const c=document.createElement('canvas');c.width=768;c.height=512;const ctx=c.getContext('2d');ctx.fillStyle=bg;ctx.fillRect(0,0,768,512);for(let i=0;i<80;i++){ctx.strokeStyle=`rgba(255,255,220,${.02+(i%4)*.01})`;ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(0,i*8);ctx.lineTo(768,i*8+8);ctx.stroke();}if(type==='road'){ctx.fillStyle='#284d3e';ctx.beginPath();ctx.moveTo(250,512);ctx.lineTo(520,0);ctx.lineTo(700,0);ctx.lineTo(510,512);ctx.fill();ctx.strokeStyle='#d8bb74';ctx.lineWidth=7;ctx.beginPath();ctx.moveTo(390,512);ctx.lineTo(610,0);ctx.stroke();}if(type==='leaf'){for(let i=0;i<5;i++){ctx.fillStyle=i%2?'#8b9a68':'#5e7950';ctx.beginPath();ctx.ellipse(630+i*10,280+i*33,40,100,-.6,0,7);ctx.fill();}}ctx.fillStyle=fg;ctx.textAlign='center';ctx.font='18px monospace';ctx.fillText('O R C H I D   /   蘭 亭',384,58);lines.forEach((line,i)=>{ctx.font=`bold ${i===0?72:38}px Georgia, "Noto Serif TC", serif`;ctx.fillText(line,384,205+i*90,700)});ctx.font='20px sans-serif';ctx.fillText('點擊進入  ↗',384,463);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;const quadrant=['STEPHEN','閒 台 文','MYMIC','AMITY'].indexOf(lines[0]);if(quadrant!==-1){const art=new Image();art.onload=()=>{ctx.drawImage(art,(quadrant%2)*art.width/2,Math.floor(quadrant/2)*art.height/2,art.width/2,art.height/2,0,0,768,512);const shade=ctx.createLinearGradient(0,0,0,512);shade.addColorStop(0,'#18271b22');shade.addColorStop(.5,'#18271b00');shade.addColorStop(1,'#18271bd9');ctx.fillStyle=shade;ctx.fillRect(0,0,768,512);ctx.fillStyle='#fff3d5';ctx.textAlign='left';ctx.font='18px Georgia';ctx.fillText('ORCHID ORIGINAL',38,45);ctx.font='bold 57px Georgia, serif';ctx.fillText(lines[0],38,380);ctx.font='24px Georgia, serif';ctx.fillText(lines[1]||'',38,428);t.needsUpdate=true;};art.src='assets/worlds-atlas.webp';}return t;}
+const televisionArt = {
+  'stephen-racing': 'racing',
+  hantaiwan: 'town',
+  mymic: 'mymic',
+  amity: 'amity',
+};
+
+function textTexture(lines, background = '#d9c58f', foreground = '#344b36', cover = '') {
+  const canvas = document.createElement('canvas');
+  canvas.width = 768;
+  canvas.height = 512;
+  const context = canvas.getContext('2d');
+  context.fillStyle = background;
+  context.fillRect(0, 0, canvas.width, canvas.height);
+  context.fillStyle = foreground;
+  context.textAlign = 'center';
+  context.font = '18px monospace';
+  context.fillText('O R C H I D   /   蘭 亭', 384, 58);
+  lines.forEach((line, index) => {
+    context.font = index === 0 ? 'bold 72px Georgia, serif' : 'bold 38px Georgia, serif';
+    context.fillText(line, 384, 205 + index * 90, 700);
+  });
+  context.font = '20px sans-serif';
+  context.fillText('點擊進入  ↗', 384, 463);
+
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  if (cover) {
+    const image = new Image();
+    image.onload = () => {
+      context.drawImage(image, 0, 0, canvas.width, canvas.height);
+      const shade = context.createLinearGradient(0, 0, 0, canvas.height);
+      shade.addColorStop(.36, '#111e2a00');
+      shade.addColorStop(1, '#111e2ae8');
+      context.fillStyle = shade;
+      context.fillRect(0, 0, canvas.width, canvas.height);
+      context.fillStyle = '#fff3dc';
+      context.textAlign = 'left';
+      context.font = 'bold 57px Georgia, serif';
+      context.fillText(lines[0], 38, 408, 692);
+      context.font = '24px Georgia, serif';
+      context.fillText(lines[1], 38, 453, 692);
+      texture.needsUpdate = true;
+    };
+    image.src = new URL('assets/world-' + cover + '.webp', import.meta.url).href;
+  }
+  return texture;
+}
 function panel(parent,name,w,h,x,y,z,texture){const mat=new THREE.MeshStandardMaterial({map:texture,emissive:'#ffffff',emissiveMap:texture,emissiveIntensity:.23,roughness:.5});const p=new THREE.Mesh(new THREE.PlaneGeometry(w,h),mat);p.position.set(x,y,z);p.name=name;parent.add(p);return p;}
 function link(group,action,label){group.userData={action,label};group.traverse(o=>{if(o.isMesh)targets.push(o)});}
-function television({name,x,y,z,ry=0,color,lines,game,scale=1,type}){const tv=new THREE.Group();tv.name=name;tv.position.set(x,y,z);tv.rotation.y=ry;tv.scale.setScalar(scale);room.add(tv);const casing=material(color);box(tv,'solid television casing',3.6,2.7,1.45,0,0,0,casing);box(tv,'screen surround',2.95,2.23,.15,-.13,.05,.77,dark);const screen=panel(tv,'illuminated glass screen',2.7,1.93,-.13,.05,.86,textTexture(lines,color,'#f1e6c2',type));screen.material.roughness=.24;for(let i=0;i<2;i++){const knob=cylinder(tv,'tuning knob',.15,.15,.16,1.59,-.2-i*.55,.84,trim);knob.rotation.x=Math.PI/2;}for(let i=0;i<6;i++)box(tv,'speaker grille',.11,.025,.025,1.55,.6+i*.085,.805,dark);for(let side of [-1,1]){const a=cylinder(tv,'antenna',.018,.018,1.2,side*.36,1.9,0,metal);a.rotation.z=side*-.5;}cylinder(tv,'TV foot',.72,.9,.18,0,-1.47,0,dark);link(tv,{game},name);return tv;}
+function television({name,x,y,z,ry=0,color,lines,game,scale=1}){const tv=new THREE.Group();tv.name=name;tv.position.set(x,y,z);tv.rotation.y=ry;tv.scale.setScalar(scale);room.add(tv);const casing=material(color);box(tv,'solid television casing',3.6,2.7,1.45,0,0,0,casing);box(tv,'screen surround',2.95,2.23,.15,-.13,.05,.77,dark);const screen=panel(tv,'illuminated glass screen',2.7,1.93,-.13,.05,.86,textTexture(lines,color,'#f1e6c2',televisionArt[game]));screen.material.roughness=.24;for(let i=0;i<2;i++){const knob=cylinder(tv,'tuning knob',.15,.15,.16,1.59,-.2-i*.55,.84,trim);knob.rotation.x=Math.PI/2;}for(let i=0;i<6;i++)box(tv,'speaker grille',.11,.025,.025,1.55,.6+i*.085,.805,dark);for(let side of [-1,1]){const a=cylinder(tv,'antenna',.018,.018,1.2,side*.36,1.9,0,metal);a.rotation.z=side*-.5;}cylinder(tv,'TV foot',.72,.9,.18,0,-1.47,0,dark);link(tv,{game},name);return tv;}
 // Actual volume: plinth, parquet, walls, posts, shelves, cabinet furniture.
 box(room,'diorama foundation',17,.65,11,0,-.5,0,dark);for(let x=-8;x<8;x++){for(let z=-5;z<5;z++){const tile=box(room,'wood parquet',.97,.08,.97,x+.5,-.13,z+.5,(x+z)%2?wood:green);}}
 box(room,'back wall',17,7,.35,0,3.2,-5.2,green);box(room,'left wall',.35,5.6,10,-8.35,2.5,-.2,dark);for(let x=-8;x<=8;x+=2)box(room,'wall batten',.07,7,.1,x,3.2,-4.97,trim);box(room,'wall cornice',17,.18,.6,0,6.7,-5.05,wood);
@@ -26,7 +73,7 @@ const windowGroup=new THREE.Group();windowGroup.name='daylight window';room.add(
 // Low shelving units give each TV physical support.
 function cabinet(x,z,w=4,h=1.15){const g=new THREE.Group();g.position.set(x,0,z);g.name='wooden media cabinet';room.add(g);box(g,'cabinet body',w,h,1.7,0,h/2,0,wood);box(g,'cabinet top',w+.2,.14,1.9,0,h+.07,0,trim);for(let i=-1;i<=1;i+=2){box(g,'cabinet door',w/2-.12,h-.22,.08,i*w/4,h/2,.9,dark);box(g,'brass handle',.08,.22,.06,i*.2,h/2,.98,trim);}return g;}
 cabinet(-5.1,-2.7,4,1.25);cabinet(5,-2.8,4,1.75);cabinet(-4.5,2,3.5,.75);cabinet(4.6,1.8,3.7,.9);
-television({name:'STEPHEN RACING·初代',x:-5.1,y:2.95,z:-2.7,ry:.2,color:'#617b60',lines:['STEPHEN','RACING · 初代'],game:'stephen-racing',type:'road'});television({name:'閒台文',x:5,y:3.5,z:-2.8,ry:-.25,color:'#b49b61',lines:['閒 台 文','TAIWANESE EVERYDAY'],game:'hantaiwan',type:'leaf'});television({name:'MYMIC 台灣記者會模擬器',x:-4.5,y:2.15,z:2,ry:.18,color:'#8b654e',lines:['MYMIC','● 台灣記者會模擬器'],game:'mymic',scale:.85});television({name:'AMITY 聊落去',x:4.6,y:2.3,z:1.8,ry:-.24,color:'#8a787e',lines:['AMITY','聊落去。'],game:'amity',scale:.87});
+television({name:'STEPHEN RACING·初代',x:-5.1,y:2.95,z:-2.7,ry:.2,color:'#617b60',lines:['STEPHEN','RACING · 初代'],game:'stephen-racing'});television({name:'閒台文',x:5,y:3.5,z:-2.8,ry:-.25,color:'#b49b61',lines:['閒 台 文','TAIWANESE EVERYDAY'],game:'hantaiwan'});television({name:'MYMIC 台灣記者會模擬器',x:-4.5,y:2.15,z:2,ry:.18,color:'#8b654e',lines:['MYMIC','● 台灣記者會模擬器'],game:'mymic',scale:.85});television({name:'AMITY 聊落去',x:4.6,y:2.3,z:1.8,ry:-.24,color:'#8a787e',lines:['AMITY','聊落去。'],game:'amity',scale:.87});
 const counter=new THREE.Group();counter.name='Lan’s shop counter';counter.position.set(0,0,-1);room.add(counter);box(counter,'shop counter front',3.5,1.5,1.35,0,.75,0,wood);box(counter,'stone counter top',3.85,.18,1.65,0,1.55,0,cream);panel(counter,'shop sign',2.3,.75,0,.8,.69,textTexture(['小黑雜貨鋪'],'#c5b07d','#344b36'));link(counter,{action:'shop'},'小黑雜貨鋪・點擊開啟商店');
 // Register on the counter, including keys and tilted screen.
 const register=new THREE.Group();register.name='cash register';register.position.set(.7,1.66,-.95);room.add(register);box(register,'cash drawer',.85,.18,.7,0,0,0,dark);box(register,'register housing',.7,.45,.5,0,.32,-.08,green);panel(register,'register display',.53,.22,0,.4,.18,textTexture(['WELCOME'],'#b8be8c','#334431'));for(let i=0;i<3;i++)for(let j=0;j<3;j++)box(register,'register key',.09,.04,.07,-.2+i*.15,.13,.1+j*.1,cream);link(register,{action:'shop'},'小黑雜貨鋪');
