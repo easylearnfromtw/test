@@ -245,6 +245,24 @@ html{overflow-x:clip}
 @media(max-width:780px){
  #stage canvas{mask-image:linear-gradient(black calc(100% - 22px),transparent)}
 }
+#gradePin{position:absolute;z-index:2;transform:translate(-50%,-50%);touch-action:manipulation}
+.rated{font-size:12px;gap:4px;font-weight:600}
+.rated b{display:inline-grid;place-items:center;border-radius:50%;height:18px;width:18px;background:var(--badge);color:white;font:700 11px Arial;letter-spacing:-.5px;box-shadow:0 1px 3px #17244933}
+#gradePin b{width:32px;height:32px;font-size:17px;border:2px solid #fff9ee;box-shadow:0 2px 7px #27345159;animation:stamp .24s ease-out}
+@keyframes stamp{from{transform:scale(.4);opacity:0}to{transform:scale(1);opacity:1}}
+#players .rated{line-height:18px;margin-top:2px;color:var(--badge)}
+#players .rated:not([hidden])~small{display:none}
+#log span{display:flex;align-items:center;gap:5px}
+#log .rated b{width:16px;height:16px;font-size:10px}
+#reviewBox{width:334px;line-height:1.65}
+#gradeTitle{font:600 18px Georgia,serif;margin:0 0 6px}
+#gradeName{font-size:23px;font-weight:700}
+#gradeDetail{margin:12px auto;color:#364460}
+#suggestion{margin-left:14px;font:700 18px Georgia}
+#gradeNote{font-size:12px;display:block;color:#6c6c82;margin:12px 0}
+#closeReview{width:100%;background:#394f7e;color:white}
+@media(max-width:780px){#gradePin b{width:24px;height:24px;font-size:13px}#players .rated{font-size:11px}}
+@media(prefers-reduced-motion:reduce){#gradePin b{animation:none}}
 </style></head><body>
 <div id="sky" aria-hidden="true"></div>
 <header><div class="logo"><svg style="width:40px;height:40px" viewBox="0 0 40 40" stroke="none"><path fill="#efdcb0" d="M3 23L5 5Q6 2 16 12H24Q35 2 35 5L37 23C40 40 0 40 3 23"/><path fill="#192427" d="M9 20Q17 21 18 26Q11 27 9 20M31 20Q23 21 22 26Q29 27 31 20" style="stroke:none"/></svg>Mimi<small>CHESS</small></div>
@@ -252,14 +270,14 @@ html{overflow-x:clip}
 <button id="sound" title="音效" aria-label="音效" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M3 9H7L12 5V19L7 15H3Z"/><path id="waves" d="M16 8Q20 12 16 16M19 5Q26 12 19 19"/></svg></button>
 <button id="top" title="俯視棋盤" aria-label="俯視棋盤"><svg viewBox="0 0 24 24"><path d="M2 12L12 6L22 12L12 18ZM2 16L12 22L22 16M12 2V9M9 6L12 9L15 6"/></svg></button>
 <button id="reset" title="回到對坐視角" aria-label="回到對坐視角"><svg viewBox="0 0 24 24"><path d="M4 10a8.5 8.5 0 1 1 1 7M4 4v6h6"/></svg></button></div></header>
-<main><section><div id="stage"><div id="load">正在布置棋盤…</div></div>
+<main><section><div id="stage"><button id="gradePin" hidden></button><div id="load">正在布置棋盤…</div></div>
 <footer><svg viewBox="0 0 24 24"><path d="M8 10V5a1.5 1.5 0 0 1 3 0v7-3a1.5 1.5 0 0 1 3 0v3-2a1.5 1.5 0 0 1 3 0v3-1a1.5 1.5 0 0 1 3 0v4q0 6-6 6h-2q-3 0-5-3l-4-6q0-3 3-1l2 2z"/></svg>點選棋子與落點　·　拖曳旋轉　·　雙指或滾輪縮放</footer></section>
 <aside>
 <div class="kicker"><i>✦</i> MOONLIT CHESS <i>✦</i></div><h1>月下棋局</h1>
 <div class="row" id="players">
-<div class="side"><button class="avatar" aria-controls="artists"><img alt=""></button><div>電腦<small>黑方</small></div></div>
+<div class="side"><button class="avatar" aria-controls="artists"><img alt=""></button><div>電腦<button hidden id="blackMark"></button><small>黑方</small></div></div>
 <div class="vs">vs</div>
-<div class="side you"><button class="avatar" aria-controls="artists"><img alt=""></button><div>你<small>白方</small></div></div>
+<div class="side you"><button class="avatar" aria-controls="artists"><img alt=""></button><div>你<button hidden id="whiteMark"></button><small>白方</small></div></div>
 </div>
 <div id="status" role="status">輪到你走棋</div>
 <div id="controls">
@@ -299,6 +317,11 @@ html{overflow-x:clip}
 </div>
 </div>
 </aside></main>
+<dialog id="reviewBox" aria-labelledby="gradeTitle">
+<h3 id="gradeTitle"></h3><div id="gradeName"></div>
+<p id="gradeDetail"></p><div>建議走法<b id="suggestion"></b></div>
+<small id="gradeNote"></small><button id="closeReview">回到棋局</button>
+</dialog>
 <dialog id="modal"><h3 id="prompt"></h3><div class="actions" id="confirm"><button id="no">繼續對局</button><button id="yes">重新開始</button></div><div id="promote" hidden></div></dialog>
 <script type="module">
 const $=id=>document.getElementById(id);
@@ -1005,6 +1028,136 @@ const paintReady=Promise.all(roster.map((_,i)=>loadPainting(i))).catch(e=>{
 });
 const paintings=await paintReady;
 if(!paintings)watercolor=false;
+// The hand is a separate three-dimensional skeleton. The shoulder moves with
+// the upper body. The wrist is solved from the pinch point on each piece.
+function reachRig(body,k,mount,mat){
+ const root=group(body),hand=group(root);
+ const [cloth,edge,skinColor]=[
+  ['#e7d8d6','#a7aec9','#f9c8b1'],['#ffbd96','#ffefd7','#ffd0be'],
+  ['#efe5e4','#c9bacc','#fac0ac'],['#464359','#c7bbc2','#cb8862'],
+  ['#354e91','#2e3971','#ffd6c6'],['#373352','#29243e','#f3bfa5']
+ ][k];
+ function porcelain(color,fabric=false){
+  const tint=new T.Color(color);
+  const m=new T.MeshLambertMaterial({color:tint.clone().multiplyScalar(.452),emissive:tint.clone().multiplyScalar(.508)});
+  m.onBeforeCompile=shader=>{
+   shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>',`
+    float edge=abs(dot(normal,normalize(vViewPosition)));
+    float d=dot(normal,normalize(vec3(-.42,.58,.72)));
+    float fibre=fract(sin(dot(floor(gl_FragCoord.xy),vec2(12.89,32.71)))*43758.54);
+    outgoingLight*=mix(vec3(.51,.29,.36),vec3(1.),smoothstep(.03,.27,edge));
+    outgoingLight*=mix(vec3(.83,.68,.78),vec3(1.09,1.02,.99),smoothstep(-.62,.64,d));
+    outgoingLight+=(fibre-.5)*FIBRE;
+    outgoingLight+=vec3(.09,.064,.048)*smoothstep(.96,.999,d);
+    #include <opaque_fragment>`.replace('FIBRE',fabric?'0.036':'0.014'))
+  };
+  m.customProgramCacheKey=()=>fabric?'cloth':'porcelain';
+  return m
+ }
+ const clothMat=porcelain(cloth,true),trim=porcelain(edge,true),skin=porcelain(skinColor),nail=pastel(k===3?'#de927b':'#eda397');
+ const metal=material('#f0bd75',.43,.31);
+ // Suppress the resting sleeve below its seam while its articulated counterpart
+ // reaches forward. The head and the hand propping it up stay together.
+ const openings=[
+  'M0 124 L69 144 Q101 167 93 253 L74 285 L239 292 L276 330 H0Z',
+  'M48 152 Q65 132 94 161 L104 224 L122 176 L144 154 Q143 172 155 163 L144 192 L126 254 L112 330 H49 L56 293 L36 261 L52 202Z',
+  'M0 130 L66 137 L103 217 L81 275 L254 292 L275 330 H0Z',
+  'M0 130 L70 141 L96 248 L235 274 L178 315 L165 330 H0Z',
+  'M0 116 L71 138 L97 230 L211 264 L173 330 H0Z',
+  'M0 127 L74 146 L109 239 L87 280 L239 292 L256 330 H0Z'
+ ];
+ const seam=texture(512,(g,n)=>{
+  g.fillStyle='white';g.fillRect(0,0,n,n);g.scale(n/330,n/330);
+  g.fillStyle='black';g.fill(new Path2D(openings[k]))
+ });
+ const moving={value:0};
+ mat.onBeforeCompile=shader=>{
+  shader.uniforms.seamMask={value:seam};shader.uniforms.moving=moving;
+  shader.fragmentShader='uniform sampler2D seamMask; uniform float moving;\n'+shader.fragmentShader.replace('#include <alphatest_fragment>',
+   'diffuseColor.a *= mix(1.,texture2D(seamMask,vMapUv).g,moving);\n#include <alphatest_fragment>')
+ };
+ // Filled blouse behind the lifted arm.
+ const backing=mesh(mount,new T.SphereGeometry(1,28,18),clothMat,-.16,-1.53,-.43);
+ backing.scale.set(1.65,1.48,.42);
+ const Y=V(0,1,0);
+ function bone(parent,m,rows){
+  const obj=lathe(parent,m,rows);
+  return (a,b)=>{
+   const delta=b.clone().sub(a);
+   obj.position.copy(a);obj.scale.y=delta.length();obj.quaternion.setFromUnitVectors(Y,delta.normalize())
+  }
+ }
+ const sleeve=bone(root,clothMat,[[0,-.157],[.261,-.13],[.42,-.062],[.46,.033],[.503,.152],[.475,.32],[.44,.381],[.481,.396],[.462,.455],[.417,.51],[.411,.594],[.443,.631],[.432,.713],[.441,.781],[.394,.852],[.406,.936],[.37,.998],[.302,1.04],[.204,1.081],[0,1.136]]);
+ const roll=bone(root,trim,[[.417,.728],[.476,.74],[.462,.793],[.435,.86],[.405,.893]]);
+ const band=bone(root,metal,[[.453,.818],[.447,.837]]);
+ const long=k===4;
+ const lower=bone(root,long?clothMat:skin,[[0,-.1],[.22,-.07],[.291,0],[.319,.21],[.304,.38],[.263,.59],[.201,.86],[.181,.97],[.184,1.017],[.104,1.06],[0,1.075]]);
+ const bracelet=bone(root,metal,[[.205,.886],[.22,.891],[.217,.909],[.199,.915]]);
+ const lace=bone(root,long?trim:metal,[[.199,.935],[.204,.94],[.194,.953]]);
+ // Back of the hand, base of the thumb and metacarpals.
+ const palm=mesh(hand,new T.SphereGeometry(1,28,16),skin,-.02,.727,-.17);
+ palm.scale.set(.301,.33,.224);palm.rotation.x=-.41;
+ ball(hand,skin,.132,.67,-.081,.153,.231,.139);
+ ball(hand,skin,-.024,.926,-.298,.19,.235,.165).rotation.x=-.88;
+ const fingers=[];
+ for(let i=0;i<5;i++){
+  const thumb=i===0;
+  const joint=group(hand);
+  const radii=[.097,.079,.077,.072,.064],r=radii[i];
+  const knuckle=thumb?V(.157,.637,-.025):V(-.25+.128*(i-1),.596-.02*i,.064-.115*(i-1));
+  const pip=ball(joint,skin,0,0,0,r*1.03);
+  const end=ball(joint,skin,0,0,0,r*.909);
+  const polish=ball(joint,nail,0,0,0,.061,.071,.018);
+  const proximal=bone(joint,skin,[[r*1.17,0],[r*1.02,.25],[r,.82],[r,1]]);
+  const distal=bone(joint,skin,[[r,0],[r,.36],[r*.91,.92],[r*.9,1]]);
+  const ring=i===3?bone(joint,metal,[[r*1.17,.19],[r*1.17,.31]]):null;
+  fingers.push((grip,radius)=>{
+   const gap=radius+.047+.142*(1-grip);
+   const tip=thumb?V(gap,.011,-.036):i===1?V(-gap,0,.012):V(-gap+.074*(i-1),.058*(i-1),-.097*(i-1));
+   const middle=knuckle.clone().lerp(tip,.51);
+   middle.x+=thumb?.085:-.085;middle.z+=.046;
+   pip.position.copy(middle);end.position.copy(tip);
+   polish.position.copy(tip).lerp(middle,.22);polish.position.z+=r*.861;polish.scale.x=r*.62;
+   polish.rotation.z=(thumb?-.21:.25);
+   proximal(knuckle,middle);distal(middle,tip);ring?.(knuckle,middle)
+  })
+ }
+ const all=new Set(),geos=new Set();
+ root.traverse(o=>{
+  if(!o.isMesh)return;
+  all.add(o.material);o.castShadow=o.receiveShadow=false;
+  if(o.geometry!==sphere&&o.geometry!==detail)geos.add(o.geometry)
+ });
+ backing.castShadow=backing.receiveShadow=false;
+ function show(amount,action,target,near){
+  const weight=near?1:T.MathUtils.smoothstep(amount,.032,.385);
+  moving.value=weight;root.visible=amount>.001;
+  backing.visible=root.visible&&!near;
+  if(!root.visible)return;
+  for(const m of all){m.transparent=weight<1;m.opacity=weight}
+  const anchor=V(-1.415,-.054,.123).applyEuler(mount.rotation).add(mount.position);
+  const start=near?V(-1.9,.3,-7.4):V(.06,.061,-4.84);
+  hand.position.copy(start).lerp(target,amount);
+  hand.position.y+=1.65*sin(PI*amount);
+  hand.rotation.set(-.13-.92*(1-amount),.49*(1-amount)-.18,.09+.7*(1-amount),'ZXY');
+  hand.updateMatrix();
+  const wrist=V(-.027,.979,-.319).applyMatrix4(hand.matrix);
+  const axis=wrist.clone().sub(anchor),length=axis.length();axis.normalize();
+  const dir=V(-1,-.41,.16);dir.addScaledVector(axis,-dir.dot(axis)).normalize();
+  const bend=Math.sqrt(Math.max(.19,2.46**2-length*length*.25));
+  const elbow=anchor.clone().lerp(wrist,.485).addScaledVector(dir,bend);
+  elbow.lerp(V(-2.26,.195,-5.02),1-amount);
+  elbow.y=Math.max(.144,elbow.y);
+  if(near){anchor.set(-2,1,-8);elbow.set(-2.51,1.68,-6.28)}
+  sleeve(anchor,elbow);roll(anchor,elbow);band(anchor,elbow);
+  lower(elbow,wrist);bracelet(elbow,wrist);lace(elbow,wrist);
+  for(const finger of fingers)finger(action.grip,({p:.192,r:.278,n:.166,b:.187,k:.206,q:.216})[action.type])
+ }
+ return {show,dispose(){
+  seam.dispose();backing.geometry.dispose();all.forEach(m=>m.dispose());geos.forEach(g=>g.dispose())
+ }}
+}
+
 function paintedPlayer(color,k){
  const [size,x,...eyes]=sheets[k],art=paintings[k],side=color==='b'?1:-1;
  const body=group(scene);
@@ -1014,6 +1167,7 @@ function paintedPlayer(color,k){
  shadow.scale.set(7.06,1.36,1);
  const width=6.12,geometry=new T.PlaneGeometry(width,width);
  const mat=new T.MeshBasicMaterial({map:art.texture,transparent:true,alphaTest:.017,depthWrite:false});
+ const rig=reachRig(body,k,mount,mat);
  const drawing=place(mount,new T.Mesh(geometry,mat));drawing.renderOrder=1;
  // Only the small area containing the eyelids and glints needs repainting.
  const strip=document.createElement('canvas');strip.width=512;strip.height=248;
@@ -1059,15 +1213,24 @@ function paintedPlayer(color,k){
   map.needsUpdate=true
  }
  return {body,dispose(){
-  body.removeFromParent();shadow.material.dispose();shadow.geometry.dispose();geometry.dispose();mat.dispose();lidGeo.dispose();ink.dispose();map.dispose()
+  rig.dispose();body.removeFromParent();shadow.material.dispose();shadow.geometry.dispose();geometry.dispose();mat.dispose();lidGeo.dispose();ink.dispose();map.dispose()
  },pose(t,move,preview=false){
   const facing=preview?1:cos(yaw)*side;
   const fade=preview?1:T.MathUtils.smoothstep(facing,-.056,.38)*(1-T.MathUtils.smoothstep(angle,1.06,1.29));
-  body.visible=preview||(portraits&&fade>.001);
-  if(!body.visible)return;
   const active=move?.color===color?move.amount:0;
+  const near=!preview&&facing<-.06;
+  body.visible=preview||(portraits&&(fade>.001||active>0));
+  if(!body.visible)return;
+  mount.visible=!near;
+  const goal=active?move.point.clone().multiply(V(side,1,side)):V();
+  const lean=active*(.74+.057*goal.z);
+  const base=.5-x/size;
+  const restX=base*1.88,turn=preview?0:side*sin(yaw)*.82;
+  const travel=lean*(1.537+.438*Math.max(0,goal.z+1));
+  mount.rotation.set(preview?-.125:-Math.min(.50,angle*.46)+.413*lean,turn-.108*lean,lean*.095,'YXZ');
+  mount.position.set(restX+lean*(.87+.423*goal.x),2.65-.48*lean-.13*travel, -5.57+travel);
   mat.opacity=ink.opacity=fade;shadow.material.opacity=.76*fade;
-  mount.rotation.set(preview?-.125:-Math.min(.50,angle*.46),preview?0:side*sin(yaw)*.82,0,'YXZ');
+  rig.show(active,move,goal,near);
   expression(t,preview?0:active?move.point.x*side:actedSquare()[0]*side);
  }}
 }
@@ -1084,7 +1247,7 @@ const lights=Array.from({length:20},()=>place(magic,new T.Sprite(new T.SpriteMat
  map:flare,blending:T.AdditiveBlending,transparent:true,depthWrite:false
 }))));
 function illuminate(action,t){
- magic.visible=!!(watercolor&&panel!==3&&action?.amount>.01);
+ magic.visible=!!(panel!==3&&action?.amount>.01);
  if(!magic.visible)return;
  lights.forEach((spark,i)=>{
   const theta=i*2.4+t*2.1,r=.29+.163*sin(i*7.9+t*2.6);
@@ -1092,6 +1255,146 @@ function illuminate(action,t){
   spark.scale.setScalar((.085+.188*(.5+.5*sin(i+t*7)))*action.amount);
   spark.material.opacity=action.amount
  })
+}
+
+// Geometry stays in board coordinates through changes in perspective. Each
+// piece traces a different compass rose and follows its actual path on the tiles.
+const effects=group(scene);
+const spokes={p:4,n:3,b:6,r:8,q:12,k:5};
+const motifs={};
+for(const [piece,count] of Object.entries(spokes)){
+ motifs[piece]=texture(256,(ctx,n)=>{
+  ctx.translate(n/2,n/2);
+  const halo=ctx.createRadialGradient(0,0,34,0,0,126);
+  halo.addColorStop(0,'#fff0');halo.addColorStop(.37,'#ffffff52');halo.addColorStop(1,'#fff0');
+  ctx.fillStyle=halo;ctx.fillRect(-128,-128,n,n);
+  ctx.fillStyle=ctx.strokeStyle='white';ctx.lineWidth=5.2;
+  for(const r of [68,90]){
+   ctx.beginPath();ctx.arc(0,0,r,0,tau);ctx.stroke()
+  }
+  for(let i=0;i<count;i++){
+   ctx.rotate(tau/count);
+   ctx.beginPath();ctx.moveTo(0,-124);ctx.quadraticCurveTo(4,-90,14,-85);ctx.lineTo(0,-71);ctx.lineTo(-14,-85);ctx.closePath();ctx.fill();
+   ctx.save();ctx.rotate(PI/count);ctx.beginPath();ctx.arc(0,102,4,0,tau);ctx.fill();ctx.restore()
+  }
+ })
+}
+const auraMap=texture(128,(ctx,n)=>{
+ const g=ctx.createRadialGradient(64,64,0,64,64,64);g.addColorStop(0,'white');g.addColorStop(.41,'#ffffffa6');g.addColorStop(1,'#fff0');ctx.fillStyle=g;ctx.fillRect(0,0,n,n)
+});
+function groundEffect(map,y){
+ const m=new T.MeshBasicMaterial({map,transparent:true,depthWrite:false});
+ const o=plane(effects,m,0,y,0,1);o.renderOrder=4;return o
+}
+const pulse=groundEffect(motifs.p,.046),burst=groundEffect(motifs.k,.05);
+const pathGlow=Array.from({length:24},()=>groundEffect(auraMap,.034));
+const pathStar=texture(96,ctx=>{
+ ctx.fillStyle='#fff';ctx.strokeStyle='#633644';ctx.lineWidth=4;
+ ctx.beginPath();ctx.moveTo(48,4);
+ ctx.quadraticCurveTo(53,43,92,48);ctx.quadraticCurveTo(53,53,48,92);
+ ctx.quadraticCurveTo(43,53,4,48);ctx.quadraticCurveTo(43,43,48,4);
+ ctx.closePath();ctx.stroke();ctx.fill()
+});
+const glints=Array.from({length:8},()=>groundEffect(pathStar,.045));
+const dust=Array.from({length:32},()=>place(effects,new T.Sprite(new T.SpriteMaterial({
+ map:flare,transparent:true,depthWrite:false
+}))));
+function boardPaint(f,t,u,lift){
+ const smooth=T.MathUtils.smoothstep;
+ const [a,b]=xz(f.from),[c,d]=xz(f.to),m=f.move;
+ const jump=f.type==='n',check=m.san.includes('+')||m.san.includes('#');
+ const shade=m.promotion?'#ad50ff':m.captured?'#e74c74':f.castle?'#4bccc0':jump?'#9070f6':f.color==='w'?'#ce652d':'#325bd6';
+ const glow=f.color==='w'?'#fff1a1':'#a3f6ff';
+ const turn=Math.atan2(c-a,d-b);
+ const onset=smooth(t,.1,.28),waning=1-smooth(t,.83,.999);
+ const arc=smooth(t,.655,.99),pick=smooth(t,.216,.353);
+ const effect=(o,x,z,size,alpha,color,spin)=>{
+  o.position.x=x;o.position.z=z;o.scale.setScalar(size);o.rotation.z=spin;
+  o.material.opacity=alpha;o.material.color.set(color)
+ };
+ effects.visible=true;
+ pulse.material.map=motifs[f.type];
+ effect(pulse,a,b,1.18+.61*pick,onset*(1-smooth(t,.31,.6)),shade,turn+t*1.72);
+ burst.material.map=motifs[m.promotion||f.type];
+ effect(burst,c,d,1.56+arc*(m.captured?1.24:.84),smooth(t,.44,.655)*waning,shade,-t*1.8);
+ // Knights trace two perpendicular segments even while jumping over pieces.
+ const path=q=>{
+  if(!jump)return [a+(c-a)*q,b+(d-b)*q];
+  const long=Math.min(1,q*1.5),short=Math.max(0,3*q-2);
+  return Math.abs(c-a)===2?[a+(c-a)*long,b+(d-b)*short]:[a+(c-a)*short,b+(d-b)*long]
+ };
+ pathGlow.forEach((part,i)=>{
+  const q=i/(pathGlow.length-1),[x,z]=path(q);
+  const power=onset*waning*smooth(u-q,-.14,.04)*(1-smooth(u-q,.47,1)*.79);
+  effect(part,x,z,.32+.18*power,.62*power,i%4===0?glow:shade,0)
+ });
+ const steps=Math.ceil(jump?3:Math.hypot(c-a,d-b)*.78);
+ glints.forEach((star,i)=>{
+  const q=(i+.5)/steps;
+  star.visible=i<steps;
+  if(!star.visible)return;
+  const [x,z]=path(q);
+  const shine=smooth(u-q,-.12,.08)*waning;
+  effect(star,x,z,.25+.14*sin((u-q)*PI),shine,glow,0)
+ });
+ const center=f.victim?xz(f.victimSquare):[c,d];
+ const target=check?xz(f.kingSquare):[c,d];
+ if(check&&t>.69){
+  pulse.material.map=motifs.k;
+  effect(pulse,...target,1.82+.38*sin(arc*PI*3),smooth(arc,0,.28)*waning,'#fa3365',-arc*2.3)
+ }
+ dust.forEach((s,i)=>{
+  const q=(i*.618)%1,theta=2.4*i+arc*.92,speed=.48+.67*q;
+  const r=(.12+1.18*arc)*speed;
+  const start=check&&i%2?target:center;
+  s.position.set(start[0]+r*cos(theta),.12+Math.sin(arc*PI*.86)*speed*(m.promotion?2.55:m.captured?1.95:.94),start[1]+r*sin(theta));
+  s.material.color.set(i%3?glow:shade);
+  s.material.opacity=waning*smooth(arc,0,.13);
+  s.scale.setScalar((.11+.21*q)*(1-.48*arc))
+ })
+}
+function prepareSpecial(f){
+ const m=f.move;
+ if(m.captured){
+  f.victimSquare=m.flags.includes('e')?m.to[0]+m.from[1]:m.to;
+  const [x,z]=xz(f.victimSquare);
+  f.victim=place(pieces,models[(m.color==='w'?'b':'w')+m.captured].clone(),x,.009,z);
+  f.victimShade=place(marks,new T.Mesh(disc,shade),x,.019,z);
+  f.victimShade.rotation.x=-PI/2
+ }
+ if(m.flags.includes('k')||m.flags.includes('q')){
+  const short=m.flags.includes('k'),dest=(short?'f':'d')+m.from[1];
+  const rook=pieces.children.find(o=>o.children.length&&o.userData.square===dest);
+  f.castle={rook,shadow:rook.userData.shadow,from:short?3.5:-3.5,to:short?1.5:-.5}
+ }
+ if(m.promotion){
+  const [x,z]=xz(m.to);
+  f.promoted=place(pieces,models[m.color+m.promotion].clone(),x,.01,z);
+  f.promoted.visible=false
+ }
+ f.kingSquare=game.board().flat().find(p=>p&&p.color!==m.color&&p.type==='k').square
+}
+function specialMotion(f,t){
+ const smooth=T.MathUtils.smoothstep;
+ if(f.victim){
+  const q=smooth(t,.49,.704);
+  f.victim.rotation.z=.65*q;
+  f.victim.position.y=.009+.25*sin(PI*q);
+  f.victim.scale.setScalar(1-.995*q);f.victimShade.scale.setScalar(1-.995*q);
+  f.victim.visible=f.victimShade.visible=q<1
+ }
+ if(f.castle){
+  const {rook,shadow,from,to}=f.castle,q=smooth(t,.42,.84);
+  rook.position.x=shadow.position.x=from+(to-from)*q;
+  rook.position.y=.009+.31*sin(PI*q);
+  rook.position.z=shadow.position.z=xz(f.to)[1]+(f.color==='w'?.53:-.53)*sin(q*PI)
+ }
+ if(f.promoted){
+  const q=smooth(t,.765,.924);
+  f.object.visible=q<1;f.object.scale.setScalar(Math.max(.01,1-q));
+  f.promoted.visible=q>0;f.promoted.scale.setScalar(Math.max(.01,q+.18*sin(q*PI)));
+  f.promoted.rotation.y=PI*(1-q)
+ }
 }
 
 const players={};
@@ -1190,7 +1493,7 @@ function cameraPose(action){
  }
  // Move in during the grasp, keeping the face and the hand in the frame.
  if(action?.amount && zoom<=1.06 && Math.abs(cos(yaw))>.75){
-  const k=(watercolor?.63:1)*action.amount*(1-.129*Math.abs(action.point.x));
+  const k=(watercolor?.89:1)*action.amount*(1-.129*Math.abs(action.point.x));
   const right=V(cos(yaw),0,-sin(yaw)),up=d.clone().cross(right);
   target.addScaledVector(up,.938*k).addScaledVector(right,action.point.dot(right)*.16*k);
   dist*=1-.219*k
@@ -1199,9 +1502,9 @@ function cameraPose(action){
 }
 // Search in a worker so camera and input stay responsive. The fast search
 // methods below are from the pinned 1.4.0 version of chess.js.
-async function search({fen,level}){
+async function search({fen,level,played,brief},engine){
  const path='chess.js@1.4.0/dist/esm/chess.js';
- const {Chess}=await import('https://cdn.jsdelivr.net/npm/'+path).catch(()=>import('https://unpkg.com/'+path));
+ const {Chess}=engine?{Chess:engine}:await import('https://cdn.jsdelivr.net/npm/'+path).catch(()=>import('https://unpkg.com/'+path));
  const g=new Chess(fen),value={p:100,n:320,b:330,r:500,q:900,k:20000};
  const square=n=>'abcdefgh'[n%16]+(8-(n>>4));
  const score=m=>10*(value[m.captured]||0)-value[m.piece]/100+(value[m.promotion]||0);
@@ -1241,6 +1544,60 @@ async function search({fen,level}){
   return best
  }
  const roots=g._moves({legal:true}).sort((a,b)=>score(b)-score(a));
+// Evaluate every legal alternative at the same completed depth. One score unit
+// is one centipawn. Incomplete iterations are never mixed into the comparison.
+function compareMove(){
+ const matches=m=>square(m.from)===played.from&&square(m.to)===played.to&&m.promotion===played.promotion;
+ const chosen=roots.find(matches);
+ if(!chosen)throw Error('Move and position differ');
+ const end=performance.now()+(brief?80:990);
+ let depth=0,table;
+ const timeUp=Symbol();
+ function analyze(d,lo,hi,ply,capture=false){
+  if(depth&&((++nodes&63)===0)&&performance.now()>end)throw timeUp;
+  const check=g.isCheck();
+  // Keep the two-ply pass inexpensive on slower devices. Resolve direct
+  // recaptures and checks before the deeper pass explores all exchanges.
+  if(depth===1&&d<=0&&!check&&(!capture||d<0))return evaluate();
+  if(ply>1&&d<=-2&&!check)return evaluate();
+  const choices=g._moves({legal:true});
+  if(!choices.length)return check?-100000+ply:0;
+  if(d<=-3)return evaluate();
+  let best=-Infinity;
+  if(d<=0&&!check){
+   best=evaluate();
+   if(best>=hi)return best;
+   lo=Math.max(lo,best)
+  }
+  choices.sort((a,b)=>score(b)-score(a));
+  for(const m of choices){
+   if(d<=0&&!check&&!m.captured&&!m.promotion)continue;
+   g._makeMove(m);
+   let val;
+   try{val=-analyze(d-1,-hi,-lo,ply+1,!!m.captured)}finally{g._undoMove()}
+   best=Math.max(best,val);lo=Math.max(lo,val);
+   if(lo>=hi)break
+  }
+  return best
+ }
+ for(let d=1;d<=(brief?1:3);d++){
+  try{
+   const trial=roots.map(m=>{
+    g._makeMove(m);
+    try{
+     const value=d===1?(g._moves({legal:true}).length?-evaluate():g.isCheck()?99999:0):-analyze(d-1,-Infinity,Infinity,1);
+     return {m,value}
+    }finally{g._undoMove()}
+   });
+   table=trial.sort((a,b)=>b.value-a.value);depth=d
+  }catch(e){if(e!==timeUp)throw e;break}
+ }
+ const actual=table.find(x=>x.m===chosen).value,top=table[0],loss=Math.max(0,Math.round(top.value-actual));
+ const before=g.fen();
+ const bestMove=g.move({from:square(top.m.from),to:square(top.m.to),promotion:top.m.promotion}).san;
+ return {before,loss,bestMove,depth,forced:roots.length===1,win:actual>90000,missed:top.value>90000&&actual<90000,loses:actual< -90000&&top.value> -90000}
+}
+if(played)return compareMove();
  let choice=roots[0];
  if(level===0&&Math.random()<.48)choice=roots[Math.floor(Math.random()*roots.length)];
  else try{
@@ -1258,6 +1615,104 @@ async function search({fen,level}){
  return {from:square(choice.from),to:square(choice.to),promotion:choice.promotion}
 }
 const workerURL=URL.createObjectURL(new Blob(['onmessage=e=>('+search.toString()+')(e.data).then(postMessage.bind(self)).catch(()=>postMessage(null))'],{type:'text/javascript'}));
+// Reviews have their own worker and lifetime, independent of the opponent.
+const grades={
+ mate:['✦','將死','#6e55b0'],forced:['→','唯一走法','#52679b'],best:['★','最佳','#228358'],
+ good:['✓','好棋','#288087'],fair:['◆','穩健','#5573ad'],slip:['?!','不精準','#b57a18'],
+ mistake:['?','失誤','#cb6122'],blunder:['??','大失誤','#c13a53']
+};
+const reviews=new Map();
+let reviewWorker,reviewTimer;
+function gradeName(move,r){
+ return move.san.endsWith('#')?'mate':r.forced?'forced':r.loses?'blunder':r.missed?'mistake':
+   r.loss===0?'best':r.loss<=30?'good':r.loss<=65?'fair':r.loss<=120?'slip':r.loss<=240?'mistake':'blunder'
+}
+function stamp(el,m,verbose=false){
+ const r=reviews.get(m);
+ if(!r)return;
+ const [symbol,label,color]=grades[gradeName(m,r)];
+ el.style.setProperty('--badge',color);
+ el.classList.add('rated');
+ el.title=m.san+' · '+label+'，點選查看評析';
+ el.setAttribute('aria-label',el.title);
+ const icon=document.createElement('b');icon.textContent=symbol;
+ el.replaceChildren(icon);
+ if(verbose)el.append(label);
+ el.onclick=()=>showReview(m)
+}
+function showReview(move){
+ const r=reviews.get(move);
+ if(!r)return;
+ const name=gradeName(move,r),[icon,label,color]=grades[name];
+ $('gradeTitle').textContent=(move.color==='w'?'白方':'黑方')+'　'+move.san;
+ $('gradeName').textContent=icon+'  '+label;
+ $('gradeName').style.color=color;
+ const best=r.loss===0&&!r.missed;
+ $('gradeDetail').textContent=name==='mate'?'這步棋將死了對手。':r.forced?'當時只有這一步合法走法。':
+  r.loses?'這步棋讓對手有機會強制將死。':r.missed?'這一步錯過了強制將死的機會。':
+  best?'在這次搜尋中，這是評分最高的走法之一。':
+  '與建議走法相比，這步棋的局面評分低約 '+(r.loss/100).toFixed(2)+' 兵。';
+ $('suggestion').textContent=best?move.san:r.bestMove;
+ $('gradeNote').textContent='本機估算 · 搜尋 '+r.depth+' 個半回合，僅供參考';
+ if(!$('reviewBox').open)$('reviewBox').showModal()
+}
+$('closeReview').onclick=()=>$('reviewBox').close();
+function showReviews(){
+ const visible=history.length-(flight&&!flight.landed?1:0);
+ for(const [side,id] of [['w','whiteMark'],['b','blackMark']]){
+  const m=history.slice(0,visible).findLast(v=>v.color===side);
+  const el=$(id);el.hidden=!reviews.has(m);if(!el.hidden)stamp(el,m,true)
+ }
+ const m=history.at(-1);
+ $('gradePin').hidden=true;
+ if(reviews.has(m))stamp($('gradePin'),m);
+ updateLog()
+}
+function positionPin(){
+ const el=$('gradePin'),m=history.at(-1);
+ if(!m||!reviews.has(m)||selected||(flight&&(!flight.landed||flight.releasing))||panel===3||orbit){el.hidden=true;return}
+ const [x,z]=xz(m.to);
+ const pos=V(x,({k:1.73,q:1.56,n:1.14,b:1.34,r:1.08,p:.91})[m.promotion||m.piece],z).project(camera);
+ const rect=canvas.getBoundingClientRect(),stageBounds=stage.getBoundingClientRect();
+ const px=rect.left-stageBounds.left+(1+pos.x)*rect.width*.5;
+ const py=rect.top-stageBounds.top+(1-pos.y)*rect.height*.5;
+ el.hidden=px<0||px>w||py<0||py>h;
+ if(!el.hidden){
+  el.style.left=clamp(px+(w<500?12:19),14,w-14)+'px';
+  el.style.top=clamp(py-(w<500?6:11),14,h-14)+'px'
+ }
+}
+function startReview(m){
+ if(!m||reviews.has(m)||reviewWorker)return;
+ const input={fen:m.before,played:{from:m.from,to:m.to,promotion:m.promotion}};
+ let done=false;
+ function finish(data){
+  if(done)return;
+  done=true;clearTimeout(reviewTimer);reviewWorker?.terminate();reviewWorker=null;
+  if(!history.includes(m))return;
+  if(data?.before===m.before){
+   reviews.set(m,data);showReviews();save();dirty=true
+  }
+  const next=history.slice(-2).find(move=>move!==m&&!reviews.has(move));
+  if(next&&data)startReview(next)
+ }
+ function fallback(){
+  if(done)return;
+  search({...input,brief:true},Chess).then(finish).catch(()=>finish(null))
+ }
+ try{
+  reviewWorker=new Worker(workerURL);
+  reviewWorker.onmessage=e=>e.data?finish(e.data):fallback();
+  reviewWorker.onerror=fallback;
+  reviewTimer=setTimeout(fallback,3900);
+  reviewWorker.postMessage(input)
+ }catch{fallback()}
+}
+function resetReviews(){
+ clearTimeout(reviewTimer);reviewWorker?.terminate();reviewWorker=null;
+ for(const m of reviews.keys())if(!history.includes(m))reviews.delete(m);
+ showReviews();startReview(history.at(-1))
+}
 const game=new Chess(),keyName='mimi.chess.v1';
 let mode=0,level=1,sound=true,selected=null,options=[],history=[],worker=null,computerTimer,flight=null,result='',audio;
 try{
@@ -1265,11 +1720,14 @@ try{
  if(stored){
   mode=[0,1,2].includes(stored.mode)?stored.mode:0;
   level=[0,1,2].includes(stored.level)?stored.level:1;sound=stored.sound!==false;
-  for(const move of stored.moves)history.push(game.move(move))
+  for(const move of stored.moves){
+   const m=game.move(move),r=stored.reviews?.[history.length];history.push(m);
+   if(r?.before===m.before&&Number.isFinite(r.loss)&&typeof r.bestMove==='string')reviews.set(m,r)
+  }
  }
 }catch{game.reset();history=[]}
 function save(){
- try{localStorage.setItem(keyName,JSON.stringify({mode,level,sound,moves:history.map(m=>m.san)}))}catch{}
+ try{localStorage.setItem(keyName,JSON.stringify({mode,level,sound,moves:history.map(m=>m.san),reviews:history.map(m=>reviews.get(m))}))}catch{}
 }
 function audioOn(){if(sound&&window.AudioContext){audio??=new AudioContext();if(audio.state==='suspended')audio.resume()}}
 function ping(freq){
@@ -1307,8 +1765,10 @@ function rebuild(){
   o.traverse(node=>node.userData.sq=p.square);
   place(pieces,o,x,selected===p.square?.12:.009,z);
   const shadow=place(marks,new T.Mesh(disc,shade),x,.021,z);shadow.rotation.x=-PI/2;
+  if(flight){o.userData.square=p.square;o.userData.shadow=shadow}
   if(flight&&p.square===flight.to){flight.object=o;flight.shadow=shadow}
  }
+ if(flight)prepareSpecial(flight);
  dirty=true
 }
 // Controls are independent of the board and never pause an ongoing turn.
@@ -1412,7 +1872,12 @@ function updateLog(){
  for(let i=logPage*10;i<Math.min(history.length,logPage*10+10);i+=2){
   const row=document.createElement('div');
   for(const [tag,val] of [['i',1+i/2+'.'],['span',history[i].san],['span',history[i+1]?.san||(result?'—':'…')]]){
-   const e=document.createElement(tag);e.textContent=val;row.append(e)
+   const e=document.createElement(tag);e.textContent=val;
+   const m=history[i+row.childElementCount-1];
+   if(tag==='span'&&reviews.has(m)&&(!flight||flight.landed||m!==history.at(-1))){
+    const icon=document.createElement('button');stamp(icon,m);e.append(icon)
+   }
+   row.append(e)
   }
   log.append(row)
  }
@@ -1498,8 +1963,8 @@ function think(){
  },120)
 }
 function play(m){
- const move=game.move(m);history.push(move);logPage=Math.floor((history.length-1)/10);
- selected=null;options=[];flight={from:move.from,to:move.to,color:move.color,type:move.piece,promotion:move.promotion,start:null};
+ const move=game.move(m);history.push(move);startReview(move);logPage=Math.floor((history.length-1)/10);
+ selected=null;options=[];flight={move,from:move.from,to:move.to,color:move.color,type:move.piece,promotion:move.promotion,start:null};
  rebuild();report();faceTurn();think()
 }
 function clearSelection(){selected=null;options=[];rebuild();report()}
@@ -1521,7 +1986,7 @@ function choose(s){
 $('undo').onclick=()=>{
  cancelAI();flight=null;if(history.length){game.undo();history.pop()}
  if(game.turn()==='b'&&history.length){game.undo();history.pop()}
- logPage=Math.max(0,Math.floor((history.length-1)/10));clearSelection();faceTurn()
+ logPage=Math.max(0,Math.floor((history.length-1)/10));clearSelection();resetReviews();faceTurn()
 };
 $('restart').onclick=()=>{
  if(!history.length){clearSelection();$('reset').click();return}
@@ -1530,7 +1995,7 @@ $('restart').onclick=()=>{
 };
 $('no').onclick=()=>$('modal').close();
 $('modal').onclose=()=>{if(game.turn()==='b'&&!result)think()};
-$('yes').onclick=()=>{cancelAI();flight=null;game.reset();history=[];clearSelection();$('modal').close();$('reset').click()};
+$('yes').onclick=()=>{cancelAI();flight=null;game.reset();history=[];clearSelection();resetReviews();$('modal').close();$('reset').click()};
 [...$('level').children].forEach((b,i)=>b.onclick=()=>{level=i;report();think()});
 const ray=new T.Raycaster(),points=new Map();
 function hit(e){
@@ -1570,12 +2035,13 @@ canvas.onlostpointercapture=canvas.onpointercancel=e=>points.delete(e.pointerId)
 canvas.onwheel=e=>{if(panel===3)return;e.preventDefault();zoom=clamp(zoom*Math.exp(-e.deltaY*.001),.7,2.35);dirty=true};
 let lastDraw=0;
 function frame(now){
+ if(!dirty&&!flight&&!orbit&&($('reviewBox').open||$('modal').open))return;
  // Hold a full view of the computer's seat even if the worker answered early.
- if(!flight&&!orbit&&reply&&now>=readyAt&&!$('modal').open){
+ if(!flight&&!orbit&&reply&&now>=readyAt&&!$('modal').open&&!$('reviewBox').open){
   const m=reply;reply=null;play(m)
  }
  if(!dirty&&!flight&&!orbit&&(reduce.matches||(panel!==3&&(!portraits||angle>=1.29))||now-lastDraw<(watercolor?60:38)))return;
- lastDraw=now;let action=null;
+ lastDraw=now;let action=null;effects.visible=false;
  if(orbit){
   orbit.start??=now;
   const t=clamp((now-orbit.start)/orbit.duration,0,1);
@@ -1591,28 +2057,32 @@ function frame(now){
   }
   const close=portraits&&angle<1.29&&!reduce.matches;
   const elapsed=f.elapsed||0;
-  const t=Math.min(1,elapsed/(close?1450:325));
+  const t=Math.min(1,elapsed/(reduce.matches?260:close?1790:1080));
   const smooth=T.MathUtils.smoothstep;
-  const u=close?(watercolor?smooth(t,.18,.82):smooth(t,.31,.71)):smooth(t,0,1);
+  const u=reduce.matches?smooth(t,0,1):smooth(t,close?.318:.14,.687);
   const [a,b]=xz(f.from),[c,d]=xz(f.to);
-  const lift=close?(watercolor?.832:1.29)*(smooth(t,.26,.451)-smooth(t,.59,.75)):.37*sin(PI*u);
+  const tall=f.type==='n'||f.castle;
+  const lift=reduce.matches?0:(tall?1.58:f.victim?1.28:close?.993:.69)*(smooth(t,close?.26:.09,close?.422:.31)-smooth(t,.573,.746));
   f.object.position.set(a+(c-a)*u,.009+lift,b+(d-b)*u);
   f.shadow.position.set(f.object.position.x,.021,f.object.position.z);
-  const reach=smooth(t,0,.233)-smooth(t,.772,1);
-  action={color:f.color,hand:(a+c)*(f.color==='b'?1:-1)>0?1:0,
-   point:f.object.position.clone().add(V(0,({p:.69,n:.93,r:.849,b:1.054,k:1.212,q:1.13})[f.type],0)),
-   amount:close?reach:0,grip:smooth(t,.175,.26)-smooth(t,.75,.82)};
-  if(!f.landed&&t>=(close?.745:.98)){
-   f.landed=true;ping(history.at(-1).captured?269:f.color==='w'?510:394)
+  const reach=smooth(t,.02,.245)-smooth(t,.765,.989);
+  action={type:f.type,color:f.color,hand:(a+c)*(f.color==='b'?1:-1)>0?1:0,
+   point:f.object.position.clone().add(V(0,({p:.696,n:.913,r:.852,b:.99,k:1.204,q:1.15})[f.type],0)),
+   amount:close?reach:0,grip:smooth(t,.195,.259)-smooth(t,.743,.818)};
+  specialMotion(f,t);
+  if(!reduce.matches&&panel!==3&&t<1)boardPaint(f,t,u,lift);
+  f.releasing=close&&t<.862;
+  if(!f.landed&&t>=(reduce.matches?.98:.745)){
+   f.landed=true;showReviews();ping(history.at(-1).captured?269:f.color==='w'?510:394)
   }
-  if(u>0||t===1)renderer.shadowMap.needsUpdate=true;
-  if(t===1){flight=null;if(f.promotion)rebuild();readyAt=now+(mode===0?850:500);viewUI()}
+  if(lift>0||u>0&&t<.935||t===1)renderer.shadowMap.needsUpdate=true;
+  if(t===1){flight=null;if(f.promotion||f.victim||f.castle)rebuild();readyAt=now+(mode===0?850:500);viewUI()}
  }
  illuminate(action,now*.001);
- if(panel===3){drawPortrait(reduce.matches?0:now*.001);dirty=false;return}
+ if(panel===3){$('gradePin').hidden=true;drawPortrait(reduce.matches?0:now*.001);dirty=false;return}
  for(const actor of Object.values(players))actor.pose(reduce.matches?0:now*.001,action);
- cameraPose(action);renderer.render(scene,camera);dirty=false
+ cameraPose(action);renderer.render(scene,camera);positionPin();dirty=false
 }
-logPage=Math.max(0,Math.floor((history.length-1)/10));rebuild();report();faceTurn(true);think();$('load').remove();renderer.setAnimationLoop(frame);
+logPage=Math.max(0,Math.floor((history.length-1)/10));rebuild();report();faceTurn(true);resetReviews();think();$('load').remove();renderer.setAnimationLoop(frame);
 }catch(e){console.error(e);$('load').textContent='棋盤載入失敗，請確認網路與瀏覽器的 WebGL 2 支援後重新整理。'}
 </script></body></html>
