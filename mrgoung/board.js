@@ -27,6 +27,113 @@ function material(t) {
   }
   return mats.get(t);
 }
+// Portrait sheet indices, independent of the seat picked during matchmaking.
+const animalAvatars = new Map([
+  [0, "shiba"],
+  [4, "tabby"],
+]);
+const models = new Map();
+function makePaw(kind) {
+  const cat = kind === "tabby";
+  const paw = new T.Group();
+  const cream = cat ? "#fff5e4" : "#ffebc7";
+  const coat = cat ? "#f09a42" : "#d77a32";
+  const fur = document.createElement("canvas");
+  fur.width = 256;
+  fur.height = 1024;
+  const c = fur.getContext("2d");
+  const gradient = c.createLinearGradient(0, 0, 0, 1024);
+  gradient.addColorStop(0, cream);
+  gradient.addColorStop(cat ? 0.025 : 0.045, cream);
+  gradient.addColorStop(cat ? 0.085 : 0.17, coat);
+  gradient.addColorStop(1, cat ? "#e68a35" : "#ab4e22");
+  c.fillStyle = gradient;
+  c.fillRect(0, 0, 256, 1024);
+  if (cat) {
+    c.fillStyle = "#ae4a18";
+    for (let y = 118; y < 1024; y += 126) {
+      for (let x of [0, 128]) {
+        c.beginPath();
+        c.moveTo(x, y + 12);
+        c.quadraticCurveTo(x + 68, y - 36, x + 128, y + 12);
+        c.lineTo(x + 128, y + 45);
+        c.quadraticCurveTo(x + 64, y + 1, x, y + 45);
+        c.fill();
+      }
+    }
+  }
+  for (let i = 0; i < 7000; i++) {
+    c.strokeStyle = i % 2 ? "#fff7dd26" : "#76360f13";
+    const x = Math.random() * 256,
+      y = Math.random() * 1024;
+    c.beginPath();
+    c.moveTo(x, y);
+    c.lineTo(x + Math.sin(i) * 2, y + 8);
+    c.stroke();
+  }
+  const map = new T.CanvasTexture(fur);
+  map.flipY = false;
+  map.colorSpace = T.SRGBColorSpace;
+  const leg = new T.Mesh(
+    new T.CylinderGeometry(cat ? 1.08 : 1.34, cat ? 0.72 : 0.86, 28, 32),
+    new T.MeshStandardMaterial({ map, roughness: 1 }),
+  );
+  leg.rotation.x = Math.PI / 2;
+  leg.position.set(0, 0.73, 15.55);
+  paw.add(leg);
+  const sphere = new T.SphereGeometry(1, 24, 16);
+  const white = new T.MeshStandardMaterial({ color: cream, roughness: 1 });
+  const nail = new T.MeshStandardMaterial({ color: 0x563421 });
+  function oval(mat, x, y, z, w, h, l) {
+    const mesh = new T.Mesh(sphere, mat);
+    mesh.position.set(x, y, z);
+    mesh.scale.set(w, h, l);
+    paw.add(mesh);
+    return mesh;
+  }
+  oval(white, 0, 0.72, 1.4, cat ? 1.05 : 1.15, 0.71, 1.03);
+  const toes = [];
+  for (let n of [-1.5, -0.5, 0.5, 1.5]) {
+    const x = n * (cat ? 0.49 : 0.55),
+      z = Math.abs(n) > 0.6 ? 0.51 : 0.18;
+    const toe = oval(
+      white,
+      x,
+      0.65,
+      z,
+      cat ? 0.36 : 0.38,
+      0.485,
+      cat ? 0.51 : 0.61,
+    );
+    toe.rotation.y = -n * 0.12;
+    if (!cat) oval(nail, x, 0.6, z - 0.51, 0.116, 0.14, 0.19);
+    toes.push({ x, z, toe });
+  }
+  paw.userData = { fur, cream, cat, toes };
+  return paw;
+}
+function drawPaw(c, model) {
+  const { fur, cream, cat, toes } = model.userData;
+  c.save();
+  c.translate(model.position.x, model.position.z);
+  c.rotate(-model.rotation.y);
+  const radius = cat ? 0.77 : 0.94;
+  c.drawImage(fur, -radius, 1.25, radius * 2, 28);
+  function oval(x, z, w, h, color) {
+    c.fillStyle = color;
+    c.beginPath();
+    c.ellipse(x, z, w, h, 0, 0, Math.PI * 2);
+    c.fill();
+  }
+  oval(0, 1.2, cat ? 1.04 : 1.17, 1.04, cream);
+  for (const { x, z } of toes) {
+    if (!cat) oval(x, z - 0.51, 0.1, 0.19, "#563421");
+    oval(x, z, 0.38, 0.58, "#e5bd91");
+    oval(x, z + 0.05, 0.36, 0.56, cream);
+  }
+  c.restore();
+}
+
 function makeHand() {
   const group = new T.Group();
   const sphere = new T.SphereGeometry(1, 16, 12);
@@ -73,8 +180,7 @@ function makeHand() {
     ring.scale.y = z > 4 ? 1 : 0.8;
     group.add(ring);
   }
-  group.visible = false;
-  scene.add(group);
+  group.userData.sleeve = sleeve;
   return group;
 }
 function init() {
@@ -94,7 +200,7 @@ function init() {
   const sun = new T.DirectionalLight(0xfff0d9, 2.05);
   sun.position.set(-6, 12, 3);
   scene.add(sun);
-  hand = makeHand();
+
   moving = new T.Group();
   moving.add(new T.Mesh(box, ivory), new T.Mesh(plane, material(0)));
   moving.children[1].position.y = 0.291;
@@ -172,6 +278,7 @@ function paint() {
       moving.tile,
       1,
     );
+  if (hand?.visible && hand.userData.fur) drawPaw(c, hand);
 }
 function position(i, x, z) {
   let r = (i * Math.PI) / 2;
@@ -269,20 +376,28 @@ export function board(round, hide = false) {
       );
   paint();
 }
-export async function place(round, speed, withHand) {
+export async function place(round, speed, withHand, portrait) {
   board(round, true);
   let i = round.turn,
     pos = river(i, round.p.river.length - 1),
     elapsed = 0,
     previous = performance.now();
   moving.visible = true;
+  const animal = animalAvatars.get(portrait);
+  const key = animal || "human";
+  if (!models.has(key)) {
+    const model = animal ? makePaw(animal) : makeHand();
+    models.set(key, model);
+    scene.add(model);
+  }
+  hand = models.get(key);
   hand.visible = withHand;
   moving.tile = round.last.t;
   moving.children[1].material = material(moving.tile);
   hand.rotation.y = moving.rotation.y = pos.r;
-  hand.children
-    .find((m) => m.geometry.type === "CylinderGeometry")
-    .material.color.setHex([0x16394c, 0x652738, 0x234545, 0x333044][i]);
+  hand.userData.sleeve?.color.setHex(
+    [0x16394c, 0x652738, 0x234545, 0x333044][i],
+  );
   await new Promise((done) => {
     function frame(now) {
       elapsed += Math.max(0, Math.min(120 / speed, now - previous));
@@ -295,10 +410,21 @@ export async function place(round, speed, withHand) {
       let dx = Math.sin(pos.r),
         dz = Math.cos(pos.r);
       moving.position.set(pos.x + dx * dist, 0.32 + lift, pos.z + dz * dist);
+      const reach = dist + 13 * b * b + (animal ? 0.91 : 0);
+      const side = animal ? 0.28 * Math.sin(b * Math.PI) : 0.48 + b;
+      if (animal) {
+        const press = Math.sin(
+          Math.PI * Math.max(0, 1 - Math.abs(f - 0.59) * 4) * 0.5,
+        );
+        for (const { toe, x } of hand.userData.toes) {
+          toe.position.x = x * (1 + 0.085 * press);
+          toe.scale.y = 0.485 - 0.06 * press;
+        }
+      }
       hand.position.set(
-        pos.x + dx * (dist + 13 * b * b) + dz * (0.48 + b),
+        pos.x + dx * reach + dz * side,
         0.25 + lift + 3 * b,
-        pos.z + dz * (dist + 13 * b * b) - dx * (0.48 + b),
+        pos.z + dz * reach - dx * side,
       );
       paint();
       if (f < 1) requestAnimationFrame(frame);

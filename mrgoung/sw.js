@@ -1,5 +1,5 @@
 // Cache only this game's resources. Keep unrelated pages on the test site untouched.
-const key = "mrgoung-v1";
+const key = "mrgoung-v2";
 const resources = [
   "./",
   "./app.js",

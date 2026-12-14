@@ -393,7 +393,7 @@ async function discard(id, i) {
   rack();
   $("#status").textContent =
     people[round.turn].name + " 打出 " + label(round.last.t);
-  await board.place(round, prefs.speed, prefs.hand);
+  await board.place(round, prefs.speed, prefs.hand, people[round.turn].pic);
   if (await paused(id)) return;
   tone(360);
   const opts = round.choices();
