@@ -4,6 +4,8 @@ const {sin,cos,PI,abs,min,max,floor,sqrt,atan2}=Math, TAU=PI*2
 const clamp=(v,a,b)=>max(a,min(b,v)), wrap=v=>(v%L+L)%L, delta=a=>atan2(sin(a),cos(a))
 const art=new Image(),lake=new Image()
 art.src='art.webp';lake.src='lake.webp'
+const car=new Image()
+car.src='cockpit.webp'
 let W,H,F,ratio
 function resize(){
  ratio=min(devicePixelRatio,1.75,1750/innerWidth,1160/innerHeight)
@@ -71,6 +73,17 @@ for(let i=0;i<65;i++){
  if(x>180&&x<590)continue
  road.fillStyle=rnd()<.5?'#b23422':'#792715';road.fillRect(x,rnd()*1024,5+rnd()*8,rnd()*9)
 }
+const circuit=surface(768,1024)
+circuit.drawImage(road.canvas,0,0)
+for(let x of [260,500])circuit.drawImage(road.canvas,x-12,0,5,1024,x,0,5,1024)
+for(let x of [0,728]){
+ for(let i=0;i<8;i++){
+  circuit.fillStyle=i%2?'#b43630':'#cdc6b9'
+  circuit.fillRect(x,i*128,40,128)
+ }
+ circuit.fillStyle='#020d2280';circuit.fillRect(x+15,0,4,1024)
+ circuit.fillStyle='#feefca';circuit.fillRect(x?719:43,0,5,1024)
+}
 const ground=surface(256,512)
 ground.fillStyle='#0b1a29';ground.fillRect(0,0,256,512)
 for(let i=0;i<9000;i++){
@@ -94,6 +107,126 @@ function sprite(id,x,y,w,h,flip=false){
  if(flip)c.restore()
 }
 let state='home',pos=0,speed=0,offset=0,steering=0,elapsed=0,boost=0,hit=0,fire=0,countdown=3,previous,muted=false,record=0,newBest=false
+// Plan a speed profile in reverse. Leave enough room to brake before each apex.
+function planLap(grip,braking){
+ const limits=curve.map(k=>min(82,sqrt(grip/max(.0001,abs(k)))))
+ for(let n=L*2-1;n>=0;n--){
+  let i=n%L
+  limits[i]=min(limits[i],sqrt(limits[(i+1)%L]**2+2*braking))
+ }
+ return limits
+}
+const pace=planLap(8,11)
+// Aim for the inside of a bend, with room to open up on entry and exit.
+const line=curve.map((k,i)=>{
+ const sample=d=>curve[wrap(i+d)]
+ const mean=(sample(-30)+2*k+sample(30))/4
+ return 3.25*Math.tanh(240*(mean-.65*(sample(-105)+sample(105))))
+})
+const gears=[0,79,113,148,182,216,245,273,306]
+let gear=1,rpm=0,braking=false,brakeDuration=0
+function transmission(){
+ const kmh=speed*3.6
+ while(gear<8&&kmh>gears[gear])gear++
+ while(gear>1&&kmh<gears[gear-1]-7)gear--
+ const range=(kmh-gears[gear-1])/(gears[gear]-gears[gear-1])
+ rpm=gear===1?max(.12,range):.62+.38*clamp(range,0,1)
+}
+function drive(dt,up,down,bend){
+ const limit=pace[floor(pos)]*(boost?1.08:1)
+ const push=(boost?16.5:12.8)-.00155*speed**2
+ const auto=assist&&speed>=limit-.6
+ const slide=max(0,speed*speed*abs(bend)-13.5)
+ braking=!!down||auto&&pace[wrap(floor(pos)+4)]<pace[floor(pos)]-.1
+ brakeDuration=braking?brakeDuration+dt:0
+ const accel=down?-28:up||boost?push:-4-.0012*speed**2
+ const nextSpeed=speed+dt*(accel-min(21,slide*1.85))
+ const assisted=assist?min(nextSpeed,max(limit,speed-18*dt)):nextSpeed
+ speed=clamp(assisted,0,boost?85:82)
+ transmission()
+ const grip=1/(1+.055*slide)
+ offset+=dt*(steering*min(10.9,speed*.53)*grip-bend*speed**2*.38)
+}
+function setting(key,fallback){
+ try{return localStorage.getItem('lz-'+key)??fallback}catch{return fallback}
+}
+function save(key,value){
+ try{localStorage.setItem('lz-'+key,value)}catch{}
+}
+let formula=setting('car','formula')==='formula',inside=setting('camera','inside')==='inside'
+let assist=setting('assist','on')==='on',guided=setting('guide','on')==='on'
+let splits=[],bestSplits=[],lastMark=0
+function chooseCar(single){
+ formula=single
+ save('car',formula?'formula':'classic')
+ $('home').classList.toggle('formula',formula)
+ $('formula').setAttribute('aria-pressed',formula)
+ $('classic').setAttribute('aria-pressed',!formula)
+ $('raceHelp').hidden=$('camHelp').hidden=!formula
+ $('gear').hidden=$('revs').hidden=!formula
+ record=0;bestSplits=[]
+ try{
+  record=Number(localStorage[formula?'lz-formulaBest':'liaozhaiBest'])||0
+  const stored=JSON.parse(setting('sectors-'+formula,'[]'))
+  if(Array.isArray(stored)&&stored.every(Number.isFinite))bestSplits=stored
+ }catch{}
+ $('best').textContent=record?time(record):'--:--.---'
+ updateCamera()
+}
+function updateCamera(){
+ $('hud').classList.toggle('inside',formula&&inside)
+ const label=inside?'切換到追車視角':'切換到駕駛艙'
+ $('camera').title=label+' (C)'
+ $('camera').setAttribute('aria-label',label)
+}
+function switchCamera(){
+ if(!formula||!['race','ready'].includes(state))return
+ inside=!inside;save('camera',inside?'inside':'chase');updateCamera()
+ $('camera').blur()
+}
+function setOptions(){
+ for(const [id,label,active] of [['assist','輔助煞車',assist],['line','賽車線',guided]]){
+  $(id).textContent=label+'　'+(active?'開':'關')
+  $(id).setAttribute('aria-pressed',active)
+ }
+ save('assist',assist?'on':'off');save('guide',guided?'on':'off')
+}
+$('camera').onclick=switchCamera
+$('formula').onclick=()=>chooseCar(true)
+$('classic').onclick=()=>chooseCar(false)
+$('line').onclick=()=>{guided=!guided;setOptions()}
+$('assist').onclick=()=>{assist=!assist;setOptions()}
+function showSplits(){
+ Array.from($('splits').children).forEach((node,i)=>{
+  node.textContent='S'+(i+1)
+  const s=splits[i]
+  node.className=s?s.grade:i===splits.length?'current':''
+  if(s)node.textContent+=' '+s.value.toFixed(3)
+ })
+}
+function markSector(){
+ const at=(splits.length+1)*L/3
+ if(pos<at)return
+ const stamp=elapsed-(pos-at)/speed
+ const i=splits.length,value=stamp-lastMark
+ lastMark=stamp
+ const diff=bestSplits[i]?value-bestSplits[i]:0
+ splits.push({value,diff,grade:diff<=0?'fast':'slow'})
+ showSplits()
+}
+function storeLap(){
+ if(newBest){
+  record=elapsed
+  try{localStorage[formula?'lz-formulaBest':'liaozhaiBest']=record}catch{}
+ }
+ bestSplits=splits.map(({value},i)=>min(value,bestSplits[i]||Infinity))
+ save('sectors-'+formula,JSON.stringify(bestSplits))
+}
+function sectorTable(){
+ return '<div id="sectors">'+splits.map(({value,grade},i)=>
+  '<span class="'+grade+'">S'+(i+1)+'<br>'+time(value)+'</span>').join('')+'</div>'
+}
+
 let keys={},sound,engine,volume,filter
 function initSound(){
  if(!window.AudioContext)return
@@ -116,19 +249,21 @@ function motor(){
  if(!sound)return
  let t=sound.currentTime
  volume.gain.setTargetAtTime(!muted&&state==='race'?.025+.04*speed/55:0,t,.06)
- engine.frequency.setTargetAtTime(36+speed*2.1+(speed%15)*1.8,t,.05)
- filter.frequency.setTargetAtTime(130+speed*4,t,.06)
+ engine.frequency.setTargetAtTime(formula?58+rpm*219:36+speed*2.1+(speed%15)*1.8,t,.045)
+ filter.frequency.setTargetAtTime(formula?205+rpm*485:130+speed*4,t,.05)
 }
 function time(s){
  let ms=Math.round(s*1000)
  return [floor(ms/60000),floor(ms/1000)%60,ms%1000].map((n,i)=>String(n).padStart(i===2?3:2,'0')).join(':').replace(/:(\d{3})$/,'.$1')
 }
-try{record=Number(localStorage.liaozhaiBest)||0}catch{}
+chooseCar(formula);setOptions()
 function show(mode){
  state=mode
  let dialog=['help','pause','finish'].includes(mode)
  $('home').hidden=!['home','help'].includes(mode);$('hud').hidden=!$('home').hidden||dialog
  $('overlay').hidden=!dialog;$('hold').hidden=$('hud').hidden
+ $('camera').hidden=!formula||$('hud').hidden
+ $('assists').hidden=mode!=='pause'||!formula
  $('best').textContent=record?time(record):'--:--.---'
  if(dialog){
   $('heading').textContent={help:'操作說明',pause:'競速暫停',finish:'完賽'}[mode]
@@ -136,15 +271,17 @@ function show(mode){
   $('retry').hidden=mode!=='pause';$('quit').hidden=mode==='help'
   $('action').textContent={help:'知道了',pause:'繼續競速',finish:'再挑戰'}[mode]
   $('result').hidden=mode==='help'
-  $('result').innerHTML=(mode==='finish'?'蘭若寺環道':zones[zone(pos)])+' ・ '+(pos/1000).toFixed(2)+' km<strong>'+time(elapsed)+'</strong>'+(mode==='finish'?(newBest?'刷新個人最佳紀錄':'個人最佳　'+time(record)):'')+'<br>拾取狐火　'+fire+' / '+flames.length
+  $('result').innerHTML=(mode==='finish'?'蘭若寺環道':zones[zone(pos)])+' ・ '+(pos/1000).toFixed(2)+' km<strong>'+time(elapsed)+'</strong>'+(mode==='finish'?(newBest?'刷新個人最佳紀錄':'個人最佳　'+time(record)):'')+'<br>拾取狐火　'+fire+' / '+flames.length+(mode==='finish'?sectorTable():'')
  }
  if(mode!=='race')clearKeys()
+ if(dialog)$('overlay').querySelector('section').scrollTop=0
  document.activeElement?.blur()
  motor()
 }
 function start(){
  initSound()
  pos=speed=offset=steering=elapsed=boost=hit=fire=0
+ gear=1;rpm=0;braking=false;brakeDuration=0;splits=[];lastMark=0;showSplits()
  countdown=3;previous=performance.now()
  show('ready');chime(440)
 }
@@ -169,6 +306,7 @@ window.onblur=()=>{clearKeys();pause()};document.onvisibilitychange=()=>{if(docu
 window.onkeydown=e=>{
  if(e.code.startsWith('Arrow'))e.preventDefault()
  if(!e.repeat){
+  if(e.code==='KeyC')switchCamera()
   if(e.code==='Escape'||e.code==='KeyP')state==='pause'?resume():state==='help'?show('home'):pause()
   if(e.code==='Enter'&&document.activeElement===document.body)state==='home'?start():!$('overlay').hidden&&$('action').click()
  }
@@ -184,9 +322,10 @@ show('home')
 // Metres, seconds, m/s. Unit steering counters lateral drift on bends.
 function step(dt){
  if(state==='ready'){
-  let n=Math.ceil(countdown);countdown-=dt
+  const rate=formula?5/3:1
+  let n=Math.ceil(countdown*rate);countdown-=dt
   if(countdown<=0){show('race');chime(880,.85)}
-  else if(Math.ceil(countdown)!==n)chime(440)
+  else if(Math.ceil(countdown*rate)!==n)chime(440)
   return
  }
  if(state!=='race')return
@@ -194,23 +333,27 @@ function step(dt){
  let turn=Number(!!(keys.ArrowRight||keys.KeyD))-Number(!!(keys.ArrowLeft||keys.KeyA))
  let bend=curve[floor(pos)]
  boost=max(0,boost-dt);hit=max(0,hit-dt)
- let cap=(boost?56:47)-min(7,abs(bend)*600)
- speed=clamp(speed+dt*(down?-22:up||boost?(speed<cap?boost?18:10:-7):-5),0,60)
  steering+=(turn-steering)*min(1,dt*9)
- offset+=dt*(steering*min(10,speed*.46)-bend*speed*speed*.235)
+ if(formula)drive(dt,up,down,bend)
+ else{
+  let cap=(boost?56:47)-min(7,abs(bend)*600)
+  speed=clamp(speed+dt*(down?-22:up||boost?(speed<cap?boost?18:10:-7):-5),0,60)
+  offset+=dt*(steering*min(10,speed*.46)-bend*speed*speed*.235)
+ }
  if(abs(offset)>4.94){
   offset=Math.sign(offset)*4.94
   if(hit<=0&&speed>25){hit=.65;speed*=.77;boost=0;chime(82,.3)}
  }
  let before=pos;pos+=speed*dt;elapsed+=dt
+ markSector()
  for(let [s,x] of flames){
-  if(before<s&&pos>=s&&abs(x-offset)<1.78){
+  if(before<s&&pos>=s&&abs((formula?line[s]:x)-offset)<1.78){
    boost=2.7;fire++;chime(659);chime(988,.6,.1)
   }
  }
  if(pos>=L){
   elapsed-=(pos-L)/speed;pos=L;newBest=!record||elapsed<record
-  if(newBest){record=elapsed;try{localStorage.liaozhaiBest=record}catch{}}
+  storeLap()
   show('finish');[440,554,659,880].forEach((f,i)=>chime(f,1,i*.15))
  }
 }
@@ -224,6 +367,9 @@ function minimap(){
  map.beginPath()
  for(let i=0;i<pos;i+=8)map.lineTo(...path[i])
  map.strokeStyle='#ffa965';map.stroke()
+ for(let i of [2800,5600]){
+  map.fillStyle='#ffdc85';map.beginPath();map.arc(...path[i],6,0,TAU);map.fill()
+ }
  map.fillStyle='white';map.fillRect(path[0][0]-6,path[0][1]-6,12,12)
  map.beginPath();map.arc(...path[floor(pos)%L],10,0,TAU);map.fillStyle='#ec331c';map.fill()
  map.lineWidth=3;map.strokeStyle='white';map.stroke()
@@ -250,10 +396,85 @@ function spirits(region,t,pan){
  }
  c.globalAlpha=1
 }
+// Draw independent sections of the ideal line in the same projection as the road.
+function raceLine(idx,frac,focus,base,horizon,cam){
+ const project=d=>{
+  const n=d+frac,j=floor(n),z=F/(d+base)
+  const x=centers[j]+line[(idx+j)%L],next=centers[j+1]+line[(idx+j+1)%L]
+  return [focus+(x+(next-x)*(n-j))*z,horizon+cam*z,.52*z]
+ }
+ for(let m=idx+132-idx%4;m>=idx-4;m-=4){
+  const d=m-idx-frac
+  if(d+3.6<=0)break
+  const [x,y,r]=project(max(0,d)),[X,Y,R]=project(d+3.6)
+  const [u,v]=project(max(0,d+1.65))
+  const factor=boost?1.08:1
+  const excess=speed-pace[wrap(m)]*factor
+  const warn=pace[wrap(m+28)]*factor<speed-2
+  const stop=excess>1||excess>-.6&&pace[wrap(m+5)]<pace[wrap(m)]-.1
+  c.globalAlpha=.68*clamp((132-d)/64,0,1)*clamp((H*.8-y)/(.14*H),0,1)
+  c.fillStyle=stop?'#ff3329':warn?'#ffbd2e':'#42ff9e'
+  c.beginPath();c.moveTo(x-r,y);c.lineTo(X-R,Y);c.lineTo(X+R,Y)
+  c.lineTo(x+r,y);c.lineTo(u,v);c.fill()
+ }
+ c.globalAlpha=1
+}
+function drawCockpit(){
+ // Draw the instrument display in the coordinate system of the steering wheel.
+ const w=max(W,H*.94),h=min(w/3.68,H*.476)
+ c.save()
+ c.translate((W-w)/2,H-h)
+ c.scale(w/1536,h/420)
+ c.drawImage(car,0,604,1536,420,0,0,1536,420)
+ // Reflected lane edges sweep across the two small mirrors.
+ for(const x of [109,1429]){
+  c.save()
+  c.translate(x,185);c.rotate(x<768?-.037:.037)
+  c.beginPath();c.roundRect(-79,-26,158,53,8);c.clip()
+  c.fillStyle='#1b3a56';c.fillRect(-80,-26,160,54)
+  c.drawImage(lake,0,270,lake.width,300,-80,-27,160,30)
+  c.fillStyle='#1e2832';c.fillRect(-80,-1,160,30)
+  const side=x<768?-1:1,shift=side*24-offset*4
+  c.fillStyle='#060e19';c.beginPath();c.moveTo(shift,0);c.lineTo(shift+side*68,26);c.lineTo(shift+side*68,-2);c.fill()
+  c.strokeStyle='#fde8b9';c.lineWidth=1.8;c.beginPath()
+  c.moveTo(shift,0);c.lineTo(shift+side*61,30);c.stroke()
+  for(let n=0;n<4;n++){
+   const u=1/((pos/24+n)%4+.78)
+   glow(red,shift+side*u*65,-u*18,12*u,15*u,.82)
+  }
+  c.restore()
+ }
+ c.translate(770,262)
+ const tilt=steering*.115
+ if(abs(tilt)>.001){
+  c.save()
+  c.beginPath();c.roundRect(-313,-90,626,294,85);c.clip()
+  c.rotate(tilt)
+  c.drawImage(car,387,741,766,283,-383,-125,766,283)
+  c.restore()
+ }
+ c.rotate(tilt)
+ c.textAlign='center'
+ c.fillStyle='#04080d';c.fillRect(-75,-47,150,94)
+ for(let n=0;n<13;n++){
+  c.fillStyle=braking?'#ff3a31':rpm*13>n?(n<7?'#64ffa1':n<10?'#ff5945':'#9596ff'):'#233442'
+  c.fillRect(n*11-70,-42,9,8)
+ }
+ c.fillStyle=boost?'#69fff6':'#f0f7ff';c.font='bold 45px Arial'
+ c.fillText(Math.round(speed*3.6),-26,11)
+ c.fillStyle='#ffd387';c.font='bold 54px Arial'
+ c.fillText(speed?gear:'N',45,18)
+ c.fillStyle='#cbdce9';c.font='bold 18px Arial';c.fillText('KM/H',-26,34)
+ c.restore()
+}
+
 function render(t){
  const q=pos%L,idx=floor(q),frac=q-idx,area=zone(q)
  const heading=angle[idx]+frac*delta(angle[(idx+1)%L]-angle[idx])
- const horizon=H*.42,cam=max(3.45,1.97*H/W),base=F*cam/(.41*H),focus=W/2+offset*min(H*.053,W*.047)
+ const cockpit=formula&&inside
+ const horizon=H*.42,cam=cockpit?max(1.58,1.4*H/W):max(3.45,1.97*H/W)
+ const base=cockpit ? .95 : F*cam/(.41*H)
+ const focus=W/2+(cockpit?-steering*min(W,H)*.026:offset*min(H*.053,W*.047))
  let w=max(W*1.15,H*1.7),h=w*.563,pan=sin(heading-angle[0])
  c.fillStyle='#06192a';c.fillRect(0,0,W,H);c.drawImage(lake,(W-w)/2-pan*(w-W)*.46,horizon-h*.45,w,h)
  if(area===3||area===1){
@@ -263,7 +484,6 @@ function render(t){
  // Integrate heading changes in camera space.
  let dx=0
  for(let j=0;j<401;j++){
-  let s=j-frac
   centers[j]=dx-offset
   dx+=clamp(delta(angle[(idx+j)%L]-heading),-1.42,1.42)
  }
@@ -276,8 +496,9 @@ function render(t){
    c.drawImage(ground.canvas,0,511-(floor(wrap(q+d)*32)%512),256,1,x-size*7,y,size*6+1,1)
    c.drawImage(ground.canvas,0,511-(floor(wrap(q+d)*32)%512),256,1,x+size-1,y,size*6+1,1)
   }
-  c.drawImage(road.canvas,0,1023-(floor(wrap(q+d)*64)%1024),768,1,x-scale*6.25,y,scale*12.5,1)
+  c.drawImage(formula?circuit.canvas:road.canvas,0,1023-(floor(wrap(q+d)*64)%1024),768,1,x-scale*6.25,y,scale*12.5,1)
  }
+ if(formula&&guided)raceLine(idx,frac,focus,base,horizon,cam)
  // Continuous stone balustrade with gilded edge and marker posts.
  function rail(x,y,z,X,Y,Z,side){
   for(let [a,b,color] of [[-.24,.19,'#0a1422'],[.19,.27,'#a1825b'],[.55,.74,'#1d2b38'],[.74,.81,'#8d9da3']]){
@@ -289,11 +510,11 @@ function render(t){
  }
  for(let j=360;j>=-10;j--){
   let d=j-frac
-  if(d+base<1.4)break
+  if(d+base<(cockpit ? .1 : 1.4))break
   let m=wrap(idx+j),z=F/(d+base),y=horizon+cam*z,x=focus+(j>=0?centers[j]:-offset)*z
   let region=zone(m)
   c.globalAlpha=clamp((360-d)/230,0,1)
-  if(m%8===0||d+base<2.4){
+  if(m%8===0||d+base<(cockpit ? 1.1 : 2.4)){
    let n=8-m%8,Z=F/(d+base+n),Y=horizon+cam*Z,X=focus+(j+n>=0?centers[j+n]:-offset)*Z
    for(let side of [-1,1])rail(x+side*z*6.17,y,z,X+side*Z*6.17,Y,Z,side)
   }
@@ -333,13 +554,16 @@ function render(t){
    }
   }
   if(m%560===32&&d>-2)sprite(2,x,y+.09*z,z*24.7,z*15.9)
-  if(m===0){
+  if(formula&&m%2800===0&&m!==0&&y<=H){
+   c.fillStyle='#ffe3a6';c.fillRect(x-6*z,y,12*z,max(1,.22*z*z/F*cam))
+  }
+  if(m===0&&y<=H){
    for(let k=0;k<20;k++){
     c.fillStyle=k%2?'#fff9dc':'#10151f';c.fillRect(x+(k-10)*z*.6,y,.6*z,.6*z*z/F*cam)
    }
   }
   if(m%240===120&&d>=0){
-   let xx=x+z*flames[floor(m/240)][1]
+   let xx=x+z*(formula?line[m]:flames[floor(m/240)][1])
    glow(cyan,xx,y,z*1.3,z*.32,.72)
    flame(xx,y-.44*z,z*.98,t)
   }
@@ -347,13 +571,22 @@ function render(t){
  c.globalAlpha=1
  let cw=min(H*.28,W*.46),cy=H*.83,cx=focus
  if(boost>0){
-  glow(cyan,cx,cy,cw*1.2,cw*.6,.72)
+  if(!cockpit)glow(cyan,cx,cy,cw*1.2,cw*.6,.72)
   c.strokeStyle='#b9fffd7a';c.lineWidth=1.3*ratio
   for(let i=0;i<42;i++){
    let a=i*2.4,r=.32+((i*.123+t*1.3)%1)*.5
    c.beginPath();c.moveTo(W*(.5+cos(a)*r),H*(.47+sin(a)*r));c.lineTo(W*(.5+cos(a)*(r+.07)),H*(.47+sin(a)*(r+.07)));c.stroke()
   }
  }
+ if(cockpit)drawCockpit()
+ else if(formula){
+  glow(shadow,cx,cy,cw*.98,cw*.2)
+  glow(tail,cx,cy+cw*.07,cw*.17,cw*.29,braking ? .97 : .45)
+  c.save();c.translate(cx,cy);c.rotate(steering*.027)
+  c.drawImage(car,352,0,832,470,-cw*.5,-cw*.565,cw,cw*.565)
+  glow(tail,0,-cw*.147,cw*.16,cw*.16,braking ? .95 : .35)
+  c.restore()
+ }else{
  glow(shadow,cx,cy,cw*.92,cw*.2)
  for(let side of [-1,1]){
   glow(tail,cx+side*cw*.29,cy+cw*.085,cw*.24,cw*.25,.53)
@@ -363,6 +596,7 @@ function render(t){
  sprite(0,0,0,cw,cw*.61)
  for(let side of [-1,1])glow(tail,side*cw*.302,-cw*.26,.25*cw,.14*cw,(keys.KeyS||keys.ArrowDown) ? .95 : .4)
  c.restore()
+ }
  if(hit>.32){c.fillStyle='rgba(245,43,13,'+(hit-.32)*.46+')';c.fillRect(0,0,W,H)}
  minimap()
  $('timer').textContent=time(elapsed);$('area').textContent=zones[area]
@@ -370,11 +604,27 @@ function render(t){
  $('distance').textContent=(pos/1000).toFixed(2)+' / 8.40 km'
  $('speed').textContent=Math.round(speed*3.6)
  $('speed').style.color=boost?'#8efffb':'white'
- $('count').textContent=countdown>0?Math.ceil(countdown):elapsed<.77?'出發':''
+ $('gear').textContent=speed>0?gear:'N'
+ $('revs').style.setProperty('--off',(1-min(1,rpm))*100+'%')
+ $('lights').hidden=!formula||countdown<=0
+ if(formula&&countdown>0){
+  const lamps=$('lights').children
+  for(let i=0;i<5;i++)lamps[i].classList.toggle('lit',i<6-Math.ceil(countdown*5/3))
+ }
+ $('count').textContent=countdown>0?(formula?'':Math.ceil(countdown)):elapsed<.77?'出發':''
  let entry=pos%1680
  let legend=['','青鳳林 ・ 狐火引路','羅剎海市 ・ 燈影浮空','畫皮鬼街 ・ 百鬼夜行','蘭若歸途 ・ 小倩候月']
  $('alert').textContent=hit?'擦碰護欄':entry<195&&area?legend[area]:boost?'狐火加速':!speed&&elapsed>1?'按住油門 ↑ 起步':countdown>0?'按住油門準備起步':pos>25&&pos<113?'拾取青色狐火加速':pos>L-270?'即將抵達蘭若寺':''
  $('alert').style.color=hit?'#ffb299':boost?'#8efffb':'#ffe0ae'
+ if(!hit&&formula&&braking&&brakeDuration<1.1&&speed>0&&!(entry<195&&area)){
+  $('alert').textContent=keys.ArrowDown||keys.KeyS?'煞車':'輔助煞車'
+  $('alert').style.color='#ffb699'
+ }
+ if(!hit&&splits.length&&elapsed-lastMark<3){
+  const {value,diff,grade}=splits.at(-1)
+  $('alert').textContent='S'+splits.length+'　'+time(value)+(diff?'　'+(diff>0?'+':'')+diff.toFixed(3):'')
+  $('alert').style.color=grade==='fast'?'#7effc4':'#ffdb92'
+ }
 }
 function flame(x,y,z,t){
  y+=.12*z*sin(4*t)
@@ -386,7 +636,7 @@ function flame(x,y,z,t){
  c.fillStyle='#f5ffff';c.beginPath();c.ellipse(x,y-.45*z,.175*z,.32*z,0,0,TAU);c.fill()
 }
 function frame(ms){
- if((state==='race'||state==='ready')&&art.naturalWidth&&lake.naturalWidth){
+ if((state==='race'||state==='ready')&&art.naturalWidth&&lake.naturalWidth&&(!formula||car.naturalWidth)){
   let dt=clamp((ms-previous)/1000,0,.25)
   while(dt>0){let s=min(dt,1/120);step(s);dt-=s}
   motor();render(ms/1000)
