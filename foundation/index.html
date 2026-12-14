@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="zh-Hant">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>聊齋夜馳 ｜ 蘭若寺環道</title>
+<link rel="stylesheet" href="style.css">
+<body>
+<svg width="0" height="0" style="position:absolute" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<symbol id="sound" viewBox="0 0 24 24"><path d="M3 9H7L12 4V20L7 15H3Z M16 8Q20 12 16 16M19 5Q26 12 19 19"/></symbol>
+<symbol id="silent" viewBox="0 0 24 24"><path d="M3 9H7L12 4V20L7 15H3Z M16 9L22 15M22 9L16 15"/></symbol>
+<symbol id="expand" viewBox="0 0 24 24"><path d="M4 9V4H9M15 4H20V9M20 15V20H15M9 20H4V15"/></symbol>
+<symbol id="shrink" viewBox="0 0 24 24"><path d="M9 4V9H4M15 4V9H20M20 15H15V20M4 15H9V20"/></symbol>
+<symbol id="tro" viewBox="0 0 24 24"><path d="M6 3H18Q18 15 12 15Q6 15 6 3M6 5H2Q2 11 7 11M18 5H22Q22 11 17 11M12 15V20M8 21H16"/></symbol>
+<symbol id="time" viewBox="0 0 24 24"><circle cx="12" cy="13.5" r="8.5"/><path d="M10 2H14M12 2V5M19 7L21 5M12 9V14L15 16"/></symbol>
+<symbol id="route" viewBox="0 0 24 24"><path d="M8 3L3 21M16 3L21 21M12 4V6M12 10V13M12 17V21"/></symbol>
+<symbol id="flag" viewBox="0 0 24 24"><path d="M4 22V4Q8 1 12 4T21 4V15Q17 18 12 15T4 15"/><path fill="currentColor" stroke="none" d="M4 4Q8 1 12 4V9Q8 6 4 9M12 9Q17 12 21 9V15Q17 18 12 15"/></symbol>
+<symbol id="pad" viewBox="0 0 24 24"><path d="M7 5H17Q21 5 22 15T16 16H8Q1 24 2 15T7 5ZM6 11H10M8 9V13M15 12H15.2M18 10H18.2"/></symbol>
+<symbol id="pause" viewBox="0 0 24 24"><path stroke-width="3" d="M8 5V19M16 5V19"/></symbol>
+</defs></svg>
+<canvas id="world"></canvas>
+<div id="home">
+<div class="content">
+<h1><img src="title.webp" alt="聊齋夜馳"><small>志異</small></h1>
+<div class="track"><i></i>蘭若寺環道<i></i></div>
+<div class="facts"><span><svg><use href="#flag"/></svg>單圈計時</span><b></b><span><svg><use href="#route"/></svg>8.4 km</span><b></b><span><svg><use href="#time"/></svg>約 3 分鐘</span></div>
+<button id="start" class="primary">開始競速<svg viewBox="0 0 24 24"><path d="M4 5L11 12L4 19M12 5L19 12L12 19"/></svg></button>
+<button id="help"><svg><use href="#pad"/></svg>操作說明</button>
+</div>
+<div class="best"><svg><use href="#tro"/></svg>個人最佳 <strong id="best">--:--.---</strong></div>
+</div>
+<div id="hud" hidden>
+<div id="timer"></div><div id="area"></div>
+<div id="progress"><div id="bar"></div></div>
+<div id="distance"></div><canvas id="map" width="320" height="230"></canvas>
+<div id="speed"></div><div id="alert"></div><div id="count"></div>
+<div id="touch"><button data-key="ArrowLeft">◀</button><button data-key="ArrowRight">▶</button><button data-key="ArrowDown">煞車</button><button data-key="ArrowUp">油門</button></div>
+</div>
+<div id="overlay" hidden><section>
+<h2 id="heading"></h2>
+<div id="instructions">
+<p>按住油門起步，沿環道返回蘭若寺。</p>
+<div><span>油門</span><kbd>↑</kbd> / <kbd>W</kbd></div>
+<div><span>左右轉向</span><kbd>←</kbd><kbd>→</kbd> / <kbd>A</kbd><kbd>D</kbd></div>
+<div><span>煞車</span><kbd>↓</kbd> / <kbd>S</kbd></div>
+<div><span>暫停</span><kbd>Esc</kbd> / <kbd>P</kbd></div>
+<p>觸控裝置可按住畫面下方的按鈕駕駛。<br>拾取<span style="color:#84fff8">青色狐火</span>可加速，擦碰護欄會減速。</p>
+</div>
+<div id="result"></div>
+<button class="primary" id="action"></button>
+<button id="retry">重新開始</button>
+<button id="quit">返回主畫面</button>
+</section></div>
+<nav>
+<button id="audio" aria-label="關閉音效"><svg><use href="#sound"/></svg></button>
+<button id="full" aria-label="全螢幕"><svg><use href="#expand"/></svg></button>
+<button id="hold" hidden aria-label="暫停"><svg><use href="#pause"/></svg></button>
+</nav>
+<script src="race.js"></script>
+</body></html>
