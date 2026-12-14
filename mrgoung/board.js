@@ -35,7 +35,11 @@ const animalAvatars = new Map([
 const models = new Map();
 function makePaw(kind) {
   const cat = kind === "tabby";
+  // Roll the foreleg about its long axis, independently of seat direction.
+  const model = new T.Group();
   const paw = new T.Group();
+  model.add(paw);
+  model.scale.setScalar(1.17);
   const cream = cat ? "#fff5e4" : "#ffebc7";
   const coat = cat ? "#f09a42" : "#d77a32";
   const fur = document.createElement("canvas");
@@ -92,6 +96,11 @@ function makePaw(kind) {
     return mesh;
   }
   oval(white, 0, 0.72, 1.4, cat ? 1.05 : 1.15, 0.71, 1.03);
+  const padColor = cat ? "#f58d96" : "#763d36";
+  const pad = new T.MeshStandardMaterial({ color: padColor, roughness: 0.68 });
+  oval(pad, 0, 0.046, 1.26, 0.52, 0.14, 0.43);
+  for (const side of [-1, 1])
+    oval(pad, side * 0.35, 0.09, 1.49, 0.32, 0.14, 0.28);
   const toes = [];
   for (let n of [-1.5, -0.5, 0.5, 1.5]) {
     const x = n * (cat ? 0.49 : 0.55),
@@ -107,16 +116,20 @@ function makePaw(kind) {
     );
     toe.rotation.y = -n * 0.12;
     if (!cat) oval(nail, x, 0.6, z - 0.51, 0.116, 0.14, 0.19);
-    toes.push({ x, z, toe });
+    const bean = oval(pad, x, 0.181, z, 0.225, 0.116, 0.265);
+    toes.push({ x, z, toe, bean });
   }
-  paw.userData = { fur, cream, cat, toes };
-  return paw;
+  for (const child of paw.children) child.position.y -= 0.73;
+  paw.position.y = 0.73;
+  model.userData = { fur, cream, cat, toes, paw, padColor };
+  return model;
 }
 function drawPaw(c, model) {
-  const { fur, cream, cat, toes } = model.userData;
+  const { fur, cream, cat, toes, paw, padColor } = model.userData;
   c.save();
   c.translate(model.position.x, model.position.z);
   c.rotate(-model.rotation.y);
+  c.scale(model.scale.x, model.scale.z);
   const radius = cat ? 0.77 : 0.94;
   c.drawImage(fur, -radius, 1.25, radius * 2, 28);
   function oval(x, z, w, h, color) {
@@ -131,6 +144,9 @@ function drawPaw(c, model) {
     oval(x, z, 0.38, 0.58, "#e5bd91");
     oval(x, z + 0.05, 0.36, 0.56, cream);
   }
+  c.globalAlpha = Math.max(0, -Math.cos(paw.rotation.z));
+  oval(0, 1.24, 0.57, 0.46, padColor);
+  for (const { x, z } of toes) oval(x, z, 0.22, 0.26, padColor);
   c.restore();
 }
 
@@ -384,6 +400,8 @@ export async function place(round, speed, withHand, portrait) {
     previous = performance.now();
   moving.visible = true;
   const animal = animalAvatars.get(portrait);
+  const showPaw = animal && withHand;
+  const duration = showPaw ? 1120 : 670;
   const key = animal || "human";
   if (!models.has(key)) {
     const model = animal ? makePaw(animal) : makeHand();
@@ -402,28 +420,33 @@ export async function place(round, speed, withHand, portrait) {
     function frame(now) {
       elapsed += Math.max(0, Math.min(120 / speed, now - previous));
       previous = now;
-      let f = Math.min(1, (elapsed * speed) / 670),
-        a = Math.min(1, f / 0.59),
-        b = Math.max(0, (f - 0.59) / 0.41);
+      const f = Math.min(1, (elapsed * speed) / duration);
+      const a = Math.min(1, f / (showPaw ? 0.36 : 0.59));
+      const b = showPaw
+        ? Math.max(0, (f - 0.44) / 0.56)
+        : Math.max(0, (f - 0.59) / 0.41);
+      const roll = showPaw ? Math.min(1, b / 0.42) : 0;
       let dist = 13 * (1 - a) ** 2,
         lift = (1 - a) * 1.8 + Math.sin(a * Math.PI) * 1.5;
       let dx = Math.sin(pos.r),
         dz = Math.cos(pos.r);
       moving.position.set(pos.x + dx * dist, 0.32 + lift, pos.z + dz * dist);
-      const reach = dist + 13 * b * b + (animal ? 0.91 : 0);
+      const reach =
+        dist + (showPaw ? 1.05 + 1.75 * roll + 14 * b ** 5 : 13 * b * b);
       const side = animal ? 0.28 * Math.sin(b * Math.PI) : 0.48 + b;
       if (animal) {
-        const press = Math.sin(
-          Math.PI * Math.max(0, 1 - Math.abs(f - 0.59) * 4) * 0.5,
-        );
-        for (const { toe, x } of hand.userData.toes) {
+        const press = Math.max(0, 1 - Math.abs(f - 0.395) * 9);
+        hand.userData.paw.rotation.z =
+          (Math.PI * 0.96 * (1 - Math.cos(roll * Math.PI))) / 2;
+        for (const { toe, x, bean } of hand.userData.toes) {
           toe.position.x = x * (1 + 0.085 * press);
+          bean.position.x = toe.position.x;
           toe.scale.y = 0.485 - 0.06 * press;
         }
       }
       hand.position.set(
         pos.x + dx * reach + dz * side,
-        0.25 + lift + 3 * b,
+        0.25 + lift + (showPaw ? roll * 1.75 : 3 * b),
         pos.z + dz * reach - dx * side,
       );
       paint();

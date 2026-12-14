@@ -235,7 +235,7 @@ async function match() {
   try {
     let [names, lib] = await Promise.all([
       fetch("./names.json").then((r) => r.json()),
-      import("./board.js"),
+      import("./board.js?v=paws3"),
       document.fonts.load("32px brush"),
     ]);
     if (id !== attempt) return;
@@ -502,4 +502,6 @@ function finish() {
   button("返回大廳", lobby);
 }
 if ("serviceWorker" in navigator)
-  navigator.serviceWorker.register("./sw.js").catch(() => {});
+  navigator.serviceWorker
+    .register("./sw.js", { updateViaCache: "none" })
+    .catch(() => {});
