@@ -136,7 +136,7 @@ dialog h3{margin:0 0 21px}
 <nav aria-label="切換分頁"><a href="./?v=chess" >3D 模型</a><a href="./chess.html" aria-current="page">西洋棋</a></nav><div class="tools">
 <button id="sound" title="音效" aria-label="音效" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M3 9H7L12 5V19L7 15H3Z"/><path id="waves" d="M16 8Q20 12 16 16M19 5Q26 12 19 19"/></svg></button>
 <button id="top" title="俯視棋盤" aria-label="俯視棋盤"><svg viewBox="0 0 24 24"><path d="M2 12L12 6L22 12L12 18ZM2 16L12 22L22 16M12 2V9M9 6L12 9L15 6"/></svg></button>
-<button id="reset" title="重設視角" aria-label="重設視角"><svg viewBox="0 0 24 24"><path d="M4 10a8.5 8.5 0 1 1 1 7M4 4v6h6"/></svg></button></div></header>
+<button id="reset" title="回到對坐視角" aria-label="回到對坐視角"><svg viewBox="0 0 24 24"><path d="M4 10a8.5 8.5 0 1 1 1 7M4 4v6h6"/></svg></button></div></header>
 <main><section><div id="stage"><div id="load">正在布置棋盤…</div></div>
 <footer><svg viewBox="0 0 24 24"><path d="M8 10V5a1.5 1.5 0 0 1 3 0v7-3a1.5 1.5 0 0 1 3 0v3-2a1.5 1.5 0 0 1 3 0v3-1a1.5 1.5 0 0 1 3 0v4q0 6-6 6h-2q-3 0-5-3l-4-6q0-3 3-1l2 2z"/></svg>點選棋子與落點　·　拖曳旋轉　·　雙指或滾輪縮放</footer></section>
 <aside>
@@ -174,7 +174,7 @@ dialog h3{margin:0 0 21px}
 <div><h2 id="levelLabel">電腦難度</h2><div id="level" aria-label="電腦難度"><button>入門</button><button>標準</button><button>進階</button></div>
 </div>
 <div><h2>棋盤與音效</h2><div class="options" id="sounds">
-<button id="perspective">立體</button><button id="aerial">俯視</button><button id="mute"></button></div></div>
+<button id="perspective">對坐</button><button id="boardOnly">棋盤</button><button id="aerial">俯視</button><button id="mute"></button></div></div>
 </div>
 </div>
 </aside></main>
@@ -225,7 +225,7 @@ const lib=name=>import(cdn+name).catch(()=>import(mirror+name));
 const [T,{Chess}]=await Promise.all([lib('three@0.169.0/build/three.module.min.js'),lib('chess.js@1.4.0/dist/esm/chess.js')]);
 const stage=$('stage'),renderer=new T.WebGLRenderer({alpha:true,antialias:true}),canvas=renderer.domElement;
 stage.append(canvas);
-renderer.setPixelRatio(Math.min(2,devicePixelRatio));
+renderer.setPixelRatio(Math.min(1.75,devicePixelRatio));
 renderer.shadowMap.enabled=true;renderer.shadowMap.autoUpdate=false;renderer.shadowMap.type=T.PCFSoftShadowMap;
 const scene=new T.Scene(),camera=new T.PerspectiveCamera(29,1,.1,80);
 const {PI,sin,cos}=Math,tau=2*PI,V=(...a)=>new T.Vector3(...a);
@@ -234,18 +234,18 @@ function group(p,...args){return place(p,new T.Group(),...args)}
 const material=(color,metalness=.06,roughness=.43)=>new T.MeshStandardMaterial({color,roughness,metalness});
 function mesh(p,g,m,...args){let o=place(p,new T.Mesh(g,m),...args);o.castShadow=true;o.receiveShadow=true;return o}
 function box(p,m,x,y,z,w,h,d){return mesh(p,new T.BoxGeometry(w,h,d),m,x,y,z)}
-const sphere=new T.SphereGeometry(1,24,16);
-function ball(p,m,x,y,z,a,b=a,c=a){let o=mesh(p,sphere,m,x,y,z);o.scale.set(a,b,c);return o}
+const sphere=new T.SphereGeometry(1,24,16),detail=new T.SphereGeometry(1,12,8);
+function ball(p,m,x,y,z,a,b=a,c=a){let o=mesh(p,Math.max(a,b,c)<.14?detail:sphere,m,x,y,z);o.scale.set(a,b,c);return o}
 function lathe(p,m,points){
  const g=new T.LatheGeometry(points.map(([x,y])=>new T.Vector2(x,y)),40);
  return mesh(p,g,m)
 }
-function ring(p,m,y,r,t){const o=mesh(p,new T.TorusGeometry(r,t,8,40),m,0,y,0);o.rotation.x=PI/2;return o}
+function ring(p,m,y,r,t){const o=mesh(p,new T.TorusGeometry(r,t,6,32),m,0,y,0);o.rotation.x=PI/2;return o}
 const gold=material('#d6a858',.51,.29),ink=material('#101b1e'),ruby=material('#c73342',.27,.28);
 const bone=material('#ffe7b4',.09,.31),jade=material('#27666b',.24,.29);
 const sceneLight=new T.HemisphereLight(0xfffbec,0x928184,1.62);scene.add(sceneLight);
 const key=place(scene,new T.DirectionalLight(0xffecd0,2.01),-5,10,4);
-key.castShadow=true;key.shadow.mapSize.set(1536,1536);
+key.castShadow=true;key.shadow.mapSize.set(1024,1024);
 Object.assign(key.shadow.camera,{left:-6.7,right:6.7,top:6.7,bottom:-6.7,near:.5,far:26});
 key.shadow.normalBias=.018;key.shadow.bias=-.00032;
 place(scene,new T.DirectionalLight(0xaddbeb,2.38),4,5,-6);
@@ -363,12 +363,248 @@ for(const color of ['w','b'])for(const type of 'prnbqk')for(const active of [fal
  const model=sculpt(type,color,active?ruby:color==='w'?bone:jade);
  models[color+type+(active?'!':'')]=model
 }
-let w,h,yaw=0,angle=.945,zoom=1,dirty=true;
+// Two seated figures, modelled in local coordinates looking along +Z.
+const ceramic=material('#fff2d7',.08,.32),onyx=material('#18101a',.04,.45),wine=material('#842338',.14,.42);
+const satin=material('#103d40',.15,.42),linen=material('#e7d8b8',.02,.76),chain=material('#ecc06d',.7,.28);
+function curve(p,m,r,...pts){
+ return mesh(p,new T.TubeGeometry(new T.CatmullRomCurve3(pts.map(a=>V(...a))),24,r,8),m)
+}
+function ovalRing(p,m,x,y,z,a,b,r){
+ const o=mesh(p,new T.TorusGeometry(a,r,8,48),m,x,y,z);o.scale.y=b/a;return o
+}
+// A continuous sculpted surface whose cross-section changes at each row.
+function form(p,m,rows,segments=48){
+ const g=new T.PlaneGeometry(1,1,segments,rows.length-1),pos=g.attributes.position;
+ rows.forEach(([y,rx,rz,z=0,x=0],j)=>{
+  for(let i=0;i<=segments;i++){
+   let t=i*tau/segments+PI;
+   pos.setXYZ(j*(segments+1)+i,x+rx*sin(t),y,z+rz*cos(t))
+  }
+ });
+ g.computeVertexNormals();m.side=T.DoubleSide;return mesh(p,g,m)
+}
+// Flattened, tapered locks follow a curved centre line.
+function lock(p,m,width,depth,...points){
+ const path=new T.CatmullRomCurve3(points.map(q=>V(...q))),g=new T.PlaneGeometry(1,1,12,18),pos=g.attributes.position;
+ for(let j=0;j<=18;j++){
+  const u=j/18,c=path.getPoint(u),t=path.getTangent(u),axis=V(t.y,-t.x,0).normalize();
+  const size=.012+Math.pow(sin(PI*(.16+.84*u)),.73);
+  for(let i=0;i<=12;i++){
+   const a=tau*i/12,v=c.clone().addScaledVector(axis,cos(a)*size*width);
+   pos.setXYZ(13*j+i,v.x,v.y,v.z+size*depth*sin(a))
+  }
+ }
+ g.computeVertexNormals();m.side=T.DoubleSide;mesh(p,g,m)
+}
+function player(color){
+ const blond=color==='b',body=group(scene),torso=group(body),head=group(torso,blond?.29:-.25,3.03,-5.19);
+ if(!blond)body.rotation.y=PI;
+ const skin=material(blond?'#e2a585':'#c87e60',.02,.61),flush=material(blond?'#b56550':'#914439',.01,.63);
+ const hair=material(blond?'#e1ad5b':'#211925',.07,.42),shadeHair=material(blond?'#98602e':'#110e18',.07,.55),shine=material(blond?'#f9ce80':'#3b2631',.08,.43);
+ const shirt=blond?linen:satin,trim=blond?ink:wine;
+ skin.emissive.set(blond?'#48221a':'#391a11');
+ const eyes=[],pupils=[];
+ const coat=group(torso,0,0,-6.18);
+ form(coat,shirt,[[-2,1.94,.9],[-.3,1.92,.94],[.78,2.1,1.03],[1.12,2.23,.965],[1.39,2.06,.824],[1.61,1.46,.712],[1.73,.58,.57],[1.74,0,0]]);
+ ball(coat,skin,0,1.91,.34,.58,.91,.591);
+ for(const s of [-1,1]){
+  const collar=ball(coat,trim,s*.68,1.35,.746,.392,.931,.156,-s*.64);
+  collar.rotation.z=-s*.68;
+  curve(coat,chain,.028,[s*.44,1.63,.91],[s*.42,1.1,1.01],[0,.764,1.048]);
+  if(blond)for(let j=0;j<2;j++)curve(coat,trim,.06,[s*(1.28+j*.21),1.5,.556],[s*(1.51+j*.19),1.096,.754],[s*(1.5+j*.19),.19,.651]);
+ }
+ ball(coat,chain,0,.71,1.082,.124,.175,.063);
+ ball(coat,ruby,0,.702,1.128,.078,.12,.049);
+ const faceRows=[[-1.34,.015,.02,.33],[-1.29,.32,.45,.32],[-1.15,.596,.694,.244],[-.91,.904,.877,.149],[-.59,1.145,1.06,.075],[-.29,1.247,1.156,.023],[.14,1.29,1.201],[.51,1.282,1.16],[.89,1.164,1.048],[1.21,.934,.87],[1.48,.527,.511],[1.58,0,0]];
+ form(head,skin,faceRows,64);
+ const faceZ=(x,y)=>{
+  let n=faceRows.findIndex(r=>r[0]>=y);n=Math.max(1,n);
+  const a=faceRows[n-1],b=faceRows[n],u=(y-a[0])/(b[0]-a[0]);
+  const mix=i=>(a[i]||0)*(1-u)+(b[i]||0)*u;
+  return mix(3)+mix(2)*Math.sqrt(Math.max(0,1-(x/mix(1))**2))
+ };
+ for(const s of [-1,1]){
+  ball(head,skin,s*1.244,-.239,.017,.249,.366,.187);
+  ball(head,flush,s*1.331,-.243,.166,.084,.179,.048);
+  ball(head,chain,s*1.335,-.521,.128,.09);
+  if(!blond){ovalRing(head,chain,s*1.355,-.706,.122,.131,.203,.024);ball(head,ceramic,s*1.35,-.899,.13,.099)}
+  const eye=group(head,s*.52,-.21,1.093);eye.rotation.y=s*.438;eye.rotation.x=.156;eyes.push(eye);
+  ball(eye,ceramic,0,0,0,.35,.205,.101);
+  const pupil=group(eye,-s*.028,-.036,.092);pupils.push(pupil);
+  ball(pupil,onyx,0,0,0,.15,.17,.045);
+  ball(pupil,blond?jade:material('#743b29'),0,-.008,.013,.134,.139,.043);
+  ball(pupil,onyx,0,.012,.031,.086,.114,.036);
+  ball(pupil,ceramic,-.046,.084,.062,.036);
+  curve(eye,onyx,.033,[-s*.334,-.025,.018],[-s*.183,.151,.036],[s*.106,.18,.056],[s*.311,.078,.03],[s*.398,.105,.004]);
+  curve(eye,flush,.016,[-s*.29,-.099,.011],[0,-.193,.019],[s*.244,-.12,.018]);
+  const brow=[.206,.402,.67,.897].map((x,j)=>{
+   const y=[.179,.239,.249,.182][j]+(s===1?.057:0);
+   return [s*x,y,faceZ(x,y)+.048]
+  });
+  lock(head,blond?shadeHair:onyx,.084,.048,...brow);
+  for(let j=0;j<4;j++){
+   let x=.62+.086*j,y=-.493+.046*(j%2);
+   ball(head,flush,s*x,y,faceZ(x,y),.02)
+  }
+  if(blond){
+   const spectacles=group(head,s*.544,-.303,1.265);spectacles.rotation.y=s*.18;
+   ovalRing(spectacles,chain,0,0,0,.487,.35,.026);
+   curve(head,chain,.022,[s*.99,-.291,1.175],[s*1.182,-.18,.726],[s*1.282,-.093,.091])
+  }
+ }
+ if(blond)curve(head,chain,.025,[-.083,-.26,1.335],[0,-.223,1.367],[.083,-.26,1.335]);
+ ball(head,skin,0,-.435,1.136,.14,.122,.136);
+ ball(head,flush,0,-.501,1.198,.069,.021,.045);
+ const lips=blond?material('#753730'):wine;
+ const smile=[[-.244,-.781],[-.1,-.799],[0,-.788],[.12,-.8],[.239,-.757]];
+ curve(head,lips,blond?.025:.042,...smile.map(([x,y])=>[x,y,faceZ(x,y)+.015]));
+ if(!blond)ball(head,lips,0,-.839,faceZ(0,-.839)+.01,.168,.051,.047);
+ ball(head,shadeHair,0,.46,-.38,1.426,1.388,1.242);
+ if(blond){
+  for(let s of [-1,1]){
+   for(let j=0;j<4;j++){
+    const x=1.13+j*.071;
+    lock(head,j%2?hair:shadeHair,.25,.178,[s*.54,1.25,.25],[s*x,1.04,.524-j*.15],[s*(1.21+j*.096),.61,.497-j*.164],[s*(1.16+j*.136),.039+j*.24,.424-j*.13])
+   }
+  }
+  ball(head,hair,-.06,1.083,-.07,1.38,.893,1.176);
+  for(let j=0;j<6;j++){
+   const x=(j-2.5)*.39;
+   lock(head,j%3?hair:shine,.398,.398,[x+.079,1.231,.371],[x-.19,1.648-.369*x*x,.366],[x+.187,1.862-.411*x*x,.252],[x+.402,2.079-.391*x*x+.117*sin(7.871*j),.044])
+  }
+  lock(head,hair,.442,.283,[-.168,1.526,.475],[-.832,1.289,.862],[-1.188,.959,.709],[-1.52,1.084,.472]);
+  lock(head,shine,.32,.228,[-.238,1.515,.682],[-.734,1.296,1.012],[-1.037,.929,.826],[-1.15,.401,.739]);
+  lock(head,hair,.332,.276,[-.195,1.459,.748],[-.581,1.251,1.041],[-.689,.881,1.01],[-.484,.545,1.176]);
+  lock(head,hair,.422,.375,[.006,1.664,.673],[.727,1.36,.759],[1.124,.888,.637],[1.22,.29,.581]);
+  lock(head,shine,.341,.265,[-.392,1.537,.794],[.227,1.324,1.043],[.855,.895,.953],[1.008,.412,.794]);
+  lock(head,hair,.32,.266,[-.447,1.414,.81],[-.171,1.196,1.076],[.411,.914,1.092],[.69,.631,.97]);
+  lock(head,shine,.19,.155,[-.31,1.377,.997],[-.326,.937,1.181],[-.017,.692,1.284],[.055,.337,1.278])
+ }else{
+  ball(head,hair,-.481,1.549,-.588,.918,.832,.842);
+  ovalRing(head,chain,-.481,1.499,.015,.62,.444,.043);
+  for(let s of [-1,1]){
+   for(let j=0;j<4;j++){
+    lock(head,j===1?shine:hair,.344,.267,[.217,1.466,.583-j*.146],[s*.787,1.079,.943-j*.154],[s*1.258,.4,.605-j*.169],[s*1.273,-1.082,-.127-j*.13])
+   }
+   lock(head,hair,.147,.088,[s*.907,.877,.905],[s*1.074,.12,.818],[s*.99,-.631,.721],[s*1.1,-1.491,.502])
+  }
+  lock(head,hair,.247,.199,[.418,1.387,.71],[.144,1.152,.936],[-.51,.687,1.057],[-1.18,.35,.604]);
+  lock(head,shine,.044,.033,[.18,1.226,.904],[-.36,.958,1.096],[-.744,.675,.922],[-1.172,.376,.623])
+ }
+ const arms=[],armGroups=[];
+ function limb(p,m,r1,r2){
+  const bone=mesh(p,new T.CylinderGeometry(r2,r1,1,18),m);
+  return (a,b)=>{
+   const dir=b.clone().sub(a);
+   bone.position.copy(a).lerp(b,.5);bone.scale.y=dir.length();
+   bone.quaternion.setFromUnitVectors(V(0,1,0),dir.normalize())
+  }
+ }
+ for(const s of [-1,1]){
+  const armRoot=group(body);armGroups.push(armRoot);
+  const palm=group(armRoot),fingerL=material(blond?'#d59176':'#99354a');
+  ball(palm,skin,0,.699,-.107,.394,.354,.344);
+  const digits=[];
+  for(let i=0;i<5;i++){
+   const finger=group(palm),r=i===0?.114:.094-i*.004;
+   const path=i===0?[[0,.71,0],[.104,.44,.089],[.091,.159,.137],[0,0,.148]]:[[0,.71,0],[-.081,.54,.141],[-.108,.217,.173],[0,0,.163]];
+   curve(finger,skin,r,...path);ball(finger,skin,...path.at(-1),r);
+   ball(finger,fingerL,0,.039,path.at(-1)[2]+r*.86,r*.591,r*.76,.019);
+   if(i===2)ovalRing(finger,chain,-.091,.383,.157,r*1.065,r*1.065,.019).rotation.x=1.54;
+   digits.push(finger)
+  }
+  const upper=limb(armRoot,shirt,.52,.411),cuff=limb(armRoot,trim,.439,.415),lower=limb(armRoot,skin,.377,.26);
+  const shoulder=ball(armRoot,shirt,0,0,0,.528),elbow=ball(armRoot,trim,0,0,0,.424),wrist=ball(armRoot,skin,0,0,0,.277);
+  const bracelet=limb(armRoot,chain,.301,.301);
+  arms.push((amount,point,grip,reach)=>{
+   const chin=s===(blond?1:-1);
+   const a=V(1.824*s,1.041,-6.01+reach);
+   const rest=chin?V(s*1.12,1.697,-4.845+reach):V(s*2.175,-.327,-4.897);
+   const rise=chin?.606:1.623;
+   if(!torso.visible)rest.set(s*2,-.36,-7);
+   palm.position.copy(rest).lerp(point,amount);
+   palm.position.y+=rise*sin(PI*amount);
+   palm.rotation.y=-s*.43*(1-amount);
+   palm.rotation.x=(chin?2.67:-1.32)*(1-amount);
+   palm.rotation.z=(chin?s*.27:-s*.749)*(1-amount);
+   palm.updateMatrix();
+   const c=V(0,.774,-.379).applyMatrix4(palm.matrix);
+   const b=a.clone().lerp(c,.483);
+   b.x+=s*(1.20-.192*amount);
+   b.y+=.52*amount;
+   b.y=Math.max(-.014,b.y-(1-amount)*(chin?1.341:.762));
+   if(!torso.visible)b.set(s*2.92,1.03,-6.13);
+   b.z-=.426*(1-amount);
+   shoulder.position.copy(a);elbow.position.copy(b);wrist.position.copy(c);
+   upper(a,b);cuff(a.clone().lerp(b,.829),b);lower(b,c);bracelet(b.clone().lerp(c,.835),b.clone().lerp(c,.882));
+   digits.forEach((f,i)=>{
+    const spread=.367-grip*.114;
+    f.position.set(i===0?spread:-spread+(i-1)*.155,i<=1?0:.059*i,i===0?-.105:.026-(i-1)*.158);
+    f.rotation.z=i===0?.182:i===1?-.145:-.23+(i-2)*.103;
+    f.rotation.x=(i<=1?0:-.116*i)+(1-amount)*(chin?.4:.23)
+   })
+  })
+ }
+ body.traverse(o=>{if(o.isMesh){o.castShadow=false;o.receiveShadow=false}});
+ return function pose(t,move){
+  const facing=(blond?1:-1)*cos(yaw);
+  const acting=move&&move.color===color;
+  const amount=acting?move.amount:0;
+  const local=acting?move.point.clone().multiply(V(blond?1:-1,1,blond?1:-1)):V();
+  const near=facing<=-.68;
+  const show=angle<1.29&&portraits&&(!near||amount>0);
+  body.visible=show;
+  if(!show)return;
+  torso.visible=!near;
+  armGroups.forEach((arm,j)=>arm.visible=!near||move.hand===j);
+  const fade=near?1:T.MathUtils.smoothstep(facing,-.68,-.21);
+  body.position.y=-6.4*(1-fade);
+  const look=actedSquare();
+  const x=look[0]*(blond?1:-1);
+  const dz=amount*Math.max(0,local.z+3)*.285;
+  head.position.x=(blond?.29:-.25)-amount*((move?.hand??1)?1:-1)*.61;
+  head.position.y=3.066+.079*amount;
+  torso.position.z=dz;torso.position.y=-dz*.138;
+  head.rotation.order='YXZ';
+  head.rotation.y=.052*x+.058*sin(t*.83);
+  head.rotation.x=.026+.084*amount+.028*sin(t*1.72);
+  head.rotation.z=(blond?-.084:.096)+.033*sin(t*1.68);
+  const blink=1-.957*Math.exp(-(((t%4.1-3.72)/.094)**2));
+  eyes.forEach((e,j)=>{e.scale.y=blink;pupils[j].position.x=(j?-.021:.021)+x*.016});
+  arms.forEach((arm,j)=>arm(acting&&move.hand===j?amount:0,local,acting?move.grip:0,dz))
+ }
+}
+function actedSquare(){
+ const square=selected||history.at(-1)?.to;
+ return square?xz(square):[0,0]
+}
+const players=[player('b'),player('w')];
+const wood=material('#392024',.04,.74);
+const desk=mesh(scene,new T.CylinderGeometry(7.75,7.72,.35,96),wood,0,-.635,0);
+desk.scale.z=.835;desk.castShadow=false;
+const rim=ring(scene,gold,-.456,7.486,.023);rim.scale.y=.835;
+
+let portraits=true,w,h,yaw=0,angle=.535,zoom=1,dirty=true;
 function resize(){
  w=stage.clientWidth;h=stage.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;dirty=true
 }
 new ResizeObserver(resize).observe(stage);resize();
 function framing(yaw){
+ if(portraits&&angle<1.29){
+  const d=V(sin(yaw)*cos(angle),sin(angle),cos(yaw)*cos(angle)),right=V(cos(yaw),0,-sin(yaw)),up=d.clone().cross(right);
+  const f=Math.tan(PI*camera.fov/360);
+  let high=0,low=0,dist=0;
+  function fit(p,checkX=true){
+   const depth=p.dot(d);
+   high=Math.max(high,p.dot(up)+depth*f);low=Math.max(low,-p.dot(up)+depth*f);
+   if(checkX)dist=Math.max(dist,depth+Math.abs(p.dot(right))/f/camera.aspect)
+  }
+  for(const s of [-1,1])for(const j of [-1,1]){
+   fit(V(s*4.45,-.51,j*4.45));fit(V(s*3.83,1.72,j*3.7))
+  }
+  fit(V(0,5.19,cos(yaw)<0?5.7:-5.7),false);
+  return {dist:Math.max(dist,(high+low)/(2*f)),target:up.multiplyScalar((high-low)/2),d}
+ }
  const d=V(sin(yaw)*cos(angle),sin(angle),cos(yaw)*cos(angle)),right=V(cos(yaw),0,-sin(yaw)),up=d.clone().cross(right);
  const f=Math.tan(PI*camera.fov/360),target=V(.32*sin(yaw),.37,.32*cos(yaw));
  let dist=1;
@@ -378,7 +614,8 @@ function framing(yaw){
  }
  return {dist,target,d}
 }
-function cameraPose(){
+function cameraPose(action){
+ camera.fov=portraits&&angle<1.29?38:29;rim.visible=desk.visible=portraits&&angle<1.29;
  let {dist,target,d}=framing(yaw);
  // Keep the diagonal framing across the middle of a half-turn so the
  // camera only pulls back once, even as two corners cross the screen.
@@ -386,6 +623,13 @@ function cameraPose(){
   const progress=(yaw-orbit.from)/orbit.delta;
   const ease=T.MathUtils.smoothstep(Math.min(progress,1-progress),0,.25);
   dist=Math.max(dist,T.MathUtils.lerp(framing(0).dist,framing(PI/4).dist,ease))
+ }
+ // Move in during the grasp, keeping the face and the hand in the frame.
+ if(action?.amount && zoom<=1.06 && Math.abs(cos(yaw))>.75){
+  const k=action.amount*(1-.129*Math.abs(action.point.x));
+  const right=V(cos(yaw),0,-sin(yaw)),up=d.clone().cross(right);
+  target.addScaledVector(up,.938*k).addScaledVector(right,action.point.dot(right)*.16*k);
+  dist*=1-.219*k
  }
  camera.position.copy(target).addScaledVector(d,dist*1.035/zoom);camera.lookAt(target);camera.updateProjectionMatrix()
 }
@@ -494,11 +738,12 @@ function rebuild(){
  for(const row of game.board())for(const p of row){
   if(!p)continue;
   if(p.type==='k'&&game.turn()===p.color&&game.isCheck())mark(p.square,'check');
-  const [x,z]=xz(p.square),o=models[p.color+p.type+(selected===p.square?'!':'')].clone();
+  const sculptType=flight&&p.square===flight.to?flight.type:p.type;
+  const [x,z]=xz(p.square),o=models[p.color+sculptType+(selected===p.square?'!':'')].clone();
   o.traverse(node=>node.userData.sq=p.square);
   place(pieces,o,x,selected===p.square?.12:.009,z);
   const shadow=place(marks,new T.Mesh(disc,shade),x,.021,z);shadow.rotation.x=-PI/2;
-  if(flight&&p.square===flight.to)flight.object=o
+  if(flight&&p.square===flight.to){flight.object=o;flight.shadow=shadow}
  }
  dirty=true
 }
@@ -571,9 +816,10 @@ function viewUI(){
  $('viewName').textContent=orbit?'切換中…':front+' · '+(mode===0?'自動切換':'固定視角');
  $('stage').dataset.view=orbit?'moving':cos(yaw)<0?'black':'white';
  $('stage').dataset.turn=game.turn();
- $('stage').dataset.phase=flight?'piece':orbit?'camera':result?'over':game.turn()==='b'?'computer':'player';
+ $('stage').dataset.phase=orbit?'camera':flight?'piece':result?'over':game.turn()==='b'?'computer':'player';
  [...$('follow').children].forEach((b,i)=>b.setAttribute('aria-pressed',mode===i));
- $('perspective').setAttribute('aria-pressed',angle<1.5);
+ $('perspective').setAttribute('aria-pressed',portraits&&angle<1.29);
+ $('boardOnly').setAttribute('aria-pressed',!portraits&&angle<1.29);
  $('aerial').setAttribute('aria-pressed',angle>=1.5)
 }
 function faceTurn(instant=false){
@@ -587,9 +833,10 @@ function faceTurn(instant=false){
  dirty=true;viewUI()
 }
 function setAngle(a){
- angle=a;zoom=1;faceTurn(true)
+ portraits=a===.535;angle=a;zoom=1;faceTurn(true)
 }
-$('perspective').onclick=$('reset').onclick=()=>setAngle(.945);
+$('perspective').onclick=$('reset').onclick=()=>setAngle(.535);
+$('boardOnly').onclick=()=>setAngle(.945);
 $('aerial').onclick=$('top').onclick=()=>setAngle(1.55);
 $('mute').onclick=()=>$('sound').click();
 [...$('follow').children].forEach((b,i)=>b.onclick=()=>{mode=i;save();faceTurn()});
@@ -627,8 +874,8 @@ function think(){
 }
 function play(m){
  const move=game.move(m);history.push(move);logPage=Math.floor((history.length-1)/10);
- selected=null;options=[];flight={from:move.from,to:move.to,start:performance.now()};
- rebuild();report();ping(move.captured?269:move.color==='w'?510:394);think()
+ selected=null;options=[];flight={from:move.from,to:move.to,color:move.color,type:move.piece,promotion:move.promotion,start:null};
+ rebuild();report();faceTurn();think()
 }
 function clearSelection(){selected=null;options=[];rebuild();report()}
 function choose(s){
@@ -668,6 +915,8 @@ function hit(e){
  const piece=ray.intersectObjects(pieces.children,true)[0]?.object.userData.sq;
  if(options.some(o=>o.to===tile))return tile;
  if(piece&&options.some(o=>o.to===piece))return piece;
+ // At a low angle, a tall king can overlap the pawn on the next rank.
+ if(tile&&game.get(tile)?.color==='w')return tile;
  return piece||tile
 }
 let start=null;
@@ -693,26 +942,48 @@ canvas.onpointerup=e=>{
 };
 canvas.onlostpointercapture=canvas.onpointercancel=e=>points.delete(e.pointerId);
 canvas.onwheel=e=>{e.preventDefault();zoom=clamp(zoom*Math.exp(-e.deltaY*.001),.7,2.35);dirty=true};
+let lastDraw=0;
 function frame(now){
  // Hold a full view of the computer's seat even if the worker answered early.
  if(!flight&&!orbit&&reply&&now>=readyAt&&!$('modal').open){
   const m=reply;reply=null;play(m)
  }
- if(!dirty&&!flight&&!orbit)return;
- if(flight){
-  renderer.shadowMap.needsUpdate=true;
-  const t=clamp((now-flight.start)/325,0,1),u=t*t*(3-2*t);
-  const [a,b]=xz(flight.from),[c,d]=xz(flight.to);
-  flight.object.position.set(a+(c-a)*u,.009+.37*sin(PI*t),b+(d-b)*u);
-  if(t===1){flight=null;faceTurn()}
- }
- if(orbit&&!flight){
+ if(!dirty&&!flight&&!orbit&&(reduce.matches||!portraits||angle>=1.29||now-lastDraw<74))return;
+ lastDraw=now;let action=null;
+ if(orbit){
   orbit.start??=now;
   const t=clamp((now-orbit.start)/orbit.duration,0,1);
   yaw=orbit.from+orbit.delta*(.5-.5*cos(PI*t));
   if(t===1){yaw=orbit.goal;orbit=null;readyAt=now+850;viewUI()}
  }
- cameraPose();renderer.render(scene,camera);dirty=false
+ if(flight){
+  const f=flight;
+  if(!orbit){
+   f.start??=now;
+   f.elapsed=(f.elapsed||0)+Math.min(190,Math.max(0,now-f.start));
+   f.start=now
+  }
+  const close=portraits&&angle<1.29&&!reduce.matches;
+  const elapsed=f.elapsed||0;
+  const t=Math.min(1,elapsed/(close?1450:325));
+  const smooth=T.MathUtils.smoothstep;
+  const u=close?smooth(t,.31,.71):smooth(t,0,1);
+  const [a,b]=xz(f.from),[c,d]=xz(f.to);
+  const lift=close?1.29*(smooth(t,.26,.451)-smooth(t,.59,.75)):.37*sin(PI*u);
+  f.object.position.set(a+(c-a)*u,.009+lift,b+(d-b)*u);
+  f.shadow.position.set(f.object.position.x,.021,f.object.position.z);
+  const reach=smooth(t,0,.233)-smooth(t,.772,1);
+  action={color:f.color,hand:(a+c)*(f.color==='b'?1:-1)>0?1:0,
+   point:f.object.position.clone().add(V(0,({p:.69,n:.93,r:.849,b:1.054,k:1.212,q:1.13})[f.type],0)),
+   amount:close?reach:0,grip:smooth(t,.175,.26)-smooth(t,.75,.82)};
+  if(!f.landed&&t>=(close?.745:.98)){
+   f.landed=true;ping(history.at(-1).captured?269:f.color==='w'?510:394)
+  }
+  if(u>0||t===1)renderer.shadowMap.needsUpdate=true;
+  if(t===1){flight=null;if(f.promotion)rebuild();readyAt=now+(mode===0?850:500);viewUI()}
+ }
+ for(const pose of players)pose(reduce.matches?0:now*.001,action);
+ cameraPose(action);renderer.render(scene,camera);dirty=false
 }
 logPage=Math.max(0,Math.floor((history.length-1)/10));rebuild();report();faceTurn(true);think();$('load').remove();renderer.setAnimationLoop(frame);
 }catch(e){console.error(e);$('load').textContent='棋盤載入失敗，請確認網路與瀏覽器的 WebGL 2 支援後重新整理。'}
