@@ -135,3 +135,34 @@ nav{top:2.5vh;gap:7px}
 @media(max-height:500px) and (orientation:landscape){
  #hud.inside #map{bottom:32vh}
 }
+#links{display:flex;align-items:center;gap:1em}
+#browse{color:var(--gold);font-size:clamp(13px,1.14em,22px)}
+#stories p{font-size:14px;color:#dae6ec}
+#chapterList button{font:600 17px var(--serif);padding:.74em .45em;width:100%;border-bottom:1px solid #fbe6be40;text-shadow:0 1px 4px black}
+#chapterList b{color:var(--gold);font:14px monospace}
+#chapterList em{margin-left:auto;font:400 14px var(--serif);color:#efcf92}
+#stories:not([hidden])~#action{margin:16px auto 0}
+@media(max-aspect-ratio:1/1){
+ #links{margin-bottom:6.3vh}
+ #help{margin-bottom:0}
+ #alert{font-size:clamp(12px,3.6vw,17px);letter-spacing:.06em}
+}
+@media(max-width:385px),(max-height:570px){
+ #chapterList button{font-size:14px;letter-spacing:.05em}
+ #stories p,#chapterList em{font-size:12px}
+}
+@media(max-height:510px) and (orientation:landscape){
+ #browse{font-size:11px}
+ #chapterList button{padding:.22em .4em}
+ #stories:not([hidden])~#action{margin-top:8px}
+ #stories p{margin:6px auto}
+}
+#chapterIntro canvas{display:block;width:100%;height:auto;max-height:33vh;object-fit:contain;background:radial-gradient(ellipse at bottom,#a73c2766,transparent 68%)}
+#chapterIntro p{font-size:15px;line-height:1.7;color:#dbe7ee}
+@media(max-height:510px){
+ #chapterIntro p{font-size:13px;margin:.5em}
+}
+section:has(#chapterIntro:not([hidden])) h2{font-size:min(6.1vw,26px);letter-spacing:.12em}
+@media(max-height:510px) and (orientation:landscape){
+ section:has(#chapterIntro:not([hidden])) h2{font-size:20px}
+}

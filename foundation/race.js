@@ -155,7 +155,7 @@ function save(key,value){
 }
 let formula=setting('car','formula')==='formula',inside=setting('camera','inside')==='inside'
 let assist=setting('assist','on')==='on',guided=setting('guide','on')==='on'
-let splits=[],bestSplits=[],lastMark=0
+let splits=[],bestSplits=[],lastMark=0,trial=null
 function chooseCar(single){
  formula=single
  save('car',formula?'formula':'classic')
@@ -259,37 +259,61 @@ function time(s){
 chooseCar(formula);setOptions()
 function show(mode){
  state=mode
- let dialog=['help','pause','finish'].includes(mode)
- $('home').hidden=!['home','help'].includes(mode);$('hud').hidden=!$('home').hidden||dialog
+ let dialog=['intro','help','pause','finish','chapters'].includes(mode)
+ $('home').hidden=!['intro','home','help','chapters'].includes(mode);$('hud').hidden=!$('home').hidden||dialog
  $('overlay').hidden=!dialog;$('hold').hidden=$('hud').hidden
  $('camera').hidden=!formula||$('hud').hidden
  $('assists').hidden=mode!=='pause'||!formula
  $('best').textContent=record?time(record):'--:--.---'
  if(dialog){
-  $('heading').textContent={help:'操作說明',pause:'競速暫停',finish:'完賽'}[mode]
+  $('chapterIntro').hidden=mode!=='intro'
+  $('heading').textContent=mode==='intro'?trial.name+'・'+trial.label:{help:'操作說明',pause:'競速暫停',finish:trial?'試駕完成':'完賽',chapters:'章節試駕'}[mode]
+  $('stories').hidden=mode!=='chapters'
   $('instructions').hidden=mode!=='help'
-  $('retry').hidden=mode!=='pause';$('quit').hidden=mode==='help'
-  $('action').textContent={help:'知道了',pause:'繼續競速',finish:'再挑戰'}[mode]
-  $('result').hidden=mode==='help'
-  $('result').innerHTML=(mode==='finish'?'蘭若寺環道':zones[zone(pos)])+' ・ '+(pos/1000).toFixed(2)+' km<strong>'+time(elapsed)+'</strong>'+(mode==='finish'?(newBest?'刷新個人最佳紀錄':'個人最佳　'+time(record)):'')+'<br>拾取狐火　'+fire+' / '+flames.length+(mode==='finish'?sectorTable():'')
+  $('retry').hidden=mode!=='pause'&&!(trial&&mode==='finish')
+  $('retry').textContent=mode==='pause'?'重新開始':'選擇其他章節'
+  $('quit').hidden=mode==='help'||mode==='chapters'
+  $('action').textContent={intro:'開始試駕',help:'知道了',pause:'繼續競速',finish:'再挑戰',chapters:'返回主畫面'}[mode]
+  $('result').hidden=mode!=='pause'&&mode!=='finish'
+  const name=trial?trial.name+'・'+trial.label:mode==='finish'?'蘭若寺環道':tales.area(pos)
+  const count=trial?flames.filter(([s])=>s>trial.from&&s<=trial.to).length:flames.length
+  const stats=(!trial||trial.name==='勞山道士')?'　金符 '+tales.charms+' / 3':''
+  const summary=mode==='finish'&&!trial?(newBest?'刷新個人最佳紀錄':'個人最佳　'+time(record))+sectorTable():''
+  $('result').innerHTML=name+'<strong>'+time(elapsed)+'</strong>'+summary+'狐火 '+fire+' / '+count+stats
  }
  if(mode!=='race')clearKeys()
  if(dialog)$('overlay').querySelector('section').scrollTop=0
  document.activeElement?.blur()
  motor()
 }
-function start(){
+function start(chapter=null){
  initSound()
- pos=speed=offset=steering=elapsed=boost=hit=fire=0
+ trial=chapter
+ tales.reset()
+ $('splits').hidden=!!trial
+ speed=offset=steering=elapsed=boost=hit=fire=0
+ pos=trial?.from??0
  gear=1;rpm=0;braking=false;brakeDuration=0;splits=[];lastMark=0;showSplits()
  countdown=3;previous=performance.now()
  show('ready');chime(440)
 }
 function pause(){if(['race','ready'].includes(state))show('pause')}
 function resume(){previous=performance.now();show(countdown>0?'ready':'race')}
-$('start').onclick=start;$('help').onclick=()=>show('help')
-$('hold').onclick=pause;$('retry').onclick=start;$('quit').onclick=()=>show('home')
-$('action').onclick=()=>state==='help'?show('home'):state==='pause'?resume():start()
+function home(){trial=null;show('home')}
+function chapters(){trial=null;show('chapters')}
+tales.chapters.forEach((chapter,i)=>{
+ const button=document.createElement('button')
+ button.innerHTML='<b>0'+(i+1)+'</b><span>'+chapter.name+'</span><em>'+chapter.label+'</em>›'
+ button.onclick=()=>start(chapter)
+ $('chapterList').append(button)
+})
+$('start').onclick=()=>start()
+$('help').onclick=()=>show('help')
+$('browse').onclick=chapters
+$('hold').onclick=pause
+$('retry').onclick=()=>state==='pause'?start(trial):chapters()
+$('quit').onclick=home
+$('action').onclick=()=>state==='pause'?resume():['intro','finish'].includes(state)?start(trial):home()
 $('audio').onclick=()=>{
  initSound();muted=!muted;motor();chime(659)
  $('audio').querySelector('use').setAttribute('href',muted?'#silent':'#sound')
@@ -307,7 +331,7 @@ window.onkeydown=e=>{
  if(e.code.startsWith('Arrow'))e.preventDefault()
  if(!e.repeat){
   if(e.code==='KeyC')switchCamera()
-  if(e.code==='Escape'||e.code==='KeyP')state==='pause'?resume():state==='help'?show('home'):pause()
+  if(e.code==='Escape'||e.code==='KeyP')state==='pause'?resume():['intro','help','chapters'].includes(state)?home():pause()
   if(e.code==='Enter'&&document.activeElement===document.body)state==='home'?start():!$('overlay').hidden&&$('action').click()
  }
  keys[e.code]=true
@@ -318,7 +342,12 @@ for(let b of document.querySelectorAll('[data-key]')){
  b.onlostpointercapture=b.onpointerup=b.onpointercancel=()=>{keys[b.dataset.key]=false;b.classList.remove('pressed')}
  b.oncontextmenu=e=>e.preventDefault()
 }
-show('home')
+const requested=new URLSearchParams(location.search).get('story')
+trial=tales.chapters.find(item=>item.key&&item.key===requested)??null
+if(trial){
+ tales.preview(trial)
+ show('intro')
+}else show('home')
 // Metres, seconds, m/s. Unit steering counters lateral drift on bends.
 function step(dt){
  if(state==='ready'){
@@ -345,15 +374,18 @@ function step(dt){
   if(hit<=0&&speed>25){hit=.65;speed*=.77;boost=0;chime(82,.3)}
  }
  let before=pos;pos+=speed*dt;elapsed+=dt
- markSector()
+ if(!trial)markSector()
+ tales.event(before,pos)
  for(let [s,x] of flames){
   if(before<s&&pos>=s&&abs((formula?line[s]:x)-offset)<1.78){
    boost=2.7;fire++;chime(659);chime(988,.6,.1)
   }
  }
- if(pos>=L){
-  elapsed-=(pos-L)/speed;pos=L;newBest=!record||elapsed<record
-  storeLap()
+ const end=trial?.to??L
+ if(pos>=end){
+  elapsed-=(pos-end)/speed;pos=end
+  newBest=!trial&&(!record||elapsed<record)
+  if(!trial)storeLap()
   show('finish');[440,554,659,880].forEach((f,i)=>chime(f,1,i*.15))
  }
 }
@@ -365,7 +397,7 @@ function minimap(){
  map.lineWidth=14;map.strokeStyle='#03101dbb';map.stroke()
  map.lineWidth=6;map.strokeStyle='#fbead3ad';map.stroke()
  map.beginPath()
- for(let i=0;i<pos;i+=8)map.lineTo(...path[i])
+ for(let i=trial?.from??0;i<pos;i+=8)map.lineTo(...path[i])
  map.strokeStyle='#ffa965';map.stroke()
  for(let i of [2800,5600]){
   map.fillStyle='#ffdc85';map.beginPath();map.arc(...path[i],6,0,TAU);map.fill()
@@ -480,6 +512,7 @@ function render(t){
  if(area===3||area===1){
   c.globalAlpha=clamp(min(q%1680,1680-q%1680)/140,0,1);c.fillStyle=area===3?'#67122c56':'#03393948';c.fillRect(0,0,W,H);c.globalAlpha=1
  }
+ tales.backdrop(q)
  spirits(area,t,pan)
  // Integrate heading changes in camera space.
  let dx=0
@@ -498,6 +531,8 @@ function render(t){
   }
   c.drawImage(formula?circuit.canvas:road.canvas,0,1023-(floor(wrap(q+d)*64)%1024),768,1,x-scale*6.25,y,scale*12.5,1)
  }
+ const view={idx,frac,base,horizon,focus,cam}
+ tales.tunnel(view)
  if(formula&&guided)raceLine(idx,frac,focus,base,horizon,cam)
  // Continuous stone balustrade with gilded edge and marker posts.
  function rail(x,y,z,X,Y,Z,side){
@@ -508,17 +543,20 @@ function render(t){
   c.fillStyle='#526275';c.fillRect(x-.21*z,y-z,.42*z,.12*z)
   c.fillStyle='#ffcf7b';c.fillRect(x-.1*z,y-z*.85,.2*z,.18*z)
  }
+ let clipEnd=tales.sightline(view)
  for(let j=360;j>=-10;j--){
   let d=j-frac
   if(d+base<(cockpit ? .1 : 1.4))break
   let m=wrap(idx+j),z=F/(d+base),y=horizon+cam*z,x=focus+(j>=0?centers[j]:-offset)*z
+  if(m===clipEnd){c.restore();clipEnd=-1}
   let region=zone(m)
   c.globalAlpha=clamp((360-d)/230,0,1)
   if(m%8===0||d+base<(cockpit ? 1.1 : 2.4)){
    let n=8-m%8,Z=F/(d+base+n),Y=horizon+cam*Z,X=focus+(j+n>=0?centers[j+n]:-offset)*Z
    for(let side of [-1,1])rail(x+side*z*6.17,y,z,X+side*Z*6.17,Y,Z,side)
   }
-  if(m%12===0&&d>-3){
+  const clear=tales.clearing(m)
+  if(!clear&&m%12===0&&d>-3){
    for(let side of [-1,1]){
     let r=sin(m*35+side*5),px=x+side*z*(11+3*r)
     if(region===3&&m%24===0||region!==1&&m%120===0&&side*r>-.4){
@@ -533,12 +571,12 @@ function render(t){
     }
    }
   }
-  if(m%240===96){
+  if(!clear&&m%240===96&&region===1){
    let side=sin(m)>0?1:-1
    glow(cyan,x+side*8.8*z,y-2*z,5*z,5*z,.6)
    sprite(5,x+side*8.8*z,y-.18*z,4.7*z,4.5*z,side<0)
   }
-  if(m%(region===3?12:24)===0&&d>-4){
+  if(!tales.inside(m)&&m%(clear?48:region===3?12:24)===0&&d>-4){
    for(let side of [-1,1]){
     let xx=x+side*z*6.5
     if(xx<-2*z||xx>W+2*z)continue
@@ -553,7 +591,8 @@ function render(t){
     }
    }
   }
-  if(m%560===32&&d>-2)sprite(2,x,y+.09*z,z*24.7,z*15.9)
+  if(d+base>1.1)tales.prop(m,x,y,z,d,t)
+  if(!clear&&m%560===32&&d>-2)sprite(2,x,y+.09*z,z*24.7,z*15.9)
   if(formula&&m%2800===0&&m!==0&&y<=H){
    c.fillStyle='#ffe3a6';c.fillRect(x-6*z,y,12*z,max(1,.22*z*z/F*cam))
   }
@@ -568,7 +607,9 @@ function render(t){
    flame(xx,y-.44*z,z*.98,t)
   }
  }
+ if(clipEnd>=0)c.restore()
  c.globalAlpha=1
+ tales.actors(t,cockpit)
  let cw=min(H*.28,W*.46),cy=H*.83,cx=focus
  if(boost>0){
   if(!cockpit)glow(cyan,cx,cy,cw*1.2,cw*.6,.72)
@@ -599,9 +640,10 @@ function render(t){
  }
  if(hit>.32){c.fillStyle='rgba(245,43,13,'+(hit-.32)*.46+')';c.fillRect(0,0,W,H)}
  minimap()
- $('timer').textContent=time(elapsed);$('area').textContent=zones[area]
- $('bar').style.width=pos/L*100+'%'
- $('distance').textContent=(pos/1000).toFixed(2)+' / 8.40 km'
+ $('timer').textContent=time(elapsed);$('area').textContent=tales.area(q)
+ const run=pos-(trial?.from??0),total=trial?trial.to-trial.from:L
+ $('bar').style.width=run/total*100+'%'
+ $('distance').textContent=(trial?'試駕　':'')+(run/1000).toFixed(2)+' / '+(total/1000).toFixed(2)+' km'
  $('speed').textContent=Math.round(speed*3.6)
  $('speed').style.color=boost?'#8efffb':'white'
  $('gear').textContent=speed>0?gear:'N'
@@ -613,13 +655,19 @@ function render(t){
  }
  $('count').textContent=countdown>0?(formula?'':Math.ceil(countdown)):elapsed<.77?'出發':''
  let entry=pos%1680
- let legend=['','青鳳林 ・ 狐火引路','羅剎海市 ・ 燈影浮空','畫皮鬼街 ・ 百鬼夜行','蘭若歸途 ・ 小倩候月']
+ let legend=['','青鳳・狐腹幻境','羅剎海市・燈影浮空','畫皮鬼街・百鬼夜行','勞山道士・穿牆術']
  $('alert').textContent=hit?'擦碰護欄':entry<195&&area?legend[area]:boost?'狐火加速':!speed&&elapsed>1?'按住油門 ↑ 起步':countdown>0?'按住油門準備起步':pos>25&&pos<113?'拾取青色狐火加速':pos>L-270?'即將抵達蘭若寺':''
  $('alert').style.color=hit?'#ffb299':boost?'#8efffb':'#ffe0ae'
  if(!hit&&formula&&braking&&brakeDuration<1.1&&speed>0&&!(entry<195&&area)){
   $('alert').textContent=keys.ArrowDown||keys.KeyS?'煞車':'輔助煞車'
   $('alert').style.color='#ffb699'
  }
+ const caption=tales.caption()
+ if(caption&&countdown<=0&&!hit&&speed){
+  $('alert').textContent=caption
+  $('alert').style.color='#ffe6ac'
+ }
+ if(!hit&&pos>=1518&&pos<1640&&elapsed>1)$('alert').textContent=''
  if(!hit&&splits.length&&elapsed-lastMark<3){
   const {value,diff,grade}=splits.at(-1)
   $('alert').textContent='S'+splits.length+'　'+time(value)+(diff?'　'+(diff>0?'+':'')+diff.toFixed(3):'')
