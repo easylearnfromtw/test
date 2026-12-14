@@ -44,9 +44,16 @@ hr{border:0;border-top:1px solid #ebe5db;margin:24px 0 20px}
 #focus button{background:transparent;padding:9px 13px;border-radius:22px;font-size:13px}
 #focus [aria-pressed=true]{background:#302a26}
 @media(max-width:730px){section{height:clamp(350px,52svh,500px)}#focus button{padding:7px 10px;font-size:12px}footer{margin-top:8px}}
+nav{display:flex;border-radius:25px;gap:3px;padding:4px;background:#fffaf2;border:1px solid #ded6ca;font:600 14px Arial,sans-serif;position:absolute;left:50%;transform:translateX(-50%)}
+nav a{padding:9px 23px;text-decoration:none;color:inherit;border-radius:30px;white-space:nowrap}
+nav a[aria-current]{background:#302a26;color:#fffaf2}
+nav a:hover{color:#bf673d}
+@media(max-width:730px){.logo small{display:none}nav{font-size:12px;position:static;transform:none}nav a{padding:7px 12px}}
+@media(max-width:440px){header{width:95%}.logo{gap:4px;font-size:18px}.tools button{width:31px;height:31px}nav a{padding:7px 9px}}
+@media(max-width:359px){.logo{font-size:0}}
 </style>
 <header><div class="logo"><svg style="width:40px;height:40px" viewBox="0 0 40 40" stroke="none"><path fill="#2b2623" d="M3 23L5 5Q6 2 16 12H24Q35 2 35 5L37 23C40 40 0 40 3 23"/><path fill="#ffcf74" d="M9 20Q17 21 18 26Q11 27 9 20M31 20Q23 21 22 26Q29 27 31 20" style="stroke:none"/></svg>Mimi<small>3D MODEL</small></div>
-<div class="tools"><button id="spin" title="自動旋轉" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 12a9 5 0 1 1 6 4.7M3 17v-5h5M12 3v18"/></svg></button>
+<nav aria-label="切換分頁"><a href="./" aria-current="page">3D 模型</a><a href="./chess.html">西洋棋</a></nav><div class="tools"><button id="spin" title="自動旋轉" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 12a9 5 0 1 1 6 4.7M3 17v-5h5M12 3v18"/></svg></button>
 <button id="reset" title="重設視角"><svg viewBox="0 0 24 24"><path d="M4 10a8.5 8.5 0 1 1 1 7M4 4v6h6"/></svg></button>
 <button id="snap" title="儲存照片"><svg viewBox="0 0 24 24"><path d="M2 8Q2 6 4 6H7L9 3H15L17 6H20Q22 6 22 8V18Q22 20 20 20H4Q2 20 2 18Z"/><circle cx="12" cy="13" r="4"/></svg></button></div></header>
 <main><section><div id="stage"><div id="msg">正在準備小黑貓…</div></div>
