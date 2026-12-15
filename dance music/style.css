@@ -287,3 +287,6 @@ h2{font-size:17px;margin-left:8px}
 
 /* Result share: preview with native file share and PNG save. */
 dialog:has(.score-card-share){max-height:94dvh;overflow:auto;padding:22px min(5vw,28px)}dialog:has(.score-card-share) .rank{font-size:62px;line-height:1.1}dialog:has(.score-card-share) h2{margin:10px 0}.score-card-share{margin:14px auto 0;display:grid;justify-items:center;gap:10px}.score-card-share img{display:block;width:min(100%,230px);height:auto;aspect-ratio:4/5;border-radius:14px;box-shadow:0 8px 22px #4b405b36;user-select:auto;-webkit-user-select:auto;-webkit-touch-callout:default}.share-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%}.share-actions button{min-height:42px;border-radius:14px;padding:10px 12px;font-weight:700;font-size:14px}.share-actions .save-score{background:#f0edf5;border:1px solid #e4dfe9;color:#50485d}.share-actions button:disabled{opacity:.45;pointer-events:none}#score-card-message{font-size:11px;color:#827888}.score-card-share+ .other{margin-top:16px}
+
+/* Quick preview */
+#preview-status{grid-column:1/-1;color:#a0464a;font-size:12px;margin:0 6px}.row.chosen.preview-playing .num{color:var(--red)}.play[aria-busy=true]{opacity:.82}.play[aria-busy=true] svg{opacity:.75}

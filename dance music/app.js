@@ -4019,6 +4019,8 @@ function icon(shape,size=22,fill=false){
 }
 const btn=(name,label,body,cls='')=>'<button class="'+cls+'" data-a="'+name+'" aria-label="'+label+'">'+body+'</button>'
 const audio=new Audio(),dialog=$('dialog'),game=$('#game')
+audio.preload='auto'
+let previewRequest=0,previewPending=false,previewMessage=''
 let fav=JSON.parse(localStorage.hearts||'[]'),records=JSON.parse(localStorage.records||'{}'),idx=0,tab=0,filter='全部',pool=[],mode='menu',query=''
 const genres=['全部','Sport','Rock','Crooner','Old Tokyo','New York','Taipei Dream']
 function rankRows(song,difficulty,chart,stamp,playerScore,beat=128){
@@ -4089,7 +4091,7 @@ function tools(){
 }
 function render(){
  pool=songs.map((_,i)=>i).filter(i=>(filter==='全部'||songs[i][1]===filter)&&(tab===0||tab===1&&fav.includes(i)||tab===2&&hasRecord(i))&&songs[i].slice(0,2).join(' ').toLowerCase().includes(query.toLowerCase()))
- if(!pool.includes(idx)){audio.pause();idx=pool[0]??0}
+ if(!pool.includes(idx)){stopPreview();idx=pool[0]??0}
  $('nav').innerHTML=['音樂庫','我的收藏','成績紀錄'].map((n,i)=>btn('tab'+i,n,icon([Music2,Heart,Trophy][i],19)+n,tab===i?'active':'')).join('')
  $('#tabs').innerHTML=genres.map((n,i)=>btn('genre'+i,n,n,n===filter?'selected':'')).join('')
  $('#search').innerHTML=icon(Search,19)+'<span></span>'+ (query?icon(X,16):'')
@@ -4117,17 +4119,63 @@ function render(){
  el.style.cssText='--d:'+d+';--k:'+k+';z-index:'+(8-k)+';opacity:'+(k>2?0:1)+';visibility:'+(k>2?'hidden':'visible')
  el.innerHTML=btn('select'+id,name,cover(id)+badge(id)+'<span class="glass"><strong>'+name+'</strong><small>'+genre+'<i></i>'+bpm+' BPM</small></span>','cover')+(!d?heart(id):'')
  })
- $('#deck').innerHTML=difficultyControls()+'<div id="player">'+btn('prev','上一首',icon(SkipBack,21,true))+btn('play','試聽或暫停','','play')+btn('next','下一首',icon(SkipForward,21,true))+'<div class="info">'+cover(idx)+'<div><b>'+songs[idx][0]+'</b><small>'+'CITYMUS · '+songs[idx][5]+'</small></div></div><div id="progress"><div id="wave">'+waves[idx].map((h,j)=>'<i style="height:'+Math.min(100,Math.max(7,(h-24)*2.4))+'%"></i>').join('')+'</div><input type="range" min="0" max="1000" value="0" aria-label="播放進度"></div><small id="time"></small></div>'+btn('start','開始跳舞','開始跳舞'+icon(ChevronsRight,27),'primary')
+ $('#deck').innerHTML=difficultyControls()+'<div id="player">'+btn('prev','上一首',icon(SkipBack,21,true))+btn('play','試聽或暫停','','play')+btn('next','下一首',icon(SkipForward,21,true))+'<div class="info">'+cover(idx)+'<div><b>'+songs[idx][0]+'</b><small>'+'CITYMUS · '+songs[idx][5]+'</small></div></div><div id="progress"><div id="wave">'+waves[idx].map((h,j)=>'<i style="height:'+Math.min(100,Math.max(7,(h-24)*2.4))+'%"></i>').join('')+'</div><input type="range" min="0" max="1000" value="0" aria-label="播放進度"></div><small id="time"></small></div><small id="preview-status" role="status" hidden></small>'+btn('start','開始跳舞','開始跳舞'+icon(ChevronsRight,27),'primary')
  $('#progress input').oninput=e=>{load();audio.currentTime=dur(idx)*e.target.value/1000;progress()}
  $('#list').innerHTML='<h2>'+icon(tab===2?Trophy:ListMusic,26)+['歌曲列表','我的收藏','成績紀錄'][tab]+'<small>'+pool.length+' 首</small></h2>'+pool.map((id,j)=>{
  const [name,g,bpm]=songs[id]
  return '<div class="row '+(id===idx?'chosen':'')+'">'+btn('row'+id,name,'<span class="num">'+(id===idx?icon(AudioLines,20):String(j+1).padStart(2,'0'))+'</span>'+cover(id)+'<strong>'+name+'</strong><span class="genre">'+g+'</span><span class="bpm">'+bpm+' BPM</span>'+badge(id)+'<span class="duration">'+(recordFor(id)?recordFor(id).score.toLocaleString()+' 分':tab===2?(records[id]?'舊版紀錄':'此難度未完成'):clock(dur(id)))+'</span>')+heart(id)+'</div>'
  }).join('')
+ if(mode==='menu')load()
  updatePlay();progress()
 }
-function load(){if(audio.dataset.id!=idx){audio.src=window.musicFiles?.[idx]||idx+'.mp3';audio.dataset.id=idx}}
-function toggle(){load();if(audio.paused)audio.play();else audio.pause()}
-function updatePlay(){if($('.play'))$('.play').innerHTML=icon(audio.paused?Play:Pause,24,true)}
+function load(){
+ if(String(audio.dataset.id)!==String(idx)){
+  audio.src=window.musicFiles?.[idx]||idx+'.mp3'
+  audio.dataset.id=String(idx)
+ }
+}
+function stopPreview(){
+ ++previewRequest;previewPending=false;previewMessage=''
+ audio.pause()
+ updatePlay()
+}
+function playPreview(){
+ if(mode!=='menu')return
+ load()
+ const ticket=++previewRequest
+ previewPending=true;previewMessage=''
+ // Invoke play inside the original gesture, before rebuilding the song list.
+ const fail=error=>{
+  if(ticket!==previewRequest||mode!=='menu')return
+  previewPending=false
+  if(error?.name!=='AbortError')previewMessage='試聽無法播放，請再點一次歌曲。'
+  updatePlay()
+ }
+ try{
+  const playing=audio.play()
+  if(playing?.then)playing.then(()=>{if(ticket===previewRequest&&mode==='menu'){previewPending=false;updatePlay()}},fail)
+  else previewPending=false
+ }catch(error){fail(error)}
+ updatePlay()
+}
+function toggle(){
+ if(mode!=='menu')return
+ load()
+ if(previewPending||(!audio.paused&&!audio.ended&&!previewMessage))stopPreview();else{if(audio.ended)audio.currentTime=0;playPreview()}
+}
+function updatePlay(){
+ if(mode!=='menu')return
+ const active=String(audio.dataset.id)===String(idx)&&(previewPending||(!audio.paused&&!audio.ended&&!previewMessage))
+ const button=$('.play')
+ if(button){
+  button.innerHTML=icon(active?Pause:Play,24,true)
+  button.setAttribute?.('aria-label',active?'暫停試聽':'播放試聽')
+  button.setAttribute?.('aria-busy',String(previewPending))
+ }
+ const status=$('#preview-status')
+ if(status){status.textContent=previewMessage;status.hidden=!previewMessage}
+ for(const row of all('.row.chosen'))row.classList.toggle('preview-playing',active)
+}
 function progress(){
  if(!$('#wave')||mode!=='menu')return
  let t=audio.dataset.id==idx?audio.currentTime:0
@@ -4137,12 +4185,15 @@ function progress(){
 }
 audio.onplay=audio.onpause=updatePlay
 audio.ontimeupdate=progress
-function select(i,play=false){
- const run=!audio.paused||play
- audio.pause();idx=i;load();audio.currentTime=0;render()
- if(run)audio.play()
+function select(i,play=true){
+ if(mode!=='menu'||!songs[i])return
+ if(i===idx){if(play&&(audio.paused||audio.ended||previewMessage)&&!previewPending){if(audio.ended)audio.currentTime=0;playPreview()}return}
+ const run=play||previewPending||!audio.paused
+ stopPreview();idx=i;load()
+ if(run)playPreview()
+ render()
 }
-function shift(d){if(pool.length) select(pool[(pool.indexOf(idx)+d+pool.length)%pool.length])}
+function shift(d){if(pool.length)select(pool[(pool.indexOf(idx)+d+pool.length)%pool.length],true)}
 function modal(content,close=true){
  stopRank();dialog.innerHTML=(close?btn('close','關閉',icon(X),'close'):'')+content
  if(!dialog.open)dialog.showModal()
@@ -4162,15 +4213,14 @@ document.addEventListener('click',e=>{
  if(!a)return
  const n=+a.match(/\d+$/)?.[0]
  if(a.startsWith('difficulty')){if(n>=1&&n<=3){difficulty=n;render()}return}
- if(a.startsWith('select'))return n===idx?toggle():select(n)
- if(a.startsWith('row')){n===idx?toggle():select(n,true);return}
+ if(a.startsWith('select')||a.startsWith('row'))return select(n,true)
  if(a.startsWith('tab')){tab=n;filter='全部';query='';render();return}
  if(a.startsWith('genre')){filter=genres[n];query='';render();return}
  if(a.startsWith('heart')){fav=fav.includes(n)?fav.filter(i=>i!==n):[...fav,n];localStorage.hearts=JSON.stringify(fav);render();return}
  const actions={
  prev:()=>shift(-1),next:()=>shift(1),play:toggle,home,
  volume:()=>{audio.muted=!audio.muted;tools()},
- help:()=>modal('<h2>玩法說明</h2><p>左右滑動封面選曲，點播放鍵試聽。選好後按「開始跳舞」，經過 3、2、1 倒數後播放歌曲。前奏期間可先看音符，尚未進入判定時不扣分。</p><p>箭頭落到下方圓圈時，點擊對應方向，帶領兩位伴舞完成舞步。電腦也能用方向鍵或 D F J K。</p><p>每首都有簡單、中等、困難三套譜面。金色長條要按住至尾端；同一高度的箭頭需同時按下。困難需要三至四指，包含雙長按配合另外兩指不規則連打。建議將手機平放操作。</p><p>舞台鏡頭跟隨音樂段落切換。暫停時可關閉音樂運鏡或節拍燈效，音符與觸控區不受影響。</p><p>連續 7 次 Excellent 進入 Zone 1，累計 15 次升到 Zone 2。Good 或失誤會中斷連續 Excellent。</p><p>連續失誤 4 次會摔倒，3 秒後才能繼續。倒地期間不計漏拍。按右上角暫停或按 Esc 休息。</p><p>音樂取自 CITYMUS 曲庫，原作 SUPERARE，CC0 1.0。遊戲版每首重新編排為 128 拍。</p>'+btn('close','知道了','知道了','primary')),
+ help:()=>modal('<h2>玩法說明</h2><p>點選歌曲封面、列表或左右切歌即可直接試聽，播放鍵可暫停或繼續。選好後按「開始跳舞」，經過 3、2、1 倒數後播放歌曲。前奏期間可先看音符，尚未進入判定時不扣分。</p><p>箭頭落到下方圓圈時，點擊對應方向，帶領兩位伴舞完成舞步。電腦也能用方向鍵或 D F J K。</p><p>每首都有簡單、中等、困難三套譜面。金色長條要按住至尾端；同一高度的箭頭需同時按下。困難需要三至四指，包含雙長按配合另外兩指不規則連打。建議將手機平放操作。</p><p>舞台鏡頭跟隨音樂段落切換。暫停時可關閉音樂運鏡或節拍燈效，音符與觸控區不受影響。</p><p>連續 7 次 Excellent 進入 Zone 1，累計 15 次升到 Zone 2。Good 或失誤會中斷連續 Excellent。</p><p>連續失誤 4 次會摔倒，3 秒後才能繼續。倒地期間不計漏拍。按右上角暫停或按 Esc 休息。</p><p>音樂取自 CITYMUS 曲庫，原作 SUPERARE，CC0 1.0。遊戲版每首重新編排為 128 拍。</p>'+btn('close','知道了','知道了','primary')),
  profile:()=>modal(cover(6)+'<h2>我的舞台</h2><p>完成歌曲　'+totalRecordSongs()+' / 10</p><p>最佳連擊　'+Math.max(0,...Object.values(records).concat(Object.values(perDifficulty)).map(r=>r.combo))+'</p><p>收藏歌曲　'+fav.length+'</p>'),
  camera:()=>{cinematic=!cinematic;localStorage.orchidonCamera=cinematic?'cinematic':'fixed';const control=dialog.querySelector('[data-a=camera]');if(control){control.textContent='音樂運鏡：'+(cinematic?'開啟':'關閉');control.setAttribute('aria-pressed',String(cinematic))}},
  lights:()=>{dynamicLights=!dynamicLights;localStorage.orchidonLights=dynamicLights?'on':'off';const control=dialog.querySelector('[data-a=lights]');if(control){control.textContent='節拍燈效：'+(dynamicLights?'開啟':'關閉');control.setAttribute('aria-pressed',String(dynamicLights))}},
@@ -4355,7 +4405,7 @@ function start(){
  clearScoreCard();++launchToken;stopRank();rankSession=Date.now();lastRankBeat=-10;countdownRemaining=3000;pausedFrom='playing';preludeShown=false
  if(mode==='menu')scrollPos=scrollY
  dialog.close();cancelAnimationFrame(frame)
- audio.pause();load();audio.currentTime=0
+ stopPreview();load();audio.currentTime=0
  const [name,genre,bpm]=songs[idx]
  resetInputs();mode='countdown';notes=chart(idx);score=combo=maxCombo=excellent=good=0;hitTime=-10;hitDir=0;beatLength=60/bpm
  slipAt=downAt=-10;slipSide=1;errors=zone=peakZone=falls=skipped=0;game.classList.remove("down")
@@ -4486,6 +4536,7 @@ async function shareResult(){
  saveResult()
 }
 audio.onended=()=>{
+ if(mode==='menu'){previewPending=false;updatePlay();progress();return}
  if(mode!=='playing')return
  advance(audio.currentTime);resetInputs();mode='end';cancelAnimationFrame(frame)
  const judged=Math.max(1,notes.length-skipped)
