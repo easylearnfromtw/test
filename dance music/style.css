@@ -451,3 +451,18 @@ dialog:has(.score-card-share) .score-card-share img{max-width:100%}
 #orchid-welcome .welcome-name-hint{font-size:11px;color:#746b7d;text-align:right}
 #orchid-welcome #welcome-name{width:100%;min-width:0;max-width:100%;text-overflow:clip}
 #orchid-game-credit{width:100%;max-width:100%;margin:0 auto;padding:24px 16px max(30px,env(safe-area-inset-bottom));text-align:center;font-size:12px;font-weight:600;line-height:1.5;letter-spacing:.04em;color:#777082;overflow-wrap:anywhere}
+
+/* HARD slide paths: an overlay in the same coordinate space as the four pads. */
+#lanes .orchid-slide{position:absolute;inset:0;width:100%;height:100%;overflow:visible;clip-path:inset(0 -8px -28px);z-index:4;pointer-events:none;touch-action:none}
+#lanes .orchid-slide[hidden]{display:none!important}
+.orchid-slide .slide-outline,.orchid-slide .slide-track{fill:none;stroke-linecap:round;stroke-linejoin:round}
+.orchid-slide .slide-outline{stroke:#a56e28;stroke-width:26;opacity:.88}
+.orchid-slide .slide-track{stroke:#ffdc8a;stroke-width:20;opacity:.97}
+.orchid-slide .slide-ring{fill:#fff4d6;stroke:#b17a24;stroke-width:2.5}
+.orchid-slide .slide-dot{fill:#916025;stroke:#fff9e8;stroke-width:2}
+.orchid-slide text{font:800 10px system-ui,sans-serif;letter-spacing:.045em;fill:#704919;stroke:#fff6e4;stroke-width:3;paint-order:stroke fill}
+.orchid-slide.is-tracing .slide-track{stroke:#ffeab0}
+.orchid-slide.is-tracing .slide-ring{fill:#fffdf4;stroke:#f4b74f;filter:drop-shadow(0 0 5px #f4c455)}
+.orchid-slide.is-tracing .slide-dot{fill:#d08a26}
+dialog:has(.score-card-share) .rank{font-family:system-ui,"Noto Sans TC",sans-serif;transform:none;line-height:1}
+dialog:has(.score-card-share) .rank::after{content:"級分";font:600 13px system-ui,sans-serif;display:inline-block;margin-left:9px;vertical-align:baseline;letter-spacing:.08em;color:#777783}
