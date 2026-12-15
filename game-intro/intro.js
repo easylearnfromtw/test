@@ -28,7 +28,7 @@
       <dialog aria-label="ORCHID 片頭">
         <video playsinline webkit-playsinline preload="auto" disablepictureinpicture aria-label="ORCHID 標誌"></video>
         <button id="sound" hidden>開啟聲音</button>
-        <button id="skip">略過</button>
+        <button id="skip" part="skip">略過</button>
       </dialog>`;
     const dialog = root.querySelector('dialog'), film = root.querySelector('video');
     const sound = root.getElementById('sound');
@@ -56,7 +56,9 @@
     window.addEventListener('keydown', key, true);
     window.addEventListener('pagehide', finish);
     film.onended = film.onerror = finish;
-    root.getElementById('skip').onclick = finish;
+    const skip = root.getElementById('skip');
+    if (script.dataset.skipLabel) skip.textContent = script.dataset.skipLabel;
+    skip.onclick = finish;
     dialog.oncancel = finish;
     sound.onclick = () => {
       film.muted = muted;

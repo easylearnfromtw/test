@@ -5,6 +5,9 @@ body{margin:0;background:#f8f8fb;color:var(--ink);font:500 16px Outfit,"Noto San
 main{overflow:hidden;background:radial-gradient(ellipse 50% 320px at 50% 390px,#ffdacc88,transparent),linear-gradient(#fff,#f6f6fa 800px)}
 button,input{font:inherit;color:inherit}
 button{background:none;border:0;padding:0;display:inline-flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;touch-action:manipulation;transition:background .2s,color .2s,scale .2s}
+dialog button,#orchid-intro::part(skip){-webkit-tap-highlight-color:transparent;outline:none}
+dialog button:focus-visible,#orchid-intro::part(skip):focus-visible{text-decoration:underline;text-underline-offset:4px}
+dialog .close:focus-visible{background:#eeeef3;border-radius:50%}
 button:active{scale:.96}
 button:hover{color:var(--red)}
 [hidden]{display:none!important}
