@@ -426,3 +426,11 @@ dialog:has(.score-card-share):not(.orchid-return-cover){box-sizing:border-box;po
 dialog:has(.score-card-share):not(.orchid-result-reveal) .score-social{border-top:1px solid #eae6ee;padding-top:14px;margin-top:5px}
 dialog:has(.score-card-share) .social-priority{min-width:0}
 dialog:has(.score-card-share) .score-card-share img{max-width:100%}
+
+
+/* Welcome 3: larger, nearly round eyes and a slow idle gaze reset. */
+#orchid-welcome .welcome-face i,#orchid-welcome .welcome-drop-eyes i{width:16px;height:19px;border-radius:50%}
+#orchid-welcome .welcome-face.gaze-resting{transition:transform .9s cubic-bezier(.25,.65,.35,1)}
+#orchid-welcome .welcome-face b{top:25px}
+#orchid-welcome .welcome-orb.happy i{height:11px;border-radius:12px 12px 0 0}
+@media(prefers-reduced-motion:reduce){#orchid-welcome .welcome-face.gaze-resting{transition:none}}
