@@ -466,3 +466,27 @@ dialog:has(.score-card-share) .score-card-share img{max-width:100%}
 .orchid-slide.is-tracing .slide-dot{fill:#d08a26}
 dialog:has(.score-card-share) .rank{font-family:system-ui,"Noto Sans TC",sans-serif;transform:none;line-height:1}
 dialog:has(.score-card-share) .rank::after{content:"級分";font:600 13px system-ui,sans-serif;display:inline-block;margin-left:9px;vertical-align:baseline;letter-spacing:.08em;color:#777783}
+
+
+/* Player profile: session-only identity, with local gameplay statistics. */
+.orchid-profile{width:100%;min-width:0;max-width:100%;text-align:center}
+.orchid-profile h2{display:block;max-width:100%;overflow-wrap:anywhere;margin:6px 0 4px;font-size:clamp(23px,6vw,30px);line-height:1.25}
+.orchid-profile .orchid-profile-kicker{text-align:center;font-size:12px;color:#777082;margin:0 0 18px}
+.orchid-profile-data{margin:0 0 16px;border:1px solid #eeebf1;border-radius:16px;padding:0 12px;background:#faf9fc}
+.orchid-profile-data>div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:8px;align-items:center;padding:12px 0;text-align:left;font-size:13px}
+.orchid-profile-data>div+div{border-top:1px solid #eae7ee}
+.orchid-profile-data dt{color:#777082}
+.orchid-profile-data dd{margin:0;text-align:right;font-weight:700;min-width:0;overflow-wrap:anywhere}
+.orchid-profile-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:18px}
+.orchid-profile-stats>div{min-width:0;background:#f5f2f7;border-radius:14px;padding:12px 3px;display:grid;gap:4px}
+.orchid-profile-stats strong{font-size:clamp(14px,4.4vw,20px);overflow-wrap:anywhere}
+.orchid-profile-stats small{font-size:10px;color:#777082}
+.orchid-profile-edit{border:1px solid #eae7ee;border-radius:14px;padding:12px;text-align:left}
+.orchid-profile-edit summary{cursor:pointer;font-size:13px;font-weight:700}
+.orchid-profile-edit form{display:grid;gap:9px;margin-top:14px;min-width:0}
+.orchid-profile-edit label{font-size:12px;color:#6d6577}
+.orchid-profile-edit input,.orchid-profile-edit select{box-sizing:border-box;width:100%;max-width:100%;min-width:0;min-height:42px;padding:9px 10px;border:1px solid #e6e2ea;border-radius:10px;background:#faf9fc;font:500 16px system-ui;color:#272430}
+.orchid-profile-edit button{width:100%;min-height:42px}
+.orchid-profile-edit small{font-size:11px;overflow-wrap:anywhere}
+.orchid-profile .orchid-profile-privacy{text-align:center;font-size:11px;line-height:1.6;margin:14px 0 0;color:#777082;overflow-wrap:anywhere}
+dialog:has(.orchid-profile){max-height:calc(100dvh - 32px);overflow:auto;overscroll-behavior:contain;padding:28px clamp(16px,5vw,28px)}
