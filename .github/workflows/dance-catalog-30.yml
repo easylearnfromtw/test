@@ -1,67 +1,10 @@
-name: ORCHID dance catalog 30
+name: ORCHID legacy remix catalog (retired)
 on:
-  push:
-    branches: [main]
-    paths:
-      - 'dance music/src/expansion20.json'
-      - 'dance music/src/expand_catalog.py'
-      - '.github/workflows/dance-catalog-30.yml'
   workflow_dispatch:
 permissions:
-  contents: write
-  pages: write
-concurrency:
-  group: orchid-dance-catalog
-  cancel-in-progress: false
+  contents: read
 jobs:
-  build:
+  retired:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
-    env:
-      OPENBLAS_NUM_THREADS: '1'
-      OMP_NUM_THREADS: '1'
-    defaults:
-      run:
-        working-directory: dance music/src
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '22'
-      - name: Install audio and game dependencies
-        run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y ffmpeg
-          python -m pip install numpy scipy
-          npm ci
-      - name: Generate all 20 new MP3s
-        run: python expand_catalog.py
-      - name: Build and verify 90 charts
-        run: |
-          npm run build
-          node difficulty-check.cjs
-          node camera-check.cjs
-          node lighting-check.cjs
-          node flow-check.cjs
-          node countdown-check.cjs
-          node preview-check.cjs
-          node --check ../app.js
-          python -c "import json,pathlib; assert len(json.load(open('songs.json')))==30; assert len(json.load(open('waves.json')))==30; assert all(pathlib.Path('../%d.mp3'%i).stat().st_size>500000 for i in range(30))"
-      - name: Publish complete catalog in one commit
-        working-directory: .
-        run: |
-          git config user.name "ORCHID catalog bot"
-          git config user.email "actions@users.noreply.github.com"
-          git add -- "dance music"/{10..29}.mp3 "dance music/app.js" "dance music/index.html" "dance music/README.md" "dance music/sources.json" "dance music/src/songs.json" "dance music/src/waves.json" "dance music/src/expansion-report.json"
-          git diff --cached --quiet && exit 0
-          git commit -m "Publish 30-song ORCHID catalog and 90 charts"
-          git push origin HEAD:main
-      - name: Request Pages rebuild
-        continue-on-error: true
-        working-directory: .
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: gh api --method POST repos/${{ github.repository }}/pages/builds
+      - run: echo "Retired. Use ORCHID original audio and measured beats."

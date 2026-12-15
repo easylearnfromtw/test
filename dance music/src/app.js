@@ -69,7 +69,7 @@ const travelSeconds=()=>[0,1.65,1.45,1.18][difficulty]
 function difficultyControls(){return '<div class="difficulty-picker" role="group" aria-label="歌曲難度"><span>難度</span>'+[1,2,3].map(d=>'<button data-a="difficulty'+d+'" aria-pressed="'+(difficulty===d)+'" class="difficulty d'+d+(difficulty===d?' selected':'')+'">'+level[d]+'</button>').join('')+'<small>'+['','單指・基礎節拍','雙指・長按與同押','四指・長按、複合連打'][difficulty]+'</small>'+btn('ranks','挑戰榜',icon(Trophy,17)+'挑戰榜','rank-open')+'</div>'}
 const cover=(id,klass='')=>{const n=songs[id][4];const tint=id>=10?';filter:hue-rotate('+((id*37)%180-90)+'deg) saturate(.88)':'';return '<span class="art '+klass+'" style="'+(n===9?'background-image:url(red.png);background-size:cover':'background-position:'+[.5,50,99.5][n%3]+'% '+[.5,50,99.5][Math.floor(n/3)]+'%')+tint+'"></span>'}
 const clock=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0')
-const dur=i=>128*60/songs[i][2]
+const dur=i=>window.orchidAudio?.grids?.[i]?.[128]??128*60/songs[i][2]
 const heart=id=>btn('heart'+id,fav.includes(id)?'取消收藏':'加入收藏',icon(Heart,21,fav.includes(id)),'heart '+(fav.includes(id)?'liked':''))
 function badge(id){
  let n=difficulty
@@ -120,7 +120,7 @@ function render(){
 }
 function load(){
  if(String(audio.dataset.id)!==String(idx)){
-  audio.src=window.musicFiles?.[idx]||idx+'.mp3'
+  audio.src=window.musicFiles?.[idx]||idx+'.mp3'+(window.orchidAudio?.version?'?v='+encodeURIComponent(window.orchidAudio.version):'')
   audio.dataset.id=String(idx)
  }
 }
@@ -210,7 +210,7 @@ document.addEventListener('click',e=>{
  const actions={
  prev:()=>shift(-1),next:()=>shift(1),play:toggle,home,
  volume:()=>{audio.muted=!audio.muted;tools()},
- help:()=>modal('<h2>玩法說明</h2><p>點選歌曲封面、列表或左右切歌即可直接試聽，播放鍵可暫停或繼續。選好後按「開始跳舞」，經過 3、2、1 倒數後播放歌曲。前奏期間可先看音符，尚未進入判定時不扣分。</p><p>箭頭落到下方圓圈時，點擊對應方向，帶領兩位伴舞完成舞步。電腦也能用方向鍵或 D F J K。</p><p>每首都有簡單、中等、困難三套譜面。金色長條要按住至尾端；同一高度的箭頭需同時按下。困難需要三至四指，包含雙長按配合另外兩指不規則連打。建議將手機平放操作。</p><p>舞台鏡頭跟隨音樂段落切換。暫停時可關閉音樂運鏡或節拍燈效，音符與觸控區不受影響。</p><p>連續 7 次 Excellent 進入 Zone 1，累計 15 次升到 Zone 2。Good 或失誤會中斷連續 Excellent。</p><p>連續失誤 4 次會摔倒，3 秒後才能繼續。倒地期間不計漏拍。按右上角暫停或按 Esc 休息。</p><p>音樂取自 CITYMUS 曲庫，原作 SUPERARE，CC0 1.0。遊戲版每首重新編排為 128 拍。</p>'+btn('close','知道了','知道了','primary')),
+ help:()=>modal('<h2>玩法說明</h2><p>點選歌曲封面、列表或左右切歌即可直接試聽，播放鍵可暫停或繼續。選好後按「開始跳舞」，經過 3、2、1 倒數後播放歌曲。前奏期間可先看音符，尚未進入判定時不扣分。</p><p>箭頭落到下方圓圈時，點擊對應方向，帶領兩位伴舞完成舞步。電腦也能用方向鍵或 D F J K。</p><p>每首都有簡單、中等、困難三套譜面。金色長條要按住至尾端；同一高度的箭頭需同時按下。困難需要三至四指，包含雙長按配合另外兩指不規則連打。建議將手機平放操作。</p><p>舞台鏡頭跟隨音樂段落切換。暫停時可關閉音樂運鏡或節拍燈效，音符與觸控區不受影響。</p><p>連續 7 次 Excellent 進入 Zone 1，累計 15 次升到 Zone 2。Good 或失誤會中斷連續 Excellent。</p><p>連續失誤 4 次會摔倒，3 秒後才能繼續。倒地期間不計漏拍。按右上角暫停或按 Esc 休息。</p><p>音樂取自 CITYMUS 曲庫，原作 SUPERARE，CC0 1.0。遊戲版採原曲連續 128 拍片段，依分析出的逐拍時間判定。</p>'+btn('close','知道了','知道了','primary')),
  profile:()=>modal(cover(6)+'<h2>我的舞台</h2><p>完成歌曲　'+totalRecordSongs()+' / '+songs.length+'</p><p>最佳連擊　'+Math.max(0,...Object.values(records).concat(Object.values(perDifficulty)).map(r=>r.combo))+'</p><p>收藏歌曲　'+fav.length+'</p>'),
  camera:()=>{cinematic=!cinematic;localStorage.orchidonCamera=cinematic?'cinematic':'fixed';const control=dialog.querySelector('[data-a=camera]');if(control){control.textContent='音樂運鏡：'+(cinematic?'開啟':'關閉');control.setAttribute('aria-pressed',String(cinematic))}},
  lights:()=>{dynamicLights=!dynamicLights;localStorage.orchidonLights=dynamicLights?'on':'off';const control=dialog.querySelector('[data-a=lights]');if(control){control.textContent='節拍燈效：'+(dynamicLights?'開啟':'關閉');control.setAttribute('aria-pressed',String(dynamicLights))}},
@@ -263,6 +263,23 @@ function makeChart(id,difficulty){
 function chart(id){return makeChart(id,difficulty)}
 const arrows=[ArrowLeft,ArrowDown,ArrowUp,ArrowRight],labels=['左伸','下蹲','抬膝','右伸']
 let notes,score,combo,maxCombo,excellent,good,hitTime,hitDir,frame,draw,beatLength,scrollPos
+let activeBeatGrid=null
+// Interpolate a measured beat grid, rather than accumulating a single BPM.
+function beatTime(beat){
+ const g=activeBeatGrid
+ if(!g||!Number.isFinite(beat)||beat<0||beat>128)return beat*beatLength
+ const i=Math.min(127,Math.floor(beat))
+ return g[i]+(g[i+1]-g[i])*(beat-i)
+}
+function timeBeat(time){
+ const g=activeBeatGrid
+ if(!g)return time/beatLength
+ if(time<=g[0])return (time-g[0])/(g[1]-g[0])
+ if(time>=g[128])return 128+(time-g[128])/(g[128]-g[127])
+ let lo=0,hi=128
+ while(hi-lo>1){const mid=(lo+hi)>>1;if(g[mid]<=time)lo=mid;else hi=mid}
+ return lo+(time-g[lo])/(g[hi]-g[lo])
+}
 let laneReference,elapsedReference,liveRankReference,feedbackAnimation
 let countdownDeadline=0,countdownRemaining=3000,pausedFrom='playing',launchToken=0,preludeShown=false
 let slipAt,slipSide,downAt,errors,chain,zone,peakZone,falls,skipped
@@ -271,8 +288,8 @@ const pressed=new Map()
 function held(i){return [...pressed.values()].includes(i)}
 function resetInputs(){pressed.clear();for(const el of all('.lane'))el.classList.remove('pressed')}
 function press(i,key){if(mode!=='playing'||inPrelude(audio.currentTime)||pressed.has(key)||game.classList.contains('down'))return;const already=held(i);pressed.set(key,i);all('.lane')[i]?.classList.add('pressed');if(!already)hit(i)}
-function release(key,cancel=false){if(!pressed.has(key))return;const i=pressed.get(key);pressed.delete(key);if(held(i))return;all('.lane')[i]?.classList.remove('pressed');if(mode!=='playing')return;const note=notes.find(n=>n.active&&!n.done&&n.dir===i);if(!note)return;const now=audio.currentTime;if(!cancel&&now>=note.end*beatLength-.075){finish(note,note.precise,now)}else{note.done=true;note.active=false;note.el.hidden=true;miss(i,now,'HOLD BREAK')}}
-function finish(note,precise,time){if(note.done)return;note.done=true;note.active=false;note.el.hidden=true;errors=0;setChain(precise?chain+1:0);if(precise)excellent++;else good++;combo++;maxCombo=Math.max(combo,maxCombo);score+=(precise?1000:600)+Math.min(combo,40)*5;hitTime=time/beatLength;hitDir=note.dir;feedback(precise?'EXCELLENT!':'GOOD!',precise?'var(--accent,var(--red))':'#318987')}
+function release(key,cancel=false){if(!pressed.has(key))return;const i=pressed.get(key);pressed.delete(key);if(held(i))return;all('.lane')[i]?.classList.remove('pressed');if(mode!=='playing')return;const note=notes.find(n=>n.active&&!n.done&&n.dir===i);if(!note)return;const now=audio.currentTime;if(!cancel&&now>=beatTime(note.end)-.075){finish(note,note.precise,now)}else{note.done=true;note.active=false;note.el.hidden=true;miss(i,now,'HOLD BREAK')}}
+function finish(note,precise,time){if(note.done)return;note.done=true;note.active=false;note.el.hidden=true;errors=0;setChain(precise?chain+1:0);if(precise)excellent++;else good++;combo++;maxCombo=Math.max(combo,maxCombo);score+=(precise?1000:600)+Math.min(combo,40)*5;hitTime=timeBeat(time);hitDir=note.dir;feedback(precise?'EXCELLENT!':'GOOD!',precise?'var(--accent,var(--red))':'#318987')}
 function setChain(value){
  chain=value
  const next=chain>=15?2:chain>=7?1:0
@@ -313,7 +330,7 @@ function miss(dir,now,message='MISS'){
  $('#countdown').style.setProperty('--remaining','360deg')
  feedback('摔倒了！舞步暫停','#ba352c')
  for(const note of notes){
-  if(!note.done && (note.active||note.beat*beatLength<now+downSeconds)){
+  if(!note.done && (note.active||beatTime(note.beat)<now+downSeconds)){
    note.done=true;note.active=false
    note.el.hidden=true
    skipped++
@@ -337,10 +354,10 @@ function advance(now){
     else if(now<=note.regrabUntil)continue
     else{note.done=true;note.active=false;note.el.hidden=true;miss(note.dir,now,'HOLD BREAK');if(now<downAt+downSeconds)return false;continue}
    }
-   if(now>=note.end*beatLength){finish(note,note.precise,now)}
+   if(now>=beatTime(note.end)){finish(note,note.precise,now)}
    continue
   }
-  if(now-note.beat*beatLength<=windows()[1])continue
+  if(now-beatTime(note.beat)<=windows()[1])continue
   note.done=true;note.el.hidden=true;miss(note.dir,now)
   if(now<downAt+downSeconds)return false
  }
@@ -354,7 +371,7 @@ function stumble(dir){
  slipSide=dir<2?-1:1
  hitTime=-10
 }
-function inPrelude(now){return !!notes?.length&&now<Math.max(0,notes[0].beat*beatLength-windows()[1])}
+function inPrelude(now){return !!notes?.length&&now<Math.max(0,beatTime(notes[0].beat)-windows()[1])}
 function countdownNumber(remaining){return Math.max(1,Math.min(3,Math.ceil(remaining/1000)))}
 function readyText(text,subtitle){
  const el=$('#ready-count')
@@ -400,7 +417,7 @@ function start(orchidApproved=false){
  dialog.close();cancelAnimationFrame(frame)
  stopPreview();load();audio.currentTime=0
  const [name,genre,bpm]=songs[idx]
- resetInputs();mode='countdown';notes=chart(idx);score=combo=maxCombo=excellent=good=0;hitTime=-10;hitDir=0;beatLength=60/bpm
+ resetInputs();mode='countdown';notes=chart(idx);score=combo=maxCombo=excellent=good=0;hitTime=-10;hitDir=0;beatLength=60/bpm;activeBeatGrid=window.orchidAudio?.grids?.[idx]||null
  slipAt=downAt=-10;slipSide=1;errors=zone=peakZone=falls=skipped=0;game.classList.remove("down")
  $('main').hidden=true;game.hidden=false
  game.innerHTML='<div id="hud">'+cover(idx)+'<div><strong>'+name+'</strong><small>'+bpm+' BPM · '+level[difficulty]+'</small></div><div class="score-stack"><div id="score">000000</div><small id="live-rank" aria-label="挑戰榜，含 AI 對手">挑戰榜 · AI</small></div>'+btn('pause','暫停',icon(Pause,20,true))+'</div><div id="elapsed"></div><div id="stage"><div id="sun"></div><div id="halo"></div><div id="beams"></div><div id="meter"><strong id="level"></strong><span id="streak"></span><i><b id="charge"></b></i></div><div id="skyline"></div><div id="floor"></div><div class="star">✦</div><div class="star right">✦</div><div id="combo"></div><div id="ready-count" role="status" aria-live="polite" hidden><strong>3</strong><small>GET READY</small></div></div><div id="feedback">箭頭到達圓圈時點擊・金色長條按住至尾端</div><div id="lanes">'+labels.map((n,i)=>'<div class="lane"><button aria-label="'+n+'">'+icon(arrows[i],36)+'<small>'+n+' <b>'+('DFJK'[i])+'</b></small></button></div>').join('')+'</div>'
@@ -420,7 +437,7 @@ function start(orchidApproved=false){
   el.innerHTML=(note.length?'<span class="hold-tail"></span><span class="hold-tag">HOLD</span>':'')+icon(arrows[note.dir],33)
   lanes[note.dir].append(el)
  }
- try{draw=stage($('#stage'),{song:idx,bpm,wave:waves[idx],enabled:()=>cinematic,lights:()=>dynamicLights})}catch(error){
+ try{draw=stage($('#stage'),{song:idx,bpm,wave:waves[idx],originalAudio:!!activeBeatGrid,enabled:()=>cinematic,lights:()=>dynamicLights})}catch(error){
   console.error(error);leave();modal('<h2>無法載入 3D 舞台</h2><p>請使用支援 WebGL 2 的瀏覽器，並開啟硬體加速。</p>');return
  }
  draw(0,[0,0],[0,0])
@@ -442,10 +459,10 @@ function hit(i){
  if(ongoing){delete ongoing.regrabUntil;return}
  const pad=all('.lane button')[i]
  pad._pulse?.cancel?.();pad._pulse=pad.animate([{scale:'.88'},{scale:'1'}],{duration:140})
- const candidate=notes.filter(n=>!n.done&&!n.active&&n.dir===i&&Math.abs(time-n.beat*beatLength)<=windows()[1]).sort((a,b)=>Math.abs(time-a.beat*beatLength)-Math.abs(time-b.beat*beatLength))[0]
+ const candidate=notes.filter(n=>!n.done&&!n.active&&n.dir===i&&Math.abs(time-beatTime(n.beat))<=windows()[1]).sort((a,b)=>Math.abs(time-beatTime(a.beat))-Math.abs(time-beatTime(b.beat)))[0]
  if(!candidate){miss(i,time,'再對準節拍');return}
- const precise=Math.abs(time-candidate.beat*beatLength)<=windows()[0]
- if(candidate.length){candidate.active=true;candidate.precise=precise;errors=0;hitTime=time/beatLength;hitDir=i;feedback('HOLD ↓','#ad7b23');return}
+ const precise=Math.abs(time-beatTime(candidate.beat))<=windows()[0]
+ if(candidate.length){candidate.active=true;candidate.precise=precise;errors=0;hitTime=timeBeat(time);hitDir=i;feedback('HOLD ↓','#ad7b23');return}
  finish(candidate,precise,time)
 }
 function tick(){
@@ -453,19 +470,19 @@ function tick(){
  const now=audio.currentTime, laneHeight=laneReference?.clientHeight||0
  const travel=travelSeconds()
  advance(now)
- const t=now/beatLength
+ const t=timeBeat(now)
  if(!preludeShown&&!inPrelude(now)){preludeShown=true;const message=$('#feedback');if(message.textContent==='前奏 · 準備跟上節拍')message.textContent='跟上節拍！'}
  let backup=[0,0]
  for(const n of notes){
-  const d=n.beat-t
+  const d=n.beat-t,seconds=beatTime(n.beat)-now
   if(d<=.08&&d> -1)backup=[n.dir,Math.min(1,(1+d)*1.7)]
-  if(n.done||(!n.active&&d*beatLength>travel)){if(!n.el.hidden)n.el.hidden=true;continue}
+  if(n.done||(!n.active&&seconds>travel)){if(!n.el.hidden)n.el.hidden=true;continue}
   if(n.el.hidden)n.el.hidden=false
-  const pos=n.active?0:Math.max(-.025,d*beatLength)
+  const pos=n.active?0:Math.max(-.025,seconds)
   // Translate on the compositor instead of changing layout on every note.
   n.el.style.transform='translate3d(-50%,-50%,0) translateY('+(-pos*laneHeight/travel).toFixed(2)+'px)'
   if(n.length){
-   const full=n.length*beatLength,remaining=Math.max(0,n.active?(n.end-t)*beatLength:full)
+   const full=beatTime(n.end)-beatTime(n.beat),remaining=Math.max(0,n.active?beatTime(n.end)-now:full)
    if(n.tailLaneHeight!==laneHeight){n.tailLaneHeight=laneHeight;n.el.style.setProperty('--hold-height',(full/travel*laneHeight)+'px')}
    n.el.style.setProperty('--hold-progress',String(Math.min(1,remaining/full)))
    if(n.wasHolding!==!!n.active){n.wasHolding=!!n.active;n.el.classList.toggle('holding',n.wasHolding)}
@@ -473,9 +490,9 @@ function tick(){
  }
  if(elapsedReference)elapsedReference.style.transform='scaleX('+Math.max(0,Math.min(1,t/128))+')'
  if(liveRankReference&&t-lastRankBeat>=2){lastRankBeat=t;const place=rankRows(idx,difficulty,notes,rankSession,score,t).find(r=>r.id==='you');liveRankReference.textContent='挑戰榜 #'+place.rank+' · AI'}
- const recovery=hitTime*beatLength>slipAt?Math.max(0,1-(t-hitTime)*beatLength/.12):1
+ const recovery=beatTime(hitTime)>slipAt?Math.max(0,1-(now-beatTime(hitTime))/.12):1
  draw(t,[hitDir,Math.max(0,Math.min(1,(1.1-t+hitTime)*1.8))],backup,
-      {age:t*beatLength-slipAt,side:slipSide,recovery,downAge:now-downAt,zone})
+      {age:now-slipAt,side:slipSide,recovery,downAge:now-downAt,zone})
  frame=requestAnimationFrame(tick)
 }
 function pause(){

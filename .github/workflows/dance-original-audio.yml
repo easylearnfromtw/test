@@ -1,0 +1,72 @@
+name: ORCHID original audio and measured beats
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'dance music/src/rebuild_original_audio.py'
+      - '.github/workflows/dance-original-audio.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+concurrency:
+  group: orchid-dance-catalog
+  cancel-in-progress: false
+jobs:
+  rebuild:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+      NUMBA_NUM_THREADS: '1'
+    defaults:
+      run:
+        working-directory: dance music/src
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install audio and game dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y ffmpeg
+          python -m pip install "librosa==0.11.0" numpy scipy
+          npm ci
+      - name: Build continuous original song excerpts and beat maps
+        run: python rebuild_original_audio.py
+      - name: Verify charts, beat grids, sharing and result sequence
+        run: |
+          npm run build
+          node difficulty-check.cjs
+          node beat-grid-check.cjs
+          node camera-check.cjs
+          node lighting-check.cjs
+          node flow-check.cjs
+          node countdown-check.cjs
+          node preview-check.cjs
+          node result-intro-check.cjs
+          node social-share-check.cjs
+          node sponsor-check.cjs
+          node sponsor-gate-check.cjs
+          node --check ../app.js
+          python -c "import json,pathlib; assert len(json.load(open('songs.json')))==30; assert len(json.load(open('waves.json')))==30; assert all(pathlib.Path('../%d.mp3'%i).stat().st_size>500000 for i in range(30))"
+      - name: Publish original audio and matching game bundle together
+        working-directory: .
+        run: |
+          git config user.name "ORCHID catalog bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add -- "dance music"/{0..29}.mp3 "dance music/beat-grid.js" "dance music/app.js" "dance music/index.html" "dance music/README.md" "dance music/src/songs.json" "dance music/src/waves.json" "dance music/src/original-audio-report.json"
+          git diff --cached --quiet && exit 0
+          git commit -m "Publish 30 uninterrupted original-song excerpts with measured beat grids"
+          git push origin HEAD:main
+      - name: Request Pages rebuild
+        continue-on-error: true
+        working-directory: .
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api --method POST repos/${{ github.repository }}/pages/builds

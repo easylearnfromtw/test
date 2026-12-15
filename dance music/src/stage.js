@@ -252,15 +252,15 @@ function lightingCue(beat,options={},shot={},zone=0,steady=false,enabled=true){
  const clamp=x=>Math.max(0,Math.min(1,x));
  const bar=Math.min(31,Math.floor(b/4)),pos=b%4,chorus=(b>=32&&b<64)||b>=96;
  const energy=wave.length?clamp(((wave[Math.min(wave.length-1,Math.floor(b/128*wave.length))]||0)-10)/45):.5;
- const mute=[15,16,23].includes(bar);
+ const mute=!options.originalAudio&&[15,16,23].includes(bar);
  const rounded=(x,d)=>{const v=(x+d)%d;return Math.min(v,d-v)};
  // Soft beat envelopes, not abrupt flashes; fast tracks use less modulation.
  const pulse=(d,width)=>Math.exp(-.5*(d/width)**2);
- const kick= mute?0:Math.max(...kicks.map(k=>pulse(rounded(pos-k,4),.20)));
- const snare=mute?0:Math.max(...(bpm>155?[2]:[1,3]).map(k=>pulse(rounded(pos-k,4),.23)));
+ const kick=options.originalAudio?pulse(rounded(b,1),.20):mute?0:Math.max(...kicks.map(k=>pulse(rounded(pos-k,4),.20)));
+ const snare=options.originalAudio?0:mute?0:Math.max(...(bpm>155?[2]:[1,3]).map(k=>pulse(rounded(pos-k,4),.23)));
  const downbeat=pulse(rounded(b,4),.45);
  const drop=Math.max(pulse(b-32,1.1),pulse(b-96,1.1));
- const build= [7,15,23].includes(bar)?clamp((pos-1.5)/2.5):0;
+ const build= !options.originalAudio&&[7,15,23].includes(bar)?clamp((pos-1.5)/2.5):0;
  const slow=.5+.5*Math.sin(b*Math.PI/8+song*.71);
  const impact=steady?0:(bpm>155?.70:1)*(.54*kick+.22*snare+.24*downbeat);
  const close=shot.kind==='close',rear=shot.kind==='rear',side=shot.kind==='side'||shot.kind==='low-side';
