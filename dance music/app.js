@@ -3863,10 +3863,10 @@ void main() {
  return {kind,angle,height,target,elevation,turn,glance};
 }
 function lightingCue(beat,options={},shot={},zone=0,steady=false,enabled=true){
- const b=Math.max(0,Math.min(128,Number(beat)||0)),song=((Number(options.song)||0)%10+10)%10;
+ const b=Math.max(0,Math.min(128,Number(beat)||0)),song=Math.max(0,Math.floor(Number(options.song)||0));
  const bpm=Number(options.bpm)||130, wave=options.wave||[];
- const palettes=[[0xf4b78b,0x95c8dc],[0xe7adcd,0x93b5f1],[0xaec1ef,0xecc5dd],[0xf1b065,0x8fd6d0],[0xe9b9cb,0xeacda2],[0xe5d39c,0x9fbddf],[0xcbb3f0,0x7fd8d5],[0xe4a27c,0xaab2ef],[0xeebcc9,0xb9d8c3],[0xb5b9ef,0xefc890]];
- const kicks=[[0,1,2,3],[0,1.5,2,3],[0,1,2,2.75,3.5],[0,2.5],[0,1.5,2.5,3.5],[0,1,2,3],[0,1.5,2,3.5],[0,1.75,2.5],[0,1,2,3.5],[0,1,2,3]][song];
+ const palettes=[[0xf4b78b,0x95c8dc],[0xe7adcd,0x93b5f1],[0xaec1ef,0xecc5dd],[0xf1b065,0x8fd6d0],[0xe9b9cb,0xeacda2],[0xe5d39c,0x9fbddf],[0xcbb3f0,0x7fd8d5],[0xe4a27c,0xaab2ef],[0xeebcc9,0xb9d8c3],[0xb5b9ef,0xefc890],[0xf0a69e,0x95c9e7],[0xd9b7ef,0xf1d2a2],[0xa3d4c2,0xe5b1bf],[0xc3bee9,0xf5c0a2],[0xf2c4d2,0x91afcd],[0xb6d4ea,0xf0b7c9],[0xe9b99e,0xa0c7bf],[0xa4c0ee,0xe3ade0],[0xd0c7a5,0xb2b9ed],[0xc4a6d8,0xeeb6a1],[0x9ccbdc,0xffd1b0],[0xe9b6ce,0xb6dbca],[0xe7ce9c,0x9fb9f2],[0xb9a9e3,0xe2bddc],[0xeab8a6,0x9ac8db],[0xb9d9cb,0xeac2ed],[0xf1baa2,0xa5a5dc],[0x93c6e4,0xf6c3df],[0xdec2e8,0xc3d5a8],[0xeccda7,0xadc3ea]];
+ const kicks=[[0,1,2,3],[0,1.5,2,3],[0,1,2,2.75,3.5],[0,2.5],[0,1.5,2.5,3.5],[0,1,2,3],[0,1.5,2,3.5],[0,1.75,2.5],[0,1,2,3.5],[0,1,2,3]][song%10];
  const clamp=x=>Math.max(0,Math.min(1,x));
  const bar=Math.min(31,Math.floor(b/4)),pos=b%4,chorus=(b>=32&&b<64)||b>=96;
  const energy=wave.length?clamp(((wave[Math.min(wave.length-1,Math.floor(b/128*wave.length))]||0)-10)/45):.5;
@@ -3882,7 +3882,7 @@ function lightingCue(beat,options={},shot={},zone=0,steady=false,enabled=true){
  const slow=.5+.5*Math.sin(b*Math.PI/8+song*.71);
  const impact=steady?0:(bpm>155?.70:1)*(.54*kick+.22*snare+.24*downbeat);
  const close=shot.kind==='close',rear=shot.kind==='rear',side=shot.kind==='side'||shot.kind==='low-side';
- const colors=zone===2?[0xffd38a,0xe99bc9]:zone===1?[0x87e6f1,0xc7b0ed]:palettes[song];
+ const colors=zone===2?[0xffd38a,0xe99bc9]:zone===1?[0x87e6f1,0xc7b0ed]:palettes[song%palettes.length];
  const fade=clamp((128-b)/3);
  if(!enabled)return {key:2,fill:1.05,rim:zone?2.2:.4,ambient:1.15,keyColor:0xfff5ec,fillColor:0xfff7f3,rimColor:colors[1],beam:0,pool:0,sweep:0,spot:0,impact:0,colors};
  const calm=steady?0:impact;
@@ -4078,7 +4078,7 @@ const totalRecordSongs=()=>songs.filter((_,i)=>hasRecord(i)).length
 const windows=()=>difficulty===1?[.105,.19]:difficulty===2?[.083,.168]:[.065,.125]
 const travelSeconds=()=>[0,1.65,1.45,1.18][difficulty]
 function difficultyControls(){return '<div class="difficulty-picker" role="group" aria-label="歌曲難度"><span>難度</span>'+[1,2,3].map(d=>'<button data-a="difficulty'+d+'" aria-pressed="'+(difficulty===d)+'" class="difficulty d'+d+(difficulty===d?' selected':'')+'">'+level[d]+'</button>').join('')+'<small>'+['','單指・基礎節拍','雙指・長按與同押','四指・長按、複合連打'][difficulty]+'</small>'+btn('ranks','挑戰榜',icon(Trophy,17)+'挑戰榜','rank-open')+'</div>'}
-const cover=(id,klass='')=>{const n=songs[id][4];return '<span class="art '+klass+'" style="'+(n===9?'background-image:url(red.png);background-size:cover':'background-position:'+[.5,50,99.5][n%3]+'% '+[.5,50,99.5][Math.floor(n/3)]+'%')+'"></span>'}
+const cover=(id,klass='')=>{const n=songs[id][4];const tint=id>=10?';filter:hue-rotate('+((id*37)%180-90)+'deg) saturate(.88)':'';return '<span class="art '+klass+'" style="'+(n===9?'background-image:url(red.png);background-size:cover':'background-position:'+[.5,50,99.5][n%3]+'% '+[.5,50,99.5][Math.floor(n/3)]+'%')+tint+'"></span>'}
 const clock=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0')
 const dur=i=>128*60/songs[i][2]
 const heart=id=>btn('heart'+id,fav.includes(id)?'取消收藏':'加入收藏',icon(Heart,21,fav.includes(id)),'heart '+(fav.includes(id)?'liked':''))
@@ -4099,7 +4099,8 @@ function render(){
  $('#search').setAttribute('aria-label',query?'清除搜尋':'搜尋歌曲')
  $('#arrows').innerHTML=pool.length>1?btn('prev','上一首',icon(ChevronLeft,28))+btn('next','下一首',icon(ChevronRight,28)):''
  $('#lower').hidden=!pool.length
- $('#dots').innerHTML=pool.map(i=>btn('select'+i,songs[i][0],'',idx===i?'on':'')).join('')
+ const dotStart=Math.max(0,Math.min(pool.length-11,pool.indexOf(idx)-5));const shownDots=pool.length>11?pool.slice(dotStart,dotStart+11):pool
+ $('#dots').innerHTML=shownDots.map(i=>btn('select'+i,songs[i][0],'',idx===i?'on':'')).join('')+(pool.length>11?'<small class="song-position">'+(pool.indexOf(idx)+1)+' / '+pool.length+'</small>':'')
  const cards=$('#cards')
  if(!pool.length){
  cards.innerHTML='<div class="empty">'+icon([Search,Heart,Trophy][tab],44)+'<h2>'+(query||filter!=='全部'?'找不到符合的歌曲':tab===1?'點愛心收藏喜歡的歌曲':'完成一首舞曲就能查看成績')+'</h2>'+btn('home','回音樂庫','回音樂庫','primary')+'</div>'
@@ -4221,7 +4222,7 @@ document.addEventListener('click',e=>{
  prev:()=>shift(-1),next:()=>shift(1),play:toggle,home,
  volume:()=>{audio.muted=!audio.muted;tools()},
  help:()=>modal('<h2>玩法說明</h2><p>點選歌曲封面、列表或左右切歌即可直接試聽，播放鍵可暫停或繼續。選好後按「開始跳舞」，經過 3、2、1 倒數後播放歌曲。前奏期間可先看音符，尚未進入判定時不扣分。</p><p>箭頭落到下方圓圈時，點擊對應方向，帶領兩位伴舞完成舞步。電腦也能用方向鍵或 D F J K。</p><p>每首都有簡單、中等、困難三套譜面。金色長條要按住至尾端；同一高度的箭頭需同時按下。困難需要三至四指，包含雙長按配合另外兩指不規則連打。建議將手機平放操作。</p><p>舞台鏡頭跟隨音樂段落切換。暫停時可關閉音樂運鏡或節拍燈效，音符與觸控區不受影響。</p><p>連續 7 次 Excellent 進入 Zone 1，累計 15 次升到 Zone 2。Good 或失誤會中斷連續 Excellent。</p><p>連續失誤 4 次會摔倒，3 秒後才能繼續。倒地期間不計漏拍。按右上角暫停或按 Esc 休息。</p><p>音樂取自 CITYMUS 曲庫，原作 SUPERARE，CC0 1.0。遊戲版每首重新編排為 128 拍。</p>'+btn('close','知道了','知道了','primary')),
- profile:()=>modal(cover(6)+'<h2>我的舞台</h2><p>完成歌曲　'+totalRecordSongs()+' / 10</p><p>最佳連擊　'+Math.max(0,...Object.values(records).concat(Object.values(perDifficulty)).map(r=>r.combo))+'</p><p>收藏歌曲　'+fav.length+'</p>'),
+ profile:()=>modal(cover(6)+'<h2>我的舞台</h2><p>完成歌曲　'+totalRecordSongs()+' / '+songs.length+'</p><p>最佳連擊　'+Math.max(0,...Object.values(records).concat(Object.values(perDifficulty)).map(r=>r.combo))+'</p><p>收藏歌曲　'+fav.length+'</p>'),
  camera:()=>{cinematic=!cinematic;localStorage.orchidonCamera=cinematic?'cinematic':'fixed';const control=dialog.querySelector('[data-a=camera]');if(control){control.textContent='音樂運鏡：'+(cinematic?'開啟':'關閉');control.setAttribute('aria-pressed',String(cinematic))}},
  lights:()=>{dynamicLights=!dynamicLights;localStorage.orchidonLights=dynamicLights?'on':'off';const control=dialog.querySelector('[data-a=lights]');if(control){control.textContent='節拍燈效：'+(dynamicLights?'開啟':'關閉');control.setAttribute('aria-pressed',String(dynamicLights))}},
  shareResult:shareResult,saveResult:saveResult,ranks:openRanks,close:()=>{stopRank();dialog.close()},start,pause,resume,exit:leave
@@ -4231,9 +4232,11 @@ document.addEventListener('click',e=>{
 tools();render()
 function makeChart(id,difficulty){
  const motifs=['03122013','32010312','10230231','13203201','23012031','03120321','21303210','30123102','01321032','12031230'];
+ const extra=['20313021','31202103','02311320','13020231','23131020','10232013','32101320','21030132','03210213','12303102','30120231','23013012','01232130','31023021','20132310','13203120','32102031','10323102','21301230','30213120'];
+ const songMotif=motifs[id]||extra[id-10]||motifs[id%motifs.length];
  const out=[];
  for(let p=0;p<16;p++){
-  const base=p*8, chorus=(p>=4&&p<8)||p>=12,pattern=motifs[id];
+  const base=p*8, chorus=(p>=4&&p<8)||p>=12,pattern=songMotif;
   const seed=(id+p*3+Number(pattern[p%8]))%4;
   const perm=[0,1,2,3].map((_,i)=>(seed+(p%2?3-i:i))%4);
   const add=(offset,lane,length=0)=>{

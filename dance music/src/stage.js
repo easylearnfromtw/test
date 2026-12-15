@@ -245,10 +245,10 @@ function cameraCue(beat,options={},aspect=1,blocked=false){
  return {kind,angle,height,target,elevation,turn,glance};
 }
 function lightingCue(beat,options={},shot={},zone=0,steady=false,enabled=true){
- const b=Math.max(0,Math.min(128,Number(beat)||0)),song=((Number(options.song)||0)%10+10)%10;
+ const b=Math.max(0,Math.min(128,Number(beat)||0)),song=Math.max(0,Math.floor(Number(options.song)||0));
  const bpm=Number(options.bpm)||130, wave=options.wave||[];
- const palettes=[[0xf4b78b,0x95c8dc],[0xe7adcd,0x93b5f1],[0xaec1ef,0xecc5dd],[0xf1b065,0x8fd6d0],[0xe9b9cb,0xeacda2],[0xe5d39c,0x9fbddf],[0xcbb3f0,0x7fd8d5],[0xe4a27c,0xaab2ef],[0xeebcc9,0xb9d8c3],[0xb5b9ef,0xefc890]];
- const kicks=[[0,1,2,3],[0,1.5,2,3],[0,1,2,2.75,3.5],[0,2.5],[0,1.5,2.5,3.5],[0,1,2,3],[0,1.5,2,3.5],[0,1.75,2.5],[0,1,2,3.5],[0,1,2,3]][song];
+ const palettes=[[0xf4b78b,0x95c8dc],[0xe7adcd,0x93b5f1],[0xaec1ef,0xecc5dd],[0xf1b065,0x8fd6d0],[0xe9b9cb,0xeacda2],[0xe5d39c,0x9fbddf],[0xcbb3f0,0x7fd8d5],[0xe4a27c,0xaab2ef],[0xeebcc9,0xb9d8c3],[0xb5b9ef,0xefc890],[0xf0a69e,0x95c9e7],[0xd9b7ef,0xf1d2a2],[0xa3d4c2,0xe5b1bf],[0xc3bee9,0xf5c0a2],[0xf2c4d2,0x91afcd],[0xb6d4ea,0xf0b7c9],[0xe9b99e,0xa0c7bf],[0xa4c0ee,0xe3ade0],[0xd0c7a5,0xb2b9ed],[0xc4a6d8,0xeeb6a1],[0x9ccbdc,0xffd1b0],[0xe9b6ce,0xb6dbca],[0xe7ce9c,0x9fb9f2],[0xb9a9e3,0xe2bddc],[0xeab8a6,0x9ac8db],[0xb9d9cb,0xeac2ed],[0xf1baa2,0xa5a5dc],[0x93c6e4,0xf6c3df],[0xdec2e8,0xc3d5a8],[0xeccda7,0xadc3ea]];
+ const kicks=[[0,1,2,3],[0,1.5,2,3],[0,1,2,2.75,3.5],[0,2.5],[0,1.5,2.5,3.5],[0,1,2,3],[0,1.5,2,3.5],[0,1.75,2.5],[0,1,2,3.5],[0,1,2,3]][song%10];
  const clamp=x=>Math.max(0,Math.min(1,x));
  const bar=Math.min(31,Math.floor(b/4)),pos=b%4,chorus=(b>=32&&b<64)||b>=96;
  const energy=wave.length?clamp(((wave[Math.min(wave.length-1,Math.floor(b/128*wave.length))]||0)-10)/45):.5;
@@ -264,7 +264,7 @@ function lightingCue(beat,options={},shot={},zone=0,steady=false,enabled=true){
  const slow=.5+.5*Math.sin(b*Math.PI/8+song*.71);
  const impact=steady?0:(bpm>155?.70:1)*(.54*kick+.22*snare+.24*downbeat);
  const close=shot.kind==='close',rear=shot.kind==='rear',side=shot.kind==='side'||shot.kind==='low-side';
- const colors=zone===2?[0xffd38a,0xe99bc9]:zone===1?[0x87e6f1,0xc7b0ed]:palettes[song];
+ const colors=zone===2?[0xffd38a,0xe99bc9]:zone===1?[0x87e6f1,0xc7b0ed]:palettes[song%palettes.length];
  const fade=clamp((128-b)/3);
  if(!enabled)return {key:2,fill:1.05,rim:zone?2.2:.4,ambient:1.15,keyColor:0xfff5ec,fillColor:0xfff7f3,rimColor:colors[1],beam:0,pool:0,sweep:0,spot:0,impact:0,colors};
  const calm=steady?0:impact;
