@@ -493,16 +493,18 @@ function leave(){
  window.orchidSponsors?.clearPause()
  clearScoreCard();++launchToken;cancelAnimationFrame(frame);stopRank();resetInputs();mode='menu';audio.pause();audio.currentTime=0;dialog.close();game.hidden=true;$('main').hidden=false;render();scrollTo(0,scrollPos||0)
 }
-let scoreCardURL=null,scoreCardFile=null,scoreCardVersion=0
+let scoreCardURL=null,scoreCardFile=null,scoreCardVersion=0,scoreShareData=null
 function clearScoreCard(){
  ++scoreCardVersion
  if(scoreCardURL)URL.revokeObjectURL(scoreCardURL)
- scoreCardURL=null;scoreCardFile=null
+ scoreCardURL=null;scoreCardFile=null;scoreShareData=null
 }
 function scoreCardMessage(message){const el=dialog.querySelector('#score-card-message');if(el)el.textContent=message}
 function prepareScoreCard(result){
  clearScoreCard()
  const version=scoreCardVersion
+ scoreShareData=result
+ window.orchidSocial?.mount(dialog.querySelector('.score-card-share'),result,{getFile:()=>scoreCardFile,save:saveResult,message:scoreCardMessage})
  try{
   const canvas=window.orchidScoreCard.create(result)
   canvas.toBlob(blob=>{
@@ -523,6 +525,7 @@ function saveResult(){
  scoreCardMessage('如未出現下載，長按上方成績圖即可儲存。')
 }
 async function shareResult(){
+ if(scoreShareData&&window.orchidSocial)return window.orchidSocial.share(scoreShareData,scoreCardFile,saveResult,scoreCardMessage)
  if(!scoreCardFile)return
  try{
   if(typeof navigator.share==='function'&&typeof navigator.canShare==='function'&&navigator.canShare({files:[scoreCardFile]})){
