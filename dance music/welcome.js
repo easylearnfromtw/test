@@ -19,20 +19,24 @@ function ageAt(value,now=new Date()){
 }
 let storage,ready=false;try{storage=window.localStorage;ready=storage?.getItem(KEY)==='1'}catch{}
 const nameSegmenter=typeof Intl.Segmenter==='function'?new Intl.Segmenter('zh-Hant',{granularity:'grapheme'}):null;
-function limitName(value){
- const clean=String(value).replace(/[\u3100-\u312f\u31a0-\u31bf\u02d9\u02ca\u02c7\u02cb]/g,'').trim();
- const parts=nameSegmenter?Array.from(nameSegmenter.segment(clean),p=>p.segment):Array.from(clean);
- return parts.slice(0,7).join('');
+function validateName(value){
+ const name=String(value??'').normalize('NFC').trim();
+ const parts=nameSegmenter?Array.from(nameSegmenter.segment(name),p=>p.segment):Array.from(name);
+ // Latin phonetic letters (including accented pinyin), Bopomofo and their tone marks are exempt.
+ const phonetic=/^(?:\p{Script=Latin}|\p{Script=Bopomofo})\p{Mark}*$/u;
+ const tone=/^[\u02d9\u02ca\u02c7\u02cb\u02c9]$/u;
+ const count=parts.filter(p=>!phonetic.test(p)&&!tone.test(p)).length;
+ return {name,count,valid:!!name&&count<=7,reason:!name?'empty':count>7?'long':''};
 }
 // Player details are held only in this page's memory, never in storage.
 let player={nickname:'',region:''};
 function setProfile(name,code){
  if(!ready)return false;
- const nick=limitName(name),valid=regions.some(r=>r[0]===code);
- if(!nick||!valid)return false;
- player={nickname:nick,region:code};return true;
+ const checked=validateName(name),valid=regions.some(r=>r[0]===code);
+ if(!checked.valid||!valid)return false;
+ player={nickname:checked.name,region:code};return true;
 }
-window.orchidWelcome={get ready(){return ready},ageAt,limitName,setProfile,get profile(){return {...player,regionLabel:regions.find(r=>r[0]===player.region)?.[1]||'',ageVerified:ready}},get regions(){return regions.map(r=>({value:r[0],label:r[1]}))}};
+window.orchidWelcome={get ready(){return ready},ageAt,validateName,setProfile,get profile(){return {...player,regionLabel:regions.find(r=>r[0]===player.region)?.[1]||'',ageVerified:ready}},get regions(){return regions.map(r=>({value:r[0],label:r[1]}))}};
 const main=document.querySelector('main'),gate=document.getElementById('orchid-welcome');
 if(!main||!gate||ready)return;
 main.inert=true;
@@ -124,7 +128,7 @@ function completeWelcome(){
  if(frame!==null){cancelAnimationFrame(frame);frame=null}
  reaction=null;
  try{storage?.setItem(KEY,'1')}catch{}
- player={nickname:limitName(nickname),region};ready=true;region=nickname='';eligible=privacy=cookies=false;
+ player={nickname,region};ready=true;region=nickname='';eligible=privacy=cookies=false;
  gate.hidden=true;gate.classList.remove('welcome-departing');
  gate.querySelectorAll('.welcome-exit-ball,.welcome-exit-backdrop').forEach(el=>el.remove());
  panel.replaceChildren();main.inert=false;
@@ -177,7 +181,7 @@ function finishWelcome(){
  const button=q('.welcome-primary');if(button)button.disabled=true;
  shell.classList.add('welcome-launching');steps.hidden=true;panel.replaceChildren();
  const copy=document.createElement('div');copy.className='welcome-launch-copy';copy.setAttribute('role','status');
- const h=document.createElement('h1');h.className='welcome-launch-word';h.textContent=limitName(nickname)||'玩家';
+ const h=document.createElement('h1');h.className='welcome-launch-word';h.textContent=nickname||'玩家';
  const sub=document.createElement('p');sub.className='welcome-launch-sub';sub.textContent='啟動';
  copy.append(h,sub);panel.append(copy);say('');
  setTimeout(departWelcome,1000);
@@ -196,14 +200,13 @@ function render(){
   q('.welcome-back').onclick=()=>{capture();eligible=false;page=0;render()};
   q('.welcome-primary').onclick=()=>{capture();if(!privacy||!cookies){say('請先閱讀並同意兩項政策。');return}page=2;render();mood()};
  }else{
-  panel.innerHTML='<h1>歡迎加入舞台</h1><div class="welcome-blessing"></div><label for="welcome-name">請取一個暱稱</label><input id="welcome-name" type="text" autocomplete="off" placeholder="今天想叫什麼名字？"><small class="welcome-name-hint">最多 7 字，注音輸入不計入字數</small><p id="welcome-greeting" aria-live="polite"></p><small>暱稱只在本次遊玩期間顯示，不會被保存。</small><div class="welcome-actions"><button type="button" class="welcome-back">上一步</button><button type="button" class="welcome-primary">啟動！</button></div>';
+  panel.innerHTML='<h1>歡迎加入舞台</h1><div class="welcome-blessing"></div><label for="welcome-name">請取一個暱稱</label><input id="welcome-name" type="text" autocomplete="off" placeholder="今天想叫什麼名字？"><small class="welcome-name-hint">最多 7 字</small><p id="welcome-greeting" aria-live="polite"></p><small>暱稱只在本次遊玩期間顯示，不會被保存。</small><div class="welcome-actions"><button type="button" class="welcome-back">上一步</button><button type="button" class="welcome-primary">啟動！</button></div>';
   q('.welcome-blessing').textContent=regions.find(r=>r[0]===region)?.[2]||regions[6][2];
   const input=q('#welcome-name');input.value=nickname;
   let composing=false;
   function greet(){
    if(composing)return;
-   nickname=limitName(input.value);
-   if(input.value!==nickname)input.value=nickname;
+   nickname=input.value;
    q('#welcome-greeting').textContent=nickname?'Hi, '+nickname+'！準備好跟上節拍了嗎？':'為你的舞台取一個名字吧。';
   }
   input.addEventListener('compositionstart',()=>{composing=true});
@@ -211,7 +214,7 @@ function render(){
   input.addEventListener('input',e=>{if(!e.isComposing&&!composing)greet()});
   input.addEventListener('change',()=>{if(!composing){greet();if(nickname)mood()}});greet();
   q('.welcome-back').onclick=()=>{page=1;render()};
-  q('.welcome-primary').onclick=()=>{if(composing)return;greet();if(!nickname){say('請先輸入暱稱。');return}if(!eligible||!privacy||!cookies){page=0;render();return}
+  q('.welcome-primary').onclick=()=>{if(composing)return;const checked=validateName(input.value);if(!checked.valid){say(checked.reason==='long'?'暱稱最多 7 字，請重新輸入。':'請先輸入暱稱。');return}if(!eligible||!privacy||!cookies){page=0;render();return}nickname=checked.name;
    finishWelcome();
   };
  }
