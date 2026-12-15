@@ -2,7 +2,7 @@
 <html lang="zh-Hant"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#263157"><link rel="icon" href="data:,">
-<title>藍晶棋局 · Mimi</title>
+<title>藍晶棋局 · 西洋棋</title>
 <style>
 nav{display:flex;border-radius:25px;gap:3px;padding:4px;background:#fffaf2;border:1px solid #ded6ca;font:600 14px Arial,sans-serif;position:absolute;left:50%;transform:translateX(-50%)}
 nav a{padding:9px 23px;text-decoration:none;color:inherit;border-radius:30px;white-space:nowrap}
@@ -415,10 +415,63 @@ body:not(.looking) section{height:100%;width:100%;max-height:calc(91vw + 112px);
  #matchBar #turnMeta{grid-area:2/1/3/3}
  #miniBoard{width:152px}
 }
+header .logo{font:bold 22px Georgia;letter-spacing:.3px;gap:7px;color:#10194a}
+#rookMark{width:33px;height:35px}
+#city{display:flex;align-items:center;gap:7px;height:39px;padding:0 16px;border-radius:40px;background:#fff;
+ border:1px solid #b2cbef;font:800 12px Arial;letter-spacing:1px;color:#193567}
+#city.playing{color:white;background:#14265b}
+#city svg{width:16px;height:16px}
+#musicBox{width:min(380px,95vw);padding:22px;text-align:left}
+#musicBox h3{margin:0;letter-spacing:2px}
+#musicBox button{flex:none;width:39px;border-radius:50%}
+#track{flex:1;width:0;margin-right:10px;font:600 15px Arial;border-radius:10px;border:1px solid #bfd0ed;color:#193567;padding:10px}
+#cityAudio{width:100%;margin:14px 0}
+#musicInfo{font-size:12px;color:#8c3457}
+#musicBox a,#sourceCard a,#gameMenu a,#metrics a{font-size:12px;color:#2157a0;text-underline-offset:3px}
+#musicBox small{font-size:12px;color:#536688;display:block;margin:10px 0}
+#gameMenu #collection{color:#182956}
+#chapters{display:flex;gap:5px;margin-top:10px}
+#openingGuide #chapters button{flex:1;height:33px;font-size:13px}
+#openingGuide #chapters [aria-pressed=true]{background:#152654;color:white;border-color:#152654}
+#sourceCard{background:#eef5ff;border:1px solid #d7e5fb;border-radius:13px;padding:10px 12px;font-size:12px;margin-bottom:11px}
+#sourceCard .sourceTop{display:flex;gap:12px;align-items:center}
+#sourceCard b{font-size:14px}
+#sourceCard #portrait{display:block;width:58px;height:72px;object-fit:contain;background:#dbe6fa;border-radius:5px}
+#sourceCard .refLinks{margin-top:6px;line-height:1.5}
+#sourceCard .refLinks a{font-size:11px;display:inline-block;margin-right:7px}
+#historicLine{color:#375987;margin-top:6px;overflow-wrap:anywhere}
+#gameMenu #live{height:auto;gap:4px}
+#gameMenu #scoreLink{width:100%;flex:none;height:32px;border:1px solid #c6d6ed;font-size:13px}
+#gameMenu #moves,#gameMenu #settings{height:auto;gap:12px}
+#gameMenu #level{display:flex;align-items:center;gap:10px}
+#power{width:100%;min-width:0;accent-color:#1a4c97}
+#powerText{width:78px;border:1px solid #bed3ef;padding:6px 3px;border-radius:9px;color:#1d4076;font:600 16px Arial;text-align:center}
+.fine,#metrics,#metrics a,#progress{font-size:12px;line-height:1.6;color:#4d6182}
+#metrics summary{cursor:pointer;color:#15488e}
+#metrics{margin-top:3px}
+#assessment{display:flex;gap:8px;text-align:center}
+#assessment div{flex:1;background:#ecf4ff;padding:8px 3px;border-radius:12px;font-size:12px}
+#assessment b{display:block;font-size:20px;margin:4px 0}
+#assessment div+div{background:#17295b;color:white}
+#assessment small{font-size:11px}
+#gameMenu #log .rated{padding:0 2px;font:600 11px Arial;gap:3px}
+#gameMenu #log span{gap:3px}
+#gameMenu #log>div,#columns{grid-template-columns:12% 44% 44%;padding:1px 2px}
+#gameMenu #log{height:130px;font-size:14px}
+#gameMenu #log>div{align-items:center}
+#gradeDetail{font-size:14px}
+@media(max-width:600px){
+ header .logo{font-size:16px;gap:4px}
+ #city{font-size:10px;padding:0 10px;height:33px;gap:4px}
+ #rookMark{width:25px}
+ #openingGuide{padding-top:13px}
+}
+@media(max-width:355px){header .logo{font-size:0}#gameMenu #log{font-size:12px}}
 </style></head><body>
 <div id="sky" aria-hidden="true"></div>
-<header><div class="logo"><svg style="width:40px;height:40px" viewBox="0 0 40 40" stroke="none"><path fill="#141b49" d="M3 23L5 5Q6 2 16 12H24Q35 2 35 5L37 23C40 40 0 40 3 23"/><path fill="#192427" d="M9 20Q17 21 18 26Q11 27 9 20M31 20Q23 21 22 26Q29 27 31 20" style="stroke:none"/></svg>Mimi<small>CHESS</small></div>
-<nav aria-label="切換分頁"><a href="./?v=chess" >3D 模型</a><a href="./chess.html" aria-current="page">西洋棋</a></nav><div class="tools">
+<header><div class="logo"><svg id="rookMark" viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" d="M7 28H25V24L22 21V13L26 10V4H21V8H18V4H14V8H11V4H6V10L10 13V21L7 24Z"/><path d="M10 13H22M9 22H23" stroke="#9dccff" stroke-width="2"/></svg>藍晶棋局</div>
+<button id="city" aria-label="CITYMUS 音樂播放器" aria-haspopup="dialog"><svg viewBox="0 0 24 24"><path d="M8 18V6L21 3V16M8 10L21 7"/><ellipse cx="5" cy="18" rx="3" ry="2.5"/><ellipse cx="18" cy="16" rx="3" ry="2.5"/></svg>CITYMUS</button>
+<div class="tools">
 <button id="sound" title="音效" aria-label="音效" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M3 9H7L12 5V19L7 15H3Z"/><path id="waves" d="M16 8Q20 12 16 16M19 5Q26 12 19 19"/></svg></button>
 <button id="top" title="俯視棋盤" aria-label="俯視棋盤"><svg viewBox="0 0 24 24"><path d="M2 12L12 6L22 12L12 18ZM2 16L12 22L22 16M12 2V9M9 6L12 9L15 6"/></svg></button>
 <button id="reset" title="回到透視視角" aria-label="回到透視視角"><svg viewBox="0 0 24 24"><path d="M4 10a8.5 8.5 0 1 1 1 7M4 4v6h6"/></svg></button></div></header>
@@ -443,7 +496,7 @@ body:not(.looking) section{height:100%;width:100%;max-height:calc(91vw + 112px);
   <div id="turnMeta"></div>
   <button id="openGuide" aria-haspopup="dialog" aria-controls="openingGuide">
    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6Q8 3 2 5V19Q8 17 12 20Q16 17 22 19V5Q16 3 12 6V20"/></svg>
-   <span id="openingName">開局戰法</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6L15 12L9 18"/></svg>
+   <span id="openingName">戰法教室</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6L15 12L9 18"/></svg>
   </button>
  </div>
  <button id="undo" disabled><svg viewBox="0 0 24 24"><path d="M8 5L3 10L8 15M3 10H14Q21 10 21 19"/></svg>悔棋</button>
@@ -451,6 +504,14 @@ body:not(.looking) section{height:100%;width:100%;max-height:calc(91vw + 112px);
   <svg viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>
  </button>
 </div></section></main>
+<dialog id="musicBox" aria-label="CITYMUS 播放器">
+<div class="row"><h3>CITYMUS</h3><button id="musicClose" aria-label="關閉音樂面板">✕</button></div>
+<small>對局選曲 · 關閉面板後繼續播放</small>
+<div class="row"><select id="track" aria-label="曲目"></select><button id="skip" aria-label="下一首">⏭</button></div>
+<audio id="cityAudio" controls preload="none"></audio>
+<div class="row"><a id="artist" target="_blank" rel="noopener noreferrer"></a><a id="citySource" target="_blank" rel="noopener noreferrer">前往 CITYMUS ↗</a></div>
+<div id="musicInfo" role="status"></div>
+</dialog>
 <dialog id="gameMenu" aria-labelledby="gameTitle">
 <div class="row menuTitle"><h1 id="gameTitle">藍晶棋局</h1>
 <a id="collection" href="#set"><svg viewBox="0 0 24 24"><path d="M3 6l5 3 4-6 4 6 5-3-2 11H5ZM6 21H18"/></svg>棋子圖鑑</a>
@@ -463,7 +524,7 @@ body:not(.looking) section{height:100%;width:100%;max-height:calc(91vw + 112px);
 <div id="controls">
 <div id="tabs" role="tablist" aria-label="棋局控制">
 <button id="playTab" role="tab" aria-controls="live" aria-selected="true"><svg viewBox="0 0 24 24"><path d="M3 3H21V21H3ZM3 12H21M12 3V21"/><path fill="currentColor" d="M3 3H12V12H3ZM12 12H21V21H12Z"/></svg>對局</button>
-<button id="movesTab" role="tab" aria-controls="moves" aria-selected="false" tabindex="-1"><svg viewBox="0 0 24 24"><path d="M4 6H5M4 12H5M4 18H5M10 6H21M10 12H21M10 18H21"/></svg>棋譜</button>
+<button id="movesTab" role="tab" aria-controls="moves" aria-selected="false" tabindex="-1"><svg viewBox="0 0 24 24"><path d="M4 6H5M4 12H5M4 18H5M10 6H21M10 12H21M10 18H21"/></svg>評分</button>
 <button id="settingsTab" role="tab" aria-controls="settings" aria-selected="false" tabindex="-1"><svg viewBox="0 0 24 24"><path d="M3 6H7M11 6H21M3 17H13M17 17H21"/><circle cx="9" cy="6" r="2.5"/><circle cx="15" cy="17" r="2.5"/></svg>設定</button>
 </div>
 <div id="live" role="tabpanel" aria-labelledby="playTab">
@@ -471,22 +532,34 @@ body:not(.looking) section{height:100%;width:100%;max-height:calc(91vw + 112px);
 <div class="row"><h2>上一步</h2><span id="last"></span></div>
 <div class="row"><h2>棋盤視角</h2><span id="viewName"></span></div>
 <div class="row"><h2>電腦難度</h2><span id="difficulty"></span></div>
-<button id="guideLink" aria-haspopup="dialog" aria-controls="openingGuide"><span id="menuOpening">開局戰法</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6L15 12L9 18"/></svg></button>
-<p id="playHint">點選棋子與落點 · 拖曳旋轉 · 雙指或滾輪縮放</p>
+<button id="guideLink" aria-haspopup="dialog" aria-controls="openingGuide"><span id="menuOpening">戰法教室</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6L15 12L9 18"/></svg></button>
+<button id="scoreLink">棋譜與評分</button><p id="playHint">點選棋子與落點 · 拖曳旋轉 · 雙指或滾輪縮放</p>
 <div class="actions"><button id="restart"><svg viewBox="0 0 24 24"><path d="M4 10a8.5 8.5 0 1 1 1 7M4 4v6h6"/></svg>新對局</button></div>
 
 </div>
 <div id="moves" hidden role="tabpanel" aria-labelledby="movesTab">
+<div id="progress" role="status"></div>
+<div id="assessment">
+<div>白方 · 你<b id="wAccuracy"></b><small id="wRating"></small></div>
+<div>黑方 · 電腦<b id="bAccuracy"></b><small id="bRating"></small></div>
+</div>
 <div class="row"><h2>走棋紀錄</h2><span id="count"></span></div>
 <div id="columns"><span>回合</span><span>白方</span><span>黑方</span></div>
 <div id="log"></div>
 <div class="step"><button id="prev">‹　上一頁</button><span id="pageIndex"></span><button id="next">下一頁　›</button></div>
+<details id="metrics"><summary>評分規則與引擎</summary>
+每手以最佳著為 100 分，局面每損失 2.7 兵，分數約剩 37%。錯過強制將死或送入殺局為 0 分。點棋譜的分數可看建議。<br>
+準確率是已評各步的平均。實戰指數依準確率與神步比例指數成長（權重 90% 與 10%），全步皆神步才達 9000。這是本站估算，與正式等級分無關。<br>
+神步需為深度至少 8 的最佳著，領先次佳至少 0.9 兵、局面不劣於 −0.45 兵，並主動容許對手吃掉淨值至少兩兵的棋子。<br>
+<a href="https://github.com/nmrugg/stockfish.js" target="_blank" rel="noopener">Stockfish.js 17.1 Lite · GPLv3</a>，備援分析不判神步。
+</details>
 </div>
 <div id="settings" hidden role="tabpanel" aria-labelledby="settingsTab">
 <div><h2>回合視角</h2>
 <div id="follow" class="options"><button>自動切換</button><button>固定白方</button><button>固定黑方</button></div></div>
-<div><h2 id="levelLabel">電腦難度</h2><div id="level" aria-label="電腦難度"><button>入門</button><button>標準</button><button>進階</button></div>
-</div>
+<div><h2 id="levelLabel">挑戰難度 · 12 至 9000</h2>
+<div id="level"><input id="power" aria-label="電腦難度" type="range" min="12" max="9000" step="1"><input id="powerText" type="number" min="12" max="9000" aria-label="輸入難度"></div>
+<div class="fine" id="levelInfo"></div><div class="fine" id="engineStatus">正在載入棋力引擎…</div></div>
 <div><h2>棋盤與音效</h2><div class="options" id="sounds">
 <button id="perspective">透視</button><button id="boardOnly">斜俯視</button><button id="aerial">俯視</button><button id="mute"></button></div></div>
 </div>
@@ -494,13 +567,22 @@ body:not(.looking) section{height:100%;width:100%;max-height:calc(91vw + 112px);
 </dialog>
 <dialog id="openingGuide" aria-labelledby="guideTitle">
  <div class="row guideHead">
-  <h2 id="guideTitle">開局戰法</h2>
-  <button id="backToLine" hidden>看本局</button>
-  <button id="closeGuide" aria-label="關閉開局戰法"><svg viewBox="0 0 24 24"><path d="M6 6L18 18M18 6L6 18"/></svg></button>
+  <h2 id="guideTitle">戰法教室</h2>
+  <button id="backToLine" hidden>本局開局</button>
+  <button id="closeGuide" aria-label="關閉戰法教室"><svg viewBox="0 0 24 24"><path d="M6 6L18 18M18 6L6 18"/></svg></button>
  </div>
- <select id="openingSelect" aria-label="選擇開局"></select>
+ <div id="chapters"><button>開局</button><button>中局戰術</button><button>殘局</button></div>
+<select id="openingSelect" aria-label="選擇戰法"></select>
  <div id="lineContext"></div>
  <p id="idea"></p>
+<div id="sourceCard">
+<div class="sourceTop">
+<a id="photoPage" target="_blank" rel="noopener noreferrer"><img id="portrait" referrerpolicy="no-referrer" alt=""></a>
+<div><b id="historical"></b><div id="pairing"></div><div id="tournament"></div></div>
+</div>
+<div id="historicLine"></div>
+<div class="refLinks"><a id="scoreSource" target="_blank" rel="noopener noreferrer">PGN Mentor 棋譜 ZIP ↗</a><a id="credit" target="_blank" rel="noopener noreferrer"></a><a id="license" target="_blank" rel="noopener noreferrer"></a></div>
+</div>
  <div id="replay">
   <button id="linePrev" aria-label="上一步"><svg viewBox="0 0 24 24"><path d="M15 5L8 12L15 19"/></svg></button>
   <div id="miniBoard" role="img"></div>
@@ -517,7 +599,7 @@ body:not(.looking) section{height:100%;width:100%;max-height:calc(91vw + 112px);
 <dialog id="reviewBox" aria-labelledby="gradeTitle">
 <h3 id="gradeTitle"></h3><div id="gradeName"></div>
 <p id="gradeDetail"></p><div>建議走法<b id="suggestion"></b></div>
-<small id="gradeNote"></small><button id="closeReview">回到棋局</button>
+<small id="gradeNote"></small><button hidden id="relatedLesson" style="width:100%;margin-bottom:8px"></button><button id="closeReview">回到評分</button>
 </dialog>
 <dialog id="modal"><h3 id="prompt"></h3><div class="actions" id="confirm"><button id="no">繼續對局</button><button id="yes">重新開始</button></div><div id="promote" hidden></div></dialog>
 <script type="module">
@@ -1433,6 +1515,42 @@ function cameraPose(){
  }
  camera.position.copy(target).addScaledVector(d,dist*(angled&&angle<1.29?1.056:1.035)/zoom);camera.lookAt(target);camera.updateProjectionMatrix()
 }
+// Use the same track IDs and CC0 recordings as the public CITYMUS catalogue.
+const tunes=[
+ ['lo-fi-001','3f98116bb32f0ef0','soirée.','oji','oji/quiet-music'],
+ ['lo-fi-003','2dcffacdfdd6fdbd','lovely bluesy ditty.','oji','oji/non-edible-sounds'],
+ ['jazz-001','c382eefddb7a1be7','Tunez','HoliznaCC0','holiznacc0/orphaned-media'],
+ ['jazz-003','12bc4c2a561db919','Golden Woman From A Dream V2','HoliznaCC0','holiznacc0/music-from-the-vault'],
+ ['london-003','ee02a8a879545456','Gloria Morning','HoliznaCC0','holiznacc0/shooting-ghost-dirty-driving-death-part-2']
+];
+const cityHome='https://easylearnfromtw.github.io/musictown/',player=$('cityAudio');
+let trackIndex=0;
+const recordings={"3f98116bb32f0ef0": "https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/5IYagIhNijWlqzqYYjIwyc7nqxRRDr4rR5x53V5x.mp3", "2dcffacdfdd6fdbd": "https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/LjXaGE8SiInTTZ3VH379jSvCqZHJrU3lrii6Ahpy.mp3", "c382eefddb7a1be7": "https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/TttoT8wOeMoUbKdspig4nsiBvjE32N076OH5I7Lb.mp3", "12bc4c2a561db919": "https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/HP8L6mCL3EeqGPPJRzXdPmK5mWVX7XEjPIz969M4.mp3", "ee02a8a879545456": "https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/syvXFtw7D1EVJCyB4bVY7M9cr7uAN8GK4DXSeLty.mp3"};
+function switchSong(i,play=false){
+ trackIndex=(i+tunes.length)%tunes.length;
+ const [id,key,title,artist,source]=tunes[trackIndex];
+ $('track').value=trackIndex;$('artist').textContent=artist+' · CC0';
+ $('artist').href='https://freemusicarchive.org/music/'+source;
+ $('citySource').href=cityHome+'#t='+id;
+ $('musicInfo').textContent='';player.src=recordings[key];
+ if(play)player.play().catch(()=>{$('musicInfo').textContent='請按播放或前往 CITYMUS 收聽。'})
+}
+tunes.forEach(([id,key,title],i)=>$('track').add(new Option(title,i)));
+$('track').onchange=()=>switchSong(+$('track').value,true);
+$('skip').onclick=()=>switchSong(trackIndex+1,true);
+player.onended=() =>switchSong(trackIndex+1,true);
+player.onplay=()=>$('city').classList.add('playing');
+player.onpause=()=>$('city').classList.remove('playing');
+player.onerror=()=>{$('musicInfo').textContent='此音源無法載入，請切歌或前往 CITYMUS。'};
+$('city').onclick=()=>$('musicBox').showModal();
+$('musicClose').onclick=()=>$('musicBox').close();
+player.volume=.38;switchSong(0);
+fetch(cityHome+'remote-audio-map.js').then(r=>r.text()).then(s=>{
+ const map=JSON.parse(s.slice(s.indexOf('{'),s.lastIndexOf('}')+1));
+ for(const [,key] of tunes)if(map[key]?.startsWith('https://files.freemusicarchive.org/'))recordings[key]=map[key];
+ if(!player.currentTime&&player.paused&&player.src!==recordings[tunes[trackIndex][1]])switchSong(trackIndex)
+}).catch(()=>{}); // Keep the verified catalogue snapshot if the map is offline.
+
 // Search in a worker so camera and input stay responsive. The fast search
 // methods below are from the pinned 1.4.0 version of chess.js.
 async function search({fen,level,played,brief},engine){
@@ -1548,16 +1666,146 @@ if(played)return compareMove();
  return {from:square(choice.from),to:square(choice.to),promotion:choice.promotion}
 }
 const workerURL=URL.createObjectURL(new Blob(['onmessage=e=>('+search.toString()+')(e.data).then(postMessage.bind(self)).catch(()=>postMessage(null))'],{type:'text/javascript'}));
+// Single-thread Stockfish Lite in an isolated worker. Queue UCI searches so
+// a review cannot consume a bestmove belonging to the computer, or vice versa.
+const fishBase='https://unpkg.com/stockfish@17.1.0/src/stockfish-17.1-lite-single-03e3232';
+let fish,reader,unavailable=false,pipeline=Promise.resolve();
+function receive(command,terminator,timeout,onLine){
+ return new Promise((resolve,reject)=>{
+  const timer=setTimeout(()=>end(null),timeout);
+  function end(line){
+   clearTimeout(timer);reader=null;
+   if(line)resolve(line);else reject(Error('Engine unavailable'))
+  }
+  reader=line=>{
+   if(line===null||line.startsWith(terminator))end(line);
+   else onLine?.(line)
+  };
+  fish.postMessage(command)
+ })
+}
+async function boot(){
+ if(unavailable)throw Error('Local mode');
+ if(fish)return;
+ const url=URL.createObjectURL(new Blob(['importScripts("'+fishBase+'.js")'],{type:'text/javascript'}));
+ try{
+  fish=new Worker(url+'#'+encodeURIComponent(fishBase+'.wasm'));
+  fish.onmessage=e=>reader?.(String(e.data));
+  fish.onerror=e=>{e.preventDefault();reader?.(null)};
+  await receive('uci','uciok',16000);
+  fish.postMessage('setoption name Hash value 16');
+  await receive('isready','readyok',6000);
+  $('engineStatus').textContent='Stockfish 17.1 Lite';
+ }finally{URL.revokeObjectURL(url)}
+}
+function enqueue(task){
+ const run=pipeline.then(async()=>{
+  try{await boot()}catch(e){disableEngine();throw e}
+  return task()
+ });
+ pipeline=run.catch(()=>{});
+ return run
+}
+function disableEngine(){
+ unavailable=true;fish?.terminate();fish=null;
+ $('engineStatus').textContent='本機備援 · 棋力與評分深度受限'
+}
+async function analyze(fen,limits,pv=1,skill=20){
+ const lines=new Map();
+ fish.postMessage('setoption name Skill Level value '+skill);
+ fish.postMessage('setoption name MultiPV value '+pv);
+ fish.postMessage('position fen '+fen);
+ let last;
+ try{
+  last=await receive('go '+limits,'bestmove',8500,line=>{
+   const m=line.match(/depth (\d+).*?multipv (\d+) score (mate|cp) (-?\d+).*? pv (\S+)/);
+   if(!m||/bound/.test(line))return;
+   const [,d,i,unit,v,uci]=m;
+   if(!lines.has(+d))lines.set(+d,[]);
+   lines.get(+d)[+i-1]={depth:+d,uci,score:unit==='cp'?+v:Math.sign(+v)*(100000-Math.abs(+v))}
+  })
+ }catch(e){disableEngine();throw e}
+ const best=last.split(' ')[1],group=[...lines.values()].reverse().find(a=>a.filter(Boolean).length>=pv);
+ return {best,group}
+}
+const toUci=m=>m.from+m.to+(m.promotion||'');
+function challenge(n){
+ const x=(n-12)/8988;
+ return {nodes:Math.round(120*Math.pow(4800,x)),skill:Math.floor(20*x),random:.88*Math.pow(1-x,7)}
+}
+async function expertChoice(position,n,token){
+ const {nodes,skill,random}=challenge(n);
+ if(Math.random()<random){
+  const a=new Chess(position).moves({verbose:true});
+  return a[Math.floor(Math.random()*a.length)]
+ }
+ return enqueue(async()=>{
+  if(token!==aiGeneration)return;
+  const {best}=await analyze(position,'nodes '+nodes+' movetime 4200',1,skill);
+  return {from:best.slice(0,2),to:best.slice(2,4),promotion:best[4]}
+ })
+}
+// Re-search a played move that fell outside MultiPV, then compare the two
+// candidate lines at a shared completed depth.
+async function critique(m){
+ const g=new Chess(m.before),moves=g.moves({verbose:true}),uci=toUci(m);
+ if(moves.length===1||m.san.endsWith('#'))return {before:m.before,loss:0,bestMove:m.san,depth:0,forced:moves.length===1,exact:true};
+ return enqueue(async()=>{
+  if(!history.includes(m))return;
+  let {group}=await analyze(m.before,'depth 11 nodes 43000 movetime 1200',2);
+  if(!group)throw Error('No completed analysis');
+  const gap=group[0].score-group[1].score;
+  const first=group[0].uci===uci;
+  if(!group.some(x=>x.uci===uci)){
+   const limits='depth '+group[0].depth+' nodes 54000 movetime 1300 searchmoves '+group[0].uci+' '+uci;
+   group=(await analyze(m.before,limits,2)).group
+  }
+  const actual=group?.find(x=>x.uci===uci);
+  if(!actual)throw Error('Incomplete move comparison');
+  const top=group[0];
+  const loss=Math.max(0,top.score-actual.score);
+  const missed=top.score>90000&&actual.score<90000,loses=actual.score< -90000&&top.score> -90000;
+  // A sacrifice candidate must allow a materially unfavorable capture.
+  const worth={p:1,n:3,b:3,r:5,q:9,k:100};
+  const offered=worth[m.piece]-(worth[m.captured]||0)>=2&&!m.promotion&&m.piece!=='k'&&
+   new Chess(m.after).moves({verbose:true}).some(x=>x.to===m.to&&x.captured===m.piece);
+  const brilliant=first&&loss===0&&top.depth>=8&&gap>=90&&top.score>=-45&&offered;
+  return {before:m.before,depth:top.depth,bestMove:moves.find(x=>toUci(x)===top.uci).san,loss,missed,loses,brilliant,fish:true,gap}
+ })
+}
+function precision(m,r){
+ if(r.missed||r.loses)return 0;
+ return r.forced||m.san.endsWith('#')?100:Math.round(100*Math.exp(-r.loss/270))
+}
+function totals(){
+ let done=0;
+ for(const side of ['w','b']){
+  const all=history.filter(m=>m.color===side);
+  const rated=all.filter(m=>reviews.has(m));
+  done+=rated.length;
+  const sum=rated.reduce((a,m)=>a+precision(m,reviews.get(m)),0);
+  const gods=rated.filter(m=>gradeName(m,reviews.get(m))==='brilliant').length;
+  const avg=rated.length?sum/rated.length:0;
+  const perfect=gods===all.length&&gods>0;
+  const index=perfect?9000:Math.min(8999,Math.round(12*750**(avg/100*(.9+.1*gods/Math.max(1,rated.length)))));
+  $(side+'Accuracy').textContent=rated.length?avg.toFixed(1)+'%':'—';
+  $(side+'Rating').textContent=rated.length?'指數 '+index+' · 神步 '+gods:'尚無評分'
+ }
+ $('progress').textContent=history.length?(done===history.length?(result?'全局結算':'本局累計'):'分析中 '+done+'/'+history.length):'每步評分與全局準確率';
+ $('scoreLink').textContent=history.length?'本局評分 · '+$('wAccuracy').textContent:'棋譜與評分';
+}
+
 // Reviews have their own worker and lifetime, independent of the opponent.
 const grades={
+ brilliant:['!!','神步','#037b90'],
  mate:['✦','將死','#6e55b0'],forced:['→','唯一走法','#52679b'],best:['★','最佳','#228358'],
  good:['✓','好棋','#288087'],fair:['◆','穩健','#5573ad'],slip:['?!','不精準','#b57a18'],
  mistake:['?','失誤','#cb6122'],blunder:['??','大失誤','#c13a53']
 };
 const reviews=new Map();
-let reviewWorker,reviewTimer;
+
 function gradeName(move,r){
- return move.san.endsWith('#')?'mate':r.forced?'forced':r.loses?'blunder':r.missed?'mistake':
+ return r.brilliant?'brilliant':move.san.endsWith('#')?'mate':r.forced?'forced':r.loses?'blunder':r.missed?'mistake':
    r.loss===0?'best':r.loss<=30?'good':r.loss<=65?'fair':r.loss<=120?'slip':r.loss<=240?'mistake':'blunder'
 }
 function stamp(el,m){
@@ -1569,7 +1817,7 @@ function stamp(el,m){
  el.title=m.san+' · '+label+'，點選查看評析';
  el.setAttribute('aria-label',el.title);
  const icon=document.createElement('b');icon.textContent=symbol;
- el.replaceChildren(icon);
+ el.replaceChildren(icon,String(precision(m,r)));
 
  el.onclick=()=>showReview(m)
 }
@@ -1578,15 +1826,22 @@ function showReview(move){
  if(!r)return;
  const name=gradeName(move,r),[icon,label,color]=grades[name];
  $('gradeTitle').textContent=(move.color==='w'?'白方':'黑方')+'　'+move.san;
- $('gradeName').textContent=icon+'  '+label;
+ $('gradeName').textContent=icon+'  '+label+' · '+precision(move,r)+' 分';
  $('gradeName').style.color=color;
  const best=r.loss===0&&!r.missed;
- $('gradeDetail').textContent=name==='mate'?'這步棋將死了對手。':r.forced?'當時只有這一步合法走法。':
+ $('gradeDetail').textContent=name==='brilliant'&&r.gap>80000?'這手棄子找到關鍵殺棋，次佳著會錯過殺局。':name==='brilliant'?'以棄子換取主動，這手比次佳著高約 '+(r.gap/100).toFixed(2)+' 兵。':name==='mate'?'這步棋將死了對手。':r.forced?'當時只有這一步合法走法。':
   r.loses?'這步棋讓對手有機會強制將死。':r.missed?'這一步錯過了強制將死的機會。':
   best?'在這次搜尋中，這是評分最高的走法之一。':
   '與建議走法相比，這步棋的局面評分低約 '+(r.loss/100).toFixed(2)+' 兵。';
  $('suggestion').textContent=best?move.san:r.bestMove;
- $('gradeNote').textContent='本機估算 · 搜尋 '+r.depth+' 個半回合，僅供參考';
+ $('gradeNote').textContent=r.exact?'依合法走法判定':(r.fish?'Stockfish 17.1 Lite':'本機備援')+' · 搜尋 '+r.depth+' 個半回合';
+ const related=exampleFor(move);
+ const lesson=$('relatedLesson');
+ lesson.hidden=!related;
+ if(related){
+  lesson.textContent=related[1]+' · 看名局 ›';
+  lesson.onclick=()=>showGuide(openingCount+related[0])
+ }
  if(!$('reviewBox').open)$('reviewBox').showModal()
 }
 $('closeReview').onclick=()=>$('reviewBox').close();
@@ -1599,7 +1854,7 @@ function showReviews(){
   const el=$('gradePin'),icon=document.createElement('b');
   el.style.setProperty('--badge',color);
   icon.textContent=symbol;
-  el.replaceChildren(icon,(move.color==='w'?'白方 ':'黑方 ')+move.san+'　'+name);
+  el.replaceChildren(icon,(move.color==='w'?'白方 ':'黑方 ')+move.san+'　'+name+' '+precision(move,r));
   clearTimeout(stampTimer);el.hidden=false;
   if(!reduce.matches)el.animate([{opacity:0,transform:'translate(-50%,-10px)'},{opacity:1,transform:'translate(-50%,0)',offset:.11},{opacity:1,offset:.78},{opacity:0}],{duration:1760});
   stampTimer=setTimeout(()=>el.hidden=true,1750)
@@ -1607,45 +1862,44 @@ function showReviews(){
  updateLog()
 }
 
-function startReview(m){
- if(!m||reviews.has(m)||reviewWorker)return;
+let checking=null,reviewVersion=0;
+function backupReview(m){
  const input={fen:m.before,played:{from:m.from,to:m.to,promotion:m.promotion}};
- let done=false;
- function finish(data){
-  if(done)return;
-  done=true;clearTimeout(reviewTimer);reviewWorker?.terminate();reviewWorker=null;
-  if(!history.includes(m))return;
-  if(data?.before===m.before){
-   reviews.set(m,data);showReviews();save();dirty=true
-  }
-  const next=history.slice(-2).find(move=>move!==m&&!reviews.has(move));
-  if(next&&data)startReview(next)
- }
- function fallback(){
-  if(done)return;
-  search({...input,brief:true},Chess).then(finish).catch(()=>finish(null))
- }
- try{
-  reviewWorker=new Worker(workerURL);
-  reviewWorker.onmessage=e=>e.data?finish(e.data):fallback();
-  reviewWorker.onerror=fallback;
-  reviewTimer=setTimeout(fallback,3900);
-  reviewWorker.postMessage(input)
- }catch{fallback()}
+ return new Promise(resolve=>{
+  let job,timer;
+  function finish(data){clearTimeout(timer);job?.terminate();resolve(data)}
+  try{
+   job=new Worker(workerURL);job.onmessage=e=>finish(e.data);job.onerror=()=>finish(null);
+   timer=setTimeout(()=>finish(null),3400);job.postMessage(input)
+  }catch{finish(null)}
+ }).then(data=>data||search({...input,brief:true},Chess))
+}
+async function startReview(){
+ if(checking)return;
+ const m=history.findLast(x=>!reviews.has(x));
+ if(!m)return;
+ const version=reviewVersion;checking=m;
+ let data;
+ try{data=await critique(m)}catch{data=await backupReview(m).catch(()=>null)}
+ if(version!==reviewVersion)return;
+ checking=null;
+ if(!history.includes(m)||data?.before!==m.before)return;
+ reviews.set(m,data);showReviews();save();
+ startReview()
 }
 function resetReviews(){
  clearTimeout(stampTimer);$('gradePin').hidden=true;notified=history.at(-1);
- clearTimeout(reviewTimer);reviewWorker?.terminate();reviewWorker=null;
+ reviewVersion++;checking=null;
  for(const m of reviews.keys())if(!history.includes(m))reviews.delete(m);
- showReviews();startReview(history.at(-1))
+ showReviews();startReview()
 }
 const game=new Chess(),keyName='mimi.chess.v1';
-let mode=0,level=1,sound=true,selected=null,options=[],history=[],worker=null,computerTimer,flight=null,result='',audio;
+let mode=0,level=1800,sound=true,selected=null,options=[],history=[],worker=null,computerTimer,flight=null,result='',audio;
 try{
  const stored=JSON.parse(localStorage.getItem(keyName));
  if(stored){
   mode=[0,1,2].includes(stored.mode)?stored.mode:0;
-  level=[0,1,2].includes(stored.level)?stored.level:1;sound=stored.sound!==false;
+  level=Number.isInteger(stored.level)&&stored.level>=12&&stored.level<=9000?stored.level:([150,1800,4400][stored.level]??1800);sound=stored.sound!==false;
   for(const move of stored.moves){
    const m=game.move(move),r=stored.reviews?.[history.length];history.push(m);
    if(r?.before===m.before&&Number.isFinite(r.loss)&&typeof r.bestMove==='string')reviews.set(m,r)
@@ -1934,12 +2188,40 @@ function recognizeOpening(moves){
  }
  return null
 }
+// Suggest a related example, distinguishing the player's position from the
+// historical game. Test geometry, not the soundness of a possible tactic.
+function exampleFor(m){
+ if(!m)return;
+ const pos=new Chess(m.after),other=pos.turn();
+ if(pos.isCheck()&&!m.isKingsideCastle()&&!m.isQueensideCastle()){
+  const [king]=pos.findPiece({color:other,type:'k'});
+  const checker=pos.attackers(king,m.color).find(s=>s!==m.to);
+  if(checker)return [1,'閃將 · '+checker+' 的棋子形成將軍']
+ }
+ if(m.piece==='q'){
+  const targets=pos.board().flat().filter(p=>p&&p.color===other&&p.type!=='p'&&pos.attackers(p.square,m.color).includes(m.to));
+  if(targets.length>=2)return [4,'皇后雙攻 · '+targets.map(t=>t.square).join('、')]
+ }
+ if(m.piece==='b'&&m.captured==='r'&&Math.abs(m.from[1]-m.to[1])>=4)return [6,'長斜線吃車'];
+ if(m.promotion)return [10,'兵的升變'];
+ const pieces=pos.board().flat().filter(Boolean);
+ if(pieces.length>12)return;
+ const types=new Set(pieces.map(p=>p.type));
+ if(types.size===3&&types.has('r')&&types.has('p'))return m.piece==='p'?[8,'車兵殘局']:[7,'車兵殘局'];
+ if(types.size===4&&types.has('b')&&types.has('n')&&types.has('p')&&
+  pieces.filter(p=>p.type==='b'||p.type==='n').length===2&&
+  pieces.find(p=>p.type==='b').color!==pieces.find(p=>p.type==='n').color)return [9,'象對馬殘局']
+}
+let recommended;
 function refreshOpening(){
  identified=recognizeOpening(history);
- const name=identified?book[identified.index][0]:'開局戰法';
+ const related=exampleFor(history.at(-1));
+ const endgame=game.board().flat().filter(Boolean).length<=12;
+ recommended=related?openingCount+related[0]:endgame?chapterStart[2]:history.length>=20?chapterStart[1]:identified?.index??0;
+ const name=related?'戰法 · '+related[1].split(' · ')[0]:endgame?'殘局教室':history.length>=20?'中局戰術':identified?book[identified.index][0]:'戰法教室';
  $('openingName').textContent=name;
- $('openGuide').setAttribute('aria-label',identified?'查看本局開局戰法，'+name:'查看開局戰法');
- $('menuOpening').textContent=identified?'開局 · '+name:'開局戰法'
+ $('openGuide').setAttribute('aria-label','查看戰法教室，'+name);
+ $('menuOpening').textContent=name
 }
 const glyphs={
  p:'M10 27H22L21 23Q17 20 18 15H20V13H18A5 5 0 1 0 14 13H12V15H14Q15 20 11 23ZM11 23H21',
@@ -1949,8 +2231,64 @@ const glyphs={
  k:'M7 27H25L23 23H9ZM10 23L7 14Q5 7 16 11Q27 7 25 14L22 23ZM16 2V16M12 5H20M10 19H22',
  q:'M7 27H25L23 23H9ZM10 23L5 8L12 14L16 5L20 14L27 8L22 23ZM10 19H22M5 7H5.1M16 4H16.1M27 7H27.1'
 };
+const masters={"Carlsen":["卡爾森","Frans Peeters Photography","CC BY-SA 2.0","by-sa/2.0/","https://upload.wikimedia.org/wikipedia/commons/thumb/0/0c/Magnus_Carlsen_Tata_2023_-_71_%28cropped_v4%29.jpg/500px-Magnus_Carlsen_Tata_2023_-_71_%28cropped_v4%29.jpg","https://commons.wikimedia.org/wiki/File:Magnus_Carlsen_Tata_2023_-_71_%28cropped_v4%29.jpg"],"Kasparov":["卡斯帕洛夫","Fryta 73","CC BY-SA 2.0","by-sa/2.0/","https://upload.wikimedia.org/wikipedia/commons/thumb/b/b9/Garri_Kasparow_%2818776605665%29_%28cropped%29_2.jpg/500px-Garri_Kasparow_%2818776605665%29_%28cropped%29_2.jpg","https://commons.wikimedia.org/wiki/File:Garri_Kasparow_%2818776605665%29_%28cropped%29_2.jpg"],"Lasker":["拉斯克","Bundesarchiv, Bild 102-00457","CC BY-SA 3.0 DE","by-sa/3.0/de/","https://upload.wikimedia.org/wikipedia/commons/thumb/6/6e/Bundesarchiv_Bild_102-00457%2C_Emanuel_Lasker.jpg/500px-Bundesarchiv_Bild_102-00457%2C_Emanuel_Lasker.jpg","https://commons.wikimedia.org/wiki/File:Bundesarchiv_Bild_102-00457%2C_Emanuel_Lasker.jpg"],"Spassky":["斯帕斯基","Rob Bogaerts / Anefo","CC0","","https://upload.wikimedia.org/wikipedia/commons/thumb/4/47/Dhr._Boris_Spassky%2C_Bestanddeelnr_932-7320.jpg/500px-Dhr._Boris_Spassky%2C_Bestanddeelnr_932-7320.jpg","https://commons.wikimedia.org/wiki/File:Dhr._Boris_Spassky%2C_Bestanddeelnr_932-7320.jpg"],"Fischer":["費雪","Bert Verhoeff / Anefo","CC0","","https://upload.wikimedia.org/wikipedia/commons/thumb/3/34/Bobby_Fischer_1972.jpg/500px-Bobby_Fischer_1972.jpg","https://commons.wikimedia.org/wiki/File:Bobby_Fischer_1972.jpg"],"Tal":["塔爾","Harry Pot / Anefo","CC BY-SA 3.0 NL","by-sa/3.0/nl/","https://upload.wikimedia.org/wikipedia/commons/thumb/4/4e/Mikhail_Tal_1962.jpg/500px-Mikhail_Tal_1962.jpg","https://commons.wikimedia.org/wiki/File:Mikhail_Tal_1962.jpg"],"Capablanca":["卡帕布蘭卡","Harris & Ewing","公有領域","","https://upload.wikimedia.org/wikipedia/commons/thumb/2/24/CAPABLANCA%2C_JOSE_R._CUBAN_CHESS_PLAYER%3B_WORLD_CHAMPION_LCCN2016866175_%28cropped%29.jpg/500px-CAPABLANCA%2C_JOSE_R._CUBAN_CHESS_PLAYER%3B_WORLD_CHAMPION_LCCN2016866175_%28cropped%29.jpg","https://commons.wikimedia.org/wiki/File:CAPABLANCA%2C_JOSE_R._CUBAN_CHESS_PLAYER%3B_WORLD_CHAMPION_LCCN2016866175_%28cropped%29.jpg"]};
+const sources=[["Carlsen","Caruana","Carlsen","2018","世界冠軍賽快棋加賽","London ENG","2","0-1",1,"e4 c5 Nf3 Nc6 d4 cxd4"],
+["Carlsen","Carlsen","Karjakin","2016","世界冠軍賽快棋加賽","New York USA","4","1-0",0,"e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 f3 e5 Nb3"],
+["Kasparov","Karpov","Kasparov","1985","世界冠軍賽","Moscow","24","0-1",1,"e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 a6 Be2 e6 O-O Be7"],
+["Kasparov","Anand","Kasparov","1995","PCA-World Championship","New York","11","0-1",1,"e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 g6 Be3 Bg7 f3 O-O"],
+["Carlsen","Carlsen","Mamedov","2020","Katara Bullet Final 2020","lichess.org INT","2.9","1-0",0,"e4 c5 c3 d6 d4 cxd4 cxd4"],
+["Carlsen","Carlsen","Topalov","2011","20th Amber Rapid","Monaco MNC","8","1-0",0,"e4 c5 Nc3 d6 f4 Nc6 Nf3"],
+["Carlsen","Carlsen","Anand","2014","世界冠軍賽","Sochi RUS","2","1-0",0,"e4 e5 Nf3 Nc6 Bb5"],
+["Carlsen","Anand","Carlsen","2013","世界冠軍賽","Chennai IND","6","0-1",1,"e4 e5 Nf3 Nc6 Bb5 Nf6"],
+["Carlsen","Carlsen","Anand","2016","GCT Rapid YourNextMove","Leuven BEL","8.1","1-0",0,"e4 e5 Nf3 Nc6 Bc4 Bc5 O-O Nf6 d3"],
+["Carlsen","Nepomniachtchi","Carlsen","2021","世界冠軍賽","Dubai UAE","11","0-1",1,"e4 e5 Nf3 Nc6 Bc4 Nf6 d3 Bc5 c3 d6"],
+["Carlsen","Carlsen","Anand","2014","世界冠軍賽","Sochi RUS","2","1-0",0,"e4 e5 Nf3 Nc6 Bb5 Nf6 d3 Bc5 O-O"],
+["Kasparov","Kasparov","Karpov","1990","世界冠軍賽","Lyon/New York","16","1-0",0,"e4 e5 Nf3 Nc6 d4 exd4 Nxd4 Nf6 Nxc6"],
+["Lasker","Janowsky","Lasker","1909","Paris Match","Paris","2","0-1",1,"e4 e5 Nf3 Nc6 Nc3 Nf6 Bb5 Bb4 O-O O-O"],
+["Kasparov","Karpov","Kasparov","1984","世界冠軍賽","Moscow","41","1/2-1/2",1,"e4 e5 Nf3 Nf6 Nxe5 d6 Nf3 Nxe4"],
+["Carlsen","Dominguez Perez","Carlsen","2020","Saint Louis Rapid 2020","lichess.org INT","5.1","0-1",1,"e4 e5 Nf3 d6 d4 exd4 Nxd4 Nf6"],
+["Spassky","Spassky","Kortschnoj","1977","候選人賽 final","Belgrade","14","1-0",0,"e4 e5 Nc3 Nf6 g3 d5 exd5"],
+["Spassky","Spassky","Seirawan","1985","候選人賽 Tournament","Montpellier","9","1-0",0,"e4 e5 f4 exf4 Nf3 Ne7 d4"],
+["Carlsen","Anand","Carlsen","2023","Global Chess League 2023","Dubai UAE","7.1","0-1",1,"e4 e6 d4 d5 Nc3 Bb4"],
+["Carlsen","Carlsen","Peng Zhaoqin","2004","GMC","Wijk aan Zee NED","2","1-0",0,"e4 e6 d4 d5 e5 c5 c3 Qb6 Nf3"],
+["Carlsen","Anand","Carlsen","2013","世界冠軍賽","Chennai IND","2","1/2-1/2",1,"e4 c6 d4 d5 Nc3 dxe4"],
+["Carlsen","Caruana","Carlsen","2014","41st Olympiad Open 2014","Tromso NOR","6.3","0-1",1,"e4 d5 exd5 Qxd5 Nc3 Qd8"],
+["Carlsen","Caruana","Carlsen","2023","CCT Final Playoff 2023","Toronto CAN","3.2","0-1",1,"e4 Nc6 d4 d5 e5 Bf5"],
+["Fischer","Spassky","Fischer","1972","世界冠軍賽","Reykjavik","13","0-1",1,"e4 Nf6 e5 Nd5 d4 d6"],
+["Carlsen","Polgar","Carlsen","2012","Cuadrangular UNAM 2012","Mexico City MEX","2.2","0-1",1,"e4 d6 d4 Nf6 Nc3 g6 f4 Bg7 Bd3 c5"],
+["Tal","Ernst","Tal","1987","Subotica Interzonal","Subotica","17","0-1",1,"e4 g6 d4 Bg7 c4 d6"],
+["Kasparov","Kasparov","Karpov","1984","世界冠軍賽","Moscow","32","1-0",0,"d4 Nf6 c4 e6 Nf3"],
+["Kasparov","Kortschnoj","Kasparov","1983","候選人賽 sf1","London","6","0-1",1,"d4 d5 c4 e6 Nf3 c5"],
+["Kasparov","Kasparov","Karpov","1986","世界冠軍賽","London/Leningrad","8","1-0",0,"d4 d5 c4 e6 Nc3 Be7 cxd5"],
+["Spassky","Portisch","Spassky","1964","Amsterdam Interzonal","Amsterdam","6","0-1",1,"d4 d5 c4 dxc4 Nf3 Nf6 Qa4+ c6"],
+["Kasparov","Kortschnoj","Kasparov","1983","候選人賽 sf1","London","6","0-1",1,"d4 d5 c4 e6 Nf3 c5 cxd5 exd5"],
+["Carlsen","Karjakin","Carlsen","2016","世界冠軍賽","New York USA","7","1/2-1/2",1,"d4 d5 c4 c6 Nc3 Nf6 e3 a6"],
+["Carlsen","Carlsen","Caruana","2017","GCT Blitz Paris 2017","Paris FRA","1.1","1-0",0,"d4 d5 Bf4 Nf6 e3 e6 Nf3"],
+["Carlsen","Anand","Carlsen","2013","世界冠軍賽","Chennai IND","9","0-1",1,"d4 Nf6 c4 e6 Nc3 Bb4"],
+["Carlsen","Anand","Carlsen","2013","世界冠軍賽","Chennai IND","9","0-1",1,"d4 Nf6 c4 e6 Nc3 Bb4 f3 d5 a3 Bxc3+"],
+["Kasparov","Christiansen","Kasparov","1982","Moscow Interzonal","Moscow","7","0-1",1,"d4 Nf6 c4 g6 Nc3 Bg7 e4 d6 f4 O-O Nf3 c5"],
+["Kasparov","Karpov","Kasparov","1987","世界冠軍賽","Sevilla","11","0-1",1,"d4 Nf6 c4 g6 Nc3 d5 cxd5 Nxd5 e4 Nxc3"],
+["Carlsen","Anand","Carlsen","2015","3rd GRENKE Chess Classic","Baden Baden GER","4.3","0-1",1,"d4 f5 g3 Nf6 Bg2 e6"],
+["Carlsen","Carlsen","Anand","2013","世界冠軍賽","Chennai IND","5","1-0",0,"c4 e6 d4 d5 Nc3"],
+["Carlsen","Caruana","Carlsen","2023","11th Norway Blitz 2023","Stavanger NOR","5.1","0-1",1,"c4 e5 Nc3 Bb4 Nd5 Bc5"],
+["Tal","Tal","Botvinnik","1960","世界冠軍賽","Moscow","11","1-0",0,"Nf3 Nf6 g3 g6 Bg2"],
+["Kasparov","Kasparov","Anand","1992","Dortmund","Dortmund","2","1-0",0,"Nf3 d5 c4 c6 d4 Nf6 Nc3"],
+["Carlsen","Carlsen","Kramnik","2017","GCT Rapid YourNextMove","Leuven BEL","5.2","1-0",0,"f4 d5 Nf3 Nf6 g3"]];
+const classics=[[["Fischer","Byrne","Fischer","1956","New York Rosenwald","New York","?","0-1",1],"r3r1k1/pp3pbp/1qp3p1/2B5/2BP2b1/Q1n2N2/P4PPP/3R1K1R b - - 3 17","Be6 Bxb6 Bxc4+ Kg1 Ne2+ Kf1"],
+[["Fischer","Byrne","Fischer","1956","New York Rosenwald","New York","?","0-1",1],"r3r1k1/pp3pbp/1Bp3p1/8/2bP4/Q4N2/P3nPPP/3R1K1R b - - 3 20","Nxd4+ Kg1 Ne2+ Kf1 Nc3+ Kg1"],
+[["Kasparov","Kasparov","Topalov","1999","Hoogovens","Wijk aan Zee","4","1-0",0],"b2r3r/k4p1p/p2q1np1/NppP4/3p1Q2/P4PPB/1PP4P/1K1RR3 w - - 1 24","Rxd4 cxd4 Re7+ Kb6 Qxd4+ Kxa5 b4+ Ka4 Qc3 Qxd5"],
+[["Lasker","Lasker","Bauer","1889","Amsterdam","Amsterdam","?","1-0",0],"r4rk1/1b2bppp/ppq1p3/2ppB2n/5P2/1P1BP3/P1PPQ1PP/R4RK1 w - - 0 15","Bxh7+ Kxh7 Qxh5+ Kg8 Bxg7 Kxg7 Qg4+ Kh7 Rf3 e5"],
+[["Lasker","Lasker","Bauer","1889","Amsterdam","Amsterdam","?","1-0",0],"r4r2/1b2bp2/pp5k/2ppp3/5PQ1/1P2P3/P1PP2PP/R5K1 w - - 0 22","Qd7 Bf6 Qxb7"],
+[["Tal","Botvinnik","Tal","1960","世界冠軍賽","Moscow","6","0-1",1],"2r3k1/pp4bp/3p2p1/3Ppb1n/1qr5/2N1B1PP/PP2QPBK/R1R5 b - - 1 21","Nf4 gxf4 exf4 Bd2 Qxb2 Rab1 f3 Rxb2 fxe2"],
+[["Kasparov","Topalov","Kasparov","1999","Linares","Linares","7","0-1",1],"r3kb1r/1b2qpp1/p3p2p/P3P3/1PpN1PPP/2Q5/2PB4/2KR3R b kq - 1 22","Bxh1 Rxh1 Qb7 Rd1"],
+[["Capablanca","Capablanca","Tartakower","1924","New York","New York","?","1-0",0],"5k2/p1p4R/1p6/3p1pP1/P2P1P2/2r3K1/8/8 w - - 0 36","Kh4 Rf3 g6 Rxf4+ Kg5 Re4 Kf6 Kg8 Rg7+ Kh8"],
+[["Carlsen","Anand","Carlsen","2013","世界冠軍賽","Chennai IND","6","0-1",1],"8/8/7p/5p2/2R4p/2P1k1r1/1P4PK/8 b - - 0 59","f4 Ra4 h3 gxh3 Rg6 c4 f3 Ra3+ Ke2 b4"],
+[["Fischer","Fischer","Taimanov","1971","候選人賽八強","Vancouver","4","1-0",0],"8/4nB2/1p1k2p1/p1p2p1p/P4P1P/2PK2P1/1P6/8 w - - 6 48","Kc4 Kc6 Be8+ Kb7 Kb5 Nc8 Bc6+ Kc7 Bd5 Ne7"],
+[["Kasparov","Topalov","Kasparov","1999","Linares","Linares","7","0-1",1],"8/3r4/p3p3/P3PpPp/1PpB3P/1kP5/4K3/8 b - - 0 50","Rxd4 cxd4 c3 g6 c2 g7 c1=Q"],
+[["Fischer","Fischer","Taimanov","1971","候選人賽八強","Vancouver","4","1-0",0],"8/3kn3/8/p1K2p1p/P4P1P/2P3P1/1P6/8 w - - 1 65","b4 axb4 cxb4 Nc8 a5 Nd6 b5 Ne4+ Kb6 Kc8"]];
+
 function lessonPosition(){
- const move=steps[step-1],model=move?new Chess(move.after):new Chess();
+ const move=steps[step-1],model=new Chess(move?move.after:steps[0].before);
  const parts=['<rect x="-16" y="-3" width="275" height="275" fill="#162c5e"/>'];
  for(let i=0;i<8;i++){
   const center=i*32+16;
@@ -1964,7 +2302,7 @@ function lessonPosition(){
   parts.push('</g>')
  }));
  $('miniBoard').innerHTML='<svg viewBox="-16 -3 275 275" aria-hidden="true">'+parts.join('')+'</svg>';
- const note=move?(step>split?'續著示例':'開局走法')+'　'+(move.color==='w'?'白':'黑')+pieceNames[move.piece]+' '+move.from+(move.captured?' 吃 ':' → ')+move.to+(move.san==='O-O'?'（短易位）':''):'起始局面';
+ const note=move?(activeLesson>=openingCount?'實戰':step>split?'續著示例':'開局走法')+'　'+(move.color==='w'?'白':'黑')+pieceNames[move.piece]+' '+move.from+(move.captured?' 吃 ':' → ')+move.to+(move.san==='O-O'?'（短易位）':''):'起始局面';
  $('stepNote').textContent=note+'　'+step+' / '+steps.length;
  $('miniBoard').setAttribute('aria-label',note+'，白方在下');
  $('linePrev').disabled=!step;$('lineNext').disabled=step===steps.length;
@@ -1972,25 +2310,84 @@ function lessonPosition(){
   if(i===step-1)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current')
  })
 }
+// Positions and SAN fragments from the linked PGN Mentor tournament scores.
+const concepts=[
+ ['棄后引離','費雪走 17…Be6，讓白象可以吃掉 b6 的后。白象一離開 c5，黑象就能吃 c4 將軍，接著馬和象輪流出手。',
+ '先計算吃后以後，自己的王能否從連續將軍中脫身。','用帶將軍的吃子搶時間，讓對手沒有空檔整理防線。'],
+ ['閃將與風車','20…Nxd4+ 的馬本身沒有將軍。牠離開 e2，讓 c4 象沿 d3、e2 將軍。接著馬回 e2 又能親自將軍。',
+ '尋找能擋住長斜線或離開將軍路線的機會。','交替使用馬將和象的閃將，每次移開馬都能順便改變攻擊目標。'],
+ ['棄車追王','卡斯帕洛夫以 24.Rxd4 引走 c5 兵，接著另一輛車衝到 e7。注意白后如何從 f4 轉到 d4，逼黑王遠離自己的棋子。',
+ '想清楚第二輛車如何加入，再決定是否棄掉第一輛。','接受棄車之前，先找出對手所有將軍及國王的退路。'],
+ ['雙象棄子','拉斯克以 15.Bxh7+ 破壞王翼，白后接應後再用 Bxg7 拆掉第二個掩護兵。最後一輛車沿第三橫線加入。',
+ '先算出后能否連續將軍，再找車加入戰局的通道。','別只計算吃到幾個子，要看王前的兵消失後還有哪些安全格。'],
+ ['皇后雙攻','22.Qd7 同時攻擊 b7、e7 兩隻象。黑方把其中一隻退到 f6，白后便取走另一隻。',
+ '找一個能同時瞄準兩個目標、又不會立刻被吃的格子。','檢查能否用將軍搶先手，或移動一子同時保護另一子。'],
+ ['棄馬破壞兵形','1960 年世界冠軍賽第六局，塔爾用 21…Nf4 誘使 g 兵離開王旁。黑方 e 兵回吃後一路前進，最後在 e2 吃后。',
+ '面對棄子，除了接受還要考慮能否先換掉進攻子。','觀察 f 兵每次推進造成的新威脅，用中間著反擊對手的攻后。'],
+ ['長斜線突襲','卡斯帕洛夫的 b7 象沿 c6、d5、e4、f3、g2 直取 h1 車。白方即使回吃，也用一輛車換掉了黑象。',
+ '車留在角落時，檢查對角線是否仍有己方棋子遮擋。','先追蹤最遠端的目標，再判斷能否用象換車取得子力優勢。'],
+ ['車兵殘局 · 王的穿透','卡帕布蘭卡用 36.Kh4 讓國王繞到兵的前面。黑車忙著吃兵時，白王經 g5 深入 f6，配合第七橫線的車。',
+ '別急著救每一兵。國王深入後，既可保護通路兵，又能攻擊對方的兵。','比較吃兵和用車從側面將軍，哪一種更能阻擋敵王。'],
+ ['車兵殘局 · 製造通路兵','卡爾森在 2013 世界冠軍賽第六局推 59…f4，接著用 h 兵引開白方的 g 兵，替 f 兵清出道路。',
+ '用車從側面將軍，爭取時間讓自己的后翼兵前進。','把王放在通路兵附近，推兵前確認敵車能否從後方追上。'],
+ ['象對馬 · 兩翼牽制','費雪用 48.Kc4 接近后翼，白象從遠處將軍，國王便能再向 b5 深入。留意黑馬要走幾步才能趕到另一翼。',
+ '利用象能迅速切換兩翼的特性，把敵王趕離關鍵格。','讓馬守住入侵格，避免同時面對相隔很遠的兩個弱點。'],
+ ['升變競速 · 棄車清道','50…Rxd4 讓白方 c 兵被引到 d4，黑兵從 c4 直衝底線。白方也有 g 兵，雙方都必須算清誰先升變、誰先將軍。',
+ '除了數到達底線的步數，還要看對方升變後的將軍。','先消除擋路的兵，升變後用后取得主動權。'],
+ ['兵的突破 · 相連通路兵','費雪以 65.b4 讓 a5 兵離開原位，再用 c 兵回吃。原來分開的白兵成為相鄰的 a、b 通路兵。',
+ '讓王靠近兩兵，交替推進，迫使黑馬疲於防守。','用馬將軍爭取時間，嘗試讓王先占住升變格。']
+];
+const openingCount=book.length;
+const chapterStart=[0,openingCount,openingCount+7,openingCount+concepts.length];
+let activeLesson=0;
+function renderSource(index){
+ const isClassic=index>=openingCount;
+ const [p,w,b,year,event,site,round,result,side,pgn]=isClassic?classics[index-openingCount][0]:sources[index];
+ const [name,author,license,slug,src,file]=masters[p];
+ $('portrait').hidden=false;$('portrait').onerror=()=>{$('portrait').hidden=true};
+ $('portrait').src=src;$('portrait').alt=name+'的肖像';
+ $('photoPage').href=file;$('credit').href=file;
+ $('credit').textContent='肖像 · '+author;
+ $('license').textContent=license;
+ $('license').href=slug?'https://creativecommons.org/licenses/'+slug:license==='CC0'?'https://creativecommons.org/publicdomain/zero/1.0/':file;
+ $('scoreSource').href='https://www.pgnmentor.com/players/'+p+'.zip';
+ $('historical').textContent=name+'執'+(side?'黑':'白')+' · '+year;
+ $('pairing').textContent=w+' – '+b+'　'+result;
+ $('tournament').textContent=event+(site!=='?'&&site!==event?' · '+site:'')+(round!=='?'?' · 第 '+round+' 輪':'');
+ $('historicLine').textContent=isClassic?'下方重播為該場實戰片段。':'實戰起手　'+pgn.split(' ').map((m,i)=>i%2?m:(i/2+1)+'.'+m).join(' ');
+}
+function selectChapter(which,index=chapterStart[which]){
+ picker.replaceChildren();
+ for(let i=chapterStart[which];i<chapterStart[which+1];i++)
+  picker.add(new Option(i<openingCount?book[i][0]:concepts[i-openingCount][0],i));
+ [...$('chapters').children].forEach((b,i)=>b.setAttribute('aria-pressed',which===i));
+ picker.value=index
+}
+[...$('chapters').children].forEach((b,i)=>b.onclick=()=>loadLesson(chapterStart[i]));
 function loadLesson(index){
- const [,line,example,idea,white,black]=book[index];
+ activeLesson=index;
+ const classic=index>=openingCount;
+ selectChapter(index<openingCount?0:index<chapterStart[2]?1:2,index);
+ renderSource(index);
  const current=identified?.index===index;
- picker.value=index;
  $('backToLine').hidden=!identified||current;
- $('lineContext').textContent=current?
+ $('lineContext').textContent=classic?'名局重播 · 金色標出起點與落點':current?
   (history.length>identified.ply?'本局開局 · 顯示辨識到的起手，續著僅為示例':'本局開局 · 金色標出起點與落點'):
   (!identified&&history.length?'尚未辨識出本局開局 · 以下為示範':'開局示範 · 不影響本局');
+ const [,line,example,idea,white,black]=classic?[null,null,null,...concepts[index-openingCount].slice(1)]:book[index];
  $('idea').textContent=idea;$('whiteIdea').textContent=white;$('blackIdea').textContent=black;
- const moves=current?history.slice(0,identified.ply).map(m=>m.san):line.split(' ');
- split=step=moves.length;
- const model=new Chess();
- steps=moves.concat(example.split(' ')).map(san=>model.move(san,{strict:true}));
- $('positionLine').textContent=current?'本局起手　':'開局走法　';
- $('sampleLine').textContent='常見續著　';
+ const sample=classic?classics[index-openingCount]:null;
+ const moves=classic?sample[2].split(' '):current?history.slice(0,identified.ply).map(m=>m.san):line.split(' ');
+ const model=classic?new Chess(sample[1]):new Chess();
+ split=moves.length;step=classic?1:split;
+ const startPly=(model.moveNumber()-1)*2+(model.turn()==='b'?1:0);
+ steps=(classic?moves:moves.concat(example.split(' '))).map(san=>model.move(san,{strict:true}));
+ $('positionLine').textContent=classic?'實戰　':current?'本局起手　':'開局走法　';
+ $('sampleLine').textContent=classic?'':'常見續著　';
  steps.forEach((m,i)=>{
-  const b=document.createElement('button');
+  const b=document.createElement('button'),n=startPly+i;
   b.setAttribute('aria-label',(m.color==='w'?'白':'黑')+pieceNames[m.piece]+m.from+' 到 '+m.to);
-  b.textContent=(i%2===0?((i/2+1)+'.'):i===split?Math.ceil((i+1)/2)+'…':'')+m.san;
+  b.textContent=(n%2===0?((n/2+1)+'.'):i===0||i===split?Math.ceil((n+1)/2)+'…':'')+m.san;
   b.onclick=()=>{step=i+1;lessonPosition()};
   $(i<split?'positionLine':'sampleLine').append(b)
  });
@@ -2000,9 +2397,9 @@ function showGuide(index){
  loadLesson(index);
  guide.showModal();guide.scrollTop=0
 }
-$('openGuide').onclick=$('guideLink').onclick=()=>showGuide(identified?.index??0);
+$('openGuide').onclick=$('guideLink').onclick=()=>showGuide(recommended);
 guide.onclose=()=>{
- if(location.hash==='#sicilian')window.history.replaceState(null,'',location.pathname+location.search)
+ if(['#sicilian','#tactics','#endgame'].includes(location.hash))window.history.replaceState(null,'',location.pathname+location.search)
 };
 picker.onchange=()=>loadLesson(+picker.value);
 $('backToLine').onclick=()=>loadLesson(identified.index);
@@ -2022,6 +2419,7 @@ guide.onkeydown=e=>{
 };
 
 function updateLog(){
+ totals();
  const pages=Math.max(1,Math.ceil(history.length/10));
  logPage=Math.min(pages-1,Math.max(logPage,0));
  $('count').textContent=Math.ceil(history.length/2)+' 回合';
@@ -2050,7 +2448,7 @@ function summary(){
  $('last').textContent=last?(last.color==='w'?'白':'黑')+pieceNames[last.piece]+'　'+last.from+' → '+last.to+(last.promotion?' = '+pieceNames[last.promotion]:''):'尚未走棋';
  $('turnMeta').textContent='第 '+$('round').textContent+' 回合　·　'+$('last').textContent;
  $('matchBar').classList.toggle('whiteTurn',game.turn()==='w');
- $('difficulty').textContent=$('level').children[level].textContent;
+ updateLevel();
  $('undo').disabled=!history.length;
  document.querySelectorAll('.side').forEach((el,i)=>el.classList.toggle('current',!result&&(i===0?'b':'w')===game.turn()));
 
@@ -2098,14 +2496,14 @@ function report(){
 
  $('status').classList.toggle('alert',!!result||game.isCheck());
  summary();viewUI();
- [...$('level').children].forEach((b,i)=>b.setAttribute('aria-pressed',level===i));
+
  save()
 }
 function cancelAI(){reply=null;aiGeneration++;clearTimeout(computerTimer);worker?.terminate();worker=null}
 function think(){
  cancelAI();if(result||game.turn()!=='b')return;
  const generation=aiGeneration;
- const input={fen:game.fen(),level};
+ const input={fen:game.fen(),level:level<900?0:level<3400?1:2};
  const commit=move=>{
   if(generation!==aiGeneration)return;
   cancelAI();
@@ -2114,14 +2512,15 @@ function think(){
   const chosen=legal.find(m=>m.from===move?.from&&m.to===move?.to&&m.promotion===move?.promotion);
   reply=chosen||legal.find(m=>m.captured)||legal[0]
  };
- computerTimer=setTimeout(()=>{
+ expertChoice(input.fen,level,generation).then(commit).catch(()=>{
+  if(generation!==aiGeneration)return;
   try{
    worker=new Worker(workerURL);
    worker.onmessage=e=>commit(e.data);worker.onerror=()=>commit(null);
    worker.postMessage(input);
    computerTimer=setTimeout(()=>commit(null),5000)
   }catch{commit(null)}
- },120)
+ })
 }
 function play(m){
  const move=game.move(m);history.push(move);$('gradePin').hidden=true;startReview(move);logPage=Math.floor((history.length-1)/10);
@@ -2158,7 +2557,23 @@ $('restart').onclick=()=>{
 $('no').onclick=()=>$('modal').close();
 $('modal').onclose=()=>{if(game.turn()==='b'&&!result)think()};
 $('yes').onclick=()=>{cancelAI();flight=null;game.reset();history=[];clearSelection();resetReviews();$('modal').close();$('reset').click()};
-[...$('level').children].forEach((b,i)=>b.onclick=()=>{level=i;report();think()});
+function updateLevel(){
+ $('power').value=level;
+ $('powerText').value=level;
+ $('difficulty').textContent=String(level);
+ $('levelInfo').textContent=level===9000?'極限 · 每步力求最佳，無法保證神步':'搜尋預算約 '+challenge(level).nodes.toLocaleString()+' 節點 · 指數成長'
+}
+function applyLevel(n){
+ level=Math.min(9000,Math.max(12,Math.round(n)||12));
+ updateLevel();save();think()
+}
+$('power').oninput=e=>{$('powerText').value=e.target.value};
+$('power').onchange=e=>applyLevel(+e.target.value);
+$('powerText').onchange=e=>applyLevel(+e.target.value);
+$('powerText').onkeydown=e=>{if(e.key==='Enter')e.target.blur()};
+$('scoreLink').onclick=()=>switchPanel(1,true);
+enqueue(()=>{}).catch(()=>{});
+
 const ray=new T.Raycaster(),points=new Map();
 function hit(e){
  const rect=canvas.getBoundingClientRect();
@@ -2280,6 +2695,8 @@ function linkedView(){
  document.body.classList.toggle('looking',browsing);
  focusType='';spin=0;start=null;points.clear();resize();
  if(location.hash==='#sicilian')showGuide(0);
+ if(location.hash==='#tactics')showGuide(openingCount);
+ if(location.hash==='#endgame')showGuide(chapterStart[2]);
  if(['#gallery','#model'].includes(location.hash))$('perspective').click();
 }
 addEventListener('hashchange',linkedView);
