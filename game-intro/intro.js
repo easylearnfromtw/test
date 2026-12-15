@@ -13,7 +13,7 @@
     host.id = 'orchid-intro';
     const root = host.attachShadow({mode: 'open'});
     const fallbackLogo = script.dataset.fallbackLogo;
-    const guaranteedIntro = !videoOnly && autoplayOnly && !!fallbackLogo;
+    const guaranteedIntro = autoplayOnly && !!fallbackLogo;
     root.innerHTML = `
       <style>
         dialog { position:fixed; inset:0; margin:0; padding:0; border:0; overflow:hidden;
@@ -128,7 +128,7 @@
     };
     window.addEventListener('keydown', key, true);
     window.addEventListener('pagehide', cleanup);
-    film.onended = event => { if (!fallbackActive) finish(event); };
+    film.onended = event => { if (!fallbackActive) { if (welcome && !welcome.hidden) fallback(); else finish(event); } };
     film.onerror = event => { if (guaranteedIntro) fallback(); else finish(event); };
     const skip = root.getElementById('skip');
     if (script.dataset.skipLabel) skip.textContent = script.dataset.skipLabel;
@@ -150,8 +150,8 @@
     // Some mobile power-saving modes require a tap even for muted video.
     function blocked(error) {
       if (current !== done || leaving || fallbackActive) return;
-      if (videoOnly) { finish({type:'error'}); return; }
       if (guaranteedIntro) { fallback(); return; }
+      if (videoOnly) { finish({type:'error'}); return; }
       if (error.name !== 'NotAllowedError') { finish(); return }
       if (autoplayOnly) {
         if (!film.muted) { film.muted = true; film.play().catch(blocked); }
