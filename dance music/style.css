@@ -403,13 +403,8 @@ html.orchid-welcome-lock{overflow:hidden}
 #orchid-welcome .welcome-orb{position:relative;width:108px;height:108px;flex:none;gap:0;margin-bottom:17px}
 #orchid-welcome .welcome-face{position:relative;display:flex;align-items:center;justify-content:center;gap:19px;transform:translate(var(--eye-x,0px),var(--eye-y,0px));transition:transform .13s ease-out}
 #orchid-welcome .welcome-face i,#orchid-welcome .welcome-drop-eyes i{display:block;background:#141217;width:9px;height:18px;border-radius:50%}
-#orchid-welcome .welcome-face b{position:absolute;left:50%;top:22px;transform:translateX(-50%);width:17px;height:9px;border-bottom:2px solid #211e25;border-radius:0 0 12px 12px;opacity:0;transition:opacity .2s}
 #orchid-welcome .welcome-orb.happy{animation:welcome-nod .78s ease-in-out}
-#orchid-welcome .welcome-orb.happy i{animation:none;height:10px;background:transparent;border:2.5px solid #141217;border-bottom:0;border-radius:10px 10px 0 0}
-#orchid-welcome .welcome-orb.happy b,#orchid-welcome .welcome-orb.sad b{opacity:1}
-#orchid-welcome .welcome-orb.sad b{border-bottom:0;border-top:2px solid #211e25;border-radius:12px 12px 0 0}
-#orchid-welcome .welcome-orb.sad i{animation:none;transform:rotate(9deg)}#orchid-welcome .welcome-orb.sad i:nth-child(2){transform:rotate(-9deg)}
-@keyframes welcome-nod{0%,100%{transform:none}20%{transform:translateY(5px) scale(1.04,.94)}45%{transform:translateY(-7px) scale(.98,1.05)}70%{transform:translateY(4px) scale(1.03,.96)}}
+@keyframes welcome-nod{0%,100%{transform:translateY(0)}22%,65%{transform:translateY(9px)}43%,82%{transform:translateY(-3px)}}
 #orchid-welcome.welcome-arriving{background:transparent;backdrop-filter:none;-webkit-backdrop-filter:none}
 #orchid-welcome.welcome-arriving .welcome-shell{visibility:hidden;pointer-events:none}
 #orchid-welcome .welcome-drop-ball{position:absolute;z-index:2;background:linear-gradient(145deg,#fff,#ffffffd4);border:1px solid #fff;box-shadow:0 20px 60px #50435f38;display:grid;place-items:center;pointer-events:none;overflow:hidden;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
@@ -431,6 +426,10 @@ dialog:has(.score-card-share) .score-card-share img{max-width:100%}
 /* Welcome 3: larger, nearly round eyes and a slow idle gaze reset. */
 #orchid-welcome .welcome-face i,#orchid-welcome .welcome-drop-eyes i{width:16px;height:19px;border-radius:50%}
 #orchid-welcome .welcome-face.gaze-resting{transition:transform .9s cubic-bezier(.25,.65,.35,1)}
-#orchid-welcome .welcome-face b{top:25px}
-#orchid-welcome .welcome-orb.happy i{height:11px;border-radius:12px 12px 0 0}
 @media(prefers-reduced-motion:reduce){#orchid-welcome .welcome-face.gaze-resting{transition:none}}
+
+/* Welcome 4: communicate only with whole-body motion; eyes never change shape. */
+#orchid-welcome .welcome-orb.sad{animation:welcome-shake .78s ease-in-out}
+#orchid-welcome .welcome-orb .welcome-face i,#orchid-welcome .welcome-drop-eyes i{width:16px;height:19px;flex:none;border:0;border-radius:50%;background:#141217;animation:none;transform:none}
+@keyframes welcome-shake{0%,100%{transform:translateX(0) rotate(0)}16%,50%{transform:translateX(-8px) rotate(-9deg)}33%,67%{transform:translateX(8px) rotate(9deg)}84%{transform:translateX(-3px) rotate(-3deg)}}
+@media(prefers-reduced-motion:reduce){#orchid-welcome .welcome-orb.sad,#orchid-welcome .welcome-orb.happy{animation:none}}
