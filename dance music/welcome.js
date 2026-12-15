@@ -33,14 +33,30 @@ function mood(kind='happy'){
  clearTimeout(moodTimer);orb.classList.remove('happy','sad');void orb.offsetWidth;orb.classList.add(kind);
  moodTimer=setTimeout(()=>orb.classList.remove(kind),900);
 }
+let gazeTimer;
+function holdGaze(){
+ clearTimeout(gazeTimer);
+ gazeTimer=setTimeout(()=>{
+  if(gate.hidden)return;
+  face.classList.add('gaze-resting');
+  face.style.setProperty('--eye-x','0px');
+  face.style.setProperty('--eye-y','0px');
+ },3000);
+}
 function gaze(x,y){
+ face.classList.remove('gaze-resting');
  const r=orb.getBoundingClientRect(),dx=x-r.left-r.width/2,dy=y-r.top-r.height/2,d=Math.max(48,Math.hypot(dx,dy));
  face.style.setProperty('--eye-x',Math.max(-10,Math.min(10,dx/d*10))+'px');
  face.style.setProperty('--eye-y',Math.max(-8,Math.min(8,dy/d*8))+'px');
+ holdGaze();
 }
 gate.addEventListener('pointermove',e=>gaze(e.clientX,e.clientY),{passive:true});
 gate.addEventListener('pointerdown',e=>gaze(e.clientX,e.clientY),{passive:true});
-gate.addEventListener('pointerleave',()=>{face.style.setProperty('--eye-x','0px');face.style.setProperty('--eye-y','0px')});
+gate.addEventListener('pointerup',holdGaze,{passive:true});
+gate.addEventListener('pointercancel',holdGaze,{passive:true});
+gate.addEventListener('input',holdGaze);
+gate.addEventListener('change',holdGaze);
+gate.addEventListener('keydown',holdGaze);
 gate.addEventListener('change',e=>{const el=e.target;if(el.id==='welcome-birth'){const age=ageAt(el.value);if(age!==null)mood(age>=7?'happy':'sad')}else if(el.id==='welcome-region'&&el.value||el.type==='checkbox'&&el.checked)mood()});
 const say=s=>{error.textContent=s||'';if(s)mood('sad')},q=s=>panel.querySelector(s);
 function finishWelcome(){
