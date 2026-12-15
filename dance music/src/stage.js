@@ -93,7 +93,7 @@ function model(scene,side){
  const shadow=mesh(root,new T.CircleGeometry(1,40),ink)
  shadow.scale.set(.98,.255,1);shadow.rotation.x=-Math.PI/2;shadow.material.transparent=true;shadow.material.opacity=.23
  let pose=[0,0,0,0],last=0
- return function(t,move,power,spread,slip){
+ return function(t,move,power,spread,slip,cue){
   const dt=Math.min(.08,Math.abs(t-last));last=t
   pose=pose.map((w,i)=>T.MathUtils.lerp(w,move===i?power:0,1-Math.exp(-13*dt)))
   // Lose footing, reach toward the floor, then plant the leading foot.
@@ -112,6 +112,7 @@ function model(scene,side){
   const swing=Math.sin(t*Math.PI),bounce=.5+.5*Math.cos(t*Math.PI*2)
   root.position.set(side*spread,side?.23:0,side?-1:0)
   root.scale.setScalar(side?.81:1)
+  root.rotation.y=(cue?.turn||0)+(cue?.glance||0)*.24
   const x=.14*swing+.34*reach,y=1.79-.155*bounce-.57*down+.16*jump
   body.position.set(x,y,0)
   body.rotation.set(.09+.35*down,.34*swing-.45*reach,-.125*swing-.38*reach+.08*jump-.43*kick)
@@ -123,6 +124,7 @@ function model(scene,side){
   head.rotation.set(-.07-.26*down+.1*bounce,-.24*swing+.5*reach,.08*swing+.23*reach)
   pony.rotation.z=-.68+.37*Math.sin(3*t)+.28*reach
   pony.rotation.x=.46+.27*bounce
+  head.rotation.y+=(cue?.glance||0)*.82
   head.rotation.z+=sign*(.29*fall-.11*recoil)
   pony.rotation.z+=sign*(.92*step-.42*recoil)
   if(ground>0){
@@ -198,8 +200,49 @@ function model(scene,side){
   }
  }
 }
+function cameraCue(beat,options={},aspect=1,blocked=false){
+ const b=Math.max(0,Math.min(127.999,Number(beat)||0)), song=Number(options.song)||0;
+ const side=song%2?-1:1, bpm=Number(options.bpm)||130, wave=options.wave||[];
+ const clamp=(v,a=0,z=1)=>Math.max(a,Math.min(z,v));
+ const ease=t=>{t=clamp(t);return t*t*(3-2*t)};
+ const mix=(a,z,p)=>a+(z-a)*p;
+ const energy=(from,to)=>{
+  if(!wave.length)return .5;
+  const sample=wave.slice(Math.floor(from*wave.length/128),Math.max(1,Math.ceil(to*wave.length/128)));
+  const avg=sample.reduce((s,v)=>s+v,0)/Math.max(1,sample.length);
+  const lo=Math.min(...wave),hi=Math.max(...wave);
+  return clamp((avg-lo)/Math.max(1,hi-lo));
+ };
+ const wide=Math.max(4.65,7.55/aspect),medium=Math.max(3.65,3.8/aspect),close=Math.max(2.15,2.3/aspect);
+ if(blocked)return {kind:'wide',angle:0,height:wide,target:1.84,elevation:1.25,turn:0,glance:0};
+ // The source arrangements have four 32-beat blocks, filtered intros at 0/64,
+ // drum fills at 30/62/94 and transitions at 32/96. Reserve wide shots for drops.
+ const phrase=Math.floor(b/8),t=(b%8)/8,step=ease(t),power=energy(phrase*8,phrase*8+8);
+ const smoothBeat=(1-Math.cos(2*Math.PI*b))/2,fast=bpm>=155;
+ const active=side*(phrase%2===0?-1:1);
+ let kind='wide',angle=0,height=wide,target=1.84,elevation=1.25,turn=0,glance=0;
+ switch(phrase){
+  case 0: kind='establish';angle=side*mix(.42,0,step);height=wide*mix(1.09,1,step);elevation=2.05-step*.75;break;
+  case 1: kind='side';angle=side*mix(.62,1.08,step);height=medium*1.12;target=1.83;elevation=.7;break;
+  case 2: kind='turn';angle=side*mix(.35,1.4,step);height=wide*.97;turn=side*2*Math.PI*ease((b-19.5)/4.5);break;
+  case 3: kind='rear';angle=side*mix(Math.PI-.36,Math.PI+.42,step);height=wide*.96;elevation=1.55;glance=side*.93*Math.sin(Math.PI*t);break;
+  case 4: kind='drop';angle=side*.13; height=wide*(1.04-.05*step-(fast?.025:.014)*smoothBeat);elevation=.85;break;
+  case 5: kind=power>.38||song%3===0?'close':'medium';angle=active*mix(.22,.55,step);height=(kind==='close'?close:medium)*mix(1.12,.96,step);target=kind==='close'?2.43:2.05;elevation=.55;break;
+  case 6: kind='low-side';angle=active*mix(.76,1.24,step);height=medium*1.22;target=1.85;elevation=-.55;break;
+  case 7: kind='orbit';angle=side*mix(-.88,.88,step);height=wide;break;
+  case 8: kind='high';angle=side*mix(.65,.15,step);height=wide*1.02;elevation=3.2;break;
+  case 9: kind='close';angle=active*mix(.15,.62,step);height=close*mix(1.16,.97,step);target=2.48;elevation=.38;break;
+  case 10: kind='turn';angle=active*mix(.28,1.35,step);height=wide*.96;turn=active*2*Math.PI*ease((b-83.5)/4.5);break;
+  case 11: kind='rear';angle=active*mix(Math.PI+.32,Math.PI-.42,step);height=wide*.98;glance=-active*.92*Math.sin(Math.PI*t);elevation=1.72;break;
+  case 12: kind='drop';angle=side*.12;height=wide*(1.05-.05*step-(fast?.026:.016)*smoothBeat);elevation=.8;break;
+  case 13: kind='close';angle=active*mix(.35,.11,step);height=close*mix(1.12,.94,step);target=2.48;elevation=.65;break;
+  case 14: kind='side';angle=side*mix(1.12,.52,step);height=medium*1.12;elevation=.4;break;
+  default: kind='finale';angle=side*mix(.46,0,step);height=wide*mix(.94,1.08,step);elevation=mix(.85,1.85,step);break;
+ }
+ return {kind,angle,height,target,elevation,turn,glance};
+}
 let renderer,scene,cam,actors,rim
-export function stage(container){
+export function stage(container,options={}){
  if(!renderer){
   renderer=new T.WebGLRenderer({antialias:true,alpha:true})
   renderer.setPixelRatio(Math.min(devicePixelRatio,1.6))
@@ -216,7 +259,7 @@ export function stage(container){
  const effects=document.createElement('canvas')
  effects.className='particles'
  const ctx=effects.getContext('2d')
- const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches
+ const motionPreference=matchMedia('(prefers-reduced-motion: reduce)')
  container.append(effects,renderer.domElement)
  let w,h,spread
  return (beat,lead,backup,slip)=>{
@@ -225,17 +268,28 @@ export function stage(container){
    if(!w||!h)return
    let height=Math.max(4.52,7.5*h/w),width=height*w/h
    spread=Math.min(2.85,width*.278)
-   Object.assign(cam,{left:-width/2,right:width/2,top:1.91+height/2,bottom:1.91-height/2})
-   cam.updateProjectionMatrix();renderer.setSize(w,h)
+   renderer.setSize(w,h)
    effects.width=w;effects.height=h
   }
-  actors.forEach((animate,i)=>animate(beat-.04*Math.abs(i-1),...(i===1?lead:backup),spread,i===1?slip:null))
+  if(!w||!h)return
+  const reduce=motionPreference.matches
+  const fixed=reduce||options.enabled?.()===false
+  const down=(slip?.downAge??10)<3
+  const shot=cameraCue(beat,options,w/h,fixed||down)
+  const width=shot.height*w/h, radius=12
+  // Actual 3D camera position, not a CSS rotation of the canvas.
+  cam.position.set(Math.sin(shot.angle)*radius,shot.target+shot.elevation,Math.cos(shot.angle)*radius)
+  cam.lookAt(0,shot.target,0)
+  Object.assign(cam,{left:-width/2,right:width/2,top:shot.height/2,bottom:-shot.height/2})
+  cam.updateProjectionMatrix()
+  container.dataset.shot=shot.kind
+  actors.forEach((animate,i)=>animate(beat-.04*Math.abs(i-1),...(i===1?lead:backup),spread,i===1?slip:null,shot))
   const zone=slip?.zone||0
   rim.color.setHex(zone===2?0xff8b26:0x33eeff)
   rim.intensity=zone?(4+zone*2+(reduce?0:Math.cos(beat*Math.PI*2))):0
+  ctx.clearRect(0,0,w,h)
   if(zone){
    const clock=reduce?0:beat
-   ctx.clearRect(0,0,w,h)
    for(let i=0;i<(zone===1?42:96);i++){
     const u=(i*.618+clock*(.018+.005*(i%6)))%1
     const x=w*((i*.309017+.03*Math.sin(i+clock*.21))%1),y=h*(1-u)
