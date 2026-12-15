@@ -338,6 +338,7 @@ body:not(.looking) section{height:100%;width:100%;max-height:calc(91vw + 112px);
 @media(max-width:350px){#gameTitle{font-size:17px}#gameMenu #collection{margin-right:5px}}
 #gameMenu #tabs button{border:none;background:none;border-radius:0}
 #gameMenu [role=tabpanel]{height:246px}
+#gameMenu #live{height:269px}
 #gameMenu #levelLabel{display:block}
 #gameMenu .rated{height:22px;flex:none;border:none;background:none}
 #gameMenu .step,#gameMenu #log{text-align:center}
@@ -365,6 +366,55 @@ body:not(.looking) section{height:100%;width:100%;max-height:calc(91vw + 112px);
  #matchBar button,#matchBar .token{height:35px}
  #matchBar #more,#matchBar .token{width:35px}
 }
+/* Keep the lesson separate from the playable board. */
+#matchBar #openGuide{
+ display:flex;justify-content:flex-start;gap:4px;max-width:100%;height:25px;padding:0;
+ color:#2c63ae;font-size:12px;background:none;border:0;border-radius:3px;text-align:left
+}
+#openGuide svg{width:15px;height:15px;flex:none}
+#openingName{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#openGuide:hover #openingName{text-decoration:underline}
+#gameMenu #guideLink{width:100%;flex:none;height:32px;justify-content:space-between;padding:0 9px;font-size:13px;background:#eff5ff;border:none}
+#guideLink span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#guideLink svg{width:15px;height:15px}
+#openingGuide{
+ width:min(440px,95vw);max-width:95vw;max-height:92svh;overflow-y:auto;
+ padding:19px 23px 24px;color:#192d54;text-align:left;font-size:14px;line-height:1.6;
+ background:#fff;overscroll-behavior:contain
+}
+#openingGuide::backdrop{background:#0d1c4691;backdrop-filter:blur(4px)}
+#openingGuide button{flex:none;border-radius:32px;height:36px;color:#173565;background:#f1f6ff;border-color:#c4d7f5}
+#guideTitle{flex:1;font-size:19px;font-weight:700;color:#11194c}
+#openingGuide #backToLine{font-size:12px;padding-inline:12px;margin-right:8px}
+#closeGuide{width:36px}
+#openingSelect{
+ width:100%;font-family:inherit;font-weight:700;font-size:16px;
+ border:1px solid #afc9f0;background:#eef5ff;color:#10194a;border-radius:11px;padding:10px 8px;
+ margin:12px 0 5px;cursor:pointer
+}
+#lineContext{color:#3667a9;font-size:12px}
+#idea{margin:9px 0 11px}
+#replay{display:flex;align-items:center;justify-content:center;gap:clamp(6px,3vw,20px)}
+#openingGuide #linePrev,#openingGuide #lineNext{width:40px;height:40px}
+#miniBoard{width:min(66%,236px,32svh);border:1px solid #162c5e;border-radius:5px;box-shadow:0 4px 14px #15255422;overflow:hidden}
+#miniBoard svg{display:block;width:100%;height:auto;stroke:none;fill:none}
+#stepNote{text-align:center;font-size:13px;font-weight:600;margin:7px 0;color:#26477c}
+#variation{border-block:1px solid #dfebfe;margin-bottom:12px;padding:7px 0}
+#variation>span{display:block;color:#51668b;font-size:12px;line-height:2}
+#variation #sampleLine{color:#3765a3}
+#openingGuide #variation button{display:inline-block;width:auto;padding:0 5px;height:28px;font:600 14px Georgia,serif;background:none;border:0;border-radius:6px}
+#openingGuide #variation button:hover{background:#e2eeff}
+#openingGuide #variation button[aria-current=step]{color:white;background:#214b96}
+.plan{display:flex;gap:9px;align-items:flex-start;margin-top:9px}
+.plan b{white-space:nowrap;padding:1px 8px;border-radius:6px;color:#18315f;background:#e4efff;font-size:12px}
+.plan+.plan b{background:#151e50;color:white}
+@media(max-width:410px){#openingGuide{padding:16px 17px 20px}#openingGuide #linePrev,#openingGuide #lineNext{width:34px;height:36px}}
+@media(max-height:500px){
+ #matchBar #openGuide{height:20px;font-size:11px}
+ #matchBar #turnInfo{display:grid;grid-template-columns:auto 1fr;column-gap:8px;align-items:center}
+ #matchBar #turnMeta{grid-area:2/1/3/3}
+ #miniBoard{width:152px}
+}
 </style></head><body>
 <div id="sky" aria-hidden="true"></div>
 <header><div class="logo"><svg style="width:40px;height:40px" viewBox="0 0 40 40" stroke="none"><path fill="#141b49" d="M3 23L5 5Q6 2 16 12H24Q35 2 35 5L37 23C40 40 0 40 3 23"/><path fill="#192427" d="M9 20Q17 21 18 26Q11 27 9 20M31 20Q23 21 22 26Q29 27 31 20" style="stroke:none"/></svg>Mimi<small>CHESS</small></div>
@@ -391,6 +441,10 @@ body:not(.looking) section{height:100%;width:100%;max-height:calc(91vw + 112px);
  <div id="turnInfo">
   <div id="status" role="status">輪到你走棋</div>
   <div id="turnMeta"></div>
+  <button id="openGuide" aria-haspopup="dialog" aria-controls="openingGuide">
+   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6Q8 3 2 5V19Q8 17 12 20Q16 17 22 19V5Q16 3 12 6V20"/></svg>
+   <span id="openingName">開局戰法</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6L15 12L9 18"/></svg>
+  </button>
  </div>
  <button id="undo" disabled><svg viewBox="0 0 24 24"><path d="M8 5L3 10L8 15M3 10H14Q21 10 21 19"/></svg>悔棋</button>
  <button id="more" aria-label="更多對局選項" title="對局、棋譜與設定" aria-haspopup="dialog" aria-controls="gameMenu" aria-expanded="false">
@@ -417,6 +471,7 @@ body:not(.looking) section{height:100%;width:100%;max-height:calc(91vw + 112px);
 <div class="row"><h2>上一步</h2><span id="last"></span></div>
 <div class="row"><h2>棋盤視角</h2><span id="viewName"></span></div>
 <div class="row"><h2>電腦難度</h2><span id="difficulty"></span></div>
+<button id="guideLink" aria-haspopup="dialog" aria-controls="openingGuide"><span id="menuOpening">開局戰法</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6L15 12L9 18"/></svg></button>
 <p id="playHint">點選棋子與落點 · 拖曳旋轉 · 雙指或滾輪縮放</p>
 <div class="actions"><button id="restart"><svg viewBox="0 0 24 24"><path d="M4 10a8.5 8.5 0 1 1 1 7M4 4v6h6"/></svg>新對局</button></div>
 
@@ -436,6 +491,28 @@ body:not(.looking) section{height:100%;width:100%;max-height:calc(91vw + 112px);
 <button id="perspective">透視</button><button id="boardOnly">斜俯視</button><button id="aerial">俯視</button><button id="mute"></button></div></div>
 </div>
 </div>
+</dialog>
+<dialog id="openingGuide" aria-labelledby="guideTitle">
+ <div class="row guideHead">
+  <h2 id="guideTitle">開局戰法</h2>
+  <button id="backToLine" hidden>看本局</button>
+  <button id="closeGuide" aria-label="關閉開局戰法"><svg viewBox="0 0 24 24"><path d="M6 6L18 18M18 6L6 18"/></svg></button>
+ </div>
+ <select id="openingSelect" aria-label="選擇開局"></select>
+ <div id="lineContext"></div>
+ <p id="idea"></p>
+ <div id="replay">
+  <button id="linePrev" aria-label="上一步"><svg viewBox="0 0 24 24"><path d="M15 5L8 12L15 19"/></svg></button>
+  <div id="miniBoard" role="img"></div>
+  <button id="lineNext" aria-label="下一步"><svg viewBox="0 0 24 24"><path d="M9 5L16 12L9 19"/></svg></button>
+ </div>
+ <div id="stepNote" aria-live="polite"></div>
+ <div id="variation">
+  <span id="positionLine"></span>
+  <span id="sampleLine"></span>
+ </div>
+ <div class="plan"><b>白方</b><span id="whiteIdea"></span></div>
+ <div class="plan"><b>黑方</b><span id="blackIdea"></span></div>
 </dialog>
 <dialog id="reviewBox" aria-labelledby="gradeTitle">
 <h3 id="gradeTitle"></h3><div id="gradeName"></div>
@@ -1664,6 +1741,286 @@ $('controls').addEventListener('touchend',e=>{
  touch=null
 },{passive:false});
 const pieceNames={p:'兵',b:'象',r:'車',n:'馬',k:'王',q:'后'};
+// Each entry separates the identifying position from an illustrative continuation.
+// Only the positions on the left are used to classify the real game.
+const book=[
+ ['西西里防禦','e4 c5','Nf3 d6 d4 cxd4 Nxd4',
+  '黑方用 c 兵控制 d4，讓白方難以並排擺出 e4、d4 雙兵。若在 d4 換兵，黑方就能沿半開放的 c 線反擊。',
+  '先出王馬到 f3，準備推 d4 打開中心，趁黑王還沒易位加快出子。',
+  '在 d4 換兵後用馬攻擊 e4，讓白方分心防守，再把車放到 c 線。'],
+ ['西西里防禦 · 開放式','e4 c5 Nf3 d6 d4 cxd4 Nxd4','Nf6 Nc3 a6',
+  '白方用 d 兵交換黑方的 c 兵，換來活躍的 d4 馬。黑方保有兩個中央兵，能在中局挑戰這匹馬。',
+  '用 Nc3 保護 e4，再決定雙象位置和易位方向。',
+  '先以 Nf6 逼白方照顧 e4，再選擇 a6、g6 或 Nc6 的佈局。'],
+ ['西西里防禦 · 納道爾夫變例','e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 a6','Be3 e5 Nb3 Be6',
+  'a6 不只為了推 b5，還限制白馬或白象跳到 b5，讓黑方能更安心地準備 e5。',
+  '黑方推 e5 後可盯住 d5 弱格，把馬調到這個前哨。',
+  '用 b5 擴張后翼。若選 e5 趕馬，記得控制留下的 d5 空格。'],
+ ['西西里防禦 · 龍式變例','e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 g6','Be3 Bg7 f3 O-O',
+  '黑象準備到 g7，沿著朝向 a1 的長斜線施壓。若雙方在不同側易位，進攻速度往往比多吃一兵重要。',
+  '可用 Be3、Qd2 準備換掉 g7 的象，再決定是否長易位。',
+  '讓 g7 象瞄準后翼，沿 c 線瞄準 c3 的馬，留意白方的 h 兵推進。'],
+ ['西西里防禦 · 阿拉平變例','e4 c5 c3','d5 exd5 Qxd5 d4',
+  '白方想用 c 兵支援 d4，換兵後仍保有中央兵。代價是 b1 馬暫時不能去 c3。',
+  '推進 d4，盡快出馬和象，避免黑方先攻擊中央兵。',
+  '趁 c3 被占用，以 d5 挑戰 e4。黑后回吃到 d5 時，白馬無法立即用 Nc3 趕后。'],
+ ['西西里防禦 · 封閉式','e4 c5 Nc3','Nc6 g3 g6 Bg2 Bg7 d3',
+  '白方先出后馬，不急著在 d4 換兵。示範走 g3 和 d3，保留中央兵鏈，也可稍後轉入開放式。',
+  '讓王象到 g2，準備用 f4 爭取王翼空間。',
+  '在后翼以 b5、b4 擴張，並留意何時能在中心推 d5。'],
+ ['王兵開局','e4','e5 Nf3 Nc6 Bc4',
+  '白方第一步推王兵兩格，同時控制 d5、f5，並打開王后和王象的出路。黑方的回答會決定開局方向。',
+  '出馬到 f3，觀察能否再推 d4 占據中心。',
+  '可用 e5 正面占據中心，也可用 c5 從側面限制 d4。'],
+ ['開放性開局 · 雙王兵','e4 e5','Nf3 Nc6 Bb5',
+  '雙方都推王兵，兩個中央兵分別看守前方的斜格。白方通常先出馬攻擊 e5，迫使黑方作選擇。',
+  '以 Nf3 攻擊 e5，讓下一步出象也能為短易位鋪路。',
+  '可用 Nc6 保護 e5，或用 Nf6 反擊白方的 e4。'],
+ ['義大利開局','e4 e5 Nf3 Nc6 Bc4','Bc5 c3 Nf6 d3',
+  '白象到 c4 直指 f7。開局時 f7 只有國王保護，因此黑方要注意白馬和白后的配合。',
+  '先易位，準備 c3 和 d4。若不能安全推 d4，就先以 d3 穩住中心。',
+  '以 Nf6 攻擊 e4，及早易位，再尋找 d5 反擊的時機。'],
+ ['義大利開局 · 雙馬防禦','e4 e5 Nf3 Nc6 Bc4 Nf6','Ng5 d5 exd5 Na5',
+  '黑方以馬反擊 e4。若白馬到 g5 與象一同瞄準 f7，黑方可以用 d5 切斷白象的斜線。',
+  '走 Ng5 前先算清 d5 後的變化，也可走 d3 保護 e4。',
+  '面對 Ng5 可用 d5 反擊中心，白兵吃到 d5 後再用 Na5 追象。'],
+ ['西班牙開局','e4 e5 Nf3 Nc6 Bb5','a6 Ba4 Nf6 O-O',
+  '又稱洛佩茲開局。白象向守護 e5 的 c6 馬施壓，逼黑方考慮如何維持中心。',
+  '黑方推 a6 時可退到 a4 保留壓力，易位後讓車支援 e4。',
+  '用 a6 詢問白象去向，再出馬到 f6 反攻 e4。'],
+ ['蘇格蘭開局','e4 e5 Nf3 Nc6 d4','exd4 Nxd4 Nf6 Nc3',
+  '第三步就以 d4 挑戰黑方 e5 兵，讓中心很快打開。雙方都要留意中央棋子是否有足夠保護。',
+  '用馬回吃 d4，盡快發展后翼並保護 e4。',
+  '用 Nf6 反攻 e4，或以 Bc5 增加對 d4 馬的壓力。'],
+ ['四馬開局','e4 e5 Nf3 Nc6 Nc3 Nf6','Bb5 Bb4 O-O O-O',
+  '四匹馬先出動，雙方對中心控制接近平衡。接下來象的位置會決定戰局方向。',
+  '可用 Bb5 牽制守兵的馬，也可準備 d4 打開中心。',
+  '保持對 e4 的壓力，模仿白方前先檢查有沒有戰術威脅。'],
+ ['俄羅斯防禦','e4 e5 Nf3 Nf6','Nxe5 d6 Nf3 Nxe4',
+  '黑方不直接守 e5，而是攻擊白方的 e4。雙方都能吃兵，但回吃的次序很重要。',
+  '吃到 e5 後若遇 d6，先退馬到 f3，再用 d4 建立中心。',
+  '白馬吃到 e5 時先用 d6 趕馬，再吃 e4，避免白后沿 e 線施壓。'],
+ ['菲利多防禦','e4 e5 Nf3 d6','d4 Nf6 Nc3',
+  '黑方用 d 兵守住 e5，兵形扎實，但 f8 象的活動範圍也受到限制。',
+  '趁黑方空間較少推 d4，並讓兩匹馬投入中心。',
+  '用 Nf6、Be7 完成出子，再考慮換兵打開局面。'],
+ ['維也納開局','e4 e5 Nc3','Nf6 Bc4 Nc6',
+  '白方先出后馬，保護 e4 並控制 d5，同時保留 f 兵前進的選擇。',
+  '可穩健出象，也可在算清變化後推 f4 進攻。',
+  '以 Nf6 出馬，若白方早早推 f4，可考慮用 d5 反擊中心。'],
+ ['王翼棄兵','e4 e5 f4','exf4 Nf3 g5 h4',
+  '白方願意犧牲 f 兵，引開黑方 e 兵並打算打開 f 線。這也讓白王旁的斜線變得脆弱。',
+  '接受棄兵後以 Nf3 阻止黑后到 h4 將軍，並準備 d4。',
+  '接受棄兵後要兼顧出子，也可用 d5 反擊，不必勉強保住多的一兵。'],
+ ['法蘭西防禦','e4 e6','d4 d5 e5 c5',
+  '黑方先以 e6 支援 d5，再攻擊白方的王兵。若白兵推到 e5，雙方常形成相扣的兵鏈。',
+  '保護 d4 這個兵鏈根部，利用 e5 兵限制黑方王馬。',
+  '用 c5 攻擊 d4，尋找讓 c8 象走出兵鏈的路線。'],
+ ['法蘭西防禦 · 推進變例','e4 e6 d4 d5 e5','c5 c3 Nc6 Nf3',
+  '白方用 e5 取得王翼空間。黑方可以繞開兵鏈尖端，集中攻擊 d4。',
+  '用 c3 和 Nf3 保護 d4，等中心穩固再考慮王翼進攻。',
+  '讓 c5 兵和 c6 馬一起攻擊 d4，必要時再用 Qb6 同時看住 b2。'],
+ ['卡羅康防禦','e4 c6','d4 d5 e5 Bf5',
+  'c6 支援下一步 d5，黑方也保留了 c8 象的出路。這是它與法蘭西防禦的重要差別。',
+  '用 d4 占領中心，再選擇推 e5 取得空間或用馬守 e4。',
+  '若白方推 e5，可先走 Bf5 把象發展到兵鏈外，再走 e6。'],
+ ['斯堪地那維亞防禦','e4 d5','exd5 Qxd5 Nc3 Qa5',
+  '黑方第一步就攻擊 e4。以后回吃 d5 可以消除白方的中央兵，但白方能一邊出馬一邊趕后。',
+  '用 Nc3 攻擊黑后，再推 d4 建立中心。',
+  '為后選好安全退路，接著以 Nf6、c6 穩定局面。'],
+ ['尼姆佐維奇防禦','e4 Nc6','d4 d5 Nc3',
+  '黑方第一步出后馬，既控制 d4，也準備推 d5 反擊。白方若改走 Nf3，還可能轉入雙王兵開局。',
+  '推 d4 建立中心，預先考慮黑方 d5 對 e4 的攻擊。',
+  '可用 d5 立即挑戰中心，或用 e5 轉入熟悉的開放性開局。'],
+ ['阿廖欣防禦','e4 Nf6','e5 Nd5 d4 d6',
+  '黑方用馬引誘白兵向前走，打算等白方兵線拉長後再反擊。',
+  '趕馬取得空間後要及時出子，別讓前進的兵失去支援。',
+  '把馬退到 d5，再用 d6 攻擊 e5，削弱白方的中心。'],
+ ['皮爾茨防禦','e4 d6 d4 Nf6 Nc3 g6','Nf3 Bg7 Be2 O-O',
+  '黑方先讓白兵占據中心，再用 f6 馬及 g7 象施壓。',
+  '穩住 e4 和 d4，完成易位後再決定是否推 e5。',
+  '依白方佈局選擇 c5 或 e5，避免一直讓對手擴張。'],
+ ['現代防禦','e4 g6','d4 Bg7 Nc3 d6',
+  '黑方很早就準備讓王象到 g7，用長斜線影響中心，暫時保留王馬的位置。',
+  '用兵占住中心，再讓馬和象支援，避免只推兵而耽誤易位。',
+  '從 g7 攻擊 d4，找機會推 c5 或 e5 挑戰白兵。'],
+ ['后兵開局','d4','d5 c4 e6',
+  '白方的 d 兵有王后從後方保護，並控制 c5 和 e5。白方可先鞏固中心，也能很快用 c4 施壓。',
+  '規劃 c4 或 Nf3，注意別太早用 Nc3 擋住 c 兵。',
+  '可用 d5 占住中心，或用 Nf6 控制 e4。'],
+ ['封閉性開局 · 雙后兵','d4 d5','c4 c6 Nf3 Nf6',
+  '兩個 d 兵正面相遇，彼此都不能直接前進。白方常用鄰近的 c 兵來打破平衡。',
+  '走 c4 攻擊 d5，也可以先出馬和象鞏固陣地。',
+  '準備用 c6 或 e6 支援 d5，留意 c8 象的出路。'],
+ ['后翼棄兵','d4 d5 c4','e6 Nc3 Nf6',
+  '白方用側翼的 c 兵換黑方的中央兵，試圖讓 e 兵也能占住中心。白方通常有機會取回這一兵。',
+  '若黑方吃兵，可用 e3 打開象的出路，準備 Bxc4。',
+  '可用 dxc4 接受棄兵，也可用 e6 或 c6 守住 d5。'],
+ ['接受后翼棄兵','d4 d5 c4 dxc4','Nf3 Nf6 e3 e6 Bxc4',
+  '黑方吃下 c4 兵，讓白方暫時擁有更多中央空間，準備等白兵前進後再反擊。',
+  '用 e3 讓王象能回吃 c4，完成出子後再考慮推 e4。',
+  '及早出馬，設法以 c5 交換白方中央兵。勉強保住 c4 可能落後出子。'],
+ ['拒絕后翼棄兵','d4 d5 c4 e6','Nc3 Nf6 Bg5 Be7',
+  '黑方用 e 兵支援 d5，換取穩固中心。這也讓 c8 象暫時被自己的兵擋住。',
+  '讓 Nc3 增加對 d5 的壓力，再考慮用 Bg5 牽制 f6 馬。',
+  '先出王翼棋子並易位，再準備 c5 或 e5 打開中心。'],
+ ['斯拉夫防禦','d4 d5 c4 c6','Nf3 Nf6 Nc3 dxc4',
+  '黑方以 c 兵保護 d5，保留 c8 象的出路。c6 被兵占用，后馬通常要改道發展。',
+  '用雙馬支援中心，黑方吃到 c4 時留意能否以 a4 限制 b5。',
+  '先出王馬，再考慮何時交換 c4，為后翼的象和馬安排位置。'],
+ ['倫敦體系','d4 d5 Bf4','Nf6 e3 e6 Nf3',
+  '白方先讓后象到 f4，再用 e3、c3 建立穩定的兵形。這樣象就不會被自己的兵鏈關住。',
+  '以 Nf3 和 Bd3 支援 e5，等時機合適再推 e4。',
+  '可用 c5 施壓 d4，或把王后放到 b6 瞄準 b2。'],
+ ['印度防禦','d4 Nf6','c4 g6 Nc3 Bg7',
+  '黑方先以馬控制 e4，暫不決定中央兵的位置。後續的 e6 或 g6 會帶往不同防禦體系。',
+  '用 c4 取得空間，選擇出馬到 c3 或 f3。',
+  '觀察白方馬的位置，再選擇以象牽制或從長斜線反擊。'],
+ ['尼姆佐印度防禦','d4 Nf6 c4 e6 Nc3 Bb4','e3 O-O Bd3 d5',
+  '黑象牽制 c3 馬，使白方難以立即推 e4。若黑象換馬，白方可能得到雙象，也可能留下疊兵。',
+  '用 e3 迅速出子，或用 Qc2 準備以后回吃，保持兵形。',
+  '利用牽制控制 e4，並以 d5 或 c5 及時攻擊白方的中心。'],
+ ['王印度防禦','d4 Nf6 c4 g6 Nc3 Bg7 e4 d6','Nf3 O-O Be2 e5',
+  '白方建立寬廣的兵中心，黑方先把王安置好再反擊。若中心封閉，雙方常在不同側進攻。',
+  '保護中央兵。若推 d5 封鎖中心，可考慮從后翼擴張。',
+  '用 e5 或 c5 挑戰 d4。若中心封閉，可重新安排王馬，準備 f5。'],
+ ['格林菲爾德防禦','d4 Nf6 c4 g6 Nc3 d5','cxd5 Nxd5 e4 Nxc3 bxc3 Bg7',
+  '黑方直接用 d5 交換中央兵，允許白方擺出大兵中心，再用象、兵和馬圍攻 d4。',
+  '發展棋子支援 d4，推進中央兵之前先檢查它們的保護。',
+  '用 Bg7 和 c5 瞄準 d4，讓白方的空間優勢變成防守負擔。'],
+ ['荷蘭防禦','d4 f5','g3 Nf6 Bg2 e6',
+  '黑方用 f 兵控制 e4，爭取王翼空間，但也削弱了黑王旁的斜線。',
+  '把象放在 g2，從長斜線施壓，尋找中央突破。',
+  '出馬到 f6 並安排易位，避免王還留在中心就繼續推王翼兵。'],
+ ['英格蘭開局','c4','e5 Nc3 Nf6 g3',
+  '白方從側翼控制 d5，保留 d 兵和 e 兵的選擇，可以轉入多種后兵開局。',
+  '用 Nc3 和 g3、Bg2 加強對 d5 的控制。',
+  '可用 e5 占據中心，或用 c5 對稱佈局。'],
+ ['英格蘭開局 · 逆西西里','c4 e5','Nc3 Nf6 g3 d5',
+  '把西西里防禦的顏色對調，就能看到相似的兵形。白方先走，多出一步佈局的時間。',
+  '用 Nc3 控制 d5，準備把王象放在 g2。',
+  '出馬到 f6 支援 d5，注意白方會不會用 c 兵換掉 d 兵。'],
+ ['王馬開局','Nf3','d5 c4 e6',
+  '白方第一步出馬，控制 d4、e5，等待黑方決定兵形。後續可轉入雷蒂、英格蘭或后兵開局。',
+  '觀察黑方是否推 d5，再選擇 c4、d4 或 g3。',
+  '可推 d5 取得空間，但要預備應付白方的 c4。'],
+ ['雷蒂開局','Nf3 d5 c4','e6 g3 Nf6 Bg2',
+  '白方先出馬再推 c4，從側面攻擊 d5，暫時不把 d 兵推到前線。',
+  '用 g3、Bg2 增加長斜線上的壓力，再判斷要不要推 d4。',
+  '可用 e6 或 c6 鞏固 d5，也可推 d4 爭取空間。'],
+ ['伯德開局','f4','d5 Nf3 Nf6 e3',
+  '白方用 f 兵搶占 e5 的控制權。王翼兵提早前進，也讓白王周圍的防守變薄。',
+  '盡快走 Nf3 和 e3，安排易位後再考慮王翼推進。',
+  '用 d5 占住中心並控制 e4，避免只被動防守王翼。']
+];
+// Match positions (including turn, castling rights and legal en passant) at
+// the same ply. A later transposition can refine an earlier family match.
+const positionKey=fen=>fen.split(' ',4).join(' ');
+const openings=new Map();
+const guide=$('openingGuide'),picker=$('openingSelect');
+let maxOpeningPly=0,identified=null,steps=[],step=0,split=0;
+book.forEach(([name,line],index)=>{
+ const model=new Chess(),moves=line.split(' ');
+ for(const san of moves)model.move(san,{strict:true});
+ const ply=moves.length;
+ openings.set(ply+' '+positionKey(model.fen()),{index,ply});
+ maxOpeningPly=Math.max(maxOpeningPly,ply);
+ picker.add(new Option(name,index))
+});
+function recognizeOpening(moves){
+ for(let n=Math.min(maxOpeningPly,moves.length);n>0;n--){
+  const hit=openings.get(n+' '+positionKey(moves[n-1].after));
+  if(hit)return hit
+ }
+ return null
+}
+function refreshOpening(){
+ identified=recognizeOpening(history);
+ const name=identified?book[identified.index][0]:'開局戰法';
+ $('openingName').textContent=name;
+ $('openGuide').setAttribute('aria-label',identified?'查看本局開局戰法，'+name:'查看開局戰法');
+ $('menuOpening').textContent=identified?'開局 · '+name:'開局戰法'
+}
+const glyphs={
+ p:'M10 27H22L21 23Q17 20 18 15H20V13H18A5 5 0 1 0 14 13H12V15H14Q15 20 11 23ZM11 23H21',
+ r:'M7 27H25V23L22 21V13L25 10V5H21V8H18V5H14V8H11V5H7V10L10 13V21L7 23ZM10 13H22M10 21H22M7 23H25',
+ b:'M7 27H25L23 23H9ZM10 23Q16 17 11 15Q7 10 16 4Q25 10 21 15Q16 17 22 23ZM11 17H21M19 7L15 12',
+ n:'M7 27H25V23Q26 9 18 6L15 3L14 8L6 17L9 20L16 16Q16 19 9 23ZM9 23H25M14 11L13 12M19 8Q24 13 22 20',
+ k:'M7 27H25L23 23H9ZM10 23L7 14Q5 7 16 11Q27 7 25 14L22 23ZM16 2V16M12 5H20M10 19H22',
+ q:'M7 27H25L23 23H9ZM10 23L5 8L12 14L16 5L20 14L27 8L22 23ZM10 19H22M5 7H5.1M16 4H16.1M27 7H27.1'
+};
+function lessonPosition(){
+ const move=steps[step-1],model=move?new Chess(move.after):new Chess();
+ const parts=['<rect x="-16" y="-3" width="275" height="275" fill="#162c5e"/>'];
+ for(let i=0;i<8;i++){
+  const center=i*32+16;
+  parts.push(`<g fill="#fff" font-size="12" text-anchor="middle" font-weight="600"><text x="-8" y="${center+4}">${8-i}</text><text x="${center}" y="268">${files[i]}</text></g>`)
+ }
+ model.board().forEach((row,r)=>row.forEach((piece,c)=>{
+  const sq=files[c]+(8-r),dark=(r+c)%2,white=piece?.color==='w';
+  const tile=sq===move?.to?'#ffce6f':sq===move?.from?'#ffe5ad':dark?'#80a7e2':'#ebf4ff';
+  parts.push(`<g transform="translate(${32*c} ${32*r})"><rect width="32" height="32" fill="${tile}"/>`);
+  if(piece)parts.push(`<path fill="${white?'#fff':'#121b4b'}" stroke="${white?'#122553':'#071235'}" stroke-width="1.65" d="${glyphs[piece.type]}"/>`);
+  parts.push('</g>')
+ }));
+ $('miniBoard').innerHTML='<svg viewBox="-16 -3 275 275" aria-hidden="true">'+parts.join('')+'</svg>';
+ const note=move?(step>split?'續著示例':'開局走法')+'　'+(move.color==='w'?'白':'黑')+pieceNames[move.piece]+' '+move.from+(move.captured?' 吃 ':' → ')+move.to+(move.san==='O-O'?'（短易位）':''):'起始局面';
+ $('stepNote').textContent=note+'　'+step+' / '+steps.length;
+ $('miniBoard').setAttribute('aria-label',note+'，白方在下');
+ $('linePrev').disabled=!step;$('lineNext').disabled=step===steps.length;
+ [...$('variation').querySelectorAll('button')].forEach((b,i)=>{
+  if(i===step-1)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current')
+ })
+}
+function loadLesson(index){
+ const [,line,example,idea,white,black]=book[index];
+ const current=identified?.index===index;
+ picker.value=index;
+ $('backToLine').hidden=!identified||current;
+ $('lineContext').textContent=current?
+  (history.length>identified.ply?'本局開局 · 顯示辨識到的起手，續著僅為示例':'本局開局 · 金色標出起點與落點'):
+  (!identified&&history.length?'尚未辨識出本局開局 · 以下為示範':'開局示範 · 不影響本局');
+ $('idea').textContent=idea;$('whiteIdea').textContent=white;$('blackIdea').textContent=black;
+ const moves=current?history.slice(0,identified.ply).map(m=>m.san):line.split(' ');
+ split=step=moves.length;
+ const model=new Chess();
+ steps=moves.concat(example.split(' ')).map(san=>model.move(san,{strict:true}));
+ $('positionLine').textContent=current?'本局起手　':'開局走法　';
+ $('sampleLine').textContent='常見續著　';
+ steps.forEach((m,i)=>{
+  const b=document.createElement('button');
+  b.setAttribute('aria-label',(m.color==='w'?'白':'黑')+pieceNames[m.piece]+m.from+' 到 '+m.to);
+  b.textContent=(i%2===0?((i/2+1)+'.'):i===split?Math.ceil((i+1)/2)+'…':'')+m.san;
+  b.onclick=()=>{step=i+1;lessonPosition()};
+  $(i<split?'positionLine':'sampleLine').append(b)
+ });
+ lessonPosition();guide.scrollTop=0
+}
+function showGuide(index){
+ loadLesson(index);
+ guide.showModal();guide.scrollTop=0
+}
+$('openGuide').onclick=$('guideLink').onclick=()=>showGuide(identified?.index??0);
+guide.onclose=()=>{
+ if(location.hash==='#sicilian')window.history.replaceState(null,'',location.pathname+location.search)
+};
+picker.onchange=()=>loadLesson(+picker.value);
+$('backToLine').onclick=()=>loadLesson(identified.index);
+$('linePrev').onclick=()=>{if(step>0){step--;lessonPosition()}};
+$('lineNext').onclick=()=>{if(step<steps.length){step++;lessonPosition()}};
+$('closeGuide').onclick=()=>guide.close();
+guide.addEventListener('click',e=>{
+ if(e.target!==guide)return;
+ const r=guide.getBoundingClientRect();
+ if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)guide.close()
+});
+guide.onkeydown=e=>{
+ if(e.target===picker)return;
+ if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
+  e.preventDefault();$(e.key==='ArrowLeft'?'linePrev':'lineNext').click()
+ }
+};
+
 function updateLog(){
  const pages=Math.max(1,Math.ceil(history.length/10));
  logPage=Math.min(pages-1,Math.max(logPage,0));
@@ -1687,6 +2044,7 @@ function updateLog(){
 $('prev').onclick=()=>{logPage--;updateLog()};
 $('next').onclick=()=>{logPage++;updateLog()};
 function summary(){
+ refreshOpening();
  const last=history.at(-1);
  $('round').textContent=String(Math.max(1,Math.ceil((history.length+(result?0:1))/2))).padStart(2,'0');
  $('last').textContent=last?(last.color==='w'?'白':'黑')+pieceNames[last.piece]+'　'+last.from+' → '+last.to+(last.promotion?' = '+pieceNames[last.promotion]:''):'尚未走棋';
@@ -1871,7 +2229,7 @@ function frame(now){
  noteFrame(now);
  if(!dirty&&!flight&&!orbit&&($('reviewBox').open||$('modal').open))return;
  // Hold a full view of the computer's seat even if the worker answered early.
- if(!flight&&!orbit&&reply&&now>=readyAt&&!$('modal').open&&!$('reviewBox').open){
+ if(!guide.open&&!flight&&!orbit&&reply&&now>=readyAt&&!$('modal').open&&!$('reviewBox').open){
   const m=reply;reply=null;play(m)
  }
  if(!dirty&&!flight&&!orbit)return;
@@ -1915,11 +2273,13 @@ function frame(now){
 }
 logPage=Math.max(0,Math.floor((history.length-1)/10));rebuild();report();faceTurn(true);resetReviews();think();$('load').remove();
 function linkedView(){
+ if(guide.open)guide.close();
  if(menu.open)menu.close();
  if(browsing){proof.dispose();inkLayer.dispose()}
  browsing=location.hash==='#set';
  document.body.classList.toggle('looking',browsing);
  focusType='';spin=0;start=null;points.clear();resize();
+ if(location.hash==='#sicilian')showGuide(0);
  if(['#gallery','#model'].includes(location.hash))$('perspective').click();
 }
 addEventListener('hashchange',linkedView);
