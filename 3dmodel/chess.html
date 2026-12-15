@@ -504,7 +504,9 @@ dialog[id]{
 dialog:is(#gameMenu,#openingGuide,#musicBox,#modal,#reviewBox){
  --secondary:#263952;--link:#0b3973;
 }
-dialog :is(button,a,input,select,summary):focus-visible{outline:2px solid #1664db;outline-offset:2px}
+dialog :is(button,a,input,select,summary):focus{outline:none}
+:root[data-keyboard] dialog :is(button,a,input,select,summary):focus-visible{outline:2px solid currentColor;outline-offset:2px}
+:root[data-keyboard] #confirm button:focus-visible{outline:none;text-decoration:underline 2px;text-underline-offset:4px}
 dialog button:not(:disabled):hover{filter:none}
 dialog button,dialog a,dialog select{ -webkit-tap-highlight-color:transparent }
 dialog button,dialog #collection{
@@ -801,7 +803,8 @@ body.picking>header,body.picking>main{visibility:hidden}
 #lobby .lobbyActions #rewindCard{flex:0 0 clamp(46px,7svh,60px);padding:0}
 #lobby .lobbyActions #acceptCard{background:var(--ink);box-shadow:var(--ink-shadow);color:white;border-color:#ffffff66;flex:1.28}
 #lobby #passCard svg{color:#ad425a}
-#lobby button:focus-visible,#deck:focus-visible{outline:3px solid #1b66cf;outline-offset:3px}
+:root:not([data-keyboard]) :is(#lobby button,#deck):focus{outline:none}
+:root[data-keyboard] :is(#lobby button,#deck):focus-visible{outline:3px solid #1b66cf;outline-offset:3px}
 #lobby .foot{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:13px;color:#36496a}
 #lobby .foot button{font-weight:700;padding:6px 2px;color:#153f79;text-decoration:underline;text-underline-offset:4px}
 #resumeMatch{display:flex;align-items:center;justify-content:center;font-weight:700;color:#153f79;min-height:36px}
@@ -1082,6 +1085,9 @@ body:not(.looking) #matchBar{margin-top:clamp(7px,1.6svh,16px)}
 </dialog>
 <dialog id="modal"><h3 id="prompt"></h3><div class="actions" id="confirm"><button id="no">繼續對局</button><button id="yes">重新開始</button></div><div id="promote" hidden></div></dialog>
 <script type="module">
+// A modal can autofocus its first button even when opened by a swipe.
+document.addEventListener('pointerdown',()=>document.documentElement.removeAttribute('data-keyboard'),true);
+document.addEventListener('keydown',()=>document.documentElement.setAttribute('data-keyboard',''),true);
 // WebKit can still dispatch gesture events despite viewport hints.
 const stopNative=e=>{if(e.cancelable)e.preventDefault()};
 for(const type of ['gesturestart','gesturechange','gestureend','dblclick','dragstart']){
