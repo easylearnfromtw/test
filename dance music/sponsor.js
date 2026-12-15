@@ -2,7 +2,6 @@
 (function(){
  'use strict';
  const merchants=[
-  {id:'coupang',name:'酷澎 Coupang',color:'#526d88',offers:['https://coupa.ng/crVuPH','https://coupa.ng/crVuWP','https://coupa.ng/crVuHT','https://coupa.ng/crVuL1']},
   {id:'momo',name:'momo 購物網',color:'#a65c83',offers:['https://s.momoshop.com.tw/s/Cd53dzVZ','https://s.momoshop.com.tw/s/D57lagCC','https://s.momoshop.com.tw/s/LHCwH80a']}
  ];
  const KEY='orchidonSponsorV1';
