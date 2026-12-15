@@ -61,12 +61,13 @@ let difficulty=2
 let cinematic=localStorage.orchidonCamera!=='fixed'
 let dynamicLights=localStorage.orchidonLights!=='off'
 const perDifficulty=JSON.parse(localStorage.orchidonRecordsV1||'{}')
-const recordFor=id=>perDifficulty[id+':'+difficulty]
-const hasRecord=id=>!!records[id]||[1,2,3].some(d=>perDifficulty[id+':'+d])
+const recordKey=(id,d)=>id+':'+d+(d===3?':balanced':'')
+const recordFor=id=>perDifficulty[recordKey(id,difficulty)]
+const hasRecord=id=>!!records[id]||[1,2,3].some(d=>perDifficulty[recordKey(id,d)]||perDifficulty[id+':'+d])
 const totalRecordSongs=()=>songs.filter((_,i)=>hasRecord(i)).length
-const windows=()=>difficulty===1?[.105,.19]:difficulty===2?[.083,.168]:[.065,.125]
-const travelSeconds=()=>[0,1.65,1.45,1.18][difficulty]
-function difficultyControls(){return '<div class="difficulty-picker" role="group" aria-label="歌曲難度"><span>難度</span>'+[1,2,3].map(d=>'<button data-a="difficulty'+d+'" aria-pressed="'+(difficulty===d)+'" class="difficulty d'+d+(difficulty===d?' selected':'')+'">'+level[d]+'</button>').join('')+'<small>'+['','單指・基礎節拍','雙指・長按與同押','四指・長按、複合連打'][difficulty]+'</small>'+btn('ranks','挑戰榜',icon(Trophy,17)+'挑戰榜','rank-open')+'</div>'}
+const windows=()=>difficulty===1?[.105,.19]:difficulty===2?[.083,.168]:[.080,.155]
+const travelSeconds=()=>[0,1.65,1.45,1.40][difficulty]
+function difficultyControls(){return '<div class="difficulty-picker" role="group" aria-label="歌曲難度"><span>難度</span>'+[1,2,3].map(d=>'<button data-a="difficulty'+d+'" aria-pressed="'+(difficulty===d)+'" class="difficulty d'+d+(difficulty===d?' selected':'')+'">'+level[d]+'</button>').join('')+'<small>'+['','單指・基礎節拍','雙指・長按與同押','雙指為主・長按與少量多指'][difficulty]+'</small>'+btn('ranks','挑戰榜',icon(Trophy,17)+'挑戰榜','rank-open')+'</div>'}
 const cover=(id,klass='')=>{const n=songs[id][4];const tint=id>=10?';filter:hue-rotate('+((id*37)%180-90)+'deg) saturate(.88)':'';return '<span class="art '+klass+'" style="'+(n===9?'background-image:url(red.png);background-size:cover':'background-position:'+[.5,50,99.5][n%3]+'% '+[.5,50,99.5][Math.floor(n/3)]+'%')+tint+'"></span>'}
 const clock=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0')
 const dur=i=>window.orchidAudio?.grids?.[i]?.[128]??128*60/songs[i][2]
@@ -113,7 +114,7 @@ function render(){
  $('#progress input').oninput=e=>{load();audio.currentTime=dur(idx)*e.target.value/1000;progress()}
  $('#list').innerHTML='<h2>'+icon(tab===2?Trophy:ListMusic,26)+['歌曲列表','我的收藏','成績紀錄'][tab]+'<small>'+pool.length+' 首</small></h2>'+pool.map((id,j)=>{
  const [name,g,bpm]=songs[id]
- return '<div class="row '+(id===idx?'chosen':'')+'">'+btn('row'+id,name,'<span class="num">'+(id===idx?icon(AudioLines,20):String(j+1).padStart(2,'0'))+'</span>'+cover(id)+'<strong>'+name+'</strong><span class="genre">'+g+'</span><span class="bpm">'+bpm+' BPM</span>'+badge(id)+'<span class="duration">'+(recordFor(id)?recordFor(id).score.toLocaleString()+' 分':tab===2?(records[id]?'舊版紀錄':'此難度未完成'):clock(dur(id)))+'</span>')+heart(id)+'</div>'
+ return '<div class="row '+(id===idx?'chosen':'')+'">'+btn('row'+id,name,'<span class="num">'+(id===idx?icon(AudioLines,20):String(j+1).padStart(2,'0'))+'</span>'+cover(id)+'<strong>'+name+'</strong><span class="genre">'+g+'</span><span class="bpm">'+bpm+' BPM</span>'+badge(id)+'<span class="duration">'+(recordFor(id)?recordFor(id).score.toLocaleString()+' 分':tab===2?(difficulty===3&&perDifficulty[id+':3']?'舊譜 '+perDifficulty[id+':3'].score.toLocaleString()+' 分':records[id]?'舊版紀錄':'此難度未完成'):clock(dur(id)))+'</span>')+heart(id)+'</div>'
  }).join('')
  if(mode==='menu')load()
  updatePlay();progress()
@@ -210,7 +211,7 @@ document.addEventListener('click',e=>{
  const actions={
  prev:()=>shift(-1),next:()=>shift(1),play:toggle,home,
  volume:()=>{audio.muted=!audio.muted;tools()},
- help:()=>modal('<h2>玩法說明</h2><p>點選歌曲封面、列表或左右切歌即可直接試聽，播放鍵可暫停或繼續。選好後按「開始跳舞」，經過 3、2、1 倒數後播放歌曲。前奏期間可先看音符，尚未進入判定時不扣分。</p><p>箭頭落到下方圓圈時，點擊對應方向，帶領兩位伴舞完成舞步。電腦也能用方向鍵或 D F J K。</p><p>每首都有簡單、中等、困難三套譜面。金色長條要按住至尾端；同一高度的箭頭需同時按下。困難需要三至四指，包含雙長按配合另外兩指不規則連打。建議將手機平放操作。</p><p>舞台鏡頭跟隨音樂段落切換。暫停時可關閉音樂運鏡或節拍燈效，音符與觸控區不受影響。</p><p>連續 7 次 Excellent 進入 Zone 1，累計 15 次升到 Zone 2。Good 或失誤會中斷連續 Excellent。</p><p>連續失誤 4 次會摔倒，3 秒後才能繼續。倒地期間不計漏拍。按右上角暫停或按 Esc 休息。</p><p>音樂取自 CITYMUS 曲庫，原作 SUPERARE，CC0 1.0。遊戲版採原曲連續 128 拍片段，依分析出的逐拍時間判定。</p>'+btn('close','知道了','知道了','primary')),
+ help:()=>modal('<h2>玩法說明</h2><p>點選歌曲封面、列表或左右切歌即可直接試聽，播放鍵可暫停或繼續。選好後按「開始跳舞」，經過 3、2、1 倒數後播放歌曲。前奏期間可先看音符，尚未進入判定時不扣分。</p><p>箭頭落到下方圓圈時，點擊對應方向，帶領兩位伴舞完成舞步。電腦也能用方向鍵或 D F J K。</p><p>每首都有簡單、中等、困難三套譜面。金色長條要按住至尾端；同一高度的箭頭需同時按下。困難以雙指、長按及切分節奏為主，高潮偶有三至四指同押；快速歌曲減少密集連打。</p><p>舞台鏡頭跟隨音樂段落切換。暫停時可關閉音樂運鏡或節拍燈效，音符與觸控區不受影響。</p><p>連續 7 次 Excellent 進入 Zone 1，累計 15 次升到 Zone 2。Good 或失誤會中斷連續 Excellent。</p><p>連續失誤 4 次會摔倒，3 秒後才能繼續。倒地期間不計漏拍。按右上角暫停或按 Esc 休息。</p><p>音樂取自 CITYMUS 曲庫，原作 SUPERARE，CC0 1.0。遊戲版採原曲連續 128 拍片段，依分析出的逐拍時間判定。</p>'+btn('close','知道了','知道了','primary')),
  profile:()=>modal(cover(6)+'<h2>我的舞台</h2><p>完成歌曲　'+totalRecordSongs()+' / '+songs.length+'</p><p>最佳連擊　'+Math.max(0,...Object.values(records).concat(Object.values(perDifficulty)).map(r=>r.combo))+'</p><p>收藏歌曲　'+fav.length+'</p>'),
  camera:()=>{cinematic=!cinematic;localStorage.orchidonCamera=cinematic?'cinematic':'fixed';const control=dialog.querySelector('[data-a=camera]');if(control){control.textContent='音樂運鏡：'+(cinematic?'開啟':'關閉');control.setAttribute('aria-pressed',String(cinematic))}},
  lights:()=>{dynamicLights=!dynamicLights;localStorage.orchidonLights=dynamicLights?'on':'off';const control=dialog.querySelector('[data-a=lights]');if(control){control.textContent='節拍燈效：'+(dynamicLights?'開啟':'關閉');control.setAttribute('aria-pressed',String(dynamicLights))}},
@@ -241,21 +242,29 @@ function makeChart(id,difficulty){
    if(p%4===2){add(0,0,2);add(1,2);add(2.5,1);add(4,0);add(5,2);add(6,1);add(6,3)}
    else{(chorus?[0,1,2,3,4,5,6,7]:[0,1,2,4,5,6]).forEach((v,j)=>add(v,motif(j)));if(chorus)add(4,(motif(4)+2)%4)}
   }else{
+   // Keep HARD challenging but readable, especially at faster tempos.
+   const bpm=Number(songs[id]?.[2])||130,fast=bpm>=150;
    const k=(p+id)%4;
    if(k===0){
-    add(0,0,3.5);add(.5,1);add(1,2);add(1.75,3);add(2,1);add(2.5,3);add(3,2);
-    [0,1,2,3].forEach(l=>add(4,l));[1,3,0,2,0,3,1].forEach((l,j)=>add(5+j*(id%2?.375:.4),l));
+    add(0,0,2);add(1,2);add(2,1);add(3,3);
+    add(4,0);add(4,2);add(5,1);add(6,3);add(7,0);
+    if(!fast){add(5.5,2);add(6.5,1)}
    }else if(k===1){
-    add(0,1,3);add(0,3,3);add(.5,0);add(1.25,2);add(1.75,0);add(2.5,2);
-    add(3.5,0);add(3.5,2);[3,0,2,1,3,2,0,1].forEach((l,j)=>add(4+j*.5,l));
+    add(0,1);add(0,3);add(1,0);add(2,2,2);
+    add(3,1);add(4,0);add(5,3);add(6,1);add(6,2);add(7,0);
+    if(!fast)add(5.5,2);
    }else if(k===2){
-    [0,1,2].forEach(l=>add(0,l));add(.75,3);add(1.25,1);add(1.75,2);add(2,0,2.5);add(2,3,2.5);
-    add(2.5,1);add(3,2);add(3.5,1);add(4,2);[0,1,2,3].forEach(l=>add(5,l));
-    [2,0,3,1].forEach((l,j)=>add(6+j*.375,l));
+    add(0,0);add(1,3);add(2,1,2);add(3,2);
+    add(4,0);add(4,3);add(5,2);add(6,0);add(7,1);
+    if(chorus){add(6,2);if(!fast)add(6,3)}
+    if(!fast)add(5.5,3);
    }else{
-    add(0,0);add(0,2);add(.5,1);add(1,3);add(1.75,2);add(2,0);add(2.5,3);add(3.25,1);add(3.5,2);
-    add(4,3,2.5);add(4.5,0);add(5,1);add(5.25,2);add(5.75,0);add(6,1);add(6,2);add(7,3);add(7,0);add(7,2);
+    add(0,0);add(1,1);add(2,2);add(2,3);
+    add(3,0);add(4,1,1.5);add(5,3);add(6,0);add(6,2);add(7,1);
+    if(!fast)add(6.5,3);
    }
+   // A single four-lane accent on slower songs, not a sustained four-finger sequence.
+   if(!fast&&p===13&&k===2)add(6,1);
   }
  }
  return out.sort((a,b)=>a.beat-b.beat||a.dir-b.dir);
@@ -558,7 +567,7 @@ audio.onended=()=>{
  advance(audio.currentTime);resetInputs();mode='end';cancelAnimationFrame(frame)
  const judged=Math.max(1,notes.length-skipped)
  const accuracy=(excellent+.6*good)/judged
- const key=idx+':'+difficulty,best=perDifficulty[key]||{score:0,combo:0}
+ const key=recordKey(idx,difficulty),best=perDifficulty[key]||{score:0,combo:0}
  perDifficulty[key]={score:Math.max(score,best.score),combo:Math.max(maxCombo,best.combo)}
  localStorage.orchidonRecordsV1=JSON.stringify(perDifficulty)
  const placement=rankRows(idx,difficulty,notes,rankSession,score).find(r=>r.id==='you')

@@ -336,3 +336,5 @@ dialog.orchid-result-reveal::backdrop{background:#17131fb3;backdrop-filter:blur(
 @keyframes orchid-eye-blink{0%,61%{transform:scaleY(1)}65%,68%{transform:scaleY(.08)}73%,100%{transform:scaleY(1)}}
 @keyframes orchid-eye-fade{0%,76%{opacity:1}84%,100%{opacity:0}}
 @media(prefers-reduced-motion:reduce){.orchid-result-intro *{animation-duration:1ms!important}}
+
+.social-caption .social-fallback{display:block;text-align:center;margin-top:9px;padding:8px;border:1px solid #e2dce7;border-radius:9px;background:white;color:#594c69;text-decoration:none;font-weight:650}
