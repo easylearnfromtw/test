@@ -93,10 +93,17 @@ function model(scene,side){
  const shadow=mesh(root,new T.CircleGeometry(1,40),ink)
  shadow.scale.set(.98,.255,1);shadow.rotation.x=-Math.PI/2;shadow.material.transparent=true;shadow.material.opacity=.23
  let pose=[0,0,0,0],last=0
- return function(t,move,power,spread){
+ return function(t,move,power,spread,slip){
   const dt=Math.min(.08,Math.abs(t-last));last=t
   pose=pose.map((w,i)=>T.MathUtils.lerp(w,move===i?power:0,1-Math.exp(-13*dt)))
-  const [left,down,jump,right]=pose,reach=right-left
+  // Lose footing, reach toward the floor, then plant the leading foot.
+  const age=slip?.age??1, sign=slip?.side??1
+  const phase=(a,b)=>T.MathUtils.smoothstep(age,a,b)
+  const pulse=(a,b,c,d)=>phase(a,b)*(1-phase(c,d))*(slip?.recovery??0)
+  const fall=pulse(0,.15,.21,.53)
+  const step=pulse(.07,.24,.33,.59)
+  const recoil=pulse(.34,.49,.49,.66)
+  const [left,down,jump,right]=pose.map(w=>w*(1-fall)),reach=right-left
   const kick=jump*(.5-.5*Math.cos(t*Math.PI/8))
   const swing=Math.sin(t*Math.PI),bounce=.5+.5*Math.cos(t*Math.PI*2)
   root.position.set(side*spread,side?.23:0,side?-1:0)
@@ -104,14 +111,29 @@ function model(scene,side){
   const x=.14*swing+.34*reach,y=1.79-.155*bounce-.57*down+.16*jump
   body.position.set(x,y,0)
   body.rotation.set(.09+.35*down,.34*swing-.45*reach,-.125*swing-.38*reach+.08*jump-.43*kick)
+  body.position.x+=sign*(.38*fall+.11*step)
+  body.position.y-=.39*fall+.14*step
+  body.rotation.x+=.54*fall
+  body.rotation.z+=sign*(-.94*fall+.19*recoil)
+  body.rotation.y+=sign*.34*fall
   head.rotation.set(-.07-.26*down+.1*bounce,-.24*swing+.5*reach,.08*swing+.23*reach)
   pony.rotation.z=-.68+.37*Math.sin(3*t)+.28*reach
   pony.rotation.x=.46+.27*bounce
+  head.rotation.z+=sign*(.29*fall-.11*recoil)
+  pony.rotation.z+=sign*(.92*step-.42*recoil)
   for(const {s,thigh,calf,shoe} of legs){
    const hip=vec(s*.171,-.066).applyQuaternion(body.quaternion).add(body.position)
    const lift=s<0?jump:0
    const extend=s<0?kick:0
    const ankle=vec(s*(.53+.14*down+.19*(left+right)-.42*lift+1.59*extend),.14+.75*lift+1.07*extend,.12*s+.39*lift)
+   if(s===sign){
+    ankle.x+=s*.52*step
+    ankle.y+=.16*pulse(.04,.12,.12,.24)
+    ankle.z+=.28*step
+   }else{
+    ankle.y+=.56*fall
+    ankle.z-=.64*fall
+   }
    const dir=ankle.clone().sub(hip)
    const bend=Math.sqrt(Math.max(.01,.91**2-dir.lengthSq()/4))
    dir.normalize()
@@ -120,14 +142,22 @@ function model(scene,side){
    const knee=hip.clone().lerp(ankle,.5).addScaledVector(normal,bend)
    aim(thigh,hip,knee);aim(calf,knee,ankle)
    shoe.position.copy(ankle);shoe.scale.set(1.09,1.17,1.12);shoe.rotation.set(.59*lift,s*.74,0)
+   if(s!==sign)shoe.rotation.x+=.82*fall
   }
   for(const {s,sleeve,fore,hand} of arms){
    const shoulder=vec(s*.341*sw,.808).applyQuaternion(body.quaternion).add(body.position)
    const out=s>0?right:left,back=s>0?left:right
    const a=.60+.34*swing*s+.30*bounce+1.69*out+1.91*jump-(s<0?1.55:.25)*kick+.76*down+.51*back
    const f=-.51+.52*s*swing+.62*bounce+2.67*out+3.04*jump-(s<0?2.8:.17)*kick-.22*down-.56*back
-   const elbow=vec(s*Math.sin(a),-Math.cos(a),.14-.43*back).normalize().multiplyScalar(.547).add(shoulder)
-   const wrist=vec(s*Math.sin(f),-Math.cos(f),.78-.59*(out+jump)+.48*back).normalize().multiplyScalar(.518).add(elbow)
+   const arm=vec(s*Math.sin(a),-Math.cos(a),.14-.43*back).normalize()
+   const lower=vec(s*Math.sin(f),-Math.cos(f),.78-.59*(out+jump)+.48*back).normalize()
+   if(fall>0){
+    const brace=s===sign
+    arm.lerp(brace?vec(s*.46,-.8,.34):vec(s*.89,.47,-.15),fall)
+    lower.lerp(brace?vec(-s*.14,-.92,.38):vec(s*.62,.78,.12),fall)
+   }
+   const elbow=arm.normalize().multiplyScalar(.547).add(shoulder)
+   const wrist=lower.normalize().multiplyScalar(.518).add(elbow)
    aim(sleeve,shoulder,elbow);aim(fore,elbow,wrist)
    hand.position.copy(wrist);hand.quaternion.copy(fore.quaternion);hand.rotateZ(s*.25)
   }
@@ -148,7 +178,7 @@ export function stage(container){
  }
  container.append(renderer.domElement)
  let w,h,spread
- return (beat,lead,backup)=>{
+ return (beat,lead,backup,slip)=>{
   if(w!==container.clientWidth||h!==container.clientHeight){
    w=container.clientWidth;h=container.clientHeight
    if(!w||!h)return
@@ -157,7 +187,7 @@ export function stage(container){
    Object.assign(cam,{left:-width/2,right:width/2,top:1.91+height/2,bottom:1.91-height/2})
    cam.updateProjectionMatrix();renderer.setSize(w,h)
   }
-  actors.forEach((animate,i)=>animate(beat-.04*Math.abs(i-1),...(i===1?lead:backup),spread))
+  actors.forEach((animate,i)=>animate(beat-.04*Math.abs(i-1),...(i===1?lead:backup),spread,i===1?slip:null))
   renderer.render(scene,cam)
  }
 }

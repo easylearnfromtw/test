@@ -137,12 +137,22 @@ function chart(id){
 }
 const arrows=[ArrowLeft,ArrowDown,ArrowUp,ArrowRight],labels=['左伸','下蹲','抬膝','右伸']
 let notes,score,combo,maxCombo,perfect,good,hitTime,hitDir,frame,draw,beatLength,scrollPos
+let slipAt,slipSide
+function stumble(dir){
+ const now=audio.currentTime
+ // Let the dancer catch her balance before another miss can start a new fall.
+ if(now-slipAt<.50)return
+ slipAt=now
+ slipSide=dir<2?-1:1
+ hitTime=-10
+}
 function start(){
  if(mode==='menu')scrollPos=scrollY
  dialog.close();cancelAnimationFrame(frame)
  audio.pause();load();audio.currentTime=0
  const [name,genre,bpm]=songs[idx]
  mode='playing';notes=chart(idx);score=combo=maxCombo=perfect=good=0;hitTime=-10;hitDir=0;beatLength=60/bpm
+ slipAt=-10;slipSide=1
  $('main').hidden=true;game.hidden=false
  game.innerHTML='<div id="hud">'+cover(idx)+'<div><strong>'+name+'</strong><small>'+bpm+' BPM · '+level[songs[idx][3]]+'</small></div><div id="score">000000</div>'+btn('pause','暫停',icon(Pause,20,true))+'</div><div id="elapsed"></div><div id="stage"><div id="sun"></div><div id="skyline"></div><div id="floor"></div><div class="star">✦</div><div class="star right">✦</div><div id="combo"></div></div><div id="feedback">箭頭到達圓圈時，點擊對應方向</div><div id="lanes">'+labels.map((n,i)=>'<div class="lane"><button aria-label="'+n+'">'+icon(arrows[i],36)+'<small>'+n+' <b>'+('DFJK'[i])+'</b></small></button></div>').join('')+'</div>'
  $('#skyline').innerHTML=Array.from({length:45},(_,j)=>'<i style="height:'+(10+Math.abs(Math.sin(j*232.1))*90)+'%"></i>').join('')
@@ -175,7 +185,8 @@ function hit(i){
  if(!candidate){
   const wrong=notes.find(n=>!n.done&&Math.abs(time-n.beat*beatLength)<.168)
   if(wrong){wrong.done=true;wrong.el.hidden=true}
-  combo=0;feedback('再對準節拍','#817c89');return
+  stumble(i)
+  combo=0;feedback(wrong?'MISS':'再對準節拍','#817c89');return
  }
  const precise=Math.abs(time-candidate.beat*beatLength)<.083
  if(precise)perfect++;else good++
@@ -193,13 +204,15 @@ function tick(){
   const d=n.beat-t
   if(d<=.08&&d> -1)backup=[n.dir,Math.min(1,(1+d)*1.7)]
   if(n.done||d*beatLength>1.45)continue
-  if(d*beatLength<-.168){n.done=true;n.el.hidden=true;combo=0;feedback('MISS','#87828f');continue}
+  if(d*beatLength<-.168){n.done=true;n.el.hidden=true;stumble(n.dir);combo=0;feedback('MISS','#87828f');continue}
   n.el.hidden=false
   n.el.style.top=(100-Math.max(-.025,d*beatLength)*68)+'%'
  }
  $('#elapsed').style.width=t/1.28+'%'
  $('#sun').style.transform='scale('+(1+.018*Math.cos(t*2*Math.PI))+')'
- draw(t,[hitDir,Math.max(0,Math.min(1,(1.1-t+hitTime)*1.8))],backup)
+ const recovery=hitTime*beatLength>slipAt?Math.max(0,1-(t-hitTime)*beatLength/.12):1
+ draw(t,[hitDir,Math.max(0,Math.min(1,(1.1-t+hitTime)*1.8))],backup,
+      {age:t*beatLength-slipAt,side:slipSide,recovery})
  frame=requestAnimationFrame(tick)
 }
 function pause(){
