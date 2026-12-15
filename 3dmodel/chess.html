@@ -809,52 +809,58 @@ body.picking>header,body.picking>main{visibility:hidden}
 #lobby .foot button{font-weight:700;padding:6px 2px;color:#153f79;text-decoration:underline;text-underline-offset:4px}
 #resumeMatch{display:flex;align-items:center;justify-content:center;font-weight:700;color:#153f79;min-height:36px}
 #lobby #resumeMatch[hidden]{display:none}
-/* The transparent WebGL canvas sits over both clock faces. */
-body:not(.looking) section{
- --digits:min(32vw,15.6svh,168px);
- justify-content:center;gap:0;max-height:none;isolation:isolate
+/* The clock uses screen coordinates. Only the transparent foreground canvas
+   follows the 3D camera, so each piece masks the actual strokes behind it. */
+body:not(.looking) section{max-height:calc(126vw + 110px);isolation:isolate;gap:clamp(6px,1.4svh,15px)}
+#stage{isolation:isolate}
+#stage canvas{z-index:1}
+#turnClock{
+ position:absolute;inset:0;margin:auto;pointer-events:none;user-select:none;
+ width:min(87%,115svh,1100px);height:94%;color:#050505;
+ --weight:clamp(5px,min(2.15vw,1.3svh),14px)
 }
-body:not(.looking) #stage{z-index:1;max-height:80vw}
-body:not(.looking) #matchBar{margin-top:clamp(7px,1.6svh,16px)}
-.clockRow{
- --face:#fff;--type:#070707;--rim:clamp(20px,6vw,36px);
- position:relative;display:flex;flex:none;justify-content:space-between;
- width:min(90%,calc(var(--digits)*2.8));height:calc(var(--digits)*.65 + 42px);
- padding:0 clamp(14px,4.6vw,26px);background:var(--face);color:var(--type);
- font:650 14px system-ui;box-shadow:0 7px 26px #14274518,0 0 0 1px #1026580e
+#turnClock svg{display:block;width:100%;height:100%;stroke-width:var(--weight)}
+#turnClock path{vector-effect:non-scaling-stroke}
+#turnClock::before,#turnClock::after{
+ content:"";position:absolute;left:33.33%;width:calc(var(--weight)*1.28);aspect-ratio:1;
+ transform:translate(-50%,-50%);border-radius:50%;background:currentColor
 }
-.looking .clockRow{display:none}
-#matchScore{align-items:flex-start;border-radius:var(--rim) var(--rim) 0 0;padding-top:10px}
-#playerClock{
- --face:#070707;--type:#fff;
- align-items:flex-end;border-radius:0 0 var(--rim) var(--rim);padding-bottom:10px
+#turnClock::before{top:12%}
+#turnClock::after{top:88%}
+.looking #turnClock{display:none}
+body[data-side]:not(.picking,.looking){background:white}
+body[data-side]:not(.picking,.looking) #sky{opacity:.52}
+body[data-side=w]:not(.picking,.looking){background:#040405}
+body[data-side=w]:not(.picking,.looking) #sky{filter:invert(1) grayscale(1);opacity:.45}
+body[data-side=w] #turnClock{color:white}
+body[data-side=w] header :is(.logo,#city,.tools button){color:#fff}
+body[data-side=w] header #city.playing{color:#bcd9ff}
+body[data-side=w] :is(.tools button,header #city>.glassSkin,#matchBar>.glassSkin){
+ background:linear-gradient(140deg,#ffffff24,#ffffff0c),#161a24ba;
+ border:1px solid #ffffff42;box-shadow:inset 0 1px 1px #ffffff4a,0 5px 18px #0002
 }
-.clockRow time{
- position:absolute;left:0;right:0;text-align:center;pointer-events:none;
- font:760 var(--digits)/.86 system-ui,sans-serif;font-variant-numeric:tabular-nums;
- letter-spacing:-.018em;padding-right:.018em;background:var(--face);color:var(--type)
+body[data-side=w] #matchBar :is(#status,#undo){color:#fff}
+body[data-side=w] #matchBar #turnMeta{color:#c5cfe2}
+body[data-side=w] #matchBar #openGuide{color:#acceff}
+body[data-side=w] #matchBar #undo{background:#fff1;border-color:#fff3;box-shadow:none}
+body[data-side=w] #matchBar :is(.token,#more){background:#ffffff18;border-color:#ffffff50;box-shadow:none}
+body[data-side=w] #matchBar :is(#status.alert,#status[data-low]){color:#ff9396}
+body[data-side=w] dialog[id]{--glass-base:#edf5ffb8}
+#matchBar #status[data-low]{color:#b1274b}
+#matchBar #gradePin{
+ position:static;transform:none;padding:0;border:none;box-shadow:none;background:none;
+ backdrop-filter:none;-webkit-backdrop-filter:none;font-size:12px;line-height:1.4;gap:4px;margin-top:3px;color:inherit
 }
-#matchScore time{bottom:-.365em;box-shadow:0 -.1em var(--face)}
-#playerClock time{top:-.315em;box-shadow:0 .1em var(--face)}
-.clockRow .identity,.clockRow .clockTag,.clockRow #delta{
- position:relative;z-index:1;display:flex;align-items:center;gap:8px;height:28px;font:inherit
+#matchBar #gradePin b{width:16px;height:16px;font-size:10px}
+#matchBar #gradePin:not([hidden])+#turnMeta{display:none}
+body[data-side=w] #matchBar #gradePin{color:#fff}
+@media(max-width:780px){
+ #matchBar #gradePin{font-size:11px}
+ #matchBar #gradePin b{width:15px;height:15px}
 }
-.clockRow .identity>span:not(.avatar),.clockRow .identity small{display:flex;align-items:center;gap:7px}
-.clockRow .identity small{font-size:13px;gap:3px}
-.clockRow .cupIcon{width:15px;height:15px}
-.clockRow .avatar{width:27px;height:27px;flex:none;object-fit:cover;object-position:50% 9%;border-radius:50%}
-.clockRow .avatar.token{display:grid;place-items:center}
-.clockRow .avatar.token svg{width:18px;height:18px}
-#playerClock .avatar{background:#fff;box-shadow:none;border:0}
-#playerClock .avatar svg{fill:#111}
-.clockRow .clockTag{font-size:13px}
-.clockRow .clockTag::before{content:"";width:7px;height:7px;border:1.5px solid currentColor;border-radius:100%}
-.clockRow[data-active] .clockTag::before{background:currentColor;box-shadow:0 0 0 4px #8991a740}
-.clockRow[data-low] .clockTag::before{background:#ed3844;border-color:#ed3844;box-shadow:0 0 0 4px #ed384433}
-.clockRow #delta{font-size:14px;color:#ffda81}
-@media(min-height:521px), (max-aspect-ratio:6/5){
- #gradePin{top:calc(6px - var(--digits)*.65 - 42px);padding-block:4px}
- #matchScore:has(+ #stage #gradePin:not([hidden]))>:is(.identity,.clockTag){visibility:hidden}
+@media(max-height:500px){
+ #matchBar #gradePin{grid-area:2/1/3/3;margin:0;font-size:10px}
+ #matchBar #gradePin b{width:13px;height:13px}
 }
 #players #rivalAvatar{width:100%;height:100%;min-height:0;object-fit:cover;object-position:center 9%;border-radius:50%}
 #players .token{overflow:hidden;flex:none;grid-template-rows:100%;grid-template-columns:100%}
@@ -863,17 +869,6 @@ body:not(.looking) #matchBar{margin-top:clamp(7px,1.6svh,16px)}
 @media(max-width:370px){
  #players .side{gap:5px}
  #players .side small{font-size:10px}
-}
-@media(max-height:520px) and (min-aspect-ratio:6/5){
- body:not(.looking) section{padding:0 18%;gap:3px}
- .clockRow{position:absolute;width:19%;height:142px;top:calc(50% - 95px);z-index:2;flex-direction:column;align-items:center;justify-content:center;gap:8px}
- #matchScore,#playerClock{border-radius:20px;align-items:center;padding:5px 0}
- #matchScore{left:1%}
- #playerClock{right:1%}
- #matchScore time,#playerClock time{position:static;box-shadow:none;font-size:min(6vw,44px);line-height:1.1}
- .clockRow .identity{gap:4px;font-size:12px}
- .clockRow .identity>span:not(.avatar){flex-direction:column;gap:0}
- .clockRow .identity small{font-size:11px}
 }
 @media(max-height:650px){
  #lobbyShell{gap:8px}
@@ -936,12 +931,12 @@ body:not(.looking) #matchBar{margin-top:clamp(7px,1.6svh,16px)}
  </article>
 </template>
 <main><section>
-<div class="clockRow" id="matchScore">
- <button class="identity" id="opponentInfo" aria-label="查看對局與盃數"><img id="matchPhoto" alt="" class="avatar"><span class="avatar token" id="practiceAvatar"><svg viewBox="0 0 32 32"><path d="M12 14c-6-5-2-12 4-12s10 7 4 12l2 2v2h-3c0 5 3 5 5 8H8c2-3 5-3 5-8h-3v-2zM7 28h18v2H7z"/></svg></span><span><span id="opponentName"></span><small id="rivalCups"><svg class="cupIcon"><use href="#trophy"/></svg><span id="blackScore"></span></small></span></button>
- <time id="bTime" aria-label="對手剩餘時間">3:00</time>
- <span class="clockTag">黑方</span>
-</div>
 <div id="stage">
+<time id="turnClock" role="timer" aria-label="白方剩餘時間 3:00" datetime="PT180S">
+ <svg viewBox="0 0 336 420" preserveAspectRatio="none" aria-hidden="true">
+  <path transform="translate(8 10)"/><path transform="translate(144 10)"/><path transform="translate(248 10)"/>
+ </svg>
+</time>
 <div id="museum">
  <a id="returnGame" href="#play">←　回到對局</a>
  <div id="setTitle">CHESS<small>CHARACTER SET</small></div>
@@ -954,16 +949,12 @@ body:not(.looking) #matchBar{margin-top:clamp(7px,1.6svh,16px)}
   </div>
  </div>
 </div>
-<div id="gradePin" role="status" hidden></div><div id="load">正在布置棋盤…</div></div>
-<div class="clockRow" id="playerClock">
- <button class="identity" id="playerInfo" aria-label="查看我的盃數與對局"><span class="avatar token"><svg viewBox="0 0 32 32"><path d="M12 14c-6-5-2-12 4-12s10 7 4 12l2 2v2h-3c0 5 3 5 5 8H8c2-3 5-3 5-8h-3v-2zM7 28h18v2H7z"/></svg></span><span>你<small><svg class="cupIcon"><use href="#trophy"/></svg><span id="whiteScore"></span></small></span></button>
- <time id="wTime" aria-label="玩家剩餘時間">3:00</time>
- <span class="clockTag" id="whiteTag">白方</span><b id="delta" hidden></b>
-</div>
+<div id="load">正在布置棋盤…</div></div>
 <div id="matchBar">
  <span class="token" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M12 14c-6-5-2-12 4-12s10 7 4 12l2 2v2h-3c0 5 3 5 5 8H8c2-3 5-3 5-8h-3v-2zM7 28h18v2H7z"/></svg></span>
  <div id="turnInfo">
   <div id="status" role="status">輪到你走棋</div>
+  <div id="gradePin" role="status" hidden></div>
   <div id="turnMeta"></div>
   <button id="openGuide" aria-haspopup="dialog" aria-controls="openingGuide">
    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6Q8 3 2 5V19Q8 17 12 20Q16 17 22 19V5Q16 3 12 6V20"/></svg>
@@ -2103,7 +2094,11 @@ function printCollection(width,height,rows){
 
 let unitYaw=0;
 let angled=true,w,h,yaw=0,angle=.845,zoom=1,dirty=true;
-function resize(){
+// Resizing clears WebGL. Change the buffer only in the frame that redraws it.
+let resizePending=true;
+function resize(){resizePending=dirty=true}
+function fitBuffer(){
+ resizePending=false;
  const bounds=stage.getBoundingClientRect();
  w=bounds.width;h=bounds.height;
  const fullW=Math.ceil(w),fullH=Math.ceil(h);
@@ -2149,6 +2144,8 @@ function cameraPose(){
   const ease=T.MathUtils.smoothstep(Math.min(progress,1-progress),0,.25);
   dist=Math.max(dist,T.MathUtils.lerp(framing(0).dist,framing(PI/4).dist,ease))
  }
+ // Leave room for the digit ends on shorter screens.
+ dist*=Math.max(1,Math.min(1.43,1.15*w/h));
  camera.position.copy(target).addScaledVector(d,dist*(angled&&angle<1.29?1.056:1.035)/zoom);camera.lookAt(target);camera.updateProjectionMatrix()
 }
 // Use the same track IDs and CC0 recordings as the public CITYMUS catalogue.
@@ -2627,7 +2624,7 @@ function showReviews(){
   icon.textContent=symbol;
   el.replaceChildren(icon,(move.color==='w'?'白方 ':'黑方 ')+move.san+'　'+name+' '+precision(move,r));
   clearTimeout(stampTimer);el.hidden=false;
-  if(!reduce.matches)el.animate([{opacity:0,transform:'translate(-50%,-10px)'},{opacity:1,transform:'translate(-50%,0)',offset:.11},{opacity:1,offset:.78},{opacity:0}],{duration:1760});
+  if(!reduce.matches)el.animate([{opacity:0,transform:'translateY(-4px)'},{opacity:1,transform:'translateY(0)',offset:.11},{opacity:1,offset:.78},{opacity:0}],{duration:1760});
   stampTimer=setTimeout(()=>el.hidden=true,1750)
  }
  updateLog()
@@ -2691,14 +2688,32 @@ function formatTime(ms){
  const seconds=Math.ceil(ms/1000);
  return Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0')
 }
-function paintClocks(){
- for(const side of ['b','w']){
-  const row=$(side==='w'?'playerClock':'matchScore');
-  const time=$(side+'Time'),value=formatTime(clocks[side]);
-  if(time.textContent!==value)time.textContent=value;
-  row.toggleAttribute('data-active',ticking===side);
-  row.toggleAttribute('data-low',clocks[side]<=15000)
- }
+// Tall numerals with distinct tops and feet on either side of the board.
+const clockDigits=[
+ 'M0 46 Q0 0 40 0 T80 46 V354 Q80 400 40 400 T0 354 Z',
+ 'M5 52 L48 0 V400 M12 400 H80',
+ 'M0 63 Q0 0 40 0 T80 63 C80 145 0 300 0 400 H80',
+ 'M0 45 Q4 0 40 0 T80 60 V138 Q80 200 30 200 Q80 200 80 262 V340 Q80 400 40 400 T0 350',
+ 'M65 400 V0 L0 304 H80',
+ 'M80 0 H4 V186 Q8 156 40 156 Q80 156 80 223 V339 Q80 400 40 400 T0 350',
+ 'M78 42 Q74 0 42 0 Q0 0 0 90 V333 Q0 400 40 400 T80 333 V246 Q80 180 40 180 T0 246',
+ 'M0 0 H80 L12 400',
+ 'M40 197 C-5 197 -6 0 40 0 C86 0 85 197 40 197 C93 197 93 400 40 400 C-13 400 -13 197 40 197 Z',
+ 'M2 358 Q6 400 38 400 Q80 400 80 310 V67 Q80 0 40 0 T0 67 V154 Q0 220 40 220 T80 154'
+];
+const turnClock=$('turnClock'),digits=turnClock.querySelectorAll('path');
+let paintedSide,paintedSeconds;
+function paintClock(){
+ const side=expired||game.turn(),seconds=Math.ceil(clocks[side]/1000);
+ if(side===paintedSide&&seconds===paintedSeconds)return;
+ paintedSide=side;paintedSeconds=seconds;
+ document.body.dataset.side=side;
+ const value=formatTime(clocks[side]);
+ turnClock.setAttribute('datetime','PT'+seconds+'S');
+ turnClock.setAttribute('aria-label',(side==='w'?'白方':'黑方')+'剩餘時間 '+value);
+ $('status').toggleAttribute('data-low',seconds<=15);
+ const numbers=value.replace(':','');
+ digits.forEach((path,i)=>path.setAttribute('d',clockDigits[numbers[i]]))
 }
 function paused(){
  return !!(window.orchidIntro?.active||result||expired||flight||orbit||browsing||!lobby.hidden||document.hidden||document.querySelector('dialog[open]'))
@@ -2714,7 +2729,7 @@ function tick(stop=false){
  }
  timestamp=now;
  ticking=stop||paused()?null:game.turn();
- paintClocks()
+ paintClock()
 }
 function suspendClock(){tick(true);save()}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)suspendClock()});
@@ -3455,6 +3470,7 @@ function report(){
   game.isThreefoldRepetition()?'和棋 · 三次重複':game.isDrawByFiftyMoves()?'和棋 · 五十回合':'';
 
  if(result)settleMatch(!!expired||game.isCheckmate(),expired?expired==='b':game.turn()==='b');
+ paintClock();
  $('status').classList.toggle('alert',!!result||game.isCheck());
  summary();viewUI();
 
@@ -3521,21 +3537,12 @@ function updateMatch(){
  $('blackScoreName').textContent=title;
  $('blackDetail').textContent=rival?'黑方 · '+cupText(rival.cups)+' 盃':'黑方';
  $('whiteDetail').textContent='白方 · '+cupText(cups)+' 盃';
- $('matchPhoto').hidden=!rival;
- $('practiceAvatar').hidden=!!rival;
- $('opponentName').textContent=title;
- $('rivalCups').hidden=!rival;
- $('whiteScore').textContent=cupText(cups);
- $('whiteTag').hidden=cupChange!==null;
- $('delta').hidden=cupChange===null;
  $('rivalAvatar').hidden=!rival;
  $('blackPawn').toggleAttribute('hidden',!!rival);
  if(!rival)return;
- for(const img of [$('rivalAvatar'),$('matchPhoto')]){
-  if(img.getAttribute('src')!==rival.photo)img.src=rival.photo
- }
- $('blackScore').textContent=cupText(rival.cups);
- $('delta').textContent=cupChange===null?'':(cupChange>0?'+':'')+cupChange+' 盃'
+ const avatar=$('rivalAvatar');
+ if(avatar.getAttribute('src')!==rival.photo)avatar.src=rival.photo;
+ if(cupChange!==null)$('turnMeta').textContent='你的盃數 '+cupText(cups)+'（'+(cupChange>0?'+':'')+cupChange+'）'
 }
 function browseOpponents(){
  suspendClock();
@@ -3584,7 +3591,6 @@ $('power').oninput=e=>{$('powerText').value=e.target.value};
 $('power').onchange=e=>applyLevel(+e.target.value);
 $('powerText').onchange=e=>applyLevel(+e.target.value);
 $('powerText').onkeydown=e=>{if(e.key==='Enter')e.target.blur()};
-$('playerInfo').onclick=$('opponentInfo').onclick=()=>$('more').click();
 $('scoreLink').onclick=()=>switchPanel(1,true);
 enqueue(()=>{}).catch(()=>{});
 
@@ -3652,6 +3658,7 @@ function noteFrame(now){
 }
 function frame(now){
  if(!lobby.hidden)return;
+ if(resizePending)fitBuffer();
  tick();
  if(browsing){
   if(dirty){showCollection();dirty=false}
