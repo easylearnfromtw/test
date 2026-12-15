@@ -495,6 +495,7 @@ function leave(){
 }
 let scoreCardURL=null,scoreCardFile=null,scoreCardVersion=0,scoreShareData=null
 function clearScoreCard(){
+ window.orchidResultIntro?.cancel()
  ++scoreCardVersion
  if(scoreCardURL)URL.revokeObjectURL(scoreCardURL)
  scoreCardURL=null;scoreCardFile=null;scoreShareData=null
@@ -548,6 +549,7 @@ audio.onended=()=>{
  const result={song:songs[idx][0],genre:songs[idx][1],bpm:songs[idx][2],difficulty:['','EASY','NORMAL','HARD'][difficulty],score,grade,placement:placement.rank,total:201,combo:maxCombo,excellent,good,miss:Math.max(0,judged-excellent-good),hitRate:Math.round(100*(excellent+good)/judged),zone:peakZone,falls,date:new Date().toLocaleDateString('sv-SE',{timeZone:'Asia/Taipei'}).replace(/-/g,'.')}
  modal('<h2>'+songs[idx][0]+' · '+level[difficulty]+'</h2><div class="rank">'+grade+'</div><h2>'+score.toLocaleString()+' 分</h2><div class="stats">Excellent　'+excellent+'　 Good　'+good+'　 Miss　'+(judged-excellent-good)+'<br>最大連擊　'+maxCombo+'　 命中率　'+Math.round(100*(excellent+good)/judged)+'%<br>最高階段　'+(peakZone?'Zone '+peakZone:'—')+'　 摔倒　'+falls+' 次</div><p class="result-placement">挑戰榜　第 '+placement.rank+' 名 / 201 · AI</p><section class="score-card-share"><img id="score-card-preview" alt="本次遊戲成績分享卡" hidden><div class="share-actions"><button data-a="shareResult" class="primary" disabled>分享成績</button><button data-a="saveResult" class="save-score" disabled>儲存圖片</button></div><small id="score-card-message" role="status">正在產生成績卡…</small></section>'+otherActions(),false)
  prepareScoreCard(result)
+ window.orchidResultIntro?.reveal(dialog)
 }
 dialog.oncancel=e=>{if(mode!=='menu'){e.preventDefault();mode==='paused'?resume():leave()}}
 document.onvisibilitychange=()=>{if(document.hidden)pause()}
