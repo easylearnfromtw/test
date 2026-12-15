@@ -65,7 +65,7 @@
   c.save();c.translate(540,662);c.rotate(-.10);c.strokeStyle='#f5d0ed8a';c.lineWidth=3;c.beginPath();c.ellipse(0,0,475,108,0,.05,2.85);c.stroke();c.restore();
   glass(220,749,640,58,18);text('D I F F I C U L T Y',414,779,23,'#e3d7ec','600');text(data.difficulty,706,779,31,glow,'800');line(600,762,600,795,'#d2bddb7d');
   glass(90,835,900,102,26);
-  text('RANK',180,860,18,'#e4d8ed','600');text(data.grade,180,901,56,glow,'800');
+  text('級分',180,860,18,'#e4d8ed','600');text(data.grade,180,901,56,glow,'800','center','system-ui, sans-serif');
   line(278,851,278,921,'#e5d6f16a');text('挑戰榜',525,863,26,'#f7e8f4','600');text('#'+data.placement+' / '+data.total,525,900,43,'#fff4f2','700','center','Georgia, serif');text('AI 對手',810,863,20,'#e4d8ed','500');text('MAX COMBO  '+data.combo,810,903,26,'#fff2f4','700');
   glass(90,961,900,150,30);
   const stats=[['EXCELLENT',data.excellent,'#fff0cb'],['GOOD',data.good,'#d1e8ff'],['MISS',data.miss,'#ffcfdf']];
