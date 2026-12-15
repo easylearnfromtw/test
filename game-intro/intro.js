@@ -55,15 +55,17 @@
     }
     function slideUp() {
       if (current !== done) return;
-      const menu = document.querySelector('main');
-      if (!menu) return cleanup();
+      const layers = document.querySelectorAll(script.dataset.slideIn || 'main');
+      if (!layers.length) return cleanup();
       // Use the same viewport distance and timeline so the two edges stay together.
       const height = dialog.getBoundingClientRect().height;
       const timing = {duration:620, easing:'cubic-bezier(.65,0,.22,1)', fill:'both'};
       dialog.classList.add('leaving');
       animations = [
         dialog.animate({transform:['translateY(0)', 'translateY(-' + height + 'px)']}, timing),
-        menu.animate({transform:['translateY(' + (height - 1) + 'px)', 'translateY(0)']}, timing)
+        ...Array.from(layers, layer => layer.animate({
+          transform:['translateY(' + (height - 1) + 'px)', 'translateY(0)']
+        }, timing))
       ];
       Promise.all(animations.map(animation => animation.finished)).then(cleanup, cleanup);
     }
