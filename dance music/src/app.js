@@ -513,9 +513,14 @@ function pause(){
  dialog.querySelector('[data-a=camera]')?.setAttribute('aria-pressed',String(cinematic))
  dialog.querySelector('[data-a=lights]')?.setAttribute('aria-pressed',String(dynamicLights))
 }
-function otherActions(){return '<div class="other">'+btn('start','重新挑戰',icon(RotateCcw,18)+'重新挑戰')+btn('exit','回選曲',icon(House,18)+'回選曲')+'</div>'}
+function otherActions(){return '<div class="other">'+btn('start','重新挑戰',icon(RotateCcw,18)+'重新挑戰')+btn('exit','回到主畫面',icon(House,18)+'回到主畫面')+'</div>'}
 function resume(orchidApproved=false){if(!orchidApproved&&window.orchidSponsors?.beforeResume(()=>resume(true),leave))return;window.orchidSponsors?.clearPause();dialog.close();if(pausedFrom==='countdown'){beginCountdown(countdownRemaining);return}if(pausedFrom==='starting'){beginSong();return}mode='playing';for(const n of notes)if(n.active&&!n.done)n.regrabUntil=audio.currentTime+.25;audio.play()?.catch?.(()=>pause());tick()}
 function leave(){
+ if(mode==='returning')return
+ if(dialog.open&&window.orchidResultIntro?.returnHome(dialog,finishLeave)){mode='returning';audio.pause();cancelAnimationFrame(frame);resetInputs();return}
+ finishLeave()
+}
+function finishLeave(){
  window.orchidSponsors?.clearPause()
  clearScoreCard();++launchToken;cancelAnimationFrame(frame);stopRank();resetInputs();mode='menu';audio.pause();audio.currentTime=0;dialog.close();game.hidden=true;$('main').hidden=false;render();scrollTo(0,scrollPos||0)
 }
