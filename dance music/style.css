@@ -290,3 +290,6 @@ dialog:has(.score-card-share){max-height:94dvh;overflow:auto;padding:22px min(5v
 
 /* Quick preview */
 #preview-status{grid-column:1/-1;color:#a0464a;font-size:12px;margin:0 6px}.row.chosen.preview-playing .num{color:var(--red)}.play[aria-busy=true]{opacity:.82}.play[aria-busy=true] svg{opacity:.75}
+
+#dots .song-position{font-size:11px;color:var(--gray);font-variant-numeric:tabular-nums;margin-left:3px;white-space:nowrap}
+@media(max-width:540px){#dots{gap:6px}}

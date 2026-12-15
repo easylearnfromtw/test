@@ -9,6 +9,7 @@ on:
   workflow_dispatch:
 permissions:
   contents: write
+  pages: write
 concurrency:
   group: orchid-dance-catalog
   cancel-in-progress: false
@@ -16,6 +17,9 @@ jobs:
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 25
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
     defaults:
       run:
         working-directory: dance music/src
@@ -51,7 +55,13 @@ jobs:
         run: |
           git config user.name "ORCHID catalog bot"
           git config user.email "actions@users.noreply.github.com"
-          git add "dance music"
+          git add -- "dance music"/{10..29}.mp3 "dance music/app.js" "dance music/index.html" "dance music/README.md" "dance music/sources.json" "dance music/src/songs.json" "dance music/src/waves.json" "dance music/src/expansion-report.json"
           git diff --cached --quiet && exit 0
           git commit -m "Publish 30-song ORCHID catalog and 90 charts"
           git push origin HEAD:main
+      - name: Request Pages rebuild
+        continue-on-error: true
+        working-directory: .
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api --method POST repos/${{ github.repository }}/pages/builds
