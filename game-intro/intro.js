@@ -11,6 +11,8 @@
     const host = document.createElement('div');
     host.id = 'orchid-intro';
     const root = host.attachShadow({mode: 'open'});
+    const fallbackLogo = script.dataset.fallbackLogo;
+    const guaranteedIntro = autoplayOnly && !!fallbackLogo;
     root.innerHTML = `
       <style>
         dialog { position:fixed; inset:0; margin:0; padding:0; border:0; overflow:hidden;
@@ -25,22 +27,33 @@
           font:600 14px system-ui; border:1px solid #ffffff59; cursor:pointer;
           -webkit-backdrop-filter:blur(14px); backdrop-filter:blur(14px) }
         #sound { left:max(18px,env(safe-area-inset-left)) }
-        #skip { right:max(18px,env(safe-area-inset-right)) }
+        #skip { right:max(18px,env(safe-area-inset-right)); z-index:3 }
+        .welcome {position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:20px;background:radial-gradient(ellipse at 50% 46%,#453a4b 0%,#18161d 42%,#090909 76%);pointer-events:none;z-index:1}
+        .welcome[hidden] {display:none}
+        .welcome img {width:min(68vw,390px);max-height:35vh;object-fit:contain;border-radius:16px;animation:brandReveal 3s cubic-bezier(.18,.7,.24,1) both}
+        .welcome span {font:600 12px system-ui;letter-spacing:.32em;color:#ded3df;animation:brandCaption 3s ease both}
+        @keyframes brandReveal {0%{opacity:0;transform:scale(.92) translateY(12px)}18%,70%{opacity:1;transform:scale(1) translateY(0)}100%{opacity:1;transform:scale(1.035)}}
+        @keyframes brandCaption {0%,12%{opacity:0;transform:translateY(8px)}35%,100%{opacity:1;transform:translateY(0)}}
+        @media(prefers-reduced-motion:reduce){.welcome img,.welcome span{animation:none}}
       </style>
       <dialog aria-label="ORCHID 片頭">
         <video playsinline webkit-playsinline preload="auto" disablepictureinpicture aria-label="ORCHID 標誌"></video>
+        ${guaranteedIntro ? '<div class="welcome" role="img" aria-label="ORCHID 歡迎動畫"><img alt="ORトウオン"><span>ORCHID · WELCOME</span></div>' : ''}
         ${autoplayOnly ? '' : '<button id="sound" hidden>開啟聲音</button>'}
         <button id="skip" part="skip">略過</button>
       </dialog>`;
     const dialog = root.querySelector('dialog'), film = root.querySelector('video');
     const sound = root.getElementById('sound');
+    const welcome = root.querySelector('.welcome');
+    if (welcome) welcome.querySelector('img').src = new URL(fallbackLogo, document.baseURI).href;
     document.body.prepend(host);
+    let fallbackTimer, firstFrameTimer, fallbackActive = false;
     let leaving = false;
     let animations = [];
     function finish(event) {
       if (current !== done || leaving) return;
       leaving = true;
-      clearTimeout(limit);
+      clearTimeout(limit); clearTimeout(fallbackTimer); clearTimeout(firstFrameTimer);
       film.onplaying = null;
       film.pause();
       if (script.dataset.exit !== 'push-up' || event?.type === 'error' ||
@@ -73,7 +86,7 @@
     function cleanup() {
       if (current !== done) return;
       current = null;
-      clearTimeout(limit);
+      clearTimeout(limit); clearTimeout(fallbackTimer); clearTimeout(firstFrameTimer);
       animations.forEach(animation => animation.cancel());
       window.removeEventListener('keydown', key, true);
       window.removeEventListener('pagehide', cleanup);
@@ -87,13 +100,35 @@
       event.stopImmediatePropagation();
     }
     let limit = setTimeout(finish, 9500);
+    function fallback() {
+      if (current !== done || leaving || fallbackActive) return;
+      if (!guaranteedIntro) { finish({type:'error'}); return; }
+      fallbackActive = true;
+      clearTimeout(limit); clearTimeout(firstFrameTimer);
+      film.pause(); welcome.hidden = false;
+      fallbackTimer = setTimeout(finish, 3000);
+    }
+    function revealFilm() {
+      if (current !== done || leaving || fallbackActive) return;
+      clearTimeout(firstFrameTimer);
+      if (welcome) welcome.hidden = true;
+    }
     film.onplaying = () => {
+      if (fallbackActive || leaving) return;
       clearTimeout(limit);
       limit = setTimeout(finish, 6500);
+      if (!welcome) return;
+      if (typeof film.requestVideoFrameCallback === 'function') {
+        film.requestVideoFrameCallback(revealFilm);
+      } else if (film.readyState >= 2) revealFilm();
+    };
+    film.ontimeupdate = () => {
+      if (welcome && film.currentTime > .04 && film.readyState >= 2) revealFilm();
     };
     window.addEventListener('keydown', key, true);
     window.addEventListener('pagehide', cleanup);
-    film.onended = film.onerror = finish;
+    film.onended = event => { if (!fallbackActive) finish(event); };
+    film.onerror = event => { if (guaranteedIntro) fallback(); else finish(event); };
     const skip = root.getElementById('skip');
     if (script.dataset.skipLabel) skip.textContent = script.dataset.skipLabel;
     skip.onclick = finish;
@@ -107,11 +142,13 @@
       film.play().catch(finish);
     };
     dialog.showModal();
-    film.muted = muted;
+    film.muted = guaranteedIntro || muted;
+    if (guaranteedIntro) {film.defaultMuted = true;film.setAttribute('muted','');film.autoplay = true;firstFrameTimer = setTimeout(fallback, 1500);}
     film.src = source;
     // Some mobile power-saving modes require a tap even for muted video.
     function blocked(error) {
-      if (current !== done || leaving) return;
+      if (current !== done || leaving || fallbackActive) return;
+      if (guaranteedIntro) { fallback(); return; }
       if (error.name !== 'NotAllowedError') { finish(); return }
       if (autoplayOnly) {
         if (!film.muted) { film.muted = true; film.play().catch(blocked); }
@@ -126,7 +163,7 @@
         sound.textContent = '播放片頭';
       }
     }
-    film.play().catch(blocked);
+    try { const playing = film.play(); if (playing?.catch) playing.catch(blocked); } catch (error) { blocked(error); }
     return done;
   }
   window.orchidIntro = { play, get active() { return current } };
