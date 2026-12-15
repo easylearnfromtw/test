@@ -26,6 +26,16 @@ let page=0,eligible=false,region='',nickname='',privacy=false,cookies=false;
 const panel=gate.querySelector('.welcome-content'),steps=gate.querySelector('.welcome-steps'),error=gate.querySelector('.welcome-error');
 const shell=gate.querySelector('.welcome-shell'),orb=gate.querySelector('.welcome-orb');
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const nameSegmenter=typeof Intl.Segmenter==='function'?new Intl.Segmenter('zh-Hant',{granularity:'grapheme'}):null;
+function limitName(value){
+ const clean=String(value).replace(/[\u3100-\u312f\u31a0-\u31bf\u02d9\u02ca\u02c7\u02cb]/g,'').trim();
+ const parts=nameSegmenter?Array.from(nameSegmenter.segment(clean),p=>p.segment):Array.from(clean);
+ return parts.slice(0,7).join('');
+}
+function cubicPoint(p0,p1,p2,p3,t){
+ const u=1-t;
+ return [u*u*u*p0[0]+3*u*u*t*p1[0]+3*u*t*t*p2[0]+t*t*t*p3[0],u*u*u*p0[1]+3*u*u*t*p1[1]+3*u*t*t*p2[1]+t*t*t*p3[1]];
+}
 orb.innerHTML='<div class="welcome-face"><i></i><i></i></div>';
 const face=orb.querySelector('.welcome-face');
 let launching=false,gazeTimer,frame=null,lastFrame=null,reaction=null,resting=false;
@@ -48,7 +58,7 @@ function tickEyes(now){
  if(gate.hidden){reaction=null;return}
  const dt=Math.max(0,now-lastFrame);lastFrame=now;
  // Exponential convergence: frame-rate independent, quicker tracking and gentler idle return.
- const alpha=1-Math.exp(-dt/(resting?245:85));
+ const alpha=1-Math.exp(-dt/(resting?416:145));
  baseX+=(targetX-baseX)*alpha;baseY+=(targetY-baseY)*alpha;
  if(Math.hypot(targetX-baseX,targetY-baseY)<.08){baseX=targetX;baseY=targetY}
  let x=baseX,y=baseY;
@@ -58,7 +68,10 @@ function tickEyes(now){
   else{
    const pos=p*(points.length-1),i=Math.floor(pos),t=expo(pos-i);
    const from=points[i],to=points[i+1]||[baseX,baseY];
-   x=from[0]+(to[0]-from[0])*t;y=from[1]+(to[1]-from[1])*t;
+   const dx=to[0]-from[0],dy=to[1]-from[1],length=Math.hypot(dx,dy)||1;
+   const bend=Math.min(2.2,length*.12)*(i%2===0?1:-1);
+   const nx=-dy/length*bend,ny=dx/length*bend;
+   [x,y]=cubicPoint(from,[from[0]+dx/3+nx,from[1]+dy/3+ny],[from[0]+dx*2/3+nx,from[1]+dy*2/3+ny],to,t);
   }
  }
  paint(x,y);
@@ -68,7 +81,7 @@ function mood(kind='happy'){
  if(reduce||gate.hidden)return;
  // The orb never moves or scales: both eyes travel together inside it.
  const start=[shownX,shownY];
- reaction={start:performance.now(),duration:1200,points:kind==='sad'
+ reaction={start:performance.now(),duration:2040,points:kind==='sad'
   ?[start,[-12,0],[12,0],[-10,0],[8,0],null]
   :[start,[0,11],[0,-7],[0,10],[0,-4],null]};
  animateEyes();
@@ -126,24 +139,27 @@ function departWelcome(){
  gate.append(backdrop,ball);
  gate.classList.add('welcome-departing');
  const center='translate(-50%,-50%)';
- let watchdog=setTimeout(completeWelcome,1650);
+ let watchdog=setTimeout(completeWelcome,3050);
  try{
   const morph=ball.animate([
    {width:r.width+'px',height:r.height+'px',borderRadius:'30px',backgroundColor:'rgba(255,255,255,.73)'},
    {width:size+'px',height:size+'px',borderRadius:'50%',backgroundColor:'#fff'}
-  ],{duration:600,easing:'cubic-bezier(.65,0,.25,1)',fill:'forwards'});
+  ],{duration:1020,easing:'cubic-bezier(.65,0,.25,1)',fill:'forwards'});
   eyes.animate([
    {transform:center+' translate('+eyeX+'px,'+eyeY+'px)'},
    {transform:center}
-  ],{duration:600,easing:'cubic-bezier(.65,0,.25,1)',fill:'forwards'});
-  backdrop.animate([{opacity:1},{opacity:0}],{duration:650,easing:'ease-out',fill:'forwards'});
+  ],{duration:1020,easing:'cubic-bezier(.65,0,.25,1)',fill:'forwards'});
+  backdrop.animate([{opacity:1},{opacity:0}],{duration:1105,easing:'ease-out',fill:'forwards'});
   morph.finished.then(()=>{
    if(ready)return;
-   const fly=ball.animate([
-    {transform:center,offset:0},
-    {transform:center+' translateY(12px)',offset:.16,easing:'cubic-bezier(.5,0,.9,.45)'},
-    {transform:center+' translateY(-'+(y+size+100)+'px)',offset:1}
-   ],{duration:700,fill:'forwards'});
+   // Sample a continuous spatial cubic curve rather than connecting straight segments.
+   const arc=Math.min(68,Math.max(24,g.width*.10)),top=-(y+size+100);
+   const frames=Array.from({length:121},(_,i)=>{
+    const t=i/120;
+    const p=cubicPoint([0,0],[arc*.38,Math.min(85,y*.20+36)],[-arc*.10,top*.46],[-arc,top],t);
+    return {transform:center+' translate('+p[0].toFixed(3)+'px,'+p[1].toFixed(3)+'px)',offset:t};
+   });
+   const fly=ball.animate(frames,{duration:1190,easing:'cubic-bezier(.42,0,.38,1)',fill:'forwards'});
    return fly.finished;
   }).then(()=>{clearTimeout(watchdog);completeWelcome()},()=>{clearTimeout(watchdog);completeWelcome()});
  }catch{clearTimeout(watchdog);completeWelcome()}
@@ -152,7 +168,10 @@ function finishWelcome(){
  if(launching)return;launching=true;mood();
  const button=q('.welcome-primary');if(button)button.disabled=true;
  shell.classList.add('welcome-launching');steps.hidden=true;panel.replaceChildren();
- const h=document.createElement('h1');h.className='welcome-launch-word';h.textContent='啟動！';h.setAttribute('role','status');panel.append(h);say('');
+ const copy=document.createElement('div');copy.className='welcome-launch-copy';copy.setAttribute('role','status');
+ const h=document.createElement('h1');h.className='welcome-launch-word';h.textContent=limitName(nickname)||'玩家';
+ const sub=document.createElement('p');sub.className='welcome-launch-sub';sub.textContent='啟動';
+ copy.append(h,sub);panel.append(copy);say('');
  setTimeout(departWelcome,1000);
 }
 function render(){
@@ -169,13 +188,22 @@ function render(){
   q('.welcome-back').onclick=()=>{capture();eligible=false;page=0;render()};
   q('.welcome-primary').onclick=()=>{capture();if(!privacy||!cookies){say('請先閱讀並同意兩項政策。');return}page=2;render();mood()};
  }else{
-  panel.innerHTML='<h1>歡迎加入舞台</h1><div class="welcome-blessing"></div><label for="welcome-name">請取一個暱稱</label><input id="welcome-name" type="text" maxlength="16" autocomplete="off" placeholder="今天想叫什麼名字？"><p id="welcome-greeting" aria-live="polite"></p><small>暱稱只用於這一刻的問候，不會被記錄。</small><div class="welcome-actions"><button type="button" class="welcome-back">上一步</button><button type="button" class="welcome-primary">啟動！</button></div>';
+  panel.innerHTML='<h1>歡迎加入舞台</h1><div class="welcome-blessing"></div><label for="welcome-name">請取一個暱稱</label><input id="welcome-name" type="text" autocomplete="off" placeholder="今天想叫什麼名字？"><small class="welcome-name-hint">最多 7 字，注音輸入不計入字數</small><p id="welcome-greeting" aria-live="polite"></p><small>暱稱只用於這一刻的問候，不會被記錄。</small><div class="welcome-actions"><button type="button" class="welcome-back">上一步</button><button type="button" class="welcome-primary">啟動！</button></div>';
   q('.welcome-blessing').textContent=regions.find(r=>r[0]===region)?.[2]||regions[6][2];
   const input=q('#welcome-name');input.value=nickname;
-  function greet(){nickname=input.value.trim();q('#welcome-greeting').textContent=nickname?'Hi, '+nickname+'！準備好跟上節拍了嗎？':'為你的舞台取一個名字吧。'}
-  input.addEventListener('input',greet);input.addEventListener('change',()=>{if(input.value.trim())mood()});greet();
+  let composing=false;
+  function greet(){
+   if(composing)return;
+   nickname=limitName(input.value);
+   if(input.value!==nickname)input.value=nickname;
+   q('#welcome-greeting').textContent=nickname?'Hi, '+nickname+'！準備好跟上節拍了嗎？':'為你的舞台取一個名字吧。';
+  }
+  input.addEventListener('compositionstart',()=>{composing=true});
+  input.addEventListener('compositionend',()=>{composing=false;greet()});
+  input.addEventListener('input',e=>{if(!e.isComposing&&!composing)greet()});
+  input.addEventListener('change',()=>{if(!composing){greet();if(nickname)mood()}});greet();
   q('.welcome-back').onclick=()=>{page=1;render()};
-  q('.welcome-primary').onclick=()=>{greet();if(!nickname){say('請先輸入暱稱。');return}if(!eligible||!privacy||!cookies){page=0;render();return}
+  q('.welcome-primary').onclick=()=>{if(composing)return;greet();if(!nickname){say('請先輸入暱稱。');return}if(!eligible||!privacy||!cookies){page=0;render();return}
    finishWelcome();
   };
  }
@@ -203,5 +231,5 @@ function open(){
 }
 function afterIntro(){setTimeout(open,3000)}
 const active=window.orchidIntro?.active;if(active&&typeof active.then==='function')active.then(afterIntro,afterIntro);else afterIntro();
-gate.addEventListener('keydown',e=>{if(e.key==='Escape')e.preventDefault();if(e.key==='Tab'){const items=[...gate.querySelectorAll('button,input,select')];if(e.shiftKey&&document.activeElement===items[0]){e.preventDefault();items[items.length-1].focus()}else if(!e.shiftKey&&document.activeElement===items[items.length-1]){e.preventDefault();items[0].focus()}}});
+gate.addEventListener('keydown',e=>{if(e.key==='Escape')e.preventDefault();if(e.key==='Tab'){const items=[...gate.querySelectorAll('button,input,select')];if(!items.length){e.preventDefault();return}if(e.shiftKey&&document.activeElement===items[0]){e.preventDefault();items[items.length-1].focus()}else if(!e.shiftKey&&document.activeElement===items[items.length-1]){e.preventDefault();items[0].focus()}}});
 })();
