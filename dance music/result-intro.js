@@ -20,55 +20,104 @@
   active={dialog,overlay,onClose,onEnd,timer:setTimeout(cancel,2700)};
   dialog.addEventListener('close',onClose);overlay.addEventListener('animationend',onEnd);
  }
- // A separate top-layer dialog keeps the transition above both the game
- // and the real menu. The menu is committed only once, under the white cover.
+ // Overlapping, two-size mascot packing with guaranteed viewport coverage.
+ const palette=['#b8a9bf','#a8b9b2','#d8b6ad','#c9c0a5','#9daec2','#c9b7c8','#e0d0bd','#aeb9a1','#b9a7a3','#bdc7ce'];
+ const FILL=1040,HOLD=70,DROP=800,TOTAL=FILL+HOLD+DROP;
+ const clamp=x=>Math.max(0,Math.min(1,x));
+ function random(seed){let x=seed>>>0;return()=>{x=(Math.imul(x,1664525)+1013904223)>>>0;return x/4294967296}}
+ function layout(w,h,seed=2026){
+  const rnd=random(seed),r=Math.max(36,Math.min(118,Math.min(w,h)*.22)),step=r*1.18,balls=[];
+  for(let row=0;row<=Math.ceil(h/step);row++){
+   for(let col=0;col<=Math.ceil(w/step);col++){
+    const x=col*step+(rnd()-.5)*step*.12,y=row*step+(rnd()-.5)*step*.12;
+    const large=rnd()<.42,rad=r*(large?1.35:1);
+    balls.push({x,y,r:rad,large,color:palette[(row*3+col+Math.floor(rnd()*palette.length))%palette.length],delay:Math.max(0,1-clamp(y/h))*370+rnd()*20,drift:(rnd()-.5)*rad*.85,roll:(rnd()<.5?-1:1)*(1.3+rnd()*1.5),tilt:(rnd()-.5)*.15});
+   }
+  }
+  // Larger balls behind; medium faces stay visible among them.
+  return balls.sort((a,b)=>Number(b.large)-Number(a.large)||b.y-a.y);
+ }
+ function drawMascot(ctx,b,x,y,angle,blink){
+  ctx.save();ctx.translate(x,y);ctx.rotate(angle);
+  ctx.beginPath();ctx.arc(0,0,b.r,0,Math.PI*2);ctx.fillStyle=b.color;ctx.fill();
+  // A soft inner highlight, never a glossy or high-saturation plastic effect.
+  ctx.beginPath();ctx.arc(0,0,b.r*.965,0,Math.PI*2);ctx.strokeStyle='rgba(255,255,255,.17)';ctx.lineWidth=1.5;ctx.stroke();
+  const eyeX=b.r*.19,eyeY=-b.r*.025,eyeW=Math.max(2.4,b.r*.047),eyeH=Math.max(1,b.r*.105*(blink?.12:1));
+  ctx.fillStyle='#000';
+  for(const side of [-1,1]){ctx.beginPath();ctx.ellipse(side*eyeX,eyeY,eyeW,eyeH,0,0,Math.PI*2);ctx.fill()}
+  ctx.restore();
+ }
  let returning=null;
  function returnHome(source,commit){
   if(returning)return true;
-  if(!source?.open||typeof source.getBoundingClientRect!=='function'||matchMedia('(prefers-reduced-motion: reduce)').matches)return false;
+  if(!source?.open||matchMedia('(prefers-reduced-motion: reduce)').matches)return false;
   cancel();
-  const rect=source.getBoundingClientRect();
-  if(!rect.width||!rect.height)return false;
   const cover=document.createElement('dialog');
   if(typeof cover.showModal!=='function')return false;
-  cover.className='orchid-return-cover';cover.setAttribute('aria-label','返回主畫面');
-  cover.innerHTML='<div class="return-mascot" aria-hidden="true"><div class="return-eyes"><i></i><i></i></div></div>';
-  const shape=cover.querySelector('.return-mascot');
-  for(const [name,value] of Object.entries({'--return-x':rect.left,'--return-y':rect.top,'--return-w':rect.width,'--return-h':rect.height,'--return-cx':rect.left+rect.width/2,'--return-cy':rect.top+rect.height/2}))cover.style.setProperty(name,value+'px');
-  let phase='moving',timer=null,fadeTimer=null;
+  cover.className='orchid-return-cover';cover.setAttribute('aria-label','返回主畫面');cover.setAttribute('aria-busy','true');
+  const canvas=document.createElement('canvas');canvas.setAttribute('aria-hidden','true');cover.append(canvas);
+  const ctx=canvas.getContext?.('2d');if(!ctx)return false;
+  let phase='filling',frame=null,watchdog=null,start=null,w=0,h=0,balls=[];
+  function size(){
+   const rect=cover.getBoundingClientRect();
+   w=Math.max(1,rect.width||window.innerWidth||1);h=Math.max(1,rect.height||window.innerHeight||1);
+   const dpr=Math.max(1,Math.min(2,window.devicePixelRatio||1));
+   canvas.width=Math.ceil(w*dpr);canvas.height=Math.ceil(h*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);
+   balls=layout(w,h);
+  }
   function cleanup(){
    if(phase==='closed')return;
-   phase='closed';clearTimeout(timer);clearTimeout(fadeTimer);
-   cover.removeEventListener('animationend',onAnimation);
-   cover.removeEventListener('cancel',onCancel);
-   cover.removeEventListener('close',onClose);
-   source.classList.remove('orchid-return-source');
+   phase='closed';if(frame!==null)cancelAnimationFrame(frame);clearTimeout(watchdog);
+   cover.removeEventListener('cancel',onCancel);cover.removeEventListener('close',onClose);
    if(returning===cover)returning=null;
    try{if(cover.open)cover.close()}catch{}
    cover.remove();
   }
-  function finishMotion(){
-   if(phase!=='moving')return;
-   phase='revealing';clearTimeout(timer);
-   // Freeze the fully expanded white shape before changing the page.
-   cover.classList.add('return-expanded');
-   try{commit()}finally{
-    cover.classList.add('return-revealing');
-    fadeTimer=setTimeout(cleanup,300);
+  function swap(){
+   if(phase!=='filling')return;
+   phase='dropping';commit();
+  }
+  function finish(){try{swap()}finally{cleanup()}}
+  function draw(t){
+   ctx.clearRect(0,0,w,h);
+   const drop=clamp((t-FILL-HOLD)/DROP);
+   for(const b of balls){
+    const progress=clamp((t-b.delay)/650),ease=1-Math.pow(1-progress,3);
+    const origin=h+b.r*1.3+30;
+    let x=b.x,y=origin+(b.y-origin)*ease,angle=b.tilt;
+    if(t>=FILL){y=b.y;x=b.x}
+    if(drop>0){
+     const fall=Math.pow(drop,1.72);
+     y+=fall*(h+b.r*2+100);x+=b.drift*drop;angle+=b.roll*drop;
+    }
+    if(y-b.r>h||y+b.r<0)continue;
+    const blink=t>FILL-135&&t<FILL-65&&b.large;
+    drawMascot(ctx,b,x,y,angle,blink);
    }
   }
-  function onAnimation(e){
-   if(e.target===shape&&e.animationName==='orchid-return-morph')finishMotion();
-   else if(e.target===cover&&e.animationName==='orchid-return-fade')cleanup();
+  function tick(now){
+   if(phase==='closed')return;
+   if(start===null)start=now;
+   const t=Math.max(0,now-start);
+   // Render the completely covered frame BEFORE swapping the actual page,
+   // even if the browser skips a frame.
+   if(phase==='filling'&&t>=FILL){
+    draw(FILL);
+    try{swap()}catch(error){cleanup();throw error}
+    frame=requestAnimationFrame(tick);return;
+   }
+   if(t>=TOTAL){cleanup();return}
+   draw(t);frame=requestAnimationFrame(tick);
   }
-  function onCancel(e){e.preventDefault();finishMotion()}
-  function onClose(){if(phase==='moving')finishMotion();cleanup()}
-  cover.addEventListener('animationend',onAnimation);cover.addEventListener('cancel',onCancel);cover.addEventListener('close',onClose);
-  try{document.body.append(cover);cover.showModal()}catch{cover.remove();return false}
+  function onCancel(e){e.preventDefault();finish()}
+  function onClose(){finish()}
+  cover.addEventListener('cancel',onCancel);cover.addEventListener('close',onClose);
+  try{document.body.append(cover);cover.showModal();size()}catch{try{if(cover.open)cover.close()}catch{}cover.remove();return false}
   returning=cover;
-  source.classList.add('orchid-return-source');
-  timer=setTimeout(finishMotion,1650);
+  // No dark/white background: the actual balls provide the opaque coverage.
+  frame=requestAnimationFrame(tick);
+  watchdog=setTimeout(finish,TOTAL+750);
   return true;
  }
- window.orchidResultIntro={reveal,cancel,returnHome};
+ window.orchidResultIntro={reveal,cancel,returnHome,layout};
 })();
