@@ -16,6 +16,7 @@
           width:100%; height:100%; max-width:none; max-height:none; background:#090909;
           color:white; touch-action:none; -webkit-user-select:none; user-select:none }
         dialog::backdrop { background:#090909 }
+        dialog.leaving::backdrop { background:transparent }
         video { width:100%; height:100%; object-fit:cover; display:block; pointer-events:none }
         @media (max-aspect-ratio: 2/5), (min-aspect-ratio: 5/2) { video { object-fit:contain } }
         button { position:absolute; bottom:max(18px,env(safe-area-inset-bottom)); border-radius:30px;
@@ -33,12 +34,46 @@
     const dialog = root.querySelector('dialog'), film = root.querySelector('video');
     const sound = root.getElementById('sound');
     document.body.prepend(host);
-    function finish() {
+    let leaving = false;
+    let animations = [];
+    function finish(event) {
+      if (current !== done || leaving) return;
+      leaving = true;
+      clearTimeout(limit);
+      film.onplaying = null;
+      film.pause();
+      if (script.dataset.exit !== 'push-up' || event?.type === 'error' ||
+          !dialog.animate || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        cleanup();
+        return;
+      }
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', slideUp, {once:true});
+      } else {
+        slideUp();
+      }
+    }
+    function slideUp() {
+      if (current !== done) return;
+      const menu = document.querySelector('main');
+      if (!menu) return cleanup();
+      // Use the same viewport distance and timeline so the two edges stay together.
+      const height = dialog.getBoundingClientRect().height;
+      const timing = {duration:620, easing:'cubic-bezier(.65,0,.22,1)', fill:'both'};
+      dialog.classList.add('leaving');
+      animations = [
+        dialog.animate({transform:['translateY(0)', 'translateY(-' + height + 'px)']}, timing),
+        menu.animate({transform:['translateY(' + (height - 1) + 'px)', 'translateY(0)']}, timing)
+      ];
+      Promise.all(animations.map(animation => animation.finished)).then(cleanup, cleanup);
+    }
+    function cleanup() {
       if (current !== done) return;
       current = null;
       clearTimeout(limit);
+      animations.forEach(animation => animation.cancel());
       window.removeEventListener('keydown', key, true);
-      window.removeEventListener('pagehide', finish);
+      window.removeEventListener('pagehide', cleanup);
       film.pause();
       dialog.close();
       host.remove();
@@ -54,12 +89,15 @@
       limit = setTimeout(finish, 6500);
     };
     window.addEventListener('keydown', key, true);
-    window.addEventListener('pagehide', finish);
+    window.addEventListener('pagehide', cleanup);
     film.onended = film.onerror = finish;
     const skip = root.getElementById('skip');
     if (script.dataset.skipLabel) skip.textContent = script.dataset.skipLabel;
     skip.onclick = finish;
-    dialog.oncancel = finish;
+    dialog.oncancel = event => {
+      event.preventDefault();
+      finish(event);
+    };
     sound.onclick = () => {
       film.muted = muted;
       sound.hidden = true;
@@ -70,7 +108,7 @@
     film.src = source;
     // Some mobile power-saving modes require a tap even for muted video.
     function blocked(error) {
-      if (current !== done) return;
+      if (current !== done || leaving) return;
       if (error.name !== 'NotAllowedError') { finish(); return }
       sound.hidden = false;
       if (!film.muted) {

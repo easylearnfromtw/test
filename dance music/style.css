@@ -1,6 +1,7 @@
 @font-face{font-family:Outfit;src:url(font.woff2)}
 *{box-sizing:border-box}
 :root{--red:#fa493b;--ink:#1e1d27;--gray:#777783;--shadow:0 12px 32px #2820360d,0 3px 7px #28203608;--size:clamp(280px,min(27vw,43vh),420px)}
+html:has(#orchid-intro){overflow:clip}
 body{margin:0;background:#f8f8fb;color:var(--ink);font:500 16px Outfit,"Noto Sans CJK TC",sans-serif}
 main{overflow:hidden;background:radial-gradient(ellipse 50% 320px at 50% 390px,#ffdacc88,transparent),linear-gradient(#fff,#f6f6fa 800px)}
 button,input{font:inherit;color:inherit}
