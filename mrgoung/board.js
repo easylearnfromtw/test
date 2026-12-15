@@ -8,6 +8,7 @@ let renderer,
   flat,
   span,
   depth,
+  fullDepth,
   rows = [],
   batch = [],
   moving,
@@ -39,7 +40,7 @@ function makePaw(kind) {
   const model = new T.Group();
   const paw = new T.Group();
   model.add(paw);
-  model.scale.setScalar(1.17);
+  model.scale.set(1.44, 1.34, 1.2);
   const cream = cat ? "#fff5e4" : "#ffebc7";
   const coat = cat ? "#f09a42" : "#d77a32";
   const fur = document.createElement("canvas");
@@ -79,7 +80,7 @@ function makePaw(kind) {
   map.flipY = false;
   map.colorSpace = T.SRGBColorSpace;
   const leg = new T.Mesh(
-    new T.CylinderGeometry(cat ? 1.08 : 1.34, cat ? 0.72 : 0.86, 28, 32),
+    new T.CylinderGeometry(cat ? 1.08 : 1.34, cat ? 0.8 : 0.95, 28, 32),
     new T.MeshStandardMaterial({ map, roughness: 1 }),
   );
   leg.rotation.x = Math.PI / 2;
@@ -121,7 +122,16 @@ function makePaw(kind) {
   }
   for (const child of paw.children) child.position.y -= 0.73;
   paw.position.y = 0.73;
-  model.userData = { fur, cream, cat, toes, paw, padColor };
+  model.userData = {
+    arm: leg,
+    cuff: 1.55,
+    fur,
+    cream,
+    cat,
+    toes,
+    paw,
+    padColor,
+  };
   return model;
 }
 function drawPaw(c, model) {
@@ -130,8 +140,8 @@ function drawPaw(c, model) {
   c.translate(model.position.x, model.position.z);
   c.rotate(-model.rotation.y);
   c.scale(model.scale.x, model.scale.z);
-  const radius = cat ? 0.77 : 0.94;
-  c.drawImage(fur, -radius, 1.25, radius * 2, 28);
+  const radius = cat ? 0.85 : 1.02;
+  c.drawImage(fur, -radius, 1.25, radius * 2, model.userData.arm.scale.y * 28);
   function oval(x, z, w, h, color) {
     c.fillStyle = color;
     c.beginPath();
@@ -196,7 +206,8 @@ function makeHand() {
     ring.scale.y = z > 4 ? 1 : 0.8;
     group.add(ring);
   }
-  group.userData.sleeve = sleeve;
+  group.scale.set(1.23, 1.17, 1.04);
+  group.userData = { sleeve, arm: cloth, cuff: 4.35 };
   return group;
 }
 function init() {
@@ -238,6 +249,22 @@ function init() {
   window.addEventListener("resize", resize);
   resize();
 }
+// Project each edge onto the tabletop. The lower edge also includes the rack.
+function edgeDistance(seat) {
+  if (seat % 2) return span / 2;
+  const height = seat === 0 ? fullDepth - depth / 2 : depth / 2;
+  return (height * Math.hypot(51, 30)) / 51;
+}
+function fitArm(model) {
+  const { arm, cuff, seat } = model.userData;
+  const base = arm.geometry.parameters.height;
+  const length = Math.max(
+    base,
+    (edgeDistance(seat) + 5) / model.scale.z - cuff,
+  );
+  arm.scale.y = length / base;
+  arm.position.z = cuff + length / 2;
+}
 let lastW, lastH;
 function resize() {
   const w = host.clientWidth,
@@ -245,8 +272,13 @@ function resize() {
   if (!w || !h) return;
   lastW = w;
   lastH = h;
-  depth = Math.max(21, (28 * h) / w);
-  span = (depth * w) / h;
+  // Keep the existing board framing while drawing limbs to the viewport edge.
+  const fraction =
+    Number(getComputedStyle(host).getPropertyValue("--table-height")) || 0.84;
+  depth = Math.max(21, (28 * h * fraction) / w);
+  fullDepth = depth / fraction;
+  span = (fullDepth * w) / h;
+  if (hand) fitArm(hand);
   if (flat) {
     flat.width = w * 2;
     flat.height = h * 2;
@@ -256,7 +288,7 @@ function resize() {
       left: -span / 2,
       right: span / 2,
       top: depth / 2,
-      bottom: -depth / 2,
+      bottom: depth / 2 - fullDepth,
     });
     cam.updateProjectionMatrix();
   }
@@ -271,7 +303,7 @@ function paint() {
   c.resetTransform();
   c.clearRect(0, 0, flat.width, flat.height);
   let u = flat.width / span;
-  c.translate(flat.width / 2, flat.height / 2);
+  c.translate(flat.width / 2, (u * depth) / 2);
   c.scale(u, u * 0.86);
   function draw(x, z, r, t, s) {
     c.save();
@@ -409,6 +441,8 @@ export async function place(round, speed, withHand, portrait) {
     scene.add(model);
   }
   hand = models.get(key);
+  hand.userData.seat = i;
+  fitArm(hand);
   hand.visible = withHand;
   moving.tile = round.last.t;
   moving.children[1].material = material(moving.tile);
@@ -426,13 +460,15 @@ export async function place(round, speed, withHand, portrait) {
         ? Math.max(0, (f - 0.44) / 0.56)
         : Math.max(0, (f - 0.59) / 0.41);
       const roll = showPaw ? Math.min(1, b / 0.42) : 0;
-      let dist = 13 * (1 - a) ** 2,
+      const travel = edgeDistance(i) + 3;
+      let dist = travel * (1 - a) ** 2,
         lift = (1 - a) * 1.8 + Math.sin(a * Math.PI) * 1.5;
       let dx = Math.sin(pos.r),
         dz = Math.cos(pos.r);
       moving.position.set(pos.x + dx * dist, 0.32 + lift, pos.z + dz * dist);
       const reach =
-        dist + (showPaw ? 1.05 + 1.75 * roll + 14 * b ** 5 : 13 * b * b);
+        dist +
+        (showPaw ? 1.05 + 1.75 * roll + travel * b ** 5 : travel * b * b);
       const side = animal ? 0.28 * Math.sin(b * Math.PI) : 0.48 + b;
       if (animal) {
         const press = Math.max(0, 1 - Math.abs(f - 0.395) * 9);

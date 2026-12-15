@@ -1,14 +1,14 @@
 // Cache only this game's resources. Keep unrelated pages on the test site untouched.
-const key = "mrgoung-v3";
+const key = "mrgoung-v4";
 const resources = [
   "./",
-  "./app.js?v=paws3",
+  "./app.js?v=paws4",
   "./engine.js",
   "./tiles.js",
-  "./board.js?v=paws3",
+  "./board.js?v=paws4",
   "./three.js",
   "./names.json",
-  "./style.css",
+  "./style.css?v=paws4",
   "./brush.woff2",
   "./coast.webp",
   "./avatars.webp",

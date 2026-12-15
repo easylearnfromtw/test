@@ -235,7 +235,7 @@ async function match() {
   try {
     let [names, lib] = await Promise.all([
       fetch("./names.json").then((r) => r.json()),
-      import("./board.js?v=paws3"),
+      import("./board.js?v=paws4"),
       document.fonts.load("32px brush"),
     ]);
     if (id !== attempt) return;

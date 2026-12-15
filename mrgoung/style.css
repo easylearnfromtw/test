@@ -489,7 +489,8 @@ button.primary,
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath fill='%23fff' filter='url(%23n)' opacity='.88' d='M0 0h160v160H0z'/%3E%3C/svg%3E");
 }
 #world {
-  bottom: 16%;
+  --table-height: 0.84;
+  pointer-events: none;
 }
 #world canvas {
   width: 100%;
@@ -680,8 +681,7 @@ dialog img {
 }
 @media (max-aspect-ratio: 1/1) {
   #world {
-    bottom: 20%;
-    top: 0;
+    --table-height: 0.8;
   }
   #center {
     top: 40%;
