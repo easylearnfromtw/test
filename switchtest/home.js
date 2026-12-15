@@ -171,7 +171,9 @@ document.addEventListener('keydown',e=>{
   else if(e.key.toLowerCase()==='a'||(e.key==='Enter' && e.target===document.body)) play()
 })
 
-function play(){
+async function play(){
+  if(window.orchidIntro?.active) return
+  await window.orchidIntro?.play({muted:!!data.mute})
   tone(840)
   const [name,hint] = games[selected]
   show(name,hint,[['開始挑戰',challenge]])
