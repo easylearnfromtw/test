@@ -11,30 +11,47 @@ const audio=new Audio(),dialog=$('dialog'),game=$('#game')
 let fav=JSON.parse(localStorage.hearts||'[]'),records=JSON.parse(localStorage.records||'{}'),idx=0,tab=0,filter='全部',pool=[],mode='menu',query=''
 const genres=['全部','Sport','Rock','Crooner','Old Tokyo','New York','Taipei Dream']
 function rankRows(song,difficulty,chart,stamp,playerScore,beat=128){
- const names=['Aoi','Mochi','Sora','Yuzu','Rin','Nagi','Haru','Mika','Lune','Kumo','Ren','Hoshi'];
- const cap=chart.reduce((s,n,i)=>s+1000+Math.min(i+1,40)*5,0);
- const progress=chart.filter(n=>(n.end??n.beat)<=beat).length/Math.max(1,chart.length);
- const bucket=Math.floor(stamp/5000);
- const players=names.map((name,i)=>{
-  const seed=(song+1)*37+(difficulty+1)*59+(i+1)*83;
-  const skill=.47+.47*((seed*17%101)/100);
-  const drift=.022*Math.sin(bucket*.43+seed)+.012*Math.cos(bucket*.17+seed*.7);
-  return {id:'cpu'+i,name,score:Math.round(cap*Math.max(0,Math.min(.99,skill+drift))*progress),simulated:true};
- });
+ const first=['Aoi','Mochi','Sora','Yuzu','Rin','Nagi','Haru','Mika','Lune','Kumo','Ren','Hoshi','Yuki','Kira','Mio','Suzu','Ruka','Neko','Akira','Noa'];
+ const last=['Echo','Nova','Mint','Lumi','Sky','Bloom','Wave','Mori','Astra','Muse'];
+ const day=Math.floor((stamp+8*3600000)/86400000);
+ const reached=chart.filter(n=>(n.end??n.beat)<=beat).length;
+ const cap=Array.from({length:reached},(_,i)=>1000+Math.min(i+1,40)*5).reduce((s,n)=>s+n,0);
+ const random=(seed)=>{let n=seed|0;n=Math.imul(n^(n>>>16),0x45d9f3b);n=Math.imul(n^(n>>>16),0x45d9f3b);return ((n^(n>>>16))>>>0)/4294967296};
+ const pool=Array.from({length:200},(_,i)=>({id:'cpu'+i,name:first[i%20]+last[Math.floor(i/20)],seed:Math.imul(i+1,73856093)^Math.imul(song+1,19349663)^Math.imul(difficulty+1,83492791)}));
+ const sorted=(date)=>pool.map(p=>{
+  const base=.48+.46*random(p.seed);
+  const drift=(random(p.seed^Math.imul(date,1597334677))-.5)*.17;
+  const skill=Math.max(.32,Math.min(.99,base+drift));
+  return {id:p.id,name:p.name,score:Math.round(cap*skill),simulated:true};
+ }).sort((x,y)=>y.score-x.score||x.id.localeCompare(y.id));
+ const players=sorted(day),previous=new Map(sorted(day-1).map((p,i)=>[p.id,i+1]));
  if(Number.isFinite(playerScore))players.push({id:'you',name:'你',score:Math.max(0,Math.round(playerScore)),simulated:false});
- return players.sort((x,y)=>y.score-x.score||(x.id==='you'?-1:y.id==='you'?1:x.id.localeCompare(y.id))).map((x,i)=>({...x,rank:i+1}));
+ let aiRank=0;
+ return players.sort((x,y)=>y.score-x.score||(x.id==='you'?-1:y.id==='you'?1:x.id.localeCompare(y.id))).map((x,i)=>({...x,rank:i+1,delta:x.simulated?previous.get(x.id)-(++aiRank):null}));
 }
 let rankTimer=null,rankSession=0,lastRankBeat=-10
 function stopRank(){if(rankTimer!==null){clearInterval(rankTimer);rankTimer=null}}
 function openRanks(){
  if(mode!=='menu')return
  stopRank()
- const update=()=>{if(!dialog.open||!dialog.querySelector('#rankRows')){stopRank();return}
-  const list=rankRows(idx,difficulty,makeChart(idx,difficulty),Date.now(),recordFor(idx)?.score)
-  dialog.querySelector('#rankRows').innerHTML=list.map(r=>'<div class="rank-row '+(r.simulated?'':'is-you')+'"><b>'+String(r.rank).padStart(2,'0')+'</b><span>'+r.name+'</span><strong>'+r.score.toLocaleString()+'</strong></div>').join('')
-  dialog.querySelector('#rankTime').textContent='更新 '+new Date().toLocaleTimeString('zh-TW',{hour12:false})
+ const song=idx,d=difficulty,chart=makeChart(song,d)
+ let previousDay=null
+ const update=()=>{
+  if(!dialog.open||!dialog.querySelector('#rankRows')){stopRank();return}
+  const now=Date.now(),day=Math.floor((now+8*3600000)/86400000)
+  if(day!==previousDay){
+   previousDay=day
+   const list=rankRows(song,d,chart,now,recordFor(song)?.score)
+   dialog.querySelector('#rankRows').innerHTML=list.map(r=>{
+    const trend=r.delta===null?'—':r.delta>0?'▲ '+r.delta:r.delta<0?'▼ '+(-r.delta):'—'
+    return '<div class="rank-row '+(r.simulated?'':'is-you')+'"><b>'+String(r.rank).padStart(3,'0')+'</b><span class="rank-name">'+r.name+(r.simulated?'<small class="rank-ai">AI</small>':'<small class="rank-ai">本機紀錄</small>')+'</span><span class="rank-trend '+(r.delta>0?'up':r.delta<0?'down':'')+'">'+trend+'</span><strong>'+r.score.toLocaleString()+'</strong></div>'
+   }).join('')
+   const own=list.find(r=>r.id==='you')
+   dialog.querySelector('#rankOwn').textContent=own?'我的最佳排名 #'+own.rank+' / '+list.length:'完成挑戰後，你的實際分數將列入排名'
+   dialog.querySelector('#rankTime').textContent='台灣時間 '+new Date(now).toLocaleDateString('zh-TW',{timeZone:'Asia/Taipei'})+' · 每日 00:00 更新'
+  }
  }
- modal('<h2>挑戰排行榜</h2><p class="rank-sub">'+songs[idx][0]+' · '+level[difficulty]+' · 模擬對手</p><div id="rankRows"></div><small id="rankTime"></small>')
+ modal('<h2>挑戰榜</h2><p class="rank-sub">'+songs[song][0]+' · '+level[d]+' · 200 位 AI 對手</p><p id="rankOwn" class="rank-own"></p><div id="rankRows"></div><small id="rankTime"></small>')
  update();rankTimer=setInterval(update,3000)
 }
 const level=['','簡單','中等','困難']
@@ -47,7 +64,7 @@ const hasRecord=id=>!!records[id]||[1,2,3].some(d=>perDifficulty[id+':'+d])
 const totalRecordSongs=()=>songs.filter((_,i)=>hasRecord(i)).length
 const windows=()=>difficulty===1?[.105,.19]:difficulty===2?[.083,.168]:[.065,.125]
 const travelSeconds=()=>[0,1.65,1.45,1.18][difficulty]
-function difficultyControls(){return '<div class="difficulty-picker" role="group" aria-label="歌曲難度"><span>難度</span>'+[1,2,3].map(d=>'<button data-a="difficulty'+d+'" aria-pressed="'+(difficulty===d)+'" class="difficulty d'+d+(difficulty===d?' selected':'')+'">'+level[d]+'</button>').join('')+'<small>'+['','單指・基礎節拍','雙指・長按與同押','四指・長按、複合連打'][difficulty]+'</small>'+btn('ranks','挑戰排行榜',icon(Trophy,17)+'排行榜','rank-open')+'</div>'}
+function difficultyControls(){return '<div class="difficulty-picker" role="group" aria-label="歌曲難度"><span>難度</span>'+[1,2,3].map(d=>'<button data-a="difficulty'+d+'" aria-pressed="'+(difficulty===d)+'" class="difficulty d'+d+(difficulty===d?' selected':'')+'">'+level[d]+'</button>').join('')+'<small>'+['','單指・基礎節拍','雙指・長按與同押','四指・長按、複合連打'][difficulty]+'</small>'+btn('ranks','挑戰榜',icon(Trophy,17)+'挑戰榜','rank-open')+'</div>'}
 const cover=(id,klass='')=>{const n=songs[id][4];return '<span class="art '+klass+'" style="'+(n===9?'background-image:url(red.png);background-size:cover':'background-position:'+[.5,50,99.5][n%3]+'% '+[.5,50,99.5][Math.floor(n/3)]+'%')+'"></span>'}
 const clock=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0')
 const dur=i=>128*60/songs[i][2]
@@ -332,7 +349,7 @@ function start(){
  resetInputs();mode='countdown';notes=chart(idx);score=combo=maxCombo=excellent=good=0;hitTime=-10;hitDir=0;beatLength=60/bpm
  slipAt=downAt=-10;slipSide=1;errors=zone=peakZone=falls=skipped=0;game.classList.remove("down")
  $('main').hidden=true;game.hidden=false
- game.innerHTML='<div id="hud">'+cover(idx)+'<div><strong>'+name+'</strong><small>'+bpm+' BPM · '+level[difficulty]+'</small></div><div class="score-stack"><div id="score">000000</div><small id="live-rank" aria-label="模擬挑戰排名">挑戰榜 · 模擬</small></div>'+btn('pause','暫停',icon(Pause,20,true))+'</div><div id="elapsed"></div><div id="stage"><div id="sun"></div><div id="halo"></div><div id="beams"></div><div id="meter"><strong id="level"></strong><span id="streak"></span><i><b id="charge"></b></i></div><div id="skyline"></div><div id="floor"></div><div class="star">✦</div><div class="star right">✦</div><div id="combo"></div><div id="ready-count" role="status" aria-live="polite" hidden><strong>3</strong><small>GET READY</small></div></div><div id="feedback">箭頭到達圓圈時點擊・金色長條按住至尾端</div><div id="lanes">'+labels.map((n,i)=>'<div class="lane"><button aria-label="'+n+'">'+icon(arrows[i],36)+'<small>'+n+' <b>'+('DFJK'[i])+'</b></small></button></div>').join('')+'</div>'
+ game.innerHTML='<div id="hud">'+cover(idx)+'<div><strong>'+name+'</strong><small>'+bpm+' BPM · '+level[difficulty]+'</small></div><div class="score-stack"><div id="score">000000</div><small id="live-rank" aria-label="挑戰榜，含 AI 對手">挑戰榜 · AI</small></div>'+btn('pause','暫停',icon(Pause,20,true))+'</div><div id="elapsed"></div><div id="stage"><div id="sun"></div><div id="halo"></div><div id="beams"></div><div id="meter"><strong id="level"></strong><span id="streak"></span><i><b id="charge"></b></i></div><div id="skyline"></div><div id="floor"></div><div class="star">✦</div><div class="star right">✦</div><div id="combo"></div><div id="ready-count" role="status" aria-live="polite" hidden><strong>3</strong><small>GET READY</small></div></div><div id="feedback">箭頭到達圓圈時點擊・金色長條按住至尾端</div><div id="lanes">'+labels.map((n,i)=>'<div class="lane"><button aria-label="'+n+'">'+icon(arrows[i],36)+'<small>'+n+' <b>'+('DFJK'[i])+'</b></small></button></div>').join('')+'</div>'
  $('#lanes').insertAdjacentHTML('beforeend','<div id="countdown" hidden><b>3</b><small>秒後站起</small></div>')
  setChain(0)
  $('#skyline').innerHTML=Array.from({length:45},(_,j)=>'<i style="height:'+(10+Math.abs(Math.sin(j*232.1))*90)+'%"></i>').join('')
@@ -400,7 +417,7 @@ function tick(){
   }
  }
  if(elapsedReference)elapsedReference.style.transform='scaleX('+Math.max(0,Math.min(1,t/128))+')'
- if(liveRankReference&&t-lastRankBeat>=2){lastRankBeat=t;const place=rankRows(idx,difficulty,notes,rankSession,score,t).find(r=>r.id==='you');liveRankReference.textContent='挑戰榜 #'+place.rank+' · 模擬'}
+ if(liveRankReference&&t-lastRankBeat>=2){lastRankBeat=t;const place=rankRows(idx,difficulty,notes,rankSession,score,t).find(r=>r.id==='you');liveRankReference.textContent='挑戰榜 #'+place.rank+' · AI'}
  const recovery=hitTime*beatLength>slipAt?Math.max(0,1-(t-hitTime)*beatLength/.12):1
  draw(t,[hitDir,Math.max(0,Math.min(1,(1.1-t+hitTime)*1.8))],backup,
       {age:t*beatLength-slipAt,side:slipSide,recovery,downAge:now-downAt,zone})
@@ -428,7 +445,7 @@ audio.onended=()=>{
  perDifficulty[key]={score:Math.max(score,best.score),combo:Math.max(maxCombo,best.combo)}
  localStorage.orchidonRecordsV1=JSON.stringify(perDifficulty)
  const placement=rankRows(idx,difficulty,notes,rankSession,score).find(r=>r.id==='you')
- modal('<h2>'+songs[idx][0]+' · '+level[difficulty]+'</h2><div class="rank">'+(accuracy>=.95?'S':accuracy>=.85?'A':accuracy>=.7?'B':accuracy>=.5?'C':'D')+'</div><h2>'+score.toLocaleString()+' 分</h2><div class="stats">Excellent　'+excellent+'　 Good　'+good+'　 Miss　'+(judged-excellent-good)+'<br>最大連擊　'+maxCombo+'　 命中率　'+Math.round(100*(excellent+good)/judged)+'%<br>最高階段　'+(peakZone?'Zone '+peakZone:'—')+'　 摔倒　'+falls+' 次</div><p class="result-placement">模擬挑戰榜　第 '+placement.rank+' 名 / 13</p>'+otherActions(),false)
+ modal('<h2>'+songs[idx][0]+' · '+level[difficulty]+'</h2><div class="rank">'+(accuracy>=.95?'S':accuracy>=.85?'A':accuracy>=.7?'B':accuracy>=.5?'C':'D')+'</div><h2>'+score.toLocaleString()+' 分</h2><div class="stats">Excellent　'+excellent+'　 Good　'+good+'　 Miss　'+(judged-excellent-good)+'<br>最大連擊　'+maxCombo+'　 命中率　'+Math.round(100*(excellent+good)/judged)+'%<br>最高階段　'+(peakZone?'Zone '+peakZone:'—')+'　 摔倒　'+falls+' 次</div><p class="result-placement">挑戰榜　第 '+placement.rank+' 名 / 201 · AI</p>'+otherActions(),false)
 }
 dialog.oncancel=e=>{if(mode!=='menu'){e.preventDefault();mode==='paused'?resume():leave()}}
 document.onvisibilitychange=()=>{if(document.hidden)pause()}
