@@ -16,13 +16,10 @@ button:hover{color:var(--red)}
 header{background:#ffffffc9;border-bottom:1px solid #ededf2}
 header .wide,nav,#tools,#brand,#brand i,#tabs,#filter,#deck,#player,.info,.row,.row>button:first-child,h2,.badge,.badge i,.glass small,#dots,form{display:flex;align-items:center}
 header .wide{height:80px;justify-content:space-between;position:relative}
-#brand{font-weight:900;font-size:30px;letter-spacing:-1.65px;gap:0;transform:skew(-11deg)}
-#brand strong,#brand i,.liked,.chosen strong,.chosen .num,h2 svg{color:var(--red)}
-#brand i{gap:3px;margin-right:10px}
-#brand b{width:5px;height:14px;background:currentColor;border-radius:8px}
-#brand b:nth-child(2){height:27px}
-#brand b:nth-child(3){height:36px}
-#brand b:nth-child(4){height:24px}
+#brand{gap:0;flex:none;line-height:0;border-radius:8px}
+#brand img{display:block;width:auto;height:68px;max-width:100%;object-fit:contain}
+#brand:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.liked,.chosen strong,.chosen .num,h2 svg{color:var(--red)}
 nav{position:absolute;left:50%;transform:translateX(-50%);height:100%;gap:40px;white-space:nowrap}
 nav button{color:var(--gray);font-size:15px;font-weight:700;height:100%;position:relative}
 nav .active{color:var(--red)}
@@ -117,7 +114,7 @@ nav{gap:20px}
 header .wide{height:108px;padding-bottom:46px}
 nav{bottom:0;height:46px;width:100%;justify-content:space-around;gap:5px}
 nav button{font-size:14px;gap:6px}
-#brand{font-size:24px}
+#brand img{height:56px}
 #tools{gap:14px}
 #tools .art{width:34px}
 #tools em{display:none}

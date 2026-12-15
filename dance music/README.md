@@ -1,4 +1,6 @@
-# BeatRush 節奏舞台
+# ORトウオン 節奏舞台
+
+ORCHID 製作。
 
 [開始遊戲](https://easylearnfromtw.github.io/test/dance%20music/)
 
