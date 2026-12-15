@@ -21,37 +21,84 @@ let storage,ready=false;try{storage=window.localStorage;ready=storage?.getItem(K
 window.orchidWelcome={get ready(){return ready},ageAt};
 const main=document.querySelector('main'),gate=document.getElementById('orchid-welcome');
 if(!main||!gate||ready)return;
-main.inert=true;document.documentElement.classList.add('orchid-welcome-lock');
+main.inert=true;
 let page=0,eligible=false,region='',nickname='',privacy=false,cookies=false;
 const panel=gate.querySelector('.welcome-content'),steps=gate.querySelector('.welcome-steps'),error=gate.querySelector('.welcome-error');
-const say=s=>{error.textContent=s||''},q=s=>panel.querySelector(s);
+const shell=gate.querySelector('.welcome-shell'),orb=gate.querySelector('.welcome-orb');
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+orb.innerHTML='<div class="welcome-face"><i></i><i></i><b></b></div>';
+const face=orb.querySelector('.welcome-face');
+let moodTimer,launching=false;
+function mood(kind='happy'){
+ clearTimeout(moodTimer);orb.classList.remove('happy','sad');void orb.offsetWidth;orb.classList.add(kind);
+ moodTimer=setTimeout(()=>orb.classList.remove(kind),900);
+}
+function gaze(x,y){
+ const r=orb.getBoundingClientRect(),dx=x-r.left-r.width/2,dy=y-r.top-r.height/2,d=Math.max(48,Math.hypot(dx,dy));
+ face.style.setProperty('--eye-x',Math.max(-10,Math.min(10,dx/d*10))+'px');
+ face.style.setProperty('--eye-y',Math.max(-8,Math.min(8,dy/d*8))+'px');
+}
+gate.addEventListener('pointermove',e=>gaze(e.clientX,e.clientY),{passive:true});
+gate.addEventListener('pointerdown',e=>gaze(e.clientX,e.clientY),{passive:true});
+gate.addEventListener('pointerleave',()=>{face.style.setProperty('--eye-x','0px');face.style.setProperty('--eye-y','0px')});
+gate.addEventListener('change',e=>{const el=e.target;if(el.id==='welcome-birth'){const age=ageAt(el.value);if(age!==null)mood(age>=7?'happy':'sad')}else if(el.id==='welcome-region'&&el.value||el.type==='checkbox'&&el.checked)mood()});
+const say=s=>{error.textContent=s||'';if(s)mood('sad')},q=s=>panel.querySelector(s);
+function finishWelcome(){
+ if(launching)return;launching=true;mood();
+ const button=q('.welcome-primary');if(button)button.disabled=true;
+ shell.classList.add('welcome-launching');steps.hidden=true;panel.replaceChildren();
+ const h=document.createElement('h1');h.className='welcome-launch-word';h.textContent='啟動！';h.setAttribute('role','status');panel.append(h);say('');
+ setTimeout(()=>{
+  try{storage?.setItem(KEY,'1')}catch{}ready=true;region=nickname='';eligible=privacy=cookies=false;panel.replaceChildren();gate.hidden=true;main.inert=false;document.documentElement.classList.remove('orchid-welcome-lock');main.querySelector('#brand')?.focus({preventScroll:true});
+ },reduce?700:1200);
+}
 function render(){
  steps.innerHTML=[0,1,2].map(i=>'<i class="'+(i===page?'active':i<page?'done':'')+'"></i>').join('')+'<span>'+(page+1)+' / 3</span>';say('');
  if(page===0){
   panel.innerHTML='<h1>你好呀！</h1><p>先認識一下今天的舞伴。資料只用於這次互動，不會保存。</p><label for="welcome-birth">出生日期</label><input id="welcome-birth" type="date" autocomplete="off"><label for="welcome-region">國家／地區</label><select id="welcome-region"><option value="">請選擇</option>'+regions.map(r=>'<option value="'+r[0]+'">'+r[1]+'</option>').join('')+'</select><small>未滿 7 歲不得遊玩。</small><button type="button" class="welcome-primary">下一步</button>';
   const birth=q('#welcome-birth'),select=q('#welcome-region'),now=new Date();
   birth.max=[now.getFullYear(),String(now.getMonth()+1).padStart(2,'0'),String(now.getDate()).padStart(2,'0')].join('-');select.value=region;
-  q('button').onclick=()=>{const age=ageAt(birth.value);if(age===null){say('請填寫有效的出生日期。');return}if(age<7){eligible=false;say('未滿 7 歲目前不能遊玩，期待你長大後再來！');return}if(!regions.some(r=>r[0]===select.value)){say('請選擇國家／地區。');return}eligible=true;region=select.value;birth.value='';page=1;render()};
+  q('button').onclick=()=>{const age=ageAt(birth.value);if(age===null){say('請填寫有效的出生日期。');return}if(age<7){eligible=false;say('未滿 7 歲目前不能遊玩，期待你長大後再來！');return}if(!regions.some(r=>r[0]===select.value)){say('請選擇國家／地區。');return}eligible=true;region=select.value;birth.value='';page=1;render();mood()};
  }else if(page===1){
   panel.innerHTML='<h1>在開始之前</h1><p>請閱讀以下隱私權與 Cookie 政策。</p><div class="welcome-policy"><h2>隱私權政策</h2><p>出生日期、地區和暱稱只在入場頁暫時使用，不上傳、不保存。原有遊戲收藏、成績、偏好及贊助互動紀錄存於此瀏覽器。分享與開啟外部購物連結由玩家自行選擇；網站託管及外部平台可能依其政策處理連線資訊。</p><h2>Cookie 與本機儲存政策</h2><p>入場頁不設定 Cookie，僅以本機儲存留下已完成標記。遊戲其他功能也使用本機儲存；外部網站可能使用自己的 Cookie。清除網站資料也會清除本機成績與收藏。</p></div><label class="welcome-check"><input id="welcome-privacy" type="checkbox">我已閱讀並同意隱私權政策</label><label class="welcome-check"><input id="welcome-cookies" type="checkbox">我已閱讀並同意 Cookie 與本機儲存政策</label><div class="welcome-actions"><button type="button" class="welcome-back">上一步</button><button type="button" class="welcome-primary">下一步</button></div>';
   const p=q('#welcome-privacy'),c=q('#welcome-cookies');p.checked=privacy;c.checked=cookies;
   function capture(){privacy=p.checked;cookies=c.checked}
   q('.welcome-back').onclick=()=>{capture();eligible=false;page=0;render()};
-  q('.welcome-primary').onclick=()=>{capture();if(!privacy||!cookies){say('請先閱讀並同意兩項政策。');return}page=2;render()};
+  q('.welcome-primary').onclick=()=>{capture();if(!privacy||!cookies){say('請先閱讀並同意兩項政策。');return}page=2;render();mood()};
  }else{
-  panel.innerHTML='<h1>歡迎加入舞台</h1><div class="welcome-blessing"></div><label for="welcome-name">請取一個暱稱</label><input id="welcome-name" type="text" maxlength="16" autocomplete="off" placeholder="今天想叫什麼名字？"><p id="welcome-greeting" aria-live="polite"></p><small>暱稱只用於這一刻的問候，不會被記錄。</small><div class="welcome-actions"><button type="button" class="welcome-back">上一步</button><button type="button" class="welcome-primary">開始遊玩</button></div>';
+  panel.innerHTML='<h1>歡迎加入舞台</h1><div class="welcome-blessing"></div><label for="welcome-name">請取一個暱稱</label><input id="welcome-name" type="text" maxlength="16" autocomplete="off" placeholder="今天想叫什麼名字？"><p id="welcome-greeting" aria-live="polite"></p><small>暱稱只用於這一刻的問候，不會被記錄。</small><div class="welcome-actions"><button type="button" class="welcome-back">上一步</button><button type="button" class="welcome-primary">啟動！</button></div>';
   q('.welcome-blessing').textContent=regions.find(r=>r[0]===region)?.[2]||regions[6][2];
   const input=q('#welcome-name');input.value=nickname;
   function greet(){nickname=input.value.trim();q('#welcome-greeting').textContent=nickname?'Hi, '+nickname+'！準備好跟上節拍了嗎？':'為你的舞台取一個名字吧。'}
-  input.addEventListener('input',greet);greet();
+  input.addEventListener('input',greet);input.addEventListener('change',()=>{if(input.value.trim())mood()});greet();
   q('.welcome-back').onclick=()=>{page=1;render()};
   q('.welcome-primary').onclick=()=>{greet();if(!nickname){say('請先輸入暱稱。');return}if(!eligible||!privacy||!cookies){page=0;render();return}
-   try{storage?.setItem(KEY,'1')}catch{}ready=true;region=nickname='';eligible=privacy=cookies=false;panel.replaceChildren();say('');gate.hidden=true;main.inert=false;document.documentElement.classList.remove('orchid-welcome-lock');main.querySelector('#brand')?.focus({preventScroll:true});
+   finishWelcome();
   };
  }
- const heading=q('h1');heading.setAttribute('tabindex','-1');heading.focus({preventScroll:true});
+ const heading=q('h1');heading.setAttribute('tabindex','-1');if(!gate.classList.contains('welcome-arriving'))heading.focus({preventScroll:true});
 }
-function open(){if(!ready){gate.hidden=false;render()}}
-const active=window.orchidIntro?.active;if(active&&typeof active.then==='function')active.then(open,open);else open();
+function open(){
+ if(ready)return;
+ document.documentElement.classList.add('orchid-welcome-lock');
+ gate.classList.add('welcome-arriving');gate.hidden=false;render();
+ if(reduce||!Element.prototype.animate){gate.classList.remove('welcome-arriving');q('h1')?.focus({preventScroll:true});return}
+ const r=shell.getBoundingClientRect(),g=gate.getBoundingClientRect(),ball=document.createElement('div');
+ ball.className='welcome-drop-ball';ball.setAttribute('aria-hidden','true');ball.innerHTML='<div class="welcome-drop-eyes"><i></i><i></i></div>';gate.append(ball);
+ const x=r.left-g.left+r.width/2,y=r.top-g.top+r.height/2;
+ ball.style.left=x+'px';ball.style.top=y+'px';
+ const size=108,from=-y-size;
+ const animation=ball.animate([
+  {transform:'translate(-50%,-50%) translateY('+from+'px)',width:size+'px',height:size+'px',borderRadius:'50%',offset:0,easing:'cubic-bezier(.55,.02,.9,.55)'},
+  {transform:'translate(-50%,-50%) scale(1.13,.84)',width:size+'px',height:size+'px',borderRadius:'50%',offset:.40,easing:'ease-out'},
+  {transform:'translate(-50%,-50%) translateY(-25px) scale(.97,1.04)',width:size+'px',height:size+'px',borderRadius:'50%',offset:.53,easing:'ease-in'},
+  {transform:'translate(-50%,-50%)',width:size+'px',height:size+'px',borderRadius:'50%',offset:.68,easing:'cubic-bezier(.2,.75,.25,1)'},
+  {transform:'translate(-50%,-50%)',width:r.width+'px',height:r.height+'px',borderRadius:'30px',offset:1}
+ ],{duration:1350,fill:'both'});
+ let settled=false;function reveal(){if(settled)return;settled=true;gate.classList.remove('welcome-arriving');ball.remove();q('h1')?.focus({preventScroll:true})}
+ animation.finished.then(reveal,reveal);setTimeout(reveal,1550);
+}
+function afterIntro(){setTimeout(open,3000)}
+const active=window.orchidIntro?.active;if(active&&typeof active.then==='function')active.then(afterIntro,afterIntro);else afterIntro();
 gate.addEventListener('keydown',e=>{if(e.key==='Escape')e.preventDefault();if(e.key==='Tab'){const items=[...gate.querySelectorAll('button,input,select')];if(e.shiftKey&&document.activeElement===items[0]){e.preventDefault();items[items.length-1].focus()}else if(!e.shiftKey&&document.activeElement===items[items.length-1]){e.preventDefault();items[0].focus()}}});
 })();
