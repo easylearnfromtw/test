@@ -36,7 +36,7 @@ nav .active:after{content:'';position:absolute;bottom:-1px;width:100%;height:3px
 #search span{max-width:125px;overflow:hidden;text-overflow:ellipsis}
 #carousel,#cards{position:relative;height:calc(var(--size) + 100px)}
 #cards{touch-action:pan-y;perspective:1600px}
-.card{position:absolute;width:var(--size);height:var(--size);left:calc(50% - var(--size)/2);top:41px;transform:translateX(calc(var(--d) * 101%)) translateY(calc(var(--k) * 2%)) scale(calc(1 - var(--k)*.115)) rotateY(calc(var(--d)*-13deg)) rotateZ(calc(var(--d)*1.7deg));transition:transform .48s cubic-bezier(.25,.75,.24,1),opacity .35s}
+.card{position:absolute;width:var(--size);height:var(--size);left:calc(50% - var(--size)/2);top:41px;transform:translateX(calc(var(--d) * 101%)) translateY(calc(var(--k) * 2%)) scale(calc(1 - var(--k)*.115)) rotateY(calc(var(--d)*-13deg)) rotateZ(calc(var(--d)*1.7deg));transition:transform .23s cubic-bezier(.2,.8,.25,1),opacity .14s}
 .card .cover,.card .art{width:100%;height:100%;border-radius:8%}
 .card .cover{display:block;box-shadow:0 18px 38px -12px #24283c44;position:relative;color:var(--ink)}
 .card.current .cover{box-shadow:0 0 0 5px white,0 0 0 8px var(--red),0 20px 46px -7px #f74a394a}
@@ -355,3 +355,7 @@ dialog.orchid-return-cover::backdrop{background:transparent;backdrop-filter:none
 dialog.orchid-return-cover[open]{display:block!important;position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;max-width:100vw!important;max-height:100dvh!important;margin:0!important;padding:0!important;transform:none!important;background:transparent!important;box-shadow:none!important;overflow:hidden!important}
 .orchid-return-cover canvas{position:absolute;inset:0;display:block!important;width:100%!important;height:100%!important}
 #orchid-animation-test{display:flex;gap:10px;align-items:center;justify-content:center;margin:18px auto 30px;font-size:11px;color:#777082;flex-wrap:wrap}#orchid-animation-test button{font-size:11px;border:1px solid #e4dfe8;border-radius:9px;padding:7px 11px;color:#655d72;background:#faf9fc}
+
+/* Keep only visible carousel cards on active compositing layers. */
+#cards .card[style*="visibility: visible"]{will-change:transform,opacity}
+@media(prefers-reduced-motion:reduce){#cards .card{transition:none}}

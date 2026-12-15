@@ -108,7 +108,11 @@ function render(){
  if(!el){el=document.createElement('article');el.id='c'+id;cards.append(el)}
  el.className='card '+(d?'side':'current')
  el.style.cssText='--d:'+d+';--k:'+k+';z-index:'+(8-k)+';opacity:'+(k>2?0:1)+';visibility:'+(k>2?'hidden':'visible')
- el.innerHTML=btn('select'+id,name,cover(id)+badge(id)+'<span class="glass"><strong>'+name+'</strong><small>'+genre+'<i></i>'+bpm+' BPM</small></span>','cover')+(!d?heart(id):'')
+ const cardKey=difficulty+':'+(!d)+':'+(!d&&fav.includes(id))
+ if(el.dataset.cardKey!==cardKey){
+  el.innerHTML=btn('select'+id,name,cover(id)+badge(id)+'<span class="glass"><strong>'+name+'</strong><small>'+genre+'<i></i>'+bpm+' BPM</small></span>','cover')+(!d?heart(id):'')
+  el.dataset.cardKey=cardKey
+ }
  })
  $('#deck').innerHTML=difficultyControls()+'<div id="player">'+btn('prev','上一首',icon(SkipBack,21,true))+btn('play','試聽或暫停','','play')+btn('next','下一首',icon(SkipForward,21,true))+'<div class="info">'+cover(idx)+'<div><b>'+songs[idx][0]+'</b><small>'+'CITYMUS · '+songs[idx][5]+'</small></div></div><div id="progress"><div id="wave">'+waves[idx].map((h,j)=>'<i style="height:'+Math.min(100,Math.max(7,(h-24)*2.4))+'%"></i>').join('')+'</div><input type="range" min="0" max="1000" value="0" aria-label="播放進度"></div><small id="time"></small></div><small id="preview-status" role="status" hidden></small>'+btn('start','開始跳舞','開始跳舞'+icon(ChevronsRight,27),'primary')
  $('#progress input').oninput=e=>{load();audio.currentTime=dur(idx)*e.target.value/1000;progress()}
