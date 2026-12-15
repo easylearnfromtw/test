@@ -388,12 +388,13 @@ function beginSong(){
  }
  const onBlocked=()=>{
   if(token!==launchToken||mode!=='starting')return
-  mode='paused';pausedFrom='starting';audio.pause()
+  window.orchidSponsors?.clearPause();mode='paused';pausedFrom='starting';audio.pause()
   modal('<h2>準備完成</h2><p>瀏覽器需要一次觸控才能開始音樂。</p>'+btn('resume','開始音樂','開始音樂','primary')+otherActions(),false)
  }
  try{const playing=audio.play();if(playing?.then)playing.then(onReady,onBlocked);else onReady()}catch(error){onBlocked()}
 }
-function start(){
+function start(orchidApproved=false){
+ if(!orchidApproved&&window.orchidSponsors?.beforeStart(()=>start(true))){if(mode==='menu')stopPreview();return}
  clearScoreCard();++launchToken;stopRank();rankSession=Date.now();lastRankBeat=-10;countdownRemaining=3000;pausedFrom='playing';preludeShown=false
  if(mode==='menu')scrollPos=scrollY
  dialog.close();cancelAnimationFrame(frame)
@@ -423,6 +424,7 @@ function start(){
   console.error(error);leave();modal('<h2>無法載入 3D 舞台</h2><p>請使用支援 WebGL 2 的瀏覽器，並開啟硬體加速。</p>');return
  }
  draw(0,[0,0],[0,0])
+ window.orchidSponsors?.recordStart()
  beginCountdown(3000)
 }
 function feedback(text,color){
@@ -478,6 +480,7 @@ function tick(){
 }
 function pause(){
  if(!['playing','countdown','starting'].includes(mode))return
+ window.orchidSponsors?.markPaused()
  pausedFrom=mode;if(mode==='countdown')countdownRemaining=Math.max(0,countdownDeadline-performance.now());++launchToken
  mode='paused';audio.pause();cancelAnimationFrame(frame);resetInputs()
  modal('<h2>已暫停</h2>'+btn('resume','繼續跳舞',icon(Play,18,true)+'繼續跳舞','primary')+'<p>'+btn('camera','切換音樂運鏡','音樂運鏡：'+(cinematic?'開啟':'關閉'))+'</p><p>'+btn('lights','切換節拍燈效','節拍燈效：'+(dynamicLights?'開啟':'關閉'))+'</p>'+otherActions(),false)
@@ -485,8 +488,9 @@ function pause(){
  dialog.querySelector('[data-a=lights]')?.setAttribute('aria-pressed',String(dynamicLights))
 }
 function otherActions(){return '<div class="other">'+btn('start','重新挑戰',icon(RotateCcw,18)+'重新挑戰')+btn('exit','回選曲',icon(House,18)+'回選曲')+'</div>'}
-function resume(){dialog.close();if(pausedFrom==='countdown'){beginCountdown(countdownRemaining);return}if(pausedFrom==='starting'){beginSong();return}mode='playing';for(const n of notes)if(n.active&&!n.done)n.regrabUntil=audio.currentTime+.25;audio.play()?.catch?.(()=>pause());tick()}
+function resume(orchidApproved=false){if(!orchidApproved&&window.orchidSponsors?.beforeResume(()=>resume(true)))return;window.orchidSponsors?.clearPause();dialog.close();if(pausedFrom==='countdown'){beginCountdown(countdownRemaining);return}if(pausedFrom==='starting'){beginSong();return}mode='playing';for(const n of notes)if(n.active&&!n.done)n.regrabUntil=audio.currentTime+.25;audio.play()?.catch?.(()=>pause());tick()}
 function leave(){
+ window.orchidSponsors?.clearPause()
  clearScoreCard();++launchToken;cancelAnimationFrame(frame);stopRank();resetInputs();mode='menu';audio.pause();audio.currentTime=0;dialog.close();game.hidden=true;$('main').hidden=false;render();scrollTo(0,scrollPos||0)
 }
 let scoreCardURL=null,scoreCardFile=null,scoreCardVersion=0

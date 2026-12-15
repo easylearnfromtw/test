@@ -293,3 +293,22 @@ dialog:has(.score-card-share){max-height:94dvh;overflow:auto;padding:22px min(5v
 
 #dots .song-position{font-size:11px;color:var(--gray);font-variant-numeric:tabular-nums;margin-left:3px;white-space:nowrap}
 @media(max-width:540px){#dots{gap:6px}}
+
+/* ORCHID translucent glass sponsor sheet. No forced external navigation. */
+#orchid-sponsor{--sponsor-accent:#526d88;box-sizing:border-box;width:min(360px,calc(100% - 36px));max-height:calc(100dvh - 44px);padding:0;overflow:auto;border-radius:32px;border:1px solid #ffffffcc;background:linear-gradient(145deg,#ffffffeb,#f6f2f0b8 56%,#e2dce9c7);box-shadow:0 28px 100px #201c3b4a,inset 0 1px 2px #fff;color:#30303d;-webkit-backdrop-filter:blur(30px) saturate(1.4);backdrop-filter:blur(30px) saturate(1.4)}
+#orchid-sponsor::backdrop{background:#25243636;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+#orchid-sponsor .sponsor-inner{padding:26px 22px 20px;display:grid;gap:13px;text-align:center;justify-items:center}
+#orchid-sponsor .sponsor-kicker{display:flex;align-items:center;gap:7px;color:#6b6577;font-size:10px;font-weight:800;letter-spacing:.15em}
+#orchid-sponsor .sponsor-dot{width:7px;height:7px;border-radius:50%;background:var(--sponsor-accent)}
+#orchid-sponsor .sponsor-symbol{display:grid;place-items:center;width:70px;height:70px;color:var(--sponsor-accent);border-radius:23px;background:linear-gradient(145deg,#ffffffd9,#e8e3ee91);box-shadow:inset 0 1px 2px #fff,0 8px 24px #31263e14}
+#orchid-sponsor .sponsor-symbol svg{width:46px;height:46px}
+#orchid-sponsor h2{font-size:25px;line-height:1.2;letter-spacing:-.04em;margin:0;font-weight:850;color:#292633}
+#orchid-sponsor p{margin:0;text-align:center;color:#5f5968;font-size:14px;line-height:1.5}
+#orchid-sponsor .sponsor-disclosure{font-size:11px;color:#625b6b;line-height:1.5}
+#orchid-sponsor .sponsor-offer,#orchid-sponsor .sponsor-continue{width:100%;min-height:47px;box-sizing:border-box;border-radius:15px;display:flex;align-items:center;justify-content:center;gap:10px;font:700 15px system-ui;text-decoration:none;cursor:pointer}
+#orchid-sponsor .sponsor-offer{background:#ffffff96;color:var(--sponsor-accent);border:1px solid #fff;box-shadow:inset 0 1px 1px #fff}
+#orchid-sponsor .sponsor-continue{background:#383545;color:#fff;border:1px solid #383545;box-shadow:0 4px 13px #24203822}
+#orchid-sponsor :is(a,button):focus-visible{outline:2px solid var(--sponsor-accent);outline-offset:3px}
+#orchid-sponsor[open]{animation:sponsor-in .18s ease-out}
+@keyframes sponsor-in{from{opacity:0;transform:translateY(7px) scale(.98)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){#orchid-sponsor[open]{animation:none}}
