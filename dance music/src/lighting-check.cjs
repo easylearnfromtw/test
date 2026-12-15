@@ -1,0 +1,5 @@
+const fs=require('node:fs'),assert=require('node:assert/strict'),path=require('node:path');
+const source=fs.readFileSync(path.join(__dirname,'stage.js'),'utf8');
+const cue=new Function(source.slice(source.indexOf('function lightingCue('),source.indexOf('let renderer,scene,cam,actors,rim'))+';return lightingCue')();
+const songs=require('./songs.json'),waves=require('./waves.json');
+let count=0;for(let i=0;i<songs.length;i++){const o={song:i,bpm:songs[i][2],wave:waves[i]};for(const kind of ['wide','close','rear','side'])for(const zone of [0,1,2])for(let b=0;b<=128;b+=.25){const l=cue(b,o,{kind},zone);assert(Object.values(l).slice(0,-1).every(Number.isFinite));assert(l.beam>=0&&l.beam<=1&&l.pool>=0&&l.pool<=1);count++}const w=cue(44,o,{kind:'wide'}),c=cue(44,o,{kind:'close'}),r=cue(44,o,{kind:'rear'});assert(c.key>w.key&&c.fill>w.fill&&r.rim>w.rim&&c.spot>w.spot);const off=cue(32,o,{kind:'wide'},2,false,false);assert(!off.beam&&!off.pool&&!off.spot&&!off.impact);const steady=cue(44,o,{kind:'wide'},1,true);assert(!steady.impact&&!steady.sweep)}console.log(count+' light cue samples passed');

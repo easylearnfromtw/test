@@ -241,17 +241,43 @@ function cameraCue(beat,options={},aspect=1,blocked=false){
  }
  return {kind,angle,height,target,elevation,turn,glance};
 }
+function lightingCue(beat,options={},shot={},zone=0,steady=false,enabled=true){
+ const b=Math.max(0,Math.min(128,Number(beat)||0)),song=((Number(options.song)||0)%10+10)%10;
+ const bpm=Number(options.bpm)||130, wave=options.wave||[];
+ const palettes=[[0xf4b78b,0x95c8dc],[0xe7adcd,0x93b5f1],[0xaec1ef,0xecc5dd],[0xf1b065,0x8fd6d0],[0xe9b9cb,0xeacda2],[0xe5d39c,0x9fbddf],[0xcbb3f0,0x7fd8d5],[0xe4a27c,0xaab2ef],[0xeebcc9,0xb9d8c3],[0xb5b9ef,0xefc890]];
+ const kicks=[[0,1,2,3],[0,1.5,2,3],[0,1,2,2.75,3.5],[0,2.5],[0,1.5,2.5,3.5],[0,1,2,3],[0,1.5,2,3.5],[0,1.75,2.5],[0,1,2,3.5],[0,1,2,3]][song];
+ const clamp=x=>Math.max(0,Math.min(1,x));
+ const bar=Math.min(31,Math.floor(b/4)),pos=b%4,chorus=(b>=32&&b<64)||b>=96;
+ const energy=wave.length?clamp(((wave[Math.min(wave.length-1,Math.floor(b/128*wave.length))]||0)-10)/45):.5;
+ const mute=[15,16,23].includes(bar);
+ const rounded=(x,d)=>{const v=(x+d)%d;return Math.min(v,d-v)};
+ // Soft beat envelopes, not abrupt flashes; fast tracks use less modulation.
+ const pulse=(d,width)=>Math.exp(-.5*(d/width)**2);
+ const kick= mute?0:Math.max(...kicks.map(k=>pulse(rounded(pos-k,4),.20)));
+ const snare=mute?0:Math.max(...(bpm>155?[2]:[1,3]).map(k=>pulse(rounded(pos-k,4),.23)));
+ const downbeat=pulse(rounded(b,4),.45);
+ const drop=Math.max(pulse(b-32,1.1),pulse(b-96,1.1));
+ const build= [7,15,23].includes(bar)?clamp((pos-1.5)/2.5):0;
+ const slow=.5+.5*Math.sin(b*Math.PI/8+song*.71);
+ const impact=steady?0:(bpm>155?.70:1)*(.54*kick+.22*snare+.24*downbeat);
+ const close=shot.kind==='close',rear=shot.kind==='rear',side=shot.kind==='side'||shot.kind==='low-side';
+ const colors=zone===2?[0xffd38a,0xe99bc9]:zone===1?[0x87e6f1,0xc7b0ed]:palettes[song];
+ const fade=clamp((128-b)/3);
+ if(!enabled)return {key:2,fill:1.05,rim:zone?2.2:.4,ambient:1.15,keyColor:0xfff5ec,fillColor:0xfff7f3,rimColor:colors[1],beam:0,pool:0,sweep:0,spot:0,impact:0,colors};
+ const calm=steady?0:impact;
+ return {key:(close?2.7:rear?1.35:side?1.9:2.05)+.26*calm+.24*energy,fill:(close?1.65:rear?1.1:1.0)+.1*calm,rim:(rear?3.2:close?1.7:1.5)+(zone?1.2:0)+.45*calm+.35*(chorus?1:0),ambient:close?1.27:1.08,keyColor:close?0xfff1df:0xfff5ef,fillColor:colors[0],rimColor:colors[1],beam:clamp((rear?.34:close?.13:chorus?.40:.25)+.13*energy+.11*calm+.10*build+.12*drop)*fade,pool:clamp((close?.15:.29)+.12*calm+.14*drop)*fade,sweep:steady?0:(Math.sin(b*Math.PI/8+song)*13+Math.sin(b*Math.PI/4)*5),spot:close?.55:rear?.22:0,impact:calm,colors};
+}
 let renderer,scene,cam,actors,rim
+let keyLight,fillLight,ambientLight
 export function stage(container,options={}){
  if(!renderer){
   renderer=new T.WebGLRenderer({antialias:true,alpha:true})
   renderer.setPixelRatio(Math.min(devicePixelRatio,1.6))
   scene=new T.Scene();cam=new T.OrthographicCamera(-5,5,4,-.5,.1,50)
   cam.position.set(0,3.1,12);cam.lookAt(0,0,0)
-  scene.add(new T.HemisphereLight(0xfffaff,0xffebee,1.65))
-  for(const [x,y,z,k] of [[4,7,4,2],[-4,4,-3,5]]){
-   let light=new T.DirectionalLight(0xfff5f0,k);light.position.set(x,y,z);scene.add(light)
-  }
+  ambientLight=new T.HemisphereLight(0xfffaff,0xffebee,1.15);scene.add(ambientLight)
+  keyLight=new T.DirectionalLight(0xfff5f0,2);scene.add(keyLight)
+  fillLight=new T.DirectionalLight(0xe9c8d7,1.1);scene.add(fillLight)
   rim=new T.DirectionalLight(0x66fcff,0)
   rim.position.set(2,4,-4);scene.add(rim)
   actors=[-1,0,1].map(s=>model(scene,s))
@@ -260,7 +286,10 @@ export function stage(container,options={}){
  effects.className='particles'
  const ctx=effects.getContext('2d')
  const motionPreference=matchMedia('(prefers-reduced-motion: reduce)')
- container.append(effects,renderer.domElement)
+ const lightLayer=document.createElement('div')
+ lightLayer.className='concert-lights';lightLayer.setAttribute('aria-hidden','true')
+ lightLayer.innerHTML='<i class="concert-beam beam-left"></i><i class="concert-beam beam-right"></i><i class="concert-beam beam-center"></i><i class="concert-pool"></i><i class="concert-spot"></i>'
+ container.append(lightLayer,effects,renderer.domElement)
  let w,h,spread
  return (beat,lead,backup,slip)=>{
   if(w!==container.clientWidth||h!==container.clientHeight){
@@ -285,11 +314,27 @@ export function stage(container,options={}){
   container.dataset.shot=shot.kind
   actors.forEach((animate,i)=>animate(beat-.04*Math.abs(i-1),...(i===1?lead:backup),spread,i===1?slip:null,shot))
   const zone=slip?.zone||0
-  rim.color.setHex(zone===2?0xff8b26:0x33eeff)
-  rim.intensity=zone?(4+zone*2+(reduce?0:Math.cos(beat*Math.PI*2))):0
+  const lightsOn=options.lights?.()!==false, steady=reduce||down
+  const light=lightingCue(beat,options,shot,zone,steady,lightsOn)
+  // Camera-relative three-point lighting: key/fill illuminate the visible side;
+  // the rim is behind the performer even when the camera moves behind them.
+  const direction=shot.angle, sx=Math.sin(direction),cz=Math.cos(direction)
+  keyLight.position.set(4*cz+5*sx,shot.kind==='close'?5.2:7,5*cz-4*sx)
+  fillLight.position.set(-4*cz+3*sx,4.1,3*cz+4*sx)
+  rim.position.set(2*cz-5*sx,5,-5*cz-2*sx)
+  keyLight.color.setHex(light.keyColor);fillLight.color.setHex(light.fillColor);rim.color.setHex(light.rimColor)
+  keyLight.intensity=light.key;fillLight.intensity=light.fill;rim.intensity=light.rim;ambientLight.intensity=light.ambient
+  container.dataset.lights=lightsOn?'on':'off'
+  const styles=lightLayer.style,toHex=n=>'#'+n.toString(16).padStart(6,'0')
+  styles.setProperty('--light-a',toHex(light.colors[0]));styles.setProperty('--light-b',toHex(light.colors[1]))
+  styles.setProperty('--beam-strength',light.beam.toFixed(3));styles.setProperty('--pool-strength',light.pool.toFixed(3))
+  styles.setProperty('--spot-strength',light.spot.toFixed(3));styles.setProperty('--light-sweep',light.sweep.toFixed(2)+'deg')
+  styles.setProperty('--beat-glow',light.impact.toFixed(3))
+  container.style.setProperty('--stage-beat-scale',String(1+.015*light.impact))
+  if(!lightsOn||steady)container.dataset.steady='true';else delete container.dataset.steady
   ctx.clearRect(0,0,w,h)
   if(zone){
-   const clock=reduce?0:beat
+   const clock=steady||!lightsOn?0:beat
    for(let i=0;i<(zone===1?42:96);i++){
     const u=(i*.618+clock*(.018+.005*(i%6)))%1
     const x=w*((i*.309017+.03*Math.sin(i+clock*.21))%1),y=h*(1-u)

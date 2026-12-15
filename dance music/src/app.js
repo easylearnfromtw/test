@@ -13,6 +13,7 @@ const genres=['全部','Sport','Rock','Crooner','Old Tokyo','New York','Taipei D
 const level=['','簡單','中等','困難']
 let difficulty=2
 let cinematic=localStorage.orchidonCamera!=='fixed'
+let dynamicLights=localStorage.orchidonLights!=='off'
 const perDifficulty=JSON.parse(localStorage.orchidonRecordsV1||'{}')
 const recordFor=id=>perDifficulty[id+':'+difficulty]
 const hasRecord=id=>!!records[id]||[1,2,3].some(d=>perDifficulty[id+':'+d])
@@ -114,9 +115,10 @@ document.addEventListener('click',e=>{
  const actions={
  prev:()=>shift(-1),next:()=>shift(1),play:toggle,home,
  volume:()=>{audio.muted=!audio.muted;tools()},
- help:()=>modal('<h2>玩法說明</h2><p>左右滑動封面選曲，點播放鍵試聽。選好後按「開始跳舞」。</p><p>箭頭落到下方圓圈時，點擊對應方向，帶領兩位伴舞完成舞步。電腦也能用方向鍵或 D F J K。</p><p>每首都有簡單、中等、困難三套譜面。金色長條要按住至尾端；同一高度的箭頭需同時按下。困難需要三至四指，包含雙長按配合另外兩指不規則連打。建議將手機平放操作。</p><p>舞台鏡頭跟隨音樂段落切換。暫停時可關閉音樂運鏡，音符與觸控區不受鏡頭影響。</p><p>連續 7 次 Excellent 進入 Zone 1，累計 15 次升到 Zone 2。Good 或失誤會中斷連續 Excellent。</p><p>連續失誤 4 次會摔倒，3 秒後才能繼續。倒地期間不計漏拍。按右上角暫停或按 Esc 休息。</p><p>音樂取自 CITYMUS 曲庫，原作 SUPERARE，CC0 1.0。遊戲版每首重新編排為 128 拍。</p>'+btn('close','知道了','知道了','primary')),
+ help:()=>modal('<h2>玩法說明</h2><p>左右滑動封面選曲，點播放鍵試聽。選好後按「開始跳舞」。</p><p>箭頭落到下方圓圈時，點擊對應方向，帶領兩位伴舞完成舞步。電腦也能用方向鍵或 D F J K。</p><p>每首都有簡單、中等、困難三套譜面。金色長條要按住至尾端；同一高度的箭頭需同時按下。困難需要三至四指，包含雙長按配合另外兩指不規則連打。建議將手機平放操作。</p><p>舞台鏡頭跟隨音樂段落切換。暫停時可關閉音樂運鏡或節拍燈效，音符與觸控區不受影響。</p><p>連續 7 次 Excellent 進入 Zone 1，累計 15 次升到 Zone 2。Good 或失誤會中斷連續 Excellent。</p><p>連續失誤 4 次會摔倒，3 秒後才能繼續。倒地期間不計漏拍。按右上角暫停或按 Esc 休息。</p><p>音樂取自 CITYMUS 曲庫，原作 SUPERARE，CC0 1.0。遊戲版每首重新編排為 128 拍。</p>'+btn('close','知道了','知道了','primary')),
  profile:()=>modal(cover(6)+'<h2>我的舞台</h2><p>完成歌曲　'+totalRecordSongs()+' / 10</p><p>最佳連擊　'+Math.max(0,...Object.values(records).concat(Object.values(perDifficulty)).map(r=>r.combo))+'</p><p>收藏歌曲　'+fav.length+'</p>'),
  camera:()=>{cinematic=!cinematic;localStorage.orchidonCamera=cinematic?'cinematic':'fixed';const control=dialog.querySelector('[data-a=camera]');if(control){control.textContent='音樂運鏡：'+(cinematic?'開啟':'關閉');control.setAttribute('aria-pressed',String(cinematic))}},
+ lights:()=>{dynamicLights=!dynamicLights;localStorage.orchidonLights=dynamicLights?'on':'off';const control=dialog.querySelector('[data-a=lights]');if(control){control.textContent='節拍燈效：'+(dynamicLights?'開啟':'關閉');control.setAttribute('aria-pressed',String(dynamicLights))}},
  close:()=>dialog.close(),start,pause,resume,exit:leave
  }
  actions[a]?.()
@@ -184,7 +186,7 @@ function setChain(value){
  $('#charge').style.width=Math.min(100,100*chain/(zone?15:7))+'%'
  if(changed&&zone){
   $('#level').animate([{transform:'scale(1.45)'},{transform:'scale(1)'}],{duration:420})
-  $('#stage').animate([{filter:'brightness(1.5)'},{filter:'brightness(1)'}],{duration:540})
+  // Stage lighting is driven by the audio clock, not a sudden full-screen flash.
  }
 }
 function lockSteps(locked){
@@ -276,7 +278,7 @@ function start(){
   el.innerHTML=(note.length?'<span class="hold-tail"></span><span class="hold-tag">HOLD</span>':'')+icon(arrows[note.dir],33)
   lanes[note.dir].append(el)
  }
- try{draw=stage($('#stage'),{song:idx,bpm,wave:waves[idx],enabled:()=>cinematic})}catch(error){
+ try{draw=stage($('#stage'),{song:idx,bpm,wave:waves[idx],enabled:()=>cinematic,lights:()=>dynamicLights})}catch(error){
   console.error(error);leave();modal('<h2>無法載入 3D 舞台</h2><p>請使用支援 WebGL 2 的瀏覽器，並開啟硬體加速。</p>');return
  }
  draw(0,[0,0],[0,0])
@@ -318,7 +320,6 @@ function tick(){
   if(n.length){const remaining=(n.active?n.end-t:n.length)*beatLength;n.el.style.setProperty('--hold-height',Math.max(0,remaining/travelSeconds()*n.el.parentElement.clientHeight)+'px');n.el.classList.toggle('holding',!!n.active)}
  }
  $('#elapsed').style.width=t/1.28+'%'
- $('#sun').style.transform='scale('+(1+.018*Math.cos(t*2*Math.PI))+')'
  const recovery=hitTime*beatLength>slipAt?Math.max(0,1-(t-hitTime)*beatLength/.12):1
  draw(t,[hitDir,Math.max(0,Math.min(1,(1.1-t+hitTime)*1.8))],backup,
       {age:t*beatLength-slipAt,side:slipSide,recovery,downAge:now-downAt,zone})
@@ -327,8 +328,9 @@ function tick(){
 function pause(){
  if(mode!=='playing')return
  mode='paused';audio.pause();cancelAnimationFrame(frame);resetInputs()
- modal('<h2>已暫停</h2>'+btn('resume','繼續跳舞',icon(Play,18,true)+'繼續跳舞','primary')+'<p>'+btn('camera','切換音樂運鏡','音樂運鏡：'+(cinematic?'開啟':'關閉'))+'</p>'+otherActions(),false)
+ modal('<h2>已暫停</h2>'+btn('resume','繼續跳舞',icon(Play,18,true)+'繼續跳舞','primary')+'<p>'+btn('camera','切換音樂運鏡','音樂運鏡：'+(cinematic?'開啟':'關閉'))+'</p><p>'+btn('lights','切換節拍燈效','節拍燈效：'+(dynamicLights?'開啟':'關閉'))+'</p>'+otherActions(),false)
  dialog.querySelector('[data-a=camera]')?.setAttribute('aria-pressed',String(cinematic))
+ dialog.querySelector('[data-a=lights]')?.setAttribute('aria-pressed',String(dynamicLights))
 }
 function otherActions(){return '<div class="other">'+btn('start','重新挑戰',icon(RotateCcw,18)+'重新挑戰')+btn('exit','回選曲',icon(House,18)+'回選曲')+'</div>'}
 function resume(){dialog.close();mode='playing';for(const n of notes)if(n.active&&!n.done)n.regrabUntil=audio.currentTime+.25;audio.play();tick()}

@@ -3862,17 +3862,43 @@ void main() {
  }
  return {kind,angle,height,target,elevation,turn,glance};
 }
+function lightingCue(beat,options={},shot={},zone=0,steady=false,enabled=true){
+ const b=Math.max(0,Math.min(128,Number(beat)||0)),song=((Number(options.song)||0)%10+10)%10;
+ const bpm=Number(options.bpm)||130, wave=options.wave||[];
+ const palettes=[[0xf4b78b,0x95c8dc],[0xe7adcd,0x93b5f1],[0xaec1ef,0xecc5dd],[0xf1b065,0x8fd6d0],[0xe9b9cb,0xeacda2],[0xe5d39c,0x9fbddf],[0xcbb3f0,0x7fd8d5],[0xe4a27c,0xaab2ef],[0xeebcc9,0xb9d8c3],[0xb5b9ef,0xefc890]];
+ const kicks=[[0,1,2,3],[0,1.5,2,3],[0,1,2,2.75,3.5],[0,2.5],[0,1.5,2.5,3.5],[0,1,2,3],[0,1.5,2,3.5],[0,1.75,2.5],[0,1,2,3.5],[0,1,2,3]][song];
+ const clamp=x=>Math.max(0,Math.min(1,x));
+ const bar=Math.min(31,Math.floor(b/4)),pos=b%4,chorus=(b>=32&&b<64)||b>=96;
+ const energy=wave.length?clamp(((wave[Math.min(wave.length-1,Math.floor(b/128*wave.length))]||0)-10)/45):.5;
+ const mute=[15,16,23].includes(bar);
+ const rounded=(x,d)=>{const v=(x+d)%d;return Math.min(v,d-v)};
+ // Soft beat envelopes, not abrupt flashes; fast tracks use less modulation.
+ const pulse=(d,width)=>Math.exp(-.5*(d/width)**2);
+ const kick= mute?0:Math.max(...kicks.map(k=>pulse(rounded(pos-k,4),.20)));
+ const snare=mute?0:Math.max(...(bpm>155?[2]:[1,3]).map(k=>pulse(rounded(pos-k,4),.23)));
+ const downbeat=pulse(rounded(b,4),.45);
+ const drop=Math.max(pulse(b-32,1.1),pulse(b-96,1.1));
+ const build= [7,15,23].includes(bar)?clamp((pos-1.5)/2.5):0;
+ const slow=.5+.5*Math.sin(b*Math.PI/8+song*.71);
+ const impact=steady?0:(bpm>155?.70:1)*(.54*kick+.22*snare+.24*downbeat);
+ const close=shot.kind==='close',rear=shot.kind==='rear',side=shot.kind==='side'||shot.kind==='low-side';
+ const colors=zone===2?[0xffd38a,0xe99bc9]:zone===1?[0x87e6f1,0xc7b0ed]:palettes[song];
+ const fade=clamp((128-b)/3);
+ if(!enabled)return {key:2,fill:1.05,rim:zone?2.2:.4,ambient:1.15,keyColor:0xfff5ec,fillColor:0xfff7f3,rimColor:colors[1],beam:0,pool:0,sweep:0,spot:0,impact:0,colors};
+ const calm=steady?0:impact;
+ return {key:(close?2.7:rear?1.35:side?1.9:2.05)+.26*calm+.24*energy,fill:(close?1.65:rear?1.1:1.0)+.1*calm,rim:(rear?3.2:close?1.7:1.5)+(zone?1.2:0)+.45*calm+.35*(chorus?1:0),ambient:close?1.27:1.08,keyColor:close?0xfff1df:0xfff5ef,fillColor:colors[0],rimColor:colors[1],beam:clamp((rear?.34:close?.13:chorus?.40:.25)+.13*energy+.11*calm+.10*build+.12*drop)*fade,pool:clamp((close?.15:.29)+.12*calm+.14*drop)*fade,sweep:steady?0:(Math.sin(b*Math.PI/8+song)*13+Math.sin(b*Math.PI/4)*5),spot:close?.55:rear?.22:0,impact:calm,colors};
+}
 let orchidCine_renderer,orchidCine_scene,orchidCine_cam,orchidCine_actors,orchidCine_rim
+let orchidCine_keyLight,orchidCine_fillLight,orchidCine_ambientLight
 function eu(container,options={}){
  if(!orchidCine_renderer){
   orchidCine_renderer=new Fs({antialias:true,alpha:true})
   orchidCine_renderer.setPixelRatio(Math.min(devicePixelRatio,1.6))
   orchidCine_scene=new Ns();orchidCine_cam=new qi(-5,5,4,-.5,.1,50)
   orchidCine_cam.position.set(0,3.1,12);orchidCine_cam.lookAt(0,0,0)
-  orchidCine_scene.add(new Ys(0xfffaff,0xffebee,1.65))
-  for(const [x,y,z,k] of [[4,7,4,2],[-4,4,-3,5]]){
-   let light=new Rr(0xfff5f0,k);light.position.set(x,y,z);orchidCine_scene.add(light)
-  }
+  orchidCine_ambientLight=new Ys(0xfffaff,0xffebee,1.15);orchidCine_scene.add(orchidCine_ambientLight)
+  orchidCine_keyLight=new Rr(0xfff5f0,2);orchidCine_scene.add(orchidCine_keyLight)
+  orchidCine_fillLight=new Rr(0xe9c8d7,1.1);orchidCine_scene.add(orchidCine_fillLight)
   orchidCine_rim=new Rr(0x66fcff,0)
   orchidCine_rim.position.set(2,4,-4);orchidCine_scene.add(orchidCine_rim)
   orchidCine_actors=[-1,0,1].map(s=>Xg(orchidCine_scene,s))
@@ -3881,7 +3907,10 @@ function eu(container,options={}){
  effects.className='particles'
  const ctx=effects.getContext('2d')
  const motionPreference=matchMedia('(prefers-reduced-motion: reduce)')
- container.append(effects,orchidCine_renderer.domElement)
+ const lightLayer=document.createElement('div')
+ lightLayer.className='concert-lights';lightLayer.setAttribute('aria-hidden','true')
+ lightLayer.innerHTML='<i class="concert-beam beam-left"></i><i class="concert-beam beam-right"></i><i class="concert-beam beam-center"></i><i class="concert-pool"></i><i class="concert-spot"></i>'
+ container.append(lightLayer,effects,orchidCine_renderer.domElement)
  let w,h,spread
  return (beat,lead,backup,slip)=>{
   if(w!==container.clientWidth||h!==container.clientHeight){
@@ -3906,11 +3935,27 @@ function eu(container,options={}){
   container.dataset.shot=shot.kind
   orchidCine_actors.forEach((animate,i)=>animate(beat-.04*Math.abs(i-1),...(i===1?lead:backup),spread,i===1?slip:null,shot))
   const zone=slip?.zone||0
-  orchidCine_rim.color.setHex(zone===2?0xff8b26:0x33eeff)
-  orchidCine_rim.intensity=zone?(4+zone*2+(reduce?0:Math.cos(beat*Math.PI*2))):0
+  const lightsOn=options.lights?.()!==false, steady=reduce||down
+  const light=lightingCue(beat,options,shot,zone,steady,lightsOn)
+  // Camera-relative three-point lighting: key/fill illuminate the visible side;
+  // the rim is behind the performer even when the camera moves behind them.
+  const direction=shot.angle, sx=Math.sin(direction),cz=Math.cos(direction)
+  orchidCine_keyLight.position.set(4*cz+5*sx,shot.kind==='close'?5.2:7,5*cz-4*sx)
+  orchidCine_fillLight.position.set(-4*cz+3*sx,4.1,3*cz+4*sx)
+  orchidCine_rim.position.set(2*cz-5*sx,5,-5*cz-2*sx)
+  orchidCine_keyLight.color.setHex(light.keyColor);orchidCine_fillLight.color.setHex(light.fillColor);orchidCine_rim.color.setHex(light.rimColor)
+  orchidCine_keyLight.intensity=light.key;orchidCine_fillLight.intensity=light.fill;orchidCine_rim.intensity=light.rim;orchidCine_ambientLight.intensity=light.ambient
+  container.dataset.lights=lightsOn?'on':'off'
+  const styles=lightLayer.style,toHex=n=>'#'+n.toString(16).padStart(6,'0')
+  styles.setProperty('--light-a',toHex(light.colors[0]));styles.setProperty('--light-b',toHex(light.colors[1]))
+  styles.setProperty('--beam-strength',light.beam.toFixed(3));styles.setProperty('--pool-strength',light.pool.toFixed(3))
+  styles.setProperty('--spot-strength',light.spot.toFixed(3));styles.setProperty('--light-sweep',light.sweep.toFixed(2)+'deg')
+  styles.setProperty('--beat-glow',light.impact.toFixed(3))
+  container.style.setProperty('--stage-beat-scale',String(1+.015*light.impact))
+  if(!lightsOn||steady)container.dataset.steady='true';else delete container.dataset.steady
   ctx.clearRect(0,0,w,h)
   if(zone){
-   const clock=reduce?0:beat
+   const clock=steady||!lightsOn?0:beat
    for(let i=0;i<(zone===1?42:96);i++){
     const u=(i*.618+clock*(.018+.005*(i%6)))%1
     const x=w*((i*.309017+.03*Math.sin(i+clock*.21))%1),y=h*(1-u)
@@ -3958,6 +4003,7 @@ const genres=['全部','Sport','Rock','Crooner','Old Tokyo','New York','Taipei D
 const level=['','簡單','中等','困難']
 let difficulty=2
 let cinematic=localStorage.orchidonCamera!=='fixed'
+let dynamicLights=localStorage.orchidonLights!=='off'
 const perDifficulty=JSON.parse(localStorage.orchidonRecordsV1||'{}')
 const recordFor=id=>perDifficulty[id+':'+difficulty]
 const hasRecord=id=>!!records[id]||[1,2,3].some(d=>perDifficulty[id+':'+d])
@@ -4059,9 +4105,10 @@ document.addEventListener('click',e=>{
  const actions={
  prev:()=>shift(-1),next:()=>shift(1),play:toggle,home,
  volume:()=>{audio.muted=!audio.muted;tools()},
- help:()=>modal('<h2>玩法說明</h2><p>左右滑動封面選曲，點播放鍵試聽。選好後按「開始跳舞」。</p><p>箭頭落到下方圓圈時，點擊對應方向，帶領兩位伴舞完成舞步。電腦也能用方向鍵或 D F J K。</p><p>每首都有簡單、中等、困難三套譜面。金色長條要按住至尾端；同一高度的箭頭需同時按下。困難需要三至四指，包含雙長按配合另外兩指不規則連打。建議將手機平放操作。</p><p>舞台鏡頭跟隨音樂段落切換。暫停時可關閉音樂運鏡，音符與觸控區不受鏡頭影響。</p><p>連續 7 次 Excellent 進入 Zone 1，累計 15 次升到 Zone 2。Good 或失誤會中斷連續 Excellent。</p><p>連續失誤 4 次會摔倒，3 秒後才能繼續。倒地期間不計漏拍。按右上角暫停或按 Esc 休息。</p><p>音樂取自 CITYMUS 曲庫，原作 SUPERARE，CC0 1.0。遊戲版每首重新編排為 128 拍。</p>'+btn('close','知道了','知道了','primary')),
+ help:()=>modal('<h2>玩法說明</h2><p>左右滑動封面選曲，點播放鍵試聽。選好後按「開始跳舞」。</p><p>箭頭落到下方圓圈時，點擊對應方向，帶領兩位伴舞完成舞步。電腦也能用方向鍵或 D F J K。</p><p>每首都有簡單、中等、困難三套譜面。金色長條要按住至尾端；同一高度的箭頭需同時按下。困難需要三至四指，包含雙長按配合另外兩指不規則連打。建議將手機平放操作。</p><p>舞台鏡頭跟隨音樂段落切換。暫停時可關閉音樂運鏡或節拍燈效，音符與觸控區不受影響。</p><p>連續 7 次 Excellent 進入 Zone 1，累計 15 次升到 Zone 2。Good 或失誤會中斷連續 Excellent。</p><p>連續失誤 4 次會摔倒，3 秒後才能繼續。倒地期間不計漏拍。按右上角暫停或按 Esc 休息。</p><p>音樂取自 CITYMUS 曲庫，原作 SUPERARE，CC0 1.0。遊戲版每首重新編排為 128 拍。</p>'+btn('close','知道了','知道了','primary')),
  profile:()=>modal(cover(6)+'<h2>我的舞台</h2><p>完成歌曲　'+totalRecordSongs()+' / 10</p><p>最佳連擊　'+Math.max(0,...Object.values(records).concat(Object.values(perDifficulty)).map(r=>r.combo))+'</p><p>收藏歌曲　'+fav.length+'</p>'),
  camera:()=>{cinematic=!cinematic;localStorage.orchidonCamera=cinematic?'cinematic':'fixed';const control=dialog.querySelector('[data-a=camera]');if(control){control.textContent='音樂運鏡：'+(cinematic?'開啟':'關閉');control.setAttribute('aria-pressed',String(cinematic))}},
+ lights:()=>{dynamicLights=!dynamicLights;localStorage.orchidonLights=dynamicLights?'on':'off';const control=dialog.querySelector('[data-a=lights]');if(control){control.textContent='節拍燈效：'+(dynamicLights?'開啟':'關閉');control.setAttribute('aria-pressed',String(dynamicLights))}},
  close:()=>dialog.close(),start,pause,resume,exit:leave
  }
  actions[a]?.()
@@ -4129,7 +4176,7 @@ function setChain(value){
  $('#charge').style.width=Math.min(100,100*chain/(zone?15:7))+'%'
  if(changed&&zone){
   $('#level').animate([{transform:'scale(1.45)'},{transform:'scale(1)'}],{duration:420})
-  $('#stage').animate([{filter:'brightness(1.5)'},{filter:'brightness(1)'}],{duration:540})
+  // Stage lighting is driven by the audio clock, not a sudden full-screen flash.
  }
 }
 function lockSteps(locked){
@@ -4221,7 +4268,7 @@ function start(){
   el.innerHTML=(note.length?'<span class="hold-tail"></span><span class="hold-tag">HOLD</span>':'')+icon(arrows[note.dir],33)
   lanes[note.dir].append(el)
  }
- try{draw=stage($('#stage'),{song:idx,bpm,wave:waves[idx],enabled:()=>cinematic})}catch(error){
+ try{draw=stage($('#stage'),{song:idx,bpm,wave:waves[idx],enabled:()=>cinematic,lights:()=>dynamicLights})}catch(error){
   console.error(error);leave();modal('<h2>無法載入 3D 舞台</h2><p>請使用支援 WebGL 2 的瀏覽器，並開啟硬體加速。</p>');return
  }
  draw(0,[0,0],[0,0])
@@ -4263,7 +4310,6 @@ function tick(){
   if(n.length){const remaining=(n.active?n.end-t:n.length)*beatLength;n.el.style.setProperty('--hold-height',Math.max(0,remaining/travelSeconds()*n.el.parentElement.clientHeight)+'px');n.el.classList.toggle('holding',!!n.active)}
  }
  $('#elapsed').style.width=t/1.28+'%'
- $('#sun').style.transform='scale('+(1+.018*Math.cos(t*2*Math.PI))+')'
  const recovery=hitTime*beatLength>slipAt?Math.max(0,1-(t-hitTime)*beatLength/.12):1
  draw(t,[hitDir,Math.max(0,Math.min(1,(1.1-t+hitTime)*1.8))],backup,
       {age:t*beatLength-slipAt,side:slipSide,recovery,downAge:now-downAt,zone})
@@ -4272,8 +4318,9 @@ function tick(){
 function pause(){
  if(mode!=='playing')return
  mode='paused';audio.pause();cancelAnimationFrame(frame);resetInputs()
- modal('<h2>已暫停</h2>'+btn('resume','繼續跳舞',icon(Play,18,true)+'繼續跳舞','primary')+'<p>'+btn('camera','切換音樂運鏡','音樂運鏡：'+(cinematic?'開啟':'關閉'))+'</p>'+otherActions(),false)
+ modal('<h2>已暫停</h2>'+btn('resume','繼續跳舞',icon(Play,18,true)+'繼續跳舞','primary')+'<p>'+btn('camera','切換音樂運鏡','音樂運鏡：'+(cinematic?'開啟':'關閉'))+'</p><p>'+btn('lights','切換節拍燈效','節拍燈效：'+(dynamicLights?'開啟':'關閉'))+'</p>'+otherActions(),false)
  dialog.querySelector('[data-a=camera]')?.setAttribute('aria-pressed',String(cinematic))
+ dialog.querySelector('[data-a=lights]')?.setAttribute('aria-pressed',String(dynamicLights))
 }
 function otherActions(){return '<div class="other">'+btn('start','重新挑戰',icon(RotateCcw,18)+'重新挑戰')+btn('exit','回選曲',icon(House,18)+'回選曲')+'</div>'}
 function resume(){dialog.close();mode='playing';for(const n of notes)if(n.active&&!n.done)n.regrabUntil=audio.currentTime+.25;audio.play();tick()}
