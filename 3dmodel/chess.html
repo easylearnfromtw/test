@@ -2,7 +2,7 @@
 <html lang="zh-Hant"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#263157"><link rel="icon" href="data:,">
-<title>藍晶棋局 · 西洋棋</title>
+<title>ROAM · 西洋棋</title>
 <style>
 nav{display:flex;border-radius:25px;gap:3px;padding:4px;background:#fffaf2;border:1px solid #ded6ca;font:600 14px Arial,sans-serif;position:absolute;left:50%;transform:translateX(-50%)}
 nav a{padding:9px 23px;text-decoration:none;color:inherit;border-radius:30px;white-space:nowrap}
@@ -413,7 +413,7 @@ body:not(.looking) section{height:100%;width:100%;max-height:calc(91vw + 112px);
  #matchBar #turnMeta{grid-area:2/1/3/3}
  #miniBoard{width:152px}
 }
-header .logo{font:bold 22px Georgia;letter-spacing:.3px;gap:7px;color:#10194a}
+header .logo{font:800 22px system-ui,sans-serif;letter-spacing:.095em;gap:7px;color:#10194a}
 #rookMark{width:33px;height:35px}
 #city{display:flex;align-items:center;gap:7px;height:39px;padding:0 16px;border-radius:40px;background:#fff;
  border:1px solid #b2cbef;font:800 12px Arial;letter-spacing:1px;color:#193567}
@@ -464,7 +464,11 @@ header .logo{font:bold 22px Georgia;letter-spacing:.3px;gap:7px;color:#10194a}
  #rookMark{width:25px}
  #openingGuide{padding-top:13px}
 }
-@media(max-width:355px){header .logo{font-size:0}#gameMenu #log{font-size:12px}}
+@media(max-width:355px){
+ header .logo{font-size:14px;letter-spacing:.055em}
+ header .logo #rookMark{width:21px!important}
+ header #city{padding-inline:7px}
+ #gameMenu #log{font-size:12px}}
 /* Shared optical surface, with a solid base on browsers without backdrop blur. */
 :root{
  --glass-base:#eef4ff;
@@ -611,11 +615,14 @@ dialog[id] :is(#metrics summary,#sourceCard a,#metrics a,#stepNote),#musicBox a{
  #openingGuide #chapters button,#gameMenu #follow button{font-size:12px}
  #openingGuide #linePrev,#openingGuide #lineNext{height:34px;width:34px}
 }
-@keyframes lensIn{from{opacity:0;transform:translateY(10px) scale(.945)}65%{opacity:1;transform:translateY(-1px) scale(1.006)}to{opacity:1;transform:none}}
+#gameMenu #gameTitle{font:800 22px system-ui,sans-serif;letter-spacing:.095em}
+dialog[id]{transform-origin:center}
+dialog[data-closing]>*{pointer-events:none}
 @keyframes dimIn{from{opacity:0}to{opacity:1}}
+@keyframes dimOut{from{opacity:1}to{opacity:0}}
 @media(prefers-reduced-motion:no-preference){
- dialog[id][open]{animation:lensIn .3s cubic-bezier(.22,.75,.32,1)}
- dialog[id][open]::backdrop{animation:dimIn .2s ease-out}
+ dialog[id][open]::backdrop{animation:dimIn .32s ease-out}
+ dialog[id][data-closing]::backdrop{animation:dimOut .31s ease-in-out both}
 }
 @media(prefers-reduced-motion:reduce){
  dialog[id] *,dialog[id] *::before{transition:none}
@@ -626,7 +633,7 @@ dialog[id] :is(#metrics summary,#sourceCard a,#metrics a,#stepNote),#musicBox a{
 }
 </style></head><body>
 <div id="sky" aria-hidden="true"></div>
-<header><div class="logo"><svg id="rookMark" viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" d="M7 28H25V24L22 21V13L26 10V4H21V8H18V4H14V8H11V4H6V10L10 13V21L7 24Z"/><path d="M10 13H22M9 22H23" stroke="#9dccff" stroke-width="2"/></svg>藍晶棋局</div>
+<header><div class="logo"><svg id="rookMark" viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" d="M7 28H25V24L22 21V13L26 10V4H21V8H18V4H14V8H11V4H6V10L10 13V21L7 24Z"/><path d="M10 13H22M9 22H23" stroke="#9dccff" stroke-width="2"/></svg>ROAM</div>
 <button id="city" aria-label="CITYMUS 音樂播放器" aria-haspopup="dialog"><svg viewBox="0 0 24 24"><path d="M8 18V6L21 3V16M8 10L21 7"/><ellipse cx="5" cy="18" rx="3" ry="2.5"/><ellipse cx="18" cy="16" rx="3" ry="2.5"/></svg>CITYMUS</button>
 <div class="tools">
 <button id="sound" title="音效" aria-label="音效" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M3 9H7L12 5V19L7 15H3Z"/><path id="waves" d="M16 8Q20 12 16 16M19 5Q26 12 19 19"/></svg></button>
@@ -670,7 +677,7 @@ dialog[id] :is(#metrics summary,#sourceCard a,#metrics a,#stepNote),#musicBox a{
 <div id="musicInfo" role="status"></div>
 </dialog>
 <dialog id="gameMenu" aria-labelledby="gameTitle">
-<div class="row menuTitle"><h1 id="gameTitle">藍晶棋局</h1>
+<div class="row menuTitle"><h1 id="gameTitle">ROAM</h1>
 <a id="collection" href="#set"><svg viewBox="0 0 24 24"><path d="M3 6l5 3 4-6 4 6 5-3-2 11H5ZM6 21H18"/></svg>棋子圖鑑</a>
 <button id="dismiss" aria-label="關閉選單"><svg viewBox="0 0 24 24"><path d="M6 6L18 18M18 6L6 18"/></svg></button></div>
 <div class="row" id="players">
@@ -1699,8 +1706,8 @@ player.onended=() =>switchSong(trackIndex+1,true);
 player.onplay=()=>$('city').classList.add('playing');
 player.onpause=()=>$('city').classList.remove('playing');
 player.onerror=()=>{$('musicInfo').textContent='此音源無法載入，請切歌或前往 CITYMUS。'};
-$('city').onclick=()=>$('musicBox').showModal();
-$('musicClose').onclick=()=>$('musicBox').close();
+$('city').onclick=()=>reveal($('musicBox'),$('city'));
+$('musicClose').onclick=()=>dismiss($('musicBox'));
 player.volume=.38;switchSong(0);
 fetch(cityHome+'remote-audio-map.js').then(r=>r.text()).then(s=>{
  const map=JSON.parse(s.slice(s.indexOf('{'),s.lastIndexOf('}')+1));
@@ -1976,9 +1983,9 @@ function stamp(el,m){
  const icon=document.createElement('b');icon.textContent=symbol;
  el.replaceChildren(icon,String(precision(m,r)));
 
- el.onclick=()=>showReview(m)
+ el.onclick=()=>showReview(m,el)
 }
-function showReview(move){
+function showReview(move,trigger){
  const r=reviews.get(move);
  if(!r)return;
  const name=gradeName(move,r),[icon,label,color]=grades[name];
@@ -1997,11 +2004,11 @@ function showReview(move){
  lesson.hidden=!related;
  if(related){
   lesson.textContent=related[1]+' · 看名局 ›';
-  lesson.onclick=()=>showGuide(openingCount+related[0])
+  lesson.onclick=()=>showGuide(openingCount+related[0],lesson)
  }
- if(!$('reviewBox').open)$('reviewBox').showModal()
+ reveal($('reviewBox'),trigger)
 }
-$('closeReview').onclick=()=>$('reviewBox').close();
+$('closeReview').onclick=()=>dismiss($('reviewBox'));
 let notified,stampTimer;
 function showReviews(){
  const move=history.at(-1);
@@ -2108,6 +2115,83 @@ function rebuild(){
  if(flight)prepareSpecial(flight);
  dirty=true
 }
+const reduce=matchMedia('(prefers-reduced-motion: reduce)');
+// Animate only the modal surface. Keep native focus handling, scrolling and
+// the full-size layout intact, even for a dialog opened from another dialog.
+const panes=new WeakMap();
+function sourceRect(source){
+ const r=source?.getBoundingClientRect?.()||source;
+ return r?.width&&r.height?r:null
+}
+function glassFrames(pane,source){
+ const box=pane.getBoundingClientRect();
+ const dx=source.left+source.width/2-(box.left+box.width/2);
+ const dy=source.top+source.height/2-(box.top+box.height/2);
+ const radius=parseFloat(getComputedStyle(pane).borderTopLeftRadius);
+ // Correct for nonuniform scale so corners stay circular throughout the morph.
+ return [0,.06,.15,.3,.5,.75,1].map(t=>{
+  const x=t+(1-t)*source.width/box.width;
+  const y=t+(1-t)*source.height/box.height;
+  const r=Math.min(radius,box.width*x/2,box.height*y/2);
+  return {
+   offset:t,transform:`translate(${dx*(1-t)}px,${dy*(1-t)}px) scale(${x},${y})`,
+   borderRadius:`${r/x}px / ${r/y}px`,opacity:t===0 ? .35 : 1
+  }
+ })
+}
+function reveal(pane,trigger){
+ if(pane.open)return;
+ const rect=sourceRect(trigger);
+ const state={trigger,rect,animations:[]};
+ panes.set(pane,state);
+ pane.showModal();
+ if(!rect||reduce.matches||!pane.animate)return;
+ const duration=470;
+ const surface=pane.animate(glassFrames(pane,rect),{duration,easing:'cubic-bezier(.27,.56,.18,1)'});
+ const contents=Array.from(pane.children,child=>child.animate(
+  [{opacity:0},{opacity:0,offset:.21},{opacity:1,offset:.72},{opacity:1}],{duration}
+ ));
+ state.animations=state.opening=[surface,...contents];
+ surface.onfinish=()=>{state.opening=null}
+}
+function dismiss(pane,after){
+ const state=panes.get(pane);
+ if(!pane.open||state?.closing)return;
+ const finish=()=>{
+  if(panes.get(pane)!==state||!pane.open)return;
+  clearPane(pane);
+  after?.()
+ };
+ // Re-read the trigger after tab changes, scrolling or device rotation.
+ // The saved rectangle covers move badges rebuilt during analysis.
+ const rect=sourceRect(state?.trigger)||state?.rect;
+ if(!rect||reduce.matches||!pane.animate){finish();return}
+ state.closing=true;
+ pane.setAttribute('data-closing','');
+ if(state.opening){
+  const [surface]=state.opening;
+  surface.onfinish=finish;
+  if(!surface.currentTime){finish();return}
+  for(const a of state.opening){a.playbackRate=-1.5;a.play()}
+  return
+ }
+ const frames=glassFrames(pane,rect).reverse().map(f=>({...f,offset:1-f.offset}));
+ const surface=pane.animate(frames,{duration:315,easing:'cubic-bezier(.4,0,.23,1)',fill:'forwards'});
+ state.animations=[surface,...Array.from(pane.children,child=>child.animate([{opacity:1},{opacity:0}],{duration:125,fill:'forwards'}))];
+ surface.onfinish=finish
+}
+function clearPane(pane){
+ for(const a of panes.get(pane)?.animations||[])a.cancel();
+ panes.delete(pane);
+ pane.removeAttribute('data-closing');
+ pane.close()
+}
+for(const pane of document.querySelectorAll('dialog')){
+ pane.addEventListener('cancel',e=>{e.preventDefault();dismiss(pane)});
+ pane.addEventListener('click',e=>{
+  if(pane.hasAttribute('data-closing')){e.preventDefault();e.stopImmediatePropagation()}
+ },true)
+}
 // Keep the highlight on the glass, independent of the scrolling content.
 const highlights=matchMedia('(any-pointer:fine) and (prefers-reduced-motion:no-preference)');
 for(const pane of document.querySelectorAll('dialog')){
@@ -2136,15 +2220,15 @@ const tabs=[...$('tabs').children];
 let panel=0,logPage=0;
 const menu=$('gameMenu');
 $('more').onclick=()=>{
- menu.showModal();$('more').setAttribute('aria-expanded',true);
+ reveal(menu,$('more'));$('more').setAttribute('aria-expanded',true);
  tabs[panel].focus({preventScroll:true})
 };
-$('dismiss').onclick=()=>menu.close();
+$('dismiss').onclick=()=>dismiss(menu);
 menu.onclose=()=>$('more').setAttribute('aria-expanded',false);
 menu.addEventListener('click',e=>{
  if(e.target!==menu)return;
  const r=menu.getBoundingClientRect();
- if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)menu.close()
+ if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dismiss(menu)
 });
 function switchPanel(i,focus=false){
  panel=(i+tabs.length)%tabs.length;
@@ -2573,11 +2657,11 @@ function loadLesson(index){
  });
  lessonPosition();guide.scrollTop=0
 }
-function showGuide(index){
+function showGuide(index,trigger=$('openGuide')){
  loadLesson(index);
- guide.showModal();guide.scrollTop=0
+ reveal(guide,trigger);guide.scrollTop=0
 }
-$('openGuide').onclick=$('guideLink').onclick=()=>showGuide(recommended);
+$('openGuide').onclick=$('guideLink').onclick=e=>showGuide(recommended,e.currentTarget);
 guide.onclose=()=>{
  if(['#sicilian','#tactics','#endgame'].includes(location.hash))window.history.replaceState(null,'',location.pathname+location.search)
 };
@@ -2585,11 +2669,11 @@ picker.onchange=()=>loadLesson(+picker.value);
 $('backToLine').onclick=()=>loadLesson(identified.index);
 $('linePrev').onclick=()=>{if(step>0){step--;lessonPosition()}};
 $('lineNext').onclick=()=>{if(step<steps.length){step++;lessonPosition()}};
-$('closeGuide').onclick=()=>guide.close();
+$('closeGuide').onclick=()=>dismiss(guide);
 guide.addEventListener('click',e=>{
  if(e.target!==guide)return;
  const r=guide.getBoundingClientRect();
- if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)guide.close()
+ if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dismiss(guide)
 });
 guide.onkeydown=e=>{
  if(e.target===picker)return;
@@ -2636,7 +2720,7 @@ function summary(){
 }
 // Move the piece from the mover's seat, then hand the board to the next side.
 let orbit=null,reply=null,readyAt=0,aiGeneration=0;
-const reduce=matchMedia('(prefers-reduced-motion: reduce)');
+
 const seat=()=>mode===1?0:mode===2?PI:!result&&game.turn()==='b'?PI:0;
 function viewUI(){
  const front=cos(yaw)<0?'黑方':'白方';
@@ -2708,16 +2792,16 @@ function play(m){
  rebuild();report();faceTurn();think()
 }
 function clearSelection(){selected=null;options=[];rebuild();report()}
-function choose(s){
+function choose(s,pointer){
  if(result||flight||orbit||game.turn()!=='w')return;
  const m=options.find(o=>o.to===s);
  if(m?.promotion){
   $('prompt').textContent='選擇升變棋子';$('confirm').hidden=true;$('promote').hidden=false;
   $('promote').replaceChildren();
   for(const [piece,name] of Object.entries({q:'后',r:'車',b:'象',n:'馬'})){
-   const b=document.createElement('button');b.textContent=name;b.onclick=()=>{$('modal').close();play({from:m.from,to:s,promotion:piece})};$('promote').append(b)
+   const b=document.createElement('button');b.textContent=name;b.onclick=()=>{dismiss($('modal'),()=>play({from:m.from,to:s,promotion:piece}))};$('promote').append(b)
   }
-  $('modal').showModal()
+  reveal($('modal'),{left:pointer.clientX-16,top:pointer.clientY-16,width:32,height:32})
  }else if(m)play(m);
  else if(s&&game.get(s)?.color==='w'&&s!==selected){
   selected=s;options=game.moves({square:s,verbose:true});rebuild();report()
@@ -2729,14 +2813,15 @@ $('undo').onclick=()=>{
  logPage=Math.max(0,Math.floor((history.length-1)/10));clearSelection();resetReviews();faceTurn()
 };
 $('restart').onclick=()=>{
- menu.close();
- if(!history.length){clearSelection();$('reset').click();return}
+ if(!history.length){dismiss(menu);clearSelection();$('reset').click();return}
  $('prompt').textContent='要重新開始對局嗎？';$('confirm').hidden=false;$('promote').hidden=true;
- cancelAI();$('modal').showModal()
+ cancelAI();reveal($('modal'),$('restart'))
 };
-$('no').onclick=()=>$('modal').close();
+$('no').onclick=()=>dismiss($('modal'));
 $('modal').onclose=()=>{if(game.turn()==='b'&&!result)think()};
-$('yes').onclick=()=>{cancelAI();flight=null;game.reset();history=[];clearSelection();resetReviews();$('modal').close();$('reset').click()};
+$('yes').onclick=()=>dismiss($('modal'),()=>{
+ cancelAI();flight=null;game.reset();history=[];clearSelection();resetReviews();dismiss(menu);$('reset').click()
+});
 function updateLevel(){
  $('power').value=level;
  $('powerText').value=level;
@@ -2803,7 +2888,7 @@ canvas.onpointermove=e=>{
 canvas.onpointerup=e=>{
  if(start&&Math.hypot(start.clientX-e.clientX,start.clientY-e.clientY)<=6){
   if(browsing)inspectPiece(e);
-  else choose(hit(e))
+  else choose(hit(e),e)
  }
  start=null;points.delete(e.pointerId)
 };
@@ -2868,8 +2953,8 @@ function frame(now){
 }
 logPage=Math.max(0,Math.floor((history.length-1)/10));rebuild();report();faceTurn(true);resetReviews();think();$('load').remove();
 function linkedView(){
- if(guide.open)guide.close();
- if(menu.open)menu.close();
+ // URL changes can immediately replace one modal with another.
+ for(const pane of document.querySelectorAll('dialog[open]'))clearPane(pane);
  if(browsing){proof.dispose();inkLayer.dispose()}
  browsing=location.hash==='#set';
  document.body.classList.toggle('looking',browsing);
