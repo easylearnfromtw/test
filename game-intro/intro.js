@@ -3,6 +3,7 @@
   const script = document.currentScript;
   const source = new URL('orcild.mp4', script.src).href;
   let current;
+  const autoplayOnly = script.hasAttribute('data-autoplay-only');
   function play({ muted = false } = {}) {
     if (current) return current;
     let resolve;
@@ -28,7 +29,7 @@
       </style>
       <dialog aria-label="ORCHID 片頭">
         <video playsinline webkit-playsinline preload="auto" disablepictureinpicture aria-label="ORCHID 標誌"></video>
-        <button id="sound" hidden>開啟聲音</button>
+        ${autoplayOnly ? '' : '<button id="sound" hidden>開啟聲音</button>'}
         <button id="skip" part="skip">略過</button>
       </dialog>`;
     const dialog = root.querySelector('dialog'), film = root.querySelector('video');
@@ -100,7 +101,7 @@
       event.preventDefault();
       finish(event);
     };
-    sound.onclick = () => {
+    if (sound) sound.onclick = () => {
       film.muted = muted;
       sound.hidden = true;
       film.play().catch(finish);
@@ -112,6 +113,11 @@
     function blocked(error) {
       if (current !== done || leaving) return;
       if (error.name !== 'NotAllowedError') { finish(); return }
+      if (autoplayOnly) {
+        if (!film.muted) { film.muted = true; film.play().catch(blocked); }
+        else finish({type:'error'});
+        return;
+      }
       sound.hidden = false;
       if (!film.muted) {
         film.muted = true;

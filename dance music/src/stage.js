@@ -5,20 +5,23 @@ const ink=0x171620,trim=0xfaf6ef,skin=0x7b7172,red=0xff3d24,hair=0x100e18
 function group(parent,x=0,y=0,z=0){
  let g=new T.Group();parent.add(g);g.position.set(x,y,z);return g
 }
-const sphere=new T.SphereGeometry(1,20,16)
+const sphere=new T.SphereGeometry(1,16,12)
+const sharedMaterials=new Map(),sharedGeometry=new Map()
+function cachedGeometry(key,create){if(!sharedGeometry.has(key))sharedGeometry.set(key,create());return sharedGeometry.get(key)}
 function mesh(p,g,c,x=0,y=0,z=0){
- const m=new T.Mesh(g,new T.MeshStandardMaterial({color:c,roughness:.74,side:T.DoubleSide}))
+ if(!sharedMaterials.has(c))sharedMaterials.set(c,new T.MeshStandardMaterial({color:c,roughness:.74,side:T.DoubleSide}))
+ const m=new T.Mesh(g,sharedMaterials.get(c))
  p.add(m);m.position.set(x,y,z);return m
 }
 function egg(p,c,x,y,z,w,h,d){
  let m=mesh(p,sphere,c,x,y,z);m.scale.set(w,h,d);return m
 }
 function form(p,c,points,depth=1){
- const m=mesh(p,new T.LatheGeometry(points.map(([y,r])=>new T.Vector2(r,y)),24),c)
+ const m=mesh(p,cachedGeometry('lathe'+JSON.stringify(points),()=>new T.LatheGeometry(points.map(([y,r])=>new T.Vector2(r,y)),18)),c)
  m.scale.z=depth;return m
 }
 function strand(p,c,points,r){
- return mesh(p,new T.TubeGeometry(new T.CatmullRomCurve3(points.map(a=>vec(...a))),16,r,7,false),c)
+ return mesh(p,cachedGeometry('tube'+JSON.stringify([points,r]),()=>new T.TubeGeometry(new T.CatmullRomCurve3(points.map(a=>vec(...a))),12,r,6,false)),c)
 }
 function aim(m,a,b){
  const delta=b.clone().sub(a)
@@ -91,7 +94,7 @@ function model(scene,side){
   arms.push({s,sleeve,fore,hand})
  }
  const shadow=mesh(root,new T.CircleGeometry(1,40),ink)
- shadow.scale.set(.98,.255,1);shadow.rotation.x=-Math.PI/2;shadow.material.transparent=true;shadow.material.opacity=.23
+ shadow.scale.set(.98,.255,1);shadow.rotation.x=-Math.PI/2;shadow.material=shadow.material.clone();shadow.material.transparent=true;shadow.material.opacity=.23
  let pose=[0,0,0,0],last=0
  return function(t,move,power,spread,slip,cue){
   const dt=Math.min(.08,Math.abs(t-last));last=t
@@ -267,12 +270,20 @@ function lightingCue(beat,options={},shot={},zone=0,steady=false,enabled=true){
  const calm=steady?0:impact;
  return {key:(close?2.7:rear?1.35:side?1.9:2.05)+.26*calm+.24*energy,fill:(close?1.65:rear?1.1:1.0)+.1*calm,rim:(rear?3.2:close?1.7:1.5)+(zone?1.2:0)+.45*calm+.35*(chorus?1:0),ambient:close?1.27:1.08,keyColor:close?0xfff1df:0xfff5ef,fillColor:colors[0],rimColor:colors[1],beam:clamp((rear?.34:close?.13:chorus?.40:.25)+.13*energy+.11*calm+.10*build+.12*drop)*fade,pool:clamp((close?.15:.29)+.12*calm+.14*drop)*fade,sweep:steady?0:(Math.sin(b*Math.PI/8+song)*13+Math.sin(b*Math.PI/4)*5),spot:close?.55:rear?.22:0,impact:calm,colors};
 }
+function renderScale(state,ms,maxScale,minScale){
+ if(!Number.isFinite(ms)||ms<=0||ms>100)return state;
+ state.avg=state.avg*.92+ms*.08;
+ if(state.avg>20.5){state.slow++;state.fast=0}else if(state.avg<17.6){state.fast++;state.slow=0}else{state.slow=0;state.fast=0}
+ if(state.slow>=28){state.scale=Math.max(minScale,Math.round((state.scale-.15)*100)/100);state.slow=0;state.fast=0}
+ if(state.fast>=180){state.scale=Math.min(maxScale,Math.round((state.scale+.1)*100)/100);state.fast=0;state.slow=0}
+ return state;
+}
 let renderer,scene,cam,actors,rim
 let keyLight,fillLight,ambientLight
 export function stage(container,options={}){
  if(!renderer){
-  renderer=new T.WebGLRenderer({antialias:true,alpha:true})
-  renderer.setPixelRatio(Math.min(devicePixelRatio,1.6))
+  renderer=new T.WebGLRenderer({antialias:true,alpha:true,powerPreference:'high-performance'})
+  renderer.setPixelRatio(1)
   scene=new T.Scene();cam=new T.OrthographicCamera(-5,5,4,-.5,.1,50)
   cam.position.set(0,3.1,12);cam.lookAt(0,0,0)
   ambientLight=new T.HemisphereLight(0xfffaff,0xffebee,1.15);scene.add(ambientLight)
@@ -290,17 +301,22 @@ export function stage(container,options={}){
  lightLayer.className='concert-lights';lightLayer.setAttribute('aria-hidden','true')
  lightLayer.innerHTML='<i class="concert-beam beam-left"></i><i class="concert-beam beam-right"></i><i class="concert-beam beam-center"></i><i class="concert-pool"></i><i class="concert-spot"></i>'
  container.append(lightLayer,effects,renderer.domElement)
- let w,h,spread
+ let w,h,spread,scaleApplied=0,lastFrame=0,lastFx=-Infinity,lastFxZone=-1,lastFxSteady=null,lastLight=-Infinity,lastLightSignature=''
+ const maxScale=Math.min(devicePixelRatio||1,1.5),minScale=Math.min(maxScale,.8)
+ const quality={scale:Math.min(maxScale,1.2),avg:16.7,slow:0,fast:0}
+ const cssCache=new Map()
+ const write=(target,key,value)=>{const k=(target===container.style?'stage:':'light:')+key;if(cssCache.get(k)!==value){target.setProperty(key,value);cssCache.set(k,value)}}
  return (beat,lead,backup,slip)=>{
+  const frameNow=performance.now();if(lastFrame)renderScale(quality,frameNow-lastFrame,maxScale,minScale);lastFrame=frameNow
   if(w!==container.clientWidth||h!==container.clientHeight){
    w=container.clientWidth;h=container.clientHeight
    if(!w||!h)return
    let height=Math.max(4.52,7.5*h/w),width=height*w/h
    spread=Math.min(2.85,width*.278)
-   renderer.setSize(w,h)
-   effects.width=w;effects.height=h
+   scaleApplied=0;effects.width=w;effects.height=h;lastFx=-Infinity
   }
   if(!w||!h)return
+  if(scaleApplied!==quality.scale){scaleApplied=quality.scale;renderer.setPixelRatio(scaleApplied);renderer.setSize(w,h);container.dataset.renderScale=scaleApplied.toFixed(2)}
   const reduce=motionPreference.matches
   const fixed=reduce||options.enabled?.()===false
   const down=(slip?.downAge??10)<3
@@ -315,6 +331,9 @@ export function stage(container,options={}){
   actors.forEach((animate,i)=>animate(beat-.04*Math.abs(i-1),...(i===1?lead:backup),spread,i===1?slip:null,shot))
   const zone=slip?.zone||0
   const lightsOn=options.lights?.()!==false, steady=reduce||down
+  const lightSignature=shot.kind+':'+zone+':'+steady+':'+lightsOn
+  if(frameNow-lastLight>=32||lastLightSignature!==lightSignature){
+  lastLight=frameNow;lastLightSignature=lightSignature
   const light=lightingCue(beat,options,shot,zone,steady,lightsOn)
   // Camera-relative three-point lighting: key/fill illuminate the visible side;
   // the rim is behind the performer even when the camera moves behind them.
@@ -326,16 +345,20 @@ export function stage(container,options={}){
   keyLight.intensity=light.key;fillLight.intensity=light.fill;rim.intensity=light.rim;ambientLight.intensity=light.ambient
   container.dataset.lights=lightsOn?'on':'off'
   const styles=lightLayer.style,toHex=n=>'#'+n.toString(16).padStart(6,'0')
-  styles.setProperty('--light-a',toHex(light.colors[0]));styles.setProperty('--light-b',toHex(light.colors[1]))
-  styles.setProperty('--beam-strength',light.beam.toFixed(3));styles.setProperty('--pool-strength',light.pool.toFixed(3))
-  styles.setProperty('--spot-strength',light.spot.toFixed(3));styles.setProperty('--light-sweep',light.sweep.toFixed(2)+'deg')
-  styles.setProperty('--beat-glow',light.impact.toFixed(3))
-  container.style.setProperty('--stage-beat-scale',String(1+.015*light.impact))
+  write(styles,'--light-a',toHex(light.colors[0]));write(styles,'--light-b',toHex(light.colors[1]))
+  write(styles,'--beam-strength',light.beam.toFixed(3));write(styles,'--pool-strength',light.pool.toFixed(3))
+  write(styles,'--spot-strength',light.spot.toFixed(3));write(styles,'--light-sweep',light.sweep.toFixed(2)+'deg')
+  write(styles,'--beat-glow',light.impact.toFixed(3))
+  write(container.style,'--stage-beat-scale',(1+.015*light.impact).toFixed(4))
   if(!lightsOn||steady)container.dataset.steady='true';else delete container.dataset.steady
+  }
+  const fxSteady=steady||!lightsOn,fxZone=lightsOn?zone:0
+  if(lastFx===-Infinity||lastFxZone!==fxZone||lastFxSteady!==fxSteady||(fxZone&&!fxSteady&&frameNow-lastFx>=33)){
+  lastFx=frameNow;lastFxZone=fxZone;lastFxSteady=fxSteady
   ctx.clearRect(0,0,w,h)
-  if(zone){
+  if(fxZone){
    const clock=steady||!lightsOn?0:beat
-   for(let i=0;i<(zone===1?42:96);i++){
+   for(let i=0;i<(zone===1?32:72);i++){
     const u=(i*.618+clock*(.018+.005*(i%6)))%1
     const x=w*((i*.309017+.03*Math.sin(i+clock*.21))%1),y=h*(1-u)
     const size=(i%4+1)*Math.sin(Math.PI*u)
@@ -351,8 +374,8 @@ export function stage(container,options={}){
      const radius=(1-(1-p)**3)*Math.min(w*.26,h*.42)
      const x=w*[.16,.78,.27,.88][k],y=h*[.31,.22,.16,.45][k]
      ctx.globalAlpha=(1-p)**1.5
-     for(let i=0;i<26;i++){
-      const angle=i*Math.PI/13+k
+     for(let i=0;i<18;i++){
+      const angle=i*Math.PI/9+k
       const dx=Math.cos(angle)*radius,dy=Math.sin(angle)*radius
       ctx.strokeStyle=i%2?'#fffbd4':'#ffc63a'
       ctx.lineWidth=i%2?1.3:2.4
@@ -364,6 +387,7 @@ export function stage(container,options={}){
     }
     ctx.globalAlpha=1
    }
+  }
   }
   renderer.render(scene,cam)
  }
