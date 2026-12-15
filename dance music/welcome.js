@@ -28,26 +28,64 @@ const shell=gate.querySelector('.welcome-shell'),orb=gate.querySelector('.welcom
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 orb.innerHTML='<div class="welcome-face"><i></i><i></i></div>';
 const face=orb.querySelector('.welcome-face');
-let moodTimer,launching=false;
-function mood(kind='happy'){
- clearTimeout(moodTimer);orb.classList.remove('happy','sad');void orb.offsetWidth;orb.classList.add(kind);
- moodTimer=setTimeout(()=>orb.classList.remove(kind),900);
+let launching=false,gazeTimer,frame=null,lastFrame=null,reaction=null,resting=false;
+let baseX=0,baseY=0,targetX=0,targetY=0,shownX=0,shownY=0;
+// Exact exponential easing, normalized at both endpoints.
+function expo(t){
+ if(t<=0)return 0;if(t>=1)return 1;
+ return t<.5?Math.pow(2,20*t-10)/2:(2-Math.pow(2,-20*t+10))/2;
 }
-let gazeTimer;
+function paint(x,y){
+ shownX=x;shownY=y;
+ face.style.setProperty('--eye-x',x.toFixed(3)+'px');
+ face.style.setProperty('--eye-y',y.toFixed(3)+'px');
+}
+function animateEyes(){
+ if(frame===null){lastFrame=performance.now();frame=requestAnimationFrame(tickEyes)}
+}
+function tickEyes(now){
+ frame=null;
+ if(gate.hidden){reaction=null;return}
+ const dt=Math.max(0,now-lastFrame);lastFrame=now;
+ // Exponential convergence: frame-rate independent, quicker tracking and gentler idle return.
+ const alpha=1-Math.exp(-dt/(resting?175:55));
+ baseX+=(targetX-baseX)*alpha;baseY+=(targetY-baseY)*alpha;
+ if(Math.hypot(targetX-baseX,targetY-baseY)<.08){baseX=targetX;baseY=targetY}
+ let x=baseX,y=baseY;
+ if(reaction){
+  const points=reaction.points,p=Math.max(0,Math.min(1,(now-reaction.start)/reaction.duration));
+  if(p>=1){reaction=null}
+  else{
+   const pos=p*(points.length-1),i=Math.floor(pos),t=expo(pos-i);
+   const from=points[i],to=points[i+1]||[baseX,baseY];
+   x=from[0]+(to[0]-from[0])*t;y=from[1]+(to[1]-from[1])*t;
+  }
+ }
+ paint(x,y);
+ if(reaction||baseX!==targetX||baseY!==targetY)frame=requestAnimationFrame(tickEyes);
+}
+function mood(kind='happy'){
+ if(reduce||gate.hidden)return;
+ // The orb never moves or scales: both eyes travel together inside it.
+ const start=[shownX,shownY];
+ reaction={start:performance.now(),duration:840,points:kind==='sad'
+  ?[start,[-12,0],[12,0],[-10,0],[8,0],null]
+  :[start,[0,11],[0,-7],[0,10],[0,-4],null]};
+ animateEyes();
+}
 function holdGaze(){
  clearTimeout(gazeTimer);
  gazeTimer=setTimeout(()=>{
   if(gate.hidden)return;
-  face.classList.add('gaze-resting');
-  face.style.setProperty('--eye-x','0px');
-  face.style.setProperty('--eye-y','0px');
+  resting=true;targetX=0;targetY=0;
+  if(reduce){baseX=baseY=0;paint(0,0)}else animateEyes();
  },3000);
 }
 function gaze(x,y){
- face.classList.remove('gaze-resting');
+ resting=false;
  const r=orb.getBoundingClientRect(),dx=x-r.left-r.width/2,dy=y-r.top-r.height/2,d=Math.max(48,Math.hypot(dx,dy));
- face.style.setProperty('--eye-x',Math.max(-10,Math.min(10,dx/d*10))+'px');
- face.style.setProperty('--eye-y',Math.max(-8,Math.min(8,dy/d*8))+'px');
+ targetX=Math.max(-10,Math.min(10,dx/d*10));targetY=Math.max(-8,Math.min(8,dy/d*8));
+ if(reduce){baseX=targetX;baseY=targetY;paint(baseX,baseY)}else animateEyes();
  holdGaze();
 }
 gate.addEventListener('pointermove',e=>gaze(e.clientX,e.clientY),{passive:true});
