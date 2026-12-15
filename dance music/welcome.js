@@ -48,7 +48,7 @@ function tickEyes(now){
  if(gate.hidden){reaction=null;return}
  const dt=Math.max(0,now-lastFrame);lastFrame=now;
  // Exponential convergence: frame-rate independent, quicker tracking and gentler idle return.
- const alpha=1-Math.exp(-dt/(resting?175:55));
+ const alpha=1-Math.exp(-dt/(resting?245:85));
  baseX+=(targetX-baseX)*alpha;baseY+=(targetY-baseY)*alpha;
  if(Math.hypot(targetX-baseX,targetY-baseY)<.08){baseX=targetX;baseY=targetY}
  let x=baseX,y=baseY;
@@ -68,7 +68,7 @@ function mood(kind='happy'){
  if(reduce||gate.hidden)return;
  // The orb never moves or scales: both eyes travel together inside it.
  const start=[shownX,shownY];
- reaction={start:performance.now(),duration:840,points:kind==='sad'
+ reaction={start:performance.now(),duration:1200,points:kind==='sad'
   ?[start,[-12,0],[12,0],[-10,0],[8,0],null]
   :[start,[0,11],[0,-7],[0,10],[0,-4],null]};
  animateEyes();
@@ -104,7 +104,7 @@ function finishWelcome(){
  const h=document.createElement('h1');h.className='welcome-launch-word';h.textContent='啟動！';h.setAttribute('role','status');panel.append(h);say('');
  setTimeout(()=>{
   try{storage?.setItem(KEY,'1')}catch{}ready=true;region=nickname='';eligible=privacy=cookies=false;panel.replaceChildren();gate.hidden=true;main.inert=false;document.documentElement.classList.remove('orchid-welcome-lock');main.querySelector('#brand')?.focus({preventScroll:true});
- },reduce?700:1200);
+ },reduce?700:1450);
 }
 function render(){
  steps.innerHTML=[0,1,2].map(i=>'<i class="'+(i===page?'active':i<page?'done':'')+'"></i>').join('')+'<span>'+(page+1)+' / 3</span>';say('');
