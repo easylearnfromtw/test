@@ -22,8 +22,15 @@
    state.cursor[m.id]=(slot+1)%m.offers.length;state.lastMerchant=m.id;persist();
    return {...m,slot,url:m.offers[slot]};
   }
-  function recordClick(offer){const id=offer.id+':'+offer.slot;state.clickAttempts[id]=(Number(state.clickAttempts[id])||0)+1;persist()}
-  return {count,recordStart,next,recordClick,needsStart:()=>count()>=5};
+  function recordClick(offer){
+   const id=offer.id+':'+offer.slot;
+   state.clickAttempts[id]=(Number(state.clickAttempts[id])||0)+1;
+   state.lastClick={merchant:offer.id,slot:offer.slot,at:new Date(now()).toISOString()};
+   persist();
+   return state.clickAttempts[id];
+  }
+  function clickStats(){return {counts:{...state.clickAttempts},lastClick:state.lastClick?{...state.lastClick}:null}}
+  return {count,recordStart,next,recordClick,clickStats,needsStart:()=>count()>=5};
  }
  let storage;try{storage=window.localStorage}catch{}
  const controller=createController(storage);
@@ -41,10 +48,24 @@
   const el=document.createElement('dialog');if(typeof el.showModal!=='function')return false;
   el.id='orchid-sponsor';el.setAttribute('aria-labelledby','orchid-sponsor-title');
   el.style.setProperty('--sponsor-accent',offer.color);
-  el.innerHTML='<div class="sponsor-inner"><div class="sponsor-kicker"><span class="sponsor-dot"></span> ORCHID</div><div class="sponsor-symbol" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none"><rect x="9" y="12" width="30" height="24" rx="7" stroke="currentColor" stroke-width="2.2"/><path d="M21 19l9 5-9 5z" fill="currentColor"/></svg></div><h2 id="orchid-sponsor-title">觀看廣告後繼續</h2><div class="sponsor-ad-content" hidden><p>贊助廣告</p><a class="sponsor-offer" target="_blank" rel="sponsored noopener">查看商品（外部購物網站） ↗</a><div class="sponsor-disclosure">分潤連結 · 自願點選，購買可能為遊戲帶來收益。</div><div class="sponsor-progress" aria-hidden="true"><i></i></div></div><button class="sponsor-continue" type="button">觀看廣告繼續</button><button class="sponsor-home" type="button">回到主畫面</button><small class="sponsor-status" role="status" aria-live="polite"></small></div>';
+  el.innerHTML='<div class="sponsor-inner"><div class="sponsor-kicker"><span class="sponsor-dot"></span> ORCHID</div><div class="sponsor-symbol" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none"><rect x="9" y="12" width="30" height="24" rx="7" stroke="currentColor" stroke-width="2.2"/><path d="M21 19l9 5-9 5z" fill="currentColor"/></svg></div><h2 id="orchid-sponsor-title">觀看廣告後繼續</h2><div class="sponsor-ad-content" hidden><p>贊助廣告</p><a class="sponsor-offer" target="_blank" rel="sponsored noopener">查看商品（外部購物網站） ↗</a><small class="sponsor-click-status" role="status" aria-live="polite" hidden></small><div class="sponsor-disclosure">分潤連結 · 自願點選，購買可能為遊戲帶來收益。</div><div class="sponsor-progress" aria-hidden="true"><i></i></div></div><button class="sponsor-continue" type="button">觀看廣告繼續</button><button class="sponsor-home" type="button">回到主畫面</button><small class="sponsor-status" role="status" aria-live="polite"></small></div>';
   const link=el.querySelector('.sponsor-offer');link.href=offer.url;
   link.setAttribute('aria-label','查看'+offer.name+'商品（新分頁，非必要）');
-  link.addEventListener('click',event=>{if(event.isTrusted)controller.recordClick(offer)});
+  // Register the real anchor activation synchronously before the browser
+  // navigates to an external site. Do not infer a successful page load.
+  const clickStatus=el.querySelector('.sponsor-click-status');
+  let clicked=false;
+  function handleOfferClick(event){
+   if(active!==el||!event.isTrusted||event.defaultPrevented||clicked)return;
+   if(event.type==='auxclick'&&event.button!==1)return;
+   clicked=true;
+   controller.recordClick(offer);
+   clickStatus.textContent='✓ 已記錄點擊';
+   clickStatus.hidden=false;
+   link.classList?.add('offer-clicked');
+  }
+  link.addEventListener('click',handleOfferClick,true);
+  link.addEventListener('auxclick',handleOfferClick,true);
   const watch=el.querySelector('.sponsor-continue'),content=el.querySelector('.sponsor-ad-content'),bar=el.querySelector('.sponsor-progress i'),status=el.querySelector('.sponsor-status');
   let phase='ready',elapsed=0,last=0;
   function exit(){if(active!==el)return;closeActive();goHome?.()}
@@ -75,6 +96,7 @@
   markPaused:()=>{needsResume=true},
   clearPause:()=>{needsResume=false},
   recordStart:()=>{needsResume=false;controller.recordStart()},
+  clickStats:()=>controller.clickStats(),
   createController
  };
 })();
