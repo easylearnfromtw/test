@@ -419,14 +419,8 @@ header .logo{font:800 22px system-ui,sans-serif;letter-spacing:.095em;gap:7px;co
  border:1px solid #b2cbef;font:800 12px Arial;letter-spacing:1px;color:#193567}
 #city.playing{color:white;background:#14265b}
 #city svg{width:16px;height:16px}
-#musicBox{width:min(380px,95vw);padding:22px;text-align:left}
-#musicBox h3{margin:0;letter-spacing:2px}
-#musicBox button{flex:none;width:39px;border-radius:50%}
-#track{flex:1;width:0;margin-right:10px;font:600 15px Arial;border-radius:10px;border:1px solid #bfd0ed;color:#193567;padding:10px}
-#cityAudio{width:100%;margin:14px 0}
 #musicInfo{font-size:12px;color:#8c3457}
 #musicBox a,#sourceCard a,#gameMenu a,#metrics a{font-size:12px;color:#2157a0;text-underline-offset:3px}
-#musicBox small{font-size:12px;color:#536688;display:block;margin:10px 0}
 #gameMenu #collection{color:#182956}
 #chapters{display:flex;gap:5px;margin-top:10px}
 #openingGuide #chapters button{flex:1;height:33px;font-size:13px}
@@ -590,7 +584,7 @@ dialog[id] :is(#metrics summary,#sourceCard a,#metrics a,#stepNote),#musicBox a{
 #gameMenu .step button{height:37px}
 #openingGuide #sourceCard{background:#ffffff5c;border:1px solid #ffffff63;box-shadow:var(--pearl-shadow);border-radius:21px;padding:12px 14px}
 #sourceCard #portrait{border-radius:10px}
-#openingGuide #openingSelect,#musicBox #track{padding:10px 14px;font-weight:600;line-height:1.35;font-family:inherit;font-size:16px;min-height:44px}
+#openingGuide #openingSelect{padding:10px 14px;font-weight:600;line-height:1.35;font-family:inherit;font-size:16px;min-height:44px}
 #openingGuide #variation{border-color:var(--line)}
 #openingGuide #variation button{color:#12203e}
 #openingGuide #variation button[aria-current=step],#openingGuide .plan+.plan b{background:var(--ink);color:white;border-radius:9px}
@@ -599,11 +593,6 @@ dialog[id] :is(#metrics summary,#sourceCard a,#metrics a,#stepNote),#musicBox a{
 #reviewBox #gradeDetail{color:#142642}
 #reviewBox #gradeName{filter:brightness(.7);font-size:26px;letter-spacing:-.02em}
 #reviewBox #gradeTitle{font-size:17px}
-#musicBox h3{display:flex;gap:9px;align-items:center;letter-spacing:.035em;font-size:19px}
-#musicBox h3 svg{width:21px;height:21px}
-#musicBox small{margin:10px 0 16px}
-#musicBox #cityAudio{display:block;border-radius:30px}
-#musicBox #cityAudio::-webkit-media-controls-panel{background:#f5f9ff}
 #musicBox #musicInfo:not(:empty){margin-top:9px}
 @media(hover:hover){
  dialog[id] :is(button:not(:disabled),#collection):hover{filter:brightness(1.065)}
@@ -688,7 +677,59 @@ body,body *{
 #stage canvas{touch-action:none}
 input,select,audio,button,a,summary{touch-action:pan-y}
 input[type=range]{touch-action:none}
-input[type=number]{-webkit-user-select:text;user-select:text;font-size:16px}
+input[type=number]{font-size:16px}
+.tools button,#musicBox .transport,#playlist{
+ background:linear-gradient(145deg,#ffffff91,#e7f1ff29 58%,#ffffff62),var(--glass-base);
+ border:1px solid #acc6e989;box-shadow:var(--glass-edge),0 9px 26px -8px #192e6529;
+ -webkit-backdrop-filter:var(--lens);backdrop-filter:var(--lens)
+}
+@media(min-height:571px){
+ #matchBar{gap:clamp(6px,2vw,12px);padding:12px clamp(9px,2.7vw,16px)}
+ #matchBar #status{font-weight:750}
+}
+#musicBox{width:min(450px,95vw);max-width:95vw;text-align:left;padding:clamp(10px,3.4vw,19px);border-radius:34px}
+#musicBox .mast{padding:0 5px 11px 10px}
+#musicBox h3{display:flex;align-items:center;gap:8px;font:800 16px system-ui;letter-spacing:.1em;margin:0}
+#musicBox .transport{display:flex;align-items:center;border-radius:50px;padding:7px;gap:2px}
+#musicBox .transport button,#musicBox .transport #skip{flex:none;width:clamp(30px,9vw,42px);height:44px;padding:0;border:0;box-shadow:none;background:none;color:#14172b}
+#musicBox #playSong{width:46px;height:46px;border-radius:50%;background:#16192c;color:white;box-shadow:var(--ink-shadow)}
+#playSong svg{fill:currentColor;stroke:none;width:25px;height:25px}
+#playSong[aria-pressed=true] .playIcon,#playSong[aria-pressed=false] .pauseIcon{display:none}
+#nowPlaying{display:flex;align-items:center;flex:1;min-width:0;padding:4px 9px 4px 4px;border-radius:40px;background:#35466310;gap:8px}
+.cover{width:42px;height:42px;flex:none;border-radius:11px;object-fit:cover}
+#nowPlaying .cover{border-radius:50%;width:37px;height:37px}
+.songText{display:grid;gap:2px;min-width:0;text-align:left;flex:1}
+.songText>*{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.35}
+.songText b{font-size:14px;font-weight:700;letter-spacing:0}
+.songText span{font-size:12px;color:#44526a}
+#playlist{padding:13px 9px 10px;border-radius:27px;margin:10px 0 12px}
+#playlist h4{font-size:16px;letter-spacing:.04em;margin:3px 9px 10px}
+#playlist h4 span{font-size:12px;font-weight:500;color:var(--secondary);letter-spacing:0}
+#playlist .song{width:100%;height:59px;padding:6px 9px;gap:10px;background:none;box-shadow:none;color:#131b30;border:0;border-radius:16px}
+#playlist .song:hover{background:#ffffff59}
+#playlist .song[aria-current=true]{background:#c0dfff88;box-shadow:inset 0 1px 1px #ffffffb0}
+.song .num{font:600 13px system-ui;color:#465571;width:16px}
+.song .tag{border-radius:20px;background:#e2efffac;color:#235786;font:600 11px system-ui;padding:4px 8px}
+.song[aria-current=true] .tag{background:#ffffff80}
+#musicBox footer{padding:0 10px 4px}
+#musicBox #cityAudio{display:none}
+#seek{
+ --elapsed:0%;appearance:none;-webkit-appearance:none;width:92%;display:block;margin:4px auto -4px;height:22px;
+ background:linear-gradient(to right,#253960 var(--elapsed),#2d486a36 var(--elapsed)) center/100% 3px no-repeat
+}
+#seek::-webkit-slider-thumb{-webkit-appearance:none;background:#233e72;border-radius:50%;width:11px;height:11px}
+#seek::-moz-range-thumb{border:none;background:#233e72;border-radius:50%;width:11px;height:11px}
+@media(max-width:360px){
+ #musicBox .transport{gap:0;padding:5px}
+ #musicBox #playSong{width:40px;height:40px}
+ #nowPlaying,#playlist .song{gap:5px}
+ #nowPlaying .cover{width:30px;height:30px}
+ #nowPlaying b{font-size:12px}
+ #nowPlaying .songText span{font-size:10px}
+}
+@media(prefers-reduced-transparency:reduce),(forced-colors:active){
+ .tools button,#musicBox .transport,#playlist{--glass-base:#f6f9ff}
+}
 </style></head><body>
 <div id="sky" aria-hidden="true"></div>
 <header><div class="logo"><svg id="rookMark" viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" d="M7 28H25V24L22 21V13L26 10V4H21V8H18V4H14V8H11V4H6V10L10 13V21L7 24Z"/><path d="M10 13H22M9 22H23" stroke="#9dccff" stroke-width="2"/></svg>ROAM</div>
@@ -727,12 +768,23 @@ input[type=number]{-webkit-user-select:text;user-select:text;font-size:16px}
  </button>
 </div></section></main>
 <dialog id="musicBox" aria-label="CITYMUS 播放器">
-<div class="row"><h3><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M8 18V6L21 3V16M8 10L21 7"/><ellipse cx="5" cy="18" rx="3" ry="2.5"/><ellipse cx="18" cy="16" rx="3" ry="2.5"/></svg>CITYMUS</h3><button id="musicClose" aria-label="關閉音樂面板"><svg viewBox="0 0 24 24"><path d="M6 6L18 18M18 6L6 18"/></svg></button></div>
-<small>全曲循環 · 關閉面板後繼續播放</small>
-<div class="row"><select id="track" aria-label="曲目"></select><button id="skip" aria-label="下一首"><svg viewBox="0 0 24 24"><path d="M6 5L16 12L6 19ZM18 5V19" fill="currentColor"/></svg></button></div>
-<audio id="cityAudio" controls preload="none"></audio>
-<div class="row"><a id="artist" target="_blank" rel="noopener noreferrer"></a><a id="citySource" target="_blank" rel="noopener noreferrer">前往 CITYMUS ↗</a></div>
-<div id="musicInfo" role="status"></div>
+<div class="row mast"><h3><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M8 18V6L21 3V16M8 10L21 7"/><ellipse cx="5" cy="18" rx="3" ry="2.5"/><ellipse cx="18" cy="16" rx="3" ry="2.5"/></svg>CITYMUS</h3><button id="musicClose" aria-label="關閉音樂面板"><svg viewBox="0 0 24 24"><path d="M6 6L18 18M18 6L6 18"/></svg></button></div>
+<div class="transport">
+ <button id="previousSong" aria-label="上一首"><svg viewBox="0 0 24 24"><path d="M18 5L8 12L18 19ZM5 5V19"/></svg></button>
+ <button id="playSong" aria-label="播放" aria-pressed="false"><svg viewBox="0 0 24 24"><path class="playIcon" d="M6 4Q6 2 8 3L21 11Q22 12 21 13L8 21Q6 22 6 20Z"/><path class="pauseIcon" d="M5 4h5v16H5zm9 0h5v16h-5z"/></svg></button>
+ <button id="skip" aria-label="下一首"><svg viewBox="0 0 24 24"><path d="M6 5L16 12L6 19ZM19 5V19"/></svg></button>
+ <div id="nowPlaying" aria-live="polite"></div>
+</div>
+<audio id="cityAudio" preload="metadata" playsinline></audio>
+<input type="range" id="seek" aria-label="播放進度" min="0" max="1000" value="0" disabled>
+<div id="playlist">
+ <h4 class="row">對局選曲<span id="songCount"></span></h4>
+ <div id="songs"></div>
+</div>
+<footer>
+ <div class="row"><a id="artist" target="_blank" rel="noopener noreferrer"></a><a id="citySource" target="_blank" rel="noopener noreferrer">前往 CITYMUS ↗</a></div>
+ <div id="musicInfo" role="status"></div>
+</footer>
 </dialog>
 <dialog id="gameMenu" aria-labelledby="gameTitle">
 <div class="row menuTitle"><h1 id="gameTitle">ROAM</h1>
@@ -833,9 +885,7 @@ for(const type of ['gesturestart','gesturechange','gestureend','dblclick','drags
 document.addEventListener('contextmenu',e=>{
  if(e.pointerType==='touch'||matchMedia('(pointer:coarse)').matches)stopNative(e)
 });
-document.addEventListener('selectstart',e=>{
- if(!e.target.closest?.('input'))stopNative(e)
-});
+document.addEventListener('selectstart',stopNative);
 document.addEventListener('touchmove',e=>{
  if(e.touches.length>1)stopNative(e)
 },{passive:false});
@@ -1763,61 +1813,119 @@ const tunes=[
 const cityHome='https://easylearnfromtw.github.io/musictown/',player=$('cityAudio');
 let trackIndex=0;
 const recordings={"3f98116bb32f0ef0": "https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/5IYagIhNijWlqzqYYjIwyc7nqxRRDr4rR5x53V5x.mp3", "2dcffacdfdd6fdbd": "https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/LjXaGE8SiInTTZ3VH379jSvCqZHJrU3lrii6Ahpy.mp3", "c382eefddb7a1be7": "https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/TttoT8wOeMoUbKdspig4nsiBvjE32N076OH5I7Lb.mp3", "12bc4c2a561db919": "https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/HP8L6mCL3EeqGPPJRzXdPmK5mWVX7XEjPIz969M4.mp3", "ee02a8a879545456": "https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/syvXFtw7D1EVJCyB4bVY7M9cr7uAN8GK4DXSeLty.mp3"};
-let waitingForGesture=true,failedTracks=0;
-function startMusic(){
- waitingForGesture=false;
- $('musicInfo').textContent='';
- const src=player.src;
- player.play().catch(err=>{
-  if(src!==player.src||err.name==='AbortError')return;
-  if(err.name==='NotAllowedError'){
-   waitingForGesture=true;
-   $('musicInfo').textContent='輕觸棋盤或按播放，即可開始循環播放。'
-  }
+// Small, self-contained landscape sleeves for the five recordings.
+function sleeve(i){
+ const [sky,haze,hills,ink,x,y]=[
+  ['#846496','#ffb288','#b15d6a','#422e52',67,39],
+  ['#6e99af','#fbe1ae','#6c9490','#264155',29,45],
+  ['#38436e','#e3a9a1','#75598a','#252546',75,25],
+  ['#cf7863','#ffe595','#cc9252','#553648',32,34],
+  ['#5087aa','#ffe6d6','#789599','#254054',55,49]
+ ][i];
+ const skyline=[
+  'M0 62L17 55V37H20V53L34 47V67H42V73H58V80H90V72H100V100H0Z',
+  'M0 70L11 63L24 69L45 74L70 56L83 60L88 28L94 57L100 54V100H0Z',
+  'M0 59H8V35H19V61H23V48H35V23H38V48H46V63H54V76H66V59H76V51H90V65H100V100H0Z',
+  'M0 71Q24 60 44 72T100 58V100H0Z',
+  'M0 55L20 61L36 77L59 81L69 70L74 71L85 50L100 38V100H0Z'
+ ][i];
+ const image='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><linearGradient id="g" x2="0" y2="1"><stop stop-color="'+sky+'"/><stop offset=".68" stop-color="'+haze+'"/><stop offset="1" stop-color="'+hills+'"/></linearGradient></defs><path fill="url(#g)" d="M0 0h100v100H0z"/><circle cx="'+x+'" cy="'+y+'" r="12" fill="#fff4cb"/><path fill="'+hills+'" d="M0 50L24 60L54 46L75 57L100 44V68H0Z"/><path fill="'+ink+'" d="'+skyline+'"/><path stroke="#fff6de" opacity=".55" d="M5 26h37m-10 4h19m11 40h26M8 79h25m-8 4h12m22 8h33"/></svg>';
+ return 'data:image/svg+xml,'+encodeURIComponent(image)
+}
+const songRows=tunes.map(([id,key,title,artist],i)=>{
+ const row=document.createElement('button');
+ row.className='song';
+ row.innerHTML='<span class="num"></span><img alt="" class="cover"><span class="songText"><b></b><span></span></span><span class="tag"></span>';
+ row.querySelector('.num').textContent=i+1;
+ row.querySelector('img').src=sleeve(i);
+ row.querySelector('b').textContent=title;
+ row.querySelector('.songText span').textContent=artist+' · '+id.slice(0,-4).toUpperCase();
+ row.title=title+' · '+artist;
+ row.onclick=()=>selectSong(i);
+ $('songs').append(row);
+ return row
+});
+$('songCount').textContent='CITYMUS 精選 '+tunes.length+' 首 · CC0';
+const seek=$('seek'),playSong=$('playSong');
+let automatic=true,failures=0,requestId=0;
+function playbackUI(){
+ const active=!player.paused&&!player.ended&&!player.error;
+ $('city').classList.toggle('playing',active);
+ playSong.setAttribute('aria-pressed',String(active));
+ playSong.setAttribute('aria-label',active?'暫停':'播放');
+ songRows.forEach((row,i)=>{
+  row.setAttribute('aria-current',String(i===trackIndex));
+  row.querySelector('.tag').textContent=i!==trackIndex?'播放':active?'播放中':'已選取'
  })
 }
-function firstInteraction(e){
- if(!waitingForGesture||!player.paused||e.target===player)return;
- startMusic()
-}
-for(const type of ['touchend','click','pointerup','keydown']){
- document.addEventListener(type,firstInteraction,{capture:true,passive:true})
+function playAudio(){
+ const id=++requestId;
+ $('musicInfo').textContent='';
+ player.play().catch(error=>{
+  if(id!==requestId||error.name==='AbortError'||player.error)return;
+  $('musicInfo').textContent='請按播放開始收聽。';
+  playbackUI()
+ })
 }
 function switchSong(i,play=false){
+ requestId++;
  trackIndex=(i+tunes.length)%tunes.length;
  const [id,key,title,artist,source]=tunes[trackIndex];
- $('track').value=trackIndex;$('artist').textContent=artist+' · CC0';
+ const row=songRows[trackIndex];
+ $('nowPlaying').replaceChildren(row.querySelector('img').cloneNode(),row.querySelector('.songText').cloneNode(true));
+ $('artist').textContent=artist+' · CC0';
  $('artist').href='https://freemusicarchive.org/music/'+source;
  $('citySource').href=cityHome+'#t='+id;
- $('musicInfo').textContent='';player.src=recordings[key];
- if(play)startMusic()
+ $('musicInfo').textContent='';seek.disabled=true;setSeek(0);
+ player.src=recordings[key];playbackUI();
+ if(play)playAudio()
 }
-tunes.forEach(([id,key,title],i)=>$('track').add(new Option(title,i)));
-$('track').onchange=()=>switchSong(+$('track').value,true);
-$('skip').onclick=()=>switchSong(trackIndex+1,true);
-player.onended=()=>switchSong(trackIndex+1,true);
-player.onplaying=()=>{
- waitingForGesture=false;failedTracks=0;
- $('musicInfo').textContent='';$('city').classList.add('playing')
+function selectSong(i){
+ automatic=false;failures=0;switchSong(i,true)
+}
+$('previousSong').onclick=()=>selectSong(trackIndex-1);
+$('skip').onclick=()=>selectSong(trackIndex+1);
+playSong.onclick=()=>{
+ automatic=false;
+ if(player.error)selectSong(trackIndex);
+ else if(player.paused)playAudio();
+ else player.pause()
 };
-player.onpause=()=>$('city').classList.remove('playing');
+player.onloadedmetadata=()=>seek.disabled=!Number.isFinite(player.duration)||!player.duration;
+function setSeek(n){
+ seek.value=n;
+ seek.style.setProperty('--elapsed',n/10+'%')
+}
+player.ontimeupdate=()=>{if(!seek.disabled)setSeek(1000*player.currentTime/player.duration)};
+seek.oninput=()=>{
+ if(seek.disabled)return;
+ setSeek(+seek.value);player.currentTime=seek.value*player.duration/1000
+};
+player.onended=()=>switchSong(trackIndex+1,true);
+player.onplay=player.onpause=playbackUI;
+player.onplaying=()=>{failures=0;automatic=false;$('musicInfo').textContent='';playbackUI()};
 player.onerror=()=>{
- if(++failedTracks<tunes.length){switchSong(trackIndex+1,true);return}
- $('city').classList.remove('playing');
- $('musicInfo').textContent='暫時無法載入音樂，請切歌重試或前往 CITYMUS。'
+ if(!player.error)return;
+ if(++failures<tunes.length){switchSong(trackIndex+1,true);return}
+ automatic=false;playbackUI();$('musicInfo').textContent='音源無法載入，請重試或前往 CITYMUS。'
 };
 $('city').onclick=()=>reveal($('musicBox'),$('city'));
 $('musicClose').onclick=()=>dismiss($('musicBox'));
 player.volume=.38;switchSong(0,true);
+// Safari may only start audible audio inside a trusted gesture. Respect a manual pause.
+function unlockMusic(e){
+ if(e.isTrusted&&automatic&&player.paused&&!e.target.closest?.('#playSong,#songs,#previousSong,#skip'))playAudio()
+}
+for(const type of ['pointerup','touchend','keydown','click'])document.addEventListener(type,unlockMusic,{capture:true,passive:true});
 fetch(cityHome+'remote-audio-map.js').then(r=>r.text()).then(s=>{
  const map=JSON.parse(s.slice(s.indexOf('{'),s.lastIndexOf('}')+1));
  for(const [,key] of tunes)if(map[key]?.startsWith('https://files.freemusicarchive.org/'))recordings[key]=map[key];
- if(waitingForGesture&&player.paused&&player.src!==recordings[tunes[trackIndex][1]])switchSong(trackIndex)
+ if(automatic&&player.paused&&player.src!==recordings[tunes[trackIndex][1]])switchSong(trackIndex)
 }).catch(()=>{}); // Keep the verified catalogue snapshot if the map is offline.
 
 // Search in a worker so camera and input stay responsive. The fast search
 // methods below are from the pinned 1.4.0 version of chess.js.
-async function search({fen,level,played,brief},engine){
+async function search({fen,level,nodesLimit,played,brief},engine){
  const path='chess.js@1.4.0/dist/esm/chess.js';
  const {Chess}=engine?{Chess:engine}:await import('https://cdn.jsdelivr.net/npm/'+path).catch(()=>import('https://unpkg.com/'+path));
  const g=new Chess(fen),value={p:100,n:320,b:330,r:500,q:900,k:20000};
@@ -1841,9 +1949,9 @@ async function search({fen,level,played,brief},engine){
   return total*(g.turn()==='w'?1:-1)
  }
  let nodes=0;
- const deadline=performance.now()+(level===2?1700:690);
+ const deadline=performance.now()+(played?690:500+level*.15);
  function ab(depth,a,b,ply){
-  if((++nodes&127)===0&&performance.now()>deadline)throw 'timeout';
+  if(++nodes>nodesLimit||((nodes&127)===0&&performance.now()>deadline))throw 'timeout';
   if(depth===0&&!g.isCheck())return evaluate();
   const moves=g._moves({legal:true});
   if(!moves.length)return g.isCheck()?-100000+ply:0;
@@ -1914,9 +2022,9 @@ function compareMove(){
 }
 if(played)return compareMove();
  let choice=roots[0];
- if(level===0&&Math.random()<.48)choice=roots[Math.floor(Math.random()*roots.length)];
+ if(level<900&&Math.random()<.48)choice=roots[Math.floor(Math.random()*roots.length)];
  else try{
-  for(let depth=1;depth<=[1,2,4][level];depth++){
+  for(let depth=1;depth<=5;depth++){
    let best=-Infinity,move;
    for(const m of roots){
     g._makeMove(m);
@@ -1993,6 +2101,52 @@ async function analyze(fen,limits,pv=1,skill=20){
  return {best,group}
 }
 const toUci=m=>m.from+m.to+(m.promotion||'');
+// Compare reviewed white deployments, excluding forced moves and undone lines.
+// Store only a bounded local sample when a game is retired.
+const profileKey='roam.positions.v1';
+let past=[];
+try{
+ const saved=JSON.parse(localStorage.getItem(profileKey));
+ if(Array.isArray(saved))past=saved.filter(p=>typeof p?.board==='string'&&p.board.length===64&&Number.isFinite(p.score)&&p.score>=0&&p.score<=1).slice(-240)
+}catch{}
+function deployment(m){
+ return m.after.split(' ')[0].replaceAll('/','').replace(/[1-8]/g,n=>'.'.repeat(+n))
+}
+function samples(){
+ const entries=[];
+ for(const m of history){
+  if(m.color!=='w')continue;
+  const r=reviews.get(m);
+  if(!r||r.forced||!Number.isFinite(r.loss))continue;
+  entries.push({board:deployment(m),piece:m.piece,score:precision(m,r)/100})
+ }
+ return entries
+}
+function retireGame(){
+ past=past.concat(samples()).slice(-240);
+ try{localStorage.setItem(profileKey,JSON.stringify(past))}catch{}
+}
+function matchedLevel(base){
+ const move=history.at(-1);
+ if(move?.color!=='w'||base===12||base===9000)return base;
+ const board=deployment(move),pool=past.concat(samples()).slice(-240);
+ let weight=0,quality=0;
+ for(const p of pool){
+  let distance=0;
+  for(let i=0;i<64;i++){
+   const a=board[i],b=p.board[i];
+   if(a===b)continue;
+   // Emphasize the player's pawn structure and piece placement.
+   distance+=a==='P'||b==='P'?2:/[A-Z]/.test(a+b)?1.5:.6
+  }
+  const w=(p.piece===move.piece?1.5:1)*(.06+Math.exp(-distance/8));
+  weight=weight*.975+w;quality=quality*.975+w*p.score
+ }
+ // Shrink small samples toward the selected strength. Preserve both endpoints.
+ const signal=(quality-.74*weight)/(weight+3);
+ const span=Math.min(2400,(base-12)*(signal<0 ? .6 : 1.2),(9000-base)*.8);
+ return Math.round(base+span*Math.tanh(signal*3.6))
+}
 function challenge(n){
  const x=(n-12)/8988;
  return {nodes:Math.round(120*Math.pow(4800,x)),skill:Math.floor(20*x),random:.88*Math.pow(1-x,7)}
@@ -2108,6 +2262,7 @@ function showReview(move,trigger){
  }
  reveal($('reviewBox'),trigger)
 }
+$('reviewBox').onclose=()=>updateLog();
 $('closeReview').onclick=()=>dismiss($('reviewBox'));
 let notified,stampTimer;
 function showReviews(){
@@ -2254,7 +2409,16 @@ function moveSheet(pane,state,rect,closing,finish){
  pane.dataset.morph='';
  pane.prepend(skin);
  const duration=closing?360:515;
- const frames=closing?[end,start]:[start,end];
+ // Stretch the leading edge before drawing the back edge in behind it.
+ const middle={};
+ for(const [a,size] of [['left','width'],['top','height']]){
+  const near=rect[a],far=near+rect[size],to=box[a],limit=to+box[size];
+  const low=(near+to)/2-Math.abs(to-near)*.19;
+  const high=(far+limit)/2+Math.abs(limit-far)*.19;
+  middle[a]=low+'px';middle[size]=(high-low)+'px'
+ }
+ middle.borderRadius=(parseFloat(start.borderRadius)+parseFloat(end.borderRadius))/2+'px';
+ const frames=closing?[end,middle,start]:[start,middle,end];
  const timing={duration,fill:'both',easing:closing?'cubic-bezier(.44,0,.23,1)':'cubic-bezier(.28,.58,.16,1)'};
  const surface=skin.animate(frames,timing);
  const opacity=closing?[{opacity:1},{opacity:0,offset:.35},{opacity:0}]:
@@ -2824,7 +2988,10 @@ function updateLog(){
  $('count').textContent=Math.ceil(history.length/2)+' 回合';
  $('pageIndex').textContent=(logPage+1)+' / '+pages;
  $('prev').disabled=!logPage;$('next').disabled=logPage>=pages-1;
- const log=$('log');log.replaceChildren();
+ const log=$('log');
+ // Keep a move badge stable while the engine finishes other reviews.
+ if($('reviewBox').open&&log.contains(panes.get($('reviewBox'))?.source))return;
+ log.replaceChildren();
  for(let i=logPage*10;i<Math.min(history.length,logPage*10+10);i+=2){
   const row=document.createElement('div');
   for(const [tag,val] of [['i',1+i/2+'.'],['span',history[i].san],['span',history[i+1]?.san||(result?'—':'…')]]){
@@ -2902,7 +3069,8 @@ function cancelAI(){reply=null;aiGeneration++;clearTimeout(computerTimer);worker
 function think(){
  cancelAI();if(result||game.turn()!=='b')return;
  const generation=aiGeneration;
- const input={fen:game.fen(),level:level<900?0:level<3400?1:2};
+ const strength=matchedLevel(level);
+ const input={fen:game.fen(),level:strength,nodesLimit:challenge(strength).nodes};
  const commit=move=>{
   if(generation!==aiGeneration)return;
   cancelAI();
@@ -2911,7 +3079,7 @@ function think(){
   const chosen=legal.find(m=>m.from===move?.from&&m.to===move?.to&&m.promotion===move?.promotion);
   reply=chosen||legal.find(m=>m.captured)||legal[0]
  };
- expertChoice(input.fen,level,generation).then(commit).catch(()=>{
+ expertChoice(input.fen,strength,generation).then(commit).catch(()=>{
   if(generation!==aiGeneration)return;
   try{
    worker=new Worker(workerURL);
@@ -2955,13 +3123,13 @@ $('restart').onclick=()=>{
 $('no').onclick=()=>dismiss($('modal'));
 $('modal').onclose=()=>{if(game.turn()==='b'&&!result)think()};
 $('yes').onclick=()=>dismiss($('modal'),()=>{
- cancelAI();flight=null;game.reset();history=[];clearSelection();resetReviews();dismiss(menu);$('reset').click()
+ cancelAI();retireGame();flight=null;game.reset();history=[];clearSelection();resetReviews();dismiss(menu);$('reset').click()
 });
 function updateLevel(){
  $('power').value=level;
  $('powerText').value=level;
  $('difficulty').textContent=String(level);
- $('levelInfo').textContent=level===9000?'極限 · 每步力求最佳，無法保證神步':'搜尋預算約 '+challenge(level).nodes.toLocaleString()+' 節點 · 指數成長'
+ $('levelInfo').textContent=level===9000?'極限 · 每步力求最佳':'數值越高，對手棋力越強'
 }
 function applyLevel(n){
  level=Math.min(9000,Math.max(12,Math.round(n)||12));
