@@ -135,7 +135,7 @@ function stopPreview(){
  updatePlay()
 }
 function playPreview(){
- if(mode!=='menu')return
+ if(window.orchidWelcome?.ready===false||mode!=='menu')return
  load()
  const ticket=++previewRequest
  previewPending=true;previewMessage=''
@@ -423,6 +423,7 @@ function beginSong(){
  try{const playing=audio.play();if(playing?.then)playing.then(onReady,onBlocked);else onReady()}catch(error){onBlocked()}
 }
 function start(orchidApproved=false){
+ if(window.orchidWelcome?.ready===false)return
  if(!orchidApproved&&window.orchidSponsors?.beforeStart(()=>start(true),()=>{if(mode==='menu'){dialog.close();home()}else leave()})){if(mode==='menu')stopPreview();return}
  clearScoreCard();++launchToken;stopRank();rankSession=Date.now();lastRankBeat=-10;countdownRemaining=3000;pausedFrom='playing';preludeShown=false
  if(mode==='menu')scrollPos=scrollY
@@ -588,7 +589,7 @@ audio.onended=()=>{
 dialog.oncancel=e=>{if(mode!=='menu'){e.preventDefault();mode==='paused'?resume():leave()}}
 document.onvisibilitychange=()=>{if(document.hidden)pause()}
 document.onkeydown=e=>{
- if(dialog.open||e.repeat)return
+ if(window.orchidWelcome?.ready===false||dialog.open||e.repeat)return
  if(['playing','countdown','starting'].includes(mode)){
   if(e.key==='Escape'||e.code==='Space'){e.preventDefault();pause();return}
   let i=['ArrowLeft','ArrowDown','ArrowUp','ArrowRight','KeyD','KeyF','KeyJ','KeyK'].indexOf(e.code)

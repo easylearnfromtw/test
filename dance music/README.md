@@ -59,3 +59,7 @@ ORCHID 製作。
 原曲修正版建置：執行 `python rebuild_original_audio.py`（需要 librosa、NumPy、SciPy、FFmpeg）再 `npm run build`。舊 arrange.py / expand_catalog.py 為歷史混音工具，不用於現行曲庫。
 
 LINE 分享使用官方 `?text=` 參數並提供網頁分享備援。Instagram 優先以原生分享面板傳送 PNG 圖片，另提供複製文案和手動上傳入口；網站無法保證直接指定系統分享目標。
+
+## 首次入場
+
+年滿 7 歲方可完成三頁入場：出生日期及地區、隱私權／Cookie 與本機儲存政策同意、地區祝福與暱稱。生日離開第一頁即清除；地區與暱稱完成時清除，不上傳、不寫入儲存空間、不加入成績或排行榜。僅以 `orchidWelcomeDoneV1=1` 記住已完成入場；無帳號、無身分驗證，年齡由玩家自行填報。瀏覽器清除網站資料後重新顯示。原有本機遊戲紀錄不受影響。

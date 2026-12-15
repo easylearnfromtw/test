@@ -359,3 +359,32 @@ dialog.orchid-return-cover[open]{display:block!important;position:fixed!importan
 /* Keep only visible carousel cards on active compositing layers. */
 #cards .card[style*="visibility: visible"]{will-change:transform,opacity}
 @media(prefers-reduced-motion:reduce){#cards .card{transition:none}}
+
+html.orchid-welcome-lock{overflow:hidden}
+#orchid-welcome{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;overflow:auto;padding:16px;background:radial-gradient(ellipse at 12% 12%,#c5b9d5b3,transparent 57%),radial-gradient(ellipse at 92% 87%,#b4c7bbd9,transparent 60%),#e9e2e9b0;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);font-family:system-ui,sans-serif}
+#orchid-welcome .welcome-shell{width:min(100%,440px);margin:auto;padding:24px clamp(18px,5vw,30px);border-radius:30px;background:linear-gradient(145deg,#ffffffb8,#ffffff65);border:1px solid #fff;box-shadow:0 24px 70px #50435f28,inset 0 1px 1px #fff}
+#orchid-welcome .welcome-orb{display:flex;align-items:center;justify-content:center;gap:15px;width:78px;height:78px;margin:0 auto 17px;border-radius:50%;background:#fff;box-shadow:0 10px 32px #4031491b}
+#orchid-welcome .welcome-orb i{display:block;background:#000;border-radius:50%;width:7px;height:14px;animation:welcome-blink 4s infinite}
+@keyframes welcome-blink{0%,44%,50%,100%{transform:scaleY(1)}47%{transform:scaleY(.08)}}
+#orchid-welcome .welcome-steps{display:flex;align-items:center;justify-content:center;gap:7px;color:#655c70;font-size:11px;font-weight:700;margin-bottom:17px}
+#orchid-welcome .welcome-steps i{width:8px;height:8px;border-radius:9px;background:#a59aaf50}
+#orchid-welcome .welcome-steps .active{width:24px;background:#81718f}#orchid-welcome .welcome-steps .done{background:#b9a9c4}
+#orchid-welcome .welcome-content{display:grid;gap:11px}
+#orchid-welcome h1{font-size:25px;font-weight:850;letter-spacing:-.035em;text-align:center;margin:0;color:#2f2b37;outline:none}
+#orchid-welcome p{font-size:13px;line-height:1.6;color:#544d60;margin:0;text-align:center}
+#orchid-welcome label{font-size:13px;font-weight:700;color:#40394b}
+#orchid-welcome input:not([type=checkbox]),#orchid-welcome select{appearance:auto;min-height:48px;width:100%;border:1px solid #ffffffdf;border-radius:14px;background:#ffffffc7;padding:10px 12px;font:500 16px system-ui;color:#322c3c;box-sizing:border-box}
+#orchid-welcome small{font-size:11px;color:#665d71;line-height:1.5}
+#orchid-welcome .welcome-primary,#orchid-welcome .welcome-back{width:100%;min-height:46px;border-radius:15px;background:#fff;color:#393143;font-weight:800;font-size:15px;border:1px solid #fff;box-shadow:0 5px 15px #43304e0f}
+#orchid-welcome .welcome-back{background:#ffffff63;box-shadow:none}
+#orchid-welcome .welcome-actions{display:flex;gap:9px}
+#orchid-welcome .welcome-policy{max-height:210px;overflow:auto;overscroll-behavior:contain;border:1px solid #ffffffcb;border-radius:15px;padding:13px;background:#ffffff9c}
+#orchid-welcome .welcome-policy h2{display:block;font-size:13px;margin:0 0 5px;color:#40394b}
+#orchid-welcome .welcome-policy p{text-align:left;font-size:12px;margin-bottom:10px}
+#orchid-welcome .welcome-check{display:flex;align-items:center;gap:9px;line-height:1.5;min-height:30px;font-size:12px}
+#orchid-welcome .welcome-check input{accent-color:#81718f;width:18px;height:18px;flex:none}
+#orchid-welcome .welcome-blessing{border-radius:16px;padding:14px;background:#ffffff9c;color:#52485d;line-height:1.6;font-size:15px;text-align:center}
+#orchid-welcome .welcome-error:not(:empty){padding:11px;margin-top:12px;border-radius:12px;background:#fff4f0;color:#8b3942;font-size:13px;line-height:1.5;text-align:center}
+#orchid-welcome :is(button,input,select):focus-visible{outline:2px solid #81718f;outline-offset:2px}
+@media(max-height:620px){#orchid-welcome .welcome-shell{padding:16px 20px}#orchid-welcome .welcome-orb{width:56px;height:56px;margin-bottom:9px}#orchid-welcome .welcome-policy{max-height:145px}}
+@media(prefers-reduced-motion:reduce){#orchid-welcome .welcome-orb i{animation:none}}

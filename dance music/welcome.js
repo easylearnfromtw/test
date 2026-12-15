@@ -1,0 +1,57 @@
+/* One-time playful welcome: only a completion bit is stored. */
+(function(){
+'use strict';
+const KEY='orchidWelcomeDoneV1',regions=[
+['tw','中華民國 台灣','歡迎來到 ORトウオン！祝你每一拍都精彩，玩得開心！'],
+['hk','香港','歡迎你！祝你玩得開心，場場都攞高分！'],
+['my','馬來西亞','Selamat datang! Semoga seronok bermain dan terus berirama!'],
+['sg','新加坡','Welcome! Have fun and enjoy every beat!'],
+['jp','日本','ようこそ！リズムに乗って、素敵な時間を楽しんでね！'],
+['kr','韓國','환영합니다! 신나는 리듬과 함께 즐거운 시간 보내세요!'],
+['other','其他國家及地區','Welcome! May every beat bring you joy!']];
+function ageAt(value,now=new Date()){
+ const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(value||'');if(!m)return null;
+ const y=+m[1],mo=+m[2],d=+m[3];if(y<1||mo<1||mo>12||d<1||d>31)return null;
+ const dt=new Date(0);dt.setFullYear(y,mo-1,d);dt.setHours(0,0,0,0);
+ if(dt.getFullYear()!==y||dt.getMonth()!==mo-1||dt.getDate()!==d)return null;
+ let n=now.getFullYear()-y;if(now.getMonth()+1<mo||(now.getMonth()+1===mo&&now.getDate()<d))n--;
+ return n>=0?n:null;
+}
+let storage,ready=false;try{storage=window.localStorage;ready=storage?.getItem(KEY)==='1'}catch{}
+window.orchidWelcome={get ready(){return ready},ageAt};
+const main=document.querySelector('main'),gate=document.getElementById('orchid-welcome');
+if(!main||!gate||ready)return;
+main.inert=true;document.documentElement.classList.add('orchid-welcome-lock');
+let page=0,eligible=false,region='',nickname='',privacy=false,cookies=false;
+const panel=gate.querySelector('.welcome-content'),steps=gate.querySelector('.welcome-steps'),error=gate.querySelector('.welcome-error');
+const say=s=>{error.textContent=s||''},q=s=>panel.querySelector(s);
+function render(){
+ steps.innerHTML=[0,1,2].map(i=>'<i class="'+(i===page?'active':i<page?'done':'')+'"></i>').join('')+'<span>'+(page+1)+' / 3</span>';say('');
+ if(page===0){
+  panel.innerHTML='<h1>你好呀！</h1><p>先認識一下今天的舞伴。資料只用於這次互動，不會保存。</p><label for="welcome-birth">出生日期</label><input id="welcome-birth" type="date" autocomplete="off"><label for="welcome-region">國家／地區</label><select id="welcome-region"><option value="">請選擇</option>'+regions.map(r=>'<option value="'+r[0]+'">'+r[1]+'</option>').join('')+'</select><small>未滿 7 歲不得遊玩。</small><button type="button" class="welcome-primary">下一步</button>';
+  const birth=q('#welcome-birth'),select=q('#welcome-region'),now=new Date();
+  birth.max=[now.getFullYear(),String(now.getMonth()+1).padStart(2,'0'),String(now.getDate()).padStart(2,'0')].join('-');select.value=region;
+  q('button').onclick=()=>{const age=ageAt(birth.value);if(age===null){say('請填寫有效的出生日期。');return}if(age<7){eligible=false;say('未滿 7 歲目前不能遊玩，期待你長大後再來！');return}if(!regions.some(r=>r[0]===select.value)){say('請選擇國家／地區。');return}eligible=true;region=select.value;birth.value='';page=1;render()};
+ }else if(page===1){
+  panel.innerHTML='<h1>在開始之前</h1><p>請閱讀以下隱私權與 Cookie 政策。</p><div class="welcome-policy"><h2>隱私權政策</h2><p>出生日期、地區和暱稱只在入場頁暫時使用，不上傳、不保存。原有遊戲收藏、成績、偏好及贊助互動紀錄存於此瀏覽器。分享與開啟外部購物連結由玩家自行選擇；網站託管及外部平台可能依其政策處理連線資訊。</p><h2>Cookie 與本機儲存政策</h2><p>入場頁不設定 Cookie，僅以本機儲存留下已完成標記。遊戲其他功能也使用本機儲存；外部網站可能使用自己的 Cookie。清除網站資料也會清除本機成績與收藏。</p></div><label class="welcome-check"><input id="welcome-privacy" type="checkbox">我已閱讀並同意隱私權政策</label><label class="welcome-check"><input id="welcome-cookies" type="checkbox">我已閱讀並同意 Cookie 與本機儲存政策</label><div class="welcome-actions"><button type="button" class="welcome-back">上一步</button><button type="button" class="welcome-primary">下一步</button></div>';
+  const p=q('#welcome-privacy'),c=q('#welcome-cookies');p.checked=privacy;c.checked=cookies;
+  function capture(){privacy=p.checked;cookies=c.checked}
+  q('.welcome-back').onclick=()=>{capture();eligible=false;page=0;render()};
+  q('.welcome-primary').onclick=()=>{capture();if(!privacy||!cookies){say('請先閱讀並同意兩項政策。');return}page=2;render()};
+ }else{
+  panel.innerHTML='<h1>歡迎加入舞台</h1><div class="welcome-blessing"></div><label for="welcome-name">請取一個暱稱</label><input id="welcome-name" type="text" maxlength="16" autocomplete="off" placeholder="今天想叫什麼名字？"><p id="welcome-greeting" aria-live="polite"></p><small>暱稱只用於這一刻的問候，不會被記錄。</small><div class="welcome-actions"><button type="button" class="welcome-back">上一步</button><button type="button" class="welcome-primary">開始遊玩</button></div>';
+  q('.welcome-blessing').textContent=regions.find(r=>r[0]===region)?.[2]||regions[6][2];
+  const input=q('#welcome-name');input.value=nickname;
+  function greet(){nickname=input.value.trim();q('#welcome-greeting').textContent=nickname?'Hi, '+nickname+'！準備好跟上節拍了嗎？':'為你的舞台取一個名字吧。'}
+  input.addEventListener('input',greet);greet();
+  q('.welcome-back').onclick=()=>{page=1;render()};
+  q('.welcome-primary').onclick=()=>{greet();if(!nickname){say('請先輸入暱稱。');return}if(!eligible||!privacy||!cookies){page=0;render();return}
+   try{storage?.setItem(KEY,'1')}catch{}ready=true;region=nickname='';eligible=privacy=cookies=false;panel.replaceChildren();say('');gate.hidden=true;main.inert=false;document.documentElement.classList.remove('orchid-welcome-lock');main.querySelector('#brand')?.focus({preventScroll:true});
+  };
+ }
+ const heading=q('h1');heading.setAttribute('tabindex','-1');heading.focus({preventScroll:true});
+}
+function open(){if(!ready){gate.hidden=false;render()}}
+const active=window.orchidIntro?.active;if(active&&typeof active.then==='function')active.then(open,open);else open();
+gate.addEventListener('keydown',e=>{if(e.key==='Escape')e.preventDefault();if(e.key==='Tab'){const items=[...gate.querySelectorAll('button,input,select')];if(e.shiftKey&&document.activeElement===items[0]){e.preventDefault();items[items.length-1].focus()}else if(!e.shiftKey&&document.activeElement===items[items.length-1]){e.preventDefault();items[0].focus()}}});
+})();
