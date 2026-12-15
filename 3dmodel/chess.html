@@ -730,6 +730,148 @@ input[type=number]{font-size:16px}
 @media(prefers-reduced-transparency:reduce),(forced-colors:active){
  .tools button,#musicBox .transport,#playlist{--glass-base:#f6f9ff}
 }
+/* Match lobby */
+body.picking{overflow:hidden}
+body.picking>header,body.picking>main{visibility:hidden}
+#lobby{
+ position:fixed;inset:0;z-index:15;isolation:isolate;overflow:auto;overscroll-behavior:none;
+ font:500 15px/1.35 system-ui,"PingFang TC",sans-serif;color:#122349;font-variant-numeric:tabular-nums;
+ background:linear-gradient(150deg,#edf5ffba,#ffffff6e 50%,#dfeaf8b0)
+}
+#ambience{
+ position:fixed;inset:-70px;background-size:cover;background-position:center 37%;
+ filter:blur(64px) saturate(1.25);opacity:.23;z-index:-1;pointer-events:none
+}
+#lobbyShell{
+ width:min(91vw,430px,max(315px,50svh));height:100%;min-height:495px;margin:auto;
+ padding:max(12px,env(safe-area-inset-top)) 0 max(10px,env(safe-area-inset-bottom));
+ display:flex;flex-direction:column;justify-content:center;gap:clamp(9px,1.8svh,20px)
+}
+#lobbyShell>*{flex:none}
+#lobby .brand{display:flex;align-items:center;gap:6px;font:900 20px system-ui;letter-spacing:.055em}
+#lobby .brand svg{width:28px;height:28px;stroke:none}
+#lobby .record,#lobby .lobbyActions button{
+ border:1px solid #fffc;box-shadow:var(--glass-edge),0 7px 23px #132b5115;
+ background:linear-gradient(155deg,#ffffffb8,#ffffff56);border-radius:99px;
+ -webkit-backdrop-filter:blur(15px);backdrop-filter:blur(15px)
+}
+#lobby .record{display:flex;align-items:center;gap:8px;padding:6px 13px 6px 6px;font-size:13px}
+#lobby .record b{font-size:16px}
+#lobby .pawnMark{display:grid;place-items:center;border-radius:50%;width:30px;height:30px;background:var(--ink);color:white}
+#lobby .pawnMark svg{fill:white;stroke:none}
+.cupIcon{width:18px;height:18px;fill:#ffcd65;stroke:#ac661b;stroke-width:1.4}
+#lobby .record .cupIcon{margin-right:-4px}
+#lobby h1{font:800 clamp(21px,3.4svh,29px)/1.25 system-ui;letter-spacing:.03em;color:inherit;margin:0}
+#cardCount{font:650 14px system-ui;letter-spacing:.07em;color:#354868}
+#lobbyShell #deck{
+ position:relative;isolation:isolate;flex:0 1 auto;height:min(136vw,635px);min-height:180px;
+ margin:10px 0 1px;touch-action:none;cursor:grab;outline-offset:6px;border-radius:32px
+}
+#deck *{touch-action:none}
+#deck:active{cursor:grabbing}
+#deck::before,#deck::after{
+ content:"";position:absolute;border-radius:32px;inset:-14px 7% 20px;z-index:-2;
+ background:#ffffff82;border:1px solid white;box-shadow:0 10px 35px #18223922
+}
+#deck::after{inset:-8px 3.5% 10px;background:#ffffffc9;z-index:-1}
+.rivalCard{
+ isolation:isolate;position:absolute;inset:0;overflow:hidden;border-radius:inherit;transform-origin:50% 90%;
+ background:linear-gradient(150deg,#446487,#202b47);box-shadow:0 14px 32px #12244328;
+ color:white;pointer-events:none
+}
+.rivalCard img{position:absolute;width:100%;height:100%;inset:0;object-fit:cover;object-position:50% 4%}
+.rivalCard::after{
+ content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 1px #ffffff9c;
+ background:linear-gradient(transparent 49%,#09122921 58%,#080f21de 100%)
+}
+.rivalDetails{position:absolute;z-index:1;bottom:0;left:0;width:100%;padding:clamp(16px,2.8svh,25px);text-shadow:0 1px 8px #07152e55}
+.rivalDetails strong{font:800 clamp(26px,4svh,35px) system-ui;letter-spacing:.035em}
+.rivalDetails small{font:700 12px system-ui;letter-spacing:.16em;margin-left:10px}
+.rivalDetails p{margin:7px 0 0;font-size:clamp(13px,1.85svh,16px);letter-spacing:.015em}
+.rivalDetails .score{display:flex;gap:6px;align-items:center;font:700 17px system-ui;padding:7px 12px;background:#16223e55;
+ border-radius:22px;border:1px solid #ffffff61;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.score .cupIcon{stroke:#ffe3a4}
+#swipeFlag{position:absolute;top:9%;left:8%;opacity:0;pointer-events:none;z-index:2;background:#102745db;
+ color:white;font:800 21px system-ui;letter-spacing:.1em;padding:8px 17px;border:2px solid white;border-radius:16px;transform:rotate(-9deg)}
+#swipeFlag.pass{left:auto;right:8%;transform:rotate(9deg)}
+#lobby .lobbyActions{display:flex;align-items:center;gap:11px;justify-content:center}
+#lobby .lobbyActions button{padding:0 15px;height:clamp(46px,7svh,60px);font-size:16px;font-weight:700;flex:1;gap:7px}
+#lobby .lobbyActions button:active{transform:scale(.96)}
+#lobby .lobbyActions button svg{width:23px;height:23px;stroke-width:2}
+#lobby .lobbyActions #rewindCard{flex:0 0 clamp(46px,7svh,60px);padding:0}
+#lobby .lobbyActions #acceptCard{background:var(--ink);box-shadow:var(--ink-shadow);color:white;border-color:#ffffff66;flex:1.28}
+#lobby #passCard svg{color:#ad425a}
+#lobby button:focus-visible,#deck:focus-visible{outline:3px solid #1b66cf;outline-offset:3px}
+#lobby .foot{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:13px;color:#36496a}
+#lobby .foot button{font-weight:700;padding:6px 2px;color:#153f79;text-decoration:underline;text-underline-offset:4px}
+#resumeMatch{display:flex;align-items:center;justify-content:center;font-weight:700;color:#153f79;min-height:36px}
+#lobby #resumeMatch[hidden]{display:none}
+.clockRow{
+ display:grid;grid-template-columns:1fr auto 1fr;align-items:center;flex:none;
+ width:min(94%,500px);height:clamp(46px,7.7svh,68px);padding:0 10px;
+ color:#273961;font:650 14px system-ui;gap:6px;transition:color .2s
+}
+.looking .clockRow{display:none}
+.clockRow .identity{display:flex;align-items:center;justify-self:start;gap:9px;text-align:left}
+.clockRow .identity small{font:600 12px system-ui;display:flex;align-items:center;gap:4px;color:#52617a}
+.clockRow .cupIcon{width:15px;height:15px}
+.clockRow .avatar{width:38px;height:38px;flex:none;object-fit:cover;object-position:50% 9%;
+ border-radius:50%;border:2px solid #fff;box-shadow:0 2px 9px #142c571f}
+.clockRow .avatar.token{display:grid;place-items:center}
+.clockRow .avatar.token svg{width:23px}
+#playerClock .avatar{background:var(--ink)}
+#playerClock .avatar svg{fill:white}
+.clockRow time{
+ font:650 clamp(32px,5.9svh,52px)/1 system-ui;font-variant-numeric:tabular-nums;
+ letter-spacing:-.04em;color:#657390;transition:color .2s
+}
+.clockRow .clockTag{display:flex;align-items:center;justify-self:end;gap:6px;font-size:13px;color:#50607e}
+.clockRow .clockTag::before{content:"";width:7px;height:7px;border:1.5px solid currentColor;border-radius:100%}
+.clockRow[data-active] time{color:#101e4d}
+.clockRow[data-active] .clockTag{color:#164db9}
+.clockRow[data-active] .clockTag::before{background:currentColor;box-shadow:0 0 0 4px #2174ff1a}
+.clockRow[data-low] time,.clockRow[data-low] .clockTag{color:#b02545}
+.clockRow #delta{font-size:14px;color:#165d87;justify-self:end}
+body:not(.looking) section{max-height:calc(88vw + 265px);gap:clamp(4px,1svh,10px)}
+#players #rivalAvatar{width:100%;height:100%;min-height:0;object-fit:cover;object-position:center 9%;border-radius:50%}
+#players .token{overflow:hidden;flex:none;grid-template-rows:100%;grid-template-columns:100%}
+#players .side small{letter-spacing:0}
+#lobbyShell .loadingNote{font-size:13px;text-align:center}
+@media(max-width:370px){
+ .clockRow{padding:0 3px;font-size:13px}
+ .clockRow .identity{gap:4px}
+ .clockRow .avatar{width:31px;height:31px}
+ .clockRow time{font-size:32px}
+ .clockRow .clockTag{font-size:12px}
+ #players .side{gap:5px}
+ #players .side small{font-size:10px}
+}
+@media(max-height:520px) and (min-aspect-ratio:6/5){
+ body:not(.looking) section{padding:0 18%;gap:3px}
+ .clockRow{position:absolute;width:18%;height:auto;top:34%;z-index:1;display:flex;flex-direction:column;gap:9px}
+ #matchScore{left:0}
+ #playerClock{right:0}
+ .clockRow time{font-size:clamp(24px,5vw,36px)}
+ .clockRow .identity{flex-direction:column;text-align:center;font-size:12px}
+}
+@media(max-height:650px){
+ #lobbyShell{gap:8px}
+ #lobby .record{padding-block:3px}
+ #lobby h1{font-size:20px}
+ #lobby .foot{font-size:12px}
+ #lobby .lobbyActions button{height:43px}
+ #lobbyShell #deck{margin-top:8px}
+ .rivalDetails{padding:13px 17px}
+ .rivalDetails p{margin-top:3px}
+}
+@media(max-height:520px) and (min-aspect-ratio:6/5){
+ #lobbyShell{width:min(94vw,765px);display:grid;min-height:310px;grid-template-columns:46% 1fr;grid-template-rows:auto auto 1fr auto auto;
+  align-items:center;gap:10px 24px;padding:20px 0}
+ #lobbyShell #deck{grid-column:1;grid-row:1/-1;height:100%}
+ #lobby .lobbyActions{align-self:end;gap:6px}
+ #lobby .lobbyActions button{padding:0 8px;font-size:14px}
+ #lobby .record{font-size:0;gap:4px}
+}
 </style></head><body>
 <div id="sky" aria-hidden="true"></div>
 <header><div class="logo"><svg id="rookMark" viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" d="M7 28H25V24L22 21V13L26 10V4H21V8H18V4H14V8H11V4H6V10L10 13V21L7 24Z"/><path d="M10 13H22M9 22H23" stroke="#9dccff" stroke-width="2"/></svg>ROAM</div>
@@ -738,7 +880,46 @@ input[type=number]{font-size:16px}
 <button id="sound" title="音效" aria-label="音效" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M3 9H7L12 5V19L7 15H3Z"/><path id="waves" d="M16 8Q20 12 16 16M19 5Q26 12 19 19"/></svg></button>
 <button id="top" title="俯視棋盤" aria-label="俯視棋盤"><svg viewBox="0 0 24 24"><path d="M2 12L12 6L22 12L12 18ZM2 16L12 22L22 16M12 2V9M9 6L12 9L15 6"/></svg></button>
 <button id="reset" title="回到透視視角" aria-label="回到透視視角"><svg viewBox="0 0 24 24"><path d="M4 10a8.5 8.5 0 1 1 1 7M4 4v6h6"/></svg></button></div></header>
-<main><section><div id="stage">
+<svg width="0" height="0" style="position:absolute;width:0;height:0" aria-hidden="true"><defs>
+ <symbol id="trophy" viewBox="0 0 24 24"><path d="M6 4H2v2q0 6 7 6M18 4h4v2q0 6-7 6" fill="none" stroke-width="2"/><path d="M6 2h12v5q0 7-5 8v3l4 2v2H7v-2l4-2v-3Q6 14 6 7Z"/></symbol>
+</defs></svg>
+<div id="lobby" role="dialog" aria-modal="true" aria-labelledby="pickTitle" hidden>
+ <div id="ambience" aria-hidden="true"></div>
+ <div id="lobbyShell">
+  <div class="row">
+   <div class="brand"><svg aria-hidden="true"><use href="#rookMark"/></svg>ROAM</div>
+   <div class="record"><span class="pawnMark"><svg viewBox="0 0 32 32"><path d="M12 14c-6-5-2-12 4-12s10 7 4 12l2 2v2h-3c0 5 3 5 5 8H8c2-3 5-3 5-8h-3v-2zM7 28h18v2H7z"/></svg></span>我的盃數<svg class="cupIcon"><use href="#trophy"/></svg><b id="playerCups"></b></div>
+  </div>
+  <div class="row"><h1 id="pickTitle">選擇對手</h1><span id="cardCount"></span></div>
+  <div id="deck" tabindex="0" role="group" aria-label="左滑換人，右滑挑戰" aria-live="polite">
+   <div id="swipeFlag" aria-hidden="true"></div>
+  </div>
+  <div class="lobbyActions">
+   <button id="rewindCard" aria-label="上一位對手"><svg viewBox="0 0 24 24"><path d="M3 10a9 9 0 1 1 2 8M3 3v7h7"/></svg></button>
+   <button id="passCard"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M5 19L19 5"/></svg>換人</button>
+   <button id="acceptCard"><svg viewBox="0 0 24 24"><path d="M4 12h16M13 5l7 7-7 7"/></svg>挑戰</button>
+  </div>
+  <div class="foot"><span>左滑換人 · 右滑挑戰</span><span>每方 3 分鐘</span><button id="unranked">自由練習</button></div>
+  <button id="resumeMatch" hidden>繼續上局</button>
+  <div class="loadingNote" id="lobbyLoading" role="status">正在布置棋盤…</div>
+ </div>
+</div>
+<template id="rivalTemplate">
+ <article class="rivalCard">
+  <img alt="" draggable="false">
+  <div class="rivalDetails">
+   <div class="row"><div><strong></strong><small></small></div><span class="score"><svg class="cupIcon" aria-hidden="true"><use href="#trophy"/></svg><span></span></span></div>
+   <p></p>
+  </div>
+ </article>
+</template>
+<main><section>
+<div class="clockRow" id="matchScore">
+ <button class="identity" id="opponentInfo" aria-label="查看對局與盃數"><img id="matchPhoto" alt="" class="avatar"><span class="avatar token" id="practiceAvatar"><svg viewBox="0 0 32 32"><path d="M12 14c-6-5-2-12 4-12s10 7 4 12l2 2v2h-3c0 5 3 5 5 8H8c2-3 5-3 5-8h-3v-2zM7 28h18v2H7z"/></svg></span><span><span id="opponentName"></span><small id="rivalCups"><svg class="cupIcon"><use href="#trophy"/></svg><span id="blackScore"></span></small></span></button>
+ <time id="bTime" aria-label="對手剩餘時間">3:00</time>
+ <span class="clockTag">黑方</span>
+</div>
+<div id="stage">
 <div id="museum">
  <a id="returnGame" href="#play">←　回到對局</a>
  <div id="setTitle">CHESS<small>CHARACTER SET</small></div>
@@ -752,6 +933,11 @@ input[type=number]{font-size:16px}
  </div>
 </div>
 <div id="gradePin" role="status" hidden></div><div id="load">正在布置棋盤…</div></div>
+<div class="clockRow" id="playerClock">
+ <button class="identity" id="playerInfo" aria-label="查看我的盃數與對局"><span class="avatar token"><svg viewBox="0 0 32 32"><path d="M12 14c-6-5-2-12 4-12s10 7 4 12l2 2v2h-3c0 5 3 5 5 8H8c2-3 5-3 5-8h-3v-2zM7 28h18v2H7z"/></svg></span><span>你<small><svg class="cupIcon"><use href="#trophy"/></svg><span id="whiteScore"></span></small></span></button>
+ <time id="wTime" aria-label="玩家剩餘時間">3:00</time>
+ <span class="clockTag" id="whiteTag">白方</span><b id="delta" hidden></b>
+</div>
 <div id="matchBar">
  <span class="token" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M12 14c-6-5-2-12 4-12s10 7 4 12l2 2v2h-3c0 5 3 5 5 8H8c2-3 5-3 5-8h-3v-2zM7 28h18v2H7z"/></svg></span>
  <div id="turnInfo">
@@ -791,9 +977,9 @@ input[type=number]{font-size:16px}
 <a id="collection" href="#set"><svg viewBox="0 0 24 24"><path d="M3 6l5 3 4-6 4 6 5-3-2 11H5ZM6 21H18"/></svg>棋子圖鑑</a>
 <button id="dismiss" aria-label="關閉選單"><svg viewBox="0 0 24 24"><path d="M6 6L18 18M18 6L6 18"/></svg></button></div>
 <div class="row" id="players">
-<div class="side"><span class="token" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M12 14c-6-5-2-12 4-12s10 7 4 12l2 2v2h-3c0 5 3 5 5 8H8c2-3 5-3 5-8h-3v-2zM7 28h18v2H7z"/></svg></span><div>電腦<small>黑方</small></div></div>
+<div class="side"><span class="token" aria-hidden="true"><img id="rivalAvatar" alt="" hidden><svg id="blackPawn" viewBox="0 0 32 32"><path d="M12 14c-6-5-2-12 4-12s10 7 4 12l2 2v2h-3c0 5 3 5 5 8H8c2-3 5-3 5-8h-3v-2zM7 28h18v2H7z"/></svg></span><div><span id="rivalLabel">電腦</span><small id="blackDetail">黑方</small></div></div>
 <div class="vs">vs</div>
-<div class="side you"><span class="token" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M12 14c-6-5-2-12 4-12s10 7 4 12l2 2v2h-3c0 5 3 5 5 8H8c2-3 5-3 5-8h-3v-2zM7 28h18v2H7z"/></svg></span><div>你<small>白方</small></div></div>
+<div class="side you"><span class="token" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M12 14c-6-5-2-12 4-12s10 7 4 12l2 2v2h-3c0 5 3 5 5 8H8c2-3 5-3 5-8h-3v-2zM7 28h18v2H7z"/></svg></span><div>你<small id="whiteDetail">白方</small></div></div>
 </div>
 <div id="controls">
 <div id="tabs" role="tablist" aria-label="棋局控制">
@@ -805,7 +991,7 @@ input[type=number]{font-size:16px}
 <div class="row" id="summary"><h2>目前回合</h2><b id="round"></b></div>
 <div class="row"><h2>上一步</h2><span id="last"></span></div>
 <div class="row"><h2>棋盤視角</h2><span id="viewName"></span></div>
-<div class="row"><h2>電腦難度</h2><span id="difficulty"></span></div>
+<div class="row"><h2 id="opponentHeading">電腦難度</h2><span id="difficulty"></span></div>
 <button id="guideLink" aria-haspopup="dialog" aria-controls="openingGuide"><span id="menuOpening">戰法教室</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6L15 12L9 18"/></svg></button>
 <button id="scoreLink">棋譜與評分</button><p id="playHint">點選棋子與落點 · 拖曳旋轉 · 雙指或滾輪縮放</p>
 <div class="actions"><button id="restart"><svg viewBox="0 0 24 24"><path d="M4 10a8.5 8.5 0 1 1 1 7M4 4v6h6"/></svg>新對局</button></div>
@@ -815,7 +1001,7 @@ input[type=number]{font-size:16px}
 <div id="progress" role="status"></div>
 <div id="assessment">
 <div>白方 · 你<b id="wAccuracy"></b><small id="wRating"></small></div>
-<div>黑方 · 電腦<b id="bAccuracy"></b><small id="bRating"></small></div>
+<div>黑方 · <span id="blackScoreName">電腦</span><b id="bAccuracy"></b><small id="bRating"></small></div>
 </div>
 <div class="row"><h2>走棋紀錄</h2><span id="count"></span></div>
 <div id="columns"><span>回合</span><span>白方</span><span>黑方</span></div>
@@ -891,6 +1077,144 @@ document.addEventListener('touchmove',e=>{
 },{passive:false});
 
 const $=id=>document.getElementById(id);
+// Stable IDs tie the saved opponent and artwork to each other, independent of deck order.
+const rivals=[
+ ['阿烈','REI',1000,'這首歌結束前，能將我一軍嗎？'],
+ ['柚子','YUZU',920,'等一下，我再看一眼那匹馬。'],
+ ['汐','SHIO',1100,'海風這麼好，再下一盤吧。'],
+ ['米亞','MIA',800,'先搶到中心的人，請喝汽水。'],
+ ['妮可','NIKO',1250,'你守住底線，我來找空檔。'],
+ ['小白','ASH',650,'末班車還沒來，剛好下一局。'],
+ ['凜','RIN',1400,'這條斜線，我先借走了。'],
+ ['阿哲','JAY',500,'棋盤擺好了，你先吧。'],
+ ['銀','GIN',1550,'棄一隻象，換你三步時間。'],
+ ['露卡','LUCA',350,'新學了一招，陪我試試？'],
+ ['莫里','MORI',1700,'把棋子換光，看看誰的兵跑得快。'],
+ ['青禾','AO',200,'慢慢來，我也常忘記護王。'],
+ ['夏澄','NATSU',1850,'我的馬喜歡從你背後繞過來。'],
+ ['飛仔','FINN',2000,'你猜得到我下一步的節拍嗎？'],
+ ['蕾拉','LAYLA',2150,'那個空格，我留了很久。'],
+ ['凱','KAI',2300,'換你發球，我接招。'],
+ ['伊芙','EVE',2500,'只剩一個兵，也能翻盤。'],
+ ['拓','TAKU',2700,'天黑了，才剛要進入中局。'],
+ ['嵐','RAN',2950,'再往前走一步，就回不了頭了。'],
+ ['赤焰','BLAZE',3200,'夕陽落下之前，來決勝負。']
+].map(([name,alias,cups,line],id)=>({id,name,alias,cups,line,photo:'./rivals/'+String(id).padStart(2,'0')+'.webp'}));
+const keyName='mimi.chess.v1';
+let stored;
+try{stored=JSON.parse(localStorage.getItem(keyName))}catch{}
+let cups=Number.isSafeInteger(stored?.cups)&&stored.cups>=0?stored.cups:1000;
+let rival=Number.isInteger(stored?.rivalId)?rivals[stored.rivalId]:null;
+let cupChange=rival&&Number.isInteger(stored?.cupChange)?stored.cupChange:null;
+const cupText=n=>n.toLocaleString('en-US');
+// Map the roster's cup range onto the existing 12–9000 engine scale.
+const cupLevel=n=>Math.round(12+8988*Math.pow((n-200)/3000,1.22));
+function settleMatch(decisive,won){
+ if(!rival||cupChange!==null)return;
+ const expected=1/(1+10**((rival.cups-cups)/600));
+ // Fixed rivals keep their ratings. A more difficult upset pays more.
+ const swing=decisive?Math.round(8+40*(won?1-expected:expected)):0;
+ cupChange=won?swing:-Math.min(cups,swing);
+ cups+=cupChange
+}
+const lobby=$('lobby'),deck=$('deck'),flag=$('swipeFlag');
+const lowMotion=matchMedia('(prefers-reduced-motion: reduce)');
+let order=[],cursor=0,front,drag,sliding=false,enterGame,pendingChoice;
+function lobbyVisible(show){
+ document.body.classList.toggle('picking',show);
+ for(const el of document.querySelectorAll('body>header,body>main'))el.inert=show;
+ lobby.hidden=!show
+}
+function rivalCard(person){
+ const el=$('rivalTemplate').content.firstElementChild.cloneNode(true);
+ el.querySelector('img').src=person.photo;
+ el.querySelector('strong').textContent=person.name;
+ el.querySelector('small').textContent=person.alias;
+ el.querySelector('.score span').textContent=cupText(person.cups);
+ el.querySelector('.score').setAttribute('aria-label',person.cups+' 盃');
+ el.querySelector('p').textContent=person.line;
+ return el
+}
+function renderDeck(){
+ const person=order[cursor],next=order[(cursor+1)%order.length];
+ $('cardCount').textContent=String(cursor+1).padStart(2,'0')+' / '+order.length;
+ $('ambience').style.backgroundImage='url("'+person.photo+'")';
+ front=rivalCard(person);
+ const under=rivalCard(next);
+ under.setAttribute('aria-hidden','true');
+ deck.replaceChildren(under,front,flag);
+ flag.style.opacity=0;drag=null;sliding=false
+}
+function showLobby(resume){
+ order=[...rivals].sort((a,b)=>Math.abs(a.cups-cups)-Math.abs(b.cups-cups));
+ cursor=0;pendingChoice=undefined;
+ $('playerCups').textContent=cupText(cups);
+ $('resumeMatch').hidden=!resume;
+ $('resumeMatch').textContent='繼續上局'+(rival?' · '+rival.name:'');
+ lobbyVisible(true);renderDeck()
+}
+function chooseMatch(choice){
+ if(enterGame)enterGame(choice);
+ else pendingChoice=choice
+}
+function swipe(direction){
+ if(sliding||lobby.hidden||document.querySelector('dialog[open]'))return;
+ drag=null;flag.style.opacity=0;
+ if(direction===0){chooseMatch(order[cursor]);return}
+ sliding=true;
+ const card=front;
+ const finish=()=>{
+  if(front!==card||lobby.hidden)return;
+  cursor=(cursor+direction+order.length)%order.length;
+  renderDeck()
+ };
+ if(lowMotion.matches||!card.animate){finish();return}
+ const anim=card.animate([{transform:card.style.transform||'none',opacity:1},
+  {transform:'translateX('+(-direction*130)+'%) rotate('+(-direction*18)+'deg)',opacity:0}],
+  {duration:235,easing:'ease-in',fill:'forwards'});
+ anim.onfinish=finish
+}
+function resetDrag(){
+ drag=null;flag.style.opacity=0;
+ front.style.transition=lowMotion.matches?'none':'transform .21s ease-out';
+ front.style.transform=''
+}
+deck.onpointerdown=e=>{
+ if(sliding||drag||!e.isPrimary||e.button!==0)return;
+ deck.setPointerCapture(e.pointerId);
+ front.style.transition='none';
+ drag={id:e.pointerId,x:e.clientX,y:e.clientY}
+};
+deck.onpointermove=e=>{
+ if(drag?.id!==e.pointerId)return;
+ const dx=e.clientX-drag.x,ratio=dx/deck.clientWidth;
+ front.style.transform='translateX('+dx+'px) rotate('+(lowMotion.matches?0:ratio*14)+'deg)';
+ flag.classList.toggle('pass',dx<0);flag.textContent=dx<0?'換人':'挑戰';
+ flag.style.opacity=Math.min(1,Math.abs(ratio)*5)
+};
+deck.onpointerup=e=>{
+ if(drag?.id!==e.pointerId)return;
+ const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+ if(Math.abs(dx)<deck.clientWidth*.2||Math.abs(dx)<Math.abs(dy)){resetDrag();return}
+ if(dx>0){resetDrag();swipe(0)}else swipe(1)
+};
+deck.onpointercancel=deck.onlostpointercapture=e=>{if(drag?.id===e.pointerId)resetDrag()};
+$('rewindCard').onclick=()=>swipe(-1);
+$('passCard').onclick=()=>swipe(1);
+$('acceptCard').onclick=()=>swipe(0);
+$('unranked').onclick=()=>chooseMatch(null);
+$('resumeMatch').onclick=()=>chooseMatch('resume');
+document.addEventListener('keydown',e=>{
+ if(lobby.hidden||e.repeat||document.querySelector('dialog[open]'))return;
+ if(e.key==='ArrowLeft')swipe(1);
+ else if(e.key==='ArrowRight')swipe(0);
+ else if(e.key==='Escape'&&!$('resumeMatch').hidden)chooseMatch('resume');
+ else return;
+ e.preventDefault()
+});
+const shortcut=()=>['#set','#sicilian','#tactics','#endgame','#gallery','#model'].includes(location.hash);
+if(!shortcut())showLobby(!!stored?.moves?.length||!!rival);
+
 try{
 const cdn='https://cdn.jsdelivr.net/npm/',mirror='https://unpkg.com/';
 const lib=name=>import(cdn+name).catch(()=>import(mirror+name));
@@ -2312,10 +2636,10 @@ function resetReviews(){
  for(const m of reviews.keys())if(!history.includes(m))reviews.delete(m);
  showReviews();startReview()
 }
-const game=new Chess(),keyName='mimi.chess.v1';
+const game=new Chess();
 let mode=0,level=1800,sound=true,selected=null,options=[],history=[],worker=null,computerTimer,flight=null,result='',audio;
 try{
- const stored=JSON.parse(localStorage.getItem(keyName));
+
  if(stored){
   mode=[0,1,2].includes(stored.mode)?stored.mode:0;
   level=Number.isInteger(stored.level)&&stored.level>=12&&stored.level<=9000?stored.level:([150,1800,4400][stored.level]??1800);sound=stored.sound!==false;
@@ -2324,9 +2648,51 @@ try{
    if(r?.before===m.before&&Number.isFinite(r.loss)&&typeof r.bestMove==='string')reviews.set(m,r)
   }
  }
-}catch{game.reset();history=[]}
+}catch{game.reset();history=[];rival=null;cupChange=null}
+// Charge only playable time. Keep the two values with the move list so resuming
+// a position restores its clocks and settlement together.
+const allotment=180000;
+function savedTime(side){
+ const value=stored?.clocks?.[side];
+ return Number.isFinite(value)&&value>=0&&value<=allotment?value:allotment
+}
+let clocks={w:savedTime('w'),b:savedTime('b')};
+let expired=clocks.w===0?'w':clocks.b===0?'b':null;
+let ticking=null,timestamp=0;
+function formatTime(ms){
+ const seconds=Math.ceil(ms/1000);
+ return Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0')
+}
+function paintClocks(){
+ for(const side of ['b','w']){
+  const row=$(side==='w'?'playerClock':'matchScore');
+  const time=$(side+'Time'),value=formatTime(clocks[side]);
+  if(time.textContent!==value)time.textContent=value;
+  row.toggleAttribute('data-active',ticking===side);
+  row.toggleAttribute('data-low',clocks[side]<=15000)
+ }
+}
+function paused(){
+ return !!(result||expired||flight||orbit||browsing||!lobby.hidden||document.hidden||document.querySelector('dialog[open]'))
+}
+function tick(stop=false){
+ const now=performance.now();
+ if(ticking){
+  clocks[ticking]=Math.max(0,clocks[ticking]-(now-timestamp));
+  if(!clocks[ticking]){
+   expired=ticking;ticking=null;
+   cancelAI();selected=null;options=[];rebuild();report();ping(240)
+  }
+ }
+ timestamp=now;
+ ticking=stop||paused()?null:game.turn();
+ paintClocks()
+}
+function suspendClock(){tick(true);save()}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)suspendClock()});
+addEventListener('pagehide',suspendClock);
 function save(){
- try{localStorage.setItem(keyName,JSON.stringify({mode,level,sound,moves:history.map(m=>m.san),reviews:history.map(m=>reviews.get(m))}))}catch{}
+ try{localStorage.setItem(keyName,JSON.stringify({mode,level,sound,cups,clocks,rivalId:rival?.id,cupChange,moves:history.map(m=>m.san),reviews:history.map(m=>reviews.get(m))}))}catch{}
 }
 function audioOn(){if(sound&&window.AudioContext){audio??=new AudioContext();if(audio.state==='suspended')audio.resume()}}
 function ping(freq){
@@ -3015,7 +3381,7 @@ function summary(){
  $('turnMeta').textContent='第 '+$('round').textContent+' 回合　·　'+$('last').textContent;
  $('matchBar').classList.toggle('whiteTurn',game.turn()==='w');
  updateLevel();
- $('undo').disabled=!history.length;
+ $('undo').disabled=!history.length||!!expired||cupChange!==null;
  document.querySelectorAll('.side').forEach((el,i)=>el.classList.toggle('current',!result&&(i===0?'b':'w')===game.turn()));
 
  updateLog()
@@ -3056,10 +3422,11 @@ $('aerial').onclick=$('top').onclick=()=>setAngle(1.55);
 $('mute').onclick=()=>$('sound').click();
 [...$('follow').children].forEach((b,i)=>b.onclick=()=>{mode=i;save();faceTurn()});
 function report(){
- result=game.isCheckmate()?(game.turn()==='b'?'將死，你贏了！':'將死，電腦獲勝'):
+ result=expired?(expired==='b'?'對手超時，你贏了！':'時間到，對手獲勝'):game.isCheckmate()?(game.turn()==='b'?'將死，你贏了！':'將死，電腦獲勝'):
   game.isStalemate()?'和棋 · 逼和':game.isInsufficientMaterial()?'和棋 · 子力不足':
   game.isThreefoldRepetition()?'和棋 · 三次重複':game.isDrawByFiftyMoves()?'和棋 · 五十回合':'';
 
+ if(result)settleMatch(!!expired||game.isCheckmate(),expired?expired==='b':game.turn()==='b');
  $('status').classList.toggle('alert',!!result||game.isCheck());
  summary();viewUI();
 
@@ -3067,9 +3434,12 @@ function report(){
 }
 function cancelAI(){reply=null;aiGeneration++;clearTimeout(computerTimer);worker?.terminate();worker=null}
 function think(){
- cancelAI();if(result||game.turn()!=='b')return;
+ cancelAI();if(!lobby.hidden||result||game.turn()!=='b')return;
  const generation=aiGeneration;
- const strength=matchedLevel(level);
+ const base=rival?cupLevel(rival.cups):level;
+ // Keep adaptation within the selected rival's difficulty band.
+ const adjusted=matchedLevel(base);
+ const strength=rival?Math.round(base+(adjusted-base)*.15):adjusted;
  const input={fen:game.fen(),level:strength,nodesLimit:challenge(strength).nodes};
  const commit=move=>{
   if(generation!==aiGeneration)return;
@@ -3090,6 +3460,7 @@ function think(){
  })
 }
 function play(m){
+ tick(true);if(result)return;
  const move=game.move(m);history.push(move);$('gradePin').hidden=true;startReview(move);logPage=Math.floor((history.length-1)/10);
  selected=null;options=[];flight={move,from:move.from,to:move.to,color:move.color,type:move.piece,promotion:move.promotion,start:null};
  rebuild();report();faceTurn();think()
@@ -3111,25 +3482,71 @@ function choose(s,pointer){
  }else clearSelection()
 }
 $('undo').onclick=()=>{
+ tick(true);if(expired||cupChange!==null)return;
  cancelAI();flight=null;if(history.length){game.undo();history.pop()}
  if(game.turn()==='b'&&history.length){game.undo();history.pop()}
  logPage=Math.max(0,Math.floor((history.length-1)/10));clearSelection();resetReviews();faceTurn()
 };
-$('restart').onclick=()=>{
- if(!history.length){dismiss(menu);clearSelection();$('reset').click();return}
- $('prompt').textContent='要重新開始對局嗎？';$('confirm').hidden=false;$('promote').hidden=true;
- cancelAI();reveal($('modal'),$('restart'))
-};
+function updateMatch(){
+ const title=rival?rival.name:'電腦';
+ $('rivalLabel').textContent=title;
+ $('blackScoreName').textContent=title;
+ $('blackDetail').textContent=rival?'黑方 · '+cupText(rival.cups)+' 盃':'黑方';
+ $('whiteDetail').textContent='白方 · '+cupText(cups)+' 盃';
+ $('matchPhoto').hidden=!rival;
+ $('practiceAvatar').hidden=!!rival;
+ $('opponentName').textContent=title;
+ $('rivalCups').hidden=!rival;
+ $('whiteScore').textContent=cupText(cups);
+ $('whiteTag').hidden=cupChange!==null;
+ $('delta').hidden=cupChange===null;
+ $('rivalAvatar').hidden=!rival;
+ $('blackPawn').toggleAttribute('hidden',!!rival);
+ if(!rival)return;
+ for(const img of [$('rivalAvatar'),$('matchPhoto')]){
+  if(img.getAttribute('src')!==rival.photo)img.src=rival.photo
+ }
+ $('blackScore').textContent=cupText(rival.cups);
+ $('delta').textContent=cupChange===null?'':(cupChange>0?'+':'')+cupChange+' 盃'
+}
+function browseOpponents(){
+ suspendClock();
+ cancelAI();showLobby(true);
+ if(result)$('resumeMatch').textContent='查看上局';
+ deck.focus({preventScroll:true})
+}
+$('restart').onclick=()=>dismiss(menu,browseOpponents);
 $('no').onclick=()=>dismiss($('modal'));
-$('modal').onclose=()=>{if(game.turn()==='b'&&!result)think()};
-$('yes').onclick=()=>dismiss($('modal'),()=>{
- cancelAI();retireGame();flight=null;game.reset();history=[];clearSelection();resetReviews();dismiss(menu);$('reset').click()
-});
+$('modal').onclose=()=>{if(lobby.hidden&&game.turn()==='b'&&!result)think()};
+function beginMatch(person){
+ cancelAI();retireGame();flight=null;game.reset();history=[];logPage=0;
+ rival=person;cupChange=null;expired=null;ticking=null;clocks={w:allotment,b:allotment};
+ lobbyVisible(false);
+ clearSelection();resetReviews();setAngle(.845);faceTurn(true)
+}
+enterGame=choice=>{
+ if(lobby.hidden||$('modal').open)return;
+ if(choice==='resume'){
+  lobbyVisible(false);think();return
+ }
+ if(history.length&&!result){
+  $('prompt').textContent='結束目前的棋局，開始新對局？';
+  $('confirm').hidden=false;$('promote').hidden=true;
+  $('yes').textContent='開始新對局';
+  $('no').textContent='取消';
+  $('yes').onclick=()=>dismiss($('modal'),()=>beginMatch(choice));
+  reveal($('modal'),choice?$('acceptCard'):$('unranked'))
+ }else beginMatch(choice)
+};
 function updateLevel(){
+ updateMatch();
+ $('level').hidden=!!rival;
+ $('levelLabel').textContent=rival?'對手盃數':'挑戰難度 · 12 至 9000';
+ $('opponentHeading').textContent=rival?'對手盃數':'電腦難度';
  $('power').value=level;
  $('powerText').value=level;
- $('difficulty').textContent=String(level);
- $('levelInfo').textContent=level===9000?'極限 · 每步力求最佳':'數值越高，對手棋力越強'
+ $('difficulty').textContent=rival?cupText(rival.cups)+' 盃':String(level);
+ $('levelInfo').textContent=rival?rival.name+' · '+cupText(rival.cups)+' 盃':level===9000?'極限 · 每步力求最佳':'自由練習不計盃數'
 }
 function applyLevel(n){
  level=Math.min(9000,Math.max(12,Math.round(n)||12));
@@ -3139,6 +3556,7 @@ $('power').oninput=e=>{$('powerText').value=e.target.value};
 $('power').onchange=e=>applyLevel(+e.target.value);
 $('powerText').onchange=e=>applyLevel(+e.target.value);
 $('powerText').onkeydown=e=>{if(e.key==='Enter')e.target.blur()};
+$('playerInfo').onclick=$('opponentInfo').onclick=()=>$('more').click();
 $('scoreLink').onclick=()=>switchPanel(1,true);
 enqueue(()=>{}).catch(()=>{});
 
@@ -3205,6 +3623,8 @@ function noteFrame(now){
  else if(gap<53)slow=Math.max(slow-.063,0)
 }
 function frame(now){
+ if(!lobby.hidden)return;
+ tick();
  if(browsing){
   if(dirty){showCollection();dirty=false}
   return
@@ -3212,7 +3632,7 @@ function frame(now){
  noteFrame(now);
  if(!dirty&&!flight&&!orbit&&($('reviewBox').open||$('modal').open))return;
  // Hold a full view of the computer's seat even if the worker answered early.
- if(!guide.open&&!flight&&!orbit&&reply&&now>=readyAt&&!$('modal').open&&!$('reviewBox').open){
+ if(reply&&performance.now()>=readyAt&&!paused()){
   const m=reply;reply=null;play(m)
  }
  if(!dirty&&!flight&&!orbit)return;
@@ -3249,13 +3669,14 @@ function frame(now){
    f.landed=true;showReviews();ping(history.at(-1).captured?269:f.color==='w'?510:394)
   }
   if(t===1||slow<=2&&(lift>0||u>0&&t<.935))renderer.shadowMap.needsUpdate=true;
-  if(t===1){flight=null;if(f.promotion||f.victim||f.castle)rebuild();readyAt=now+(mode===0?850:500);viewUI()}
+  if(t===1){flight=null;if(f.promotion||f.victim||f.castle)rebuild();readyAt=performance.now()+(mode===0?850:500);viewUI();tick()}
  }
  illuminate(action,now*.001);
  cameraPose();renderGame();dirty=false
 }
 logPage=Math.max(0,Math.floor((history.length-1)/10));rebuild();report();faceTurn(true);resetReviews();think();$('load').remove();
 function linkedView(){
+ if(shortcut()&&!lobby.hidden){lobbyVisible(false);think()}
  // URL changes can immediately replace one modal with another.
  for(const pane of document.querySelectorAll('dialog[open]'))clearPane(pane);
  if(browsing){proof.dispose();inkLayer.dispose()}
@@ -3270,5 +3691,8 @@ function linkedView(){
 addEventListener('hashchange',linkedView);
 linkedView();
 renderer.setAnimationLoop(frame);
-}catch(e){console.error(e);$('load').textContent='棋盤載入失敗，請確認網路與瀏覽器的 WebGL 2 支援後重新整理。'}
+$('lobbyLoading').hidden=true;
+if(result&&!lobby.hidden)$('resumeMatch').textContent='查看上局';
+if(pendingChoice!==undefined)enterGame(pendingChoice);
+}catch(e){console.error(e);$('lobbyLoading').textContent=$('load').textContent='棋盤載入失敗，請確認網路與瀏覽器的 WebGL 2 支援後重新整理。'}
 </script></body></html>
