@@ -18,7 +18,21 @@ function ageAt(value,now=new Date()){
  return n>=0?n:null;
 }
 let storage,ready=false;try{storage=window.localStorage;ready=storage?.getItem(KEY)==='1'}catch{}
-window.orchidWelcome={get ready(){return ready},ageAt};
+const nameSegmenter=typeof Intl.Segmenter==='function'?new Intl.Segmenter('zh-Hant',{granularity:'grapheme'}):null;
+function limitName(value){
+ const clean=String(value).replace(/[\u3100-\u312f\u31a0-\u31bf\u02d9\u02ca\u02c7\u02cb]/g,'').trim();
+ const parts=nameSegmenter?Array.from(nameSegmenter.segment(clean),p=>p.segment):Array.from(clean);
+ return parts.slice(0,7).join('');
+}
+// Player details are held only in this page's memory, never in storage.
+let player={nickname:'',region:''};
+function setProfile(name,code){
+ if(!ready)return false;
+ const nick=limitName(name),valid=regions.some(r=>r[0]===code);
+ if(!nick||!valid)return false;
+ player={nickname:nick,region:code};return true;
+}
+window.orchidWelcome={get ready(){return ready},ageAt,limitName,setProfile,get profile(){return {...player,regionLabel:regions.find(r=>r[0]===player.region)?.[1]||'',ageVerified:ready}},get regions(){return regions.map(r=>({value:r[0],label:r[1]}))}};
 const main=document.querySelector('main'),gate=document.getElementById('orchid-welcome');
 if(!main||!gate||ready)return;
 main.inert=true;
@@ -26,12 +40,6 @@ let page=0,eligible=false,region='',nickname='',privacy=false,cookies=false;
 const panel=gate.querySelector('.welcome-content'),steps=gate.querySelector('.welcome-steps'),error=gate.querySelector('.welcome-error');
 const shell=gate.querySelector('.welcome-shell'),orb=gate.querySelector('.welcome-orb');
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
-const nameSegmenter=typeof Intl.Segmenter==='function'?new Intl.Segmenter('zh-Hant',{granularity:'grapheme'}):null;
-function limitName(value){
- const clean=String(value).replace(/[\u3100-\u312f\u31a0-\u31bf\u02d9\u02ca\u02c7\u02cb]/g,'').trim();
- const parts=nameSegmenter?Array.from(nameSegmenter.segment(clean),p=>p.segment):Array.from(clean);
- return parts.slice(0,7).join('');
-}
 function cubicPoint(p0,p1,p2,p3,t){
  const u=1-t;
  return [u*u*u*p0[0]+3*u*u*t*p1[0]+3*u*t*t*p2[0]+t*t*t*p3[0],u*u*u*p0[1]+3*u*u*t*p1[1]+3*u*t*t*p2[1]+t*t*t*p3[1]];
@@ -83,7 +91,7 @@ function mood(kind='happy'){
  const start=[shownX,shownY];
  reaction={start:performance.now(),duration:2040,points:kind==='sad'
   ?[start,[-12,0],[12,0],[-10,0],[8,0],null]
-  :[start,[0,11],[0,-7],[0,10],[0,-4],null]};
+  :[start,[0,5],[0,-3],[0,4],[0,-2],null]};
  animateEyes();
 }
 function holdGaze(){
@@ -116,7 +124,7 @@ function completeWelcome(){
  if(frame!==null){cancelAnimationFrame(frame);frame=null}
  reaction=null;
  try{storage?.setItem(KEY,'1')}catch{}
- ready=true;region=nickname='';eligible=privacy=cookies=false;
+ player={nickname:limitName(nickname),region};ready=true;region=nickname='';eligible=privacy=cookies=false;
  gate.hidden=true;gate.classList.remove('welcome-departing');
  gate.querySelectorAll('.welcome-exit-ball,.welcome-exit-backdrop').forEach(el=>el.remove());
  panel.replaceChildren();main.inert=false;
@@ -182,13 +190,13 @@ function render(){
   birth.max=[now.getFullYear(),String(now.getMonth()+1).padStart(2,'0'),String(now.getDate()).padStart(2,'0')].join('-');select.value=region;
   q('button').onclick=()=>{const age=ageAt(birth.value);if(age===null){say('請填寫有效的出生日期。');return}if(age<7){eligible=false;say('未滿 7 歲目前不能遊玩，期待你長大後再來！');return}if(!regions.some(r=>r[0]===select.value)){say('請選擇國家／地區。');return}eligible=true;region=select.value;birth.value='';page=1;render();mood()};
  }else if(page===1){
-  panel.innerHTML='<h1>在開始之前</h1><p>請閱讀以下隱私權與 Cookie 政策。</p><div class="welcome-policy"><h2>隱私權政策</h2><p>出生日期、地區和暱稱只在入場頁暫時使用，不上傳、不保存。原有遊戲收藏、成績、偏好及贊助互動紀錄存於此瀏覽器。分享與開啟外部購物連結由玩家自行選擇；網站託管及外部平台可能依其政策處理連線資訊。</p><h2>Cookie 與本機儲存政策</h2><p>入場頁不設定 Cookie，僅以本機儲存留下已完成標記。遊戲其他功能也使用本機儲存；外部網站可能使用自己的 Cookie。清除網站資料也會清除本機成績與收藏。</p></div><label class="welcome-check"><input id="welcome-privacy" type="checkbox">我已閱讀並同意隱私權政策</label><label class="welcome-check"><input id="welcome-cookies" type="checkbox">我已閱讀並同意 Cookie 與本機儲存政策</label><div class="welcome-actions"><button type="button" class="welcome-back">上一步</button><button type="button" class="welcome-primary">下一步</button></div>';
+  panel.innerHTML='<h1>在開始之前</h1><p>請閱讀以下隱私權與 Cookie 政策。</p><div class="welcome-policy"><h2>隱私權政策</h2><p>出生日期只用於入場年齡驗證，驗證後清除。地區與暱稱僅在本次頁面遊玩期間顯示於個人資訊，不上傳、不寫入儲存；重新整理或關閉頁面即清除。原有遊戲收藏、成績、偏好及贊助互動紀錄存於此瀏覽器。分享與開啟外部購物連結由玩家自行選擇；網站託管及外部平台可能依其政策處理連線資訊。</p><h2>Cookie 與本機儲存政策</h2><p>入場頁不設定 Cookie，僅以本機儲存留下已完成標記。遊戲其他功能也使用本機儲存；外部網站可能使用自己的 Cookie。清除網站資料也會清除本機成績與收藏。</p></div><label class="welcome-check"><input id="welcome-privacy" type="checkbox">我已閱讀並同意隱私權政策</label><label class="welcome-check"><input id="welcome-cookies" type="checkbox">我已閱讀並同意 Cookie 與本機儲存政策</label><div class="welcome-actions"><button type="button" class="welcome-back">上一步</button><button type="button" class="welcome-primary">下一步</button></div>';
   const p=q('#welcome-privacy'),c=q('#welcome-cookies');p.checked=privacy;c.checked=cookies;
   function capture(){privacy=p.checked;cookies=c.checked}
   q('.welcome-back').onclick=()=>{capture();eligible=false;page=0;render()};
   q('.welcome-primary').onclick=()=>{capture();if(!privacy||!cookies){say('請先閱讀並同意兩項政策。');return}page=2;render();mood()};
  }else{
-  panel.innerHTML='<h1>歡迎加入舞台</h1><div class="welcome-blessing"></div><label for="welcome-name">請取一個暱稱</label><input id="welcome-name" type="text" autocomplete="off" placeholder="今天想叫什麼名字？"><small class="welcome-name-hint">最多 7 字，注音輸入不計入字數</small><p id="welcome-greeting" aria-live="polite"></p><small>暱稱只用於這一刻的問候，不會被記錄。</small><div class="welcome-actions"><button type="button" class="welcome-back">上一步</button><button type="button" class="welcome-primary">啟動！</button></div>';
+  panel.innerHTML='<h1>歡迎加入舞台</h1><div class="welcome-blessing"></div><label for="welcome-name">請取一個暱稱</label><input id="welcome-name" type="text" autocomplete="off" placeholder="今天想叫什麼名字？"><small class="welcome-name-hint">最多 7 字，注音輸入不計入字數</small><p id="welcome-greeting" aria-live="polite"></p><small>暱稱只在本次遊玩期間顯示，不會被保存。</small><div class="welcome-actions"><button type="button" class="welcome-back">上一步</button><button type="button" class="welcome-primary">啟動！</button></div>';
   q('.welcome-blessing').textContent=regions.find(r=>r[0]===region)?.[2]||regions[6][2];
   const input=q('#welcome-name');input.value=nickname;
   let composing=false;
