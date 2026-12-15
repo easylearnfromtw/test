@@ -26,7 +26,7 @@ let page=0,eligible=false,region='',nickname='',privacy=false,cookies=false;
 const panel=gate.querySelector('.welcome-content'),steps=gate.querySelector('.welcome-steps'),error=gate.querySelector('.welcome-error');
 const shell=gate.querySelector('.welcome-shell'),orb=gate.querySelector('.welcome-orb');
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
-orb.innerHTML='<div class="welcome-face"><i></i><i></i><b></b></div>';
+orb.innerHTML='<div class="welcome-face"><i></i><i></i></div>';
 const face=orb.querySelector('.welcome-face');
 let moodTimer,launching=false;
 function mood(kind='happy'){
