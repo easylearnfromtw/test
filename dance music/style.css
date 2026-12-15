@@ -496,3 +496,8 @@ dialog:has(.orchid-profile){max-height:calc(100dvh - 32px);overflow:auto;overscr
 #orchid-welcome #welcome-greeting{max-block-size:5em;overflow:auto;overflow-wrap:anywhere}
 #orchid-welcome .welcome-launch-word{max-block-size:3.72em;overflow:auto;overscroll-behavior:contain;overflow-wrap:anywhere}
 .orchid-profile #orchid-profile-name,.orchid-profile #orchid-profile-nick{max-block-size:4.5em;overflow:auto;overscroll-behavior:contain;overflow-wrap:anywhere}
+
+/* Privacy policy access before collection and from the homepage. */
+#orchid-welcome .welcome-policy-link{color:#58456e;text-decoration:underline;text-underline-offset:3px;font-size:12px;overflow-wrap:anywhere}
+#orchid-game-credit .orchid-policy-nav{display:flex;justify-content:center;flex-wrap:wrap;gap:8px 14px;margin:9px auto 0;font-size:11px;letter-spacing:0}
+#orchid-game-credit .orchid-policy-nav a{color:#777082;text-decoration:underline;text-underline-offset:3px}
