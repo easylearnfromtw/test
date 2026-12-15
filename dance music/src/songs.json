@@ -1,1 +1,242 @@
-[["Summer High", "Sport", 130, 2, 1, "SUPERARE"], ["Jet Lag", "Old Tokyo", 142, 3, 2, "SUPERARE"], ["Replay", "Old Tokyo", 130, 1, 4, "SUPERARE"], ["Dirt Bikes", "Sport", 170, 3, 8, "SUPERARE"], ["Miss You", "Crooner", 164, 2, 6, "SUPERARE"], ["Friday", "New York", 120, 1, 3, "SUPERARE"], ["Dopamine Hits", "Taipei Dream", 180, 3, 9, "SUPERARE"], ["Funky Fresh", "Rock", 116, 2, 7, "SUPERARE"], ["Lip Gloss", "Crooner", 120, 2, 5, "SUPERARE"], ["Zoom Zoom", "Rock", 120, 1, 0, "SUPERARE"]]
+[
+  [
+    "Summer High",
+    "Sport",
+    130,
+    2,
+    1,
+    "SUPERARE"
+  ],
+  [
+    "Jet Lag",
+    "Old Tokyo",
+    142,
+    3,
+    2,
+    "SUPERARE"
+  ],
+  [
+    "Replay",
+    "Old Tokyo",
+    130,
+    1,
+    4,
+    "SUPERARE"
+  ],
+  [
+    "Dirt Bikes",
+    "Sport",
+    170,
+    3,
+    8,
+    "SUPERARE"
+  ],
+  [
+    "Miss You",
+    "Crooner",
+    164,
+    2,
+    6,
+    "SUPERARE"
+  ],
+  [
+    "Friday",
+    "New York",
+    120,
+    1,
+    3,
+    "SUPERARE"
+  ],
+  [
+    "Dopamine Hits",
+    "Taipei Dream",
+    180,
+    3,
+    9,
+    "SUPERARE"
+  ],
+  [
+    "Funky Fresh",
+    "Rock",
+    116,
+    2,
+    7,
+    "SUPERARE"
+  ],
+  [
+    "Lip Gloss",
+    "Crooner",
+    120,
+    2,
+    5,
+    "SUPERARE"
+  ],
+  [
+    "Zoom Zoom",
+    "Rock",
+    120,
+    1,
+    0,
+    "SUPERARE"
+  ],
+  [
+    "Summer Song",
+    "Sport",
+    159.97,
+    2,
+    0,
+    "SUPERARE"
+  ],
+  [
+    "Ants In My Pants",
+    "Old Tokyo",
+    111.01,
+    2,
+    1,
+    "SUPERARE"
+  ],
+  [
+    "Shotgun",
+    "Rock",
+    180.36,
+    2,
+    2,
+    "SUPERARE"
+  ],
+  [
+    "Action Figure",
+    "Sport",
+    100.29,
+    2,
+    3,
+    "SUPERARE"
+  ],
+  [
+    "Jailbreak",
+    "Rock",
+    134.76,
+    2,
+    4,
+    "SUPERARE"
+  ],
+  [
+    "Make You Happy",
+    "Crooner",
+    99.92,
+    2,
+    5,
+    "SUPERARE"
+  ],
+  [
+    "Cure",
+    "New York",
+    117.51,
+    2,
+    6,
+    "SUPERARE"
+  ],
+  [
+    "Hyperreal",
+    "Taipei Dream",
+    107.71,
+    2,
+    7,
+    "SUPERARE"
+  ],
+  [
+    "Drinks On Me",
+    "New York",
+    154.93,
+    2,
+    8,
+    "SUPERARE"
+  ],
+  [
+    "2K22",
+    "Sport",
+    122.69,
+    2,
+    9,
+    "SUPERARE"
+  ],
+  [
+    "Supermodel",
+    "Crooner",
+    147.81,
+    2,
+    0,
+    "SUPERARE"
+  ],
+  [
+    "Talk",
+    "Old Tokyo",
+    120.09,
+    2,
+    1,
+    "SUPERARE"
+  ],
+  [
+    "Fashionably Late",
+    "New York",
+    94.37,
+    2,
+    2,
+    "SUPERARE"
+  ],
+  [
+    "LOL",
+    "Rock",
+    96.7,
+    2,
+    3,
+    "SUPERARE"
+  ],
+  [
+    "Wishing",
+    "Crooner",
+    91.35,
+    2,
+    4,
+    "SUPERARE"
+  ],
+  [
+    "Zodiac $ign",
+    "Old Tokyo",
+    105.45,
+    2,
+    5,
+    "SUPERARE"
+  ],
+  [
+    "Blow My High",
+    "Sport",
+    162.0,
+    2,
+    6,
+    "SUPERARE"
+  ],
+  [
+    "Pool Party",
+    "Taipei Dream",
+    164.23,
+    2,
+    7,
+    "SUPERARE"
+  ],
+  [
+    "Splish Splash",
+    "Taipei Dream",
+    179.44,
+    2,
+    8,
+    "SUPERARE"
+  ],
+  [
+    "Stimulant",
+    "Rock",
+    90.63,
+    2,
+    9,
+    "SUPERARE"
+  ]
+]

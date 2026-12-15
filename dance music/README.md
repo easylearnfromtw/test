@@ -19,7 +19,7 @@ ORCHID 製作。
 - 簡單：基礎單點、較寬判定與較慢下落。
 - 中等：雙指同押、長按、較密集的節奏。
 - 困難：三至四指同押、雙長按與其餘兩指不規則連打、切分節奏；判定較嚴格。手機建議平放。長按必須持續到尾端；提早放開會斷連擊。鍵盤可用方向鍵或 D F J K，同時按住多鍵。
-- 30 套以歌曲 BPM 為基礎的原創程式譜面，未逐音人工校譜。每首每難度獨立保存最佳分數，原版紀錄保留。
+- 90 套以歌曲 BPM 為基礎的原創程式譜面，未逐音人工校譜。每首每難度獨立保存最佳分數，原版紀錄保留。
 
 ## 音樂運鏡
 
@@ -44,7 +44,7 @@ ORCHID 製作。
 
 ## 音樂
 
-10 首原作均為 SUPERARE，取自 [CITYMUS 曲庫](https://github.com/easylearnfromtw/musictown)，曲庫標註為 CC0 1.0 Universal。每首擷取四段各 32 拍，重新編排鼓組、濾波與轉場，並配置舞步譜。逐曲來源見 [sources.json](sources.json)。封面為生成插畫。程式和字型授權見 [LICENSES.txt](LICENSES.txt)。
+30 首原作均為 SUPERARE，取自 [CITYMUS 曲庫](https://github.com/easylearnfromtw/musictown)，曲庫標註為 CC0 1.0 Universal。每首擷取四段各 32 拍，重新編排鼓組、濾波與轉場，並配置舞步譜。逐曲來源見 [sources.json](sources.json)。封面為生成插畫。程式和字型授權見 [LICENSES.txt](LICENSES.txt)。
 
 ## 開發
 
