@@ -4174,7 +4174,7 @@ document.addEventListener('click',e=>{
  profile:()=>modal(cover(6)+'<h2>我的舞台</h2><p>完成歌曲　'+totalRecordSongs()+' / 10</p><p>最佳連擊　'+Math.max(0,...Object.values(records).concat(Object.values(perDifficulty)).map(r=>r.combo))+'</p><p>收藏歌曲　'+fav.length+'</p>'),
  camera:()=>{cinematic=!cinematic;localStorage.orchidonCamera=cinematic?'cinematic':'fixed';const control=dialog.querySelector('[data-a=camera]');if(control){control.textContent='音樂運鏡：'+(cinematic?'開啟':'關閉');control.setAttribute('aria-pressed',String(cinematic))}},
  lights:()=>{dynamicLights=!dynamicLights;localStorage.orchidonLights=dynamicLights?'on':'off';const control=dialog.querySelector('[data-a=lights]');if(control){control.textContent='節拍燈效：'+(dynamicLights?'開啟':'關閉');control.setAttribute('aria-pressed',String(dynamicLights))}},
- ranks:openRanks,close:()=>{stopRank();dialog.close()},start,pause,resume,exit:leave
+ shareResult:shareResult,saveResult:saveResult,ranks:openRanks,close:()=>{stopRank();dialog.close()},start,pause,resume,exit:leave
  }
  actions[a]?.()
 })
@@ -4352,7 +4352,7 @@ function beginSong(){
  try{const playing=audio.play();if(playing?.then)playing.then(onReady,onBlocked);else onReady()}catch(error){onBlocked()}
 }
 function start(){
- ++launchToken;stopRank();rankSession=Date.now();lastRankBeat=-10;countdownRemaining=3000;pausedFrom='playing';preludeShown=false
+ clearScoreCard();++launchToken;stopRank();rankSession=Date.now();lastRankBeat=-10;countdownRemaining=3000;pausedFrom='playing';preludeShown=false
  if(mode==='menu')scrollPos=scrollY
  dialog.close();cancelAnimationFrame(frame)
  audio.pause();load();audio.currentTime=0
@@ -4445,7 +4445,45 @@ function pause(){
 function otherActions(){return '<div class="other">'+btn('start','重新挑戰',icon(RotateCcw,18)+'重新挑戰')+btn('exit','回選曲',icon(House,18)+'回選曲')+'</div>'}
 function resume(){dialog.close();if(pausedFrom==='countdown'){beginCountdown(countdownRemaining);return}if(pausedFrom==='starting'){beginSong();return}mode='playing';for(const n of notes)if(n.active&&!n.done)n.regrabUntil=audio.currentTime+.25;audio.play()?.catch?.(()=>pause());tick()}
 function leave(){
- ++launchToken;cancelAnimationFrame(frame);stopRank();resetInputs();mode='menu';audio.pause();audio.currentTime=0;dialog.close();game.hidden=true;$('main').hidden=false;render();scrollTo(0,scrollPos||0)
+ clearScoreCard();++launchToken;cancelAnimationFrame(frame);stopRank();resetInputs();mode='menu';audio.pause();audio.currentTime=0;dialog.close();game.hidden=true;$('main').hidden=false;render();scrollTo(0,scrollPos||0)
+}
+let scoreCardURL=null,scoreCardFile=null,scoreCardVersion=0
+function clearScoreCard(){
+ ++scoreCardVersion
+ if(scoreCardURL)URL.revokeObjectURL(scoreCardURL)
+ scoreCardURL=null;scoreCardFile=null
+}
+function scoreCardMessage(message){const el=dialog.querySelector('#score-card-message');if(el)el.textContent=message}
+function prepareScoreCard(result){
+ clearScoreCard()
+ const version=scoreCardVersion
+ try{
+  const canvas=window.orchidScoreCard.create(result)
+  canvas.toBlob(blob=>{
+   if(version!==scoreCardVersion||mode!=='end')return
+   if(!blob){scoreCardMessage('無法產生成績圖片');return}
+   scoreCardURL=URL.createObjectURL(blob)
+   scoreCardFile=new File([blob],'ORCHID-'+result.song.replace(/[^a-zA-Z0-9_-]+/g,'-')+'-'+result.score+'.png',{type:'image/png'})
+   const preview=dialog.querySelector('#score-card-preview')
+   if(preview){preview.src=scoreCardURL;preview.hidden=false}
+   dialog.querySelectorAll('[data-a=shareResult],[data-a=saveResult]').forEach(b=>b.disabled=false)
+   scoreCardMessage('1080 × 1350 · PNG')
+  },'image/png')
+ }catch(error){scoreCardMessage('此瀏覽器無法產生成績圖片');console.error(error)}
+}
+function saveResult(){
+ if(!scoreCardURL||!scoreCardFile)return
+ const a=document.createElement('a');a.href=scoreCardURL;a.download=scoreCardFile.name;document.body.append(a);a.click();a.remove()
+ scoreCardMessage('如未出現下載，長按上方成績圖即可儲存。')
+}
+async function shareResult(){
+ if(!scoreCardFile)return
+ try{
+  if(typeof navigator.share==='function'&&typeof navigator.canShare==='function'&&navigator.canShare({files:[scoreCardFile]})){
+   await navigator.share({files:[scoreCardFile],title:'ORトウオン · 分享成績'});return
+  }
+ }catch(error){if(error?.name==='AbortError')return}
+ saveResult()
 }
 audio.onended=()=>{
  if(mode!=='playing')return
@@ -4456,7 +4494,10 @@ audio.onended=()=>{
  perDifficulty[key]={score:Math.max(score,best.score),combo:Math.max(maxCombo,best.combo)}
  localStorage.orchidonRecordsV1=JSON.stringify(perDifficulty)
  const placement=rankRows(idx,difficulty,notes,rankSession,score).find(r=>r.id==='you')
- modal('<h2>'+songs[idx][0]+' · '+level[difficulty]+'</h2><div class="rank">'+(accuracy>=.95?'S':accuracy>=.85?'A':accuracy>=.7?'B':accuracy>=.5?'C':'D')+'</div><h2>'+score.toLocaleString()+' 分</h2><div class="stats">Excellent　'+excellent+'　 Good　'+good+'　 Miss　'+(judged-excellent-good)+'<br>最大連擊　'+maxCombo+'　 命中率　'+Math.round(100*(excellent+good)/judged)+'%<br>最高階段　'+(peakZone?'Zone '+peakZone:'—')+'　 摔倒　'+falls+' 次</div><p class="result-placement">挑戰榜　第 '+placement.rank+' 名 / 201 · AI</p>'+otherActions(),false)
+ const grade=accuracy>=.95?'S':accuracy>=.85?'A':accuracy>=.7?'B':accuracy>=.5?'C':'D'
+ const result={song:songs[idx][0],genre:songs[idx][1],bpm:songs[idx][2],difficulty:['','EASY','NORMAL','HARD'][difficulty],score,grade,placement:placement.rank,total:201,combo:maxCombo,excellent,good,miss:Math.max(0,judged-excellent-good),hitRate:Math.round(100*(excellent+good)/judged),zone:peakZone,falls,date:new Date().toLocaleDateString('sv-SE',{timeZone:'Asia/Taipei'}).replace(/-/g,'.')}
+ modal('<h2>'+songs[idx][0]+' · '+level[difficulty]+'</h2><div class="rank">'+grade+'</div><h2>'+score.toLocaleString()+' 分</h2><div class="stats">Excellent　'+excellent+'　 Good　'+good+'　 Miss　'+(judged-excellent-good)+'<br>最大連擊　'+maxCombo+'　 命中率　'+Math.round(100*(excellent+good)/judged)+'%<br>最高階段　'+(peakZone?'Zone '+peakZone:'—')+'　 摔倒　'+falls+' 次</div><p class="result-placement">挑戰榜　第 '+placement.rank+' 名 / 201 · AI</p><section class="score-card-share"><img id="score-card-preview" alt="本次遊戲成績分享卡" hidden><div class="share-actions"><button data-a="shareResult" class="primary" disabled>分享成績</button><button data-a="saveResult" class="save-score" disabled>儲存圖片</button></div><small id="score-card-message" role="status">正在產生成績卡…</small></section>'+otherActions(),false)
+ prepareScoreCard(result)
 }
 dialog.oncancel=e=>{if(mode!=='menu'){e.preventDefault();mode==='paused'?resume():leave()}}
 document.onvisibilitychange=()=>{if(document.hidden)pause()}

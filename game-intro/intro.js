@@ -4,6 +4,7 @@
   const source = new URL('orcild.mp4', script.src).href;
   let current;
   const autoplayOnly = script.hasAttribute('data-autoplay-only');
+  const videoOnly = script.hasAttribute('data-video-only');
   function play({ muted = false } = {}) {
     if (current) return current;
     let resolve;
@@ -12,7 +13,7 @@
     host.id = 'orchid-intro';
     const root = host.attachShadow({mode: 'open'});
     const fallbackLogo = script.dataset.fallbackLogo;
-    const guaranteedIntro = autoplayOnly && !!fallbackLogo;
+    const guaranteedIntro = !videoOnly && autoplayOnly && !!fallbackLogo;
     root.innerHTML = `
       <style>
         dialog { position:fixed; inset:0; margin:0; padding:0; border:0; overflow:hidden;
@@ -142,12 +143,14 @@
       film.play().catch(finish);
     };
     dialog.showModal();
-    film.muted = guaranteedIntro || muted;
+    film.muted = videoOnly || guaranteedIntro || muted;
+    if (videoOnly) {film.defaultMuted=true;film.setAttribute('muted','');film.autoplay=true;film.style.objectFit='contain';}
     if (guaranteedIntro) {film.defaultMuted = true;film.setAttribute('muted','');film.autoplay = true;firstFrameTimer = setTimeout(fallback, 1500);}
     film.src = source;
     // Some mobile power-saving modes require a tap even for muted video.
     function blocked(error) {
       if (current !== done || leaving || fallbackActive) return;
+      if (videoOnly) { finish({type:'error'}); return; }
       if (guaranteedIntro) { fallback(); return; }
       if (error.name !== 'NotAllowedError') { finish(); return }
       if (autoplayOnly) {
