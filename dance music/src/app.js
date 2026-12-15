@@ -11,19 +11,27 @@ const audio=new Audio(),dialog=$('dialog'),game=$('#game')
 let fav=JSON.parse(localStorage.hearts||'[]'),records=JSON.parse(localStorage.records||'{}'),idx=0,tab=0,filter='全部',pool=[],mode='menu',query=''
 const genres=['全部','Sport','Rock','Crooner','Old Tokyo','New York','Taipei Dream']
 const level=['','簡單','中等','困難']
+let difficulty=2
+const perDifficulty=JSON.parse(localStorage.orchidonRecordsV1||'{}')
+const recordFor=id=>perDifficulty[id+':'+difficulty]
+const hasRecord=id=>!!records[id]||[1,2,3].some(d=>perDifficulty[id+':'+d])
+const totalRecordSongs=()=>songs.filter((_,i)=>hasRecord(i)).length
+const windows=()=>difficulty===1?[.105,.19]:difficulty===2?[.083,.168]:[.065,.125]
+const travelSeconds=()=>[0,1.65,1.45,1.18][difficulty]
+function difficultyControls(){return '<div class="difficulty-picker" role="group" aria-label="歌曲難度"><span>難度</span>'+[1,2,3].map(d=>'<button data-a="difficulty'+d+'" aria-pressed="'+(difficulty===d)+'" class="difficulty d'+d+(difficulty===d?' selected':'')+'">'+level[d]+'</button>').join('')+'<small>'+['','單指・基礎節拍','雙指・長按與同押','四指・長按、複合連打'][difficulty]+'</small></div>'}
 const cover=(id,klass='')=>{const n=songs[id][4];return '<span class="art '+klass+'" style="'+(n===9?'background-image:url(red.png);background-size:cover':'background-position:'+[.5,50,99.5][n%3]+'% '+[.5,50,99.5][Math.floor(n/3)]+'%')+'"></span>'}
 const clock=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0')
 const dur=i=>128*60/songs[i][2]
 const heart=id=>btn('heart'+id,fav.includes(id)?'取消收藏':'加入收藏',icon(Heart,21,fav.includes(id)),'heart '+(fav.includes(id)?'liked':''))
 function badge(id){
- let n=songs[id][3]
+ let n=difficulty
  return '<span class="badge"><i>'+[1,2,3].map(i=>'<b style="opacity:'+(n>=i?1:.35)+'"></b>').join('')+'</i>'+level[n]+'</span>'
 }
 function tools(){
  $('#tools').innerHTML=btn('help','玩法說明',icon(CircleHelp))+btn('volume','音效開關',icon(audio.muted?VolumeX:Volume2))+'<em></em>'+btn('profile','我的成績',cover(6))
 }
 function render(){
- pool=songs.map((_,i)=>i).filter(i=>(filter==='全部'||songs[i][1]===filter)&&(tab===0||tab===1&&fav.includes(i)||tab===2&&records[i])&&songs[i].slice(0,2).join(' ').toLowerCase().includes(query.toLowerCase()))
+ pool=songs.map((_,i)=>i).filter(i=>(filter==='全部'||songs[i][1]===filter)&&(tab===0||tab===1&&fav.includes(i)||tab===2&&hasRecord(i))&&songs[i].slice(0,2).join(' ').toLowerCase().includes(query.toLowerCase()))
  if(!pool.includes(idx)){audio.pause();idx=pool[0]??0}
  $('nav').innerHTML=['音樂庫','我的收藏','成績紀錄'].map((n,i)=>btn('tab'+i,n,icon([Music2,Heart,Trophy][i],19)+n,tab===i?'active':'')).join('')
  $('#tabs').innerHTML=genres.map((n,i)=>btn('genre'+i,n,n,n===filter?'selected':'')).join('')
@@ -52,11 +60,11 @@ function render(){
  el.style.cssText='--d:'+d+';--k:'+k+';z-index:'+(8-k)+';opacity:'+(k>2?0:1)+';visibility:'+(k>2?'hidden':'visible')
  el.innerHTML=btn('select'+id,name,cover(id)+badge(id)+'<span class="glass"><strong>'+name+'</strong><small>'+genre+'<i></i>'+bpm+' BPM</small></span>','cover')+(!d?heart(id):'')
  })
- $('#deck').innerHTML='<div id="player">'+btn('prev','上一首',icon(SkipBack,21,true))+btn('play','試聽或暫停','','play')+btn('next','下一首',icon(SkipForward,21,true))+'<div class="info">'+cover(idx)+'<div><b>'+songs[idx][0]+'</b><small>'+'CITYMUS · '+songs[idx][5]+'</small></div></div><div id="progress"><div id="wave">'+waves[idx].map((h,j)=>'<i style="height:'+Math.min(100,Math.max(7,(h-24)*2.4))+'%"></i>').join('')+'</div><input type="range" min="0" max="1000" value="0" aria-label="播放進度"></div><small id="time"></small></div>'+btn('start','開始跳舞','開始跳舞'+icon(ChevronsRight,27),'primary')
+ $('#deck').innerHTML=difficultyControls()+'<div id="player">'+btn('prev','上一首',icon(SkipBack,21,true))+btn('play','試聽或暫停','','play')+btn('next','下一首',icon(SkipForward,21,true))+'<div class="info">'+cover(idx)+'<div><b>'+songs[idx][0]+'</b><small>'+'CITYMUS · '+songs[idx][5]+'</small></div></div><div id="progress"><div id="wave">'+waves[idx].map((h,j)=>'<i style="height:'+Math.min(100,Math.max(7,(h-24)*2.4))+'%"></i>').join('')+'</div><input type="range" min="0" max="1000" value="0" aria-label="播放進度"></div><small id="time"></small></div>'+btn('start','開始跳舞','開始跳舞'+icon(ChevronsRight,27),'primary')
  $('#progress input').oninput=e=>{load();audio.currentTime=dur(idx)*e.target.value/1000;progress()}
  $('#list').innerHTML='<h2>'+icon(tab===2?Trophy:ListMusic,26)+['歌曲列表','我的收藏','成績紀錄'][tab]+'<small>'+pool.length+' 首</small></h2>'+pool.map((id,j)=>{
  const [name,g,bpm]=songs[id]
- return '<div class="row '+(id===idx?'chosen':'')+'">'+btn('row'+id,name,'<span class="num">'+(id===idx?icon(AudioLines,20):String(j+1).padStart(2,'0'))+'</span>'+cover(id)+'<strong>'+name+'</strong><span class="genre">'+g+'</span><span class="bpm">'+bpm+' BPM</span>'+badge(id)+'<span class="duration">'+(records[id]?records[id].score.toLocaleString()+' 分':clock(dur(id)))+'</span>')+heart(id)+'</div>'
+ return '<div class="row '+(id===idx?'chosen':'')+'">'+btn('row'+id,name,'<span class="num">'+(id===idx?icon(AudioLines,20):String(j+1).padStart(2,'0'))+'</span>'+cover(id)+'<strong>'+name+'</strong><span class="genre">'+g+'</span><span class="bpm">'+bpm+' BPM</span>'+badge(id)+'<span class="duration">'+(recordFor(id)?recordFor(id).score.toLocaleString()+' 分':tab===2?(records[id]?'舊版紀錄':'此難度未完成'):clock(dur(id)))+'</span>')+heart(id)+'</div>'
  }).join('')
  updatePlay();progress()
 }
@@ -96,6 +104,7 @@ document.addEventListener('click',e=>{
  const a=e.target.closest('[data-a]')?.dataset.a
  if(!a)return
  const n=+a.match(/\d+$/)?.[0]
+ if(a.startsWith('difficulty')){if(n>=1&&n<=3){difficulty=n;render()}return}
  if(a.startsWith('select'))return n===idx?toggle():select(n)
  if(a.startsWith('row')){n===idx?toggle():select(n,true);return}
  if(a.startsWith('tab')){tab=n;filter='全部';query='';render();return}
@@ -104,41 +113,63 @@ document.addEventListener('click',e=>{
  const actions={
  prev:()=>shift(-1),next:()=>shift(1),play:toggle,home,
  volume:()=>{audio.muted=!audio.muted;tools()},
- help:()=>modal('<h2>玩法說明</h2><p>左右滑動封面選曲，點播放鍵試聽。選好後按「開始跳舞」。</p><p>箭頭落到下方圓圈時，點擊對應方向，帶領兩位伴舞完成舞步。電腦也能用方向鍵或 D F J K。</p><p>連續 7 次 Excellent 進入 Zone 1，累計 15 次升到 Zone 2。Good 或失誤會中斷連續 Excellent。</p><p>連續失誤 4 次會摔倒，3 秒後才能繼續。倒地期間不計漏拍。按右上角暫停或按 Esc 休息。</p><p>音樂取自 CITYMUS 曲庫，原作 SUPERARE，CC0 1.0。遊戲版每首重新編排為 128 拍。</p>'+btn('close','知道了','知道了','primary')),
- profile:()=>modal(cover(6)+'<h2>我的舞台</h2><p>完成歌曲　'+Object.keys(records).length+' / 10</p><p>最佳連擊　'+Math.max(0,...Object.values(records).map(r=>r.combo))+'</p><p>收藏歌曲　'+fav.length+'</p>'),
+ help:()=>modal('<h2>玩法說明</h2><p>左右滑動封面選曲，點播放鍵試聽。選好後按「開始跳舞」。</p><p>箭頭落到下方圓圈時，點擊對應方向，帶領兩位伴舞完成舞步。電腦也能用方向鍵或 D F J K。</p><p>每首都有簡單、中等、困難三套譜面。金色長條要按住至尾端；同一高度的箭頭需同時按下。困難需要三至四指，包含雙長按配合另外兩指不規則連打。建議將手機平放操作。</p><p>連續 7 次 Excellent 進入 Zone 1，累計 15 次升到 Zone 2。Good 或失誤會中斷連續 Excellent。</p><p>連續失誤 4 次會摔倒，3 秒後才能繼續。倒地期間不計漏拍。按右上角暫停或按 Esc 休息。</p><p>音樂取自 CITYMUS 曲庫，原作 SUPERARE，CC0 1.0。遊戲版每首重新編排為 128 拍。</p>'+btn('close','知道了','知道了','primary')),
+ profile:()=>modal(cover(6)+'<h2>我的舞台</h2><p>完成歌曲　'+totalRecordSongs()+' / 10</p><p>最佳連擊　'+Math.max(0,...Object.values(records).concat(Object.values(perDifficulty)).map(r=>r.combo))+'</p><p>收藏歌曲　'+fav.length+'</p>'),
  close:()=>dialog.close(),start,pause,resume,exit:leave
  }
  actions[a]?.()
 })
 tools();render()
-// Each phrase covers eight beats. Its rhythm thickens during the two choruses.
-const motifs=[
- '03122013','32010312','10230231','13203201','23012031',
- '03120321','21303210','30123102','01321032','12031230'
-]
-const rhythms=[
- [0,2,4,6],[0,2,3,4,6],[0,1,2,4,5,6],[0,1,2,3,4,6,7],[0,1,2,3,4,5,6,7],
- [0,1.5,2,3,4,5.5,6,7],[0,1,2,3.5,4,5,6,7]
-]
-function chart(id){
- const level=songs[id][3],out=[]
- for(let phrase=0;phrase<16;phrase++){
-  const chorus=(phrase>=4&&phrase<8)||phrase>=12
-  const pattern=level===1?(chorus?1:0):level===2?(chorus?3:1+(id+phrase)%2):(chorus?4+(id+phrase)%3:3)
-  rhythms[pattern].forEach((n,j)=>{
-   let beat=8*phrase+n
-   if(beat<4||beat>126)return
-   let dir=+motifs[id][(j+2*Math.floor(phrase/2))%8]
-   if(phrase%2)dir=3-dir
-   out.push({beat,dir})
-  })
+function makeChart(id,difficulty){
+ const motifs=['03122013','32010312','10230231','13203201','23012031','03120321','21303210','30123102','01321032','12031230'];
+ const out=[];
+ for(let p=0;p<16;p++){
+  const base=p*8, chorus=(p>=4&&p<8)||p>=12,pattern=motifs[id];
+  const seed=(id+p*3+Number(pattern[p%8]))%4;
+  const perm=[0,1,2,3].map((_,i)=>(seed+(p%2?3-i:i))%4);
+  const add=(offset,lane,length=0)=>{
+   const beat=base+offset,dir=perm[lane];
+   if(beat<4||beat+length>126)return;
+   if(out.some(n=>n.dir===dir&&Math.max(n.beat,beat)<Math.min(n.beat+(n.length||.24),beat+(length||.24))-.0001))throw Error('overlap');
+   out.push({beat,dir,length,end:beat+length});
+  };
+  const motif=j=>+pattern[(j+2*Math.floor(p/2))%8];
+  if(difficulty===1){
+   (chorus?[0,2,3,4,6]:[0,2,4,6]).forEach((v,j)=>add(v,motif(j)));
+  }else if(difficulty===2){
+   if(p%4===2){add(0,0,2);add(1,2);add(2.5,1);add(4,0);add(5,2);add(6,1);add(6,3)}
+   else{(chorus?[0,1,2,3,4,5,6,7]:[0,1,2,4,5,6]).forEach((v,j)=>add(v,motif(j)));if(chorus)add(4,(motif(4)+2)%4)}
+  }else{
+   const k=(p+id)%4;
+   if(k===0){
+    add(0,0,3.5);add(.5,1);add(1,2);add(1.75,3);add(2,1);add(2.5,3);add(3,2);
+    [0,1,2,3].forEach(l=>add(4,l));[1,3,0,2,0,3,1].forEach((l,j)=>add(5+j*(id%2?.375:.4),l));
+   }else if(k===1){
+    add(0,1,3);add(0,3,3);add(.5,0);add(1.25,2);add(1.75,0);add(2.5,2);
+    add(3.5,0);add(3.5,2);[3,0,2,1,3,2,0,1].forEach((l,j)=>add(4+j*.5,l));
+   }else if(k===2){
+    [0,1,2].forEach(l=>add(0,l));add(.75,3);add(1.25,1);add(1.75,2);add(2,0,2.5);add(2,3,2.5);
+    add(2.5,1);add(3,2);add(3.5,1);add(4,2);[0,1,2,3].forEach(l=>add(5,l));
+    [2,0,3,1].forEach((l,j)=>add(6+j*.375,l));
+   }else{
+    add(0,0);add(0,2);add(.5,1);add(1,3);add(1.75,2);add(2,0);add(2.5,3);add(3.25,1);add(3.5,2);
+    add(4,3,2.5);add(4.5,0);add(5,1);add(5.25,2);add(5.75,0);add(6,1);add(6,2);add(7,3);add(7,0);add(7,2);
+   }
+  }
  }
- return out
+ return out.sort((a,b)=>a.beat-b.beat||a.dir-b.dir);
 }
+function chart(id){return makeChart(id,difficulty)}
 const arrows=[ArrowLeft,ArrowDown,ArrowUp,ArrowRight],labels=['左伸','下蹲','抬膝','右伸']
 let notes,score,combo,maxCombo,excellent,good,hitTime,hitDir,frame,draw,beatLength,scrollPos
 let slipAt,slipSide,downAt,errors,chain,zone,peakZone,falls,skipped
 const downSeconds=3
+const pressed=new Map()
+function held(i){return [...pressed.values()].includes(i)}
+function resetInputs(){pressed.clear();for(const el of all('.lane'))el.classList.remove('pressed')}
+function press(i,key){if(mode!=='playing'||pressed.has(key)||game.classList.contains('down'))return;const already=held(i);pressed.set(key,i);all('.lane')[i]?.classList.add('pressed');if(!already)hit(i)}
+function release(key,cancel=false){if(!pressed.has(key))return;const i=pressed.get(key);pressed.delete(key);if(held(i))return;all('.lane')[i]?.classList.remove('pressed');if(mode!=='playing')return;const note=notes.find(n=>n.active&&!n.done&&n.dir===i);if(!note)return;const now=audio.currentTime;if(!cancel&&now>=note.end*beatLength-.075){finish(note,note.precise,now)}else{note.done=true;note.active=false;note.el.hidden=true;miss(i,now,'HOLD BREAK')}}
+function finish(note,precise,time){if(note.done)return;note.done=true;note.active=false;note.el.hidden=true;errors=0;setChain(precise?chain+1:0);if(precise)excellent++;else good++;combo++;maxCombo=Math.max(combo,maxCombo);score+=(precise?1000:600)+Math.min(combo,40)*5;hitTime=time/beatLength;hitDir=note.dir;feedback(precise?'EXCELLENT!':'GOOD!',precise?'var(--accent,var(--red))':'#318987')}
 function setChain(value){
  chain=value
  const next=chain>=15?2:chain>=7?1:0
@@ -174,13 +205,13 @@ function miss(dir,now,message='MISS'){
  slipAt=now
  slipSide=dir<2?-1:1
  hitTime=-10
- lockSteps(true)
+ resetInputs();lockSteps(true)
  $('#countdown b').textContent=downSeconds
  $('#countdown').style.setProperty('--remaining','360deg')
  feedback('摔倒了！舞步暫停','#ba352c')
  for(const note of notes){
-  if(!note.done && note.beat*beatLength<now+downSeconds){
-   note.done=true
+  if(!note.done && (note.active||note.beat*beatLength<now+downSeconds)){
+   note.done=true;note.active=false
    note.el.hidden=true
    skipped++
   }
@@ -194,16 +225,20 @@ function advance(now){
   $('#countdown').style.setProperty('--remaining',left/downSeconds*360+'deg')
   return false
  }
- if(game.classList.contains('down')){
-  lockSteps(false)
-  feedback('站穩了，繼續！','var(--red)')
- }
+ if(game.classList.contains('down')){lockSteps(false);feedback('站穩了，繼續！','var(--red)')}
  for(const note of notes){
   if(note.done)continue
-  if(now-note.beat*beatLength<=.168)break
-  note.done=true
-  note.el.hidden=true
-  miss(note.dir,now)
+  if(note.active){
+   if(note.regrabUntil!==undefined){
+    if(held(note.dir))delete note.regrabUntil
+    else if(now<=note.regrabUntil)continue
+    else{note.done=true;note.active=false;note.el.hidden=true;miss(note.dir,now,'HOLD BREAK');if(now<downAt+downSeconds)return false;continue}
+   }
+   if(now>=note.end*beatLength){finish(note,note.precise,now)}
+   continue
+  }
+  if(now-note.beat*beatLength<=windows()[1])continue
+  note.done=true;note.el.hidden=true;miss(note.dir,now)
   if(now<downAt+downSeconds)return false
  }
  return true
@@ -221,19 +256,22 @@ function start(){
  dialog.close();cancelAnimationFrame(frame)
  audio.pause();load();audio.currentTime=0
  const [name,genre,bpm]=songs[idx]
- mode='playing';notes=chart(idx);score=combo=maxCombo=excellent=good=0;hitTime=-10;hitDir=0;beatLength=60/bpm
+ resetInputs();mode='playing';notes=chart(idx);score=combo=maxCombo=excellent=good=0;hitTime=-10;hitDir=0;beatLength=60/bpm
  slipAt=downAt=-10;slipSide=1;errors=zone=peakZone=falls=skipped=0;game.classList.remove("down")
  $('main').hidden=true;game.hidden=false
- game.innerHTML='<div id="hud">'+cover(idx)+'<div><strong>'+name+'</strong><small>'+bpm+' BPM · '+level[songs[idx][3]]+'</small></div><div id="score">000000</div>'+btn('pause','暫停',icon(Pause,20,true))+'</div><div id="elapsed"></div><div id="stage"><div id="sun"></div><div id="halo"></div><div id="beams"></div><div id="meter"><strong id="level"></strong><span id="streak"></span><i><b id="charge"></b></i></div><div id="skyline"></div><div id="floor"></div><div class="star">✦</div><div class="star right">✦</div><div id="combo"></div></div><div id="feedback">箭頭到達圓圈時，點擊對應方向</div><div id="lanes">'+labels.map((n,i)=>'<div class="lane"><button aria-label="'+n+'">'+icon(arrows[i],36)+'<small>'+n+' <b>'+('DFJK'[i])+'</b></small></button></div>').join('')+'</div>'
+ game.innerHTML='<div id="hud">'+cover(idx)+'<div><strong>'+name+'</strong><small>'+bpm+' BPM · '+level[difficulty]+'</small></div><div id="score">000000</div>'+btn('pause','暫停',icon(Pause,20,true))+'</div><div id="elapsed"></div><div id="stage"><div id="sun"></div><div id="halo"></div><div id="beams"></div><div id="meter"><strong id="level"></strong><span id="streak"></span><i><b id="charge"></b></i></div><div id="skyline"></div><div id="floor"></div><div class="star">✦</div><div class="star right">✦</div><div id="combo"></div></div><div id="feedback">箭頭到達圓圈時點擊・金色長條按住至尾端</div><div id="lanes">'+labels.map((n,i)=>'<div class="lane"><button aria-label="'+n+'">'+icon(arrows[i],36)+'<small>'+n+' <b>'+('DFJK'[i])+'</b></small></button></div>').join('')+'</div>'
  $('#lanes').insertAdjacentHTML('beforeend','<div id="countdown" hidden><b>3</b><small>秒後站起</small></div>')
  setChain(0)
  $('#skyline').innerHTML=Array.from({length:45},(_,j)=>'<i style="height:'+(10+Math.abs(Math.sin(j*232.1))*90)+'%"></i>').join('')
  const lanes=all('.lane')
- lanes.forEach((lane,i)=>lane.onpointerdown=e=>{e.preventDefault();hit(i)})
+ lanes.forEach((lane,i)=>lane.onpointerdown=e=>{e.preventDefault();if(e.pointerType==='mouse'&&e.button!==0)return;try{lane.setPointerCapture(e.pointerId)}catch{}press(i,'p'+e.pointerId)})
+ game.onpointerup=e=>release('p'+e.pointerId)
+ game.onpointercancel=e=>release('p'+e.pointerId,true)
+ game.onlostpointercapture=e=>release('p'+e.pointerId,true)
  for(const note of notes){
   let el=note.el=document.createElement('div')
-  el.className='note';el.hidden=true
-  el.innerHTML=icon(arrows[note.dir],33)
+  el.className='note'+(note.length?' hold-note':'');el.hidden=true
+  el.innerHTML=(note.length?'<span class="hold-tail"></span><span class="hold-tag">HOLD</span>':'')+icon(arrows[note.dir],33)
   lanes[note.dir].append(el)
  }
  try{draw=stage($('#stage'))}catch(error){
@@ -252,23 +290,15 @@ function hit(i){
  if(mode!=='playing')return
  const time=audio.currentTime
  if(!advance(time))return
+ const ongoing=notes.find(n=>n.active&&!n.done&&n.dir===i)
+ if(ongoing){delete ongoing.regrabUntil;return}
  const pad=all('.lane button')[i]
  pad.animate([{scale:'.82',background:'var(--red)',color:'white'},{scale:'1'}],{duration:180})
- const candidate=notes.find(n=>!n.done&&Math.abs(time-n.beat*beatLength)<.168&&n.dir===i)
- if(!candidate){
-  const wrong=notes.find(n=>!n.done&&Math.abs(time-n.beat*beatLength)<.168)
-  if(wrong){wrong.done=true;wrong.el.hidden=true}
-  miss(i,time,wrong?'MISS':'再對準節拍');return
- }
- const precise=Math.abs(time-candidate.beat*beatLength)<.083
- errors=0
- setChain(precise?chain+1:0)
- if(precise)excellent++;else good++
- candidate.done=true;candidate.el.hidden=true
- combo++;maxCombo=Math.max(combo,maxCombo)
- score+=(precise?1000:600)+Math.min(combo,40)*5
- hitTime=time/beatLength;hitDir=i
- feedback(precise?'EXCELLENT!':'GOOD!',precise?'var(--accent,var(--red))':'#318987')
+ const candidate=notes.filter(n=>!n.done&&!n.active&&n.dir===i&&Math.abs(time-n.beat*beatLength)<=windows()[1]).sort((a,b)=>Math.abs(time-a.beat*beatLength)-Math.abs(time-b.beat*beatLength))[0]
+ if(!candidate){miss(i,time,'再對準節拍');return}
+ const precise=Math.abs(time-candidate.beat*beatLength)<=windows()[0]
+ if(candidate.length){candidate.active=true;candidate.precise=precise;errors=0;hitTime=time/beatLength;hitDir=i;feedback('HOLD ↓','#ad7b23');return}
+ finish(candidate,precise,time)
 }
 function tick(){
  if(mode!=='playing')return
@@ -279,9 +309,11 @@ function tick(){
  for(const n of notes){
   const d=n.beat-t
   if(d<=.08&&d> -1)backup=[n.dir,Math.min(1,(1+d)*1.7)]
-  if(n.done||d*beatLength>1.45)continue
+  if(n.done||!n.active&&d*beatLength>travelSeconds())continue
   n.el.hidden=false
-  n.el.style.top=(100-Math.max(-.025,d*beatLength)*68)+'%'
+  const pos=n.active?0:Math.max(-.025,d*beatLength)
+  n.el.style.top=(100-pos*100/travelSeconds())+'%'
+  if(n.length){const remaining=(n.active?n.end-t:n.length)*beatLength;n.el.style.setProperty('--hold-height',Math.max(0,remaining/travelSeconds()*n.el.parentElement.clientHeight)+'px');n.el.classList.toggle('holding',!!n.active)}
  }
  $('#elapsed').style.width=t/1.28+'%'
  $('#sun').style.transform='scale('+(1+.018*Math.cos(t*2*Math.PI))+')'
@@ -292,23 +324,23 @@ function tick(){
 }
 function pause(){
  if(mode!=='playing')return
- mode='paused';audio.pause();cancelAnimationFrame(frame)
+ mode='paused';audio.pause();cancelAnimationFrame(frame);resetInputs()
  modal('<h2>已暫停</h2>'+btn('resume','繼續跳舞',icon(Play,18,true)+'繼續跳舞','primary')+otherActions(),false)
 }
 function otherActions(){return '<div class="other">'+btn('start','重新挑戰',icon(RotateCcw,18)+'重新挑戰')+btn('exit','回選曲',icon(House,18)+'回選曲')+'</div>'}
-function resume(){dialog.close();mode='playing';audio.play();tick()}
+function resume(){dialog.close();mode='playing';for(const n of notes)if(n.active&&!n.done)n.regrabUntil=audio.currentTime+.25;audio.play();tick()}
 function leave(){
- mode='menu';audio.pause();audio.currentTime=0;dialog.close();game.hidden=true;$('main').hidden=false;render();scrollTo(0,scrollPos||0)
+ resetInputs();mode='menu';audio.pause();audio.currentTime=0;dialog.close();game.hidden=true;$('main').hidden=false;render();scrollTo(0,scrollPos||0)
 }
 audio.onended=()=>{
  if(mode!=='playing')return
- mode='end';cancelAnimationFrame(frame)
+ advance(audio.currentTime);resetInputs();mode='end';cancelAnimationFrame(frame)
  const judged=Math.max(1,notes.length-skipped)
  const accuracy=(excellent+.6*good)/judged
- const best=records[idx]||{score:0,combo:0}
- records[idx]={score:Math.max(score,best.score),combo:Math.max(maxCombo,best.combo)}
- localStorage.records=JSON.stringify(records)
- modal('<h2>'+songs[idx][0]+'</h2><div class="rank">'+(accuracy>=.95?'S':accuracy>=.85?'A':accuracy>=.7?'B':accuracy>=.5?'C':'D')+'</div><h2>'+score.toLocaleString()+' 分</h2><div class="stats">Excellent　'+excellent+'　 Good　'+good+'　 Miss　'+(judged-excellent-good)+'<br>最大連擊　'+maxCombo+'　 命中率　'+Math.round(100*(excellent+good)/judged)+'%<br>最高階段　'+(peakZone?'Zone '+peakZone:'—')+'　 摔倒　'+falls+' 次</div>'+otherActions(),false)
+ const key=idx+':'+difficulty,best=perDifficulty[key]||{score:0,combo:0}
+ perDifficulty[key]={score:Math.max(score,best.score),combo:Math.max(maxCombo,best.combo)}
+ localStorage.orchidonRecordsV1=JSON.stringify(perDifficulty)
+ modal('<h2>'+songs[idx][0]+' · '+level[difficulty]+'</h2><div class="rank">'+(accuracy>=.95?'S':accuracy>=.85?'A':accuracy>=.7?'B':accuracy>=.5?'C':'D')+'</div><h2>'+score.toLocaleString()+' 分</h2><div class="stats">Excellent　'+excellent+'　 Good　'+good+'　 Miss　'+(judged-excellent-good)+'<br>最大連擊　'+maxCombo+'　 命中率　'+Math.round(100*(excellent+good)/judged)+'%<br>最高階段　'+(peakZone?'Zone '+peakZone:'—')+'　 摔倒　'+falls+' 次</div>'+otherActions(),false)
 }
 dialog.oncancel=e=>{if(mode!=='menu'){e.preventDefault();mode==='paused'?resume():leave()}}
 document.onvisibilitychange=()=>{if(document.hidden)pause()}
@@ -317,9 +349,12 @@ document.onkeydown=e=>{
  if(mode==='playing'){
   if(e.key==='Escape'||e.code==='Space'){e.preventDefault();pause();return}
   let i=['ArrowLeft','ArrowDown','ArrowUp','ArrowRight','KeyD','KeyF','KeyJ','KeyK'].indexOf(e.code)
-  if(i>=0){e.preventDefault();hit(i%4)}
+  if(i>=0){e.preventDefault();press(i%4,'k'+e.code)}
  }else if(mode==='menu'&&pool.length&&e.target.tagName!=='INPUT'){
   if(e.key==='ArrowLeft')shift(-1)
   if(e.key==='ArrowRight')shift(1)
  }
 }
+
+document.addEventListener('keyup',e=>release('k'+e.code))
+window.addEventListener('blur',()=>{if(mode==='playing')pause()})
