@@ -4,6 +4,11 @@
 
 手機直向操作，或用電腦瀏覽器開啟。需要 WebGL 2。箭頭落入圓圈時點擊對應方向，或按 ← ↓ ↑ →、D F J K。左右控制側伸，下控制蹲姿，上控制抬膝與踢腿。按 Esc 暫停。收藏與紀錄保存在瀏覽器本機。
 
+## 連續判定
+
+- 連續 7 次 Excellent 進入藍紫色的 Zone 1，連續 15 次進入有煙火的 Zone 2。Good 保留一般連擊，但會和失誤一樣中斷 Excellent 連段。
+- 連續 4 次失誤會摔倒，舞步按鈕與鍵盤會鎖住 3 秒。倒地時音樂繼續，跳過的音符不列入命中率。暫停遊戲會凍結倒數。
+
 ## 音樂
 
 10 首原作均為 SUPERARE，取自 [CITYMUS 曲庫](https://github.com/easylearnfromtw/musictown)，曲庫標註為 CC0 1.0 Universal。每首擷取四段各 32 拍，重新編排鼓組、濾波與轉場，並配置舞步譜。逐曲來源見 [sources.json](sources.json)。封面為生成插畫。程式和字型授權見 [LICENSES.txt](LICENSES.txt)。

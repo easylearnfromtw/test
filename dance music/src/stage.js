@@ -100,6 +100,10 @@ function model(scene,side){
   const age=slip?.age??1, sign=slip?.side??1
   const phase=(a,b)=>T.MathUtils.smoothstep(age,a,b)
   const pulse=(a,b,c,d)=>phase(a,b)*(1-phase(c,d))*(slip?.recovery??0)
+  const groundTime=slip?.downAge??10
+  const ground=T.MathUtils.smoothstep(groundTime,.10,.46)*(1-T.MathUtils.smoothstep(groundTime,2.32,3))
+  const push=T.MathUtils.smoothstep(groundTime,2.18,2.52)*(1-T.MathUtils.smoothstep(groundTime,2.52,2.93))
+  const droop=Math.sin(Math.PI*T.MathUtils.clamp((groundTime-.36)/1.95,0,1))
   const fall=pulse(0,.15,.21,.53)
   const step=pulse(.07,.24,.33,.59)
   const recoil=pulse(.34,.49,.49,.66)
@@ -121,6 +125,17 @@ function model(scene,side){
   pony.rotation.x=.46+.27*bounce
   head.rotation.z+=sign*(.29*fall-.11*recoil)
   pony.rotation.z+=sign*(.92*step-.42*recoil)
+  if(ground>0){
+   // Settle onto one hip, brace on one palm, then tuck both legs under the body.
+   const mix=(a,b)=>T.MathUtils.lerp(a,b,ground)
+   body.position.lerp(vec(.29*sign,.265+.04*Math.cos(groundTime*7),.21),ground)
+   body.rotation.set(mix(body.rotation.x,-.24+.29*droop+.59*push),
+      mix(body.rotation.y,-sign*.36),mix(body.rotation.z,-sign*(.59-.28*push)))
+   head.rotation.set(mix(head.rotation.x,.16+.49*droop),mix(head.rotation.y,sign*.38),mix(head.rotation.z,sign*.22))
+   pony.rotation.x=mix(pony.rotation.x,.29)
+   pony.rotation.z=mix(pony.rotation.z,sign*(.74+.14*Math.sin(groundTime*5)))
+  }
+  shadow.scale.x=.98+ground*.46
   for(const {s,thigh,calf,shoe} of legs){
    const hip=vec(s*.171,-.066).applyQuaternion(body.quaternion).add(body.position)
    const lift=s<0?jump:0
@@ -134,15 +149,21 @@ function model(scene,side){
     ankle.y+=.56*fall
     ankle.z-=.64*fall
    }
+   if(ground>0){
+    const seated=s===sign?vec(.24*s,.14,1.27):vec(1.31*s,.14,.87)
+    ankle.lerp(seated.lerp(vec(.59*s,.14,.42),push),ground)
+   }
    const dir=ankle.clone().sub(hip)
    const bend=Math.sqrt(Math.max(.01,.91**2-dir.lengthSq()/4))
    dir.normalize()
    const normal=vec(s*(.47+.7*down),0,1)
+   if(ground>0)normal.lerp(vec(.14*s,1,.05),ground)
    normal.addScaledVector(dir,-normal.dot(dir)).normalize()
    const knee=hip.clone().lerp(ankle,.5).addScaledVector(normal,bend)
    aim(thigh,hip,knee);aim(calf,knee,ankle)
    shoe.position.copy(ankle);shoe.scale.set(1.09,1.17,1.12);shoe.rotation.set(.59*lift,s*.74,0)
-   if(s!==sign)shoe.rotation.x+=.82*fall
+   if(s!==sign)shoe.rotation.x+=.82*fall-.67*ground*(1-push)
+   shoe.rotation.y+=ground*(s===sign?-.53*s:.36*s)
   }
   for(const {s,sleeve,fore,hand} of arms){
    const shoulder=vec(s*.341*sw,.808).applyQuaternion(body.quaternion).add(body.position)
@@ -158,12 +179,26 @@ function model(scene,side){
    }
    const elbow=arm.normalize().multiplyScalar(.547).add(shoulder)
    const wrist=lower.normalize().multiplyScalar(.518).add(elbow)
+   if(ground>0){
+    if(s===sign){
+     wrist.lerp(vec(1.33*s,.09,.12),ground)
+     const axis=wrist.clone().sub(shoulder)
+     const curve=Math.sqrt(Math.max(0,.53**2-axis.lengthSq()/4))
+     axis.normalize()
+     const outward=vec(s,0,-.55)
+     outward.addScaledVector(axis,-axis.dot(outward)).normalize()
+     elbow.lerp(shoulder.clone().lerp(wrist,.5).addScaledVector(outward,curve),ground)
+    }else{
+     elbow.lerp(shoulder.clone().add(vec(.32*s,-.29,.3)),ground)
+     wrist.lerp(elbow.clone().add(vec(-.31*s,-.21,.35)),ground)
+    }
+   }
    aim(sleeve,shoulder,elbow);aim(fore,elbow,wrist)
-   hand.position.copy(wrist);hand.quaternion.copy(fore.quaternion);hand.rotateZ(s*.25)
+   hand.position.copy(wrist);hand.quaternion.copy(fore.quaternion);hand.rotateZ(s*.25);if(s===sign)hand.rotateX(ground*1.32)
   }
  }
 }
-let renderer,scene,cam,actors
+let renderer,scene,cam,actors,rim
 export function stage(container){
  if(!renderer){
   renderer=new T.WebGLRenderer({antialias:true,alpha:true})
@@ -174,9 +209,15 @@ export function stage(container){
   for(const [x,y,z,k] of [[4,7,4,2],[-4,4,-3,5]]){
    let light=new T.DirectionalLight(0xfff5f0,k);light.position.set(x,y,z);scene.add(light)
   }
+  rim=new T.DirectionalLight(0x66fcff,0)
+  rim.position.set(2,4,-4);scene.add(rim)
   actors=[-1,0,1].map(s=>model(scene,s))
  }
- container.append(renderer.domElement)
+ const effects=document.createElement('canvas')
+ effects.className='particles'
+ const ctx=effects.getContext('2d')
+ const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches
+ container.append(effects,renderer.domElement)
  let w,h,spread
  return (beat,lead,backup,slip)=>{
   if(w!==container.clientWidth||h!==container.clientHeight){
@@ -186,8 +227,45 @@ export function stage(container){
    spread=Math.min(2.85,width*.278)
    Object.assign(cam,{left:-width/2,right:width/2,top:1.91+height/2,bottom:1.91-height/2})
    cam.updateProjectionMatrix();renderer.setSize(w,h)
+   effects.width=w;effects.height=h
   }
   actors.forEach((animate,i)=>animate(beat-.04*Math.abs(i-1),...(i===1?lead:backup),spread,i===1?slip:null))
+  const zone=slip?.zone||0
+  rim.color.setHex(zone===2?0xff8b26:0x33eeff)
+  rim.intensity=zone?(4+zone*2+(reduce?0:Math.cos(beat*Math.PI*2))):0
+  if(zone){
+   const clock=reduce?0:beat
+   ctx.clearRect(0,0,w,h)
+   for(let i=0;i<(zone===1?42:96);i++){
+    const u=(i*.618+clock*(.018+.005*(i%6)))%1
+    const x=w*((i*.309017+.03*Math.sin(i+clock*.21))%1),y=h*(1-u)
+    const size=(i%4+1)*Math.sin(Math.PI*u)
+    ctx.fillStyle=i%3?'#fff':zone===1?'#54ffff':'#ffdd61'
+    ctx.beginPath()
+    ctx.ellipse(x,y,size*.48,size*1.56,.35,0,Math.PI*2)
+    ctx.fill()
+   }
+   if(zone===2){
+    // Alternating radial sprays timed to the music.
+    for(let k=0;k<4;k++){
+     const p=(clock/3+.25*k)%1
+     const radius=(1-(1-p)**3)*Math.min(w*.26,h*.42)
+     const x=w*[.16,.78,.27,.88][k],y=h*[.31,.22,.16,.45][k]
+     ctx.globalAlpha=(1-p)**1.5
+     for(let i=0;i<26;i++){
+      const angle=i*Math.PI/13+k
+      const dx=Math.cos(angle)*radius,dy=Math.sin(angle)*radius
+      ctx.strokeStyle=i%2?'#fffbd4':'#ffc63a'
+      ctx.lineWidth=i%2?1.3:2.4
+      ctx.beginPath()
+      ctx.moveTo(x+dx*.67,y+dy*.67+p*p*32)
+      ctx.lineTo(x+dx,y+dy+p*p*40)
+      ctx.stroke()
+     }
+    }
+    ctx.globalAlpha=1
+   }
+  }
   renderer.render(scene,cam)
  }
 }
