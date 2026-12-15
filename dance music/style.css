@@ -490,3 +490,9 @@ dialog:has(.score-card-share) .rank::after{content:"級分";font:600 13px system
 .orchid-profile-edit small{font-size:11px;overflow-wrap:anywhere}
 .orchid-profile .orchid-profile-privacy{text-align:center;font-size:11px;line-height:1.6;margin:14px 0 0;color:#777082;overflow-wrap:anywhere}
 dialog:has(.orchid-profile){max-height:calc(100dvh - 32px);overflow:auto;overscroll-behavior:contain;padding:28px clamp(16px,5vw,28px)}
+
+
+/* Keep long phonetic nicknames contained without shortening the actual input. */
+#orchid-welcome #welcome-greeting{max-block-size:5em;overflow:auto;overflow-wrap:anywhere}
+#orchid-welcome .welcome-launch-word{max-block-size:3.72em;overflow:auto;overscroll-behavior:contain;overflow-wrap:anywhere}
+.orchid-profile #orchid-profile-name,.orchid-profile #orchid-profile-nick{max-block-size:4.5em;overflow:auto;overscroll-behavior:contain;overflow-wrap:anywhere}
