@@ -394,7 +394,7 @@ function beginSong(){
  try{const playing=audio.play();if(playing?.then)playing.then(onReady,onBlocked);else onReady()}catch(error){onBlocked()}
 }
 function start(orchidApproved=false){
- if(!orchidApproved&&window.orchidSponsors?.beforeStart(()=>start(true))){if(mode==='menu')stopPreview();return}
+ if(!orchidApproved&&window.orchidSponsors?.beforeStart(()=>start(true),()=>{if(mode==='menu'){dialog.close();home()}else leave()})){if(mode==='menu')stopPreview();return}
  clearScoreCard();++launchToken;stopRank();rankSession=Date.now();lastRankBeat=-10;countdownRemaining=3000;pausedFrom='playing';preludeShown=false
  if(mode==='menu')scrollPos=scrollY
  dialog.close();cancelAnimationFrame(frame)
@@ -488,7 +488,7 @@ function pause(){
  dialog.querySelector('[data-a=lights]')?.setAttribute('aria-pressed',String(dynamicLights))
 }
 function otherActions(){return '<div class="other">'+btn('start','重新挑戰',icon(RotateCcw,18)+'重新挑戰')+btn('exit','回選曲',icon(House,18)+'回選曲')+'</div>'}
-function resume(orchidApproved=false){if(!orchidApproved&&window.orchidSponsors?.beforeResume(()=>resume(true)))return;window.orchidSponsors?.clearPause();dialog.close();if(pausedFrom==='countdown'){beginCountdown(countdownRemaining);return}if(pausedFrom==='starting'){beginSong();return}mode='playing';for(const n of notes)if(n.active&&!n.done)n.regrabUntil=audio.currentTime+.25;audio.play()?.catch?.(()=>pause());tick()}
+function resume(orchidApproved=false){if(!orchidApproved&&window.orchidSponsors?.beforeResume(()=>resume(true),leave))return;window.orchidSponsors?.clearPause();dialog.close();if(pausedFrom==='countdown'){beginCountdown(countdownRemaining);return}if(pausedFrom==='starting'){beginSong();return}mode='playing';for(const n of notes)if(n.active&&!n.done)n.regrabUntil=audio.currentTime+.25;audio.play()?.catch?.(()=>pause());tick()}
 function leave(){
  window.orchidSponsors?.clearPause()
  clearScoreCard();++launchToken;cancelAnimationFrame(frame);stopRank();resetInputs();mode='menu';audio.pause();audio.currentTime=0;dialog.close();game.hidden=true;$('main').hidden=false;render();scrollTo(0,scrollPos||0)

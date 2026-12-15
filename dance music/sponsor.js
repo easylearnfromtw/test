@@ -27,31 +27,51 @@
  }
  let storage;try{storage=window.localStorage}catch{}
  const controller=createController(storage);
- let active=null,needsResume=false;
+ let active=null,needsResume=false,timer=null;
  function closeActive(){
+  if(timer!==null){clearInterval(timer);timer=null}
   if(!active)return;
   const el=active;active=null;
   try{if(el.open)el.close()}catch{}
   el.remove();
  }
- function show(proceed){
+ function show(proceed,goHome){
   if(active)return true;
   const offer=controller.next();if(!offer)return false;
   const el=document.createElement('dialog');if(typeof el.showModal!=='function')return false;
   el.id='orchid-sponsor';el.setAttribute('aria-labelledby','orchid-sponsor-title');
   el.style.setProperty('--sponsor-accent',offer.color);
-  el.innerHTML='<div class="sponsor-inner"><div class="sponsor-kicker"><span class="sponsor-dot"></span> ORCHID · 贊助資訊</div><div class="sponsor-symbol" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none"><rect x="11" y="15" width="26" height="23" rx="6" stroke="currentColor" stroke-width="2.2"/><path d="M18 17v-5a6 6 0 0 1 12 0v5M17 28l5 5 10-11" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><h2 id="orchid-sponsor-title"></h2><p>探索購物優惠，或直接繼續你的舞台。</p><div class="sponsor-disclosure">廣告 · 分潤連結，購買可能為遊戲帶來收益。</div><a class="sponsor-offer" target="_blank" rel="sponsored noopener" aria-label="查看購物優惠（開啟新分頁）">查看優惠 <span aria-hidden="true">↗</span></a><button class="sponsor-continue" type="button" autofocus>繼續遊戲</button></div>';
-  el.querySelector('h2').textContent=offer.name;
+  el.innerHTML='<div class="sponsor-inner"><div class="sponsor-kicker"><span class="sponsor-dot"></span> ORCHID</div><div class="sponsor-symbol" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none"><rect x="9" y="12" width="30" height="24" rx="7" stroke="currentColor" stroke-width="2.2"/><path d="M21 19l9 5-9 5z" fill="currentColor"/></svg></div><h2 id="orchid-sponsor-title">觀看廣告後繼續</h2><div class="sponsor-ad-content" hidden><p>贊助廣告</p><a class="sponsor-offer" target="_blank" rel="sponsored noopener">查看商品（外部購物網站） ↗</a><div class="sponsor-disclosure">分潤連結 · 自願點選，購買可能為遊戲帶來收益。</div><div class="sponsor-progress" aria-hidden="true"><i></i></div></div><button class="sponsor-continue" type="button">觀看廣告繼續</button><button class="sponsor-home" type="button">回到主畫面</button><small class="sponsor-status" role="status" aria-live="polite"></small></div>';
   const link=el.querySelector('.sponsor-offer');link.href=offer.url;
+  link.setAttribute('aria-label','查看'+offer.name+'商品（新分頁，非必要）');
   link.addEventListener('click',event=>{if(event.isTrusted)controller.recordClick(offer)});
-  el.querySelector('.sponsor-continue').onclick=()=>{if(active!==el)return;closeActive();proceed()};
-  el.addEventListener('cancel',event=>{event.preventDefault();closeActive()});
-  el.addEventListener('close',()=>{if(active===el){active=null;el.remove()}});
+  const watch=el.querySelector('.sponsor-continue'),content=el.querySelector('.sponsor-ad-content'),bar=el.querySelector('.sponsor-progress i'),status=el.querySelector('.sponsor-status');
+  let phase='ready',elapsed=0,last=0;
+  function exit(){if(active!==el)return;closeActive();goHome?.()}
+  watch.onclick=()=>{
+   if(active!==el)return;
+   if(phase==='done'){closeActive();proceed();return}
+   if(phase!=='ready')return;
+   phase='viewing';content.hidden=false;watch.disabled=true;watch.textContent='廣告播放中';status.textContent='3 秒後可繼續';
+   last=performance.now();
+   timer=setInterval(()=>{
+    if(active!==el)return;
+    const now=performance.now(),delta=Math.min(250,Math.max(0,now-last));last=now;
+    if(!document.hidden&&document.hasFocus?.()!==false)elapsed+=delta;
+    bar.style.width=Math.min(100,elapsed/30)+'%';
+    const remaining=Math.max(0,3000-elapsed);
+    status.textContent=remaining>0?Math.ceil(remaining/1000)+' 秒後可繼續':'';
+    if(remaining<=0){clearInterval(timer);timer=null;phase='done';watch.disabled=false;watch.textContent='繼續遊戲'}
+   },100);
+  };
+  el.querySelector('.sponsor-home').onclick=exit;
+  el.addEventListener('cancel',event=>{event.preventDefault();exit()});
+  el.addEventListener('close',()=>{if(active===el){closeActive();goHome?.()}});
   try{document.body.append(el);active=el;el.showModal();return true}catch{closeActive();return false}
  }
  window.orchidSponsors={
-  beforeStart:proceed=>controller.needsStart()?show(proceed):false,
-  beforeResume:proceed=>needsResume?show(proceed):false,
+  beforeStart:(proceed,goHome)=>controller.needsStart()?show(proceed,goHome):false,
+  beforeResume:(proceed,goHome)=>needsResume?show(proceed,goHome):false,
   markPaused:()=>{needsResume=true},
   clearPause:()=>{needsResume=false},
   recordStart:()=>{needsResume=false;controller.recordStart()},

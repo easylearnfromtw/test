@@ -312,3 +312,5 @@ dialog:has(.score-card-share){max-height:94dvh;overflow:auto;padding:22px min(5v
 #orchid-sponsor[open]{animation:sponsor-in .18s ease-out}
 @keyframes sponsor-in{from{opacity:0;transform:translateY(7px) scale(.98)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){#orchid-sponsor[open]{animation:none}}
+
+#orchid-sponsor .sponsor-ad-content{width:100%;display:grid;gap:9px;padding:12px 0 0}#orchid-sponsor .sponsor-ad-content[hidden]{display:none}#orchid-sponsor .sponsor-home{width:100%;min-height:46px;border-radius:15px;font:650 15px system-ui;background:#ffffff9c;color:#4b4659;border:1px solid #fff}#orchid-sponsor .sponsor-continue:disabled{opacity:.65;cursor:default}#orchid-sponsor .sponsor-status{min-height:0;font-size:11px;color:#625b6b}#orchid-sponsor .sponsor-status:empty{display:none}#orchid-sponsor .sponsor-progress{height:4px;background:#a3a0b338;border-radius:4px;overflow:hidden}#orchid-sponsor .sponsor-progress i{display:block;width:0;height:100%;background:var(--sponsor-accent);transition:width .1s linear}
