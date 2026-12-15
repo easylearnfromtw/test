@@ -25,7 +25,7 @@ function validateName(value){
  // Latin phonetic letters (including accented pinyin), Bopomofo and their tone marks are exempt.
  const phonetic=/^(?:\p{Script=Latin}|\p{Script=Bopomofo})\p{Mark}*$/u;
  const tone=/^[\u02d9\u02ca\u02c7\u02cb\u02c9]$/u;
- const count=parts.filter(p=>!phonetic.test(p)&&!tone.test(p)).length;
+ const count=parts.filter(p=>!phonetic.test(p)&&!tone.test(p)&&!/^\s+$/u.test(p)).length;
  return {name,count,valid:!!name&&count<=7,reason:!name?'empty':count>7?'long':''};
 }
 // Player details are held only in this page's memory, never in storage.
