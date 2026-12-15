@@ -2,7 +2,8 @@
 (function(){
  'use strict';
  const merchants=[
-  {id:'momo',name:'momo 購物網',color:'#a65c83',offers:['https://s.momoshop.com.tw/s/Cd53dzVZ','https://s.momoshop.com.tw/s/D57lagCC','https://s.momoshop.com.tw/s/LHCwH80a']}
+  {id:'momo',name:'momo 購物網',color:'#a65c83',offers:['https://s.momoshop.com.tw/s/Cd53dzVZ','https://s.momoshop.com.tw/s/D57lagCC','https://s.momoshop.com.tw/s/LHCwH80a']},
+  {id:'shopee',name:'蝦皮購物',color:'#d26342',offers:["https://s.shopee.tw/3VmccpnlG8","https://s.shopee.tw/9pggAW2AKG","https://s.shopee.tw/1Li82ugzLz","https://s.shopee.tw/5AuqbzHpEg","https://s.shopee.tw/2gDVdPauI3"]}
  ];
  const KEY='orchidonSponsorV1';
  const dayKey=now=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Taipei',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(now));
