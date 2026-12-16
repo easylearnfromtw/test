@@ -35,7 +35,13 @@ function entries(){
  if(tab==='frame')return frames;
  return [];
 }
-function setTab(next){tab=next;cursor=0;message='';render()}
+function syncOutfitCursor(){
+ const list=entries(),w=window.orchidWardrobe;
+ const id=w?.selected(role==='main'?0:1);
+ const index=list.findIndex(o=>o.id===id);
+ cursor=index>=0?index:0;
+}
+function setTab(next){tab=next;cursor=0;if(tab==='outfits')syncOutfitCursor();message='';render()}
 function navigate(dir){
  const list=entries();if(!list.length)return;
  cursor=(cursor+dir+list.length)%list.length;message='';render();
@@ -44,7 +50,7 @@ function switchCategory(dir){
  if(tab==='outfits'||tab==='items')setTab(tab==='outfits'?'items':'outfits');
  else setTab('items');
 }
-function toggleRole(){if(tab!=='outfits')return;role=role==='main'?'backup':'main';message='';render()}
+function toggleRole(){if(tab!=='outfits')return;role=role==='main'?'backup':'main';syncOutfitCursor();message='';render()}
 function activate(){
  const o=entries()[cursor];if(!o)return;
  if(tab==='outfits'){message=chooseOutfit(o.id)?'已穿戴 '+o.name:'未完成購買或穿戴。';render(true)}
@@ -66,7 +72,7 @@ function render(keepArtwork=false){
  dialog.querySelector('[data-arcade-mode]').textContent=tab==='outfits'?'COSTUMES':tab==='items'?'ITEMS':tab==='rename'?'RENAME':tab==='avatar'?'AVATAR':'FRAME';
  dialog.querySelectorAll('.arcade-tabs button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.shop===(tab==='outfits'?'outfits':'items'))));
  const overview=dialog.querySelector('.arcade-overview');
- let title='',art='',desc='',price='',action='',key=tab+':'+(o?.id||'');
+ let title='',art='',desc='',price='',action='',key=tab+':'+(tab==='outfits'?role+':':'')+(o?.id||'');
  if(tab==='outfits'&&o){
   title=o.name;art='<span class="shop-art" data-outfit-shop="'+esc(o.id)+'">'+artMarkup(o.art,o.id)+'</span>';
   desc=(role==='main'?'主舞者':'副舞者')+(selected===o.id?' · 已穿戴':'');
@@ -90,7 +96,7 @@ function render(keepArtwork=false){
  overview.dataset.key=key;
  dialog.querySelector('[data-arcade-count]').textContent=list.length?String(cursor+1).padStart(2,'0')+' / '+String(list.length).padStart(2,'0'):'—';
  dialog.querySelectorAll('[data-arcade-nav]').forEach(b=>b.disabled=list.length<2);
- const roleBtn=dialog.querySelector('[data-arcade-role]');roleBtn.disabled=tab!=='outfits';roleBtn.textContent=role==='main'?'P1':'P2';
+ const roleBtn=dialog.querySelector('[data-arcade-role]');roleBtn.disabled=tab!=='outfits';roleBtn.textContent=role==='main'?'P1':'P2';roleBtn.setAttribute('aria-label',role==='main'?'目前主舞者，切換副舞者':'目前副舞者，切換主舞者');roleBtn.dataset.role=role;
  const confirmBtn=dialog.querySelector('[data-arcade-action]');confirmBtn.querySelector('span').textContent=action;confirmBtn.disabled=!o&&tab!=='rename';
  dialog.querySelector('.arcade-status').textContent=message|| (tab==='outfits'?'左右選角 · P1/P2 切換舞者':tab==='rename'?'輸入暱稱後確認':'左右選擇 · 上下切換類別');
 }
@@ -170,7 +176,7 @@ function open(event){
  if(dialog?.open||opening||closing)return true;
  originButton=event?.currentTarget?.closest?.('button')||document.activeElement?.closest?.('button')||document.querySelector('#orchid-shop-entry button');
  const from=originButton?.getBoundingClientRect();
- load();message='';tab='outfits';cursor=0;
+ load();message='';tab='outfits';syncOutfitCursor();
  if(!dialog){dialog=document.createElement('dialog');dialog.id='orchid-shop-dialog';dialog.setAttribute('aria-label','街機商城');document.body.append(dialog);
  dialog.addEventListener('click',e=>{
   if(opening||closing)return;const button=e.target.closest('button');if(!button)return;
