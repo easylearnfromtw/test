@@ -332,6 +332,7 @@ function miss(dir,now,message='MISS'){
   return
  }
  falls++
+ window.orchidWardrobe?.onFall?.()
  errors=0
  downAt=now
  slipAt=now

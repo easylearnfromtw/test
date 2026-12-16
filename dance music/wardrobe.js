@@ -28,8 +28,9 @@ for(const [id,t] of Object.entries(themes))catalog[id]={name:t.name,art:art(id,t
 catalog.banana={name:'黃子蕉',art:'<img class="banana-photo" src="banana-preview-hd.webp" width="384" height="384" alt="黃子蕉套裝" decoding="async">',price:window.orchidProgress?.prices.banana||0,model:bananaCat};
 const valid=id=>typeof id==='string'&&Object.prototype.hasOwnProperty.call(catalog,id);
 let state={main:'default',backup:'default'},role='main',revision=0;
-let laughStart=-Infinity;
-function resetExpression(){laughStart=-Infinity}
+let laughStart=-Infinity,cryStart=-Infinity;
+function resetExpression(){laughStart=cryStart=-Infinity}
+function onFall(){cryStart=performance.now()}
 function onPerfect(count){if(Number.isInteger(count)&&count>0&&count%3===0)laughStart=performance.now()}
 function laughAmount(){const t=performance.now()-laughStart;if(t<0||t>=1700)return 0;const k=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)};return k(t/140)*k((1700-t)/240)}
 try{const saved=JSON.parse(localStorage.getItem(KEY)||'{}');for(const k of ['main','backup'])if(valid(saved?.[k]))state[k]=saved[k]}catch{}
@@ -44,7 +45,7 @@ function choose(who,id){
 function snapshot(){return {main:state.main,backup:state.backup,revision}}
 function applyModel(side,rig,egg){
  const id=selected(side),outfit=catalog[id],actor=rig.torso.parent.parent;
- if(outfit?.model)outfit.model(rig,egg);
+ if(outfit?.model)outfit.model({...rig,actorSide:side},egg);
  actor.userData.orchidOutfit=id;
  return id;
 }
@@ -274,7 +275,7 @@ function milkfrog({torso,head,legs,arms},egg,theme=null){
 // Separate low-poly banana costume with the reference kitten's photographic face.
 let bananaFaceImage=null;
 if(typeof Image==='function'){bananaFaceImage=new Image();bananaFaceImage.src='banana-face.webp'}
-function bananaCat({torso,head,legs,arms,makeTexture},egg){
+function bananaCat({torso,head,legs,arms,makeTexture,actorSide=0},egg){
  const body=torso.parent,root=body.parent;torso.clear();head.clear();torso.scale.x=1;
  for(const a of arms){a.sleeve.clear();a.fore.clear();a.hand.clear()}
  for(const a of legs){a.thigh.clear();a.calf.clear();a.shoe.clear()}
@@ -289,25 +290,35 @@ function bananaCat({torso,head,legs,arms,makeTexture},egg){
   if(uv)g.setAttribute('uv',new Attr(new Float32Array(uv),2));
   g.computeVertexNormals();o.geometry=g;resources.push(g);return o;
  }
- const sg=new Sphere(1,40,28),pos=sg.attributes.position;
+ const sg=new Sphere(1,64,44),pos=sg.attributes.position;
  const colors=new Float32Array(pos.count*3),gold=shell.material.color.clone().setHex(Y),shade=gold.clone().setHex(0xa18a14),tip=gold.clone().setHex(0x59441d);
  for(let i=0;i<pos.count;i++){
   const x=pos.getX(i),u=pos.getY(i),z=pos.getZ(i),theta=Math.atan2(z,x),ridge=1+.035*Math.cos(5*theta),cx=.17*(1-u*u)-.15*u;
   pos.setXYZ(i,cx+x*.56*ridge*(.95+.08*u),.35+1.23*u,z*.47*ridge);
-  const k=Math.max(0,Math.min(.64,.18+.17*Math.cos(theta*5)+.25*Math.max(0,-u))),m=Math.max(0,Math.min(1,(-u-.86)/.14));
-  const col=gold.clone().lerp(shade,k).lerp(tip,m*.85);colors.set([col.r,col.g,col.b],i*3);
+  const seam=Math.pow(.5+.5*Math.cos(theta*5),7),speck=Math.pow(Math.max(0,Math.sin(31*theta+37*u)*Math.cos(21*theta-29*u)),13);
+  const k=clamp(.08+.20*seam+.13*Math.max(0,-u)+.075*speck,0,.54),m=clamp((-u-.83)/.17,0,1);
+  const col=gold.clone().lerp(shade,k).lerp(tip,m*m*.84);colors.set([col.r,col.g,col.b],i*3);
  }
  sg.setAttribute('color',new Attr(colors,3));sg.computeVertexNormals();shell.geometry=sg;resources.push(sg);
- shell.material=shell.material.clone();shell.material.color.setHex(0xffffff);shell.material.vertexColors=true;shell.material.roughness=.76;resources.push(shell.material);
+ shell.material=shell.material.clone();shell.material.color.setHex(0xffffff);shell.material.vertexColors=true;shell.material.roughness=.83;resources.push(shell.material);
  const stem=egg(torso,B,-.16,1.67,0,.115,.25,.105);stem.rotation.z=.30;
  egg(torso,0x76602d,-.23,1.88,0,.105,.045,.098).rotation.z=.30;
- egg(torso,0x80651d,.27,-.82,.10,.15,.095,.16);
- // A shallow curved face patch, UV-mapped onto the supplied cat photograph.
- const verts=[],uv=[],ind=[],N=48,R=12,fx=.13,fy=.71;
+ // The dark banana tip is baked into the peel instead of an attached lump.
+ // A curved face patch fitted to the banana hood, UV-mapped to the supplied cat photograph.
+ const verts=[],uv=[],ind=[],N=56,R=14,fx=.13,fy=.71;
+ function shellFront(x,y){
+  const u=clamp((y-.35)/1.23,-.999,.999),cx=.17*(1-u*u)-.15*u;
+  const rx=.56*(.95+.08*u)*Math.sqrt(1-u*u),rz=.47*Math.sqrt(1-u*u);
+  return rz*Math.sqrt(Math.max(.012,1-((x-cx)/rx)**2));
+ }
+ function facePoint(dx,dy,r){
+  const x=fx+.432*dx*(1-.21*Math.max(0,-dy)),y=fy+.405*dy;
+  return [x,y,shellFront(x,y)+.035+.093*(1-r*r)];
+ }
  for(let j=0;j<=R;j++)for(let k=0;k<=N;k++){
   const t=2*Math.PI*k/N,r=j/R,dx=r*Math.cos(t),dy=r*Math.sin(t);
   const taper=1-.21*Math.max(0,-dy);
-  verts.push(fx+.432*dx*taper,fy+.405*dy,.455+.105*(1-r*r));
+  verts.push(...facePoint(dx,dy,r));
   uv.push(.50+.445*dx*taper,.53+.455*dy);
  }
  for(let j=0;j<R;j++)for(let k=0;k<N;k++){const i=j*(N+1)+k;ind.push(i,i+N+1,i+1,i+1,i+N+1,i+N+2)}
@@ -323,6 +334,19 @@ function bananaCat({torso,head,legs,arms,makeTexture},egg){
   for(const s of [-1,1])egg(torso,0x373026,fx+s*.24,fy-.018,.556,.086,.060,.032);
   egg(torso,0x857266,fx,fy-.16,.568,.056,.035,.025);
  }
+ // Narrow rolled fabric edge; it follows the hood rather than floating in front.
+ const hv=[],hi=[],HC=56,HK=8;
+ for(let i=0;i<HC;i++){
+  const th=i*2*Math.PI/HC,dx=Math.cos(th),dy=Math.sin(th),p=facePoint(dx,dy,1);
+  for(let k=0;k<HK;k++){
+   const t=2*Math.PI*k/HK,r=.021*Math.cos(t);
+   hv.push(p[0]+dx*r,p[1]+dy*r,p[2]-.006+.018*Math.sin(t));
+  }
+ }
+ for(let i=0;i<HC;i++)for(let k=0;k<HK;k++){const a=i*HK+k,b=i*HK+(k+1)%HK,c=((i+1)%HC)*HK+k,d=((i+1)%HC)*HK+(k+1)%HK;hi.push(a,c,b,b,c,d)}
+ const hem=mesh(torso,0xc1a823,hv,hi);hem.material=hem.material.clone();hem.material.roughness=.92;resources.push(hem.material);
+ // Fountain tears remain hidden during ordinary dancing.
+ const tears=[];
  // Fountain tears are a single smoothly tapered tube on each side, not sprites.
  for(const s of [-1,1]){
   const vv=[],ii=[],cc=[],M=30,K=10;
@@ -335,13 +359,13 @@ function bananaCat({torso,head,legs,arms,makeTexture},egg){
    }
   }
   for(let j=0;j<M;j++)for(let k=0;k<K;k++){const i=j*(K+1)+k;ii.push(i,i+1,i+K+1,i+1,i+K+2,i+K+1)}
-  const tear=mesh(torso,BLUE,vv,ii);tear.geometry.setAttribute('color',new Attr(new Float32Array(cc),3));tear.material=tear.material.clone();tear.material.color.setHex(0xffffff);tear.material.vertexColors=true;tear.material.roughness=.29;resources.push(tear.material);tear.userData.orchidBananaTear=true;
+  const tear=mesh(torso,BLUE,vv,ii);tear.geometry.setAttribute('color',new Attr(new Float32Array(cc),3));tear.material=tear.material.clone();tear.material.color.setHex(0xffffff);tear.material.vertexColors=true;tear.material.roughness=.29;resources.push(tear.material);tear.userData.orchidBananaTear=true;tear.visible=false;tears.push(tear);
  }
 
  // Smooth swept surfaces with submerged roots and graded sleeve-to-paw colours.
  // No visible joint spheres or rigid limb rods; the leg and foot share one mesh.
  const limbs=[],inv=body.quaternion.clone(),world=v(),axisZ=v(0,0,1),axisX=v(1,0,0);
- const S=24,K=16;
+ const S=26,K=18;
  const smooth=t=>{t=clamp(t,0,1);return t*t*(3-2*t)};
  function profile(t,keys){let i=1;while(i<keys.length-1&&t>keys[i][0])i++;const a=keys[i-1],b=keys[i],u=smooth((t-a[0])/(b[0]-a[0]));return a[1]+(b[1]-a[1])*u}
  const peel=gold.clone().lerp(shade,.22),fur=gold.clone().setHex(F);
@@ -353,8 +377,9 @@ function bananaCat({torso,head,legs,arms,makeTexture},egg){
   for(let j=0;j<K;j++){idx.push(count-2,(j+1)%K,j);idx.push(count-1,S*K+j,S*K+(j+1)%K)}
   for(let i=0;i<count;i++){
    const t=i>=count-2?(i===count-2?0:1):Math.floor(i/K)/S;
-   const blend=kind==='leg'?smooth((t-.16)/.26):raised?smooth((t-.69)/.26):smooth((t-.16)/.38);
-   const c=peel.clone().lerp(fur,blend);colors.set([c.r,c.g,c.b],i*3);
+   const blend=kind==='leg'?smooth((t-.14)/.24):raised?smooth((t-.73)/.20):smooth((t-.14)/.31);
+   const angle=(i%K)*2*Math.PI/K;
+   const c=peel.clone().lerp(fur,blend).multiplyScalar(.96+.07*Math.sin(angle)*blend);colors.set([c.r,c.g,c.b],i*3);
   }
   const o=mesh(torso,Y,verts,idx);o.geometry.setAttribute('color',new Attr(colors,3));
   o.material=o.material.clone();o.material.color.setHex(0xffffff);o.material.vertexColors=true;o.material.roughness=.76;
@@ -369,25 +394,50 @@ function bananaCat({torso,head,legs,arms,makeTexture},egg){
    const tangent=b.clone().sub(a).multiplyScalar(3*q*q).addScaledVector(c.clone().sub(b),6*q*t).addScaledVector(d.clone().sub(c),3*t*t).normalize();
    const side=tangent.clone().cross(Math.abs(tangent.z)<.92?axisZ:axisX).normalize(),normal=tangent.clone().cross(side).normalize();
    const r=profile(t,radii),z=profile(t,depths);
-   for(let j=0;j<K;j++){const th=2*Math.PI*j/K,point=center.clone().addScaledVector(side,r*Math.cos(th)).addScaledVector(normal,z*Math.sin(th));p.setXYZ(i*K+j,point.x,point.y,point.z)}
+   const paw=o.userData.orchidBananaLimb==='leg';
+   for(let j=0;j<K;j++){
+    const th=2*Math.PI*j/K,scallop=paw?1-.035*smooth((t-.67)/.16)*(1-smooth((t-.91)/.09))*(.5+.5*Math.cos(th*3)):1;
+    const x=r*Math.cos(th)*scallop,y=z*Math.sin(th);
+    p.setXYZ(i*K+j,center.x+side.x*x+normal.x*y,center.y+side.y*x+normal.y*y,center.z+side.z*x+normal.z*y);
+   }
   }
   p.setXYZ(p.count-2,a.x,a.y,a.z);p.setXYZ(p.count-1,d.x,d.y,d.z);
   p.needsUpdate=true;o.geometry.computeVertexNormals();
  }
- const raisedRadius=[[0,.15],[.20,.19],[.40,.155],[.74,.105],[.94,.128],[1,.088]];
- const raisedDepth=[[0,.13],[.20,.15],[.45,.115],[.78,.09],[1,.08]];
- const pawRadius=[[0,.13],[.25,.155],[.60,.117],[.86,.126],[1,.003]];
- const pawDepth=[[0,.12],[.28,.135],[.65,.104],[.85,.107],[1,.003]];
- const legRadius=[[0,.12],[.23,.17],[.54,.115],[.77,.145],[.88,.15],[1,.003]];
- const legDepth=[[0,.10],[.24,.14],[.57,.12],[.80,.142],[.90,.14],[1,.003]];
+ const raisedRadius=[[0,.118],[.24,.128],[.46,.117],[.76,.092],[1,.087]];
+ const raisedDepth=[[0,.105],[.25,.113],[.55,.098],[1,.079]];
+ const pawRadius=[[0,.104],[.22,.116],[.52,.101],[.75,.105],[.87,.093],[1,.003]];
+ const pawDepth=[[0,.097],[.25,.108],[.58,.090],[.82,.088],[1,.003]];
+ const legRadius=[[0,.104],[.24,.118],[.49,.100],[.69,.102],[.84,.119],[.94,.085],[1,.003]];
+ const legDepth=[[0,.092],[.25,.105],[.52,.095],[.73,.108],[.89,.112],[1,.003]];
+ // One closed, sculpted hand surface: rounded fingers and thumb are part
+ // of the same skin as the palm, with no spherical knuckle pieces.
+ function sculptHand(parent){
+  const outline=[[-.081,-.117],[-.127,-.063],[-.163,.035],[-.207,.092],[-.210,.144],[-.174,.159],[-.128,.097],[-.148,.196],[-.126,.239],[-.088,.231],[-.063,.138],[-.054,.253],[-.021,.288],[.015,.265],[.019,.151],[.062,.242],[.098,.260],[.125,.232],[.091,.115],[.164,.164],[.206,.149],[.205,.113],[.152,.049],[.125,-.045],[.080,-.117]];
+  const perimeter=[],L=outline.length;
+  for(let i=0;i<L;i++){
+   const a=outline[(i+L-1)%L],b=outline[i],c=outline[(i+1)%L],d=outline[(i+2)%L];
+   for(let j=0;j<4;j++){const t=j/4,t2=t*t,t3=t2*t;perimeter.push([0,1].map(k=>.5*((2*b[k])+(-a[k]+c[k])*t+(2*a[k]-5*b[k]+4*c[k]-d[k])*t2+(-a[k]+3*b[k]-3*c[k]+d[k])*t3)))}
+  }
+  const vs=[],ids=[],cols=[],C=perimeter.length,rings=[[.24,-.071],[.60,-.065],[.89,-.043],[1,0],[.89,.045],[.60,.077],[.24,.084]];
+  for(const [scale,z] of rings)for(const [x,y] of perimeter){
+   vs.push(.94*x*scale,.038+(y-.038)*scale,z*(1-.22*Math.max(0,y/.29)));
+   const color=fur.clone().multiplyScalar(.95+.11*Math.max(0,z/.084)+.025*Math.sin(y*22));cols.push(color.r,color.g,color.b);
+  }
+  for(let i=0;i<rings.length-1;i++)for(let j=0;j<C;j++){const a=i*C+j,b=i*C+(j+1)%C,c=a+C,d=b+C;ids.push(a,c,b,b,c,d)}
+  const bot=vs.length/3;vs.push(0,.038,-.074,0,.038,.085);cols.push(fur.r*.95,fur.g*.95,fur.b*.95,fur.r,fur.g,fur.b);
+  for(let j=0;j<C;j++){ids.push(bot,j,(j+1)%C);ids.push(bot+1,(rings.length-1)*C+(j+1)%C,(rings.length-1)*C+j)}
+  // Correct the winding consistently from signed volume.
+  let volume=0;for(let i=0;i<ids.length;i+=3){const a=ids[i]*3,b=ids[i+1]*3,c=ids[i+2]*3;volume+=vs[a]*(vs[b+1]*vs[c+2]-vs[b+2]*vs[c+1])+vs[a+1]*(vs[b+2]*vs[c]-vs[b]*vs[c+2])+vs[a+2]*(vs[b]*vs[c+1]-vs[b+1]*vs[c])}
+  if(volume<0)for(let i=0;i<ids.length;i+=3){const a=ids[i+1];ids[i+1]=ids[i+2];ids[i+2]=a}
+  const o=mesh(parent,F,vs,ids);o.geometry.setAttribute('color',new Attr(new Float32Array(cols),3));o.material=o.material.clone();o.material.vertexColors=true;o.material.color.setHex(0xffffff);o.material.roughness=.93;resources.push(o.material);o.userData.orchidBananaHandMesh=true;
+ }
  for(const rig of arms){
   const s=rig.s,raised=s===-1,arm=createLimb('arm',raised);
   const hand=raised?group(torso):null;
   if(hand){
    hand.userData.orchidBananaRaisedHand=true;
-   egg(hand,F,0,0,0,.185,.17,.095);
-   for(let k=0;k<4;k++){const m=egg(hand,F,(k-1.5)*.088,.135+(k===1||k===2?.045:0),0,.059,.135,.055);m.rotation.z=(1.5-k)*.19}
-   egg(hand,F,.17,-.006,.025,.082,.12,.062).rotation.z=-.83;
+   sculptHand(hand);
   }
   limbs.push({kind:'arm',s,rig,arm,hand,raised});
  }
@@ -395,6 +445,8 @@ function bananaCat({torso,head,legs,arms,makeTexture},egg){
  const update=root.updateMatrixWorld;
  root.userData.orchidDispose=()=>{for(const r of resources)r.dispose?.()};
  root.updateMatrixWorld=function(force){
+  const elapsed=performance.now()-cryStart,cry=actorSide===0&&elapsed>=0&&elapsed<1400;
+  for(const tear of tears)tear.visible=cry;
   inv.copy(body.quaternion).invert();
   const local=p=>p.clone().sub(body.position).applyQuaternion(inv);
   for(const l of limbs){
@@ -402,19 +454,20 @@ function bananaCat({torso,head,legs,arms,makeTexture},egg){
    if(l.kind==='arm'){
     const h=local(l.rig.hand.position);
     if(l.raised){
-     const a=v(-.10,-.22,.02),end=v(-.73+clamp(h.x*.14,-.16,.16),.89+clamp(h.y*.20,-.30,.26),.15+clamp(h.z*.15,-.10,.24));
-     l.hand.position.copy(end);l.hand.rotation.z=-.23+clamp(h.x*.12,-.22,.22);
-     sweep(l.arm,[a,v(-.54,-.20,.03),end.clone().add(v(-.06,-.46,-.02)),end],raisedRadius,raisedDepth);
+     const a=v(-.10,-.22,.02),end=v(-.66+clamp(h.x*.11,-.12,.12),.82+clamp(h.y*.16,-.22,.20),.15+clamp(h.z*.12,-.08,.19));
+     l.hand.position.copy(end);l.hand.rotation.z=-.20+clamp(h.x*.10,-.16,.16);
+     const wrist=v(0,-.10,0).applyQuaternion(l.hand.quaternion).add(end);
+     sweep(l.arm,[a,v(-.46,-.17,.035),wrist.clone().add(v(-.07,-.38,-.015)),wrist],raisedRadius,raisedDepth);
     }else{
-     const a=v(.43,-.27,.018),end=v(.87+clamp(h.x*.12,-.05,.18),-.53+clamp(h.y*.22,-.18,.27),.10+clamp(h.z*.18,-.12,.27));
-     sweep(l.arm,[a,v(.66,-.28,.035),end.clone().add(v(-.10,.12,-.015)),end],pawRadius,pawDepth);
+     const a=v(.40,-.27,.018),end=v(.76+clamp(h.x*.10,-.04,.12),-.51+clamp(h.y*.16,-.13,.20),.10+clamp(h.z*.14,-.10,.18));
+     sweep(l.arm,[a,v(.59,-.29,.035),end.clone().add(v(-.10,.10,-.015)),end],pawRadius,pawDepth);
     }
    }else{
     const a=v(s*.16+.20,-.53,.015),p=local(l.rig.shoe.position);
-    p.x=s*clamp(s*p.x*.65,.22,.66);p.y=clamp(p.y,-1.67,-.78);p.z=clamp(p.z,-.40,.56);
+    p.x=s*clamp(s*p.x*.53,.20,.51);p.y=clamp(p.y,-1.52,-.78);p.z=clamp(p.z,-.28,.42);
     world.copy(p).applyQuaternion(body.quaternion).add(body.position);
     if(world.y<.16){world.y=.16;p.copy(world.sub(body.position).applyQuaternion(inv))}
-    const toe=p.clone().add(v(s*.025,-.015,.22));
+    const toe=p.clone().add(v(s*.018,-.015,.18));
     sweep(l.leg,[a,a.clone().add(v(s*.08,-.30,.01)),p.clone().add(v(0,-.04,-.07)),toe],legRadius,legDepth);
    }
   }
@@ -469,5 +522,5 @@ function frameShot(shot,aspect,spread){
  const a=Math.max(.15,aspect),wide=(2*spread+3.35)/a;
  return {...shot,height:Math.max(shot.height,5.05,wide),target:1.78,elevation:Math.max(-.15,Math.min(1.55,shot.elevation))};
 }
-window.orchidWardrobe={selected,choose,snapshot,applyModel,frameShot,resetExpression,onPerfect};
+window.orchidWardrobe={selected,choose,snapshot,applyModel,frameShot,resetExpression,onPerfect,onFall};
 })();
