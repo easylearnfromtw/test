@@ -50,3 +50,8 @@ JavaScript 語法已檢查；未進行此次版本的真實瀏覽器及 WebGL sh
 - 命中數字、受傷方向、近景角色曲面與程序化關節，步態隨移動距離變化；第一人稱動態與虛構射擊視覺改善。原有手機 ADS、武器、載具和相容模式保留。
 - 靜態場景高畫質網格 786,288 頂點；近景機器人、骷髏、感染者分別 3,216、3,144、2,856 頂點。這些是幾何資料計數，不代表畫質或 FPS 實測。
 - 回歸測試：`cd GUN && node tests/visual-regression.cjs`（Node.js 18+）。四種模擬環境總計 69 項檢查通過；涵蓋開始、觸控 ADS、戰鬥回饋、視覺模式、模型數值有效性、步態、繪製邏輯、空間批次、暫停與恢復。測試核心已在同版程式碼上執行，不是 GPU 或 iPhone 真機測試。實際 WebGL2 context 無法在本地 Chromium 建立；GitHub Pages 部署後畫面尚未驗證。仍為程序化原型，尚未完成 WebGPU、真正 PBR 資產管線或 AAA 畫面驗收。
+
+## v0.8 — REFERENCE STUDY
+- Reference-led asphalt aggregate, curb dust/soil, moisture stains, grass root height and roadside detail, continuous layered mountain mesh.
+- Seven fixed, deterministic art QA scenes (street/rain/car/moto/ads/river/terminal), independent of save data, with PNG export request. See [VISUAL_QA.md](VISUAL_QA.md) for source URLs and acceptance criteria.
+- Extended regression harness: 149 mock checks passed (37+37+37+38). Real GPU compilation, screenshot comparison, mobile browser and PNG export on real hardware not yet verified. No claim of AAA quality.
