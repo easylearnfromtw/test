@@ -41,22 +41,22 @@ function syncOutfitCursor(){
  const index=list.findIndex(o=>o.id===id);
  cursor=index>=0?index:0;
 }
-function setTab(next){tab=next;cursor=0;if(tab==='outfits')syncOutfitCursor();message='';render()}
+function setTab(next){window.orchidSound?.sfx('select');tab=next;cursor=0;if(tab==='outfits')syncOutfitCursor();message='';render()}
 function navigate(dir){
  const list=entries();if(!list.length)return;
- cursor=(cursor+dir+list.length)%list.length;message='';render();
+ cursor=(cursor+dir+list.length)%list.length;window.orchidSound?.sfx('select');message='';render();
 }
 function switchCategory(dir){
  if(tab==='outfits'||tab==='items')setTab(tab==='outfits'?'items':'outfits');
  else setTab('items');
 }
-function toggleRole(){if(tab!=='outfits')return;role=role==='main'?'backup':'main';syncOutfitCursor();message='';render()}
+function toggleRole(){if(tab!=='outfits')return;role=role==='main'?'backup':'main';window.orchidSound?.sfx('select');syncOutfitCursor();message='';render()}
 function activate(){
  const o=entries()[cursor];if(!o)return;
- if(tab==='outfits'){message=chooseOutfit(o.id)?'已穿戴 '+o.name:'未完成購買或穿戴。';render(true)}
+ if(tab==='outfits'){const ok=chooseOutfit(o.id);window.orchidSound?.sfx(ok?'confirm':'back');message=ok?'已穿戴 '+o.name:'未完成購買或穿戴。';render(true)}
  else if(tab==='items')setTab(o.id);
  else if(tab==='avatar'||tab==='frame'){
-  const ok=tab==='avatar'?changeAvatar(o.id):changeFrame(o.id);
+  const ok=tab==='avatar'?changeAvatar(o.id):changeFrame(o.id);window.orchidSound?.sfx(ok?'confirm':'back');
   message=ok?'已套用 '+o.name:'已套用，無法保存本機設定。';render(true)
  }
 }
@@ -103,7 +103,7 @@ function render(keepArtwork=false){
 function finishOpening(token){
  if(token!==openSerial||!dialog?.open)return;
  dialog.classList.remove('arcade-opening');dialog.querySelector('.arcade-morph')?.remove();originButton?.classList.remove('arcade-origin-hidden');opening=false;
- dialog.querySelector('.arcade-cabinet').inert=false;dialog.querySelector('[data-arcade-action]')?.focus({preventScroll:true})
+ window.orchidSound?.sfx('shopReady');dialog.querySelector('.arcade-cabinet').inert=false;dialog.querySelector('[data-arcade-action]')?.focus({preventScroll:true})
 }
 function transition(from){
  const token=++openSerial;
@@ -122,6 +122,7 @@ function transition(from){
 let closing=false;
 function closeAnimated(){
  if(!dialog?.open||closing)return;
+ window.orchidSound?.sfx('shopClose');
  if(reduce()){dialog.close();return}
  const cabinet=dialog.querySelector('.arcade-cabinet');
  const target=originButton?.isConnected?originButton:document.querySelector('#orchid-shop-entry button');
@@ -195,7 +196,7 @@ function open(event){
  });
  dialog.addEventListener('pointerdown',e=>{
   const stick=e.target.closest('.joy-stick');if(!stick||opening||closing||e.button>0)return;
-  e.preventDefault();stopStick(stick);poseStick(stick,0,0);stick.setPointerCapture?.(e.pointerId);stick.classList.add('joy-dragging');joy={id:e.pointerId,x:e.clientX,y:e.clientY,stick,dx:0,dy:0};
+  e.preventDefault();window.orchidSound?.sfx('joyDown');stopStick(stick);poseStick(stick,0,0);stick.setPointerCapture?.(e.pointerId);stick.classList.add('joy-dragging');joy={id:e.pointerId,x:e.clientX,y:e.clientY,stick,dx:0,dy:0};
  });
  dialog.addEventListener('pointermove',e=>{
   if(!joy||joy.id!==e.pointerId)return;
@@ -203,14 +204,14 @@ function open(event){
   const d=Math.hypot(joy.dx,joy.dy)||1,k=Math.min(1,30/d);
   poseStick(joy.stick,joy.dx*k*.68,joy.dy*k*.42);
  });
- const release=(e,cancel)=>{if(!joy||joy.id!==e.pointerId)return;const j=joy;joy=null;j.stick.classList.remove('joy-dragging');returnStick(j.stick);if(cancel)return;
+ const release=(e,cancel)=>{if(!joy||joy.id!==e.pointerId)return;const j=joy;joy=null;j.stick.classList.remove('joy-dragging');returnStick(j.stick);if(cancel)return;window.orchidSound?.sfx('joyReturn');
   if(Math.max(Math.abs(j.dx),Math.abs(j.dy))>=12){joystickSuppressUntil=performance.now()+250;if(Math.abs(j.dx)>=Math.abs(j.dy))navigate(j.dx<0?-1:1);else switchCategory(j.dy<0?1:-1)}
  };
  dialog.addEventListener('pointerup',e=>release(e,false));dialog.addEventListener('pointercancel',e=>release(e,true));dialog.addEventListener('lostpointercapture',e=>release(e,true));
  dialog.addEventListener('cancel',e=>{e.preventDefault();closeAnimated()});
- dialog.addEventListener('close',()=>{openSerial++;opening=false;closing=false;joy=null;dialog.classList.remove('arcade-opening','arcade-closing');dialog.querySelector('.arcade-morph')?.remove();dialog.querySelector('.arcade-return-button')?.remove();document.documentElement.classList.remove('arcade-active');originButton?.classList.remove('arcade-origin-hidden');if(originButton?.isConnected)originButton.focus({preventScroll:true})});
+ dialog.addEventListener('close',()=>{openSerial++;opening=false;closing=false;joy=null;dialog.classList.remove('arcade-opening','arcade-closing');dialog.querySelector('.arcade-morph')?.remove();dialog.querySelector('.arcade-return-button')?.remove();document.documentElement.classList.remove('arcade-active');window.orchidSound?.sync();originButton?.classList.remove('arcade-origin-hidden');if(originButton?.isConnected)originButton.focus({preventScroll:true})});
  }
- buildCabinet();document.documentElement.classList.add('arcade-active');dialog.showModal();render();transition(from);return true;
+ buildCabinet();document.documentElement.classList.add('arcade-active');dialog.showModal();window.orchidSound?.sync();window.orchidSound?.sfx('shopOpen');render();transition(from);return true;
 }
 
 load();
