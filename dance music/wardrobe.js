@@ -43,9 +43,14 @@ function milkfrog({torso,head,legs,arms},egg){
  function armPath(s,angle,yEnd){
   const points=[];
   for(let j=0;j<=N;j++){
-   const t=j/N,y=mix(.73,yEnd,t),ang=angle*smooth(t),join=smooth(t/.34);
-   const r=radiusY(y),pad=.13+.10*Math.sin(Math.PI*t);
-   const rr=mix(r*.56,r+pad/depth,join);
+   const t=j/N,y=mix(.74,yEnd,t),ang=angle*smooth(t);
+   const r=radiusY(y),thick=limbR('arm',t);
+   // Fuse only the upper shoulder. Beyond it, leave a real air gap
+   // between the padded sleeve and the torso throughout the dance.
+   const envelope=Math.max(radiusY(y-thick),r,radiusY(y+thick));
+   const gap=.10+.045*smooth((t-.38)/.62);
+   const outer=envelope+(thick+gap)/depth;
+   const rr=mix(r*.55,outer,smooth(t/.48));
    points.push(v(s*rr*Math.cos(ang),y,depth*rr*Math.sin(ang)+.025));
   }
   return points;
@@ -57,8 +62,8 @@ function milkfrog({torso,head,legs,arms},egg){
   for(let j=0;j<=N;j++){const t=j/N,k=1-t;points.push(a.clone().multiplyScalar(k*k*k).addScaledVector(b,3*k*k*t).addScaledVector(c,3*k*t*t).addScaledVector(d,t*t*t))}
   return points;
  }
- function limbR(kind,t){return kind==='arm'?mix(.31,.175,smooth((t-.18)/.82)):mix(.34,.185,smooth((t-.20)/.80))}
- const rest=specs.map(({kind,s})=>kind==='arm'?armPath(s,.73,-.31):legPath(s,v(s*.46,-1.43,.035),v(s*.51,-1.45,.28),v(s*.42,-.91,.08)));
+ function limbR(kind,t){return kind==='arm'?mix(.285,.175,smooth((t-.23)/.77)):mix(.34,.185,smooth((t-.20)/.80))}
+ const rest=specs.map(({kind,s})=>kind==='arm'?armPath(s,.36,-.38):legPath(s,v(s*.46,-1.43,.035),v(s*.51,-1.45,.28),v(s*.42,-.91,.08)));
  const profile=[];for(let j=0;j<=48;j++){const u=-Math.cos(Math.PI*j/48);profile.push([mid+height*u,radius(u)])}
  function torsoD(x,y,z){
   const rr=Math.hypot(x,z/depth),inside=y>=mid-height&&y<=mid+height&&rr<radiusY(y);
@@ -84,11 +89,11 @@ function milkfrog({torso,head,legs,arms},egg){
  function union(a,b,k){const h=Math.max(k-Math.abs(a-b),0)/k;return Math.min(a,b)-h*h*k*.25}
  function field(x,y,z){
   let d=torsoD(x,y,z);
-  for(let k=0;k<rest.length;k++)d=union(d,nearPath(x,y,z,rest[k],specs[k].kind).d,specs[k].kind==='arm'?.27:.30);
+  for(let k=0;k<rest.length;k++){const hit=nearPath(x,y,z,rest[k],specs[k].kind);d=union(d,hit.d,specs[k].kind==='arm'?mix(.25,.025,smooth((hit.t-.18)/.30)):.30)}
   return d;
  }
  function build(){
-  const step=.105,nx=33,ny=40,nz=27,x0=-1.68,y0=-2.10,z0=-1.16,plane=nx*ny,total=plane*nz;
+  const step=.095,nx=41,ny=44,nz=29,x0=-1.90,y0=-2.10,z0=-1.14,plane=nx*ny,total=plane*nz;
   const samples=new Float32Array(total);
   const xyz=id=>{const iz=Math.floor(id/plane),r=id-iz*plane,iy=Math.floor(r/nx),ix=r-iy*nx;return [x0+ix*step,y0+iy*step,z0+iz*step]};
   for(let z=0;z<nz;z++)for(let y=0;y<ny;y++)for(let x=0;x<nx;x++)samples[x+nx*y+plane*z]=field(x0+x*step,y0+y*step,z0+z*step);
@@ -100,7 +105,7 @@ function milkfrog({torso,head,legs,arms},egg){
    verts.push(x,y,z);edges.set(key,i);
    const td=torsoD(x,y,z);let best={d:Infinity},limb=0;
    for(let k=0;k<rest.length;k++){const r=nearPath(x,y,z,rest[k],specs[k].kind);if(r.d<best.d){best=r;limb=k}}
-   const w=smooth((td-best.d+.10)/.34)*smooth(best.t/.32);
+   const w=smooth((td-best.d+.10)/.30)*smooth(best.t/.30);
    which.push(limb);segments.push(best.seg);fractions.push(best.frac);weights.push(w);
    const patch=(Math.atan2(x,z)/1.13)**2+((y-.045)/.73)**2;
    const creamMix=(1-smooth((patch-.91)/.16))*(1-w),darkMix=w*smooth((best.t-.76)/.20);
@@ -154,8 +159,8 @@ function milkfrog({torso,head,legs,arms},egg){
   const posed=specs.map(({kind,s,rig})=>{
    if(kind==='arm'){
     const h=toLocal(rig.hand.position),e=toLocal(rig.fore.position);
-    const angle=clamp(Math.atan2(h.z/depth,Math.max(.18,s*h.x))*.75+Math.atan2(e.z/depth,Math.max(.18,s*e.x))*.25,-.18,.96);
-    return armPath(s,angle,clamp(h.y*.78+e.y*.22-.08,-.47,.15));
+    const angle=clamp(Math.atan2(h.z/depth,Math.max(.18,s*h.x))*.75+Math.atan2(e.z/depth,Math.max(.18,s*e.x))*.25,-.20,.62);
+    return armPath(s,angle,clamp(h.y*.78+e.y*.22-.10,-.54,.04));
    }
    const ankle=toLocal(rig.shoe.position),knee=toLocal(rig.calf.position);
    ankle.x=s*clamp(s*ankle.x,.30,1.12);ankle.y=clamp(ankle.y,-1.67,-.66);ankle.z=clamp(ankle.z,-.45,.60);
