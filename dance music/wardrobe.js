@@ -39,10 +39,11 @@ function milkfrog({torso,head,legs,arms},egg){
   egg(torso,0xffffff,x+s*.020-.019,y+.029,z+.108,.015,.015,.009);
  }
  egg(torso,mouth,0,.91,front(.91,0)+.014,.126,.010,.019);
- const updates=[];
+ const updates=[],owned=[shell.geometry,material];
+ root.userData.orchidDispose=()=>owned.forEach(resource=>resource.dispose());
  function limb(first,second,tip,radius,kind,s){
   first.clear();second.clear();tip.clear();
-  const skin=egg(root,yellow,0,0,0,1,1,1);skin.geometry=new Sphere(1,20,24);skin.frustumCulled=false;
+  const skin=egg(root,yellow,0,0,0,1,1,1);skin.geometry=new Sphere(1,20,24);owned.push(skin.geometry);skin.frustumCulled=false;
   const end=new tip.constructor();root.add(end);
   if(kind==='leg')egg(end,olive,0,-.018,.105,.205,.117,.293);
   else{egg(end,olive,0,.070,.012,.119,.146,.085);egg(end,olive,-s*.076,.045,.025,.062,.079,.067)}
@@ -69,7 +70,7 @@ function milkfrog({torso,head,legs,arms},egg){
    const y=local.y,u=(y-mid)/height;
    if(Math.abs(u)<1+padding/height){
     const closest=clamp(u,-.999,.999);
-    const edge=radius(closest);
+    const edge=radiusY(mid+height*closest);
     const verticalGap=Math.max(0,Math.abs(y-mid)-height);
     const extra=Math.sqrt(Math.max(0,padding*padding-verticalGap*verticalGap));
     const required=edge+extra,rad=Math.hypot(local.x,local.z/depth);
