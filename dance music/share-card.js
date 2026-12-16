@@ -68,8 +68,8 @@
   text('級分',180,860,18,'#e4d8ed','600');text(data.grade,180,901,56,glow,'800','center','system-ui, sans-serif');
   line(278,851,278,921,'#e5d6f16a');text('挑戰榜',525,863,26,'#f7e8f4','600');text('#'+data.placement+' / '+data.total,525,900,43,'#fff4f2','700','center','Georgia, serif');text('AI 對手',810,863,20,'#e4d8ed','500');text('MAX COMBO  '+data.combo,810,903,26,'#fff2f4','700');
   glass(90,961,900,150,30);
-  const stats=[['EXCELLENT',data.excellent,'#fff0cb'],['GOOD',data.good,'#d1e8ff'],['MISS',data.miss,'#ffcfdf']];
-  stats.forEach(([label,value,col],i)=>{const x=240+300*i;text(label,x,997,24,'#eee4f3','600');text(value,x,1054,65,col,'italic 700','center','Georgia, serif');if(i<2)line(x+150,981,x+150,1093,'#e2d3f1a8',2)});
+  const stats=[['UNPRECEDENTED',data.unprecedented??0,'#ffe39a'],['EXCELLENT',data.excellent,'#fff0cb'],['GOOD',data.good,'#d1e8ff'],['MISS',data.miss,'#ffcfdf']];
+  stats.forEach(([label,value,col],i)=>{const x=202.5+225*i;text(label,x,997,i===0?19:23,i===0?'#ffe39a':'#eee4f3','700');text(value,x,1054,60,col,'italic 700','center','Georgia, serif');if(i<3)line(x+112.5,981,x+112.5,1093,'#e2d3f1a8',2)});
   text('命中率 '+data.hitRate+'%     ·     '+(data.zone?'ZONE '+data.zone:'NO ZONE')+'     ·     摔倒 '+data.falls+' 次',540,1134,25,'#f6e6f4','600');
   line(110,1195,255,1195);line(510,1195,688,1195);text(data.date,382,1195,30,'#f1e3ef','500');
   orchid(382,1250,.67);text('O R C H I D',382,1297,22,'#f5e5f2','600');
