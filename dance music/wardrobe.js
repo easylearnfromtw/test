@@ -13,7 +13,7 @@ function portraitArt(id,name){
  const palette={default:['#474354','#bd958b'],milkfrog:['#e6c64e','#f8e3a1'],bunny:['#dbbfdb','#f3dce9'],bear:['#ba906d','#e9c7a7'],cat:['#92aebd','#d8e7ef'],penguin:['#647991','#e6ebf0'],panda:['#6a7477','#e1e5df'],space:['#aaa0c7','#e1d8f0'],ace:['#303b62','#b9d9f8'],dailuwei:['#36303a','#dfb18f'],lebronbron:['#b77642','#d7ae77'],duduman:['#f2d54a','#fff3b8']};
  const [b,c]=palette[id]||palette.default;
  const thumb='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><ellipse cx="60" cy="110" rx="28" ry="4" fill="#655c7430"/><path d="M37 85Q18 66 28 49L42 39H78L92 49Q102 66 83 85L78 104H64L60 92L56 104H42Z" fill="'+b+'"/><ellipse cx="60" cy="37" rx="24" ry="27" fill="'+c+'"/><ellipse cx="51" cy="35" rx="3" ry="5" fill="#49434c"/><ellipse cx="69" cy="35" rx="3" ry="5" fill="#49434c"/></svg>';
- const high=id==='milkfrog'?'milkfrog-preview.webp?v=cutout1':id+'-portrait.webp?v='+(id==='dailuwei'?'skin1':id==='duduman'?'1':'studio2');
+ const high=id==='milkfrog'?'milkfrog-preview.webp?v=cutout1':id+'-portrait.webp?v='+(id==='dailuwei'?'skin1':id==='duduman'?'2':'studio2');
  const tiny=window.orchidPortraitThumbs?.[id]||'data:image/svg+xml,'+encodeURIComponent(thumb);
  return '<span class="costume-studio" data-look="'+id+'" style="--portrait-thumb:url(&quot;'+tiny+'&quot;)"><img class="costume-portrait portrait-base" src="'+tiny+'" data-sharp="'+high+'" alt="'+name+'" decoding="async"></span>';
 }
@@ -73,29 +73,71 @@ function duduMan({torso,head,legs,arms,actorSide=0},egg){
   smiles.push(smile)
  }
  const tail=group(core,0,.51,-.57);const tailBase=oval(tail,Y,0,.26,-.21,.22,.49,.215);tailBase.rotation.x=-.56;
- const up=v(0,1),limbs=[];
- for(const a of arms){const g=group(root),o=oval(g,Y,0,.5,0,.228,.57,.25);limbs.push({kind:'arm',a,g,o})}
- for(const a of legs){const g=group(root),foot=oval(g,Y,0,0,.09,.29,.21,.38);limbs.push({kind:'leg',a,g,foot})}
+
+ // Continuous rounded limb meshes: each starts well inside the pear shell.
+ // Deform a closed sphere along a cubic centerline, with tapered ends.
+ const limbs=[],axisZ=v(0,0,1),axisX=v(1,0,0),inv=core.quaternion.clone();
+ function makeLimb(kind,a){
+  const o=oval(core,Y,0,0,0,1,1,1),g=new Sphere(1,28,22);
+  const p=g.attributes.position,rest=Array.from(p.array);
+  o.geometry=g;o.frustumCulled=false;resources.push(g);
+  limbs.push({kind,a,o,p,rest});
+ }
+ for(const a of arms)makeLimb('arm',a);
+ for(const a of legs)makeLimb('leg',a);
+ function sweep(l,A,B,C,D,radii,depths){
+  const rows=new Map(),p=l.p;
+  function sample(t,values){const x=t*(values.length-1),i=Math.min(values.length-2,Math.floor(x));return mix(values[i],values[i+1],x-i)}
+  for(let i=0;i<p.count;i++){
+   const k=i*3,rx=l.rest[k],ry=l.rest[k+1],rz=l.rest[k+2];
+   let row=rows.get(ry);
+   if(!row){
+    const t=(ry+1)*.5,q=1-t;
+    const center=A.clone().multiplyScalar(q*q*q).addScaledVector(B,3*q*q*t).addScaledVector(C,3*q*t*t).addScaledVector(D,t*t*t);
+    const tangent=B.clone().sub(A).multiplyScalar(q*q).addScaledVector(C.clone().sub(B),2*q*t).addScaledVector(D.clone().sub(C),t*t).normalize();
+    const side=tangent.clone().cross(Math.abs(tangent.z)<.92?axisZ:axisX).normalize(),normal=side.clone().cross(tangent).normalize();
+    row={center,side,normal,r:sample(t,radii),d:sample(t,depths)};rows.set(ry,row);
+   }
+   const {center,side,normal,r,d}=row;
+   p.setXYZ(i,center.x+side.x*rx*r+normal.x*rz*d,center.y+side.y*rx*r+normal.y*rz*d,center.z+side.z*rx*r+normal.z*rz*d);
+  }
+  p.needsUpdate=true;l.o.geometry.computeVertexNormals();
+ }
  const project=(x,y,z)=>v(x,y,z).applyQuaternion(core.quaternion).add(core.position);
  const original=root.updateMatrixWorld;
  root.userData.orchidDispose=()=>resources.forEach(r=>r.dispose());
  root.updateMatrixWorld=function(force){
-  const elapsed=performance.now()-cryStart,fallen=actorSide===0&&elapsed>=0&&elapsed<1600,joy=actorSide===0&&laughAmount()>.20;
+  const joy=actorSide===0&&laughAmount()>.20;
   for(const e of eyes)e.visible=!joy;for(const e of smiles)e.visible=joy;
   core.rotation.set(body.rotation.x*.78,body.rotation.y,body.rotation.z*.82);
   core.position.set(body.position.x*.83,cl((body.position.y-1.635)*.63,-.53,.29),0);
   const bottom=project(0,.17,0).y;if(bottom<.10)core.position.y+=.10-bottom;
+  inv.copy(core.quaternion).invert();
+  const local=p=>p.clone().sub(core.position).applyQuaternion(inv);
   tail.rotation.y=body.rotation.y*.33;tail.rotation.x=-body.rotation.x*.25;
   for(let i=0;i<ears.length;i++)ears[i].rotation.z=(i===0?1:-1)*.32+body.rotation.z*.12+head.rotation.z*.13;
-  for(const {kind,a,g,o} of limbs){
+  for(const l of limbs){
+   const {kind,a}=l,s=a.s;
    if(kind==='arm'){
-    const s=a.s,start=project(s*.53,1.62,.12),upper=a.fore.position.clone().sub(a.sleeve.position).normalize(),lower=a.hand.position.clone().sub(a.fore.position).normalize();
-    const direction=upper.multiplyScalar(.65).addScaledVector(lower,.35).normalize(),lift=smooth((direction.y+.24)/.8);
-    direction.lerp(v(s*.31,-.79,.56).applyQuaternion(core.quaternion),.65*(1-lift)).normalize();
-    g.position.copy(start);g.quaternion.setFromUnitVectors(up,direction);g.scale.set(1,.76+lift*.13,1);
+    const A=v(s*.27,1.63,.09);
+    const shoulder=v(s*.48,1.62,.13);
+    const upper=a.fore.position.clone().sub(a.sleeve.position).normalize().applyQuaternion(inv);
+    const lower=a.hand.position.clone().sub(a.fore.position).normalize().applyQuaternion(inv);
+    const dir=upper.clone().multiplyScalar(.65).addScaledVector(lower,.35).normalize(),lift=smooth((dir.y+.24)/.8);
+    dir.lerp(v(s*.31,-.79,.56),.65*(1-lift)).normalize();
+    const elbow=shoulder.clone().addScaledVector(dir,.39);
+    const hand=elbow.clone().addScaledVector(dir.clone().lerp(lower,.26).normalize(),.38);
+    sweep(l,A,shoulder.clone().addScaledVector(dir,.14),elbow,hand,[.31,.31,.255,.23,.20],[.29,.30,.26,.235,.20]);
    }else{
-    const s=a.s;g.position.set(mix(s*.39,a.shoe.position.x,.42)+core.position.x*.32,Math.max(.19, .19+Math.max(0,a.shoe.position.y-.14)*.62),a.shoe.position.z*.55+.12);
-    g.rotation.set(a.shoe.rotation.x*.55,a.shoe.rotation.y*.56,fallen?body.rotation.z*.17:0)
+    // The ankle and foot remain part of the same mesh, even on high kicks.
+    const A=v(s*.21,.76,.02),hip=v(s*.35,.53,.04);
+    const raw=a.shoe.position;
+    const target=v(mix(s*.39,raw.x,.38)+core.position.x*.32,Math.max(.18,.18+Math.max(0,raw.y-.14)*.57),raw.z*.48+.20);
+    const foot=local(target),forward=v(0,0,.29).applyQuaternion(inv);
+    const toe=foot.clone().add(forward);
+    const knee=hip.clone().lerp(foot,.58).add(v(s*.07,.03,-.035));
+    const ankle=foot.clone().addScaledVector(forward,-.33);
+    sweep(l,A,knee,ankle,toe,[.36,.33,.29,.30,.25],[.30,.29,.26,.25,.20]);
    }
   }
   return original.call(this,force)
