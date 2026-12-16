@@ -2,7 +2,8 @@
 'use strict';
 // ORCHID original instrumental compositions. No recordings or external assets.
 const Audio=window.AudioContext||window.webkitAudioContext,KEY='orchidSoundMutedV1';
-let ctx,master,music,fx,noise,track=null,getGame=()=> 'menu',muted=false,step=0,next=0,scene='off',voices=new Set(),last=new Map(),timer=0;
+const MASTER=.95,LOBBY_GAIN=.78,SHOP_GAIN=.85,SONG_GAIN=1.65,FX_GAIN=.55;
+let ctx,master,music,fx,noise,mediaSource=null,mediaGain=null,track=null,getGame=()=> 'menu',muted=false,step=0,next=0,scene='off',voices=new Set(),last=new Map(),timer=0;
 try{muted=localStorage.getItem(KEY)==='1'}catch{}
 const pieces={
  lobby:{bpm:112, chords:[[57,60,64,67,71],[53,57,60,64,67],[60,64,67,71,74],[55,59,62,65,69],[57,60,64,67,71],[53,57,60,64,67],[62,65,69,72,76],[55,59,62,65,69]],
@@ -14,8 +15,8 @@ function init(){
  if(ctx||!Audio)return !!ctx;
  try{
   ctx=new Audio();master=ctx.createGain();music=ctx.createGain();fx=ctx.createGain();
-  const limiter=ctx.createDynamicsCompressor();limiter.threshold.value=-12;limiter.ratio.value=5;
-  master.gain.value=muted?0:.72;music.gain.value=0;fx.gain.value=.72;
+  const limiter=ctx.createDynamicsCompressor();limiter.threshold.value=-5;limiter.knee.value=3;limiter.ratio.value=12;limiter.attack.value=.003;limiter.release.value=.16;
+  master.gain.value=muted?0:MASTER;music.gain.value=0;fx.gain.value=FX_GAIN;
   music.connect(master);fx.connect(master);master.connect(limiter);limiter.connect(ctx.destination);
   noise=ctx.createBuffer(1,Math.ceil(ctx.sampleRate*.24),ctx.sampleRate);
   let seed=9281;const data=noise.getChannelData(0);for(let i=0;i<data.length;i++){seed=(Math.imul(seed,1664525)+1013904223)>>>0;data[i]=seed/2147483648-1}
@@ -50,7 +51,7 @@ function sync(){
  if(!ctx||ctx.state!=='running')return;
  const mode=wanted();if(mode===scene)return;
  stopMusic();scene=mode;step=0;next=ctx.currentTime+.075;
- music.gain.cancelScheduledValues(ctx.currentTime);music.gain.setTargetAtTime(mode==='off'?0:mode==='shop'?.35:.32,ctx.currentTime,.065)
+ music.gain.cancelScheduledValues(ctx.currentTime);music.gain.setTargetAtTime(mode==='off'?0:mode==='shop'?SHOP_GAIN:LOBBY_GAIN,ctx.currentTime,.065)
 }
 function schedule(){
  if(!ctx||ctx.state!=='running')return;sync();if(scene==='off')return;
@@ -67,14 +68,24 @@ function schedule(){
   step=(step+1)%(song.chords.length*8);next+=dt
  }
 }
+// Amplify same-origin song audio without altering the recording or beat timing.
+// If the browser does not support media routing, retain native playback at full volume.
+function attachTrack(){
+ if(!track||!ctx||ctx.state!=='running'||mediaSource||typeof ctx.createMediaElementSource!=='function')return;
+ try{
+  const g=ctx.createGain();g.gain.value=SONG_GAIN;g.connect(master);
+  const source=ctx.createMediaElementSource(track);
+  source.connect(g);mediaSource=source;mediaGain=g;
+ }catch(err){console.warn('Native music playback retained',err)}
+}
 function unlock(){
  if(muted||!init())return;
- if(ctx.state!=='running'){ctx.resume().then(()=>{sync();schedule()}).catch(()=>{})}else sync();
+ if(ctx.state!=='running'){ctx.resume().then(()=>{attachTrack();sync();schedule()}).catch(()=>{})}else{attachTrack();sync()}
  if(!timer)timer=setInterval(schedule,45)
 }
 function setMuted(value){
- muted=!!value;try{localStorage.setItem(KEY,muted?'1':'0')}catch{}
- if(ctx){master.gain.setTargetAtTime(muted?0:.72,ctx.currentTime,.012);if(muted){stopMusic();scene='off'}else{unlock();sync()}}
+ muted=!!value;if(track&&track.muted!==muted)track.muted=muted;try{localStorage.setItem(KEY,muted?'1':'0')}catch{}
+ if(ctx){master.gain.setTargetAtTime(muted?0:MASTER,ctx.currentTime,.012);if(muted){stopMusic();scene='off'}else{unlock();sync()}}
  else if(!muted)unlock();
  return muted
 }
@@ -108,7 +119,7 @@ function sfx(name){
  }
 }
 function bind(media,state){
- track=media;getGame=typeof state==='function'?state:getGame;track.muted=muted;
+ track=media;getGame=typeof state==='function'?state:getGame;try{track.volume=1}catch{}track.muted=muted;attachTrack();
  for(const e of ['play','playing','pause','ended','emptied'])track.addEventListener(e,sync);
  track.addEventListener('volumechange',()=>{if(track.muted!==muted)setMuted(track.muted)});
 }
@@ -126,9 +137,9 @@ document.addEventListener('click',e=>{
 },true);
 document.addEventListener('visibilitychange',()=>{
  if(document.hidden){stopMusic();scene='off';ctx?.suspend().catch(()=>{})}
- else if(ctx&&!muted){ctx.resume().then(sync).catch(()=>{})}
+ else if(ctx&&!muted){ctx.resume().then(()=>{attachTrack();sync()}).catch(()=>{})}
 });
 window.addEventListener('pagehide',()=>{stopMusic();scene='off';ctx?.suspend().catch(()=>{})});
-window.addEventListener('pageshow',()=>{if(ctx&&!muted)ctx.resume().then(sync).catch(()=>{})});
+window.addEventListener('pageshow',()=>{if(ctx&&!muted)ctx.resume().then(()=>{attachTrack();sync()}).catch(()=>{})});
 window.orchidSound={bind,sync,unlock,sfx,setMuted,isMuted:()=>muted};
 })();
