@@ -540,3 +540,12 @@ dialog:has(.orchid-profile){max-height:calc(100dvh - 32px);overflow:auto;overscr
 #orchid-sponsor .sponsor-count{display:grid;justify-items:center;gap:5px;padding:5px 8px 0;width:100%;box-sizing:border-box}#orchid-sponsor .sponsor-count[hidden]{display:none}#orchid-sponsor .sponsor-count strong{font:800 48px/1 system-ui;color:var(--sponsor-accent);font-variant-numeric:tabular-nums}#orchid-sponsor .sponsor-count small{font:600 11px system-ui;color:#746b7a}#orchid-sponsor .sponsor-count .sponsor-progress{width:100%;margin-top:5px}
 
 #orchid-sponsor .sponsor-confirm[hidden]{display:none}#orchid-sponsor .sponsor-confirm:not(:disabled){background:#383545;color:white;border:1px solid #383545;box-shadow:0 4px 13px #24203822}#orchid-sponsor .sponsor-confirm:not([hidden]){animation:wardrobe-enter .22s ease-out}
+
+/* Keep the primary control in the same glass shell throughout the ad flow. */
+#orchid-sponsor .sponsor-glass-action{position:relative;isolation:isolate;overflow:hidden;min-height:51px;border-radius:16px;background:linear-gradient(145deg,#ffffffbe,#ffffff52);backdrop-filter:blur(18px) saturate(150%);-webkit-backdrop-filter:blur(18px) saturate(150%);color:#4a4055;border:1px solid #ffffffdf;box-shadow:inset 0 1px 1px #fff,0 5px 17px #392a4b16;transition:color .2s,box-shadow .2s}
+#orchid-sponsor .sponsor-glass-action::before{content:"";position:absolute;inset:0 auto 0 0;width:var(--sponsor-fill,0%);background:color-mix(in srgb,var(--sponsor-accent) 17%,transparent);z-index:-1;transition:width .12s linear}
+#orchid-sponsor .sponsor-glass-action[data-phase="waiting"],#orchid-sponsor .sponsor-glass-action[data-phase="counting"]{cursor:default;color:#746b7e}
+#orchid-sponsor .sponsor-glass-action[data-phase="ready"]{cursor:pointer;color:#3d3447;box-shadow:inset 0 1px 2px #fff,0 5px 18px #392a4b25}
+#orchid-sponsor .sponsor-glass-action:focus-visible{outline:2px solid var(--sponsor-accent);outline-offset:3px}
+#orchid-sponsor .sponsor-glass-action .sponsor-action-label{position:relative;z-index:1;text-align:center}
+@media(prefers-reduced-motion:reduce){#orchid-sponsor .sponsor-glass-action,#orchid-sponsor .sponsor-glass-action::before{transition:none}}
