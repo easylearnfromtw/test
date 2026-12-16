@@ -238,5 +238,35 @@
     "source": "https://freemusicarchive.org/music/superare/ii",
     "license": "CC0 1.0 Universal",
     "url": "https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/wEFQaKKyKWBJwVCVMa5YPm0n9PVo0fFE4dSte2XJ.mp3"
+  },
+  {
+    "title": "orientation",
+    "artist": "ORCHID",
+    "masterId": "orchid-original-30",
+    "source": "original-scores.js",
+    "license": "Original composition for ORCHID; no third-party recording or samples",
+    "url": "orientation.wav",
+    "bpm": 148,
+    "language": "en,ja"
+  },
+  {
+    "title": "Horizon",
+    "artist": "ORCHID",
+    "masterId": "orchid-original-31",
+    "source": "original-scores.js",
+    "license": "Original composition for ORCHID; no third-party recording or samples",
+    "url": "horizon.wav",
+    "bpm": 96,
+    "language": "en,ja"
+  },
+  {
+    "title": "Fiction",
+    "artist": "ORCHID",
+    "masterId": "orchid-original-32",
+    "source": "original-scores.js",
+    "license": "Original composition for ORCHID; no third-party recording or samples",
+    "url": "fiction.wav",
+    "bpm": 108,
+    "language": "ja"
   }
 ]

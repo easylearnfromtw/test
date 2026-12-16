@@ -549,3 +549,5 @@ dialog:has(.orchid-profile){max-height:calc(100dvh - 32px);overflow:auto;overscr
 #orchid-sponsor .sponsor-glass-action:focus-visible{outline:2px solid var(--sponsor-accent);outline-offset:3px}
 #orchid-sponsor .sponsor-glass-action .sponsor-action-label{position:relative;z-index:1;text-align:center}
 @media(prefers-reduced-motion:reduce){#orchid-sponsor .sponsor-glass-action,#orchid-sponsor .sponsor-glass-action::before{transition:none}}
+
+#original-lyric{grid-column:1/-1;align-self:stretch;text-align:center;color:#6f657a;font-size:13px;font-weight:600;line-height:1.6;padding:5px 10px;min-height:25px;overflow-wrap:anywhere}#original-lyric[hidden]{display:none}
