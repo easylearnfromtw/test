@@ -43,3 +43,10 @@ JavaScript 語法已檢查；未進行此次版本的真實瀏覽器及 WebGL sh
 - 換彈、切換武器、上下車、暫停、失焦時解除瞄準；修正多指 pointer ID 與取消事件。
 - 驗證：JavaScript 語法檢查，四種模擬環境（無 WebGL、模擬 shader 錯誤、手動相容模式、模擬 GPU）各通過 21 項檢查，包括實際開始按鈕處理函數、ADS 動畫狀態、縮放、靈敏度、觸控、射擊、換彈、載具、暫停及繪製邏輯，共 84 次檢查。不是手機真機測試。本地 Chromium 嘗試建立 WebGL2 軟體 GPU context 回傳 null，因此未驗證真實 shader 編譯。GitHub Pages DNS 無法從本環境解析，未驗證部署後頁面。
 - 研究規格為後續驗收基準：WebGPU / WebGL2、分區串流、資產授權及 provenance、deterministic replay、真實 render fps / simulation tick 分離。此版仍為既有 WebGL2 城區原型，沒有完成新引擎遷移、真實 GIS 或 AAA 畫質驗收。
+
+## v0.7.1 — FIELDCRAFT
+- 美術研究：Riot 的 [環境美術與戰鬥辨識度](https://playvalorant.com/en-gb/news/dev/the-art-of-valorant-map-environments/)；PUBG 的 [環境與天候更新](https://pubg.com/en/news/9690)；EA 的 [E-District 場景設計](https://www.ea.com/news/apex-edistrict-deep-dive) 及 [戰鬥視覺回饋](https://www.ea.com/able/resources/apex-legends/pc/features)。僅借鑑設計原則，未匯入原遊戲資產。
+- 分枝樹幹、葉片遮罩與風動、材質微法線近似、街邊植栽與設備；三種視覺色彩模式，完整／極簡戰鬥資訊切換。
+- 命中數字、受傷方向、近景角色曲面與程序化關節，步態隨移動距離變化；第一人稱動態與虛構射擊視覺改善。原有手機 ADS、武器、載具和相容模式保留。
+- 靜態場景高畫質網格 786,288 頂點；近景機器人、骷髏、感染者分別 3,216、3,144、2,856 頂點。這些是幾何資料計數，不代表畫質或 FPS 實測。
+- 回歸測試：`cd GUN && node tests/visual-regression.cjs`（Node.js 18+）。四種模擬環境總計 69 項檢查通過；涵蓋開始、觸控 ADS、戰鬥回饋、視覺模式、模型數值有效性、步態、繪製邏輯、空間批次、暫停與恢復。測試核心已在同版程式碼上執行，不是 GPU 或 iPhone 真機測試。實際 WebGL2 context 無法在本地 Chromium 建立；GitHub Pages 部署後畫面尚未驗證。仍為程序化原型，尚未完成 WebGPU、真正 PBR 資產管線或 AAA 畫面驗收。
