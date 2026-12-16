@@ -71,3 +71,8 @@ JavaScript 語法已檢查；未進行此次版本的真實瀏覽器及 WebGL sh
 ## V1.1 — iOS touch guard
 - Suppress browser pinch and double-tap zoom, native gesture events, long-press callouts, text selection on non-editable areas, and native dragging. Keep pointer-based multi-touch gameplay, native control activation and single-finger settings scrolling.
 - Mock regression: 341 checks passed across four modes. Requires real iOS Safari confirmation. Website cannot disable system-level accessibility Zoom, AssistiveTouch or OS gestures.
+
+## V2.0 — OTHERWORLD
+- Open-ended fantasy progression: XP from creature kills, level 5 first class once, level 15 weighted randomized subclass once. Behavior adds capped weight; 19 subclasses with distinct skills. 56 martial arts (max 5, stationary 60 seconds, damage/movement interrupts, forgetting supported); arts currently feed combo power rather than individually animated move sets.
+- Capped enemy reinforcement, pursuing cars, camera shake, temporary procedural ground fissures, local AI companion, healing, shield, shadow, crafting, ninja jump/wall cling. No real multiplayer; teammate is local AI; no mesh deformation or new licensed assets. Existing city, mobile touch and renderer retained. References: Changfeng page controls visible; other URLs inaccessible; effects independently implemented.
+- Mock checks: 401 passed. Real device visuals and balancing pending.
