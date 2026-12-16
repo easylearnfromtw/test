@@ -27,7 +27,7 @@ const catalog={default:{name:'經典套裝',art:original},milkfrog:{name:'奶蛙
 for(const [id,t] of Object.entries(themes))catalog[id]={name:t.name,art:art(id,t),price:window.orchidProgress?.prices[id]||0,model:(rig,egg)=>milkfrog(rig,egg,{...t,kind:id})};
 catalog.banana={name:'黃子蕉',art:"<svg class=\"banana-photo\" viewBox=\"0 0 384 384\" role=\"img\" aria-label=\"黃子蕉，兩隻短手與兩隻短腳\" xmlns=\"http://www.w3.org/2000/svg\"><defs><linearGradient id=\"hzjPeel\" x1=\"0\" y1=\".15\" x2=\"1\" y2=\".8\" gradientUnits=\"objectBoundingBox\"><stop stop-color=\"#a18b19\"/><stop offset=\".22\" stop-color=\"#d8c326\"/><stop offset=\".53\" stop-color=\"#f5e44c\"/><stop offset=\".79\" stop-color=\"#dfc626\"/><stop offset=\"1\" stop-color=\"#a28a1b\"/></linearGradient><radialGradient id=\"hzjFur\"><stop stop-color=\"#cdbda7\"/><stop offset=\"1\" stop-color=\"#97846b\"/></radialGradient><linearGradient id=\"hzjStem\"><stop stop-color=\"#80663b\"/><stop offset=\"1\" stop-color=\"#48391b\"/></linearGradient><clipPath id=\"hzjFaceClip\"><path d=\"M136 162C137 123 170 108 199 113C231 119 254 136 254 165C254 191 226 210 202 219C181 221 139 193 136 162Z\"/></clipPath></defs><ellipse cx=\"194\" cy=\"347\" rx=\"79\" ry=\"8\" fill=\"#52462c\" opacity=\".10\"/><g fill=\"url(#hzjFur)\" stroke=\"#9c8a6d\" stroke-width=\"1.7\" stroke-linejoin=\"round\"><path d=\"M153 302Q143 313 145 328Q139 340 155 342L171 342Q181 338 175 329L177 306Z\"/><path d=\"M214 306L216 329Q210 339 223 342L239 342Q251 339 244 328Q246 314 237 302Z\"/><path d=\"M132 246Q117 252 107 268Q100 282 107 288Q114 292 120 282L145 265Z\"/><path d=\"M255 246Q270 252 280 268Q287 282 280 288Q273 292 267 282L242 265Z\"/></g><path d=\"M178 70L164 31Q163 23 179 22Q188 21 190 28L199 69Z\" fill=\"url(#hzjStem)\" stroke=\"#5a4727\" stroke-width=\"2\"/><ellipse cx=\"176\" cy=\"25\" rx=\"12\" ry=\"5\" fill=\"#9d8150\"/><path d=\"M184 63C221 62 262 101 273 156C288 223 263 297 221 319C196 333 153 318 133 291C105 253 112 203 117 160C122 112 142 72 184 63Z\" fill=\"url(#hzjPeel)\" stroke=\"#8d791b\" stroke-width=\"2.2\"/><path d=\"M164 77C142 122 133 184 138 238Q141 279 165 303\" fill=\"none\" stroke=\"#bca21d\" stroke-width=\"7\" opacity=\".60\" stroke-linecap=\"round\"/><path d=\"M218 83C260 135 269 216 245 270Q229 306 207 315\" fill=\"none\" stroke=\"#b49b20\" stroke-width=\"5\" opacity=\".65\" stroke-linecap=\"round\"/><path d=\"M176 83C162 101 159 113 157 124M178 235Q163 283 186 301\" fill=\"none\" stroke=\"#fff1a1\" stroke-width=\"8\" opacity=\".43\" stroke-linecap=\"round\"/><path d=\"M150 298Q171 322 201 316Q220 314 225 311Q219 330 193 329Q163 326 150 298Z\" fill=\"#7b6525\" opacity=\".8\"/><path d=\"M136 162C137 123 170 108 199 113C231 119 254 136 254 165C254 191 226 210 202 219C181 221 139 193 136 162Z\" fill=\"#a89b89\" stroke=\"#b69d23\" stroke-width=\"6\"/><image href=\"banana-face.webp\" x=\"130\" y=\"107\" width=\"130\" height=\"120\" preserveAspectRatio=\"xMidYMid slice\" clip-path=\"url(#hzjFaceClip)\"/><path d=\"M136 162C137 123 170 108 199 113C231 119 254 136 254 165C254 191 226 210 202 219C181 221 139 193 136 162Z\" fill=\"none\" stroke=\"#d3b92a\" stroke-width=\"3\"/><g stroke=\"#99886f\" stroke-width=\"1.4\" fill=\"none\" stroke-linecap=\"round\" opacity=\".6\"><path d=\"M154 339l1-4M163 340l1-4M225 339l1-4M234 340l-1-4\"/></g></svg>",price:window.orchidProgress?.prices.banana||0,model:bananaCat};
 catalog.xuweini={name:'許維尼',art:"<svg viewBox=\"0 0 200 260\" role=\"img\" aria-label=\"許維尼\"><defs><radialGradient id=\"x5gold\" cx=\".37\" cy=\".25\" r=\".85\"><stop stop-color=\"#ffd361\"/><stop offset=\".62\" stop-color=\"#f6b522\"/><stop offset=\"1\" stop-color=\"#cf8718\"/></radialGradient><linearGradient id=\"x5red\" x2=\".8\" y2=\"1\"><stop stop-color=\"#ee5654\"/><stop offset=\"1\" stop-color=\"#b92d34\"/></linearGradient><linearGradient id=\"x5hair\" x2=\".6\" y2=\"1\"><stop stop-color=\"#47434a\"/><stop offset=\"1\" stop-color=\"#1d1c22\"/></linearGradient></defs><ellipse cx=\"100\" cy=\"249\" rx=\"66\" ry=\"5\" fill=\"#4e3c34\" opacity=\".12\"/><g fill=\"url(#x5gold)\"><path d=\"M59 191Q46 208 51 230Q39 247 60 248H79Q89 246 86 233L91 198Z\"/><path d=\"M109 198L114 233Q111 246 121 248H140Q161 247 149 230Q154 208 141 191Z\"/><ellipse cx=\"100\" cy=\"176\" rx=\"54\" ry=\"49\"/><path d=\"M47 139Q27 155 28 179Q24 198 40 201Q56 203 62 184L73 153Z\"/><path d=\"M153 139Q173 155 172 179Q176 198 160 201Q144 203 138 184L127 153Z\"/><circle cx=\"48\" cy=\"39\" r=\"16\"/><circle cx=\"152\" cy=\"39\" r=\"16\"/></g><path d=\"M52 124Q100 108 148 124L166 148L148 163L138 151Q100 162 62 151L52 163L34 148Z\" fill=\"url(#x5red)\"/><path d=\"M62 151Q100 162 138 151M64 122Q100 135 136 122\" stroke=\"#ad292e\" stroke-width=\"4\" fill=\"none\" stroke-linecap=\"round\"/><path d=\"M39 65Q38 29 100 29Q162 29 161 65L157 97Q164 132 100 136Q36 132 43 97Z\" fill=\"url(#x5gold)\"/><path d=\"M39 88Q20 45 51 23Q83 3 120 18Q159 21 167 54L161 86L151 71L146 50Q114 58 88 45Q58 35 52 62L47 87Z\" fill=\"url(#x5hair)\"/><path d=\"M56 28Q89 6 130 27M61 34Q89 18 133 37\" stroke=\"#6b6570\" stroke-width=\"2\" opacity=\".38\" fill=\"none\" stroke-linecap=\"round\"/><ellipse cx=\"100\" cy=\"108\" rx=\"27\" ry=\"21\" fill=\"#f9c34c\" opacity=\".7\"/><g fill=\"none\" stroke=\"#292027\" stroke-linecap=\"round\"><path d=\"M66 69Q77 81 88 80M112 80Q123 81 134 69\" stroke-width=\"5\"/><path d=\"M65 89L88 90M112 90L135 89\" stroke-width=\"3\"/></g><path d=\"M72 91Q77 104 84 91M116 91Q123 104 128 91\" fill=\"#292027\"/><path d=\"M85 97Q100 91 115 97Q118 105 100 111Q82 105 85 97Z\" fill=\"#292027\"/><path d=\"M84 121Q100 111 116 121\" stroke=\"#492e1e\" stroke-width=\"2.5\" stroke-linecap=\"round\" fill=\"none\"/></svg>",price:window.orchidProgress?.prices.xuweini||0,model:xuWeiniSculpt};
-catalog.dailuwei={name:'大尾鱸鰻',art:"<svg viewBox=\"0 0 180 225\" role=\"img\" aria-label=\"大尾鱸鰻\"><defs><radialGradient id=\"dlSkin\" cx=\".37\" cy=\".28\"><stop stop-color=\"#f2c7a4\"/><stop offset=\"1\" stop-color=\"#c78965\"/></radialGradient><linearGradient id=\"dlHair\" x2=\".6\" y2=\"1\"><stop stop-color=\"#46404a\"/><stop offset=\".6\" stop-color=\"#24222b\"/><stop offset=\"1\" stop-color=\"#16151c\"/></linearGradient><linearGradient id=\"dlSuit\" x2=\"1\" y2=\"1\"><stop stop-color=\"#fff\"/><stop offset=\"1\" stop-color=\"#ded9d7\"/></linearGradient></defs><ellipse cx=\"90\" cy=\"216\" rx=\"40\" ry=\"4\" fill=\"#63505e\" opacity=\".13\"/><path d=\"M65 174L64 196L56 209Q56 215 72 215H82L84 176M97 176L99 213Q120 218 124 211L115 198L115 174\" fill=\"#26232c\"/><path d=\"M70 178L66 200L78 200L82 178M98 178L102 200L114 200L110 178\" fill=\"#eeeae7\"/><path d=\"M60 142Q43 153 50 170L65 166M120 142Q137 153 130 170L115 166\" fill=\"none\" stroke=\"#d7a180\" stroke-width=\"15\" stroke-linecap=\"round\"/><path d=\"M65 162L64 183H85L90 176L95 183H116L115 162\" fill=\"#25232d\"/><path d=\"M58 130L80 118H100L122 130L126 150L115 154L117 171Q90 178 63 171L65 154L54 150Z\" fill=\"url(#dlSuit)\" stroke=\"#d5d0ce\" stroke-width=\"1.3\"/><path d=\"M79 120L72 140L87 163L90 140L93 163L108 140L101 120\" fill=\"#353039\"/><path d=\"M80 125L90 130L100 125L99 136L90 132L81 136Z\" fill=\"#bd354b\"/><circle cx=\"94\" cy=\"159\" r=\"2.5\" fill=\"#514b52\"/><circle cx=\"94\" cy=\"167\" r=\"2.5\" fill=\"#514b52\"/><path d=\"M90 13C37 11 20 44 24 91Q24 131 60 139L120 139Q157 131 156 91C160 44 143 11 90 13Z\" fill=\"url(#dlHair)\"/><path d=\"M49 56Q90 30 131 56L127 94Q123 123 91 135Q59 124 53 94Z\" fill=\"url(#dlSkin)\"/><path d=\"M37 64Q33 21 89 16Q146 21 143 64L133 80L129 56Q90 69 51 54L47 79Z\" fill=\"url(#dlHair)\"/><path d=\"M59 79Q71 67 82 76M98 76Q109 67 121 79\" fill=\"none\" stroke=\"#34262a\" stroke-width=\"4\" stroke-linecap=\"round\"/><path d=\"M60 86Q72 79 82 86M98 86Q109 79 120 86\" fill=\"none\" stroke=\"#54382d\" stroke-width=\"2.8\" stroke-linecap=\"round\"/><path d=\"M90 83L84 104Q90 109 97 104M79 115Q90 108 105 115\" fill=\"none\" stroke=\"#9a634b\" stroke-width=\"2.6\" stroke-linecap=\"round\"/><path d=\"M75 102L68 115M105 102L112 115\" fill=\"none\" stroke=\"#b27a5b\" stroke-width=\"1.7\" stroke-linecap=\"round\"/><path d=\"M49 43Q85 16 128 42\" fill=\"none\" stroke=\"#746774\" stroke-width=\"3\" opacity=\".35\" stroke-linecap=\"round\"/></svg>",price:window.orchidProgress?.prices.dailuwei||0,model:dailuweiModel};
+catalog.dailuwei={name:'大尾鱸鰻',art:"<svg viewBox=\"0 0 180 225\" role=\"img\" aria-label=\"大尾鱸鰻\"><defs><radialGradient id=\"dlSkin\" cx=\".37\" cy=\".28\"><stop stop-color=\"#f2c7a4\"/><stop offset=\"1\" stop-color=\"#c78965\"/></radialGradient><linearGradient id=\"dlHair\" x2=\".6\" y2=\"1\"><stop stop-color=\"#46404a\"/><stop offset=\".6\" stop-color=\"#24222b\"/><stop offset=\"1\" stop-color=\"#16151c\"/></linearGradient><linearGradient id=\"dlSuit\" x2=\"1\" y2=\"1\"><stop stop-color=\"#fff\"/><stop offset=\"1\" stop-color=\"#ded9d7\"/></linearGradient></defs><ellipse cx=\"90\" cy=\"216\" rx=\"40\" ry=\"4\" fill=\"#63505e\" opacity=\".13\"/><path d=\"M65 174L64 196L56 209Q56 215 72 215H82L84 176M97 176L99 213Q120 218 124 211L115 198L115 174\" fill=\"#26232c\"/><path d=\"M70 178L66 200L78 200L82 178M98 178L102 200L114 200L110 178\" fill=\"#eeeae7\"/><path d=\"M60 142Q43 153 50 170L65 166M120 142Q137 153 130 170L115 166\" fill=\"none\" stroke=\"#d7a180\" stroke-width=\"15\" stroke-linecap=\"round\"/><path d=\"M65 162L64 183H85L90 176L95 183H116L115 162\" fill=\"#25232d\"/><path d=\"M58 130L80 118H100L122 130L126 150L115 154L117 171Q90 178 63 171L65 154L54 150Z\" fill=\"url(#dlSuit)\" stroke=\"#d5d0ce\" stroke-width=\"1.3\"/><path d=\"M79 120L72 140L87 163L90 140L93 163L108 140L101 120\" fill=\"#353039\"/><path d=\"M80 125L90 130L100 125L99 136L90 132L81 136Z\" fill=\"#bd354b\"/><circle cx=\"94\" cy=\"159\" r=\"2.5\" fill=\"#514b52\"/><circle cx=\"94\" cy=\"167\" r=\"2.5\" fill=\"#514b52\"/><path d=\"M90 13C37 11 20 44 24 91Q24 131 60 139L120 139Q157 131 156 91C160 44 143 11 90 13Z\" fill=\"url(#dlHair)\"/><path d=\"M49 56Q90 30 131 56L127 94Q123 123 91 135Q59 124 53 94Z\" fill=\"url(#dlSkin)\"/><path d=\"M37 64Q33 21 89 16Q146 21 143 64L133 80L129 56Q90 69 51 54L47 79Z\" fill=\"url(#dlHair)\"/><svg x=\"48\" y=\"57\" width=\"84\" height=\"79\" viewBox=\"0 0 56 64\" overflow=\"hidden\"><image href=\"dailuwei-faces.webp?v=2\" width=\"168\" height=\"64\"/></svg><path d=\"M49 43Q85 16 128 42\" fill=\"none\" stroke=\"#746774\" stroke-width=\"3\" opacity=\".35\" stroke-linecap=\"round\"/></svg>",price:window.orchidProgress?.prices.dailuwei||0,model:dailuweiModel};
 const valid=id=>typeof id==='string'&&Object.prototype.hasOwnProperty.call(catalog,id);
 let state={main:'default',backup:'default'},role='main',revision=0;
 let laughStart=-Infinity,cryStart=-Infinity;
@@ -728,86 +728,131 @@ function xuWeiniSculpt({torso,head,legs,arms,actorSide=0},egg){
  };
 }
 
-function dailuweiModel({torso,head,legs,arms},egg){
+let dailuweiFaceAtlas=null;
+if(typeof Image==='function'){dailuweiFaceAtlas=new Image();dailuweiFaceAtlas.src='dailuwei-faces.webp?v=2'}
+function dailuweiModel({torso,head,legs,arms,makeTexture,actorSide=0},egg){
  const body=torso.parent,root=body.parent;torso.clear();head.clear();torso.scale.x=1;
  for(const a of arms){a.sleeve.clear();a.fore.clear();a.hand.clear()}
  for(const l of legs){l.thigh.clear();l.calf.clear();l.shoe.clear()}
- const SK=0xdba27b,HA=0x242129,SU=0xf3efeb,BL=0x302c35,RE=0xb83247;
+ const SK=0xe3ac87,HA=0x201d24,SU=0xf5f3f0,BL=0x27252c,RE=0xbf2936;
  const v=(x=0,y=0,z=0)=>body.position.clone().set(x,y,z),clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),smooth=t=>{t=clamp(t,0,1);return t*t*(3-2*t)};
  const seed=egg(torso,SU,0,.39,0,.43,.59,.31),Sphere=seed.geometry.constructor,Attr=seed.geometry.attributes.position.constructor,resources=[];
  seed.userData.orchidDailuweiBody=true;
  const gcol=seed.material.color.clone();
- function mesh(parent,color,vertices,indices,colors=null){
+ const lerp=(a,b,t)=>a+(b-a)*t;
+ function mesh(parent,color,vertices,indices,colors=null,rough=.84){
   const o=egg(parent,color,0,0,0,1,1,1),g=new Sphere(1,3,2);
   for(const k of Object.keys(g.attributes))g.deleteAttribute(k);
   g.setIndex(indices);g.setAttribute('position',new Attr(new Float32Array(vertices),3));
   if(colors)g.setAttribute('color',new Attr(new Float32Array(colors),3));
-  g.computeVertexNormals();o.geometry=g;o.material=o.material.clone();o.material.roughness=.84;
+  g.computeVertexNormals();o.geometry=g;o.material=o.material.clone();o.material.roughness=rough;
   if(colors){o.material.color.setHex(0xffffff);o.material.vertexColors=true}
   resources.push(g,o.material);return o;
  }
  function panel(parent,points,color){const vs=points.flat(),ids=[];for(let i=1;i<points.length-1;i++)ids.push(0,i,i+1);const o=mesh(parent,color,vs,ids);o.material.side=2;return o}
- // Jacket, trousers, lapels and bow tie. Shapes follow the front of the tailored torso.
- egg(torso,BL,0,-.13,0,.37,.25,.27);
- const front=(x,y)=>.31*Math.sqrt(Math.max(.03,1-(x/.43)**2-((y-.39)/.59)**2))+.012;
+ // A fitted jacket with a slightly flared hem, structured shoulders and a flat front.
+ const jacketProfile=[[-.24,.31,.23],[-.215,.385,.267],[-.13,.395,.28],[.08,.37,.272],[.28,.348,.265],[.48,.365,.284],[.67,.425,.29],[.79,.399,.266],[.885,.245,.202],[.93,.167,.15]];
+ function radius(y){let j=1;while(j<jacketProfile.length-1&&y>jacketProfile[j][0])j++;const a=jacketProfile[j-1],b=jacketProfile[j],t=smooth((y-a[0])/(b[0]-a[0]));return [lerp(a[1],b[1],t),lerp(a[2],b[2],t)]}
+ const jv=[],ji=[],jc=[],J=48,R=40;
+ for(let i=0;i<=R;i++){const y=lerp(-.24,.93,i/R),r=radius(y);for(let k=0;k<J;k++){const a=k*Math.PI*2/J,x=Math.cos(a),z=Math.sin(a),fold=.006*Math.cos(6*a+i*.29)*Math.sin(Math.PI*i/R);jv.push(x*(r[0]+fold),y,z*(r[1]+fold));const cc=gcol.clone().setHex(SU).multiplyScalar(.96+.04*Math.max(0,z));jc.push(cc.r,cc.g,cc.b)}}
+ for(let i=0;i<R;i++)for(let k=0;k<J;k++){const a=i*J+k,b=i*J+(k+1)%J,c=a+J,d=b+J;ji.push(a,b,c,b,d,c)}
+ for(const i of [0,R]){const center=jv.length/3;jv.push(0,lerp(-.24,.93,i/R),0);const cc=gcol.clone().setHex(SU);jc.push(cc.r,cc.g,cc.b);for(let k=0;k<J;k++){const a=i*J+k,b=i*J+(k+1)%J;ji.push(...(i===0?[center,b,a]:[center,a,b]))}}
+ torso.remove(seed);const jacket=mesh(torso,SU,jv,ji,jc,.85);jacket.material.side=2;jacket.userData.orchidDailuweiBody=true;
+ egg(torso,BL,0,-.22,0,.335,.27,.245);
+ const front=(x,y)=>{const r=radius(y);return r[1]*Math.sqrt(Math.max(.015,1-(x/r[0])**2))+.021};
  for(const s of [-1,1]){
-  const coords=[[s*.11,.89],[s*.30,.72],[s*.19,.61],[s*.25,.54],[s*.075,.23],[s*.035,.58]];
-  panel(torso,coords.map(([x,y])=>[x,y,front(x,y)]),BL);
+  const coords=[[s*.11,.89],[s*.30,.72],[s*.19,.61],[s*.25,.54],[s*.075,.16],[s*.035,.58]];
+  // Subdivide the lapel triangles onto the tailored jacket rather than leaving flat floating polygons.
+  const lv=[],li=[],cx=coords.reduce((n,p)=>n+p[0],0)/coords.length,cy=coords.reduce((n,p)=>n+p[1],0)/coords.length;
+  lv.push(cx,cy,front(cx,cy)+.008);
+  const M=coords.length,Q=9;for(let j=1;j<=Q;j++)for(const [x,y] of coords){const xx=lerp(cx,x,j/Q),yy=lerp(cy,y,j/Q);lv.push(xx,yy,front(xx,yy)+.008)}
+  for(let k=0;k<M;k++){const n=(k+1)%M;li.push(0,1+k,1+n);for(let j=0;j<Q-1;j++){const a=1+j*M+k,b=1+j*M+n,c=a+M,d=b+M;li.push(a,b,c,b,d,c)}}
+  const lapel=mesh(torso,0x393039,lv,li,null,.79);lapel.material.side=2;
   const pocket=egg(torso,0xd8d2d0,s*.235,.235,front(s*.235,.235),.095,.013,.013);pocket.rotation.z=s*.14;
  }
- for(const y of [.27,.12])egg(torso,BL,.04,y,front(.04,y)+.015,.028,.027,.015);
+ for(const y of [.27,.06,-.105])egg(torso,0x4a4145,.046,y,front(.046,y)+.012,.025,.025,.014);
+ const shirtLine=egg(torso,0xd8d2ce,0,.24,front(0,.24)+.008,.006,.40,.007);
  egg(torso,SK,0,.94,.005,.17,.20,.16);
  for(const s of [-1,1]){
-  panel(torso,[[0,.88,.248],[s*.145,.96,.232],[s*.156,.805,.275],[0,.847,.295]],RE);
+  const bow=egg(torso,RE,s*.083,.867,.246,.105,.062,.049);bow.rotation.z=-s*.12;
+  const fold=egg(torso,0x9d2532,s*.061,.866,.289,.044,.009,.010);fold.rotation.z=s*.15;
  }
- egg(torso,0x9f293d,0,.865,.294,.059,.048,.038);
+ egg(torso,0xa92432,0,.866,.294,.040,.052,.036);
  // Oversized sculpted head, taper through the jaw. No photograph billboard.
- const face=egg(torso,SK,0,0,0,1,1,1),fg=new Sphere(1,56,42),fp=fg.attributes.position;
- const cy=1.52,cz=.095,rx=.58,ry=.65,rz=.47;
- function point(x,y,z){const jaw=1+.12*y-.09*y*y,bridge=z>0?.050*Math.exp(-((x/.24)**2+((y+.08)/.32)**2))*z:0;return [rx*x*jaw,cy+ry*y,cz+rz*z+bridge]}
- function surf(x,y){const u=clamp((y-cy)/ry,-.999,.999),jaw=1+.12*u-.09*u*u,xx=clamp(x/(rx*jaw),-.999,.999);return point(xx,u,Math.sqrt(Math.max(.002,1-u*u-xx*xx)))[2]}
+ const face=egg(torso,SK,0,0,0,1,1,1),fg=new Sphere(1,80,56),fp=fg.attributes.position;
+ const cy=1.54,cz=.09,rx=.635,ry=.70,rz=.475;
+ function width(y){return 1+.12*y-.055*y*y+.075*Math.exp(-(((y+.29)/.38)**2))}
+ function point(x,y,z){
+  const f=Math.max(0,z),bridge=.060*Math.exp(-((x/.25)**2+((y+.02)/.44)**2))*f,tip=.092*Math.exp(-((x/.18)**2+((y+.16)/.17)**2))*f;
+  const cheek=.039*(Math.exp(-(((x-.49)/.24)**2+((y+.17)/.30)**2))+Math.exp(-(((x+.49)/.24)**2+((y+.17)/.30)**2)))*f;
+  const eye=.020*(Math.exp(-(((x-.34)/.22)**2+((y-.14)/.14)**2))+Math.exp(-(((x+.34)/.22)**2+((y-.14)/.14)**2)))*f;
+  return [rx*x*width(y),cy+ry*y,cz+rz*z+bridge+tip+cheek-eye]
+ }
+ function surf(x,y){const u=clamp((y-cy)/ry,-.998,.998),xx=clamp(x/(rx*width(u)),-.998,.998);return point(xx,u,Math.sqrt(Math.max(.002,1-u*u-xx*xx)))[2]}
  for(let i=0;i<fp.count;i++)fp.setXYZ(i,...point(fp.getX(i),fp.getY(i),fp.getZ(i)));
  fg.computeVertexNormals();face.geometry=fg;face.material=face.material.clone();face.material.roughness=.84;resources.push(fg,face.material);face.userData.orchidDailuweiHead=true;
  // Full bob: short straight fringe in front, rounded sides down to the jaw.
- const hv=[],hi=[],hc=[],A=80,B=26;
+ const hv=[],hi=[],hc=[],A=100,B=38;
  for(let j=0;j<=B;j++)for(let k=0;k<=A;k++){
   const a=2*Math.PI*k/A,f=Math.sin(a),t=j/B;
-  const hairline=f>=0?-.58+1.30*smooth((f-.18)/.65):-.71;
+  const hairline=f>=0?-.77+1.31*smooth((f-.28)/.55):-.80;
   const phi=t*Math.acos(clamp(hairline,-.94,.96)),u=Math.cos(phi),r=Math.sin(phi),x=r*Math.cos(a),z=r*Math.sin(a);
-  const p=point(x,u,z),thick=.035+.052*Math.sin(Math.PI*t)+.006*Math.cos(36*a+2*t)*Math.sin(Math.PI*t);
-  hv.push(p[0]+x*thick,p[1]+u*thick,p[2]+z*thick);
-  const shade=.91+.10*Math.cos(36*a+2*t)*Math.sin(Math.PI*t);const cc=gcol.clone().setHex(HA).multiplyScalar(shade);hc.push(cc.r,cc.g,cc.b);
+  const p=point(x,u,z),thick=.043+.090*Math.sin(Math.PI*t)+.011*Math.cos(42*a+2*t)*Math.sin(Math.PI*t);
+  hv.push(p[0]+x*thick*(1+.30*Math.max(0,-u)),p[1]+u*thick,p[2]+z*thick);
+  const shade=.92+.17*Math.cos(42*a+2*t)*Math.sin(Math.PI*t)+.06*Math.max(0,f);const cc=gcol.clone().setHex(HA).multiplyScalar(shade);hc.push(cc.r,cc.g,cc.b);
  }
  for(let j=0;j<B;j++)for(let k=0;k<A;k++){const a=j*(A+1)+k,b=a+1,c=a+A+1,d=c+1;hi.push(a,c,b,b,c,d)}
- const hair=mesh(torso,HA,hv,hi,hc);hair.material.side=2;hair.userData.orchidDailuweiHair=true;
- for(const s of [-1,1])egg(torso,SK,s*.50,1.40,.13,.085,.119,.074);
+ const hair=mesh(torso,HA,hv,hi,hc,.48);hair.material.side=2;hair.userData.orchidDailuweiHair=true;
+ for(const s of [-1,1])egg(torso,SK,s*.55,1.40,.13,.075,.103,.063);
+ const details=new head.constructor();torso.add(details);
  function line(points,width,color,offset=.012){
   const vs=[],ids=[],N=22;
   for(let i=0;i<=N;i++){const t=i/N,u=1-t,[a,b,c]=points,x=u*u*a[0]+2*u*t*b[0]+t*t*c[0],y=u*u*a[1]+2*u*t*b[1]+t*t*c[1],dx=2*u*(b[0]-a[0])+2*t*(c[0]-b[0]),dy=2*u*(b[1]-a[1])+2*t*(c[1]-b[1]),len=Math.hypot(dx,dy)||1,r=width*(.16+.84*Math.sin(Math.PI*t)**.6);
    for(const s of [-1,1]){const xx=x-s*dy/len*r,yy=y+s*dx/len*r;vs.push(xx,yy,surf(xx,yy)+offset)}
   }
   for(let i=0;i<N;i++){const a=i*2;ids.push(a,a+1,a+2,a+1,a+3,a+2)}
-  const o=mesh(torso,color,vs,ids);o.material.side=2;return o;
+  const o=mesh(details,color,vs,ids);o.material.side=2;return o;
  }
  function eye(s){
   const x=s*.202,y=1.62+s*.018,pts=[];
   for(let i=0;i<40;i++){const a=i*Math.PI/20,xx=x+.111*Math.cos(a),yy=y+.044*Math.sin(a)+s*.022*Math.cos(a);pts.push([xx,yy,surf(xx,yy)+.012])}
-  const o=panel(torso,pts,0xeedfd1);o.userData.orchidDailuweiEye=true;
-  egg(torso,0x46352c,x+.022,y+.006,surf(x+.022,y+.006)+.019,.039,.039,.018);
-  egg(torso,0x27222a,x+.025,y+.009,surf(x+.025,y+.009)+.033,.020,.025,.008);
+  const o=panel(details,pts,0xeedfd1);o.userData.orchidDailuweiEye=true;
+  egg(details,0x46352c,x+.022,y+.006,surf(x+.022,y+.006)+.019,.039,.039,.018);
+  egg(details,0x27222a,x+.025,y+.009,surf(x+.025,y+.009)+.033,.020,.025,.008);
   line([[x-.116,y],[x,y+.087],[x+.116,y+s*.01]],.013,0x47302b);
   line([[s*.095,1.745],[s*.19,1.80],[s*.315,1.77]],.027,HA);
   line([[s*.10,1.42],[s*.23,1.39],[s*.29,1.22]],.010,0xb27a5c,.009);
   line([[x-.075,y-.077],[x,y-.098],[x+.070,y-.055]],.007,0xb47d62,.009);
  }
  eye(-1);eye(1);
- const nose=egg(torso,SK,0,1.43,surf(0,1.43)+.029,.091,.119,.083);nose.material=nose.material.clone();nose.material.roughness=.88;resources.push(nose.material);
- for(const s of [-1,1])egg(torso,0xa36e55,s*.066,1.356,surf(s*.066,1.356)+.044,.035,.015,.018);
+ const nose=egg(details,SK,0,1.43,surf(0,1.43)+.029,.091,.119,.083);nose.material=nose.material.clone();nose.material.roughness=.88;resources.push(nose.material);
+ for(const s of [-1,1])egg(details,0xa36e55,s*.066,1.356,surf(s*.066,1.356)+.044,.035,.015,.018);
  line([[-.13,1.215],[.005,1.266],[.145,1.215]],.026,0xbd756c,.016);
  line([[-.135,1.219],[.005,1.238],[.145,1.219]],.008,0x704238,.024);
  line([[-.075,1.13],[0,1.11],[.075,1.13]],.008,0xb17b60);
+
+ // Curved UV surface following the sculpted face, with a feathered reference atlas.
+ // The fallback geometry remains active until a real texture has loaded successfully.
+ let faceMap=null,faceSurface=null,frame=-1;
+ if(makeTexture&&dailuweiFaceAtlas){
+  const fv=[],fi=[],uv=[],NX=46,NY=52;
+  for(let i=0;i<=NY;i++)for(let j=0;j<=NX;j++){
+   const u=j/NX,t=i/NY,y=.865+1.17*t,x=(u-.5)*1.12;
+   fv.push(x,y,surf(x,y)+.008);uv.push(.010+.98*u,.010+.98*t)
+  }
+  for(let i=0;i<NY;i++)for(let j=0;j<NX;j++){const a=i*(NX+1)+j,b=a+1,c=a+NX+1,d=c+1;fi.push(a,b,c,b,d,c)}
+  faceSurface=mesh(torso,0xffffff,fv,fi,null,.88);
+  faceSurface.geometry.setAttribute('uv',new Attr(new Float32Array(uv),2));
+  faceMap=makeTexture(dailuweiFaceAtlas);faceMap.colorSpace='srgb';faceMap.repeat.set(1/3,1);faceMap.offset.x=0;
+  faceSurface.material.map=faceMap;faceSurface.material.transparent=true;faceSurface.material.alphaTest=.035;faceSurface.material.depthWrite=true;faceSurface.material.side=2;
+  if(faceSurface.material.emissive){faceSurface.material.emissive.setHex(0xffffff);faceSurface.material.emissiveMap=faceMap;faceSurface.material.emissiveIntensity=.12}
+  faceSurface.material.needsUpdate=true;faceSurface.visible=false;faceSurface.userData.orchidDailuweiTexture=true;
+  const ready=()=>{if(dailuweiFaceAtlas.naturalWidth>0){faceMap.needsUpdate=true;faceSurface.visible=true;details.visible=false}};
+  if(dailuweiFaceAtlas.complete)ready();else dailuweiFaceAtlas.addEventListener('load',ready,{once:true});
+  resources.push(faceMap)
+ }
  // Four continuous animated limb meshes, with clothing color transitions and rounded ends.
- const N=22,K=16,limbs=[],inv=body.quaternion.clone(),axis=v(0,0,1),axisX=v(1,0,0);
+ const N=26,K=20,limbs=[],inv=body.quaternion.clone(),axis=v(0,0,1),axisX=v(1,0,0);
  function makeLimb(kind,rig){
   const count=(N+1)*K+2,vs=new Float32Array(count*3),colors=new Float32Array(count*3),ids=[];
   for(let i=0;i<N;i++)for(let j=0;j<K;j++){const a=i*K+j,b=i*K+(j+1)%K,c=a+K,d=b+K;ids.push(a,b,c,b,d,c)}
@@ -815,37 +860,50 @@ function dailuweiModel({torso,head,legs,arms},egg){
   const col=x=>gcol.clone().setHex(x);
   for(let i=0;i<count;i++){
    const t=i>=count-2?(i===count-2?0:1):Math.floor(i/K)/N;
-   const c=kind==='arm'?col(SU).lerp(col(SK),smooth((t-.36)/.09)):col(BL).lerp(col(SK),smooth((t-.37)/.07)).lerp(col(SU),smooth((t-.68)/.045)).lerp(col(BL),smooth((t-.82)/.045));
+   const c=kind==='arm'?col(SU).lerp(col(SK),smooth((t-.32)/.045)):col(BL).lerp(col(SK),smooth((t-.41)/.035)).lerp(col(SU),smooth((t-.73)/.035));
    colors.set([c.r,c.g,c.b],i*3);
   }
   const o=mesh(torso,SU,vs,ids,colors);o.frustumCulled=false;o.userData.orchidDailuweiLimb=kind;limbs.push({kind,rig,o});
  }
  arms.forEach(r=>makeLimb('arm',r));legs.forEach(r=>makeLimb('leg',r));
+ // Glossy, layered black shoes; original shoe groups supply step and rotation.
+ for(const r of legs){
+  const shoe=r.shoe;
+  const sole=egg(shoe,0x15141a,0,-.048,.075,.157,.050,.236);
+  const upper=egg(shoe,0x211e26,0,.012,.073,.151,.105,.225);
+  upper.material=upper.material.clone();upper.material.roughness=.31;resources.push(upper.material);
+  const tongue=egg(shoe,0x2b2730,0,.079,.020,.096,.037,.107);
+  tongue.rotation.x=.22;
+  for(let i=0;i<3;i++)egg(shoe,0x514850,0,.107-i*.008,.025+i*.034,.071,.009,.008);
+  shoe.userData.orchidDailuweiShoe=true;
+ }
  function sweep(o,points,kind){
   const [a,b,c,d]=points,p=o.geometry.attributes.position;
   for(let i=0;i<=N;i++){
    const t=i/N,q=1-t,mid=a.clone().multiplyScalar(q*q*q).addScaledVector(b,3*q*q*t).addScaledVector(c,3*q*t*t).addScaledVector(d,t*t*t);
    const tan=b.clone().sub(a).multiplyScalar(3*q*q).addScaledVector(c.clone().sub(b),6*q*t).addScaledVector(d.clone().sub(c),3*t*t).normalize();
    const side=tan.clone().cross(Math.abs(tan.z)<.92?axis:axisX).normalize(),normal=tan.clone().cross(side).normalize();
-   let r=kind==='arm'?.125-.035*smooth((t-.30)/.43)+.018*smooth((t-.71)/.10):.165-.065*smooth((t-.34)/.33)+.04*smooth((t-.76)/.12);
+   let r=kind==='arm'?.145-.053*smooth((t-.28)/.43)+.023*smooth((t-.72)/.12):.177-.078*smooth((t-.42)/.31)+.015*smooth((t-.77)/.10);
    r=Math.max(.002,r*(1-smooth((t-.89)/.11)));
    for(let j=0;j<K;j++){const u=j*Math.PI*2/K,rr=r*Math.cos(u),zz=r*Math.sin(u)*(kind==='leg'?1.10:.92);p.setXYZ(i*K+j,mid.x+side.x*rr+normal.x*zz,mid.y+side.y*rr+normal.y*zz,mid.z+side.z*rr+normal.z*zz)}
   }
-  p.setXYZ(p.count-2,a.x,a.y,a.z);p.setXYZ(p.count-1,d.x,d.y,d.z);p.needsUpdate=true;o.geometry.computeVertexNormals()
+  p.setXYZ(p.count-2,a.x,a.y,a.z);p.setXYZ(p.count-1,d.x,d.y,d.z);if(!o.userData.orchidWound){const ids=o.geometry.index.array,vs=p.array;let vol=0;for(let i=0;i<ids.length;i+=3){const a=ids[i]*3,b=ids[i+1]*3,c=ids[i+2]*3;vol+=(vs[a]*(vs[b+1]*vs[c+2]-vs[b+2]*vs[c+1])+vs[a+1]*(vs[b+2]*vs[c]-vs[b]*vs[c+2])+vs[a+2]*(vs[b]*vs[c+1]-vs[b+1]*vs[c]))/6}if(vol<0){for(let i=0;i<ids.length;i+=3){const t=ids[i+1];ids[i+1]=ids[i+2];ids[i+2]=t}o.geometry.index.needsUpdate=true}o.userData.orchidWound=true}p.needsUpdate=true;o.geometry.computeVertexNormals()
  }
  const update=root.updateMatrixWorld;root.userData.orchidDispose=()=>resources.forEach(r=>r.dispose?.());
  root.updateMatrixWorld=function(force){
+  if(faceMap&&faceSurface.visible){const t=performance.now()-cryStart,next=actorSide===0&&t>=0&&t<1600?2:actorSide===0&&laughAmount()>.12?1:0;if(next!==frame){faceMap.offset.x=next/3;faceSurface.userData.orchidExpression=next;frame=next}}
+  // Shorter chibi proportions while retaining the original shoe/step trajectory.
+  body.position.y=Math.min(body.position.y,1.49-.10*Math.abs(body.rotation.z));
   inv.copy(body.quaternion).invert();const local=p=>p.clone().sub(body.position).applyQuaternion(inv);
   for(const {kind,rig,o} of limbs){
    const s=rig.s;
    if(kind==='arm'){
-    const p=local(rig.hand.position),e=local(rig.fore.position),a=v(s*.30,.69,.012);
-    const end=v(s*clamp(Math.abs(p.x)*.75,.34,.89),clamp(p.y*.66,-.33,1.1),clamp(p.z*.65,-.25,.52));
+    const p=local(rig.hand.position),e=local(rig.fore.position),a=v(s*.355,.70,.012);
+    const end=v(s*clamp(Math.abs(p.x)*.75,.40,.96),clamp(p.y*.67-.13,-.45,1.1),clamp(p.z*.65,-.25,.52));
     sweep(o,[a,a.clone().lerp(v(s*.54,clamp(e.y,.18,.78),clamp(e.z,-.12,.32)),.75),end.clone().add(v(-s*.055,.12,-.015)),end],kind);
    }else{
-    const a=v(s*.17,-.14,.005),p=local(rig.shoe.position),k=local(rig.calf.position);
-    p.x=s*clamp(s*p.x*.73,.22,.73);p.y=clamp(p.y,-1.68,-.57);p.z=clamp(p.z,-.38,.57);
-    const toe=p.clone().add(v(s*.018,-.025,.19));sweep(o,[a,v(s*.22,clamp(k.y,-1.12,-.41),clamp(k.z,-.19,.29)),p.clone().add(v(0,.035,-.08)),toe],kind)
+    const a=v(s*.19,-.22,.005),p=local(rig.shoe.position),k=local(rig.calf.position);
+    const ankle=local(rig.shoe.position.clone().add(v(0,.08,0)));sweep(o,[a,a.clone().lerp(k,.55),ankle.clone().add(v(0,.18,-.025)),ankle],kind)
    }
   }
   return update.call(this,force);
