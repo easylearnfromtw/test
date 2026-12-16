@@ -14,9 +14,9 @@ function milkfrog({torso,head,legs,arms},egg){
  torso.clear();head.clear();torso.scale.x=1;
  const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
  const smooth=x=>{x=clamp(x);return x*x*(3-2*x)};
- const mid=.40,height=1.14,depth=.86;
+ const mid=.37,height=1.08,depth=.88;
  // Full, gently domed hood: widen the upper cap instead of tapering it to a cone.
- function radius(u){return (.78-.20*u+.24*smooth((u-.32)/.68))*Math.sqrt(Math.max(0,1-u*u))}
+ function radius(u){const lower=(.81-.15*u)*Math.sqrt(Math.max(0,1-u*u));const dome=.625*Math.sqrt(Math.max(0,1-(Math.max(0,u-.43)/.57)**2));const k=smooth((u-.12)/.31);return lower*(1-k)+dome*k}
  function radiusY(y){return radius(clamp((y-mid)/height,-1,1))}
  function front(y,x){const r=radiusY(y);return depth*Math.sqrt(Math.max(0,r*r-x*x))}
  const shell=egg(torso,yellow,0,0,0,1,1,1),Sphere=shell.geometry.constructor;
@@ -25,7 +25,7 @@ function milkfrog({torso,head,legs,arms},egg){
  const material=shell.material.clone(),base=material.color.clone().setHex(yellow),belly=base.clone().setHex(cream);
  for(let i=0;i<pos.count;i++){
   const u=pos.getY(i),x=pos.getX(i),z=pos.getZ(i),y=mid+height*u;
-  const scale=.78-.20*u+.24*smooth((u-.32)/.68);
+  const radial=Math.sqrt(Math.max(0,1-u*u)),scale=radial>1e-7?radius(u)/radial:0;
   pos.setXYZ(i,x*scale,y,z*scale*depth);
   const d=(Math.atan2(x,z)/1.12)**2+((y-.045)/.72)**2,k=1-smooth((d-.91)/.15);
   colors[i*3]=base.r+(belly.r-base.r)*k;colors[i*3+1]=base.g+(belly.g-base.g)*k;colors[i*3+2]=base.b+(belly.b-base.b)*k;
@@ -33,12 +33,12 @@ function milkfrog({torso,head,legs,arms},egg){
  pos.needsUpdate=true;shell.geometry.setAttribute('color',new pos.constructor(colors,3));shell.geometry.computeVertexNormals();shell.geometry.computeBoundingSphere();
  material.color.setHex(0xffffff);material.vertexColors=true;material.roughness=.96;shell.material=material;
  for(const s of [-1,1]){
-  const x=s*.237,y=1.22,z=front(y,x);
+  const x=s*.246,y=1.12,z=front(y,x);
   const eye=egg(torso,green,x,y,z+.025,.122,.127,.064);eye.rotation.y=s*.39;
   const pupil=egg(torso,black,x+s*.020,y,z+.078,.074,.080,.031);pupil.rotation.y=s*.39;
   egg(torso,0xffffff,x+s*.020-.019,y+.029,z+.108,.015,.015,.009);
  }
- egg(torso,mouth,0,1.018,front(1.018,0)+.011,.126,.010,.019);
+ egg(torso,mouth,0,.91,front(.91,0)+.014,.126,.010,.019);
  const updates=[];
  function limb(first,second,tip,radius,kind,s){
   first.clear();second.clear();tip.clear();
@@ -49,6 +49,8 @@ function milkfrog({torso,head,legs,arms},egg){
   const p=skin.geometry.attributes.position,rest=Float32Array.from(p.array);
   const v=()=>first.position.clone().set(0,0,0);
   const a=v(),b=v(),c=v(),before=v(),after=v(),tangent=v(),axisX=v(),axisZ=v(),ref=v(),local=v(),anchor=v(),inverse=body.quaternion.clone();
+  const armPose=p=>{toLocal(p);return {angle:clamp(Math.atan2(local.z/depth,Math.max(.18,s*local.x)),-.32,.91),y:clamp(local.y,-.38,.89)}};
+  const smoothRadius=(y,pad)=>Math.max(radiusY(y-pad),radiusY(y-pad*.5),radiusY(y),radiusY(y+pad*.5),radiusY(y+pad)) + pad/depth;
   const ringsMap=new Map();
   for(let i=0;i<p.count;i++){
    const t=clamp((rest[i*3+1]+1)/2),key=Math.round(t*100000);
@@ -97,12 +99,20 @@ function milkfrog({torso,head,legs,arms},egg){
     c.x=s*Math.max(.29,s*c.x);
    }
    before.copy(a).lerp(b,.68);after.copy(b).lerp(c,.32);
+   const elbowPose=kind==='arm'?armPose(second.position):null,handPose=kind==='arm'?armPose(tip.position):null;
    for(const ring of rings){
     const {t,center}=ring;path(t,center);
     const taper=kind==='leg'?1.05-.43*t:1.03-.28*t;
     const cap=Math.sqrt(Math.max(0,1-Math.pow(2*t-1,8)));
     ring.rad=radius*taper*cap;
-    if(t>0)clearBody(center,(ring.rad+.028)*smooth(t/.24),t);
+    if(kind==='arm'){
+     // Surface-following sleeves: keep the entire tube and mitten outside the torso.
+     const k=smooth(t),midBend=4*t*(1-t),angle=handPose.angle*k+(.55*elbowPose.angle-.275*handPose.angle)*midBend;
+     const y=.68+(handPose.y-.68)*k+(.50*elbowPose.y-.25*(.68+handPose.y))*midBend;
+     const pad=(ring.rad+.07)*smooth(t/.16)+.27*smooth((t-.67)/.33);
+     const rr=t===0?radiusY(y)*.92:smoothRadius(y,pad);
+     center.set(s*rr*Math.cos(angle),y,depth*rr*Math.sin(angle)+.025);toRoot(center);
+    }else if(t>0)clearBody(center,(ring.rad+.028)*smooth(t/.24),t);
    }
    end.position.copy(rings[rings.length-1].center);
    if(kind==='leg')end.quaternion.copy(tip.quaternion);
@@ -128,7 +138,14 @@ function milkfrog({torso,head,legs,arms},egg){
  for(const {s,thigh,calf,shoe} of legs)limb(thigh,calf,shoe,.275,'leg',s);
  for(const {s,sleeve,fore,hand} of arms)limb(sleeve,fore,hand,.215,'arm',s);
  const updateWorld=root.updateMatrixWorld;
- root.updateMatrixWorld=function(force){for(const update of updates)update();return updateWorld.call(this,force)};
+ const bound=body.position.clone();
+ root.updateMatrixWorld=function(force){
+  // During a stumble or fall the larger suit must stay above the floor.
+  let bottom=Infinity;
+  for(let j=0;j<pos.count;j+=3){bound.set(pos.getX(j),pos.getY(j),pos.getZ(j)).applyQuaternion(body.quaternion);bottom=Math.min(bottom,bound.y)}
+  body.position.y=Math.max(body.position.y,.04-bottom);
+  for(const update of updates)update();return updateWorld.call(this,force);
+ };
 }
 const root=document.getElementById('orchid-wardrobe');
 if(root){
@@ -147,5 +164,11 @@ if(root){
  });
  paint();
 }
-window.orchidWardrobe={selected,applyModel};
+function frameShot(shot,aspect,spread){
+ if(state.main==='default'&&state.backup==='default')return shot;
+ // Keep the full stage in frame in every pose, including slide close-ups.
+ const a=Math.max(.15,aspect),wide=(2*spread+3.35)/a;
+ return {...shot,height:Math.max(shot.height,4.85,wide),target:1.70,elevation:Math.max(-.15,Math.min(1.55,shot.elevation))};
+}
+window.orchidWardrobe={selected,applyModel,frameShot};
 })();
