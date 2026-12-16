@@ -779,18 +779,30 @@ function dailuweiModel({torso,head,legs,arms,makeTexture,actorSide=0},egg){
  }
  egg(torso,0xa92432,0,.866,.294,.040,.052,.036);
  // Oversized sculpted head, taper through the jaw. No photograph billboard.
- const face=egg(torso,SK,0,0,0,1,1,1),fg=new Sphere(1,80,56),fp=fg.attributes.position;
- const cy=1.54,cz=.09,rx=.635,ry=.70,rz=.475;
- function width(y){return 1+.12*y-.055*y*y+.075*Math.exp(-(((y+.29)/.38)**2))}
+ const face=egg(torso,SK,0,0,0,1,1,1),fg=new Sphere(1,100,72),fp=fg.attributes.position;
+ const cy=1.54,cz=.065,rx=.635,ry=.70,rz=.615;
+ // A volumetric head with anatomically placed relief. All the features belong
+ // to this same curved surface, so the atlas follows them from any angle.
+ function width(y){return 1+.10*y-.065*y*y+.085*Math.exp(-(((y+.29)/.38)**2))}
+ const bell=(x,y,cx,cy,sx,sy)=>Math.exp(-(((x-cx)/sx)**2+((y-cy)/sy)**2));
  function point(x,y,z){
-  const f=Math.max(0,z),bridge=.060*Math.exp(-((x/.25)**2+((y+.02)/.44)**2))*f,tip=.092*Math.exp(-((x/.18)**2+((y+.16)/.17)**2))*f;
-  const cheek=.039*(Math.exp(-(((x-.49)/.24)**2+((y+.17)/.30)**2))+Math.exp(-(((x+.49)/.24)**2+((y+.17)/.30)**2)))*f;
-  const eye=.020*(Math.exp(-(((x-.34)/.22)**2+((y-.14)/.14)**2))+Math.exp(-(((x+.34)/.22)**2+((y-.14)/.14)**2)))*f;
-  return [rx*x*width(y),cy+ry*y,cz+rz*z+bridge+tip+cheek-eye]
+  const X=rx*x*width(y),Y=cy+ry*y,f=Math.max(0,z);
+  const bridge=.114*bell(X,Y,0,1.57,.115,.22);
+  const tip=.188*bell(X,Y,0,1.395,.112,.105);
+  const wings=.052*(bell(X,Y,-.095,1.36,.065,.075)+bell(X,Y,.095,1.36,.065,.075));
+  const brow=.041*(bell(X,Y,-.22,1.78,.16,.10)+bell(X,Y,.22,1.78,.16,.10));
+  const cheeks=.078*(bell(X,Y,-.31,1.43,.145,.17)+bell(X,Y,.31,1.43,.145,.17));
+  const sockets=.064*(bell(X,Y,-.205,1.65,.105,.085)+bell(X,Y,.205,1.65,.105,.085));
+  const upperLip=.071*bell(X,Y,0,1.225,.19,.065);
+  const lowerLip=.083*bell(X,Y,0,1.162,.17,.061);
+  const chin=.094*bell(X,Y,0,1.018,.23,.115);
+  const crease=.022*bell(X,Y,0,1.101,.15,.030);
+  const folds=.018*(bell(X,Y,-.235,1.24,.040,.12)+bell(X,Y,.235,1.24,.040,.12));
+  return [X,Y,cz+rz*z+(bridge+tip+wings+brow+cheeks-sockets+upperLip+lowerLip+chin-crease-folds)*smooth(f/.60)]
  }
- function surf(x,y){const u=clamp((y-cy)/ry,-.998,.998),xx=clamp(x/(rx*width(u)),-.998,.998);return point(xx,u,Math.sqrt(Math.max(.002,1-u*u-xx*xx)))[2]}
+ function surf(x,y){const u=clamp((y-cy)/ry,-.998,.998),xx=clamp(x/(rx*width(u)),-.998,.998);return point(xx,u,Math.sqrt(Math.max(0,1-u*u-xx*xx)))[2]}
  for(let i=0;i<fp.count;i++)fp.setXYZ(i,...point(fp.getX(i),fp.getY(i),fp.getZ(i)));
- fg.computeVertexNormals();face.geometry=fg;face.material=face.material.clone();face.material.roughness=.84;resources.push(fg,face.material);face.userData.orchidDailuweiHead=true;
+ fg.computeVertexNormals();face.geometry=fg;face.material=face.material.clone();face.material.roughness=.67;resources.push(fg,face.material);face.userData.orchidDailuweiHead=true;face.userData.orchidDailuweiProfile={nose:surf(0,1.395),eye:surf(.205,1.65),chin:surf(0,1.018),forehead:surf(0,1.91)};
  // Full bob: short straight fringe in front, rounded sides down to the jaw.
  const hv=[],hi=[],hc=[],A=100,B=38;
  for(let j=0;j<=B;j++)for(let k=0;k<=A;k++){
@@ -803,7 +815,7 @@ function dailuweiModel({torso,head,legs,arms,makeTexture,actorSide=0},egg){
  }
  for(let j=0;j<B;j++)for(let k=0;k<A;k++){const a=j*(A+1)+k,b=a+1,c=a+A+1,d=c+1;hi.push(a,c,b,b,c,d)}
  const hair=mesh(torso,HA,hv,hi,hc,.48);hair.material.side=2;hair.userData.orchidDailuweiHair=true;
- for(const s of [-1,1])egg(torso,SK,s*.55,1.40,.13,.075,.103,.063);
+ for(const s of [-1,1])egg(torso,SK,s*.55,1.40,.155,.075,.103,.076);
  const details=new head.constructor();torso.add(details);
  function line(points,width,color,offset=.012){
   const vs=[],ids=[],N=22;
@@ -825,7 +837,7 @@ function dailuweiModel({torso,head,legs,arms,makeTexture,actorSide=0},egg){
   line([[x-.075,y-.077],[x,y-.098],[x+.070,y-.055]],.007,0xb47d62,.009);
  }
  eye(-1);eye(1);
- const nose=egg(details,SK,0,1.43,surf(0,1.43)+.029,.091,.119,.083);nose.material=nose.material.clone();nose.material.roughness=.88;resources.push(nose.material);
+ const nose=egg(details,SK,0,1.43,surf(0,1.43)+.004,.081,.104,.043);nose.material=nose.material.clone();nose.material.roughness=.88;resources.push(nose.material);
  for(const s of [-1,1])egg(details,0xa36e55,s*.066,1.356,surf(s*.066,1.356)+.044,.035,.015,.018);
  line([[-.13,1.215],[.005,1.266],[.145,1.215]],.026,0xbd756c,.016);
  line([[-.135,1.219],[.005,1.238],[.145,1.219]],.008,0x704238,.024);
@@ -835,17 +847,20 @@ function dailuweiModel({torso,head,legs,arms,makeTexture,actorSide=0},egg){
  // The fallback geometry remains active until a real texture has loaded successfully.
  let faceMap=null,faceSurface=null,frame=-1;
  if(makeTexture&&dailuweiFaceAtlas){
-  const fv=[],fi=[],uv=[],NX=46,NY=52;
+  const fv=[],fi=[],uv=[],NX=64,NY=72;
+  // Sample real spherical latitude rows, limiting the atlas to the physical
+  // silhouette instead of extruding a rectangular sheet beyond the jaw.
   for(let i=0;i<=NY;i++)for(let j=0;j<=NX;j++){
-   const u=j/NX,t=i/NY,y=.865+1.17*t,x=(u-.5)*1.12;
-   fv.push(x,y,surf(x,y)+.008);uv.push(.010+.98*u,.010+.98*t)
+   const t=i/NY,y=.865+1.17*t,Y=clamp((y-cy)/ry,-.998,.998),half=Math.min(.56,rx*width(Y)*Math.sqrt(Math.max(.001,1-Y*Y))*.985);
+   const x=(j/NX*2-1)*half,u=.5+x/1.12;
+   fv.push(x,y,surf(x,y)+.0065);uv.push(.010+.98*u,.010+.98*t)
   }
   for(let i=0;i<NY;i++)for(let j=0;j<NX;j++){const a=i*(NX+1)+j,b=a+1,c=a+NX+1,d=c+1;fi.push(a,b,c,b,d,c)}
-  faceSurface=mesh(torso,0xffffff,fv,fi,null,.88);
+  faceSurface=mesh(torso,0xffffff,fv,fi,null,.66);
   faceSurface.geometry.setAttribute('uv',new Attr(new Float32Array(uv),2));
   faceMap=makeTexture(dailuweiFaceAtlas);faceMap.colorSpace='srgb';faceMap.repeat.set(1/3,1);faceMap.offset.x=0;
   faceSurface.material.map=faceMap;faceSurface.material.transparent=true;faceSurface.material.alphaTest=.035;faceSurface.material.depthWrite=true;faceSurface.material.side=2;
-  if(faceSurface.material.emissive){faceSurface.material.emissive.setHex(0xffffff);faceSurface.material.emissiveMap=faceMap;faceSurface.material.emissiveIntensity=.12}
+  if(faceSurface.material.emissive){faceSurface.material.emissive.setHex(0xffffff);faceSurface.material.emissiveMap=faceMap;faceSurface.material.emissiveIntensity=.025}
   faceSurface.material.needsUpdate=true;faceSurface.visible=false;faceSurface.userData.orchidDailuweiTexture=true;
   const ready=()=>{if(dailuweiFaceAtlas.naturalWidth>0){faceMap.needsUpdate=true;faceSurface.visible=true;details.visible=false}};
   if(dailuweiFaceAtlas.complete)ready();else dailuweiFaceAtlas.addEventListener('load',ready,{once:true});
