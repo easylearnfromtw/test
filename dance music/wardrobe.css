@@ -98,3 +98,5 @@
 .wardrobe-art .portrait-vector-low,.shop-art .portrait-vector-low{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;filter:blur(5px);pointer-events:none;z-index:1}
 .wardrobe-art.portrait-complete .portrait-vector-low,.shop-art.portrait-complete .portrait-vector-low{opacity:0}
 .wardrobe-art>svg.portrait-sharp,.shop-art>svg.portrait-sharp{z-index:2}
+
+.costume-studio.portrait-complete img.costume-portrait.portrait-base{opacity:0}
