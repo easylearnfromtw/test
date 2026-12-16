@@ -13,7 +13,37 @@ for(const start of [0,48])for(const [t,n,d] of phrase)events.push([start+t,n,d])
 for(const [t,n,d] of phrase)if(t<32)events.push([96+t,n,Math.min(d,128-96-t)]);
 // A final A-minor resolution replaces the last two pulses.
 events.splice(events.findIndex(e=>e[0]===126));events.push([126,69,2]);
-const grid=Array.from({length:129},(_,i)=>i*pulse);
+const grid=Array.from({length:129},(_,i)=>Math.round(i*pulse*sr)/sr);
+function melodyChart(difficulty,events,grid){
+ const d=Math.max(1,Math.min(3,Number(difficulty)||1));
+ const out=[],usedAt=Array(4).fill(-Infinity),freeAt=Array(4).fill(-Infinity);
+ let last=-Infinity,previousLane=-1,holdEnd=-Infinity;
+ const minGap=[0,.79,.79,.39][d],repeat=[0,.79,.79,.79][d];
+ for(let j=0;j<events.length;j++){
+  const [beat,pitch,duration]=events[j],t=grid[beat];
+  if(beat<5||beat>125||t-last<minGap-1e-7)continue;
+  const target=pitch>=75?3:pitch>=71?2:pitch>=68?1:0;
+  const lanes=[0,1,2,3].filter(l=>t-usedAt[l]>=repeat-1e-7&&t-freeAt[l]>=.24-1e-7)
+    .sort((a,b)=>(Math.abs(a-target)+(a===previousLane?.6:0))-(Math.abs(b-target)+(b===previousLane?.6:0)));
+  if(!lanes.length)continue;
+  const lane=lanes[0],next=events[j+1]?.[0]??128,active=t<holdEnd-1e-7;
+  let length=0;
+  // A sustained key follows an actual long melody note, never a fabricated duration.
+  if(d>=2&&duration>=2&&beat+duration<=125&&beat+duration<=next&&!active&&t>=holdEnd+.3){
+   length=duration;
+  }
+  out.push({beat,dir:lane,length,end:beat+length});
+  usedAt[lane]=t;freeAt[lane]=grid[beat+length];
+  if(length)holdEnd=grid[beat+length];
+  // A rare double accent, only on a real melody onset with adequate spacing.
+  if(d===3&&!active&&!length&&[5,24,48,72,96,120].includes(beat)&&lanes.length>1){
+   const other=lanes.find(l=>Math.abs(l-lane)>=2);
+   if(other!==undefined){out.push({beat,dir:other,length:0,end:beat});usedAt[other]=freeAt[other]=t}
+  }
+  previousLane=lane;last=t;
+ }
+ return out.sort((a,b)=>a.beat-b.beat||a.dir-b.dir);
+}
 let url=null;
 function synthesize(){
  const frames=Math.round(total*pulse*sr),pcm=new Float32Array(frames);
@@ -47,6 +77,6 @@ function synthesize(){
  return buffer;
 }
 const wave=Array.from({length:125},(_,i)=>{const b=i*128/125;return events.some(([t,n,d])=>t<=b&&t+d>b)?52:29});
-window.orchidElise={id,song:["台灣垃圾車（給愛麗絲）",'Taipei Dream',bpm,2,6,"L. van Beethoven / ORCHLD ASOCIATION"],wave,grid,events,synthesize,source(){if(!url)url=URL.createObjectURL(new Blob([synthesize()],{type:'audio/wav'}));return url}};
+window.orchidElise={id,song:["台灣垃圾車（給愛麗絲）",'Taipei Dream',bpm,2,6,"L. van Beethoven / ORCHLD ASOCIATION"],wave,grid,events,chart(difficulty){return melodyChart(difficulty,events,grid)},synthesize,source(){if(!url)url=URL.createObjectURL(new Blob([synthesize()],{type:'audio/wav'}));return url}};
 window.orchidAudio.grids[id]=grid;
 })();
