@@ -67,3 +67,7 @@ JavaScript 語法已檢查；未進行此次版本的真實瀏覽器及 WebGL sh
 - Bounded GGX-style highlights on reflective surfaces and wet asphalt, weighted 9-tap PCF on high quality, 4-tap balanced, 1-tap eco; derivative-filtered asphalt/cracks and nearby ground grain; rain mist and horizon haze.
 - Adaptive recovery restores detail before raising resolution. Existing gameplay, mobile quality tiers and Canvas fallback unchanged. See [third-party notices](third_party/khronos-tone-mapping/NOTICE.md).
 - This release requires real GPU/browser and device verification; no measured FPS or AAA claim. Asset packs remain separate; no new external binary models installed.
+
+## V1.1 — iOS touch guard
+- Suppress browser pinch and double-tap zoom, native gesture events, long-press callouts, text selection on non-editable areas, and native dragging. Keep pointer-based multi-touch gameplay, native control activation and single-finger settings scrolling.
+- Mock regression: 341 checks passed across four modes. Requires real iOS Safari confirmation. Website cannot disable system-level accessibility Zoom, AssistiveTouch or OS gestures.
