@@ -210,14 +210,14 @@ function milkfrog({torso,head,legs,arms,actorSide=0},egg,theme=null){
  if(isXu){
   const addGroup=()=>{const g=new head.constructor();torso.add(g);return g};
   const hair=0x222027,fur=yellow,ink=0x2a2225;
-  const cy=1.31,cz=.12,rx=.55,ry=.49,rz=.435,resources=[];
+  const cy=1.32,cz=.065,rx=.635,ry=.515,rz=.505,resources=[];
   function headPoint(x,y,z){
-   const width=1-.055*y-.075*y*y;
-   const muzzle=z>0?.050*Math.exp(-((x/.48)**2+((y+.36)/.36)**2))*z:0;
+   const width=1-.025*y-.045*y*y;
+   const muzzle=z>0?.012*Math.exp(-((x/.45)**2+((y+.36)/.36)**2))*z:0;
    return [rx*x*width,cy+ry*y,cz+rz*z+muzzle];
   }
   function surface(x,y){
-   const u=clamp((y-cy)/ry,-.999,.999),width=1-.055*u-.075*u*u;
+   const u=clamp((y-cy)/ry,-.999,.999),width=1-.025*u-.045*u*u;
    const xx=clamp(x/(rx*width),-.999,.999),z=Math.sqrt(Math.max(.001,1-u*u-xx*xx));
    return headPoint(xx,u,z)[2];
   }
@@ -232,21 +232,21 @@ function milkfrog({torso,head,legs,arms,actorSide=0},egg,theme=null){
   for(let i=0;i<sp.count;i++)sp.setXYZ(i,...headPoint(sp.getX(i),sp.getY(i),sp.getZ(i)));
   skullGeo.computeVertexNormals();skull.geometry=skullGeo;skull.material=skull.material.clone();skull.material.roughness=.74;resources.push(skullGeo,skull.material);skull.userData.orchidXuHead=true;
   for(const s of [-1,1]){
-   egg(torso,fur,s*.465,1.68,.025,.129,.148,.115);
-   egg(torso,0xd89b26,s*.475,1.685,.110,.064,.082,.020);
+   egg(torso,fur,s*.51,1.72,.02,.144,.147,.115);
+   egg(torso,0xe5a82b,s*.53,1.735,.103,.069,.070,.018);
   }
   // Fitted continuous hair cap with a curved hairline and slight sculpted sweep.
   const hv=[],hi=[],A=64,B=20;
   for(let j=0;j<=B;j++)for(let k=0;k<=A;k++){
    const a=2*Math.PI*k/A,frontness=Math.sin(a),t=j/B;
-   const line=frontness>=0?.12+.39*Math.pow(frontness,.7)+.055*Math.cos(a*2):.12+.49*frontness;
+   const line=frontness>=0?.30+.44*Math.pow(frontness,.8)+.045*Math.cos(a*2):.30+.62*frontness;
    const phi=t*Math.acos(clamp(line,-.9,.95)),u=Math.cos(phi),r=Math.sin(phi);
-   const p=headPoint(r*Math.cos(a),u,r*Math.sin(a)),thick=.022+.028*Math.sin(Math.PI*t)*Math.max(0,frontness);
+   const p=headPoint(r*Math.cos(a),u,r*Math.sin(a)),thick=.019+.034*Math.sin(Math.PI*t)*Math.max(0,frontness);
    hv.push(p[0]+r*Math.cos(a)*thick,p[1]+u*thick,p[2]+r*Math.sin(a)*thick);
   }
   for(let j=0;j<B;j++)for(let k=0;k<A;k++){const a=j*(A+1)+k,b=a+1,c=a+A+1,d=c+1;hi.push(a,b,c,b,d,c)}
   const hairCap=sculpt(hair,hv,hi);hairCap.material.side=2;hairCap.userData.orchidXuHair=true;
-  const wave=egg(torso,hair,-.035,1.735,.155,.421,.115,.31);wave.rotation.z=-.095;
+  // The hair is a single fitted cap, without a separate floating hair lump.
   // Surface-fitted brows and mouth use continuous tapered geometry, not beads.
   xuFace=addGroup();xuMosaic=addGroup();xuMosaic.visible=false;
   xuMosaic.userData.orchidXuMosaic=true;xuFace.userData.orchidXuFace=true;
@@ -261,15 +261,16 @@ function milkfrog({torso,head,legs,arms,actorSide=0},egg,theme=null){
    for(let i=0;i<N;i++)for(let j=0;j<K;j++){const a=i*K+j,b=i*K+(j+1)%K,c=a+K,d=b+K;ids.push(a,b,c,b,d,c)}
    const o=sculpt(color,vs,ids);torso.remove(o);xuFace.add(o);o.material.side=2;
   }
+  // Compact toy-like eyes, understated brows, no cheek balls or doubled eyelids.
   for(const s of [-1,1]){
-   const x=s*.207,y=1.355,z=surface(x,y);
-   const eye=egg(xuFace,ink,x,y,z+.009,.088,.036,.019);eye.rotation.y=s*.25;
-   line([[s*.10,1.455],[s*.19,1.445],[s*.30,1.503]],.023,ink);
-   line([[s*.105,1.365],[s*.205,1.385],[s*.302,1.371]],.010,ink);
+   const x=s*.205,y=1.405,z=surface(x,y);
+   const eye=egg(xuFace,ink,x,y,z+.004,.047,.066,.022);eye.rotation.y=s*.19;
+   eye.userData.orchidXuEye=true;
+   line([[s*.12,1.520],[s*.198,1.535],[s*.278,1.564]],.017,ink);
   }
-  const nose=egg(xuFace,ink,0,1.206,surface(0,1.206)+.032,.118,.067,.060);
+  const nose=egg(xuFace,ink,0,1.272,surface(0,1.272)+.013,.092,.056,.037);
   nose.userData.orchidXuNose=true;
-  line([[-.119,1.064],[0,1.133],[.119,1.064]],.009,ink);
+  line([[-.095,1.151],[0,1.180],[.095,1.151]],.011,ink);
   const oldDispose=root.userData.orchidDispose;
   root.userData.orchidDispose=()=>{oldDispose();for(const r of resources)r.dispose?.()};
   // One curved opaque pixel surface, per-cell colors; it replaces face
@@ -279,13 +280,13 @@ function milkfrog({torso,head,legs,arms,actorSide=0},egg,theme=null){
   const C=gold.clone();
   function zAt(x,y){return surface(x,y)+.080}
   for(let row=0;row<ny;row++)for(let col=0;col<nx;col++){
-   const x=-.51+(col+.5)*1.02/nx,y=.89+(row+.5)*.79/ny;
-   if((x/.53)**2+((y-1.30)/.47)**2>.97)continue;
-   const dx=1.02/nx/2,dy=.79/ny/2,base=verts.length/3;
+   const x=-.56+(col+.5)*1.12/nx,y=.92+(row+.5)*.79/ny;
+   if((x/.58)**2+((y-1.32)/.47)**2>.97)continue;
+   const dx=1.12/nx/2,dy=.79/ny/2,base=verts.length/3;
    for(const [xx,yy] of [[x-dx,y-dy],[x+dx,y-dy],[x+dx,y+dy],[x-dx,y+dy]])verts.push(xx,yy,zAt(xx,yy));
    const v=(row*31+col*17+row*col*7)%palette.length;
    let color=palette[v];
-   if(row>=9||(row===8&&(col<3||col>8)))color=(col+row)%2?0x302c32:0x1e1d24;
+   if(row===8&&(col===3||col===8))color=0x554032;
    if(row===5&&(col===3||col===8))color=0x554032;
    if(row===3&&(col===5||col===6))color=0x765033;
    C.setHex(color);for(let k=0;k<4;k++)colors.push(C.r,C.g,C.b);
