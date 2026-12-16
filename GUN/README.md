@@ -55,3 +55,9 @@ JavaScript 語法已檢查；未進行此次版本的真實瀏覽器及 WebGL sh
 - Reference-led asphalt aggregate, curb dust/soil, moisture stains, grass root height and roadside detail, continuous layered mountain mesh.
 - Seven fixed, deterministic art QA scenes (street/rain/car/moto/ads/river/terminal), independent of save data, with PNG export request. See [VISUAL_QA.md](VISUAL_QA.md) for source URLs and acceptance criteria.
 - Extended regression harness: 149 mock checks passed (37+37+37+38). Real GPU compilation, screenshot comparison, mobile browser and PNG export on real hardware not yet verified. No claim of AAA quality.
+
+## V1.0.1 — LUMEN
+- Procedural environment sky/ground light, roughness-dependent analytic reflections (not a measured HDRI or full physically based global illumination), wetness tint, imported masonry and AO texture atlas support.
+- Mobile detail tiers HIGH/BALANCED/ECO; automatic resolution/detail reduction, frustum culling of dynamic entities, reusable vertex buffer capacity, deadline-based 45 FPS pacing. Performance targets, not measured iPhone FPS.
+- Residential Buildings 001 and 003 converted locally into `exodus_residential_v1.json`, 7,115 triangles total, original UV/normals, 2048×1024 atlas. User confirmed building-material authorization; binary asset pack is supplied separately, not embedded in public repo. Import from graphics settings or `?qa=buildings`; local storage persistence is best effort. Buildings have collision boxes; static baked shadows do not include newly imported models. GL texture decoding and physical device QA remain pending.
+- Tests: 285 mock assertions in four rendering/fallback environments. Run `node tests/visual-regression.cjs`. No claim of real GPU or AAA visual validation.
