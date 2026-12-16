@@ -1,0 +1,103 @@
+{
+  "license": "CC0-1.0",
+  "licenseURL": "https://polyhaven.com/license",
+  "retrievalDate": "2026-12-16",
+  "attribution": "Poly Haven",
+  "processing": "ImageMagick 7 magick <source.jpg> -strip -resize <width>x -quality 90 <file>",
+  "assets": [
+    {
+      "file": "asphalt_02.webp",
+      "asset": "asphalt_02",
+      "authors": [
+        "Rob Tuytel"
+      ],
+      "scale": "3M x 3M",
+      "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/asphalt_02/asphalt_02_diff_2k.jpg",
+      "inputMD5": "336af399fd98a39ab986d8b3bf73b4ff",
+      "width": 2048,
+      "outputSHA256": "e535337b13c289681bffe4422e44ba81535f513fba8240d4e5bf921def4389d7"
+    },
+    {
+      "file": "normal.webp",
+      "asset": "asphalt_02",
+      "authors": [
+        "Rob Tuytel"
+      ],
+      "scale": "3M x 3M",
+      "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/asphalt_02/asphalt_02_nor_gl_2k.jpg",
+      "inputMD5": "77ebd1cc0b020ccaa1c6b58f103d1f75",
+      "width": 1024,
+      "outputSHA256": "4f46bcbb70ce1a8480d366de6be1085534a4030c190c8e693b5c2e99e3089167"
+    },
+    {
+      "file": "arm.webp",
+      "asset": "asphalt_02",
+      "authors": [
+        "Rob Tuytel"
+      ],
+      "scale": "3M x 3M",
+      "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/asphalt_02/asphalt_02_arm_2k.jpg",
+      "inputMD5": "152c0fb79ad6f33040b79779fea98664",
+      "width": 1024,
+      "outputSHA256": "e21c389ba6bf434e6fda9b3f43fdeca9fa83b5bd0b48ef55681b4c31923fc6ef"
+    },
+    {
+      "file": "facade.webp",
+      "asset": "rectangular_facade_tiles_02",
+      "authors": [
+        "Charlotte Baglioni"
+      ],
+      "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/rectangular_facade_tiles_02/rectangular_facade_tiles_02_diff_2k.jpg",
+      "inputMD5": "c5423a610642d98ec91ab7b61b7ffcbe",
+      "width": 1024,
+      "outputSHA256": "bd2fa5a1ae68e7ed3cf8c60ece7c5b6aabadab097b0425526c90f5e598eb8504"
+    },
+    {
+      "file": "paving.webp",
+      "asset": "concrete_pavement_02",
+      "authors": [
+        "Charlotte Baglioni"
+      ],
+      "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/concrete_pavement_02/concrete_pavement_02_diff_2k.jpg",
+      "inputMD5": "d0aa888aa34ab72209591e0190d23b67",
+      "width": 1024,
+      "outputSHA256": "b9f1ca889955aadc1a8bae5f2f658c22a76c15261b5183734037b401769f0029"
+    },
+    {
+      "file": "wall.webp",
+      "asset": "concrete_wall_007",
+      "authors": [
+        "Dario Barresi",
+        "Rico Cilliers",
+        "Charlotte Baglioni"
+      ],
+      "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/concrete_wall_007/concrete_wall_007_diff_2k.jpg",
+      "inputMD5": "0805d124f36cc6c8408b66e4c49b8c50",
+      "width": 1024,
+      "outputSHA256": "fff751235700c0f72d712e0ee5d940c56b82c4d4e7cfd71145afa38300d495f2"
+    },
+    {
+      "file": "clouds.webp",
+      "asset": "wasteland_clouds_puresky",
+      "authors": [
+        "Jarod Guest",
+        "Sergej Majboroda"
+      ],
+      "source": "https://dl.polyhaven.org/file/ph-assets/HDRIs/extra/Tonemapped%20JPG/wasteland_clouds_puresky.jpg",
+      "inputMD5": "bd70405421bd9f178a17c1393c418a37",
+      "width": 4096,
+      "outputSHA256": "56d2a80c16ca07db03cc8cb3a4bcdc1e76c86ff0008c32b36abd8b6c3a51f99c"
+    },
+    {
+      "file": "storm.webp",
+      "asset": "kloofendal_overcast_puresky",
+      "authors": [
+        "Greg Zaal"
+      ],
+      "source": "https://dl.polyhaven.org/file/ph-assets/HDRIs/extra/Tonemapped%20JPG/kloofendal_overcast_puresky.jpg",
+      "inputMD5": "61b14cf4deed54ca8bd1a0c3314f8a21",
+      "width": 4096,
+      "outputSHA256": "c2c687ad655b9807d637dfb98eb9b380d6750392cf5e25eff63ec4767b1213ce"
+    }
+  ]
+}

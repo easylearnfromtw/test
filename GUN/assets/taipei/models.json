@@ -1,0 +1,96 @@
+{
+  "retrievalDate": "2026-12-16",
+  "license": "CC0-1.0",
+  "licenseURL": "https://polyhaven.com/license",
+  "processingScript": "tools/pack-cc0.py",
+  "assets": [
+    {
+      "file": "trashbag.glb",
+      "authors": {
+        "Benny Weimer": "All"
+      },
+      "source": "https://polyhaven.com/a/trashbag",
+      "inputs": [
+        {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/trashbag/trashbag_1k.gltf",
+          "md5": "c29158e170beeeb6bb518fe8d4407fe5"
+        },
+        {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/trashbag/trashbag.bin",
+          "md5": "ad6ebbf5b9aa0179feeea87a4bd289a3"
+        },
+        {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/trashbag/trashbag_diff_1k.jpg",
+          "md5": "255360a490bf3838f55e7f21c7ab57ab"
+        }
+      ],
+      "sha256": "d23ebe2aa97c35b7f8fbff584ef1f2b7f2706e76bab029583d24e0ebfe0f0fe5"
+    },
+    {
+      "file": "covered_car.glb",
+      "authors": {
+        "MP": "All"
+      },
+      "source": "https://polyhaven.com/a/covered_car",
+      "inputs": [
+        {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/covered_car/covered_car_1k.gltf",
+          "md5": "c38cd2ddf3fe2abe7ed8df2fd6020b84"
+        },
+        {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/covered_car/covered_car.bin",
+          "md5": "38f16c2c092dff1191ac5383acaf2ca0"
+        },
+        {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/covered_car/covered_car_diff_1k.jpg",
+          "md5": "61c107225ca1cbd523d6d6e9c1775f22"
+        }
+      ],
+      "sha256": "95ef5dd26c0900a9d221cabe8f0b6942daba04018e90a612a32977ba100f058c"
+    },
+    {
+      "file": "street_lamp_02.glb",
+      "authors": {
+        "Josh Dean": "All"
+      },
+      "source": "https://polyhaven.com/a/street_lamp_02",
+      "inputs": [
+        {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/street_lamp_02/street_lamp_02_1k.gltf",
+          "md5": "94023fbd7e6392d9276d91ca36c00144"
+        },
+        {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/street_lamp_02/street_lamp_02.bin",
+          "md5": "5c89269a65d65cdb33d018012f003ef7"
+        },
+        {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/street_lamp_02/street_lamp_02_diff_1k.jpg",
+          "md5": "381097a4c700b86b1c8f7e0d115b1a0a"
+        }
+      ],
+      "sha256": "11c89729bbbf980374e80b1435a0b0be6e42f9745973844f0b6815cad0c66c6e"
+    },
+    {
+      "file": "street_rat.glb",
+      "authors": {
+        "Sean Buckley": "All"
+      },
+      "source": "https://polyhaven.com/a/street_rat",
+      "inputs": [
+        {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/street_rat/street_rat_1k.gltf",
+          "md5": "b6bf11e09d7a1efe0f03d4913216546c"
+        },
+        {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/street_rat/street_rat.bin",
+          "md5": "f7cf930cf7af0c11283938250bdeb197"
+        },
+        {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/street_rat/street_rat_diff_1k.jpg",
+          "md5": "de1c29cf4020629b4d9479b84b1d4f2a"
+        }
+      ],
+      "sha256": "2a73fad96b5469bb05ef2b1d784b44e89e52e2cec47f4244fde9bc1c315a8b93"
+    }
+  ]
+}

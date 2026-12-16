@@ -1,6 +1,23 @@
-# GUN — TAIPEI EXODUS v0.2
+# GUN — TAIPEI EXODUS v3.0 • 灰城撤離
 
-原創虛構台北街區的第一人稱恐怖生存撤離遊戲。直接開啟 index.html 或以靜態伺服器提供。既有射擊、載具、撤離玩法保留。
+大屯山噴發後，台北只剩最後一班撤離航班。到松山機場的 01 登機口，靠近標記後下車按 E。遊戲採用虛構災變及遊戲化建築，請勿用來導航或規劃現實避難。
+
+在儲存庫根目錄執行 `python3 -m http.server 3000 --directory GUN`，以瀏覽器開啟 <http://localhost:3000/>。載入地圖與模型需要 HTTP。網頁無建置步驟，遊戲執行時僅向同一伺服器讀取靜態檔案。
+
+| 模式 | 時間 | 內容 |
+| --- | --- | --- |
+| 台北長程撤離 | 45 分鐘 | WebGL 2 與 DecompressionStream。從 16 個候選地點隨機出發。步行、騎車、駕車、河川潛泳或搭乘救援交通 |
+| 松山街區速逃 | 12 分鐘 | 壓縮街區、原有職業系統與短程路線。可用 `?safe=1` 啟用 Canvas 相容模式 |
+
+**桌機操作**　WASD 移動，滑鼠轉頭，Shift 衝刺，E 互動、上下車或搭乘，空白鍵在車上煞車、徒步跳躍。機車需靠近至 2 公尺內，停至時速 5 公里以下才能下車。X 或 Ctrl 潛水，空白鍵上浮。Esc 暫停後可存檔。
+
+**長程路線**　起點附近的藍點提供捷運、直升機和飛行船。接近站牌時按 E 搭乘。捷運上再按一次 E 可預約下一站下車。飛行載具自動前往機場。黃點是可駕駛車輛，紅點是附近怪物。交通與爆炸聲會引來更多異常體。若進入河川，請留意水深及氧氣。
+
+[測試結果、參考畫面、已知差距與重現方式](TAIPEI_QA.md) · [地圖授權與處理說明](assets/taipei/README.md) · [模型清單](assets/taipei/models.json) · [材質清單](assets/songshan/manifest.json)
+
+地圖資料 © [OpenStreetMap 貢獻者](https://www.openstreetmap.org/copyright)，衍生資料庫依 [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) 提供。新增模型與材質來自 Poly Haven，採 CC0。舊有模型沿用各自的授權。
+
+## 歷史版本紀錄
 
 ## v0.2
 - 隨遊戲時間變化的降雨、風、路面濕度與暮色。
