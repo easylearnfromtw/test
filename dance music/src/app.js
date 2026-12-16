@@ -450,10 +450,9 @@ function start(orchidApproved=false){
   el.innerHTML=(note.length?'<span class="hold-tail"></span><span class="hold-tag">HOLD</span>':'')+icon(arrows[note.dir],33)
   lanes[note.dir].append(el)
  }
- try{draw=stage($('#stage'),{song:idx,bpm,wave:waves[idx],originalAudio:!!activeBeatGrid,enabled:()=>cinematic,lights:()=>dynamicLights})}catch(error){
+ try{draw=stage($('#stage'),{song:idx,bpm,wave:waves[idx],originalAudio:!!activeBeatGrid,enabled:()=>cinematic,lights:()=>dynamicLights});draw(0,[0,0],[0,0])}catch(error){
   console.error(error);leave();modal('<h2>無法載入 3D 舞台</h2><p>請使用支援 WebGL 2 的瀏覽器，並開啟硬體加速。</p>');return
  }
- draw(0,[0,0],[0,0])
  window.orchidSponsors?.recordStart()
  beginCountdown(3000)
 }
