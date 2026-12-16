@@ -1,8 +1,11 @@
 #orchid-start-transition{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;background:transparent;overflow:hidden;z-index:2147483000;pointer-events:auto;touch-action:none;isolation:isolate}
 #orchid-start-transition::backdrop{background:transparent}
-#orchid-start-transition .start-orb{position:absolute;display:grid;place-items:center;transform:translate(-50%,-50%);overflow:hidden;will-change:width,height,left,top,border-radius,background-color;box-sizing:border-box;transform-origin:center;isolation:isolate}
-#orchid-start-transition .start-orb-sheen{position:absolute;inset:0;border-radius:inherit;opacity:0;pointer-events:none;background:radial-gradient(ellipse at 33% 18%,#fff9 0%,#fff3 21%,transparent 55%),radial-gradient(ellipse at 78% 86%,#b82b3021,transparent 53%);box-shadow:inset 0 1px 2px #ffffff50,inset 0 -2px 6px #9a272014}
+#orchid-start-transition .start-pill,#orchid-start-transition .start-orb{position:absolute;overflow:hidden;box-sizing:border-box;transform-origin:center;transform:translateZ(0);will-change:transform,opacity;contain:layout paint style}
+#orchid-start-transition .start-orb{border-radius:50%;opacity:0}
+#orchid-start-transition .start-orb-sheen{position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(ellipse at 33% 18%,#fff8,transparent 58%),radial-gradient(ellipse at 76% 85%,#b82b3021,transparent 53%)}
+#orchid-start-transition .start-orb-white{position:absolute;inset:0;border-radius:inherit;background:white;opacity:0;will-change:opacity}
+#orchid-start-transition .start-white-cover{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
 #orchid-start-transition .start-orb-label{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;white-space:nowrap;font-weight:800;gap:12px;pointer-events:none}
-#orchid-start-transition .start-orb-face{display:flex;align-items:center;justify-content:center;gap:12px;opacity:0;position:absolute;left:50%;top:47%;transform:translate(-50%,-50%);will-change:transform,opacity}
-#orchid-start-transition .start-orb-face i{display:block;width:8px;height:13px;flex:none;border-radius:50%;background:#2e252c;box-shadow:0 1px 0 #fff2;transform-origin:center}
+#orchid-start-transition .start-orb-face{display:flex;align-items:center;justify-content:center;gap:12px;opacity:0;position:absolute;left:50%;top:47%;transform:translate(-50%,-50%);will-change:opacity}
+#orchid-start-transition .start-orb-face i{display:block;width:8px;height:13px;flex:none;border-radius:50%;background:#2e252c}
 #orchid-start-transition .start-orb-face b{position:absolute;top:16px;left:50%;width:8px;height:4px;border:solid #2e252c;border-width:0 0 1.5px;border-radius:0 0 50% 50%;transform:translateX(-50%)}
