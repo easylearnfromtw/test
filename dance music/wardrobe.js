@@ -10,7 +10,10 @@ const themes={
  space:{name:'星際布偶',base:0xaaa0c7,belly:0xe8e3f5,tip:0x756d99,eye:0x9bd6d6,accent:0xf3d598}
 };
 function portraitArt(id,name){
- return '<span class="costume-studio" data-look="'+id+'"><img class="costume-portrait" src="'+(id==='milkfrog'?'milkfrog-preview.webp?v=cutout1':id+'-portrait.webp?v='+(id==='dailuwei'?'skin1':'studio2'))+'" alt="'+name+'" decoding="async"></span>';
+ const palette={default:['#474354','#bd958b'],milkfrog:['#e6c64e','#f8e3a1'],bunny:['#dbbfdb','#f3dce9'],bear:['#ba906d','#e9c7a7'],cat:['#92aebd','#d8e7ef'],penguin:['#647991','#e6ebf0'],panda:['#6a7477','#e1e5df'],space:['#aaa0c7','#e1d8f0'],ace:['#303b62','#b9d9f8'],dailuwei:['#36303a','#dfb18f'],lebronbron:['#b77642','#d7ae77']};
+ const [b,c]=palette[id]||palette.default;
+ const thumb='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><ellipse cx="60" cy="110" rx="28" ry="4" fill="#655c7430"/><path d="M37 85Q18 66 28 49L42 39H78L92 49Q102 66 83 85L78 104H64L60 92L56 104H42Z" fill="'+b+'"/><ellipse cx="60" cy="37" rx="24" ry="27" fill="'+c+'"/><ellipse cx="51" cy="35" rx="3" ry="5" fill="#49434c"/><ellipse cx="69" cy="35" rx="3" ry="5" fill="#49434c"/></svg>';
+ return '<span class="costume-studio" data-look="'+id+'" style="--portrait-thumb:url(&quot;data:image/svg+xml,'+encodeURIComponent(thumb)+'&quot;)"><img class="costume-portrait" src="'+(id==='milkfrog'?'milkfrog-preview.webp?v=cutout1':id+'-portrait.webp?v='+(id==='dailuwei'?'skin1':'studio2'))+'" alt="'+name+'" decoding="async"></span>';
 }
 const catalog={
  default:{name:'經典套裝',art:portraitArt('default','經典套裝')},
