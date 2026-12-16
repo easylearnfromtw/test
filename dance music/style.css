@@ -505,3 +505,15 @@ dialog:has(.orchid-profile){max-height:calc(100dvh - 32px);overflow:auto;overscr
 /* Highest timing judgement, contained on small mobile screens. */
 #game #feedback.unprecedented{font-size:clamp(14px,4.8vw,24px);letter-spacing:.025em;max-width:100%;white-space:nowrap;text-shadow:0 0 12px #ffe1a5}
 .orchid-perfect-stat{display:inline-block;max-width:100%;overflow-wrap:anywhere;font-weight:800;color:#9d772f}
+
+/* Progressive album art: always-visible inlined preview, soft radial reveal after decoding. */
+@property --orchid-clear{syntax:"<percentage>";inherits:false;initial-value:0%}
+.art.orchid-progressive{position:relative;isolation:isolate;overflow:hidden;background-position:center;background-size:cover;background-repeat:no-repeat;background-color:#c8becb}
+.art.orchid-progressive::before{content:"";position:absolute;inset:-4%;background-image:inherit;background-position:center;background-size:cover;filter:blur(clamp(3px,1.8vw,11px));transform:scale(1.04);pointer-events:none;z-index:0}
+.art.orchid-progressive .orchid-cover-full{display:block;position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:cover;border-radius:inherit;pointer-events:none;z-index:1;opacity:0;clip-path:circle(0% at 50% 50%);--orchid-clear:0%;filter:blur(5px);transition:clip-path .85s cubic-bezier(.22,.72,.22,1),--orchid-clear .85s cubic-bezier(.22,.72,.22,1),filter .7s ease,opacity .2s ease}
+.art.orchid-progressive.is-loaded .orchid-cover-full{opacity:1;clip-path:circle(100% at 50% 50%);--orchid-clear:120%;filter:blur(0)}
+@supports (mask-image:radial-gradient(circle,#000,transparent)){
+ .art.orchid-progressive .orchid-cover-full{mask-image:radial-gradient(circle at center,#000 calc(var(--orchid-clear) - 12%),transparent var(--orchid-clear));mask-repeat:no-repeat;mask-size:100% 100%}
+}
+.art.orchid-progressive.cover-cached .orchid-cover-full{transition:none}
+@media(prefers-reduced-motion:reduce){.art.orchid-progressive .orchid-cover-full{transition:none}}
