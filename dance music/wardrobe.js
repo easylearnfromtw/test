@@ -21,30 +21,119 @@ function applyModel(side,rig,egg){
  actor.userData.orchidOutfit=id;
  return id;
 }
+// Milk frog v9: one watertight smooth-union mesh, skinned over the original dance rig.
+let milkfrogTemplate;
 function milkfrog({torso,head,legs,arms},egg){
  const yellow=0xf1c84d,cream=0xffe6a1,olive=0x91834a,green=0xb3c887,black=0x171c17,mouth=0x79613e;
  const body=torso.parent,root=body.parent;
  torso.clear();head.clear();torso.scale.x=1;
+ for(const {thigh,calf,shoe} of legs){thigh.clear();calf.clear();shoe.clear()}
+ for(const {sleeve,fore,hand} of arms){sleeve.clear();fore.clear();hand.clear()}
  const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
  const smooth=x=>{x=clamp(x);return x*x*(3-2*x)};
- const mid=.37,height=1.08,depth=.88;
- // Full, gently domed hood: widen the upper cap instead of tapering it to a cone.
- function radius(u){const lower=(.81-.15*u)*Math.sqrt(Math.max(0,1-u*u));const dome=.625*Math.sqrt(Math.max(0,1-(Math.max(0,u-.43)/.57)**2));const k=smooth((u-.12)/.31);return lower*(1-k)+dome*k}
+ const mix=(a,b,t)=>a+(b-a)*t;
+ const mid=.37,height=1.08,depth=.88,N=10;
+ function radius(u){const lower=(.81-.15*u)*Math.sqrt(Math.max(0,1-u*u));const dome=.625*Math.sqrt(Math.max(0,1-(Math.max(0,u-.43)/.57)**2));return mix(lower,dome,smooth((u-.12)/.31))}
  function radiusY(y){return radius(clamp((y-mid)/height,-1,1))}
  function front(y,x){const r=radiusY(y);return depth*Math.sqrt(Math.max(0,r*r-x*x))}
- const shell=egg(torso,yellow,0,0,0,1,1,1),Sphere=shell.geometry.constructor;
- shell.geometry=new Sphere(1,64,48);
- const pos=shell.geometry.attributes.position,colors=new Float32Array(pos.count*3);
- const material=shell.material.clone(),base=material.color.clone().setHex(yellow),belly=base.clone().setHex(cream);
- for(let i=0;i<pos.count;i++){
-  const u=pos.getY(i),x=pos.getX(i),z=pos.getZ(i),y=mid+height*u;
-  const radial=Math.sqrt(Math.max(0,1-u*u)),scale=radial>1e-7?radius(u)/radial:0;
-  pos.setXYZ(i,x*scale,y,z*scale*depth);
-  const d=(Math.atan2(x,z)/1.12)**2+((y-.045)/.72)**2,k=1-smooth((d-.91)/.15);
-  colors[i*3]=base.r+(belly.r-base.r)*k;colors[i*3+1]=base.g+(belly.g-base.g)*k;colors[i*3+2]=base.b+(belly.b-base.b)*k;
+ const v=(x=0,y=0,z=0)=>body.position.clone().set(x,y,z);
+ const shell=egg(torso,yellow,0,0,0,1,1,1),Sphere=shell.geometry.constructor,Attr=shell.geometry.attributes.position.constructor;
+ const material=shell.material.clone(),gold=material.color.clone().setHex(yellow),belly=gold.clone().setHex(cream),dark=gold.clone().setHex(olive);
+ const specs=[...arms.map(a=>({kind:'arm',s:a.s,rig:a})),...legs.map(a=>({kind:'leg',s:a.s,rig:a}))];
+ function armPath(s,angle,yEnd){
+  const points=[];
+  for(let j=0;j<=N;j++){
+   const t=j/N,y=mix(.73,yEnd,t),ang=angle*smooth(t),join=smooth(t/.34);
+   const r=radiusY(y),pad=.13+.10*Math.sin(Math.PI*t);
+   const rr=mix(r*.56,r+pad/depth,join);
+   points.push(v(s*rr*Math.cos(ang),y,depth*rr*Math.sin(ang)+.025));
+  }
+  return points;
  }
- pos.needsUpdate=true;shell.geometry.setAttribute('color',new pos.constructor(colors,3));shell.geometry.computeVertexNormals();shell.geometry.computeBoundingSphere();
- material.color.setHex(0xffffff);material.vertexColors=true;material.roughness=.96;shell.material=material;
+ function legPath(s,ankle,toe,knee){
+  const a=v(s*.27,-.28,.015),b=v(s*.35,-.66,.035).lerp(knee,.35),c=ankle.clone().lerp(toe,.18),d=toe;
+  b.x=s*clamp(s*b.x,.24,.76);b.y=clamp(b.y,-1.35,-.49);
+  const points=[];
+  for(let j=0;j<=N;j++){const t=j/N,k=1-t;points.push(a.clone().multiplyScalar(k*k*k).addScaledVector(b,3*k*k*t).addScaledVector(c,3*k*t*t).addScaledVector(d,t*t*t))}
+  return points;
+ }
+ function limbR(kind,t){return kind==='arm'?mix(.31,.175,smooth((t-.18)/.82)):mix(.34,.185,smooth((t-.20)/.80))}
+ const rest=specs.map(({kind,s})=>kind==='arm'?armPath(s,.73,-.31):legPath(s,v(s*.46,-1.43,.035),v(s*.51,-1.45,.28),v(s*.42,-.91,.08)));
+ const profile=[];for(let j=0;j<=48;j++){const u=-Math.cos(Math.PI*j/48);profile.push([mid+height*u,radius(u)])}
+ function torsoD(x,y,z){
+  const rr=Math.hypot(x,z/depth),inside=y>=mid-height&&y<=mid+height&&rr<radiusY(y);
+  let best=Infinity;
+  // Signed radial-profile distance (in physical coordinates), including both rounded poles.
+  for(let j=0;j<profile.length-1;j++){
+   const [ay,ar]=profile[j],[by,br]=profile[j+1],dy=by-ay,dr=br-ar;
+   const t=clamp(((y-ay)*dy+(rr-ar)*dr)/(dy*dy+dr*dr));
+   const d=(y-ay-dy*t)**2+(rr-ar-dr*t)**2;if(d<best)best=d;
+  }
+  return (inside?-1:1)*Math.sqrt(best)*depth;
+ }
+ function nearPath(x,y,z,path,kind){
+  let best=Infinity,seg=0,frac=0;
+  for(let j=0;j<N;j++){
+   const a=path[j],b=path[j+1],dx=b.x-a.x,dy=b.y-a.y,dz=b.z-a.z;
+   const u=clamp(((x-a.x)*dx+(y-a.y)*dy+(z-a.z)*dz)/(dx*dx+dy*dy+dz*dz||1));
+   const d=Math.hypot(x-a.x-u*dx,y-a.y-u*dy,z-a.z-u*dz)-limbR(kind,(j+u)/N);
+   if(d<best){best=d;seg=j;frac=u}
+  }
+  return {d:best,seg,frac,t:(seg+frac)/N};
+ }
+ function union(a,b,k){const h=Math.max(k-Math.abs(a-b),0)/k;return Math.min(a,b)-h*h*k*.25}
+ function field(x,y,z){
+  let d=torsoD(x,y,z);
+  for(let k=0;k<rest.length;k++)d=union(d,nearPath(x,y,z,rest[k],specs[k].kind).d,specs[k].kind==='arm'?.27:.30);
+  return d;
+ }
+ function build(){
+  const step=.070,nx=49,ny=59,nz=39,x0=-1.68,y0=-2.10,z0=-1.16,plane=nx*ny,total=plane*nz;
+  const samples=new Float32Array(total);
+  const xyz=id=>{const iz=Math.floor(id/plane),r=id-iz*plane,iy=Math.floor(r/nx),ix=r-iy*nx;return [x0+ix*step,y0+iy*step,z0+iz*step]};
+  for(let z=0;z<nz;z++)for(let y=0;y<ny;y++)for(let x=0;x<nx;x++)samples[x+nx*y+plane*z]=field(x0+x*step,y0+y*step,z0+z*step);
+  const verts=[],indices=[],edges=new Map(),colors=[],weights=[],which=[],segments=[],fractions=[];
+  function vertex(a,b){
+   const lo=Math.min(a,b),hi=Math.max(a,b),key=lo*total+hi;
+   if(edges.has(key))return edges.get(key);
+   const pa=xyz(a),pb=xyz(b),f=clamp(samples[a]/(samples[a]-samples[b])),x=mix(pa[0],pb[0],f),y=mix(pa[1],pb[1],f),z=mix(pa[2],pb[2],f),i=verts.length/3;
+   verts.push(x,y,z);edges.set(key,i);
+   const td=torsoD(x,y,z);let best={d:Infinity},limb=0;
+   for(let k=0;k<rest.length;k++){const r=nearPath(x,y,z,rest[k],specs[k].kind);if(r.d<best.d){best=r;limb=k}}
+   const w=smooth((td-best.d+.10)/.34)*smooth(best.t/.32);
+   which.push(limb);segments.push(best.seg);fractions.push(best.frac);weights.push(w);
+   const patch=(Math.atan2(x,z)/1.13)**2+((y-.045)/.73)**2;
+   const creamMix=(1-smooth((patch-.91)/.16))*(1-w),darkMix=w*smooth((best.t-.76)/.20);
+   colors.push(mix(mix(gold.r,belly.r,creamMix),dark.r,darkMix),mix(mix(gold.g,belly.g,creamMix),dark.g,darkMix),mix(mix(gold.b,belly.b,creamMix),dark.b,darkMix));
+   return i;
+  }
+  function tri(a,b,c,dir){
+   if(a===b||b===c||c===a)return;
+   const i=a*3,j=b*3,k=c*3,ux=verts[j]-verts[i],uy=verts[j+1]-verts[i+1],uz=verts[j+2]-verts[i+2],vx=verts[k]-verts[i],vy=verts[k+1]-verts[i+1],vz=verts[k+2]-verts[i+2];
+   if((uy*vz-uz*vy)*dir[0]+(uz*vx-ux*vz)*dir[1]+(ux*vy-uy*vx)*dir[2]<0)indices.push(a,c,b);else indices.push(a,b,c);
+  }
+  const tets=[[0,5,1,6],[0,1,2,6],[0,2,3,6],[0,3,7,6],[0,7,4,6],[0,4,5,6]];
+  for(let z=0;z<nz-1;z++)for(let y=0;y<ny-1;y++)for(let x=0;x<nx-1;x++){
+   const id=x+nx*y+plane*z,cube=[id,id+1,id+1+nx,id+nx,id+plane,id+plane+1,id+plane+1+nx,id+plane+nx];
+   let mask=0;for(let k=0;k<8;k++)if(samples[cube[k]]<0)mask|=1<<k;if(mask===0||mask===255)continue;
+   for(const tet of tets){
+    const ins=[],outs=[];for(const k of tet){const q=cube[k];(samples[q]<0?ins:outs).push(q)}
+    if(!ins.length||!outs.length)continue;
+    const dir=[0,0,0];
+    for(const id of outs){const p=xyz(id);for(let k=0;k<3;k++)dir[k]+=p[k]/outs.length}
+    for(const id of ins){const p=xyz(id);for(let k=0;k<3;k++)dir[k]-=p[k]/ins.length}
+    if(ins.length===1){tri(...outs.map(b=>vertex(ins[0],b)),dir)}
+    else if(outs.length===1){tri(...ins.map(a=>vertex(a,outs[0])),dir)}
+    else{const a=vertex(ins[0],outs[0]),b=vertex(ins[0],outs[1]),c=vertex(ins[1],outs[0]),d=vertex(ins[1],outs[1]);tri(a,b,c,dir);tri(b,d,c,dir)}
+   }
+  }
+  return {verts:new Float32Array(verts),colors:new Float32Array(colors),indices,weights:new Float32Array(weights),which:new Uint8Array(which),segments:new Uint8Array(segments),fractions:new Float32Array(fractions)};
+ }
+ const mesh=milkfrogTemplate||(milkfrogTemplate=build()),geometry=new Sphere(1,3,2);
+ for(const k of Object.keys(geometry.attributes))geometry.deleteAttribute(k);
+ geometry.setIndex(mesh.indices);geometry.setAttribute('position',new Attr(mesh.verts.slice(),3));geometry.setAttribute('color',new Attr(mesh.colors.slice(),3));geometry.computeVertexNormals();
+ shell.geometry=geometry;material.color.setHex(0xffffff);material.vertexColors=true;material.roughness=.98;shell.material=material;shell.frustumCulled=false;
+ root.userData.orchidDispose=()=>{geometry.dispose();material.dispose()};
  for(const s of [-1,1]){
   const x=s*.246,y=1.12,z=front(y,x);
   const eye=egg(torso,green,x,y,z+.025,.122,.127,.064);eye.rotation.y=s*.39;
@@ -52,102 +141,46 @@ function milkfrog({torso,head,legs,arms},egg){
   egg(torso,0xffffff,x+s*.020-.019,y+.029,z+.108,.015,.015,.009);
  }
  egg(torso,mouth,0,.91,front(.91,0)+.014,.126,.010,.019);
- const updates=[],owned=[shell.geometry,material];
- root.userData.orchidDispose=()=>owned.forEach(resource=>resource.dispose());
- function limb(first,second,tip,size,kind,s){
-  first.clear();second.clear();tip.clear();
-  // A single continuous fabric mesh runs from the hidden attachment to the
-  // rounded fingertip or toe. No individual elbow, knee, glove or shoe meshes.
-  const skin=egg(root,yellow,0,0,0,1,1,1);
-  skin.geometry=new Sphere(1,28,40);owned.push(skin.geometry);skin.frustumCulled=false;
-  const fabric=skin.material.clone();fabric.color.setHex(0xffffff);fabric.vertexColors=true;fabric.roughness=1;skin.material=fabric;owned.push(fabric);
-  const p=skin.geometry.attributes.position,rest=Float32Array.from(p.array),col=new Float32Array(p.count*3),gold=base.clone().setHex(yellow),glove=base.clone().setHex(olive);
-  const v=()=>first.position.clone().set(0,0,0);
-  const a=v(),b=v(),c=v(),d=v(),tangent=v(),axisX=v(),axisZ=v(),prevAxis=v(),local=v(),toe=v(),ankle=v(),inverse=body.quaternion.clone();
-  const ringsMap=new Map();
-  for(let i=0;i<p.count;i++){
-   const t=clamp((rest[i*3+1]+1)/2),key=Math.round(t*100000);
-   if(!ringsMap.has(key))ringsMap.set(key,{t,ids:[],center:v()});ringsMap.get(key).ids.push(i);
-   const k=smooth((t-(kind==='arm'?.76:.78))/.15);
-   col[3*i]=gold.r+(glove.r-gold.r)*k;col[3*i+1]=gold.g+(glove.g-gold.g)*k;col[3*i+2]=gold.b+(glove.b-gold.b)*k;
-  }
-  skin.geometry.setAttribute('color',new p.constructor(col,3));
-  const rings=[...ringsMap.values()].sort((a,b)=>a.t-b.t);
-  function toLocal(point){return local.copy(point).sub(body.position).applyQuaternion(inverse)}
-  function toRoot(point){return point.applyQuaternion(body.quaternion).add(body.position)}
-  function safeRadius(y,pad){return Math.max(radiusY(y-pad),radiusY(y-pad*.5),radiusY(y),radiusY(y+pad*.5),radiusY(y+pad))+pad/depth}
-  function armPose(point){toLocal(point);return {angle:clamp(Math.atan2(local.z/depth,Math.max(.18,s*local.x)),-.15,.96),y:clamp(local.y,-.40,.31)}}
-  function cubic(t,out){const k=1-t;out.copy(a).multiplyScalar(k*k*k).addScaledVector(b,3*k*k*t).addScaledVector(c,3*k*t*t).addScaledVector(d,t*t*t)}
-  function profile(t){
-   // Broad sleeves with gradual taper: no abrupt joint bulges, cuffs or separate hands.
-   const cap=Math.sqrt(Math.max(0,1-Math.pow(2*t-1,10)));
-   return size*cap*(kind==='arm'?1.04-.31*t:1.04-.46*t+.16*Math.exp(-((t-.87)**2)/.012));
-  }
-  updates.push(()=>{
-   inverse.copy(body.quaternion).invert();
-   if(kind==='arm'){
-    const hand=armPose(tip.position),elbow=armPose(second.position);
-    const angleEnd=clamp(hand.angle*.75+elbow.angle*.25,-.15,.96),yEnd=clamp(hand.y*.78+elbow.y*.22-.08,-.46,.24);
-    for(const ring of rings){
-     const {t,center}=ring;ring.rad=profile(t);
-     const angle=angleEnd*smooth(t),y=.72+(yEnd-.72)*t;
-     const pad=ring.rad+.045;
-     const surface=safeRadius(y,pad);
-     // The upper sleeve is sewn into the suit; the remaining fabric follows
-     // the inflated outer surface, never taking a chord through the belly.
-     const join=smooth(t/.23),rr=radiusY(y)*.77*(1-join)+surface*join;
-     center.set(s*rr*Math.cos(angle),y,depth*rr*Math.sin(angle)+.025);toRoot(center);
-    }
-   }else{
-    a.set(s*.335,-.32,.025);toRoot(a);
-    ankle.copy(tip.position);ankle.x=s*Math.max(.30,s*ankle.x);ankle.y=Math.max(.17,ankle.y);
-    toe.set(0,0,.28).applyQuaternion(tip.quaternion);d.copy(ankle).add(toe);d.x=s*Math.max(.30,s*d.x);d.y=Math.max(.17,d.y);
-    b.copy(a).lerp(second.position,.60);b.x=s*Math.max(.31,s*b.x);b.y=Math.max(.21,b.y);
-    c.copy(ankle);c.y=Math.max(.17,c.y+.04);
-    for(const ring of rings){const {t,center}=ring;ring.rad=profile(t);cubic(t,center);center.y=Math.max(ring.rad+.025,center.y)}
-   }
-   // Parallel transport the cross-section so it cannot flip at the elbow or knee.
-   prevAxis.set(0,0,0);
-   for(let j=0;j<rings.length;j++){
-    const {center,ids,t,rad}=rings[j];
-    tangent.copy(rings[Math.min(j+1,rings.length-1)].center).sub(rings[Math.max(j-1,0)].center);
-    if(tangent.lengthSq()<1e-10)tangent.set(0,-1,0);tangent.normalize();
-    if(j===0){axisX.set(1,0,0);if(Math.abs(tangent.x)>.90)axisX.set(0,0,1)}else axisX.copy(prevAxis);
-    axisX.addScaledVector(tangent,-axisX.dot(tangent));
-    if(axisX.lengthSq()<1e-10){axisX.set(0,0,1);axisX.addScaledVector(tangent,-axisX.dot(tangent))}
-    axisX.normalize();prevAxis.copy(axisX);axisZ.crossVectors(axisX,tangent).normalize();
-    const denom=Math.sqrt(Math.max(0,1-(2*t-1)**2));
-    for(const i of ids){
-     const x=denom>1e-6?rest[i*3]/denom*rad:0,z=denom>1e-6?rest[i*3+2]/denom*rad:0;
-     p.setXYZ(i,center.x+axisX.x*x+axisZ.x*z,center.y+axisX.y*x+axisZ.y*z,center.z+axisX.z*x+axisZ.z*z);
-    }
-   }
-   p.needsUpdate=true;skin.geometry.computeVertexNormals();
-   // Sphere UVs duplicate the seam. Average their normals to remove the
-   // artificial seam highlight, including the rounded tips.
-   const normal=skin.geometry.attributes.normal;
-   for(const {ids} of rings){
-    const firstId=ids[0],lastId=ids[ids.length-1];
-    if(ids.length<2)continue;
-    if(firstId===lastId)continue;
-    const nx=normal.getX(firstId)+normal.getX(lastId),ny=normal.getY(firstId)+normal.getY(lastId),nz=normal.getZ(firstId)+normal.getZ(lastId),len=Math.hypot(nx,ny,nz)||1;
-    normal.setXYZ(firstId,nx/len,ny/len,nz/len);normal.setXYZ(lastId,nx/len,ny/len,nz/len);
-   }
-   normal.needsUpdate=true;
-  });
- }
- for(const {s,thigh,calf,shoe} of legs)limb(thigh,calf,shoe,.275,'leg',s);
- for(const {s,sleeve,fore,hand} of arms)limb(sleeve,fore,hand,.215,'arm',s);
- const updateWorld=root.updateMatrixWorld;
- const bound=body.position.clone();
+ const inv=body.quaternion.clone(),local=v(),p=v(),r0=v(),r1=v(),delta=v(),axisA=v(),axisB=v(),bound=v();
+ const pos=geometry.attributes.position,updateWorld=root.updateMatrixWorld;
+ function toLocal(point){return point.clone().sub(body.position).applyQuaternion(inv)}
  root.updateMatrixWorld=function(force){
-  // During a stumble or fall the larger suit must stay above the floor.
   let bottom=Infinity;
-  for(let j=0;j<pos.count;j+=3){bound.set(pos.getX(j),pos.getY(j),pos.getZ(j)).applyQuaternion(body.quaternion);bottom=Math.min(bottom,bound.y)}
+  // The torso alone remains above the floor even during the original fall pose.
+  for(let j=0;j<profile.length;j++){const [y,r]=profile[j];for(let k=0;k<12;k++){const ang=k*Math.PI/6;bound.set(r*Math.cos(ang),y,r*depth*Math.sin(ang)).applyQuaternion(body.quaternion);bottom=Math.min(bottom,bound.y)}}
   body.position.y=Math.max(body.position.y,.04-bottom);
-  for(const update of updates)update();return updateWorld.call(this,force);
+  inv.copy(body.quaternion).invert();
+  const posed=specs.map(({kind,s,rig})=>{
+   if(kind==='arm'){
+    const h=toLocal(rig.hand.position),e=toLocal(rig.fore.position);
+    const angle=clamp(Math.atan2(h.z/depth,Math.max(.18,s*h.x))*.75+Math.atan2(e.z/depth,Math.max(.18,s*e.x))*.25,-.18,.96);
+    return armPath(s,angle,clamp(h.y*.78+e.y*.22-.08,-.47,.15));
+   }
+   const ankle=toLocal(rig.shoe.position),knee=toLocal(rig.calf.position);
+   ankle.x=s*clamp(s*ankle.x,.30,1.12);ankle.y=clamp(ankle.y,-1.67,-.66);ankle.z=clamp(ankle.z,-.45,.60);
+   const toe=ankle.clone().add(v(s*.035,-.025,.25));
+   return legPath(s,ankle,toe,knee);
+  });
+  const transforms=rest.map((path,k)=>Array.from({length:N},(_,j)=>{
+   axisA.copy(path[j+1]).sub(path[j]).normalize();axisB.copy(posed[k][j+1]).sub(posed[k][j]).normalize();
+   const q=body.quaternion.clone().identity();if(axisA.lengthSq()>.5&&axisB.lengthSq()>.5)q.setFromUnitVectors(axisA,axisB);
+   return q;
+  }));
+  for(let i=0;i<pos.count;i++){
+   const ix=i*3,w=mesh.weights[i];p.set(mesh.verts[ix],mesh.verts[ix+1],mesh.verts[ix+2]);
+   if(w>.0001){
+    const k=mesh.which[i],j=mesh.segments[i],f=mesh.fractions[i];
+    r0.copy(rest[k][j]).lerp(rest[k][j+1],f);r1.copy(posed[k][j]).lerp(posed[k][j+1],f);
+    delta.copy(p).sub(r0).applyQuaternion(transforms[k][j]).add(r1);p.lerp(delta,w);
+   }
+   bound.copy(p).applyQuaternion(body.quaternion).add(body.position);
+   if(bound.y<.035){bound.y=.035;p.copy(bound).sub(body.position).applyQuaternion(inv)}
+   pos.setXYZ(i,p.x,p.y,p.z);
+  }
+  pos.needsUpdate=true;geometry.computeVertexNormals();return updateWorld.call(this,force);
  };
 }
+
 const root=document.getElementById('orchid-wardrobe');
 if(root){
  const shirt='<svg viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3 3 6 1 11l5 2 2-3v11h8V10l2 3 5-2-2-5-5-3a4 4 0 0 1-8 0Z"/></svg>';
