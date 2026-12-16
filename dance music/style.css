@@ -499,7 +499,7 @@ dialog:has(.orchid-profile){max-height:calc(100dvh - 32px);overflow:auto;overscr
 
 /* Privacy policy access before collection and from the homepage. */
 #orchid-welcome .welcome-policy-link{color:#58456e;text-decoration:underline;text-underline-offset:3px;font-size:12px;overflow-wrap:anywhere}
-#orchid-game-credit .orchid-policy-nav{display:flex;justify-content:center;flex-wrap:wrap;gap:8px 14px;margin:9px auto 0;font-size:11px;letter-spacing:0}
+#orchid-game-credit .orchid-policy-nav{position:static;inset:auto;transform:none;width:100%;height:auto;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;white-space:normal;gap:8px 14px;margin:9px auto 0;font-size:11px;letter-spacing:0}
 #orchid-game-credit .orchid-policy-nav a{color:#777082;text-decoration:underline;text-underline-offset:3px}
 
 /* Highest timing judgement, contained on small mobile screens. */
