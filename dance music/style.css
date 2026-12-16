@@ -551,3 +551,19 @@ dialog:has(.orchid-profile){max-height:calc(100dvh - 32px);overflow:auto;overscr
 @media(prefers-reduced-motion:reduce){#orchid-sponsor .sponsor-glass-action,#orchid-sponsor .sponsor-glass-action::before{transition:none}}
 
 #original-lyric{grid-column:1/-1;align-self:stretch;text-align:center;color:#6f657a;font-size:13px;font-weight:600;line-height:1.6;padding:5px 10px;min-height:25px;overflow-wrap:anywhere}#original-lyric[hidden]{display:none}
+
+/* Music creator credits: visible on every song surface. */
+.glass .song-artist{display:block;margin:3px 7% 0;font-size:clamp(10px,calc(var(--size)*.036),15px);line-height:1.25;white-space:normal;overflow-wrap:anywhere;font-weight:550;color:var(--gray,#64606a)}
+.glass strong{padding:0 7%;overflow-wrap:anywhere;line-height:1.12}
+.row>button:first-child,.info,.info>div,.hud-song{min-width:0}
+.song-list-name{display:flex;flex:1;min-width:0;flex-direction:column;align-items:flex-start;gap:3px;text-align:left}
+.song-list-name strong{width:100%;overflow-wrap:anywhere;line-height:1.2}
+.song-list-name .song-artist{font-size:11px;color:var(--gray);line-height:1.2;overflow-wrap:anywhere}
+.info>div{max-width:100%;white-space:normal}
+.info b,.info small{overflow-wrap:anywhere;line-height:1.2}
+.hud-song{flex:1}.hud-song strong{display:block;line-height:1.1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#hud .hud-song .song-artist{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#hud .score-stack,#hud button,#hud .art{flex:none}
+.result-song-artist{margin:4px 0 8px!important;font-size:13px;color:var(--gray);text-align:center;overflow-wrap:anywhere}
+@media(max-width:800px){.song-list-name .song-artist{font-size:10px}.glass .song-artist{font-size:12px}.info small{font-size:11px}}
+@media(max-height:560px){#hud .hud-song .song-artist{display:block;font-size:9px}#hud .hud-song small:not(.song-artist){display:none}}

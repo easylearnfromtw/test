@@ -1,5 +1,7 @@
 # ORCHID ORIGINAL — lyrics and score notes
 
+Artist: ORCHLD ASOCIATION
+
 Original lyrics and music for the 128-beat game editions. Synthetic formant vocal, not human-recorded singing. No third-party recordings or samples.
 
 ## orientation

@@ -5,7 +5,7 @@
  const TITLE='ORトウオン · 節奏舞台';
  function message(result){
   const level=({EASY:'簡單',NORMAL:'中等',HARD:'困難'})[result.difficulty]||result.difficulty;
-  return '剛在 ORトウオン 挑戰了《'+result.song+'》！\n'+level+'難度 · '+Number(result.score).toLocaleString('zh-TW')+' 分 · '+result.grade+' 級\n最大連擊 '+result.combo+'，命中率 '+result.hitRate+'%\n\n推薦你也來玩！30 首舞曲、三種難度，一起挑戰更高分！\n'+GAME;
+  return '剛在 ORトウオン 挑戰了《'+result.song+'》'+(result.artist?' — '+result.artist:'')+'！\n'+level+'難度 · '+Number(result.score).toLocaleString('zh-TW')+' 分 · '+result.grade+' 級\n最大連擊 '+result.combo+'，命中率 '+result.hitRate+'%\n\n推薦你也來玩！100 首舞曲、三種難度，一起挑戰更高分！\n'+GAME;
  }
  function destinations(text){return {threads:'https://www.threads.com/intent/post?text='+encodeURIComponent(text),line:'https://line.me/R/share?text='+encodeURIComponent(text),lineWeb:'https://social-plugins.line.me/lineit/share?url='+encodeURIComponent(GAME)+'&text='+encodeURIComponent(text.replace(GAME,'').trim())}}
  function payload(result,file){const data={title:TITLE,text:message(result)};if(file)data.files=[file];return data}

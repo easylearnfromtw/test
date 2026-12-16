@@ -1,6 +1,6 @@
 /* ORCHID original music: manually authored lyrics, notes and synthesis; no external audio samples. */
 const originalTracks=[
-{id:30,title:"orientation",genre:"New York",bpm:148,artist:"ORCHID",key:"F# minor",style:0,
+{id:30,title:"orientation",genre:"New York",bpm:148,artist:"ORCHLD ASOCIATION",key:"F# minor",style:0,
  chords:[[42,57,61,64],[38,54,57,61],[45,57,61,64],[40,56,59,64],[47,59,62,66],[38,54,57,62],[42,57,61,66],[40,56,59,64]],
  verse:[[66,66,69,64,66,61,64,69],[64,66,69,71,69,66,64,61],[66,64,66,69,71,69,64,66],[64,64,61,66,64,69,68,66]],
  hook:[[73,71,69,66,69,71,73,76],[76,73,71,69,66,69,71,73],[69,71,73,71,69,66,64,66],[68,69,71,73,71,69,68,66]],
@@ -19,7 +19,7 @@ const originalTracks=[
  ["ここから始まる　僕らの未来","ko ko ka ra ha ji ma ru bo ku ra no mi ra i"],
  ["Turn every doubt into sparks when I run","tern ev ri daut in tu sparks wen ai ran"],
  ["We make our dawn; we don't wait for the sun","wi meik aur don wi dont weit for dha san"]]},
-{id:31,title:"Horizon",genre:"Rock",bpm:96,artist:"ORCHID",key:"D minor",style:1,
+{id:31,title:"Horizon",genre:"Rock",bpm:96,artist:"ORCHLD ASOCIATION",key:"D minor",style:1,
  chords:[[38,53,57,60],[34,53,57,62],[41,53,60,64],[36,52,55,60],[43,55,58,62],[34,53,57,62],[38,53,57,62],[33,52,55,61]],
  verse:[[62,65,64,62,57,60,62,65],[65,67,65,64,62,60,57,62],[65,64,62,60,58,60,62,65],[62,60,58,57,60,62,61,62]],
  hook:[[69,67,65,62,65,67,70,69],[72,70,69,65,67,65,64,62],[69,70,72,69,67,65,67,69],[65,67,69,65,62,64,61,62]],
@@ -38,7 +38,7 @@ const originalTracks=[
  ["君のいない日も　僕は生きるから","ki mi no i na i hi mo bo ku wa i ki ru ka ra"],
  ["Beyond the horizon, a thread of light","bi yond dha ho rai zon a thred ov lait"],
  ["I carry the ache but I walk through the night","ai ka ri dhi eik bat ai wok thru dha nait"]]},
-{id:32,title:"Fiction",genre:"Old Tokyo",bpm:108,artist:"ORCHID",key:"E major / C# minor",style:2,
+{id:32,title:"Fiction",genre:"Old Tokyo",bpm:108,artist:"ORCHLD ASOCIATION",key:"E major / C# minor",style:2,
  chords:[[40,56,59,63],[44,56,59,64],[45,56,61,64],[42,54,57,61],[49,56,59,64],[45,57,61,64],[47,57,59,66],[40,56,59,63]],
  verse:[[64,66,68,66,64,63,59,64],[68,66,64,63,64,66,68,71],[64,63,59,61,64,66,64,63],[61,64,66,68,66,64,63,64]],
  hook:[[71,73,71,68,69,68,66,64],[68,71,73,71,68,66,68,71],[76,73,71,68,69,68,66,64],[66,68,71,69,68,66,63,64]],

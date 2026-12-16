@@ -241,7 +241,7 @@
   },
   {
     "title": "orientation",
-    "artist": "ORCHID",
+    "artist": "ORCHLD ASOCIATION",
     "masterId": "orchid-original-30",
     "source": "original-scores.js",
     "license": "Original composition for ORCHID; no third-party recording or samples",
@@ -251,7 +251,7 @@
   },
   {
     "title": "Horizon",
-    "artist": "ORCHID",
+    "artist": "ORCHLD ASOCIATION",
     "masterId": "orchid-original-31",
     "source": "original-scores.js",
     "license": "Original composition for ORCHID; no third-party recording or samples",
@@ -261,7 +261,7 @@
   },
   {
     "title": "Fiction",
-    "artist": "ORCHID",
+    "artist": "ORCHLD ASOCIATION",
     "masterId": "orchid-original-32",
     "source": "original-scores.js",
     "license": "Original composition for ORCHID; no third-party recording or samples",
@@ -279,7 +279,7 @@
     "licenseEvidence": "Free Music Archive album page states tracks are licensed CC0 1.0 Universal",
     "url": "https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/aLz3thRkUmkxPw6LbtywSP3w6Za9uRmb9KfES1YN.mp3",
     "genre": "Sport",
-    "bpm": 136.0,
+    "bpm": 136,
     "sourceSHA256": "4fde9aaa55d3cb553e1088e94de7ff603c0a50a9840120fae01b58e97e3ffc9c",
     "id": 33
   },
@@ -293,7 +293,7 @@
     "licenseEvidence": "Free Music Archive album page states tracks are licensed CC0 1.0 Universal",
     "url": "https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/aTgsd1WjzSdfNuoa07rHlP2FDzLVyTgKFDJGTHo1.mp3",
     "genre": "Sport",
-    "bpm": 152.0,
+    "bpm": 152,
     "sourceSHA256": "9f168782b6e97fdde20f448927edc0181fda444c7a29e38c851dd52aa3cc91b5",
     "id": 34
   },
@@ -517,7 +517,7 @@
     "licenseEvidence": "Free Music Archive album page states tracks are licensed CC0 1.0 Universal",
     "url": "https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/52htwBAJTL1HZI5L59sDRvSw0r7k67A3UL1eL0iD.mp3",
     "genre": "Sport",
-    "bpm": 136.0,
+    "bpm": 136,
     "sourceSHA256": "5fc6daf9499bd7e0ebf07bf10eab3e8237ed8634d1949cf3785d420ee4adc418",
     "id": 50
   },
@@ -713,7 +713,7 @@
     "licenseEvidence": "Free Music Archive album page states tracks are licensed CC0 1.0 Universal",
     "url": "https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/xgPDD1RUD3kgHDiLjG63jiCURl76qCPavLmuDxLV.mp3",
     "genre": "Rock",
-    "bpm": 152.0,
+    "bpm": 152,
     "sourceSHA256": "da1f43228ea243612ebc533a8b9f8cdaa153dbcd72d954f55b0447d6c1c52924",
     "id": 64
   },
@@ -1175,7 +1175,7 @@
     "licenseEvidence": "Free Music Archive album page states tracks are licensed CC0 1.0 Universal",
     "url": "https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/s9SdpGE9XkR8ndJ8lbYY3IcoItIzidADzaQ7jazS.mp3",
     "genre": "Crooner",
-    "bpm": 136.0,
+    "bpm": 136,
     "sourceSHA256": "0dcdffd887d10d7bbde27765bc06802e1862e5409b9e375d92cdcb5021f6ce1b",
     "id": 97
   },

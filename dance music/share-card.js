@@ -59,7 +59,7 @@
   c.shadowColor='#f1c9ff';c.shadowBlur=21;text('ORトウオン',540,114,82,'#fff6f4','700','center','Georgia, "Hiragino Kaku Gothic ProN", sans-serif');c.shadowBlur=0;
   text('O R C H I D',540,173,20,'#f0dff4','500');spark(835,55,19);spark(238,187,9);
   glass(228,415,624,72,20);text('››    分享成績    ‹‹',540,451,38,'#fff2f7','700');
-  text(data.song,540,522,43,'#f9e7f8','600');text(String(data.bpm)+' BPM  ·  '+data.genre,540,562,22,'#ded1e9','500');
+  text(data.song,540,522,43,'#f9e7f8','600');text([data.artist,String(data.bpm)+' BPM',data.genre].filter(Boolean).join('  ·  '),540,562,22,'#ded1e9','500','center','system-ui, sans-serif',900);
   const scoreGrad=grad(0,595,0,735,[[0,'#fffaf2'],[.63,'#ffe8f5'],[1,glow]]);
   c.save();c.shadowColor='#f7c3ef';c.shadowBlur=30;text(Number(data.score).toLocaleString('en-US'),540,661,146,scoreGrad,'italic 700','center','Georgia, serif',940);c.restore();
   c.save();c.translate(540,662);c.rotate(-.10);c.strokeStyle='#f5d0ed8a';c.lineWidth=3;c.beginPath();c.ellipse(0,0,475,108,0,.05,2.85);c.stroke();c.restore();
