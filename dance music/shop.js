@@ -95,27 +95,27 @@ function render(keepArtwork=false){
 }
 function finishOpening(token){
  if(token!==openSerial||!dialog?.open)return;
- dialog.classList.remove('arcade-opening');dialog.querySelector('.arcade-morph')?.remove();opening=false;
+ dialog.classList.remove('arcade-opening');dialog.querySelector('.arcade-morph')?.remove();originButton?.classList.remove('arcade-origin-hidden');opening=false;
  dialog.querySelector('.arcade-cabinet').inert=false;dialog.querySelector('[data-arcade-action]')?.focus({preventScroll:true})
 }
 function transition(from){
  const token=++openSerial;
  const cabinet=dialog.querySelector('.arcade-cabinet');
  if(reduce()){cabinet.inert=false;return}
- opening=true;cabinet.inert=true;dialog.classList.add('arcade-opening');
+ opening=true;cabinet.inert=true;dialog.classList.add('arcade-opening');originButton?.classList.add('arcade-origin-hidden');
  const r=from||{left:innerWidth/2-36,top:innerHeight/2-36,width:72,height:72};
  const size=Math.max(36,Math.min(96,r.height)),cx=r.left+r.width/2,cy=r.top+r.height/2,dx=cx-innerWidth/2,dy=cy-innerHeight/2;
  const fill=2*Math.hypot(innerWidth/2+Math.abs(dx),innerHeight/2+Math.abs(dy))/size+1;
  const orb=document.createElement('div');orb.className='arcade-morph';orb.setAttribute('aria-hidden','true');
- orb.style.setProperty('--orb-size',size+'px');orb.style.setProperty('--orb-dx',dx+'px');orb.style.setProperty('--orb-dy',dy+'px');orb.style.setProperty('--orb-cover',String(fill));
+ orb.style.setProperty('--orb-size',size+'px');orb.style.setProperty('--orb-start-x',String(Math.max(1,r.width/size)));orb.style.setProperty('--orb-start-y',String(Math.max(.8,r.height/size)));orb.style.setProperty('--orb-dx',dx+'px');orb.style.setProperty('--orb-dy',dy+'px');orb.style.setProperty('--orb-cover',String(fill));
  orb.style.setProperty('--orb-end',String(Math.min(innerWidth*.75,400)/size));
  orb.innerHTML='<span class="arcade-morph-face"><i></i><i></i></span>';
  dialog.append(orb);orb.addEventListener('animationend',e=>{if(e.target===orb)finishOpening(token)});setTimeout(()=>finishOpening(token),2400);
 }
-function open(){
+function open(event){
  if(window.orchidWelcome?.ready===false)return false;
  if(dialog?.open||opening)return true;
- originButton=document.activeElement?.closest?.('button')||document.querySelector('#orchid-shop-entry button');
+ originButton=event?.currentTarget?.closest?.('button')||document.activeElement?.closest?.('button')||document.querySelector('#orchid-shop-entry button');
  const from=originButton?.getBoundingClientRect();
  load();message='';tab='outfits';cursor=0;
  if(!dialog){dialog=document.createElement('dialog');dialog.id='orchid-shop-dialog';dialog.setAttribute('aria-label','街機商城');document.body.append(dialog);
@@ -148,7 +148,7 @@ function open(){
   if(Math.max(Math.abs(j.dx),Math.abs(j.dy))>=12){joystickSuppressUntil=performance.now()+250;if(Math.abs(j.dx)>=Math.abs(j.dy))navigate(j.dx<0?-1:1);else switchCategory(j.dy<0?1:-1)}
  };
  dialog.addEventListener('pointerup',e=>release(e,false));dialog.addEventListener('pointercancel',e=>release(e,true));dialog.addEventListener('lostpointercapture',e=>release(e,true));
- dialog.addEventListener('close',()=>{openSerial++;opening=false;joy=null;dialog.classList.remove('arcade-opening');dialog.querySelector('.arcade-morph')?.remove();document.documentElement.classList.remove('arcade-active');if(originButton?.isConnected)originButton.focus({preventScroll:true})});
+ dialog.addEventListener('close',()=>{openSerial++;opening=false;joy=null;dialog.classList.remove('arcade-opening');dialog.querySelector('.arcade-morph')?.remove();document.documentElement.classList.remove('arcade-active');originButton?.classList.remove('arcade-origin-hidden');if(originButton?.isConnected)originButton.focus({preventScroll:true})});
  }
  buildCabinet();document.documentElement.classList.add('arcade-active');dialog.showModal();render();transition(from);return true;
 }

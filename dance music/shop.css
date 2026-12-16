@@ -89,3 +89,19 @@ html.arcade-active{overflow:hidden}
 @keyframes arcade-cabinet-in{0%,74%{opacity:0;transform:scale(.94)}85%{opacity:1;transform:scale(1.035)}100%{opacity:1;transform:scale(1)}}
 @media(max-height:660px){.arcade-stage{padding-top:max(5px,env(safe-area-inset-top));padding-bottom:max(5px,env(safe-area-inset-bottom))}.arcade-marquee{min-height:53px}.arcade-brow{height:10px}.arcade-crt{min-height:250px;padding:7px}.arcade-overview{min-height:160px}.arcade-product-art{height:clamp(100px,24dvh,160px)}.arcade-deck{min-height:100px}.arcade-footer{height:27px}}
 @media(prefers-reduced-motion:reduce){.arcade-morph,.arcade-cabinet{animation:none!important}.joy-stick{transition:none}}
+
+/* Preserve the original lobby until the mascot actually covers it. */
+.arcade-origin-hidden{visibility:hidden!important}
+#orchid-shop-dialog.arcade-opening::backdrop{animation:arcade-backdrop-in 2.12s linear both}
+#orchid-shop-dialog.arcade-opening .arcade-stage{animation:arcade-stage-in 2.12s linear both}
+@keyframes arcade-backdrop-in{0%,70%{background:transparent;backdrop-filter:none}78%,100%{background:#17182b;backdrop-filter:none}}
+@keyframes arcade-stage-in{0%,70%{opacity:0}78%,100%{opacity:1}}
+@keyframes arcade-orb-transform{
+ 0%{transform:translate(var(--orb-dx),var(--orb-dy)) scale(var(--orb-start-x,1),var(--orb-start-y,1));opacity:1;border-radius:20%;background:#f8f3f7}
+ 12%,55%{transform:translate(var(--orb-dx),var(--orb-dy)) scale(1);opacity:1;border-radius:50%}
+ 72%{transform:translate(0,0) scale(var(--orb-cover));opacity:1;border-radius:50%}
+ 82%{transform:translate(0,0) scale(var(--orb-cover));opacity:1;background:#e9e0ee}
+ 95%{transform:translate(0,0) scale(var(--orb-end));opacity:.25;border-radius:13%;background:#8a73a6}
+ 100%{transform:translate(0,0) scale(var(--orb-end));opacity:0;border-radius:13%}
+}
+@keyframes arcade-orb-face{0%,4%{transform:translateX(0);opacity:0}12%{transform:translateX(0);opacity:1}24%,31%{transform:translateX(-15%);opacity:1}42%,49%{transform:translateX(15%);opacity:1}58%,67%{transform:translateX(0);opacity:1}73%,100%{opacity:0}}
