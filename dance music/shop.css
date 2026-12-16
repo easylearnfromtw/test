@@ -123,3 +123,24 @@ html.arcade-active{overflow:hidden}
 @keyframes arcade-return-stage{0%{opacity:1}68%,100%{opacity:0}}
 @keyframes arcade-cabinet-return{0%{transform:translate(0,0) scale(1);opacity:1}76%{opacity:1}100%{transform:translate(var(--close-x),var(--close-y)) scale(var(--close-sx),var(--close-sy));opacity:0}}
 @keyframes arcade-return-button-in{0%,72%{opacity:0;transform:scale(.96)}100%{opacity:1;transform:scale(1)}}
+
+/* Every costume starts still; only a successfully revealed portrait dances. */
+.arcade-product-art--dance{isolation:isolate}
+.arcade-product-art--dance .shop-art{position:relative;z-index:1;width:91%;height:93%;transform-origin:50% 83%}
+.arcade-product-art--dance:after{content:'';position:absolute;left:50%;bottom:5%;width:36%;height:8%;border-radius:50%;background:#31596a;opacity:0;filter:blur(5px);transform:translateX(-50%);pointer-events:none;z-index:0}
+.arcade-product-art--dance.arcade-dance-ready .shop-art{animation:arcade-dance-step 2s linear infinite;will-change:transform}
+.arcade-product-art--dance.arcade-dance-ready:after{animation:arcade-dance-shadow 2s linear infinite}
+#orchid-shop-dialog.arcade-opening .arcade-dance-ready .shop-art,#orchid-shop-dialog.arcade-opening .arcade-dance-ready:after,#orchid-shop-dialog.arcade-closing .arcade-dance-ready .shop-art,#orchid-shop-dialog.arcade-closing .arcade-dance-ready:after{animation-play-state:paused}
+@keyframes arcade-dance-step{
+ 0%,100%{transform:translate(0,0) rotate(0) scale(1,1);animation-timing-function:ease-out}
+ 12.5%,62.5%{transform:translate(-5%,-3%) rotate(-5deg) scale(.99,1.025);animation-timing-function:ease-in-out}
+ 25%,75%{transform:translate(0,0) rotate(0) scale(1.035,.975);animation-timing-function:ease-out}
+ 37.5%,87.5%{transform:translate(5%,-3%) rotate(5deg) scale(.99,1.025);animation-timing-function:ease-in-out}
+ 50%{transform:translate(0,0) rotate(0) scale(1.035,.975);animation-timing-function:ease-out}
+}
+@keyframes arcade-dance-shadow{
+ 0%,25%,50%,75%,100%{transform:translateX(-50%) scale(1);opacity:.19;animation-timing-function:ease-out}
+ 12.5%,62.5%{transform:translateX(-63%) scale(.83);opacity:.11;animation-timing-function:ease-in-out}
+ 37.5%,87.5%{transform:translateX(-37%) scale(.83);opacity:.11;animation-timing-function:ease-in-out}
+}
+@media(prefers-reduced-motion:reduce){.arcade-product-art--dance.arcade-dance-ready .shop-art,.arcade-product-art--dance.arcade-dance-ready:after{animation:none;will-change:auto}}

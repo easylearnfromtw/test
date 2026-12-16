@@ -79,8 +79,9 @@ function render(keepArtwork=false){
   if(overview.dataset.key!==key){overview.innerHTML='<form class="shop-form arcade-name-form"><h3>改名卡</h3><label for="shop-name">新的暱稱（最多 7 字）</label><input id="shop-name" autocomplete="off" required placeholder="輸入新的暱稱"><small>暱稱僅在本次遊玩期間使用。</small><button type="submit" class="shop-use">'+FREE+' · 使用</button></form>';const input=overview.querySelector('input');input.value=window.orchidWelcome?.profile?.nickname||''}
   action='使用';
  }else if(o){
-  if(!(keepArtwork&&overview.dataset.key===key)){
-   overview.innerHTML='<div class="arcade-product-art">'+art+'</div><div class="arcade-product-info"><small class="arcade-role-label"></small><h3></h3><span class="arcade-price"></span></div>';
+  if(!((keepArtwork||tab==='outfits')&&overview.dataset.key===key)){
+   const dance=tab==='outfits'?' arcade-product-art--dance':'';
+   overview.innerHTML='<div class="arcade-product-art'+dance+'">'+art+'</div><div class="arcade-product-info"><small class="arcade-role-label"></small><h3></h3><span class="arcade-price"></span></div>';
   }
   overview.querySelector('.arcade-role-label').textContent=desc;
   overview.querySelector('h3').textContent=title;

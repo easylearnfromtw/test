@@ -3,8 +3,14 @@
 let serial=0,scheduled=false;
 const pending=new WeakMap();
 function begin(el,sharp){
- const finish=()=>{if(el.isConnected)el.classList.add('portrait-complete')};
- sharp.addEventListener('animationend',finish,{once:true});
+ let finished=false;
+ const finish=()=>{
+  if(finished||!el.isConnected)return;
+  finished=true;el.classList.add('portrait-complete');
+  const dance=el.closest('.arcade-product-art--dance');
+  if(dance&&dance.contains(sharp))dance.classList.add('arcade-dance-ready');
+ };
+ sharp.addEventListener('animationend',e=>{if(e.target===sharp&&e.animationName==='portrait-center-reveal')finish()});
  requestAnimationFrame(()=>requestAnimationFrame(()=>{if(!el.isConnected)return;el.classList.add('portrait-reveal');setTimeout(finish,1050)}))
 }
 function decode(img){return typeof img.decode==='function'?img.decode():new Promise((ok,fail)=>{if(img.complete){img.naturalWidth?ok():fail();return}img.addEventListener('load',ok,{once:true});img.addEventListener('error',fail,{once:true})})}
