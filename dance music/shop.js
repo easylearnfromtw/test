@@ -24,33 +24,135 @@ function chooseOutfit(id){
 function artMarkup(art,id){const prefix='shop-'+id+'-';return art.replace(/id="([^"]+)"/g,(_,v)=>'id="'+prefix+v+'"').replace(/url\(#([^)]+)\)/g,(_,v)=>'url(#'+prefix+v+')').replace(/href="#([^"]+)"/g,(_,v)=>'href="#'+prefix+v+'"')}
 const icon=type=>type==='rename'?'<svg viewBox="0 0 48 48" fill="none"><rect x="6" y="10" width="36" height="28" rx="7" fill="#e8dcee" stroke="#b9a1c6"/><path d="M13 19h15M13 25h12M28 31l9-9 3 3-9 9-4 1z" stroke="#826d98" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>':type==='avatar'?avatarHTML('pink','none'):avatarHTML('blue','gold');
 const items=[['rename','改名卡','更換本次遊玩暱稱'],['avatar','改頭像卡','選擇專屬預設頭像'],['frame','頭像框','替頭像加上收藏外框']];
-function render(){
+
+let cursor=0,opening=false,originButton=null,openSerial=0,joy=null,joystickSuppressUntil=0;
+const reduce=()=>window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function entries(){
+ if(tab==='outfits')return window.orchidWardrobe?.items()||[];
+ if(tab==='items')return items.map(([id,name,desc])=>({id,name,desc}));
+ if(tab==='avatar')return avatars;
+ if(tab==='frame')return frames;
+ return [];
+}
+function setTab(next){tab=next;cursor=0;message='';render()}
+function navigate(dir){
+ const list=entries();if(!list.length)return;
+ cursor=(cursor+dir+list.length)%list.length;message='';render();
+}
+function switchCategory(dir){
+ if(tab==='outfits'||tab==='items')setTab(tab==='outfits'?'items':'outfits');
+ else setTab('items');
+}
+function toggleRole(){if(tab!=='outfits')return;role=role==='main'?'backup':'main';message='';render()}
+function activate(){
+ const o=entries()[cursor];if(!o)return;
+ if(tab==='outfits'){message=chooseOutfit(o.id)?'已穿戴 '+o.name:'未完成購買或穿戴。';render(true)}
+ else if(tab==='items')setTab(o.id);
+ else if(tab==='avatar'||tab==='frame'){
+  const ok=tab==='avatar'?changeAvatar(o.id):changeFrame(o.id);
+  message=ok?'已套用 '+o.name:'已套用，無法保存本機設定。';render(true)
+ }
+}
+function buildCabinet(){
+ dialog.innerHTML='<div class="arcade-stage"><div class="arcade-floor" aria-hidden="true"></div><section class="arcade-cabinet" aria-label="街機商城"><div class="arcade-marquee"><span class="arcade-stars" aria-hidden="true">✦</span><div><small>ORCHID · ORトウオン</small><h2>ORCADE SHOP</h2></div><button class="arcade-close" data-shop="close" aria-label="關閉商城">×</button></div><div class="arcade-brow" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div><div class="arcade-bezel"><div class="arcade-crt"><div class="arcade-hud"><span class="arcade-live"><i></i> <span data-arcade-mode></span></span><span class="arcade-credit"><b>H</b> <span data-arcade-coins>0</span></span></div><div class="arcade-tabs"><button data-shop="outfits">玩偶服</button><button data-shop="items">道具</button></div><div class="arcade-overview" aria-live="polite"></div><div class="arcade-index"><button data-arcade-nav="-1" aria-label="上一個">‹</button><span data-arcade-count></span><button data-arcade-nav="1" aria-label="下一個">›</button></div><div class="arcade-status" role="status" aria-live="polite"></div></div></div><div class="arcade-deck"><div class="arcade-joystick-area"><div class="arcade-joystick" role="group" aria-label="街機方向滑桿"><button class="joy-dir joy-left" data-arcade-nav="-1" aria-label="向左選擇">◀</button><button class="joy-dir joy-right" data-arcade-nav="1" aria-label="向右選擇">▶</button><button class="joy-dir joy-up" data-arcade-category="1" aria-label="切換商品類別">▲</button><button class="joy-dir joy-down" data-arcade-category="-1" aria-label="切換商品類別">▼</button><div class="joy-well" aria-hidden="true"></div><button class="joy-stick" aria-label="拖曳滑桿選擇商品" title="向左或右拖曳"><span class="joy-shaft"></span><span class="joy-knob"></span></button></div><small>SELECT</small></div><div class="arcade-buttons"><div class="arcade-mini-buttons"><button data-arcade-role aria-label="切換主舞者及副舞者">P1</button><button data-shop="back" aria-label="返回">↶</button></div><button class="arcade-action" data-arcade-action><span>確認</span></button><small>CONFIRM</small></div></div><div class="arcade-footer"><div class="arcade-speaker"></div><div class="arcade-coin-slot"><i></i></div><span>ORCHID<br>GAME CLUB</span><div class="arcade-speaker"></div></div></section></div>';
+}
+function render(keepArtwork=false){
  if(!dialog?.open)return;
- const p=window.orchidProgress?.snapshot(),w=window.orchidWardrobe,selected=w?.selected(role==='main'?0:1);
- dialog.innerHTML='<div class="shop-heading"><h2>商城</h2><button type="button" data-shop="close" aria-label="關閉商城">×</button></div><div class="shop-balance"><span>嗨幣餘額</span><b><span class="hi-coin" aria-hidden="true">H</span> '+(p?.coins||0).toLocaleString('zh-TW')+'</b></div><div class="shop-tabs"><button data-shop="outfits" aria-pressed="'+(tab==='outfits')+'">玩偶服</button><button data-shop="items" aria-pressed="'+(tab!=='outfits')+'">道具</button></div>'+
- (tab==='outfits'?'<div class="shop-roles"><button data-role-shop="main" aria-pressed="'+(role==='main')+'">主舞者</button><button data-role-shop="backup" aria-pressed="'+(role==='backup')+'">副舞者</button></div><div class="shop-grid">'+(w?.items()||[]).map(o=>'<button class="shop-product" data-outfit-shop="'+o.id+'" aria-pressed="'+(selected===o.id)+'"><span class="shop-art">'+artMarkup(o.art,o.id)+'</span><strong>'+o.name+'</strong><small class="shop-free">'+(window.orchidProgress?.betaFree?FREE:o.owned?'已擁有':o.price+' 嗨幣')+'</small><span class="shop-action">'+(selected===o.id?'✓ 已穿戴':o.owned?'穿戴':'購買')+'</span></button>').join('')+'</div>':
- tab==='items'?'<div class="shop-items">'+items.map(([id,name,desc])=>'<button class="shop-item" data-shop="'+id+'"><span class="shop-item-icon">'+icon(id)+'</span><span><strong>'+name+'</strong><small>'+desc+'</small><small class="shop-free">'+FREE+'</small></span><span class="shop-chevron">›</span></button>').join('')+'</div>':
- tab==='rename'?'<button data-shop="items" class="shop-back">‹ 返回道具</button><form class="shop-form"><h3>改名卡</h3><label for="shop-name">新的暱稱（最多 7 字）</label><input id="shop-name" autocomplete="off" required placeholder="輸入新的暱稱"><small>暱稱僅在本次遊玩期間使用。</small><button type="submit" class="shop-use">'+FREE+' · 使用</button></form>':
- '<button data-shop="items" class="shop-back">‹ 返回道具</button><h3>'+(tab==='avatar'?'選擇頭像':'選擇頭像框')+'</h3><div class="shop-grid shop-options">'+(tab==='avatar'?avatars:frames).map(o=>'<button class="shop-product" data-choice="'+o.id+'" aria-pressed="'+(cosmetic[tab]===o.id)+'">'+(tab==='avatar'?avatarHTML(o.id,cosmetic.frame):avatarHTML(cosmetic.avatar,o.id))+'<strong>'+o.name+'</strong><small class="shop-free">'+FREE+'</small><span class="shop-action">'+(cosmetic[tab]===o.id?'✓ 使用中':'使用')+'</span></button>').join('')+'</div>')+'<p class="shop-message" role="status" aria-live="polite"></p>';
- dialog.querySelector('.shop-message').textContent=message;
- const input=dialog.querySelector('#shop-name');if(input)input.value=window.orchidWelcome?.profile?.nickname||'';
+ const w=window.orchidWardrobe,p=window.orchidProgress?.snapshot(),list=entries();
+ cursor=Math.max(0,Math.min(cursor,list.length-1));
+ const o=list[cursor],selected=w?.selected(role==='main'?0:1);
+ dialog.querySelector('[data-arcade-coins]').textContent=(p?.coins||0).toLocaleString('zh-TW');
+ dialog.querySelector('[data-arcade-mode]').textContent=tab==='outfits'?'COSTUMES':tab==='items'?'ITEMS':tab==='rename'?'RENAME':tab==='avatar'?'AVATAR':'FRAME';
+ dialog.querySelectorAll('.arcade-tabs button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.shop===(tab==='outfits'?'outfits':'items'))));
+ const overview=dialog.querySelector('.arcade-overview');
+ let title='',art='',desc='',price='',action='',key=tab+':'+(o?.id||'');
+ if(tab==='outfits'&&o){
+  title=o.name;art='<span class="shop-art" data-outfit-shop="'+esc(o.id)+'">'+artMarkup(o.art,o.id)+'</span>';
+  desc=(role==='main'?'主舞者':'副舞者')+(selected===o.id?' · 已穿戴':'');
+  price=window.orchidProgress?.betaFree?FREE:o.owned?'已擁有':o.price+' 嗨幣';
+  action=selected===o.id?'已穿戴':o.owned?'穿戴':'購買';
+ }else if(tab==='items'&&o){title=o.name;art='<span class="arcade-item-art">'+icon(o.id)+'</span>';desc=o.desc;price=FREE;action='使用'}
+ else if(tab==='avatar'&&o){title=o.name;art='<span class="arcade-item-art">'+avatarHTML(o.id,cosmetic.frame)+'</span>';desc='頭像預覽';price=FREE;action=cosmetic.avatar===o.id?'使用中':'套用'}
+ else if(tab==='frame'&&o){title=o.name;art='<span class="arcade-item-art">'+avatarHTML(cosmetic.avatar,o.id)+'</span>';desc='頭像框預覽';price=FREE;action=cosmetic.frame===o.id?'使用中':'套用'}
+ if(tab==='rename'){
+  if(overview.dataset.key!==key){overview.innerHTML='<form class="shop-form arcade-name-form"><h3>改名卡</h3><label for="shop-name">新的暱稱（最多 7 字）</label><input id="shop-name" autocomplete="off" required placeholder="輸入新的暱稱"><small>暱稱僅在本次遊玩期間使用。</small><button type="submit" class="shop-use">'+FREE+' · 使用</button></form>';const input=overview.querySelector('input');input.value=window.orchidWelcome?.profile?.nickname||''}
+  action='使用';
+ }else if(o){
+  if(!(keepArtwork&&overview.dataset.key===key)){
+   overview.innerHTML='<div class="arcade-product-art">'+art+'</div><div class="arcade-product-info"><small class="arcade-role-label"></small><h3></h3><span class="arcade-price"></span></div>';
+  }
+  overview.querySelector('.arcade-role-label').textContent=desc;
+  overview.querySelector('h3').textContent=title;
+  overview.querySelector('.arcade-price').textContent=price;
+ }else{overview.innerHTML='<p>目前沒有商品</p>';action='確認'}
+ overview.dataset.key=key;
+ dialog.querySelector('[data-arcade-count]').textContent=list.length?String(cursor+1).padStart(2,'0')+' / '+String(list.length).padStart(2,'0'):'—';
+ dialog.querySelectorAll('[data-arcade-nav]').forEach(b=>b.disabled=list.length<2);
+ const roleBtn=dialog.querySelector('[data-arcade-role]');roleBtn.disabled=tab!=='outfits';roleBtn.textContent=role==='main'?'P1':'P2';
+ const confirmBtn=dialog.querySelector('[data-arcade-action]');confirmBtn.querySelector('span').textContent=action;confirmBtn.disabled=!o&&tab!=='rename';
+ dialog.querySelector('.arcade-status').textContent=message|| (tab==='outfits'?'左右選角 · P1/P2 切換舞者':tab==='rename'?'輸入暱稱後確認':'左右選擇 · 上下切換類別');
+}
+function finishOpening(token){
+ if(token!==openSerial||!dialog?.open)return;
+ dialog.classList.remove('arcade-opening');dialog.querySelector('.arcade-morph')?.remove();opening=false;
+ dialog.querySelector('.arcade-cabinet').inert=false;dialog.querySelector('[data-arcade-action]')?.focus({preventScroll:true})
+}
+function transition(from){
+ const token=++openSerial;
+ const cabinet=dialog.querySelector('.arcade-cabinet');
+ if(reduce()){cabinet.inert=false;return}
+ opening=true;cabinet.inert=true;dialog.classList.add('arcade-opening');
+ const r=from||{left:innerWidth/2-36,top:innerHeight/2-36,width:72,height:72};
+ const size=Math.max(36,Math.min(96,r.height)),cx=r.left+r.width/2,cy=r.top+r.height/2,dx=cx-innerWidth/2,dy=cy-innerHeight/2;
+ const fill=2*Math.hypot(innerWidth/2+Math.abs(dx),innerHeight/2+Math.abs(dy))/size+1;
+ const orb=document.createElement('div');orb.className='arcade-morph';orb.setAttribute('aria-hidden','true');
+ orb.style.setProperty('--orb-size',size+'px');orb.style.setProperty('--orb-dx',dx+'px');orb.style.setProperty('--orb-dy',dy+'px');orb.style.setProperty('--orb-cover',String(fill));
+ orb.style.setProperty('--orb-end',String(Math.min(innerWidth*.75,400)/size));
+ orb.innerHTML='<span class="arcade-morph-face"><i></i><i></i></span>';
+ dialog.append(orb);orb.addEventListener('animationend',e=>{if(e.target===orb)finishOpening(token)});setTimeout(()=>finishOpening(token),2400);
 }
 function open(){
  if(window.orchidWelcome?.ready===false)return false;
- load();message='';tab='outfits';
- if(!dialog){dialog=document.createElement('dialog');dialog.id='orchid-shop-dialog';dialog.setAttribute('aria-label','商城');document.body.append(dialog);
+ if(dialog?.open||opening)return true;
+ originButton=document.activeElement?.closest?.('button')||document.querySelector('#orchid-shop-entry button');
+ const from=originButton?.getBoundingClientRect();
+ load();message='';tab='outfits';cursor=0;
+ if(!dialog){dialog=document.createElement('dialog');dialog.id='orchid-shop-dialog';dialog.setAttribute('aria-label','街機商城');document.body.append(dialog);
  dialog.addEventListener('click',e=>{
-  const button=e.target.closest('button');if(!button)return;
-  if(button.dataset.roleShop){role=button.dataset.roleShop;message='';render();return}
-  if(button.dataset.outfitShop){message=chooseOutfit(button.dataset.outfitShop)?'已穿戴玩偶服':'未完成購買或穿戴。';render();return}
-  if(button.dataset.choice){const ok=tab==='avatar'?changeAvatar(button.dataset.choice):changeFrame(button.dataset.choice);message=ok?'已套用':'已套用於本次遊玩，無法保存本機設定。';render();return}
-  const key=button.dataset.shop;if(key==='close'){dialog.close();return}
-  if(['outfits','items','rename','avatar','frame'].includes(key)){tab=key;message='';render()}
+  if(opening)return;const button=e.target.closest('button');if(!button)return;
+  if(button.dataset.arcadeNav){if(performance.now()>=joystickSuppressUntil)navigate(Number(button.dataset.arcadeNav));return}
+  if(button.dataset.arcadeCategory){switchCategory(Number(button.dataset.arcadeCategory));return}
+  if(button.hasAttribute('data-arcade-role')){toggleRole();return}
+  if(button.hasAttribute('data-arcade-action')){if(tab==='rename')dialog.querySelector('.arcade-name-form')?.requestSubmit();else activate();return}
+  if(button.dataset.shop==='close'){dialog.close();return}
+  if(button.dataset.shop==='back'){if(tab==='outfits')dialog.close();else if(tab==='items')setTab('outfits');else setTab('items');return}
+  if(['outfits','items'].includes(button.dataset.shop))setTab(button.dataset.shop);
  });
- dialog.addEventListener('submit',e=>{e.preventDefault();if(tab!=='rename')return;const input=dialog.querySelector('#shop-name'),checked=window.orchidWelcome?.validateName(input.value);if(!checked?.valid){dialog.querySelector('.shop-message').textContent=checked?.reason==='long'?'暱稱最多 7 字。':'請輸入暱稱。';return}if(rename(checked.name)){tab='items';message='改名卡使用成功！';render()}});
+ dialog.addEventListener('submit',e=>{e.preventDefault();if(tab!=='rename')return;const input=dialog.querySelector('#shop-name'),checked=window.orchidWelcome?.validateName(input.value);if(!checked?.valid){dialog.querySelector('.arcade-status').textContent=checked?.reason==='long'?'暱稱最多 7 字。':'請輸入暱稱。';return}if(rename(checked.name)){setTab('items');message='改名卡使用成功！';render(true)}});
+ dialog.addEventListener('keydown',e=>{
+  if(opening||e.target.matches('input,textarea'))return;
+  if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key)){e.preventDefault();if(e.key==='ArrowLeft'||e.key==='ArrowRight')navigate(e.key==='ArrowLeft'?-1:1);else switchCategory(e.key==='ArrowUp'?1:-1)}
+ });
+ dialog.addEventListener('pointerdown',e=>{
+  const stick=e.target.closest('.joy-stick');if(!stick||opening||e.button>0)return;
+  e.preventDefault();stick.setPointerCapture?.(e.pointerId);joy={id:e.pointerId,x:e.clientX,y:e.clientY,stick,dx:0,dy:0};
+ });
+ dialog.addEventListener('pointermove',e=>{
+  if(!joy||joy.id!==e.pointerId)return;
+  joy.dx=e.clientX-joy.x;joy.dy=e.clientY-joy.y;
+  const d=Math.hypot(joy.dx,joy.dy)||1,k=Math.min(1,24/d);
+  joy.stick.style.setProperty('--joy-x',joy.dx*k+'px');joy.stick.style.setProperty('--joy-y',joy.dy*k+'px');
+ });
+ const release=(e,cancel)=>{if(!joy||joy.id!==e.pointerId)return;const j=joy;joy=null;j.stick.style.removeProperty('--joy-x');j.stick.style.removeProperty('--joy-y');if(cancel)return;
+  if(Math.max(Math.abs(j.dx),Math.abs(j.dy))>=12){joystickSuppressUntil=performance.now()+250;if(Math.abs(j.dx)>=Math.abs(j.dy))navigate(j.dx<0?-1:1);else switchCategory(j.dy<0?1:-1)}
+ };
+ dialog.addEventListener('pointerup',e=>release(e,false));dialog.addEventListener('pointercancel',e=>release(e,true));dialog.addEventListener('lostpointercapture',e=>release(e,true));
+ dialog.addEventListener('close',()=>{openSerial++;opening=false;joy=null;dialog.classList.remove('arcade-opening');dialog.querySelector('.arcade-morph')?.remove();document.documentElement.classList.remove('arcade-active');if(originButton?.isConnected)originButton.focus({preventScroll:true})});
  }
- if(!dialog.open)dialog.showModal();render();return true;
+ buildCabinet();document.documentElement.classList.add('arcade-active');dialog.showModal();render();transition(from);return true;
 }
+
 load();
 const entry=document.getElementById('orchid-shop-entry');
 if(entry){entry.innerHTML='<button type="button" class="shop-entry-button"><span class="shop-bag"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="7" width="16" height="14" rx="4"/><path d="M8 8V6a4 4 0 0 1 8 0v2"/></svg></span><span><strong>商城</strong><small>玩偶服 · 道具 · 頭像</small></span><span class="shop-entry-tag">'+FREE+'</span><span aria-hidden="true">›</span></button>';entry.querySelector('button').onclick=open}
