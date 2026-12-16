@@ -76,3 +76,8 @@ JavaScript 語法已檢查；未進行此次版本的真實瀏覽器及 WebGL sh
 - Open-ended fantasy progression: XP from creature kills, level 5 first class once, level 15 weighted randomized subclass once. Behavior adds capped weight; 19 subclasses with distinct skills. 56 martial arts (max 5, stationary 60 seconds, damage/movement interrupts, forgetting supported); arts currently feed combo power rather than individually animated move sets.
 - Capped enemy reinforcement, pursuing cars, camera shake, temporary procedural ground fissures, local AI companion, healing, shield, shadow, crafting, ninja jump/wall cling. No real multiplayer; teammate is local AI; no mesh deformation or new licensed assets. Existing city, mobile touch and renderer retained. References: Changfeng page controls visible; other URLs inaccessible; effects independently implemented.
 - Mock checks: 401 passed. Real device visuals and balancing pending.
+
+## V2.1 — ARCANA
+- Small Magic reference: https://patch.gg/play/blendi/small-magic ; https://clipcade.com/projects/small-magic/ ; https://www.youtube.com/watch?v=sHKEsI6gwEM . Public descriptions and previews inform spell readability and procedural effects only. No code, models, audio, UI or assets copied from Small Magic; game frame not directly playable in this environment.
+- Eight original spell color families; animated concentric world-space rings, radial motes, earth debris and vertical healing/shield rings; first-person luminous casting orb. Tier-based geometric budgets and max 5 concurrent effects, expiration and reset. No physical destruction, actual bloom, or GPU device verification.
+- Mock checks: 421 passed across four modes.
