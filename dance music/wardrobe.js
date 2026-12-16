@@ -606,14 +606,14 @@ function xuWeiniSculpt({torso,head,legs,arms,actorSide=0},egg){
  function bodyPoint(x,y,z){const r=radius(y);return [r[0]*x,.015+.83*y,r[1]*z+.055*(1-y*y)]}
  const belly=globe(torso,GOLD,bodyPoint,64,42,(x,y,z)=>gold.clone().lerp(cream,.075*Math.max(0,z)),.68);belly.userData.orchidXuBody=true;
  function torsoR(y){const u=clamp((y-.015)/.83,-.999,.999),r=radius(u),t=Math.sqrt(1-u*u);return [r[0]*t,r[1]*t,.055*(1-u*u)]}
- const prof=[[.18,.005],[.205,.017],[.24,.025],[.28,.026],[.36,.035],[.44,.038],[.55,.048],[.65,.060],[.73,.061],[.80,.055],[.85,.035],[.895,.012]],M=80,sv=[],si=[],sc=[];
+ const prof=[[.17,.018],[.18,.047],[.205,.066],[.235,.064],[.28,.048],[.36,.044],[.44,.045],[.55,.055],[.65,.067],[.73,.065],[.80,.055],[.85,.035],[.895,.012]],M=80,sv=[],si=[],sc=[];
  for(let i=0;i<prof.length;i++){const [y,d]=prof[i],r=torsoR(Math.min(y,.812)),t=i/(prof.length-1);
-  for(let j=0;j<M;j++){const a=j*2*Math.PI/M,fold=.014*Math.cos(5*a+4*t)*Math.sin(Math.PI*t)*Math.max(0,Math.sin(a));sv.push(Math.cos(a)*Math.max(.25,r[0]+d+fold),y+.012*Math.sin(a)*Math.sin(Math.PI*t),Math.sin(a)*Math.max(.23,r[1]+d+fold)+r[2]);const q=red.clone().lerp(dark,i<2||i>prof.length-3?.12:.03);sc.push(q.r,q.g,q.b)}}
+  for(let j=0;j<M;j++){const a=j*2*Math.PI/M,fold=.014*Math.cos(5*a+4*t)*Math.sin(Math.PI*t)*Math.max(0,Math.sin(a));sv.push(Math.cos(a)*Math.max(.25,r[0]+d+fold),y+.012*Math.sin(a)*Math.sin(Math.PI*t),Math.sin(a)*Math.max(.23,r[1]+d+fold)+r[2]);const q=red.clone().lerp(dark,i<3?.28:i>prof.length-3?.12:.03);sc.push(q.r,q.g,q.b)}}
  for(let i=0;i<prof.length-1;i++)for(let j=0;j<M;j++){const a=i*M+j,b=i*M+(j+1)%M,c=a+M,d=b+M;si.push(a,c,b,b,c,d)}
  for(const i of [0,prof.length-1]){const o=sv.length/3;sv.push(0,prof[i][0],0);sc.push(red.r,red.g,red.b);for(let j=0;j<M;j++){const a=i*M+j,b=i*M+(j+1)%M;si.push(...(i===0?[o,a,b]:[o,b,a]))}}
  const shirt=mesh(torso,RED,sv,si,sc,.88,true);shirt.userData.orchidXuShirt=true;
  function ring(y,rx,rz,r,offset){const vs=[],ids=[],A=72,B=12;for(let i=0;i<A;i++){const a=i*2*Math.PI/A;for(let j=0;j<B;j++){const b=j*2*Math.PI/B,q=r*Math.cos(b);vs.push((rx+q)*Math.cos(a),y+r*Math.sin(b),offset+(rz+q)*Math.sin(a))}}for(let i=0;i<A;i++)for(let j=0;j<B;j++){const a=i*B+j,b=i*B+(j+1)%B,c=((i+1)%A)*B+j,d=((i+1)%A)*B+(j+1)%B;ids.push(a,b,c,b,d,c)}return mesh(torso,0xce3035,vs,ids,null,.85,true)}
- const rr=torsoR(.235);ring(.235,rr[0]+.021,rr[1]+.021,.026,rr[2]);ring(.87,.327,.29,.043,.02);
+ const rr=torsoR(.205);ring(.205,rr[0]+.056,rr[1]+.056,.021,rr[2]);ring(.87,.327,.29,.043,.02);
  const neck=globe(torso,GOLD,(x,y,z)=>[x*.347,.855+y*.242,z*.296+.012],48,30,null,.70);neck.userData.orchidXuNeck=true;
  // Independent head sculpt: smooth cheeks, integrated muzzle, slight eye sockets.
  const hg=group(torso);hg.position.set(0,1.325,.027);
@@ -675,25 +675,25 @@ function xuWeiniSculpt({torso,head,legs,arms,actorSide=0},egg){
  mesh(mosaic,0xffffff,mv,mi,mc,1);
  // Continuous, compact arms and legs, with sleeve cuff relief and broad rounded paws.
  const L=32,K=24,limbs=[],inv=body.quaternion.clone(),axisZ=v(0,0,1),axisX=v(1,0,0),world=v();
- function makeLimb(kind,rig){
+ function makeLimb(kind,rig,cover=false){
   const n=(L+1)*K+2,vs=new Float32Array(n*3),cs=new Float32Array(n*3),ids=[];
   for(let i=0;i<L;i++)for(let j=0;j<K;j++){const a=i*K+j,b=i*K+(j+1)%K,c=a+K,d=b+K;ids.push(a,b,c,b,d,c)}
   for(let j=0;j<K;j++){ids.push(n-2,(j+1)%K,j);ids.push(n-1,L*K+j,L*K+(j+1)%K)}
-  for(let i=0;i<n;i++){const t=i>=n-2?(i===n-2?0:1):Math.floor(i/K)/L,th=i%K*Math.PI*2/K,sleeve=kind==='arm'?1-smooth((t-.365)/.035):0;const q=gold.clone().lerp(red,sleeve).lerp(dark,sleeve*.14*Math.exp(-(((t-.34)/.025)**2))).multiplyScalar(1+.018*Math.cos(th));cs.set([q.r,q.g,q.b],i*3)}
-  const o=mesh(torso,GOLD,vs,ids,cs,.71,true);o.frustumCulled=false;o.userData.orchidXuLimb=kind;limbs.push({kind,rig,o});
+  for(let i=0;i<n;i++){const t=i>=n-2?(i===n-2?0:1):Math.floor(i/K)/L,th=i%K*Math.PI*2/K;const q=(cover?red.clone().lerp(dark,.30*smooth((t-.83)/.13)):gold.clone()).multiplyScalar(1+.018*Math.cos(th));cs.set([q.r,q.g,q.b],i*3)}
+  const o=mesh(torso,cover?RED:GOLD,vs,ids,cs,cover?.88:.71,true);o.frustumCulled=false;if(cover){o.userData.orchidXuSleeve=true;return o}o.userData.orchidXuLimb=kind;const sleeve=kind==='arm'?makeLimb(kind,rig,true):null;limbs.push({kind,rig,o,sleeve});
  }
  arms.forEach(r=>makeLimb('arm',r));legs.forEach(r=>makeLimb('leg',r));
- const ar=[[0,.236],[.19,.230],[.30,.231],[.35,.246],[.39,.209],[.55,.192],[.72,.195],[.84,.223],[.94,.155],[1,.004]],lr=[[0,.265],[.24,.28],[.51,.215],[.67,.199],[.80,.245],[.92,.179],[1,.004]];
+ const ar=[[0,.222],[.13,.242],[.25,.235],[.40,.208],[.55,.192],[.72,.195],[.84,.223],[.94,.155],[1,.004]],lr=[[0,.265],[.24,.28],[.51,.215],[.67,.199],[.80,.245],[.92,.179],[1,.004]];
  function sample(t,a){let j=1;while(j<a.length-1&&t>a[j][0])j++;return mix(a[j-1][1],a[j][1],smooth((t-a[j-1][0])/(a[j][0]-a[j-1][0])))}
- function sweep(o,kind,points){
+ function sweep(o,kind,points,cover=false){
   const [a,b,c,d]=points,p=o.geometry.attributes.position;
   for(let i=0;i<=L;i++){
-   const t=i/L,u=1-t,mid=a.clone().multiplyScalar(u*u*u).addScaledVector(b,3*u*u*t).addScaledVector(c,3*u*t*t).addScaledVector(d,t*t*t);
+   const f=i/L,t=cover?f*.425:f,u=1-t,mid=a.clone().multiplyScalar(u*u*u).addScaledVector(b,3*u*u*t).addScaledVector(c,3*u*t*t).addScaledVector(d,t*t*t);
    const tan=b.clone().sub(a).multiplyScalar(3*u*u).addScaledVector(c.clone().sub(b),6*u*t).addScaledVector(d.clone().sub(c),3*t*t).normalize();
-   const side=tan.clone().cross(Math.abs(tan.z)<.92?axisZ:axisX).normalize(),norm=tan.clone().cross(side).normalize(),r=sample(t,kind==='arm'?ar:lr),depth=r*(kind==='arm'?.89:1.05);
+   const side=tan.clone().cross(Math.abs(tan.z)<.92?axisZ:axisX).normalize(),norm=tan.clone().cross(side).normalize(),extra=cover?sample(f,[[0,.056],[.28,.064],[.65,.040],[.84,.047],[.91,.052],[.96,.050],[1,.018]]):0,r=sample(t,kind==='arm'?ar:lr)+extra,depth=r*(kind==='arm'?.89:1.05);
    for(let j=0;j<K;j++){const ang=j*Math.PI*2/K,q=mid.clone().addScaledVector(side,r*Math.cos(ang)).addScaledVector(norm,depth*Math.sin(ang));if(kind==='leg'){world.copy(q).applyQuaternion(body.quaternion).add(body.position);if(world.y<.045){world.y=.045;q.copy(world.sub(body.position).applyQuaternion(inv))}}p.setXYZ(i*K+j,q.x,q.y,q.z)}
   }
-  p.setXYZ(p.count-2,a.x,a.y,a.z);const end=d.clone();if(kind==='leg'){world.copy(end).applyQuaternion(body.quaternion).add(body.position);if(world.y<.045){world.y=.045;end.copy(world.sub(body.position).applyQuaternion(inv))}}p.setXYZ(p.count-1,end.x,end.y,end.z);
+  p.setXYZ(p.count-2,a.x,a.y,a.z);const ft=.425,fu=1-ft,end=cover?a.clone().multiplyScalar(fu*fu*fu).addScaledVector(b,3*fu*fu*ft).addScaledVector(c,3*fu*ft*ft).addScaledVector(d,ft*ft*ft):d.clone();if(kind==='leg'){world.copy(end).applyQuaternion(body.quaternion).add(body.position);if(world.y<.045){world.y=.045;end.copy(world.sub(body.position).applyQuaternion(inv))}}p.setXYZ(p.count-1,end.x,end.y,end.z);
   if(!o.userData.wound){const ids=o.geometry.index.array;if(volume(p.array,ids)<0){for(let i=0;i<ids.length;i+=3){const t=ids[i+1];ids[i+1]=ids[i+2];ids[i+2]=t}o.geometry.index.needsUpdate=true}o.userData.wound=true}
   p.needsUpdate=true;o.geometry.computeVertexNormals()
  }
@@ -720,8 +720,8 @@ function xuWeiniSculpt({torso,head,legs,arms,actorSide=0},egg){
   const ideal=1.29-.16*Math.abs(body.rotation.z)-.10*Math.abs(body.rotation.x);
   body.position.y=Math.max(.055-bottom,Math.min(body.position.y,ideal));
   inv.copy(body.quaternion).invert();const local=p=>p.clone().sub(body.position).applyQuaternion(inv);
-  for(const {kind,rig,o} of limbs){const s=rig.s;
-   if(kind==='arm'){const raw=local(rig.hand.position),el=local(rig.fore.position),a=v(s*.44,.64,.02),end=v(s*clamp(.78+Math.abs(raw.x)*.22,.80,1.12),clamp(raw.y*.69-.61,-.88,.66),clamp(raw.z*.54,-.27,.48)),b=v(s*.74,clamp(.27+el.y*.17,.00,.53),clamp(el.z*.24,-.14,.28));sweep(o,kind,[a,b,end.clone().add(v(s*.045,.27,-.025)),end])}
+  for(const {kind,rig,o,sleeve} of limbs){const s=rig.s;
+   if(kind==='arm'){const raw=local(rig.hand.position),el=local(rig.fore.position),a=v(s*.305,.575,.035),end=v(s*clamp(.78+Math.abs(raw.x)*.22,.80,1.12),clamp(raw.y*.69-.61,-.88,.66),clamp(raw.z*.54,-.27,.48)),b=v(s*.69,clamp(.32+el.y*.19,.08,.60),clamp(el.z*.24,-.14,.28));const path=[a,b,end.clone().add(v(s*.045,.27,-.025)),end];sweep(o,kind,path);sweep(sleeve,kind,path,true)}
    else{if(Math.abs(body.rotation.z)<.66&&body.position.y>.93){plantedLeg(o,rig,s);continue}o.userData.wound=false;const a=v(s*.285,-.46,.02),raw=local(rig.shoe.position),k=local(rig.calf.position),p=v(s*clamp(Math.abs(raw.x)*.64,.30,.79),clamp(raw.y,-1.41,-.66),clamp(raw.z,-.28,.56));world.copy(p).applyQuaternion(body.quaternion).add(body.position);if(world.y<.16){world.y=.16;p.copy(world.sub(body.position).applyQuaternion(inv))}const b=v(s*clamp(Math.abs(k.x)*.55,.30,.64),clamp(k.y,-1.13,-.66),clamp(k.z*.35,-.15,.27)),toe=p.clone().add(v(s*.025,-.045,.235));sweep(o,kind,[a,b,p.clone().add(v(0,.045,-.10)),toe])}
   }
   return update.call(this,force)
