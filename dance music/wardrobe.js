@@ -25,7 +25,7 @@ function art(id,t){
 }
 const catalog={default:{name:'經典套裝',art:original},milkfrog:{name:'奶蛙套裝',art:preview,model:milkfrog}};
 for(const [id,t] of Object.entries(themes))catalog[id]={name:t.name,art:art(id,t),price:window.orchidProgress?.prices[id]||0,model:(rig,egg)=>milkfrog(rig,egg,{...t,kind:id})};
-catalog.banana={name:'黃子蕉',art:'<img class="banana-photo" src="banana-preview-hd.webp" width="384" height="384" alt="黃子蕉套裝" decoding="async">',price:window.orchidProgress?.prices.banana||0,model:bananaCat};
+catalog.banana={name:'黃子蕉',art:"<svg class=\"banana-photo\" viewBox=\"0 0 384 384\" role=\"img\" aria-label=\"黃子蕉，兩隻短手與兩隻短腳\" xmlns=\"http://www.w3.org/2000/svg\"><defs><linearGradient id=\"hzjPeel\" x1=\"0\" y1=\".15\" x2=\"1\" y2=\".8\" gradientUnits=\"objectBoundingBox\"><stop stop-color=\"#a18b19\"/><stop offset=\".22\" stop-color=\"#d8c326\"/><stop offset=\".53\" stop-color=\"#f5e44c\"/><stop offset=\".79\" stop-color=\"#dfc626\"/><stop offset=\"1\" stop-color=\"#a28a1b\"/></linearGradient><radialGradient id=\"hzjFur\"><stop stop-color=\"#cdbda7\"/><stop offset=\"1\" stop-color=\"#97846b\"/></radialGradient><linearGradient id=\"hzjStem\"><stop stop-color=\"#80663b\"/><stop offset=\"1\" stop-color=\"#48391b\"/></linearGradient><clipPath id=\"hzjFaceClip\"><path d=\"M136 162C137 123 170 108 199 113C231 119 254 136 254 165C254 191 226 210 202 219C181 221 139 193 136 162Z\"/></clipPath></defs><ellipse cx=\"194\" cy=\"347\" rx=\"79\" ry=\"8\" fill=\"#52462c\" opacity=\".10\"/><g fill=\"url(#hzjFur)\" stroke=\"#9c8a6d\" stroke-width=\"1.7\" stroke-linejoin=\"round\"><path d=\"M153 302Q143 313 145 328Q139 340 155 342L171 342Q181 338 175 329L177 306Z\"/><path d=\"M214 306L216 329Q210 339 223 342L239 342Q251 339 244 328Q246 314 237 302Z\"/><path d=\"M132 246Q117 252 107 268Q100 282 107 288Q114 292 120 282L145 265Z\"/><path d=\"M255 246Q270 252 280 268Q287 282 280 288Q273 292 267 282L242 265Z\"/></g><path d=\"M178 70L164 31Q163 23 179 22Q188 21 190 28L199 69Z\" fill=\"url(#hzjStem)\" stroke=\"#5a4727\" stroke-width=\"2\"/><ellipse cx=\"176\" cy=\"25\" rx=\"12\" ry=\"5\" fill=\"#9d8150\"/><path d=\"M184 63C221 62 262 101 273 156C288 223 263 297 221 319C196 333 153 318 133 291C105 253 112 203 117 160C122 112 142 72 184 63Z\" fill=\"url(#hzjPeel)\" stroke=\"#8d791b\" stroke-width=\"2.2\"/><path d=\"M164 77C142 122 133 184 138 238Q141 279 165 303\" fill=\"none\" stroke=\"#bca21d\" stroke-width=\"7\" opacity=\".60\" stroke-linecap=\"round\"/><path d=\"M218 83C260 135 269 216 245 270Q229 306 207 315\" fill=\"none\" stroke=\"#b49b20\" stroke-width=\"5\" opacity=\".65\" stroke-linecap=\"round\"/><path d=\"M176 83C162 101 159 113 157 124M178 235Q163 283 186 301\" fill=\"none\" stroke=\"#fff1a1\" stroke-width=\"8\" opacity=\".43\" stroke-linecap=\"round\"/><path d=\"M150 298Q171 322 201 316Q220 314 225 311Q219 330 193 329Q163 326 150 298Z\" fill=\"#7b6525\" opacity=\".8\"/><path d=\"M136 162C137 123 170 108 199 113C231 119 254 136 254 165C254 191 226 210 202 219C181 221 139 193 136 162Z\" fill=\"#a89b89\" stroke=\"#b69d23\" stroke-width=\"6\"/><image href=\"banana-face.webp\" x=\"130\" y=\"107\" width=\"130\" height=\"120\" preserveAspectRatio=\"xMidYMid slice\" clip-path=\"url(#hzjFaceClip)\"/><path d=\"M136 162C137 123 170 108 199 113C231 119 254 136 254 165C254 191 226 210 202 219C181 221 139 193 136 162Z\" fill=\"none\" stroke=\"#d3b92a\" stroke-width=\"3\"/><g stroke=\"#99886f\" stroke-width=\"1.4\" fill=\"none\" stroke-linecap=\"round\" opacity=\".6\"><path d=\"M154 339l1-4M163 340l1-4M225 339l1-4M234 340l-1-4\"/></g></svg>",price:window.orchidProgress?.prices.banana||0,model:bananaCat};
 const valid=id=>typeof id==='string'&&Object.prototype.hasOwnProperty.call(catalog,id);
 let state={main:'default',backup:'default'},role='main',revision=0;
 let laughStart=-Infinity,cryStart=-Infinity;
@@ -404,71 +404,45 @@ function bananaCat({torso,head,legs,arms,makeTexture,actorSide=0},egg){
   p.setXYZ(p.count-2,a.x,a.y,a.z);p.setXYZ(p.count-1,d.x,d.y,d.z);
   p.needsUpdate=true;o.geometry.computeVertexNormals();
  }
- const raisedRadius=[[0,.118],[.24,.128],[.46,.117],[.76,.092],[1,.087]];
- const raisedDepth=[[0,.105],[.25,.113],[.55,.098],[1,.079]];
- const pawRadius=[[0,.104],[.22,.116],[.52,.101],[.75,.105],[.87,.093],[1,.003]];
- const pawDepth=[[0,.097],[.25,.108],[.58,.090],[.82,.088],[1,.003]];
- const legRadius=[[0,.104],[.24,.118],[.49,.100],[.69,.102],[.84,.119],[.94,.085],[1,.003]];
- const legDepth=[[0,.092],[.25,.105],[.52,.095],[.73,.108],[.89,.112],[1,.003]];
- // One closed, sculpted hand surface: rounded fingers and thumb are part
- // of the same skin as the palm, with no spherical knuckle pieces.
- function sculptHand(parent){
-  const outline=[[-.081,-.117],[-.127,-.063],[-.163,.035],[-.207,.092],[-.210,.144],[-.174,.159],[-.128,.097],[-.148,.196],[-.126,.239],[-.088,.231],[-.063,.138],[-.054,.253],[-.021,.288],[.015,.265],[.019,.151],[.062,.242],[.098,.260],[.125,.232],[.091,.115],[.164,.164],[.206,.149],[.205,.113],[.152,.049],[.125,-.045],[.080,-.117]];
-  const perimeter=[],L=outline.length;
-  for(let i=0;i<L;i++){
-   const a=outline[(i+L-1)%L],b=outline[i],c=outline[(i+1)%L],d=outline[(i+2)%L];
-   for(let j=0;j<4;j++){const t=j/4,t2=t*t,t3=t2*t;perimeter.push([0,1].map(k=>.5*((2*b[k])+(-a[k]+c[k])*t+(2*a[k]-5*b[k]+4*c[k]-d[k])*t2+(-a[k]+3*b[k]-3*c[k]+d[k])*t3)))}
-  }
-  const vs=[],ids=[],cols=[],C=perimeter.length,rings=[[.24,-.071],[.60,-.065],[.89,-.043],[1,0],[.89,.045],[.60,.077],[.24,.084]];
-  for(const [scale,z] of rings)for(const [x,y] of perimeter){
-   vs.push(.94*x*scale,.038+(y-.038)*scale,z*(1-.22*Math.max(0,y/.29)));
-   const color=fur.clone().multiplyScalar(.95+.11*Math.max(0,z/.084)+.025*Math.sin(y*22));cols.push(color.r,color.g,color.b);
-  }
-  for(let i=0;i<rings.length-1;i++)for(let j=0;j<C;j++){const a=i*C+j,b=i*C+(j+1)%C,c=a+C,d=b+C;ids.push(a,c,b,b,c,d)}
-  const bot=vs.length/3;vs.push(0,.038,-.074,0,.038,.085);cols.push(fur.r*.95,fur.g*.95,fur.b*.95,fur.r,fur.g,fur.b);
-  for(let j=0;j<C;j++){ids.push(bot,j,(j+1)%C);ids.push(bot+1,(rings.length-1)*C+(j+1)%C,(rings.length-1)*C+j)}
-  // Correct the winding consistently from signed volume.
-  let volume=0;for(let i=0;i<ids.length;i+=3){const a=ids[i]*3,b=ids[i+1]*3,c=ids[i+2]*3;volume+=vs[a]*(vs[b+1]*vs[c+2]-vs[b+2]*vs[c+1])+vs[a+1]*(vs[b+2]*vs[c]-vs[b]*vs[c+2])+vs[a+2]*(vs[b]*vs[c+1]-vs[b+1]*vs[c])}
-  if(volume<0)for(let i=0;i<ids.length;i+=3){const a=ids[i+1];ids[i+1]=ids[i+2];ids[i+2]=a}
-  const o=mesh(parent,F,vs,ids);o.geometry.setAttribute('color',new Attr(new Float32Array(cols),3));o.material=o.material.clone();o.material.vertexColors=true;o.material.color.setHex(0xffffff);o.material.roughness=.93;resources.push(o.material);o.userData.orchidBananaHandMesh=true;
- }
- for(const rig of arms){
-  const s=rig.s,raised=s===-1,arm=createLimb('arm',raised);
-  const hand=raised?group(torso):null;
-  if(hand){
-   hand.userData.orchidBananaRaisedHand=true;
-   sculptHand(hand);
-  }
-  limbs.push({kind:'arm',s,rig,arm,hand,raised});
- }
+
+ const pawRadius=[[0,.095],[.22,.111],[.50,.105],[.75,.109],[.88,.091],[1,.003]];
+ const pawDepth=[[0,.087],[.23,.099],[.55,.093],[.78,.092],[1,.003]];
+ const legRadius=[[0,.103],[.24,.113],[.48,.104],[.68,.110],[.83,.117],[.94,.079],[1,.003]];
+ const legDepth=[[0,.088],[.25,.104],[.52,.095],[.74,.109],[.89,.109],[1,.003]];
+ for(const rig of arms)limbs.push({kind:'arm',s:rig.s,rig,arm:createLimb('arm',false)});
  for(const rig of legs)limbs.push({kind:'leg',s:rig.s,rig,leg:createLimb('leg',false)});
  const update=root.updateMatrixWorld;
  root.userData.orchidDispose=()=>{for(const r of resources)r.dispose?.()};
+ // Sample the rigid shell once; the short-leg pose keeps the banana close
+ // to the ground without making the feet float or lengthening the calves.
+ const shellSamples=[];
+ for(let i=0;i<pos.count;i+=4)shellSamples.push(v(pos.getX(i),pos.getY(i),pos.getZ(i)));
+ const bound=v();
  root.updateMatrixWorld=function(force){
   const elapsed=performance.now()-cryStart,cry=actorSide===0&&elapsed>=0&&elapsed<1400;
   for(const tear of tears)tear.visible=cry;
+  let bottom=Infinity;
+  for(const q of shellSamples){bound.copy(q).applyQuaternion(body.quaternion);bottom=Math.min(bottom,bound.y)}
+  // Idempotent: repeated matrix updates cannot keep lowering the body.
+  body.position.y=clamp(body.position.y,.055-bottom,.30-bottom);
   inv.copy(body.quaternion).invert();
   const local=p=>p.clone().sub(body.position).applyQuaternion(inv);
   for(const l of limbs){
    const s=l.s;
    if(l.kind==='arm'){
     const h=local(l.rig.hand.position);
-    if(l.raised){
-     const a=v(-.10,-.22,.02),end=v(-.66+clamp(h.x*.11,-.12,.12),.82+clamp(h.y*.16,-.22,.20),.15+clamp(h.z*.12,-.08,.19));
-     l.hand.position.copy(end);l.hand.rotation.z=-.20+clamp(h.x*.10,-.16,.16);
-     const wrist=v(0,-.10,0).applyQuaternion(l.hand.quaternion).add(end);
-     sweep(l.arm,[a,v(-.46,-.17,.035),wrist.clone().add(v(-.07,-.38,-.015)),wrist],raisedRadius,raisedDepth);
-    }else{
-     const a=v(.40,-.27,.018),end=v(.76+clamp(h.x*.10,-.04,.12),-.51+clamp(h.y*.16,-.13,.20),.10+clamp(h.z*.14,-.10,.18));
-     sweep(l.arm,[a,v(.59,-.29,.035),end.clone().add(v(-.10,.10,-.015)),end],pawRadius,pawDepth);
-    }
+    const u=clamp((h.y+.15)*.15,-.10,.10),out=clamp(Math.abs(h.x)*.045,0,.07),z=clamp(h.z*.15,-.09,.12);
+    const a=v(.17+s*.33,-.30,.018),end=v(.17+s*(.57+out),-.55+u,.08+z);
+    sweep(l.arm,[a,v(.17+s*.45,-.32,.035),end.clone().add(v(-s*.075,.065,-.015)),end],pawRadius,pawDepth);
    }else{
-    const a=v(s*.16+.20,-.53,.015),p=local(l.rig.shoe.position);
-    p.x=s*clamp(s*p.x*.53,.20,.51);p.y=clamp(p.y,-1.52,-.78);p.z=clamp(p.z,-.28,.42);
-    world.copy(p).applyQuaternion(body.quaternion).add(body.position);
-    if(world.y<.16){world.y=.16;p.copy(world.sub(body.position).applyQuaternion(inv))}
-    const toe=p.clone().add(v(s*.018,-.015,.18));
-    sweep(l.leg,[a,a.clone().add(v(s*.08,-.30,.01)),p.clone().add(v(0,-.04,-.07)),toe],legRadius,legDepth);
+    const a=v(.20+s*.155,-.69,.015);
+    const target=l.rig.shoe.position;
+    const pWorld=v(body.position.x+s*clamp(Math.abs(target.x-body.position.x)*.55,.18,.36)+.09,clamp(target.y,.11,.30),body.position.z+clamp(target.z-body.position.z,-.13,.24));
+    const p=local(pWorld);
+    // Keep the foot compact even when the original human rig takes a wide step.
+    p.x=clamp(p.x,a.x-.17,a.x+.17);p.y=clamp(p.y,-1.13,-.77);p.z=clamp(p.z,-.16,.26);
+    const toe=p.clone().add(v(s*.012,-.010,.13));
+    sweep(l.leg,[a,a.clone().add(v(s*.035,-.10,.008)),p.clone().add(v(0,.015,-.045)),toe],legRadius,legDepth);
    }
   }
   return update.call(this,force);
