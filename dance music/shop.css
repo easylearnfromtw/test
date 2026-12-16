@@ -105,3 +105,7 @@ html.arcade-active{overflow:hidden}
  100%{transform:translate(0,0) scale(var(--orb-end));opacity:0;border-radius:13%}
 }
 @keyframes arcade-orb-face{0%,4%{transform:translateX(0);opacity:0}12%{transform:translateX(0);opacity:1}24%,31%{transform:translateX(-15%);opacity:1}42%,49%{transform:translateX(15%);opacity:1}58%,67%{transform:translateX(0);opacity:1}73%,100%{opacity:0}}
+
+/* Vector chevrons: no emoji fonts or platform-dependent glyphs. */
+#orchid-shop-dialog .arcade-direction-icon{width:16px;height:16px;display:block;flex:none;pointer-events:none}
+#orchid-shop-dialog .arcade-index .arcade-direction-icon{width:19px;height:19px}
