@@ -14,9 +14,11 @@ const origin=process.env.EXODUS_ORIGIN||'http://127.0.0.1:18731';
    console.log(qa,await page.evaluate(()=>firstPersonMeshes.map(p=>[p.which,!!p.mirror])));
    if(process.env.SCREEN_DIR&&qa==='sidearm')await page.screenshot({path:process.env.SCREEN_DIR+'/hands-sidearm.png'});
   }
-  await page.evaluate(()=>{applyQAScene('sidearm');player.x=-220;});
+  await page.goto(origin+'/?qa=hands');
   await page.waitForFunction(()=>window.exodusFirstPerson?.handOpen>0&&firstPersonMeshes.filter(p=>p.which==='handOpen').length===2,undefined,{timeout:25000});
   assert.equal(await page.evaluate(()=>gl.getError()),0);
+  assert.deepEqual(await page.evaluate(()=>firstPersonMeshes.map(p=>!!p.mirror)),[true,false]);
+  if(process.env.SCREEN_DIR)await page.screenshot({path:process.env.SCREEN_DIR+'/hands-swim.png'});
   await page.goto(origin+'/?qa=blade&safe=1');
   await page.waitForFunction(()=>window.exodusReady&&software&&state==='qa'&&viewBuf.count>0,undefined,{timeout:25000});
   assert.equal(await page.evaluate(()=>window.exodusFirstPerson.handGrip),0);
