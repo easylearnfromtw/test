@@ -1,0 +1,72 @@
+// Run after npm ci in src. Drive the actual stage rig without a GPU.
+const fs = require('node:fs')
+const path = require('node:path')
+const assert = require('node:assert/strict')
+const T = require('three')
+const read = name => fs.readFileSync(path.join(__dirname, name), 'utf8')
+const browser = {orchidProgress: {prices: {}, owns: () => true}}
+let now = 0
+new Function('window', 'document', 'performance', read('../wardrobe.js'))(
+  browser, {getElementById: () => null}, {now: () => now}
+)
+const wardrobe = browser.orchidWardrobe
+const stage = read('stage.js')
+const model = new Function('T', 'window',
+  stage.slice(stage.indexOf('const V='), stage.indexOf('function smoothOrchidShot')) + '\nreturn model'
+)(T, browser)
+
+for (const id of ['ace', 'dailuwei']) {
+  for (const side of [0, -1, 1]) {
+    wardrobe.resetExpression()
+    assert(wardrobe.choose(side ? 'backup' : 'main', id))
+    const scene = new T.Scene()
+    const animate = model(scene, side)
+    const actor = scene.children[0]
+    assert.equal(actor.userData.orchidOutfit, id)
+    const spread = 2.085
+    const shot = wardrobe.frameShot({height: 5, elevation: 1}, 1, spread)
+    const visible = () => {
+      const ids = []
+      actor.traverseVisible(o => {if (o.isMesh) ids.push(o.id)})
+      return ids.join()
+    }
+    const pose = (beat, move, slip = null) => {
+      for (let i = 8; i >= 0; --i) animate(beat - i * .08, move, 1, spread, slip, {})
+      scene.updateMatrixWorld(true)
+      actor.traverse(o => assert(o.matrixWorld.elements.every(Number.isFinite)))
+    }
+    pose(2, -1)
+    const neutral = visible()
+    const buffers = new Set()
+    actor.traverse(o => {
+      if (!o.isMesh || !o.material.vertexColors) return
+      buffers.add(o.geometry)
+      for (const attr of Object.values(o.geometry.attributes)) assert(attr.array.every(Number.isFinite))
+      assert(o.geometry.index.array.every(i => i < o.geometry.attributes.position.count))
+      o.geometry.addEventListener('dispose', () => buffers.delete(o.geometry))
+    })
+    assert(buffers.size > 0)
+    wardrobe.onPerfect(3)
+    now += 300
+    pose(4, 2)
+    const smile = visible()
+    assert.equal(smile === neutral, side !== 0)
+    wardrobe.onFall()
+    pose(6, -1, {downAge: 1, side: 1})
+    assert.equal(visible() === neutral, side !== 0)
+    if (!side) assert.notEqual(visible(), smile)
+    now += 2000
+    for (const move of [0, 1, 2, 3]) {
+      for (const beat of [2, 2.5, 3.5, 8]) {
+        pose(beat, move)
+        assert.equal(visible(), neutral)
+        const bounds = new T.Box3().setFromObject(actor, true)
+        const edge = Math.max(-bounds.min.x, bounds.max.x)
+        assert(edge < shot.height / 2, id+' exceeds front frame at '+beat+' / '+move+' / '+side+' / '+edge)
+      }
+    }
+    actor.userData.orchidDispose()
+    assert.equal(buffers.size, 0)
+    console.log(id, side, 'passed')
+  }
+}
