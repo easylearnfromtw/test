@@ -219,7 +219,7 @@ document.addEventListener('click',e=>{
  profile:()=>modal(cover(6)+'<h2>我的舞台</h2><p>完成歌曲　'+totalRecordSongs()+' / '+songs.length+'</p><p>最佳連擊　'+Math.max(0,...Object.values(records).concat(Object.values(perDifficulty)).map(r=>r.combo))+'</p><p>收藏歌曲　'+fav.length+'</p>'),
  camera:()=>{cinematic=!cinematic;localStorage.orchidonCamera=cinematic?'cinematic':'fixed';const control=dialog.querySelector('[data-a=camera]');if(control){control.textContent='音樂運鏡：'+(cinematic?'開啟':'關閉');control.setAttribute('aria-pressed',String(cinematic))}},
  lights:()=>{dynamicLights=!dynamicLights;localStorage.orchidonLights=dynamicLights?'on':'off';const control=dialog.querySelector('[data-a=lights]');if(control){control.textContent='節拍燈效：'+(dynamicLights?'開啟':'關閉');control.setAttribute('aria-pressed',String(dynamicLights))}},
- shareResult:shareResult,saveResult:saveResult,ranks:openRanks,close:()=>{stopRank();dialog.close()},start,pause,resume,exit:leave
+ shareResult:shareResult,saveResult:saveResult,ranks:openRanks,close:()=>{stopRank();dialog.close()},start:()=>start(false,false,window.orchidStartTransition?.capture(e.target.closest('[data-a]'))),pause,resume,exit:leave
  }
  actions[a]?.()
 })
@@ -423,9 +423,11 @@ function beginSong(){
  try{const playing=audio.play();if(playing?.then)playing.then(onReady,onBlocked);else onReady()}catch(error){onBlocked()}
 }
 let orchidExpressionPerfect=0
-function start(orchidApproved=false){
+function start(orchidApproved=false,animated=false,origin=null){
  if(window.orchidWelcome?.ready===false)return
- if(!orchidApproved&&window.orchidSponsors?.beforeStart(()=>start(true),()=>{if(mode==='menu'){dialog.close();home()}else leave()})){if(mode==='menu')stopPreview();return}
+ if(!animated&&window.orchidStartTransition?.busy())return
+ if(!orchidApproved&&window.orchidSponsors?.beforeStart(()=>start(true,false,origin),()=>{if(mode==='menu'){dialog.close();home()}else leave()})){if(mode==='menu')stopPreview();return}
+ if(!animated&&window.orchidStartTransition?.play(origin,()=>start(true,true,origin)))return
  orchidExpressionPerfect=0;window.orchidWardrobe?.resetExpression?.()
  clearScoreCard();++launchToken;stopRank();rankSession=Date.now();lastRankBeat=-10;countdownRemaining=3000;pausedFrom='playing';preludeShown=false
  if(mode==='menu')scrollPos=scrollY
