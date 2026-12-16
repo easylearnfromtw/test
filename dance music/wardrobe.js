@@ -10,34 +10,106 @@ function selected(side){return state[side===0?'main':'backup']}
 function applyModel(side,rig,egg){const outfit=catalog[selected(side)];if(outfit?.model)outfit.model(rig,egg)}
 function milkfrog({torso,head,legs,arms},egg){
  const yellow=0xf1c84d,cream=0xffe6a1,olive=0x91834a,green=0xb3c887,black=0x171c17,mouth=0x79613e;
+ const root=torso.parent.parent;
  torso.clear();head.clear();torso.scale.x=1;
- // Pear-shaped padded body, cream belly and a seamless rounded hood.
- egg(torso,yellow,0,.11,0,.77,.95,.56);
- egg(torso,yellow,0,.75,-.015,.51,.72,.46);
- egg(torso,cream,0,.08,.38,.56,.70,.22);
- egg(head,yellow,0,-.02,.025,.44,.48,.42);
- for(const s of [-1,1]){
-  egg(head,green,s*.235,.12,.345,.127,.137,.079);
-  egg(head,black,s*.235,.12,.411,.079,.083,.034);
-  egg(head,0xffffff,s*.235-.024,.151,.44,.019,.019,.009);
+ const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
+ const smooth=x=>{x=clamp(x);return x*x*(3-2*x)};
+ // A single continuous pear-shaped fabric shell, including the hood.
+ const shell=egg(torso,yellow,0,0,0,1,1,1);
+ const Sphere=shell.geometry.constructor;
+ shell.geometry=new Sphere(1,64,48);
+ const pos=shell.geometry.attributes.position;
+ const colors=new Float32Array(pos.count*3);
+ const material=shell.material.clone(),base=material.color.clone().setHex(yellow),belly=base.clone().setHex(cream);
+ for(let i=0;i<pos.count;i++){
+  const u=pos.getY(i),x=pos.getX(i),z=pos.getZ(i);
+  const y=.43+1.20*u;
+  const r=(.75-.28*u)*(1-.08*Math.exp(-((u-.48)**2)/.035));
+  pos.setXYZ(i,x*r,y,z*r*.82);
+  const angle=Math.atan2(x,z);
+  const d=(angle/1.12)**2+((y-.045)/.72)**2;
+  const k=1-smooth((d-.91)/.15);
+  colors[i*3]=base.r+(belly.r-base.r)*k;
+  colors[i*3+1]=base.g+(belly.g-base.g)*k;
+  colors[i*3+2]=base.b+(belly.b-base.b)*k;
  }
- egg(head,yellow,0,-.12,.35,.22,.12,.13);
- egg(head,mouth,0,-.184,.448,.141,.013,.025);
- // Replace meshes without replacing the skeleton or timing.
+ pos.needsUpdate=true;
+ shell.geometry.setAttribute('color',new pos.constructor(colors,3));
+ shell.geometry.computeVertexNormals();shell.geometry.computeBoundingSphere();
+ material.color.setHex(0xffffff);material.vertexColors=true;material.roughness=.96;shell.material=material;
+ // Small soft facial features mounted directly on the hood, without a neck seam.
+ for(const s of [-1,1]){
+  const eye=egg(torso,green,s*.221,1.265,.300,.126,.133,.067);eye.rotation.y=s*.35;
+  const pupil=egg(torso,black,s*.235,1.265,.355,.076,.082,.031);pupil.rotation.y=s*.35;
+  egg(torso,0xffffff,s*.235-.019,1.294,.383,.015,.015,.009);
+ }
+ egg(torso,mouth,0,1.055,.415,.126,.011,.017);
+ // A deformable fabric tube spans each entire limb. The hidden rig still
+ // controls its pose, but there are no visible separate joint meshes.
+ const updates=[];
+ function limb(first,second,tip,radius,kind){
+  first.clear();second.clear();tip.clear();
+  const skin=egg(root,yellow,0,0,0,1,1,1);
+  skin.geometry=new Sphere(1,24,24);
+  skin.frustumCulled=false;
+  const p=skin.geometry.attributes.position, rest=Float32Array.from(p.array);
+  const v=()=>first.position.clone().set(0,0,0);
+  const a=v(),b=v(),c=v(),before=v(),after=v(),center=v(),tangent=v(),axisX=v(),axisZ=v(),ref=v().set(0,0,1);
+  const rings=new Map();
+  for(let i=0;i<p.count;i++){
+   const t=clamp((rest[i*3+1]+1)/2),key=Math.round(t*100000);
+   if(!rings.has(key))rings.set(key,{t,ids:[]});
+   rings.get(key).ids.push(i);
+  }
+  function path(t){
+   if(t<.38){center.copy(a).lerp(before,t/.38);tangent.copy(before).sub(a)}
+   else if(t>.62){center.copy(after).lerp(c,(t-.62)/.38);tangent.copy(c).sub(after)}
+   else{
+    const u=(t-.38)/.24,k=1-u;
+    center.copy(before).multiplyScalar(k*k).addScaledVector(b,2*k*u).addScaledVector(after,u*u);
+    tangent.copy(b).sub(before).multiplyScalar(k).addScaledVector(after,u).addScaledVector(b,-u);
+   }
+  }
+  updates.push(()=>{
+   b.copy(second.position);
+   a.copy(first.position).lerp(b,kind==='leg'?-.32:-.23);
+   c.copy(tip.position).lerp(b,kind==='leg'?-.11:-.10);
+   before.copy(a).lerp(b,.77);after.copy(b).lerp(c,.23);
+   for(const {t,ids} of rings.values()){
+    path(t);if(tangent.lengthSq()<1e-8)tangent.copy(c).sub(a);
+    if(tangent.lengthSq()<1e-8)tangent.set(0,-1,0);
+    tangent.normalize();
+    ref.set(0,0,1);if(Math.abs(tangent.z)>.94)ref.set(1,0,0);
+    axisX.crossVectors(tangent,ref).normalize();axisZ.crossVectors(axisX,tangent).normalize();
+    const taper=kind==='leg'?1.13-.47*t:1.02-.25*t;
+    const cap=Math.sqrt(Math.max(0,1-Math.pow(2*t-1,8)));
+    const rad=radius*taper*cap;
+    const denom=Math.sqrt(Math.max(0,1-(2*t-1)**2));
+    for(const i of ids){
+     const x=denom>1e-6?rest[i*3]/denom*rad:0,z=denom>1e-6?rest[i*3+2]/denom*rad:0;
+     p.setXYZ(i,center.x+axisX.x*x+axisZ.x*z,center.y+axisX.y*x+axisZ.y*z,center.z+axisX.z*x+axisZ.z*z);
+    }
+   }
+   p.needsUpdate=true;skin.geometry.computeVertexNormals();
+  });
+ }
  for(const {thigh,calf,shoe} of legs){
-  thigh.clear();calf.clear();shoe.clear();
-  egg(thigh,yellow,0,.44,0,.26,.64,.255);
-  egg(calf,yellow,0,.35,0,.207,.58,.205);
-  egg(shoe,olive,0,-.025,.10,.18,.13,.28);
-  for(let j=-1;j<=1;j++)egg(shoe,olive,j*.102,-.029,.29,.078,.068,.10);
+  limb(thigh,calf,shoe,.29,'leg');
+  // Rounded slippers, no separate toes or hard edges.
+  egg(shoe,olive,0,-.018,.105,.205,.117,.293);
  }
  for(const {sleeve,fore,hand} of arms){
-  sleeve.clear();fore.clear();hand.clear();
-  egg(sleeve,yellow,0,.43,0,.23,.63,.22);
-  egg(fore,yellow,0,.40,0,.19,.59,.19);
-  egg(hand,olive,0,.07,0,.104,.14,.07);
-  for(let j=-1;j<=1;j++)egg(hand,olive,j*.065,.16,0,.041,.075,.044);
+  limb(sleeve,fore,hand,.255,'arm');
+  egg(hand,olive,0,.075,.012,.119,.157,.085);
+  egg(hand,olive,-.078,.045,.025,.062,.079,.067);
  }
+ // Three updates the scene's world matrices before uploading vertex buffers.
+ // Update only this costume's fabric, retaining every existing dance pose.
+ const updateWorld=root.updateMatrixWorld;
+ root.updateMatrixWorld=function(force){
+  for(const update of updates)update();
+  return updateWorld.call(this,force);
+ };
 }
 const root=document.getElementById('orchid-wardrobe');
 if(root){
