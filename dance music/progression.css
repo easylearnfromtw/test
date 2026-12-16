@@ -19,3 +19,32 @@
 @keyframes hiToastIn{from{opacity:0;transform:translate(-50%,-13px) scale(.97)}to{opacity:1;transform:translate(-50%,0) scale(1)}}
 @keyframes hiToastOut{to{opacity:0;transform:translate(-50%,-8px) scale(.98)}}
 @media(prefers-reduced-motion:reduce){.hi-toast,.hi-toast.hi-toast-out{animation:none}}
+
+/* Daily rewards and voluntary first-party rewarded promotional spot. */
+#hi-progression-dialog .hi-tabs{grid-template-columns:repeat(3,minmax(0,1fr))}
+#hi-progression-dialog .hi-tabs button{font-size:12px;min-width:0}
+.hi-calendar{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:13px}
+.hi-calendar>div{min-width:0;display:grid;justify-items:center;gap:5px;padding:7px 0;border:1px solid #e9e3ed;border-radius:10px;background:#f7f4f8;color:#7a6f83}
+.hi-calendar>div:last-child{border-color:#e4cb99;background:#fff6e2;color:#92703c}
+.hi-calendar>div.signed{background:#e8f1e9;color:#52765d;border-color:#d1e2d2}
+.hi-calendar small{font:700 8px ui-monospace,monospace;white-space:nowrap}
+.hi-calendar b{font-size:11px}.hi-day-icon{height:22px;display:grid;place-items:center}.hi-day-icon svg{width:20px;height:20px}
+.hi-day-icon .hi-coin{width:20px;height:20px;font-size:10px}
+#hi-reward-ad{box-sizing:border-box;width:min(420px,calc(100vw - 26px));padding:14px;margin:auto;border:1px solid #fff;border-radius:25px;background:#fbf8fc;color:#393042;text-align:left;overflow:auto;max-height:calc(100dvh - 24px)}
+#hi-reward-ad::backdrop{background:#28223599;backdrop-filter:blur(7px)}
+.hi-ad-top{display:flex;justify-content:space-between;align-items:center;margin:0 0 10px;color:#817389;font-size:11px;font-weight:750}
+.hi-ad-top button{width:32px;height:32px;border-radius:50%;background:#eee7f0;font-size:23px;color:#7a6a87}
+.hi-ad-visual{position:relative;isolation:isolate;overflow:hidden;min-height:250px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px 10px;border-radius:19px;background:radial-gradient(ellipse at 50% 25%,#f8e7c7,#d5c6e5 53%,#a3bdd0);text-align:center}
+.hi-ad-visual:before{content:'';position:absolute;inset:-50%;background:conic-gradient(from 0deg,transparent,#fff5,transparent,#fff3,transparent);z-index:-1;animation:hi-ad-spin 13s linear infinite}
+.hi-ad-orb{width:85px;height:85px;display:flex;align-items:center;justify-content:center;gap:10px;border-radius:50%;background:radial-gradient(circle at 32% 25%,#fff,#f6f1f8 62%,#ccc2d6);box-shadow:0 13px 20px #57456424;animation:hi-ad-dance 1.4s ease-in-out infinite}
+.hi-ad-orb i{width:7px;height:13px;background:#50445a;border-radius:50%}
+.hi-ad-creative{margin-top:14px}.hi-ad-creative small{font-size:10px;font-weight:800;letter-spacing:.13em;color:#6e6687}
+#hi-reward-ad h2{font-size:27px;line-height:1.1;margin:5px 0;color:#403850}
+#hi-reward-ad p{text-align:center;font-size:12px;margin:7px 0;color:#61566d}
+.hi-ad-features{display:flex;justify-content:center;gap:5px;flex-wrap:wrap;margin-top:12px}.hi-ad-features span{font-size:10px;font-weight:700;padding:5px 8px;border-radius:20px;background:#ffffff91;color:#5e526f}
+.hi-ad-progress{display:grid;gap:8px;margin:14px 0;font-size:12px;color:#776b80}
+.hi-ad-claim{width:100%;min-height:44px;border-radius:13px;background:#c9b6da;color:#4c3d60;font-size:14px;font-weight:800}
+.hi-ad-claim:disabled{background:#eee9f0;color:#948c9b}
+#hi-reward-ad .hi-ad-note{font-size:11px;color:#8b8192}
+@keyframes hi-ad-spin{to{transform:rotate(360deg)}}@keyframes hi-ad-dance{0%,50%,100%{transform:translateY(0) rotate(0)}25%{transform:translate(-7px,-7px) rotate(-8deg)}75%{transform:translate(7px,-7px) rotate(8deg)}}
+@media(prefers-reduced-motion:reduce){.hi-ad-orb,.hi-ad-visual:before{animation:none}}
