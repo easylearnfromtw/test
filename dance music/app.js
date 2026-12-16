@@ -3917,17 +3917,45 @@ function slideGeometry(){
  return {r,h,centers,step:(centers[3]-centers[0])/3};
 }
 function slideProgress(n,time){return Math.max(0,Math.min(1,(time-It(n.beat))/Math.max(.001,It(n.end)-It(n.beat))))}
+function slideCurve(n,g){
+ const key=g.centers.join(",")+":"+g.h;
+ if(n.slideCurve?.key===key)return n.slideCurve;
+ const pts=n.slide.map(v=>({x:g.centers[v[0]],y:g.h*(1+v[1]),t:v[2],lane:v[0]}));
+ // Monotonic Hermite tangents round the turns without overshooting a lane.
+ function tangent(i,k){
+  if(i===0)return (pts[1][k]-pts[0][k])/(pts[1].t-pts[0].t);
+  if(i===pts.length-1)return (pts[i][k]-pts[i-1][k])/(pts[i].t-pts[i-1].t);
+  const a=(pts[i][k]-pts[i-1][k])/(pts[i].t-pts[i-1].t),b=(pts[i+1][k]-pts[i][k])/(pts[i+1].t-pts[i].t);
+  return a*b>0?2*a*b/(a+b):0;
+ }
+ const segments=[];
+ const fmt=(x,y)=>x.toFixed(3)+","+y.toFixed(3);
+ let d="M"+fmt(pts[0].x,pts[0].y);
+ for(let i=0;i<pts.length-1;i++){
+  const a=pts[i],b=pts[i+1],dt=b.t-a.t;
+  const c={x:a.x+tangent(i,"x")*dt/3,y:a.y+tangent(i,"y")*dt/3,lane:a.lane+tangent(i,"lane")*dt/3};
+  const e={x:b.x-tangent(i+1,"x")*dt/3,y:b.y-tangent(i+1,"y")*dt/3,lane:b.lane-tangent(i+1,"lane")*dt/3};
+  segments.push({a,c,e,b});d+=" C"+fmt(c.x,c.y)+" "+fmt(e.x,e.y)+" "+fmt(b.x,b.y);
+ }
+ return n.slideCurve={key,segments,d,last:pts[pts.length-1]};
+}
 function slideAt(n,p,g){
- const a=n.slide;let j=1;while(j<a.length-1&&p>a[j][2])j++;
- const u=a[j-1],v=a[j],t=Math.max(0,Math.min(1,(p-u[2])/(v[2]-u[2])));
- return {x:g.centers[u[0]]+(g.centers[v[0]]-g.centers[u[0]])*t,y:g.h*(1+u[1]+(v[1]-u[1])*t),lane:u[0]+(v[0]-u[0])*t};
+ const curve=slideCurve(n,g);let j=0;while(j<curve.segments.length-1&&p>curve.segments[j].b.t)j++;
+ const {a,c,e,b}=curve.segments[j],u=Math.max(0,Math.min(1,(p-a.t)/(b.t-a.t))),v=1-u;
+ const at=k=>v*v*v*a[k]+3*v*v*u*c[k]+3*v*u*u*e[k]+u*u*u*b[k];
+ return {x:at("x"),y:at("y"),lane:at("lane")};
+}
+function slideHitRegion(g){return {rx:Math.max(28,g.step*.43),ry:Math.max(32,g.h*.16)}}
+function slideContains(p,pos,g){
+ const {rx,ry}=slideHitRegion(g);
+ return Math.abs(p.x-g.r.left-pos.x)<=rx&&Math.abs(p.y-g.r.top-pos.y)<=ry;
 }
 function slideAligned(n,time){
  const g=slideGeometry();if(!g)return false;
  const pos=slideAt(n,slideProgress(n,time),g),owner=n.slideOwner;
  if(owner?.startsWith("p")){
   const p=slidePointers.get(owner);
-  return !!p&&Ni.has(owner)&&Math.abs(p.x-g.r.left-pos.x)<=Math.max(28,g.step*.43)&&Math.abs(p.y-g.r.top-pos.y)<=Math.max(32,g.h*.16);
+  return !!p&&Ni.has(owner)&&slideContains(p,pos,g);
  }
  return [...Ni].some(([key,lane])=>key.startsWith("k")&&Math.abs(lane-pos.lane)<=.66);
 }
@@ -3948,24 +3976,27 @@ function checkSlide(n,time){
 function slideRender(n,time,lead,g){
  if(!g||!n.el)return;
  const visible=!n.done&&(n.active||It(n.beat)-time<=lead);
- n.el.hidden=!visible;n.el.style.display=visible?"block":"none";
+ if(n.el.hidden===visible){n.el.hidden=!visible;n.el.style.display=visible?"block":"none"}
  if(!visible)return;
  const rise=n.active?0:Math.max(0,It(n.beat)-time)*g.h/lead;
- const p=n.active?slideProgress(n,time):0,point=slideAt(n,p,g);
- const fmt=(x,y)=>x.toFixed(2)+","+y.toFixed(2);
- const path=n.slide.map((v,j)=>(j?"L":"M")+fmt(g.centers[v[0]],g.h*(1+v[1])-rise)).join(" ");
- n.el.setAttribute("viewBox","0 0 "+g.r.width+" "+g.h);
- for(const el of n.el.querySelectorAll("path"))el.setAttribute("d",path);
- const dot=n.el.querySelector(".slide-dot"),ring=n.el.querySelector(".slide-ring"),label=n.el.querySelector("text");
- for(const el of [dot,ring]){el.setAttribute("cx",point.x);el.setAttribute("cy",point.y-rise)}
- label.setAttribute("x",Math.max(39,Math.min(g.r.width-39,point.x)));label.setAttribute("y",point.y-rise-24);
- label.textContent=n.longSlide?"LONG SLIDE":"SLIDE";
- n.el.classList.toggle("is-tracing",!!n.active);
+ const p=n.active?slideProgress(n,time):0,point=slideAt(n,p,g),curve=slideCurve(n,g),hit=slideHitRegion(g),ui=n.slideUI;
+ if(ui.curve!==curve){
+  n.el.setAttribute("viewBox","0 0 "+g.r.width+" "+g.h);
+  for(const el of ui.paths)el.setAttribute("d",curve.d);
+  ui.end.setAttribute("transform","translate("+curve.last.x+" "+curve.last.y+")");
+  ui.hit.setAttribute("x",-hit.rx);ui.hit.setAttribute("y",-hit.ry);ui.hit.setAttribute("width",hit.rx*2);ui.hit.setAttribute("height",hit.ry*2);
+  ui.curve=curve;
+ }
+ ui.group.setAttribute("transform","translate(0 "+(-rise).toFixed(3)+")");
+ ui.cursor.setAttribute("transform","translate("+point.x.toFixed(3)+" "+point.y.toFixed(3)+")");
+ if(ui.active!==!!n.active){ui.active=!!n.active;n.el.classList.toggle("is-tracing",ui.active)}
 }
+let slideSerial=0;
 function makeSlide(n,root){
- const ns="http://www.w3.org/2000/svg",svg=document.createElementNS(ns,"svg");
+ const ns="http://www.w3.org/2000/svg",svg=document.createElementNS(ns,"svg"),id="orchidSlide"+(++slideSerial);
  svg.setAttribute("class","orchid-slide");svg.setAttribute("aria-hidden","true");svg.hidden=true;svg.style.display="none";
- svg.innerHTML='<path class="slide-outline"/><path class="slide-track"/><circle class="slide-ring" r="17"/><circle class="slide-dot" r="9"/><text text-anchor="middle">SLIDE</text>';
+ svg.innerHTML='<defs><linearGradient id="'+id+'Gold" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0" stop-color="#fff1c5"/><stop offset=".46" stop-color="#efc16c"/><stop offset="1" stop-color="#dba654"/></linearGradient><radialGradient id="'+id+'Pearl" cx=".30" cy=".24" r=".80"><stop offset="0" stop-color="#fffef7"/><stop offset=".65" stop-color="#ffe4a6"/><stop offset="1" stop-color="#dca64d"/></radialGradient></defs><g class="slide-body"><path class="slide-shadow"/><path class="slide-outline"/><path class="slide-track" stroke="url(#'+id+'Gold)"/><path class="slide-gloss"/><g class="slide-end"><circle r="11"/><path class="slide-end-mark" d="M-4 0 L-1 3 L5 -4"/></g><g class="slide-cursor"><rect class="slide-hit"/><circle class="slide-ring" r="17"/><circle class="slide-dot" r="11" fill="url(#'+id+'Pearl)"/><circle class="slide-glint" cx="-3" cy="-4" r="2.5"/></g></g>';
+ n.slideUI={group:svg.querySelector(".slide-body"),paths:svg.querySelectorAll(".slide-body > path"),end:svg.querySelector(".slide-end"),cursor:svg.querySelector(".slide-cursor"),hit:svg.querySelector(".slide-hit"),curve:null,active:false};
  root.append(svg);return svg;
 }
 function fd(i,e){if(He!=="playing"||Dc(Ue.currentTime)||Ni.has(e)||ln.classList.contains("down"))return;let t=Rc(i);Ni.set(e,i),On(".lane")[i]?.classList.add("pressed");const active=Ft.find(n=>n.slide&&n.active&&!n.done);if(active){if(e.startsWith("p")&&(!active.slideOwner||!Ni.has(active.slideOwner)||active.regrabUntil!==undefined))active.slideOwner=e;return}t||r_(i,e)}function Aa(i,e=!1){if(!Ni.has(i))return;let t=Ni.get(i);const slide=Ft?.find(n=>n.slide&&n.active&&!n.done);slidePointers.delete(i);if(slide){Ni.delete(i);if(!Rc(t))On(".lane")[t]?.classList.remove("pressed");if(He==="playing"&&slide.slideOwner===i){if(!e&&Ue.currentTime>=It(slide.end)-.075&&slide.slideBadSince===undefined)Pc(slide,slide.precise,Ue.currentTime);else slideBreak(slide,Ue.currentTime)}return}if(Ni.delete(i),Rc(t)||(On(".lane")[t]?.classList.remove("pressed"),He!=="playing"))return;let n=Ft.find(s=>s.active&&!s.done&&s.dir===t);if(!n)return;let r=Ue.currentTime;!e&&r>=It(n.end)-.075?Pc(n,n.precise,r):(n.done=!0,n.active=!1,n.el.hidden=!0,La(t,r,"HOLD BREAK"))}function orchidJudge(delta,difficulty){
