@@ -23,7 +23,7 @@ function chooseOutfit(id){
 }
 function artMarkup(art,id){const prefix='shop-'+id+'-';return art.replace(/id="([^"]+)"/g,(_,v)=>'id="'+prefix+v+'"').replace(/url\(#([^)]+)\)/g,(_,v)=>'url(#'+prefix+v+')').replace(/href="#([^"]+)"/g,(_,v)=>'href="#'+prefix+v+'"')}
 const icon=type=>type==='rename'?'<svg viewBox="0 0 48 48" fill="none"><rect x="6" y="10" width="36" height="28" rx="7" fill="#e8dcee" stroke="#b9a1c6"/><path d="M13 19h15M13 25h12M28 31l9-9 3 3-9 9-4 1z" stroke="#826d98" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>':type==='avatar'?avatarHTML('pink','none'):avatarHTML('blue','gold');
-const items=[['rename','改名卡','更換本次遊玩暱稱'],['avatar','改頭像卡','選擇專屬預設頭像'],['frame','頭像框','替頭像加上收藏外框']];
+const items=[['rename','改名卡','每次改名消耗一張'],['avatar','改頭像卡','選擇專屬預設頭像'],['frame','頭像框','替頭像加上收藏外框']];
 
 let cursor=0,opening=false,originButton=null,openSerial=0,joy=null,joystickSuppressUntil=0;
 const reduce=()=>window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
@@ -78,11 +78,14 @@ function render(keepArtwork=false){
   desc=(role==='main'?'主舞者':'副舞者')+(selected===o.id?' · 已穿戴':'');
   price=window.orchidProgress?.betaFree?FREE:o.owned?'已擁有':o.price+' 嗨幣';
   action=selected===o.id?'已穿戴':o.owned?'穿戴':'購買';
- }else if(tab==='items'&&o){title=o.name;art='<span class="arcade-item-art">'+icon(o.id)+'</span>';desc=o.desc;price=FREE;action='使用'}
+ }else if(tab==='items'&&o){title=o.name;art='<span class="arcade-item-art">'+icon(o.id)+'</span>';desc=o.desc;price=o.id==='rename'?'持有 '+(p?.renameCards||0)+' 張 · 100 嗨幣 / 張':FREE;action=o.id==='rename'?'查看':'使用'}
  else if(tab==='avatar'&&o){title=o.name;art='<span class="arcade-item-art">'+avatarHTML(o.id,cosmetic.frame)+'</span>';desc='頭像預覽';price=FREE;action=cosmetic.avatar===o.id?'使用中':'套用'}
  else if(tab==='frame'&&o){title=o.name;art='<span class="arcade-item-art">'+avatarHTML(cosmetic.avatar,o.id)+'</span>';desc='頭像框預覽';price=FREE;action=cosmetic.frame===o.id?'使用中':'套用'}
  if(tab==='rename'){
-  if(overview.dataset.key!==key){overview.innerHTML='<form class="shop-form arcade-name-form"><h3>改名卡</h3><label for="shop-name">新的暱稱（最多 7 字）</label><input id="shop-name" autocomplete="off" required placeholder="輸入新的暱稱"><small>暱稱僅在本次遊玩期間使用。</small><button type="submit" class="shop-use">'+FREE+' · 使用</button></form>';const input=overview.querySelector('input');input.value=window.orchidWelcome?.profile?.nickname||''}
+  if(overview.dataset.key!==key){overview.innerHTML='<form class="shop-form arcade-name-form"><h3>改名卡</h3><label for="shop-name">新的暱稱（最多 7 字）</label><input id="shop-name" autocomplete="off" required placeholder="輸入新的暱稱"><small data-rename-balance></small><button type="button" data-rename-buy class="shop-use">購買改名卡 · 100 嗨幣</button><button type="submit" class="shop-use" data-rename-use>使用一張改名卡</button></form>';const input=overview.querySelector('input');input.value=window.orchidWelcome?.profile?.nickname||''}
+  overview.querySelector('[data-rename-balance]').textContent='持有 '+(p?.renameCards||0)+' 張 · 暱稱僅於本次遊玩使用';
+  overview.querySelector('[data-rename-use]').disabled=!(p?.renameCards>0);
+  overview.querySelector('[data-rename-buy]').disabled=(p?.coins||0)<100;
   action='使用';
  }else if(o){
   if(!((keepArtwork||tab==='outfits')&&overview.dataset.key===key)){
@@ -97,7 +100,7 @@ function render(keepArtwork=false){
  dialog.querySelector('[data-arcade-count]').textContent=list.length?String(cursor+1).padStart(2,'0')+' / '+String(list.length).padStart(2,'0'):'—';
  dialog.querySelectorAll('[data-arcade-nav]').forEach(b=>b.disabled=list.length<2);
  const roleBtn=dialog.querySelector('[data-arcade-role]');roleBtn.disabled=tab!=='outfits';roleBtn.textContent=role==='main'?'P1':'P2';roleBtn.setAttribute('aria-label',role==='main'?'目前主舞者，切換副舞者':'目前副舞者，切換主舞者');roleBtn.dataset.role=role;
- const confirmBtn=dialog.querySelector('[data-arcade-action]');confirmBtn.querySelector('span').textContent=action;confirmBtn.disabled=!o&&tab!=='rename';
+ const confirmBtn=dialog.querySelector('[data-arcade-action]');confirmBtn.querySelector('span').textContent=action;confirmBtn.disabled=tab==='rename'?!(p?.renameCards>0):!o;
  dialog.querySelector('.arcade-status').textContent=message|| (tab==='outfits'?'左右選角 · P1/P2 切換舞者':tab==='rename'?'輸入暱稱後確認':'左右選擇 · 上下切換類別');
 }
 function finishOpening(token){
@@ -184,12 +187,13 @@ function open(event){
   if(button.dataset.arcadeNav){if(performance.now()>=joystickSuppressUntil)navigate(Number(button.dataset.arcadeNav));return}
   if(button.dataset.arcadeCategory){switchCategory(Number(button.dataset.arcadeCategory));return}
   if(button.hasAttribute('data-arcade-role')){toggleRole();return}
+  if(button.hasAttribute('data-rename-buy')){if(!confirm('花費 100 嗨幣購買一張改名卡？'))return;const r=window.orchidProgress?.buyRenameCard();message=r?.ok?'已購買改名卡。':'嗨幣不足或無法儲存。';if(r?.ok)window.orchidSound?.sfx('confirm');render(true);return}
   if(button.hasAttribute('data-arcade-action')){if(tab==='rename')dialog.querySelector('.arcade-name-form')?.requestSubmit();else activate();return}
   if(button.dataset.shop==='close'){closeAnimated();return}
   if(button.dataset.shop==='back'){if(tab==='outfits')closeAnimated();else if(tab==='items')setTab('outfits');else setTab('items');return}
   if(['outfits','items'].includes(button.dataset.shop))setTab(button.dataset.shop);
  });
- dialog.addEventListener('submit',e=>{e.preventDefault();if(tab!=='rename')return;const input=dialog.querySelector('#shop-name'),checked=window.orchidWelcome?.validateName(input.value);if(!checked?.valid){dialog.querySelector('.arcade-status').textContent=checked?.reason==='long'?'暱稱最多 7 字。':'請輸入暱稱。';return}if(rename(checked.name)){setTab('items');message='改名卡使用成功！';render(true)}});
+ dialog.addEventListener('submit',e=>{e.preventDefault();if(tab!=='rename')return;const input=dialog.querySelector('#shop-name'),checked=window.orchidWelcome?.validateName(input.value);if(!checked?.valid){dialog.querySelector('.arcade-status').textContent=checked?.reason==='long'?'暱稱最多 7 字。':'請輸入暱稱。';return}if(checked.name===window.orchidWelcome?.profile?.nickname){message='請輸入不同的暱稱。';render(true);return}if(!window.orchidProgress?.snapshot().renameCards){message='請先購買改名卡。';render(true);return}if(rename(checked.name)){setTab('items');message='改名卡使用成功！';window.orchidSound?.sfx('confirm');render(true)}else{message='改名失敗，請確認卡片及本機儲存。';render(true)}});
  dialog.addEventListener('keydown',e=>{
   if(opening||closing||e.target.matches('input,textarea'))return;
   if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key)){e.preventDefault();if(e.key==='ArrowLeft'||e.key==='ArrowRight')navigate(e.key==='ArrowLeft'?-1:1);else switchCategory(e.key==='ArrowUp'?1:-1)}
