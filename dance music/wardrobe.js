@@ -863,7 +863,7 @@ function aceModel({torso,head,legs,arms,actorSide=0},egg){
  // Separate moving sleeves, white cuffs and blue paws; the sleeve root is embedded in the torso.
  const N=32,K=28,limbs=[],inv=body.quaternion.clone(),axis=v(0,0,1),axisX=v(1,0,0);
  function limb(col){const n=(N+1)*K+2,ids=[];for(let i=0;i<N;i++)for(let j=0;j<K;j++){const a=i*K+j,b=i*K+(j+1)%K,c=a+K,d=b+K;ids.push(a,b,c,b,d,c)}for(let j=0;j<K;j++){ids.push(n-2,(j+1)%K,j,n-1,N*K+j,N*K+(j+1)%K)}const o=mesh(torso,col,new Float32Array(n*3),ids);o.frustumCulled=false;return o}
- for(const rig of arms){limbs.push({kind:'arm',rig,sleeve:limb(NAVY),cuff:limb(WHITE),paw:limb(BLUE)})}
+ for(const rig of arms){const thumb=ell(torso,BLUE,0,0,0,.091,.131,.092,.91);limbs.push({kind:'arm',rig,sleeve:limb(NAVY),cuff:limb(WHITE),paw:limb(BLUE),thumb})}
  for(const rig of legs){const foot=group(torso);ell(foot,BLUE,0,.075,.105,.248,.153,.295,.91);limbs.push({kind:'leg',rig,o:limb(BLUE),foot})}
  const curve=(p,t)=>{const [a,b,c,d]=p,u=1-t;return a.clone().multiplyScalar(u*u*u).addScaledVector(b,3*u*u*t).addScaledVector(c,3*u*t*t).addScaledVector(d,t*t*t)};
  function sweep(o,p,from,to,rad,depth=1){
@@ -883,9 +883,10 @@ function aceModel({torso,head,legs,arms,actorSide=0},egg){
     const h=local(l.rig.hand.position),e=local(l.rig.fore.position),a=v(s*.53,.79,0),d=v(s*clamp(.96+Math.abs(h.x)*.15,1.00,1.28),clamp(h.y*.70-.32,-.44,1.27),clamp(h.z*.60,-.32,.58)),b=v(s*.86,clamp(.65+e.y*.24,.32,.98),clamp(e.z*.30,-.22,.32)),c=d.clone().add(v(-s*.065,.20,-.04)),p=[a,b,c,d];
     sweep(l.sleeve,p,0,.69,t=>mix(.325,.215,smooth(t))+.019*Math.sin(Math.PI*t),.96);
     sweep(l.cuff,p,.67,.75,t=>.209-.018*t,.94);
-    sweep(l.paw,p,.72,1,t=>mix(.175,.004,smooth((t-.63)/.37))+.048*Math.sin(Math.PI*t),1.04)
+    sweep(l.paw,p,.72,1,t=>mix(.175,.004,smooth((t-.70)/.30))+.048*Math.sin(Math.PI*t),1.04);
+    const thumbAt=curve(p,.84);l.thumb.position.copy(thumbAt).add(v(-s*.115,.015,.067));l.thumb.rotation.z=s*.35
    }else{
-    const shoe=l.rig.shoe.position,raw=local(shoe),a=v(s*.17,-.65,0),worldFoot=v(body.position.x+s*clamp(Math.abs(shoe.x-body.position.x)*.36,.20,.40),Math.max(.025,shoe.y-.12),clamp(shoe.z,-.28,.47)),p=local(worldFoot),ankle=p.clone().add(v(0,.11,0));sweep(l.o,[a,a.clone().lerp(ankle,.33),ankle.clone().add(v(0,.08,0)),ankle],0,1,t=>mix(.205,.174,smooth(t)),1.10);l.foot.position.copy(p);l.foot.quaternion.copy(inv);l.foot.rotation.y+=s*.11
+    const shoe=l.rig.shoe.position,raw=local(shoe),a=v(s*.17,-.65,0),worldFoot=v(body.position.x+s*clamp(Math.abs(shoe.x-body.position.x)*.36,.20,.40),Math.max(.080,shoe.y-.12),clamp(shoe.z,-.28,.47)),p=local(worldFoot),ankle=p.clone().add(v(0,.11,0));sweep(l.o,[a,a.clone().lerp(ankle,.33),ankle.clone().add(v(0,.08,0)),ankle],0,1,t=>mix(.205,.174,smooth(t)),1.10);l.foot.position.copy(p);l.foot.quaternion.copy(inv);l.foot.rotation.y+=s*.11
    }
   }
   return update.call(this,force)
