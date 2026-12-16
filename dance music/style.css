@@ -536,3 +536,5 @@ dialog:has(.orchid-profile){max-height:calc(100dvh - 32px);overflow:auto;overscr
 #lanes .orchid-slide .slide-ring{fill:#fffaf0;stroke:#a77c3a;stroke-width:1.4}
 #lanes .orchid-slide .slide-dot{stroke-width:0}
 #lanes .orchid-slide .slide-hit{fill:none;stroke-opacity:.42}
+
+#orchid-sponsor .sponsor-count{display:grid;justify-items:center;gap:5px;padding:5px 8px 0;width:100%;box-sizing:border-box}#orchid-sponsor .sponsor-count[hidden]{display:none}#orchid-sponsor .sponsor-count strong{font:800 48px/1 system-ui;color:var(--sponsor-accent);font-variant-numeric:tabular-nums}#orchid-sponsor .sponsor-count small{font:600 11px system-ui;color:#746b7a}#orchid-sponsor .sponsor-count .sponsor-progress{width:100%;margin-top:5px}
