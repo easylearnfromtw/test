@@ -29,6 +29,7 @@ function aim(m,a,b){
 }
 function model(scene,side){
  const root=group(scene),body=group(root),head=group(body,0,1.22,.02)
+ root.userData.orchidDancer=true
  const accent=side?trim:red
  const sw=side<0?1.16:1
  const torso=group(body)
@@ -292,7 +293,11 @@ export function stage(container,options={}){
   fillLight=new T.DirectionalLight(0xe9c8d7,1.1);scene.add(fillLight)
   rim=new T.DirectionalLight(0x66fcff,0)
   rim.position.set(2,4,-4);scene.add(rim)
-  actors=[-1,0,1].map(s=>model(scene,s))
+ }
+ const wardrobeKey=[-1,0,1].map(s=>window.orchidWardrobe?.selected(s)||'default').join('|')
+ if(!actors||scene.userData.orchidWardrobeKey!==wardrobeKey){
+  for(const actor of [...scene.children])if(actor.userData.orchidDancer){actor.userData.orchidDispose?.();scene.remove(actor)}
+  actors=[-1,0,1].map(s=>model(scene,s));scene.userData.orchidWardrobeKey=wardrobeKey
  }
  const effects=document.createElement('canvas')
  effects.className='particles'
