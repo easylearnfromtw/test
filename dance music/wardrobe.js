@@ -557,7 +557,7 @@ function bananaCat({torso,head,legs,arms,makeTexture,actorSide=0},egg){
 const root=document.getElementById('orchid-wardrobe');
 if(root){
  const shirt='<svg viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3 3 6 1 11l5 2 2-3v11h8V10l2 3 5-2-2-5-5-3a4 4 0 0 1-8 0Z"/></svg>';
- root.innerHTML='<button type="button" class="wardrobe-fab" aria-label="開啟衣櫥" aria-expanded="false" aria-controls="wardrobe-panel">'+shirt+'</button><div class="wardrobe-backdrop" hidden></div><section id="wardrobe-panel" role="dialog" aria-modal="true" aria-label="衣櫥" hidden><div class="wardrobe-heading"><h2>衣櫥</h2><button type="button" class="wardrobe-close" aria-label="關閉衣櫥">×</button></div><div class="wardrobe-tabs" role="group" aria-label="選擇舞者"><button type="button" data-role="main">主舞者</button><button type="button" data-role="backup">副舞者</button></div><div class="wardrobe-wallet"><span>嗨幣餘額</span><strong data-wardrobe-balance>0</strong></div><p class="wardrobe-beta" style="font-size:12px;text-align:center;margin:0 0 10px;color:#777783"'+(window.orchidProgress?.betaFree?'':' hidden')+'>BETA 公測期間 · 全套裝免費</p><div class="wardrobe-items" role="group" aria-label="選擇服裝"></div><p class="wardrobe-summary" role="status" aria-live="polite"></p><button type="button" class="wardrobe-done">完成</button></section>';
+ root.innerHTML='<button type="button" class="wardrobe-fab" aria-label="開啟衣櫥" aria-expanded="false" aria-controls="wardrobe-panel">'+shirt+'</button><div class="wardrobe-backdrop" hidden></div><section id="wardrobe-panel" role="dialog" aria-modal="true" aria-label="衣櫥" hidden><div class="wardrobe-heading"><h2>衣櫥</h2><button type="button" class="wardrobe-close" aria-label="關閉衣櫥">×</button></div><div class="wardrobe-tabs" role="group" aria-label="選擇舞者"><button type="button" data-role="main">主舞者</button><button type="button" data-role="backup">副舞者</button></div><div class="wardrobe-wallet"><span>嗨幣餘額</span><strong data-wardrobe-balance>0</strong></div><p class="wardrobe-beta" style="font-size:12px;text-align:center;margin:0 0 10px;color:#777783"'+(window.orchidProgress?.betaFree?'':' hidden')+'>DETA 版本免費</p><div class="wardrobe-items" role="group" aria-label="選擇服裝"></div><p class="wardrobe-summary" role="status" aria-live="polite"></p><button type="button" class="wardrobe-done">完成</button></section>';
  const fab=root.querySelector('.wardrobe-fab'),panel=root.querySelector('#wardrobe-panel'),backdrop=root.querySelector('.wardrobe-backdrop'),items=root.querySelector('.wardrobe-items');
  items.innerHTML=Object.entries(catalog).map(([id,o])=>'<button type="button" data-outfit="'+id+'"><span class="wardrobe-art">'+o.art+'</span><strong>'+o.name+'</strong><small class="wardrobe-check"></small></button>').join('');
  let message='';
@@ -566,7 +566,7 @@ if(root){
   root.querySelector('[data-wardrobe-balance]').textContent=(wallet?.coins||0).toLocaleString('zh-TW');
   root.querySelector('.wardrobe-summary').textContent=message||'主舞者：'+catalog[selected(0)].name+'　副舞者：'+catalog[selected(1)].name;
   root.querySelectorAll('[data-role]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.role===role)));
-  items.querySelectorAll('[data-outfit]').forEach(b=>{const id=b.dataset.outfit,has=owned(id),on=has&&state[role]===id;b.setAttribute('aria-pressed',String(on));b.dataset.locked=String(!has);b.querySelector('.wardrobe-check').textContent=on?'✓ 已穿戴':has?(window.orchidProgress?.betaFree?'免費穿戴':'穿戴'):'H '+catalog[id].price+' · 解鎖'});
+  items.querySelectorAll('[data-outfit]').forEach(b=>{const id=b.dataset.outfit,has=owned(id),on=has&&state[role]===id;b.setAttribute('aria-pressed',String(on));b.dataset.locked=String(!has);b.querySelector('.wardrobe-check').textContent=window.orchidProgress?.betaFree?(on?'✓ 已穿戴 · DETA 版本免費':'DETA 版本免費'):on?'✓ 已穿戴':has?'穿戴':'H '+catalog[id].price+' · 解鎖'});
  }
  function setOpen(open,restore=true){
   panel.hidden=!open;backdrop.hidden=!open;fab.setAttribute('aria-expanded',String(open));
@@ -601,5 +601,5 @@ function frameShot(shot,aspect,spread){
  const a=Math.max(.15,aspect),wide=(2*spread+3.35)/a;
  return {...shot,height:Math.max(shot.height,5.05,wide),target:1.78,elevation:Math.max(-.15,Math.min(1.55,shot.elevation))};
 }
-window.orchidWardrobe={selected,choose,snapshot,applyModel,frameShot,resetExpression,onPerfect,onFall};
+window.orchidWardrobe={selected,choose,snapshot,applyModel,frameShot,resetExpression,onPerfect,onFall,items:()=>Object.entries(catalog).map(([id,o])=>({id,name:o.name,art:o.art,price:o.price||0,owned:owned(id)}))};
 })();

@@ -36,7 +36,8 @@ function setProfile(name,code){
  if(!checked.valid||!valid)return false;
  player={nickname:checked.name,region:code};return true;
 }
-window.orchidWelcome={get ready(){return ready},ageAt,validateName,setProfile,get profile(){return {...player,regionLabel:regions.find(r=>r[0]===player.region)?.[1]||'',ageVerified:ready}},get regions(){return regions.map(r=>({value:r[0],label:r[1]}))}};
+function rename(name){if(!ready)return false;const checked=validateName(name);if(!checked.valid)return false;player={...player,nickname:checked.name};return true}
+window.orchidWelcome={get ready(){return ready},ageAt,validateName,setProfile,rename,get profile(){return {...player,regionLabel:regions.find(r=>r[0]===player.region)?.[1]||'',ageVerified:ready}},get regions(){return regions.map(r=>({value:r[0],label:r[1]}))}};
 const main=document.querySelector('main'),gate=document.getElementById('orchid-welcome');
 if(!main||!gate||ready)return;
 main.inert=true;

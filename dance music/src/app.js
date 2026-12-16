@@ -77,7 +77,7 @@ function badge(id){
  return '<span class="badge"><i>'+[1,2,3].map(i=>'<b style="opacity:'+(n>=i?1:.35)+'"></b>').join('')+'</i>'+level[n]+'</span>'
 }
 function tools(){
- $('#tools').innerHTML=btn('help','玩法說明',icon(CircleHelp))+btn('volume','音效開關',icon(audio.muted?VolumeX:Volume2))+'<em></em>'+btn('profile','我的成績',cover(6))
+ $('#tools').innerHTML=btn('help','玩法說明',icon(CircleHelp))+btn('volume','音效開關',icon(audio.muted?VolumeX:Volume2))+'<em></em>'+btn('profile','我的成績',window.orchidShop?.avatarHTML()||cover(6))
 }
 function render(){
  pool=songs.map((_,i)=>i).filter(i=>(filter==='全部'||songs[i][1]===filter)&&(tab===0||tab===1&&fav.includes(i)||tab===2&&hasRecord(i))&&songs[i].slice(0,2).join(' ').toLowerCase().includes(query.toLowerCase()))
@@ -216,7 +216,7 @@ document.addEventListener('click',e=>{
  prev:()=>shift(-1),next:()=>shift(1),play:toggle,home,
  volume:()=>{audio.muted=!audio.muted;tools()},
  help:()=>modal('<h2>玩法說明</h2><p>點選歌曲封面、列表或左右切歌即可直接試聽，播放鍵可暫停或繼續。選好後按「開始跳舞」，經過 3、2、1 倒數後播放歌曲。前奏期間可先看音符，尚未進入判定時不扣分。</p><p>箭頭落到下方圓圈時，點擊對應方向，帶領兩位伴舞完成舞步。電腦也能用方向鍵或 D F J K。</p><p>每首都有簡單、中等、困難三套譜面。金色長條要按住至尾端；同一高度的箭頭需同時按下。困難以雙指、長按及切分節奏為主，高潮最多三指同押；快速歌曲減少密集連打。</p><p>舞台鏡頭跟隨音樂段落切換。暫停時可關閉音樂運鏡或節拍燈效，音符與觸控區不受影響。</p><p>連續 7 次 Excellent 進入 Zone 1，累計 15 次升到 Zone 2。Good 或失誤會中斷連續 Excellent。</p><p>連續失誤 4 次會摔倒，3 秒後才能繼續。倒地期間不計漏拍。按右上角暫停或按 Esc 休息。</p><p>音樂取自 CITYMUS 曲庫，原作 SUPERARE，CC0 1.0。遊戲版採原曲連續 128 拍片段，依分析出的逐拍時間判定。</p>'+btn('close','知道了','知道了','primary')),
- profile:()=>modal(cover(6)+'<h2>我的舞台</h2><p>完成歌曲　'+totalRecordSongs()+' / '+songs.length+'</p><p>最佳連擊　'+Math.max(0,...Object.values(records).concat(Object.values(perDifficulty)).map(r=>r.combo))+'</p><p>收藏歌曲　'+fav.length+'</p>'),
+ profile:()=>modal((window.orchidShop?.avatarHTML()||cover(6))+'<h2>我的舞台</h2><p>完成歌曲　'+totalRecordSongs()+' / '+songs.length+'</p><p>最佳連擊　'+Math.max(0,...Object.values(records).concat(Object.values(perDifficulty)).map(r=>r.combo))+'</p><p>收藏歌曲　'+fav.length+'</p>'),
  camera:()=>{cinematic=!cinematic;localStorage.orchidonCamera=cinematic?'cinematic':'fixed';const control=dialog.querySelector('[data-a=camera]');if(control){control.textContent='音樂運鏡：'+(cinematic?'開啟':'關閉');control.setAttribute('aria-pressed',String(cinematic))}},
  lights:()=>{dynamicLights=!dynamicLights;localStorage.orchidonLights=dynamicLights?'on':'off';const control=dialog.querySelector('[data-a=lights]');if(control){control.textContent='節拍燈效：'+(dynamicLights?'開啟':'關閉');control.setAttribute('aria-pressed',String(dynamicLights))}},
  shareResult:shareResult,saveResult:saveResult,ranks:openRanks,close:()=>{stopRank();dialog.close()},start:()=>start(false,false,window.orchidStartTransition?.capture(e.target.closest('[data-a]'))),pause,resume,exit:leave
