@@ -10,10 +10,12 @@ const themes={
  space:{name:'星際布偶',base:0xaaa0c7,belly:0xe8e3f5,tip:0x756d99,eye:0x9bd6d6,accent:0xf3d598}
 };
 function portraitArt(id,name){
- const palette={default:['#474354','#bd958b'],milkfrog:['#e6c64e','#f8e3a1'],bunny:['#dbbfdb','#f3dce9'],bear:['#ba906d','#e9c7a7'],cat:['#92aebd','#d8e7ef'],penguin:['#647991','#e6ebf0'],panda:['#6a7477','#e1e5df'],space:['#aaa0c7','#e1d8f0'],ace:['#303b62','#b9d9f8'],dailuwei:['#36303a','#dfb18f'],lebronbron:['#b77642','#d7ae77']};
+ const palette={default:['#474354','#bd958b'],milkfrog:['#e6c64e','#f8e3a1'],bunny:['#dbbfdb','#f3dce9'],bear:['#ba906d','#e9c7a7'],cat:['#92aebd','#d8e7ef'],penguin:['#647991','#e6ebf0'],panda:['#6a7477','#e1e5df'],space:['#aaa0c7','#e1d8f0'],ace:['#303b62','#b9d9f8'],dailuwei:['#36303a','#dfb18f'],lebronbron:['#b77642','#d7ae77'],duduman:['#f2d54a','#fff3b8']};
  const [b,c]=palette[id]||palette.default;
  const thumb='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><ellipse cx="60" cy="110" rx="28" ry="4" fill="#655c7430"/><path d="M37 85Q18 66 28 49L42 39H78L92 49Q102 66 83 85L78 104H64L60 92L56 104H42Z" fill="'+b+'"/><ellipse cx="60" cy="37" rx="24" ry="27" fill="'+c+'"/><ellipse cx="51" cy="35" rx="3" ry="5" fill="#49434c"/><ellipse cx="69" cy="35" rx="3" ry="5" fill="#49434c"/></svg>';
- return '<span class="costume-studio" data-look="'+id+'" style="--portrait-thumb:url(&quot;data:image/svg+xml,'+encodeURIComponent(thumb)+'&quot;)"><img class="costume-portrait" src="'+(id==='milkfrog'?'milkfrog-preview.webp?v=cutout1':id+'-portrait.webp?v='+(id==='dailuwei'?'skin1':'studio2'))+'" alt="'+name+'" decoding="async"></span>';
+ const high=id==='milkfrog'?'milkfrog-preview.webp?v=cutout1':id+'-portrait.webp?v='+(id==='dailuwei'?'skin1':id==='duduman'?'1':'studio2');
+ const tiny=window.orchidPortraitThumbs?.[id]||'data:image/svg+xml,'+encodeURIComponent(thumb);
+ return '<span class="costume-studio" data-look="'+id+'" style="--portrait-thumb:url(&quot;'+tiny+'&quot;)"><img class="costume-portrait portrait-base" src="'+tiny+'" data-sharp="'+high+'" alt="'+name+'" decoding="async"></span>';
 }
 const catalog={
  default:{name:'經典套裝',art:portraitArt('default','經典套裝')},
@@ -25,6 +27,81 @@ catalog.xuweini={name:'許維尼',art:"<svg viewBox=\"0 0 200 260\" role=\"img\"
 for(const [id,name] of Object.entries({dailuwei:'大尾鱸鰻',ace:'A•C•E',lebronbron:'Le-BronBron'})){
  catalog[id]={name,art:portraitArt(id,name),price:window.orchidProgress?.prices[id]||0,model:(rig,egg)=>tailoredDancer(rig,egg,id)};
 }
+catalog.duduman={name:'嘟嘟Man',art:portraitArt('duduman','嘟嘟Man'),price:window.orchidProgress?.prices.duduman||0,model:duduMan};
+
+function duduMan({torso,head,legs,arms,actorSide=0},egg){
+ const body=torso.parent,root=body.parent,Y=0xf2d54a,C=0xfff3b8,N=0x7a3b1e;
+ torso.clear();head.clear();torso.scale.x=1;
+ for(const a of arms){a.sleeve.clear();a.fore.clear();a.hand.clear()}
+ for(const a of legs){a.thigh.clear();a.calf.clear();a.shoe.clear()}
+ const v=(x=0,y=0,z=0)=>body.position.clone().set(x,y,z),cl=(x,a,b)=>Math.max(a,Math.min(b,x)),mix=(a,b,t)=>a+(b-a)*t,smooth=x=>{x=cl(x,0,1);return x*x*(3-2*x)};
+ const group=(p,x=0,y=0,z=0)=>{const g=new head.constructor();p.add(g);g.position.set(x,y,z);return g};
+ const core=group(root),resources=[],mats=new Map();
+ function oval(p,c,x,y,z,rx,ry,rz,rot=0,rough=.86){
+  const o=egg(p,c,x,y,z,rx,ry,rz);const key=c+':'+rough;
+  if(!mats.has(key)){const m=o.material.clone();m.roughness=rough;mats.set(key,m);resources.push(m)}
+  o.material=mats.get(key);o.rotation.z=rot;return o;
+ }
+ // A single smoothly tapered pear-shaped shell, including the forehead and neck.
+ const shell=oval(core,Y,0,0,0,1,1,1),Sphere=shell.geometry.constructor,Attr=shell.geometry.attributes.position.constructor;
+ const geo=new Sphere(1,64,48),p=geo.attributes.position,colors=new Float32Array(p.count*3);
+ const gold=shell.material.color.clone().setHex(Y),cream=gold.clone().setHex(C);
+ for(let i=0;i<p.count;i++){
+  const x=p.getX(i),u=p.getY(i),z=p.getZ(i),y=1.49+1.38*u;
+  const width=.86-.25*u-.14*smooth((u-.12)/.7),depth=.79-.16*u-.13*smooth((u-.16)/.75);
+  p.setXYZ(i,x*width,y,z*depth+.07*smooth((u-.26)/.6));
+  const f=smooth((z-.06)/.37)*smooth((1-((x/.80)**2+((u+.40)/.61)**2))/.24);
+  const c=gold.clone().lerp(cream,.91*f);colors.set([c.r,c.g,c.b],3*i);
+ }
+ geo.setAttribute('color',new Attr(colors,3));geo.computeVertexNormals();shell.geometry=geo;
+ shell.material=shell.material.clone();shell.material.vertexColors=true;shell.material.color.setHex(0xffffff);resources.push(geo,shell.material);
+ // Long rounded ears with buried roots, a projecting muzzle, and an oval chocolate nose.
+ const ears=[];for(const s of [-1,1]){
+  const ear=oval(core,Y,s*.39,2.86,-.025,.205,.57,.23,-s*.32);ears.push(ear);
+ }
+ oval(core,Y,0,1.99,.48,.55,.46,.49);
+ oval(core,N,0,2.055,.886,.333,.247,.196,-.025,.66);
+ const eyes=[],smiles=[];
+ for(const s of [-1,1]){
+  const g=group(core,s*.255,2.415,.475);g.rotation.y=s*.20;
+  oval(g,0xffffff,0,0,.035,.139,.157,.080,0,.43);
+  oval(g,0x39251b,0,.002,.100,.100,.116,.050,0,.34);
+  oval(g,0x1e140e,0,.003,.137,.070,.083,.028,0,.30);
+  oval(g,0xffffff,.031,.044,.159,.030,.033,.013,0,.25);eyes.push(g);
+  const smile=group(core,s*.255,2.415,.565);smile.visible=false;
+  for(let j=0;j<11;j++){const t=j/10;oval(smile,0x694223,-.105+.21*t,.045*Math.sin(Math.PI*t),.004,.018,.020,.014)}
+  smiles.push(smile)
+ }
+ const tail=group(core,0,.51,-.57);const tailBase=oval(tail,Y,0,.26,-.21,.22,.49,.215);tailBase.rotation.x=-.56;
+ const up=v(0,1),limbs=[];
+ for(const a of arms){const g=group(root),o=oval(g,Y,0,.5,0,.228,.57,.25);limbs.push({kind:'arm',a,g,o})}
+ for(const a of legs){const g=group(root),foot=oval(g,Y,0,0,.09,.29,.21,.38);limbs.push({kind:'leg',a,g,foot})}
+ const project=(x,y,z)=>v(x,y,z).applyQuaternion(core.quaternion).add(core.position);
+ const original=root.updateMatrixWorld;
+ root.userData.orchidDispose=()=>resources.forEach(r=>r.dispose());
+ root.updateMatrixWorld=function(force){
+  const elapsed=performance.now()-cryStart,fallen=actorSide===0&&elapsed>=0&&elapsed<1600,joy=actorSide===0&&laughAmount()>.20;
+  for(const e of eyes)e.visible=!joy;for(const e of smiles)e.visible=joy;
+  core.rotation.set(body.rotation.x*.78,body.rotation.y,body.rotation.z*.82);
+  core.position.set(body.position.x*.83,cl((body.position.y-1.635)*.63,-.53,.29),0);
+  const bottom=project(0,.17,0).y;if(bottom<.10)core.position.y+=.10-bottom;
+  tail.rotation.y=body.rotation.y*.33;tail.rotation.x=-body.rotation.x*.25;
+  for(let i=0;i<ears.length;i++)ears[i].rotation.z=(i===0?1:-1)*.32+body.rotation.z*.12+head.rotation.z*.13;
+  for(const {kind,a,g,o} of limbs){
+   if(kind==='arm'){
+    const s=a.s,start=project(s*.53,1.62,.12),upper=a.fore.position.clone().sub(a.sleeve.position).normalize(),lower=a.hand.position.clone().sub(a.fore.position).normalize();
+    const direction=upper.multiplyScalar(.65).addScaledVector(lower,.35).normalize(),lift=smooth((direction.y+.24)/.8);
+    direction.lerp(v(s*.31,-.79,.56).applyQuaternion(core.quaternion),.65*(1-lift)).normalize();
+    g.position.copy(start);g.quaternion.setFromUnitVectors(up,direction);g.scale.set(1,.76+lift*.13,1);
+   }else{
+    const s=a.s;g.position.set(mix(s*.39,a.shoe.position.x,.42)+core.position.x*.32,Math.max(.19, .19+Math.max(0,a.shoe.position.y-.14)*.62),a.shoe.position.z*.55+.12);
+    g.rotation.set(a.shoe.rotation.x*.55,a.shoe.rotation.y*.56,fallen?body.rotation.z*.17:0)
+   }
+  }
+  return original.call(this,force)
+ }
+}
+
 const valid=id=>typeof id==='string'&&Object.prototype.hasOwnProperty.call(catalog,id);
 let state={main:'default',backup:'default'},role='main',revision=0;
 let laughStart=-Infinity,cryStart=-Infinity;

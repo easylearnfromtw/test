@@ -88,3 +88,13 @@
 .wardrobe-art.portrait-complete>svg:not(.portrait-sharp),.shop-art.portrait-complete>svg:not(.portrait-sharp){opacity:0}
 @keyframes portrait-center-reveal{from{clip-path:circle(0% at 50% 50%)}to{clip-path:circle(75% at 50% 50%)}}
 @media(prefers-reduced-motion:reduce){.costume-studio.portrait-reveal img.portrait-sharp,.wardrobe-art.portrait-reveal>svg.portrait-sharp,.shop-art.portrait-reveal>svg.portrait-sharp{animation-duration:.01s}}
+
+.costume-studio[data-look=duduman]{--base:#f8efe6;--wash:#e4cbb5}
+.costume-studio[data-look=duduman] .costume-portrait{height:100%;width:100%;object-fit:contain}
+.costume-studio img.costume-portrait.portrait-base{opacity:1;filter:blur(5px);z-index:2}
+.costume-studio .portrait-sharp{pointer-events:none}
+.costume-studio.portrait-ready::before{opacity:0}
+.wardrobe-art,.shop-art{position:relative}
+.wardrobe-art .portrait-vector-low,.shop-art .portrait-vector-low{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;filter:blur(5px);pointer-events:none;z-index:1}
+.wardrobe-art.portrait-complete .portrait-vector-low,.shop-art.portrait-complete .portrait-vector-low{opacity:0}
+.wardrobe-art>svg.portrait-sharp,.shop-art>svg.portrait-sharp{z-index:2}
