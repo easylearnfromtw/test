@@ -321,7 +321,8 @@ export function stage(container,options={}){
   const reduce=motionPreference.matches
   const fixed=reduce||options.enabled?.()===false
   const down=(slip?.downAge??10)<3
-  const shot=cameraCue(beat,options,w/h,fixed||down)
+  const baseShot=cameraCue(beat,options,w/h,fixed||down)
+  const shot=window.orchidWardrobe?.frameShot?.(baseShot,w/h,spread)||baseShot
   const width=shot.height*w/h, radius=12
   // Actual 3D camera position, not a CSS rotation of the canvas.
   cam.position.set(Math.sin(shot.angle)*radius,shot.target+shot.elevation,Math.cos(shot.angle)*radius)
