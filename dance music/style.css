@@ -522,3 +522,17 @@ dialog:has(.orchid-profile){max-height:calc(100dvh - 32px);overflow:auto;overscr
 }
 .art.orchid-progressive.cover-cached .orchid-cover-full{transition:none}
 @media(prefers-reduced-motion:reduce){.art.orchid-progressive .orchid-cover-full{transition:none}}
+
+/* Unified note diameter: both types of holds use the regular note width. */
+#game{--long-note-width:var(--pad)}
+#game .note.hold-note{width:var(--long-note-width);height:var(--long-note-width);background:transparent!important;border:0;box-shadow:none!important;color:#62451f!important;isolation:isolate}
+#game .hold-note .hold-tail{left:0;bottom:0;width:100%;min-height:var(--long-note-width);height:calc(var(--long-note-width) + var(--hold-height,0px) * var(--hold-progress,1));transform:none;border:2px solid #c69a50;border-radius:calc(var(--long-note-width) / 2);background:linear-gradient(100deg,#fff1c5,#efc16c 46%,#e0ad5d);box-shadow:inset 0 0 0 1px #fff2cb99,0 2px 5px #815c2a20;pointer-events:none}
+#game .note.holding .hold-tail{background:linear-gradient(100deg,#fff8dc,#f5d38c 46%,#e6b969);box-shadow:inset 0 0 0 1px #fff8df,0 2px 5px #815c2a20}
+#game .hold-note .hold-tag{font-size:8px;line-height:1;bottom:3px}
+#lanes .orchid-slide .slide-shadow{stroke-width:var(--long-note-width)}
+#lanes .orchid-slide .slide-outline{stroke-width:var(--long-note-width);stroke:#c69a50;opacity:1}
+#lanes .orchid-slide .slide-track{stroke-width:calc(var(--long-note-width) - 4px)}
+#lanes .orchid-slide .slide-gloss{stroke-width:2px}
+#lanes .orchid-slide .slide-ring{fill:#fffaf0;stroke:#a77c3a;stroke-width:1.4}
+#lanes .orchid-slide .slide-dot{stroke-width:0}
+#lanes .orchid-slide .slide-hit{fill:none;stroke-opacity:.42}
