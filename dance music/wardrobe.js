@@ -6,6 +6,10 @@ const original='<svg viewBox="0 0 110 132" aria-hidden="true"><circle cx="55" cy
 const catalog={default:{name:'經典套裝',art:original},milkfrog:{name:'奶蛙套裝',art:preview,model:milkfrog}};
 const valid=id=>typeof id==='string'&&Object.prototype.hasOwnProperty.call(catalog,id);
 let state={main:'default',backup:'default'},role='main',revision=0;
+let laughStart=-Infinity;
+function resetExpression(){laughStart=-Infinity}
+function onPerfect(count){if(Number.isInteger(count)&&count>0&&count%3===0)laughStart=performance.now()}
+function laughAmount(){const t=performance.now()-laughStart;if(t<0||t>=1700)return 0;const k=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)};return k(t/140)*k((1700-t)/240)}
 try{const saved=JSON.parse(localStorage.getItem(KEY)||'{}');for(const k of ['main','backup'])if(valid(saved?.[k]))state[k]=saved[k]}catch{}
 function selected(side){return state[side===0?'main':'backup']}
 function choose(who,id){
@@ -139,18 +143,35 @@ function milkfrog({torso,head,legs,arms},egg){
  geometry.setIndex(mesh.indices);geometry.setAttribute('position',new Attr(mesh.verts.slice(),3));geometry.setAttribute('color',new Attr(mesh.colors.slice(),3));geometry.computeVertexNormals();
  shell.geometry=geometry;material.color.setHex(0xffffff);material.vertexColors=true;material.roughness=.98;shell.material=material;shell.frustumCulled=false;
  root.userData.orchidDispose=()=>{geometry.dispose();material.dispose()};
+ const eyeSets=[];
  for(const s of [-1,1]){
   const x=s*.246,y=1.12,z=front(y,x);
   const eye=egg(torso,green,x,y,z+.025,.122,.127,.064);eye.rotation.y=s*.39;
   const pupil=egg(torso,black,x+s*.020,y,z+.078,.074,.080,.031);pupil.rotation.y=s*.39;
-  egg(torso,0xffffff,x+s*.020-.019,y+.029,z+.108,.015,.015,.009);
+  const shine=egg(torso,0xffffff,x+s*.020-.019,y+.029,z+.108,.015,.015,.009);
+  const closed=egg(torso,mouth,x,y,z+.075,.096,.022,.026);closed.rotation.z=-s*.13;closed.rotation.y=s*.25;closed.visible=false;
+  eyeSets.push({eye,pupil,shine,closed});
  }
- egg(torso,mouth,0,.91,front(.91,0)+.014,.126,.010,.019);
+ const neutral=egg(torso,mouth,0,.91,front(.91,0)+.014,.126,.010,.019);
+ const grin=new head.constructor();torso.add(grin);grin.position.set(0,.915,front(.915,0)+.037);grin.visible=false;grin.userData.orchidLaughFace=true;
+ egg(grin,mouth,0,0,0,.205,.158,.053);
+ egg(grin,0x251918,0,.002,.022,.182,.137,.040);
+ egg(grin,0xfff3d1,0,.083,.055,.121,.026,.014);
+ egg(grin,0xb45b53,0,-.081,.052,.100,.037,.012);
+ function updateExpression(){
+  const k=laughAmount(),open=k>.025;
+  neutral.visible=!open;grin.visible=open;grin.scale.set(1,.08+.92*k,1);
+  for(const {eye,pupil,shine,closed} of eyeSets){
+   eye.visible=pupil.visible=shine.visible=k<.76;closed.visible=k>=.76;
+   eye.scale.y=.127*(1-.76*k);pupil.scale.y=.080*(1-.76*k);shine.scale.y=.015*(1-.76*k);
+  }
+ }
  const inv=body.quaternion.clone(),local=v(),p=v(),r0=v(),r1=v(),delta=v(),axisA=v(),axisB=v(),bound=v();
  const pos=geometry.attributes.position,normal=geometry.attributes.normal,restNormal=normal.array.slice(),updateWorld=root.updateMatrixWorld;
  const xyz=pos.array,nrm=normal.array;
  function toLocal(point){return point.clone().sub(body.position).applyQuaternion(inv)}
  root.updateMatrixWorld=function(force){
+  updateExpression();
   let bottom=Infinity;
   // The torso alone remains above the floor even during the original fall pose.
   for(let j=0;j<profile.length;j++){const [y,r]=profile[j];for(let k=0;k<12;k++){const ang=k*Math.PI/6;bound.set(r*Math.cos(ang),y,r*depth*Math.sin(ang)).applyQuaternion(body.quaternion);bottom=Math.min(bottom,bound.y)}}
@@ -233,5 +254,5 @@ function frameShot(shot,aspect,spread){
  const a=Math.max(.15,aspect),wide=(2*spread+3.35)/a;
  return {...shot,height:Math.max(shot.height,4.85,wide),target:1.70,elevation:Math.max(-.15,Math.min(1.55,shot.elevation))};
 }
-window.orchidWardrobe={selected,choose,snapshot,applyModel,frameShot};
+window.orchidWardrobe={selected,choose,snapshot,applyModel,frameShot,resetExpression,onPerfect};
 })();

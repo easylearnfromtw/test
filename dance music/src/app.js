@@ -422,9 +422,11 @@ function beginSong(){
  }
  try{const playing=audio.play();if(playing?.then)playing.then(onReady,onBlocked);else onReady()}catch(error){onBlocked()}
 }
+let orchidExpressionPerfect=0
 function start(orchidApproved=false){
  if(window.orchidWelcome?.ready===false)return
  if(!orchidApproved&&window.orchidSponsors?.beforeStart(()=>start(true),()=>{if(mode==='menu'){dialog.close();home()}else leave()})){if(mode==='menu')stopPreview();return}
+ orchidExpressionPerfect=0;window.orchidWardrobe?.resetExpression?.()
  clearScoreCard();++launchToken;stopRank();rankSession=Date.now();lastRankBeat=-10;countdownRemaining=3000;pausedFrom='playing';preludeShown=false
  if(mode==='menu')scrollPos=scrollY
  dialog.close();cancelAnimationFrame(frame)
@@ -457,6 +459,7 @@ function start(orchidApproved=false){
  beginCountdown(3000)
 }
 function feedback(text,color){
+ if(text==='UNPRECEDENTED!')window.orchidWardrobe?.onPerfect?.(++orchidExpressionPerfect)
  const el=$('#feedback');el.textContent=text;el.style.color=color
  feedbackAnimation?.cancel?.();feedbackAnimation=el.animate([{transform:'scale(1.12)'},{transform:'scale(1)'}],{duration:160})
  $('#combo').innerHTML=combo>1?combo+'<small>COMBO</small>':''
@@ -524,6 +527,7 @@ function leave(){
  finishLeave()
 }
 function finishLeave(){
+ window.orchidWardrobe?.resetExpression?.()
  window.orchidSponsors?.clearPause()
  clearScoreCard();++launchToken;cancelAnimationFrame(frame);stopRank();resetInputs();mode='menu';audio.pause();audio.currentTime=0;dialog.close();game.hidden=true;$('main').hidden=false;render();scrollTo(0,scrollPos||0)
 }
