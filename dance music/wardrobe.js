@@ -28,6 +28,7 @@ for(const [id,t] of Object.entries(themes))catalog[id]={name:t.name,art:art(id,t
 catalog.banana={name:'黃子蕉',art:"<svg class=\"banana-photo\" viewBox=\"0 0 384 384\" role=\"img\" aria-label=\"黃子蕉，兩隻短手與兩隻短腳\" xmlns=\"http://www.w3.org/2000/svg\"><defs><linearGradient id=\"hzjPeel\" x1=\"0\" y1=\".15\" x2=\"1\" y2=\".8\" gradientUnits=\"objectBoundingBox\"><stop stop-color=\"#a18b19\"/><stop offset=\".22\" stop-color=\"#d8c326\"/><stop offset=\".53\" stop-color=\"#f5e44c\"/><stop offset=\".79\" stop-color=\"#dfc626\"/><stop offset=\"1\" stop-color=\"#a28a1b\"/></linearGradient><radialGradient id=\"hzjFur\"><stop stop-color=\"#cdbda7\"/><stop offset=\"1\" stop-color=\"#97846b\"/></radialGradient><linearGradient id=\"hzjStem\"><stop stop-color=\"#80663b\"/><stop offset=\"1\" stop-color=\"#48391b\"/></linearGradient><clipPath id=\"hzjFaceClip\"><path d=\"M136 162C137 123 170 108 199 113C231 119 254 136 254 165C254 191 226 210 202 219C181 221 139 193 136 162Z\"/></clipPath></defs><ellipse cx=\"194\" cy=\"347\" rx=\"79\" ry=\"8\" fill=\"#52462c\" opacity=\".10\"/><g fill=\"url(#hzjFur)\" stroke=\"#9c8a6d\" stroke-width=\"1.7\" stroke-linejoin=\"round\"><path d=\"M153 302Q143 313 145 328Q139 340 155 342L171 342Q181 338 175 329L177 306Z\"/><path d=\"M214 306L216 329Q210 339 223 342L239 342Q251 339 244 328Q246 314 237 302Z\"/><path d=\"M132 246Q117 252 107 268Q100 282 107 288Q114 292 120 282L145 265Z\"/><path d=\"M255 246Q270 252 280 268Q287 282 280 288Q273 292 267 282L242 265Z\"/></g><path d=\"M178 70L164 31Q163 23 179 22Q188 21 190 28L199 69Z\" fill=\"url(#hzjStem)\" stroke=\"#5a4727\" stroke-width=\"2\"/><ellipse cx=\"176\" cy=\"25\" rx=\"12\" ry=\"5\" fill=\"#9d8150\"/><path d=\"M184 63C221 62 262 101 273 156C288 223 263 297 221 319C196 333 153 318 133 291C105 253 112 203 117 160C122 112 142 72 184 63Z\" fill=\"url(#hzjPeel)\" stroke=\"#8d791b\" stroke-width=\"2.2\"/><path d=\"M164 77C142 122 133 184 138 238Q141 279 165 303\" fill=\"none\" stroke=\"#bca21d\" stroke-width=\"7\" opacity=\".60\" stroke-linecap=\"round\"/><path d=\"M218 83C260 135 269 216 245 270Q229 306 207 315\" fill=\"none\" stroke=\"#b49b20\" stroke-width=\"5\" opacity=\".65\" stroke-linecap=\"round\"/><path d=\"M176 83C162 101 159 113 157 124M178 235Q163 283 186 301\" fill=\"none\" stroke=\"#fff1a1\" stroke-width=\"8\" opacity=\".43\" stroke-linecap=\"round\"/><path d=\"M150 298Q171 322 201 316Q220 314 225 311Q219 330 193 329Q163 326 150 298Z\" fill=\"#7b6525\" opacity=\".8\"/><path d=\"M136 162C137 123 170 108 199 113C231 119 254 136 254 165C254 191 226 210 202 219C181 221 139 193 136 162Z\" fill=\"#a89b89\" stroke=\"#b69d23\" stroke-width=\"6\"/><image href=\"banana-face.webp\" x=\"130\" y=\"107\" width=\"130\" height=\"120\" preserveAspectRatio=\"xMidYMid slice\" clip-path=\"url(#hzjFaceClip)\"/><path d=\"M136 162C137 123 170 108 199 113C231 119 254 136 254 165C254 191 226 210 202 219C181 221 139 193 136 162Z\" fill=\"none\" stroke=\"#d3b92a\" stroke-width=\"3\"/><g stroke=\"#99886f\" stroke-width=\"1.4\" fill=\"none\" stroke-linecap=\"round\" opacity=\".6\"><path d=\"M154 339l1-4M163 340l1-4M225 339l1-4M234 340l-1-4\"/></g></svg>",price:window.orchidProgress?.prices.banana||0,model:bananaCat};
 catalog.xuweini={name:'許維尼',art:"<svg viewBox=\"0 0 200 260\" role=\"img\" aria-label=\"許維尼\"><defs><radialGradient id=\"x5gold\" cx=\".37\" cy=\".25\" r=\".85\"><stop stop-color=\"#ffd361\"/><stop offset=\".62\" stop-color=\"#f6b522\"/><stop offset=\"1\" stop-color=\"#cf8718\"/></radialGradient><linearGradient id=\"x5red\" x2=\".8\" y2=\"1\"><stop stop-color=\"#ee5654\"/><stop offset=\"1\" stop-color=\"#b92d34\"/></linearGradient><linearGradient id=\"x5hair\" x2=\".6\" y2=\"1\"><stop stop-color=\"#47434a\"/><stop offset=\"1\" stop-color=\"#1d1c22\"/></linearGradient></defs><ellipse cx=\"100\" cy=\"249\" rx=\"66\" ry=\"5\" fill=\"#4e3c34\" opacity=\".12\"/><g fill=\"url(#x5gold)\"><path d=\"M59 191Q46 208 51 230Q39 247 60 248H79Q89 246 86 233L91 198Z\"/><path d=\"M109 198L114 233Q111 246 121 248H140Q161 247 149 230Q154 208 141 191Z\"/><ellipse cx=\"100\" cy=\"176\" rx=\"54\" ry=\"49\"/><path d=\"M47 139Q27 155 28 179Q24 198 40 201Q56 203 62 184L73 153Z\"/><path d=\"M153 139Q173 155 172 179Q176 198 160 201Q144 203 138 184L127 153Z\"/><circle cx=\"48\" cy=\"39\" r=\"16\"/><circle cx=\"152\" cy=\"39\" r=\"16\"/></g><path d=\"M52 124Q100 108 148 124L166 148L148 163L138 151Q100 162 62 151L52 163L34 148Z\" fill=\"url(#x5red)\"/><path d=\"M62 151Q100 162 138 151M64 122Q100 135 136 122\" stroke=\"#ad292e\" stroke-width=\"4\" fill=\"none\" stroke-linecap=\"round\"/><path d=\"M39 65Q38 29 100 29Q162 29 161 65L157 97Q164 132 100 136Q36 132 43 97Z\" fill=\"url(#x5gold)\"/><path d=\"M39 88Q20 45 51 23Q83 3 120 18Q159 21 167 54L161 86L151 71L146 50Q114 58 88 45Q58 35 52 62L47 87Z\" fill=\"url(#x5hair)\"/><path d=\"M56 28Q89 6 130 27M61 34Q89 18 133 37\" stroke=\"#6b6570\" stroke-width=\"2\" opacity=\".38\" fill=\"none\" stroke-linecap=\"round\"/><ellipse cx=\"100\" cy=\"108\" rx=\"27\" ry=\"21\" fill=\"#f9c34c\" opacity=\".7\"/><g fill=\"none\" stroke=\"#292027\" stroke-linecap=\"round\"><path d=\"M66 69Q77 81 88 80M112 80Q123 81 134 69\" stroke-width=\"5\"/><path d=\"M65 89L88 90M112 90L135 89\" stroke-width=\"3\"/></g><path d=\"M72 91Q77 104 84 91M116 91Q123 104 128 91\" fill=\"#292027\"/><path d=\"M85 97Q100 91 115 97Q118 105 100 111Q82 105 85 97Z\" fill=\"#292027\"/><path d=\"M84 121Q100 111 116 121\" stroke=\"#492e1e\" stroke-width=\"2.5\" stroke-linecap=\"round\" fill=\"none\"/></svg>",price:window.orchidProgress?.prices.xuweini||0,model:xuWeiniSculpt};
 catalog.dailuwei={name:'大尾鱸鰻',art:"<svg viewBox=\"0 0 180 225\" role=\"img\" aria-label=\"大尾鱸鰻\"><defs><radialGradient id=\"dlSkin\" cx=\".37\" cy=\".28\"><stop stop-color=\"#f2c7a4\"/><stop offset=\"1\" stop-color=\"#c78965\"/></radialGradient><linearGradient id=\"dlHair\" x2=\".6\" y2=\"1\"><stop stop-color=\"#46404a\"/><stop offset=\".6\" stop-color=\"#24222b\"/><stop offset=\"1\" stop-color=\"#16151c\"/></linearGradient><linearGradient id=\"dlSuit\" x2=\"1\" y2=\"1\"><stop stop-color=\"#fff\"/><stop offset=\"1\" stop-color=\"#ded9d7\"/></linearGradient></defs><ellipse cx=\"90\" cy=\"216\" rx=\"40\" ry=\"4\" fill=\"#63505e\" opacity=\".13\"/><path d=\"M65 174L64 196L56 209Q56 215 72 215H82L84 176M97 176L99 213Q120 218 124 211L115 198L115 174\" fill=\"#26232c\"/><path d=\"M70 178L66 200L78 200L82 178M98 178L102 200L114 200L110 178\" fill=\"#eeeae7\"/><path d=\"M60 142Q43 153 50 170L65 166M120 142Q137 153 130 170L115 166\" fill=\"none\" stroke=\"#d7a180\" stroke-width=\"15\" stroke-linecap=\"round\"/><path d=\"M65 162L64 183H85L90 176L95 183H116L115 162\" fill=\"#25232d\"/><path d=\"M58 130L80 118H100L122 130L126 150L115 154L117 171Q90 178 63 171L65 154L54 150Z\" fill=\"url(#dlSuit)\" stroke=\"#d5d0ce\" stroke-width=\"1.3\"/><path d=\"M79 120L72 140L87 163L90 140L93 163L108 140L101 120\" fill=\"#353039\"/><path d=\"M80 125L90 130L100 125L99 136L90 132L81 136Z\" fill=\"#bd354b\"/><circle cx=\"94\" cy=\"159\" r=\"2.5\" fill=\"#514b52\"/><circle cx=\"94\" cy=\"167\" r=\"2.5\" fill=\"#514b52\"/><path d=\"M90 13C37 11 20 44 24 91Q24 131 60 139L120 139Q157 131 156 91C160 44 143 11 90 13Z\" fill=\"url(#dlHair)\"/><path d=\"M49 56Q90 30 131 56L127 94Q123 123 91 135Q59 124 53 94Z\" fill=\"url(#dlSkin)\"/><path d=\"M37 64Q33 21 89 16Q146 21 143 64L133 80L129 56Q90 69 51 54L47 79Z\" fill=\"url(#dlHair)\"/><svg x=\"48\" y=\"57\" width=\"84\" height=\"79\" viewBox=\"0 0 56 64\" overflow=\"hidden\"><image href=\"dailuwei-faces.webp?v=2\" width=\"168\" height=\"64\"/></svg><path d=\"M49 43Q85 16 128 42\" fill=\"none\" stroke=\"#746774\" stroke-width=\"3\" opacity=\".35\" stroke-linecap=\"round\"/></svg>",price:window.orchidProgress?.prices.dailuwei||0,model:dailuweiModel};
+catalog.ace={name:'A•C•E',art:"<svg viewBox=\"0 0 200 252\" role=\"img\" aria-label=\"A•C•E\"><defs><radialGradient id=\"aceBlue\" cx=\".34\" cy=\".22\" r=\".85\"><stop stop-color=\"#d5e9ff\"/><stop offset=\"1\" stop-color=\"#8eb5e3\"/></radialGradient><linearGradient id=\"aceSuit\" x2=\".7\" y2=\"1\"><stop stop-color=\"#4b567d\"/><stop offset=\"1\" stop-color=\"#28314f\"/></linearGradient><linearGradient id=\"aceHair\" x2=\"0\" y2=\"1\"><stop stop-color=\"#74747e\"/><stop offset=\"1\" stop-color=\"#33343d\"/></linearGradient></defs><ellipse cx=\"100\" cy=\"243\" rx=\"60\" ry=\"5\" fill=\"#384354\" opacity=\".15\"/><g fill=\"url(#aceBlue)\"><path d=\"M69 202L68 229Q49 241 68 244H93Q99 243 99 229L98 201ZM102 201L101 229Q101 243 107 244H132Q151 241 132 229L131 202Z\"/><ellipse cx=\"29\" cy=\"160\" rx=\"16\" ry=\"22\"/><ellipse cx=\"171\" cy=\"160\" rx=\"16\" ry=\"22\"/></g><path d=\"M55 106Q29 109 15 128L16 149L42 158L50 149Q52 191 74 209H126Q148 191 150 149L158 158L184 149L185 128Q171 109 145 106Z\" fill=\"url(#aceSuit)\"/><path d=\"M16 149L42 158M158 158L184 149\" stroke=\"#fff\" stroke-width=\"5\"/><path d=\"M67 111L100 147L133 111L114 160H86Z\" fill=\"#fff\"/><path d=\"M93 139L100 131L107 139L105 148L113 174L100 188L87 174L95 148Z\" fill=\"#4a83bf\"/><path d=\"M52 115L76 143L63 149L100 190L100 209M148 115L124 143L137 149L100 190\" fill=\"none\" stroke=\"#202a45\" stroke-width=\"3\" stroke-linejoin=\"round\"/><circle cx=\"100\" cy=\"188\" r=\"4\" fill=\"#84715b\"/><path d=\"M56 178H78M122 178H144\" stroke=\"#536184\" stroke-width=\"6\" stroke-linecap=\"round\"/><path d=\"M132 151L140 144L148 151Z\" fill=\"white\"/><path d=\"M44 77Q42 27 100 20Q158 27 156 77Q174 106 142 123Q100 143 58 123Q26 106 44 77Z\" fill=\"url(#aceBlue)\"/><path d=\"M44 74Q29 20 100 15Q170 20 156 74L147 49Q101 43 53 49Z\" fill=\"url(#aceHair)\"/><path d=\"M57 38Q100 21 143 38M62 32Q100 19 138 32\" stroke=\"#a2a1a7\" stroke-width=\"1.5\" fill=\"none\" opacity=\".45\"/><path d=\"M62 62Q72 55 85 60M115 60Q128 55 138 62\" stroke=\"#454653\" stroke-width=\"7\" fill=\"none\" stroke-linecap=\"round\"/><g fill=\"white\" stroke=\"#333944\" stroke-width=\"1.4\"><ellipse cx=\"74\" cy=\"80\" rx=\"19\" ry=\"14\"/><ellipse cx=\"126\" cy=\"80\" rx=\"19\" ry=\"14\"/></g><g fill=\"#191d27\"><circle cx=\"80\" cy=\"83\" r=\"7\"/><circle cx=\"132\" cy=\"83\" r=\"7\"/></g><g fill=\"none\" stroke=\"white\" stroke-width=\"4\"><rect x=\"49\" y=\"65\" width=\"48\" height=\"31\" rx=\"10\"/><rect x=\"103\" y=\"65\" width=\"48\" height=\"31\" rx=\"10\"/><path d=\"M97 73Q100 70 103 73M49 72L39 68M151 72L161 68\"/></g><path d=\"M77 106Q100 99 123 106Q117 121 100 121Q83 121 77 106Z\" fill=\"#42202e\"/><ellipse cx=\"100\" cy=\"117\" rx=\"13\" ry=\"4\" fill=\"#d27086\"/></svg>",price:window.orchidProgress?.prices.ace||0,model:aceModel};
 const valid=id=>typeof id==='string'&&Object.prototype.hasOwnProperty.call(catalog,id);
 let state={main:'default',backup:'default'},role='main',revision=0;
 let laughStart=-Infinity,cryStart=-Infinity;
@@ -723,6 +724,142 @@ function xuWeiniSculpt({torso,head,legs,arms,actorSide=0},egg){
   for(const {kind,rig,o,sleeve} of limbs){const s=rig.s;
    if(kind==='arm'){const raw=local(rig.hand.position),el=local(rig.fore.position),a=v(s*.305,.575,.035),end=v(s*clamp(.78+Math.abs(raw.x)*.22,.80,1.12),clamp(raw.y*.69-.61,-.88,.66),clamp(raw.z*.54,-.27,.48)),b=v(s*.69,clamp(.32+el.y*.19,.08,.60),clamp(el.z*.24,-.14,.28));const path=[a,b,end.clone().add(v(s*.045,.27,-.025)),end];sweep(o,kind,path);sweep(sleeve,kind,path,true)}
    else{if(Math.abs(body.rotation.z)<.66&&body.position.y>.93){plantedLeg(o,rig,s);continue}o.userData.wound=false;const a=v(s*.285,-.46,.02),raw=local(rig.shoe.position),k=local(rig.calf.position),p=v(s*clamp(Math.abs(raw.x)*.64,.30,.79),clamp(raw.y,-1.41,-.66),clamp(raw.z,-.28,.56));world.copy(p).applyQuaternion(body.quaternion).add(body.position);if(world.y<.16){world.y=.16;p.copy(world.sub(body.position).applyQuaternion(inv))}const b=v(s*clamp(Math.abs(k.x)*.55,.30,.64),clamp(k.y,-1.13,-.66),clamp(k.z*.35,-.15,.27)),toe=p.clone().add(v(s*.025,-.045,.235));sweep(o,kind,[a,b,p.clone().add(v(0,.045,-.10)),toe])}
+  }
+  return update.call(this,force)
+ };
+}
+
+
+function aceModel({torso,head,legs,arms,actorSide=0},egg){
+ const body=torso.parent,root=body.parent;torso.clear();head.clear();torso.scale.set(1,1,1);
+ for(const a of arms){a.sleeve.clear();a.fore.clear();a.hand.clear()}
+ for(const l of legs){l.thigh.clear();l.calf.clear();l.shoe.clear()}
+ const BLUE=0xb9d9f8,NAVY=0x2f355b,LAPEL=0x3d486d,WHITE=0xffffff,TIE=0x4a83bf,HAIR=0x4b4b54,INK=0x252631;
+ const v=(x=0,y=0,z=0)=>body.position.clone().set(x,y,z),clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),mix=(a,b,t)=>a+(b-a)*t,smooth=x=>{x=clamp(x);return x*x*(3-2*x)};
+ const seed=egg(torso,BLUE,0,0,0,1,1,1),Sphere=seed.geometry.constructor,Attr=seed.geometry.attributes.position.constructor,base=seed.material.color.clone(),res=[];torso.remove(seed);
+ const color=n=>base.clone().setHex(n);
+ function mesh(parent,col,vs,ids,cs=null,rough=.8){
+  const o=egg(parent,col,0,0,0,1,1,1),g=new Sphere(1,3,2);
+  for(const k of Object.keys(g.attributes))g.deleteAttribute(k);
+  g.setIndex(ids);g.setAttribute('position',new Attr(new Float32Array(vs),3));
+  if(cs)g.setAttribute('color',new Attr(new Float32Array(cs),3));
+  g.computeVertexNormals();o.geometry=g;o.material=o.material.clone();o.material.roughness=rough;o.material.side=2;
+  if(cs){o.material.color.setHex(0xffffff);o.material.vertexColors=true}
+  if(o.material.emissive){o.material.emissive.setHex(col);o.material.emissiveIntensity=.065}
+  res.push(g,o.material);return o
+ }
+ function ell(parent,c,x,y,z,rx,ry,rz,rough=.8){const o=egg(parent,c,x,y,z,rx,ry,rz);o.material=o.material.clone();o.material.roughness=rough;res.push(o.material);return o}
+ function group(parent){const g=new head.constructor();parent.add(g);return g}
+ function profileAt(p,y){let i=1;while(i<p.length-1&&y>p[i][0])i++;const a=p[i-1],b=p[i],t=smooth((y-a[0])/(b[0]-a[0]));return [mix(a[1],b[1],t),mix(a[2],b[2],t)]}
+ function shell(parent,col,p,rows=52,cols=72,shade=0){
+  const vs=[],ids=[],cs=[];
+  for(let i=0;i<=rows;i++){const y=mix(p[0][0],p[p.length-1][0],i/rows),[rx,rz]=profileAt(p,y);
+   for(let j=0;j<cols;j++){const a=j*2*Math.PI/cols,c=Math.cos(a),s=Math.sin(a);vs.push(rx*c,y,rz*s);const q=color(col).multiplyScalar(1+shade*(.4*s+.18*Math.cos(5*a+i*.27)));cs.push(q.r,q.g,q.b)}}
+  for(let i=0;i<rows;i++)for(let j=0;j<cols;j++){const a=i*cols+j,b=i*cols+(j+1)%cols,c=a+cols,d=b+cols;ids.push(a,b,c,b,d,c)}
+  for(const i of [0,rows]){const n=vs.length/3;vs.push(0,mix(p[0][0],p[p.length-1][0],i/rows),0);const q=color(col);cs.push(q.r,q.g,q.b);for(let j=0;j<cols;j++){const a=i*cols+j,b=i*cols+(j+1)%cols;ids.push(...(i===0?[n,b,a]:[n,a,b]))}}
+  return mesh(parent,col,vs,ids,cs,.88)
+ }
+ // Broad padded shoulders taper into a narrow waist: deliberately not a spherical body.
+ const jp=[[-.54,.31,.29],[-.50,.39,.32],[-.34,.49,.36],[-.10,.64,.42],[.20,.76,.45],[.48,.84,.44],[.69,.84,.40],[.83,.74,.34],[.92,.53,.27],[.98,.35,.23]];
+ const jacket=shell(torso,NAVY,jp,56,76,.10);jacket.userData.orchidAceJacket=true;
+ ell(torso,BLUE,0,-.52,.005,.33,.25,.29);
+ const jf=(x,y)=>{const [rx,rz]=profileAt(jp,y);return rz*Math.sqrt(Math.max(.004,1-(x/rx)**2))};
+ function panel(parent,outline,col,surface,offset=.015){
+  const cx=outline.reduce((n,p)=>n+p[0],0)/outline.length,cy=outline.reduce((n,p)=>n+p[1],0)/outline.length,vs=[cx,cy,surface(cx,cy)+offset],ids=[],m=outline.length,Q=8;
+  for(let i=1;i<=Q;i++)for(const [x,y] of outline){const X=mix(cx,x,i/Q),Y=mix(cy,y,i/Q);vs.push(X,Y,surface(X,Y)+offset)}
+  for(let j=0;j<m;j++){const n=(j+1)%m;ids.push(0,1+j,1+n);for(let i=0;i<Q-1;i++){const a=1+i*m+j,b=1+i*m+n,c=a+m,d=b+m;ids.push(a,b,c,b,d,c)}}
+  return mesh(parent,col,vs,ids,null,.82)
+ }
+ function tube(parent,points,col,r=.02,closed=false){
+  const vs=[],ids=[],K=10,N=points.length,axis=v(0,0,1),axisX=v(1,0,0);
+  for(let i=0;i<N;i++){const a=points[i],prev=points[closed?(i+N-1)%N:Math.max(0,i-1)],next=points[closed?(i+1)%N:Math.min(N-1,i+1)],tan=next.clone().sub(prev).normalize(),s=tan.clone().cross(Math.abs(tan.z)<.93?axis:axisX).normalize(),n=tan.clone().cross(s).normalize();for(let j=0;j<K;j++){const t=j*2*Math.PI/K,q=a.clone().addScaledVector(s,r*Math.cos(t)).addScaledVector(n,r*Math.sin(t));vs.push(q.x,q.y,q.z)}}
+  for(let i=0;i<(closed?N:N-1);i++)for(let j=0;j<K;j++){const a=i*K+j,b=i*K+(j+1)%K,c=((i+1)%N)*K+j,d=((i+1)%N)*K+(j+1)%K;ids.push(a,b,c,b,d,c)}
+  return mesh(parent,col,vs,ids,null,.68)
+ }
+ function line(parent,pts,col,r,surface,offset=.026){const q=[];for(let i=0;i<pts.length-1;i++){const a=pts[i],b=pts[i+1];for(let j=0;j<8;j++){const t=j/8,x=mix(a[0],b[0],t),y=mix(a[1],b[1],t);q.push(v(x,y,surface(x,y)+offset))}}const [x,y]=pts[pts.length-1];q.push(v(x,y,surface(x,y)+offset));return tube(parent,q,col,r)}
+ // White shirt front, independent raised lapels, collar, necktie and pocket square.
+ panel(torso,[[-.35,.88],[.35,.88],[.15,.48],[0,.16],[-.15,.48]],WHITE,jf,.021);
+ for(const s of [-1,1]){
+  panel(torso,[[s*.39,.88],[s*.59,.73],[s*.43,.53],[s*.53,.48],[0,-.02],[s*.14,.48]],LAPEL,jf,.039);
+  line(torso,[[s*.39,.87],[s*.59,.73],[s*.43,.53],[s*.53,.48],[0,-.02]],0x252e4b,.010,jf,.043);
+  panel(torso,[[s*.34,.88],[s*.10,.82],[0,.72],[s*.18,.64]],WHITE,jf,.055);
+  panel(torso,[[s*.30,-.05],[s*.57,-.03],[s*.55,-.115],[s*.30,-.13]],0x222c49,jf,.035);
+  panel(torso,[[s*.30,-.025],[s*.57,-.005],[s*.55,-.075],[s*.30,-.085]],LAPEL,jf,.047)
+ }
+ panel(torso,[[-.083,.72],[0,.76],[.083,.72],[.055,.64],[-.055,.64]],TIE,jf,.067);
+ panel(torso,[[-.052,.65],[.052,.65],[.108,.39],[0,.21],[-.108,.39]],TIE,jf,.058);
+ panel(torso,[[.35,.38],[.45,.44],[.54,.37],[.55,.34],[.35,.34]],WHITE,jf,.045);
+ panel(torso,[[.31,.35],[.57,.35],[.56,.29],[.31,.29]],LAPEL,jf,.058);
+ line(torso,[[.0,-.02],[.014,-.22],[.008,-.49]],0x222941,.011,jf,.024);
+ ell(torso,0x736454,.014,-.035,jf(.014,-.035)+.041,.041,.041,.016,.48);
+ ell(torso,0x3e3b3b,.014,-.035,jf(.014,-.035)+.056,.025,.025,.008,.55);
+ // A continuous blue head and jaw, no human skin or photographic billboard.
+ const hp=[[.77,.10,.13],[.81,.32,.26],[.92,.53,.39],[1.07,.65,.47],[1.25,.66,.49],[1.43,.59,.45],[1.62,.49,.39],[1.77,.35,.30],[1.87,.19,.17],[1.91,.004,.004]];
+ const skull=shell(torso,BLUE,hp,65,88,.035);skull.userData.orchidAceHead=true;
+ const hf=(x,y)=>{const [rx,rz]=profileAt(hp,y);return rz*Math.sqrt(Math.max(.002,1-(x/rx)**2))};
+ // Closely cropped grey hair: irregular strand relief following the curved scalp.
+ const hv=[],hi=[],hc=[],A=84,B=30;
+ for(let i=0;i<=B;i++)for(let j=0;j<=A;j++){
+  const a=j*2*Math.PI/A,t=i/B,front=Math.sin(a),edge=mix(1.19,1.61,smooth((front+.08)/.80)),y=mix(1.94,edge,t),[rx,rz]=profileAt(hp,Math.min(y,1.907)),rib=.009*Math.sin(47*a+3.7*t)*Math.sin(Math.PI*t),extra=.028*Math.sin(Math.PI*t)+.012;
+  hv.push((rx+extra+rib)*Math.cos(a),y+.012*Math.sin(Math.PI*t),(rz+extra+rib)*Math.sin(a));
+  const q=color(HAIR).multiplyScalar(.89+.21*Math.sin(47*a+3.7*t)*Math.sin(Math.PI*t)+.10*front);hc.push(q.r,q.g,q.b)
+ }
+ for(let i=0;i<B;i++)for(let j=0;j<A;j++){const a=i*(A+1)+j,b=a+1,c=a+A+1,d=c+1;hi.push(a,c,b,b,c,d)}
+ mesh(torso,HAIR,hv,hi,hc,.91);
+ for(const s of [-1,1]){
+  const x=s*.238,y=1.375,ey=[];
+  for(let i=0;i<48;i++){const a=i*2*Math.PI/48;ey.push([x+.185*Math.cos(a),y+.113*Math.sin(a)+s*.012*Math.cos(a)])}
+  panel(torso,ey,WHITE,hf,.028);
+  ell(torso,INK,x+.031,y-.020,hf(x+.031,y-.020)+.056,.065,.066,.027,.47);
+  ell(torso,WHITE,x+.046,y+.002,hf(x+.046,y+.002)+.082,.015,.015,.008,.3);
+  const lid=[];for(let i=0;i<=24;i++){const a=i*Math.PI/24;lid.push([x+.185*Math.cos(a),y+.113*Math.sin(a)+s*.012*Math.cos(a)])}
+  line(torso,lid,INK,.010,hf,.041);
+  const brow=ell(torso,HAIR,x,1.555,hf(x,1.555)+.022,.136,.043,.036,.91);brow.rotation.z=-s*.14;
+  // Real white rounded rectangular frames, including side arms.
+  const ring=[];for(let i=0;i<64;i++){const a=i*2*Math.PI/64,sg=n=>Math.sign(n)*Math.abs(n)**.57,X=x+.222*sg(Math.cos(a)),Y=y+.142*sg(Math.sin(a));ring.push(v(X,Y,hf(X,Y)+.095))}
+  tube(torso,ring,WHITE,.027,true);
+  const X=s*.46; tube(torso,[v(X,y+.035,hf(X,y+.035)+.09),v(s*.55,y+.045,.27),v(s*.58,y+.055,.06),v(s*.53,y+.065,-.12)],WHITE,.022)
+ }
+ tube(torso,[v(-.020,1.40,hf(-.02,1.40)+.095),v(0,1.425,hf(0,1.425)+.102),v(.020,1.40,hf(.02,1.40)+.095)],WHITE,.023);
+ ell(torso,BLUE,0,1.245,hf(0,1.245)+.009,.115,.065,.043,.85);
+ // Three facial states with a curved mouth surface rather than a flat decal.
+ const mouths=[];
+ function mouthShape(kind){
+  const g=group(torso),outline=[],wide=kind===2?.13:.235,Y=1.09;
+  for(let i=0;i<=24;i++){const t=i/24,x=mix(-wide,wide,t);outline.push([x,Y+(kind===2?.025:.025)*Math.sin(Math.PI*t)])}
+  for(let i=23;i>=1;i--){const t=i/24,x=mix(-wide,wide,t);outline.push([x,Y-(kind===0?.11:kind===1?.15:.18)*Math.sin(Math.PI*t)])}
+  panel(g,outline,0x3b1d31,hf,.039);
+  const tongueY=Y-(kind===0?.077:kind===1?.112:.135);ell(g,0xcd7187,0,tongueY,hf(0,tongueY)+.043,wide*.61,.027,.015,.82);
+  mouths.push(g);g.visible=kind===0
+ }
+ mouthShape(0);mouthShape(1);mouthShape(2);
+ // Separate moving sleeves, white cuffs and blue paws; the sleeve root is embedded in the torso.
+ const N=26,K=20,limbs=[],inv=body.quaternion.clone(),axis=v(0,0,1),axisX=v(1,0,0);
+ function limb(col){const n=(N+1)*K+2,ids=[];for(let i=0;i<N;i++)for(let j=0;j<K;j++){const a=i*K+j,b=i*K+(j+1)%K,c=a+K,d=b+K;ids.push(a,b,c,b,d,c)}for(let j=0;j<K;j++){ids.push(n-2,(j+1)%K,j,n-1,N*K+j,N*K+(j+1)%K)}const o=mesh(torso,col,new Float32Array(n*3),ids);o.frustumCulled=false;return o}
+ for(const rig of arms){limbs.push({kind:'arm',rig,sleeve:limb(NAVY),cuff:limb(WHITE),paw:limb(BLUE)})}
+ for(const rig of legs){const foot=group(torso);ell(foot,BLUE,0,.075,.105,.215,.145,.275);limbs.push({kind:'leg',rig,o:limb(BLUE),foot})}
+ const curve=(p,t)=>{const [a,b,c,d]=p,u=1-t;return a.clone().multiplyScalar(u*u*u).addScaledVector(b,3*u*u*t).addScaledVector(c,3*u*t*t).addScaledVector(d,t*t*t)};
+ function sweep(o,p,from,to,rad,depth=1){
+  const pos=o.geometry.attributes.position;
+  for(let i=0;i<=N;i++){const f=i/N,t=mix(from,to,f),m=curve(p,t),tan=curve(p,Math.min(1,t+.003)).sub(curve(p,Math.max(0,t-.003))).normalize(),s=tan.clone().cross(Math.abs(tan.z)<.94?axis:axisX).normalize(),n=tan.clone().cross(s).normalize(),r=rad(f);
+   for(let j=0;j<K;j++){const a=j*2*Math.PI/K,q=m.clone().addScaledVector(s,r*Math.cos(a)).addScaledVector(n,r*depth*Math.sin(a));pos.setXYZ(i*K+j,q.x,q.y,q.z)}
+  }
+  const a=curve(p,from),b=curve(p,to);pos.setXYZ(pos.count-2,a.x,a.y,a.z);pos.setXYZ(pos.count-1,b.x,b.y,b.z);pos.needsUpdate=true;o.geometry.computeVertexNormals()
+ }
+ const update=root.updateMatrixWorld;root.userData.orchidDispose=()=>res.forEach(r=>r.dispose?.());
+ root.updateMatrixWorld=function(force){
+  const elapsed=performance.now()-cryStart,expr=actorSide===0&&elapsed>=0&&elapsed<1600?2:actorSide===0&&laughAmount()>.12?1:0;mouths.forEach((g,i)=>g.visible=i===expr);
+  body.position.y=Math.min(body.position.y,1.30-.11*Math.abs(body.rotation.z));
+  inv.copy(body.quaternion).invert();const local=p=>p.clone().sub(body.position).applyQuaternion(inv);
+  for(const l of limbs){const s=l.rig.s;
+   if(l.kind==='arm'){
+    const h=local(l.rig.hand.position),e=local(l.rig.fore.position),a=v(s*.48,.67,0),d=v(s*clamp(.89+Math.abs(h.x)*.19,.92,1.24),clamp(h.y*.76-.28,-.63,1.22),clamp(h.z*.60,-.32,.58)),b=v(s*.80,clamp(.57+e.y*.28,.20,.91),clamp(e.z*.30,-.22,.32)),c=d.clone().add(v(-s*.075,.18,-.04)),p=[a,b,c,d];
+    sweep(l.sleeve,p,0,.72,t=>mix(.28,.192,smooth(t)),.92);
+    sweep(l.cuff,p,.68,.78,t=>.195-.019*t,.94);
+    sweep(l.paw,p,.75,1,t=>mix(.157,.004,smooth((t-.66)/.34))+.025*Math.sin(Math.PI*t),.98)
+   }else{
+    const shoe=l.rig.shoe.position,raw=local(shoe),a=v(s*.17,-.43,0),worldFoot=v(body.position.x+s*clamp(Math.abs(shoe.x-body.position.x)*.57,.22,.53),Math.max(.055,shoe.y-.11),clamp(shoe.z,-.32,.55)),p=local(worldFoot),ankle=p.clone().add(v(0,.12,0));sweep(l.o,[a,a.clone().lerp(ankle,.33),ankle.clone().add(v(0,.12,0)),ankle],0,1,t=>mix(.18,.135,smooth(t)),1.05);l.foot.position.copy(p);l.foot.quaternion.copy(inv);l.foot.rotation.y+=s*.11
+   }
   }
   return update.call(this,force)
  };
