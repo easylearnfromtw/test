@@ -112,30 +112,58 @@ function transition(from){
  orb.innerHTML='<span class="arcade-morph-face"><i></i><i></i></span>';
  dialog.append(orb);orb.addEventListener('animationend',e=>{if(e.target===orb)finishOpening(token)});setTimeout(()=>finishOpening(token),2400);
 }
+let closing=false;
+function closeAnimated(){
+ if(!dialog?.open||closing)return;
+ if(reduce()){dialog.close();return}
+ const cabinet=dialog.querySelector('.arcade-cabinet');
+ const target=originButton?.isConnected?originButton:document.querySelector('#orchid-shop-entry button');
+ if(!cabinet||!target){dialog.close();return}
+ const token=++openSerial;
+ opening=false;closing=true;joy=null;
+ dialog.classList.remove('arcade-opening');
+ dialog.querySelector('.arcade-morph')?.remove();
+ target.classList.add('arcade-origin-hidden');
+ const from=cabinet.getBoundingClientRect(),to=target.getBoundingClientRect();
+ if(!from.width||!from.height||!to.width||!to.height||to.bottom<0||to.top>innerHeight){dialog.close();return}
+ cabinet.style.setProperty('--close-x',(to.left+to.width/2-from.left-from.width/2)+'px');
+ cabinet.style.setProperty('--close-y',(to.top+to.height/2-from.top-from.height/2)+'px');
+ cabinet.style.setProperty('--close-sx',String(to.width/from.width));
+ cabinet.style.setProperty('--close-sy',String(to.height/from.height));
+ // A temporary copy of the original button fades in precisely at the endpoint.
+ const ghost=document.createElement('div');ghost.className='arcade-return-button';ghost.setAttribute('aria-hidden','true');
+ Object.assign(ghost.style,{left:to.left+'px',top:to.top+'px',width:to.width+'px',height:to.height+'px'});
+ const copy=target.cloneNode(true);copy.classList.remove('arcade-origin-hidden');copy.removeAttribute('id');copy.tabIndex=-1;copy.disabled=true;
+ ghost.append(copy);dialog.append(ghost);
+ cabinet.inert=true;dialog.classList.add('arcade-closing');
+ const finish=()=>{if(token===openSerial&&dialog.open&&closing)dialog.close()};
+ cabinet.addEventListener('animationend',e=>{if(e.target===cabinet&&e.animationName==='arcade-cabinet-return')finish()});
+ setTimeout(finish,950);
+}
 function open(event){
  if(window.orchidWelcome?.ready===false)return false;
- if(dialog?.open||opening)return true;
+ if(dialog?.open||opening||closing)return true;
  originButton=event?.currentTarget?.closest?.('button')||document.activeElement?.closest?.('button')||document.querySelector('#orchid-shop-entry button');
  const from=originButton?.getBoundingClientRect();
  load();message='';tab='outfits';cursor=0;
  if(!dialog){dialog=document.createElement('dialog');dialog.id='orchid-shop-dialog';dialog.setAttribute('aria-label','街機商城');document.body.append(dialog);
  dialog.addEventListener('click',e=>{
-  if(opening)return;const button=e.target.closest('button');if(!button)return;
+  if(opening||closing)return;const button=e.target.closest('button');if(!button)return;
   if(button.dataset.arcadeNav){if(performance.now()>=joystickSuppressUntil)navigate(Number(button.dataset.arcadeNav));return}
   if(button.dataset.arcadeCategory){switchCategory(Number(button.dataset.arcadeCategory));return}
   if(button.hasAttribute('data-arcade-role')){toggleRole();return}
   if(button.hasAttribute('data-arcade-action')){if(tab==='rename')dialog.querySelector('.arcade-name-form')?.requestSubmit();else activate();return}
-  if(button.dataset.shop==='close'){dialog.close();return}
-  if(button.dataset.shop==='back'){if(tab==='outfits')dialog.close();else if(tab==='items')setTab('outfits');else setTab('items');return}
+  if(button.dataset.shop==='close'){closeAnimated();return}
+  if(button.dataset.shop==='back'){if(tab==='outfits')closeAnimated();else if(tab==='items')setTab('outfits');else setTab('items');return}
   if(['outfits','items'].includes(button.dataset.shop))setTab(button.dataset.shop);
  });
  dialog.addEventListener('submit',e=>{e.preventDefault();if(tab!=='rename')return;const input=dialog.querySelector('#shop-name'),checked=window.orchidWelcome?.validateName(input.value);if(!checked?.valid){dialog.querySelector('.arcade-status').textContent=checked?.reason==='long'?'暱稱最多 7 字。':'請輸入暱稱。';return}if(rename(checked.name)){setTab('items');message='改名卡使用成功！';render(true)}});
  dialog.addEventListener('keydown',e=>{
-  if(opening||e.target.matches('input,textarea'))return;
+  if(opening||closing||e.target.matches('input,textarea'))return;
   if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key)){e.preventDefault();if(e.key==='ArrowLeft'||e.key==='ArrowRight')navigate(e.key==='ArrowLeft'?-1:1);else switchCategory(e.key==='ArrowUp'?1:-1)}
  });
  dialog.addEventListener('pointerdown',e=>{
-  const stick=e.target.closest('.joy-stick');if(!stick||opening||e.button>0)return;
+  const stick=e.target.closest('.joy-stick');if(!stick||opening||closing||e.button>0)return;
   e.preventDefault();stick.setPointerCapture?.(e.pointerId);joy={id:e.pointerId,x:e.clientX,y:e.clientY,stick,dx:0,dy:0};
  });
  dialog.addEventListener('pointermove',e=>{
@@ -148,7 +176,8 @@ function open(event){
   if(Math.max(Math.abs(j.dx),Math.abs(j.dy))>=12){joystickSuppressUntil=performance.now()+250;if(Math.abs(j.dx)>=Math.abs(j.dy))navigate(j.dx<0?-1:1);else switchCategory(j.dy<0?1:-1)}
  };
  dialog.addEventListener('pointerup',e=>release(e,false));dialog.addEventListener('pointercancel',e=>release(e,true));dialog.addEventListener('lostpointercapture',e=>release(e,true));
- dialog.addEventListener('close',()=>{openSerial++;opening=false;joy=null;dialog.classList.remove('arcade-opening');dialog.querySelector('.arcade-morph')?.remove();document.documentElement.classList.remove('arcade-active');originButton?.classList.remove('arcade-origin-hidden');if(originButton?.isConnected)originButton.focus({preventScroll:true})});
+ dialog.addEventListener('cancel',e=>{e.preventDefault();closeAnimated()});
+ dialog.addEventListener('close',()=>{openSerial++;opening=false;closing=false;joy=null;dialog.classList.remove('arcade-opening','arcade-closing');dialog.querySelector('.arcade-morph')?.remove();dialog.querySelector('.arcade-return-button')?.remove();document.documentElement.classList.remove('arcade-active');originButton?.classList.remove('arcade-origin-hidden');if(originButton?.isConnected)originButton.focus({preventScroll:true})});
  }
  buildCabinet();document.documentElement.classList.add('arcade-active');dialog.showModal();render();transition(from);return true;
 }

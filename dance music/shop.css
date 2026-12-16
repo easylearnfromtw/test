@@ -109,3 +109,17 @@ html.arcade-active{overflow:hidden}
 /* Vector chevrons: no emoji fonts or platform-dependent glyphs. */
 #orchid-shop-dialog .arcade-direction-icon{width:16px;height:16px;display:block;flex:none;pointer-events:none}
 #orchid-shop-dialog .arcade-index .arcade-direction-icon{width:19px;height:19px}
+
+/* The entire cabinet returns to the originating shop button. */
+#orchid-shop-dialog.arcade-closing{overflow:hidden}
+#orchid-shop-dialog.arcade-closing::backdrop{animation:arcade-return-backdrop .76s ease-in-out both}
+#orchid-shop-dialog.arcade-closing .arcade-stage{background:transparent;overflow:visible}
+#orchid-shop-dialog.arcade-closing .arcade-stage:before{content:'';position:absolute;inset:0;z-index:-2;background:radial-gradient(ellipse at 50% 30%,#53416c 0%,#25233c 45%,#141728 85%);animation:arcade-return-stage .76s ease-in-out both;pointer-events:none}
+#orchid-shop-dialog.arcade-closing .arcade-floor{animation:arcade-return-stage .76s ease-in-out both}
+#orchid-shop-dialog.arcade-closing .arcade-cabinet{transform-origin:center;animation:arcade-cabinet-return .76s cubic-bezier(.34,.04,.23,1) both;pointer-events:none;will-change:transform,opacity}
+.arcade-return-button{position:fixed;z-index:110;pointer-events:none;animation:arcade-return-button-in .76s ease-out both}
+.arcade-return-button>button{width:100%;height:100%;box-sizing:border-box;opacity:1!important;cursor:default}
+@keyframes arcade-return-backdrop{0%{background:#17182b}65%,100%{background:transparent;backdrop-filter:none}}
+@keyframes arcade-return-stage{0%{opacity:1}68%,100%{opacity:0}}
+@keyframes arcade-cabinet-return{0%{transform:translate(0,0) scale(1);opacity:1}76%{opacity:1}100%{transform:translate(var(--close-x),var(--close-y)) scale(var(--close-sx),var(--close-sy));opacity:0}}
+@keyframes arcade-return-button-in{0%,72%{opacity:0;transform:scale(.96)}100%{opacity:1;transform:scale(1)}}
