@@ -1,0 +1,63 @@
+name: Refine rhythm timing from actual game audio
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'dance music/src/refine_beats.py'
+      - '.github/workflows/dance-refine-beats.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+concurrency:
+  group: orchid-dance-catalog
+  cancel-in-progress: false
+jobs:
+  analyze:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y ffmpeg
+          pip install numpy scipy
+      - run: python "dance music/src/refine_beats.py"
+      - name: Validate corrected beat grids and actual chart generation
+        working-directory: dance music
+        run: |
+          node --check app.js
+          node <<'JS'
+          const fs=require('fs'),vm=require('vm'),assert=require('assert');
+          const box={window:{}};
+          for(const file of ['beat-grid.js','original-scores.js','citymus-expansion.js','beat-refined.js'])vm.runInNewContext(fs.readFileSync(file,'utf8'),box);
+          const app=fs.readFileSync('app.js','utf8'),w=box.window;
+          const songs=JSON.parse(app.slice(app.indexOf('mt=[[')+3,app.indexOf(']});var Ka')+1));
+          songs.push(['orientation','New York',148],['Horizon','Rock',96],['Fiction','Old Tokyo',108],...w.orchidCitymusExpansion.tracks.map(t=>t.song));
+          const chart=new Function('mt','window',app.slice(app.indexOf('function od(id,difficulty)'),app.indexOf('function e_(i)'))+';return od;')(songs,w);
+          assert.equal(w.orchidAudio.grids.length,100);
+          for(let i=0;i<100;i++){
+            const g=w.orchidAudio.grids[i];assert.equal(g.length,129);assert(g.every((v,j)=>j===0||v>g[j-1]));
+            for(let d=1;d<=3;d++){
+              const n=chart(i,d);assert(n.length>0);assert(n.every(x=>Number.isInteger(x.beat)&&!x.slide&&x.end<=125));
+              for(const x of n)assert(n.filter(y=>y.beat===x.beat||y.length&&y.beat<x.beat&&y.end>x.beat).length<=(d===1?1:2));
+            }
+          }
+          console.log('Validated 100 grids and 300 integer-beat charts');
+          JS
+      - name: Publish refined grids
+        run: |
+          git config user.name "ORCHID rhythm bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add "dance music/beat-refined.js" "dance music/src/beat-refined-report.json"
+          git diff --cached --quiet && exit 0
+          git commit -m "Publish verified acoustic onset beat refinements"
+          git push origin HEAD:main
+      - name: Request Pages rebuild
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api --method POST repos/${{ github.repository }}/pages/builds
