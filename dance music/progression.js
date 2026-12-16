@@ -16,16 +16,46 @@ function save(){try{localStorage.setItem(KEY,JSON.stringify(s));stored=true}catc
 const req=l=>100+50*(l-1);
 const target=l=>({plays:Math.min(6,1+Math.floor((l-1)/3)),hit:Math.min(90,65+5*Math.floor((l-1)/2)),combo:Math.min(50,8+3*(l-1))});
 const tasks=[['one','今日首舞','完成 1 首歌曲','plays',1,20,15],['three','舞台常客','完成 3 首歌曲','plays',3,45,30],['perfect','節奏高手','累積 30 次 UNPRECEDENTED','perfect',30,40,25],['accuracy','精準舞步','單曲命中率達 85%','hit',85,35,25]];
+const toastQueue=[];let toastBusy=false,toastTimer=null;
+function notify(title,detail,kind='coin'){
+ if(!document.body||typeof document.createElement!=='function')return;
+ toastQueue.push({title,detail,kind});if(!toastBusy){toastBusy=true;setTimeout(showNextToast,120)}
+}
+function showNextToast(){
+ if(!toastQueue.length){toastBusy=false;return}
+ const dialogs=Array.from(document.querySelectorAll('dialog[open]'));
+ const dialog=dialogs.at(-1);
+ if(dialog?.getAttribute('aria-busy')==='true'||document.hidden){toastTimer=setTimeout(showNextToast,180);return}
+ const item=toastQueue.shift(),el=document.createElement('div');
+ el.className='hi-toast';el.setAttribute('role','status');el.setAttribute('aria-live','polite');
+ el.innerHTML='<span class="hi-toast-symbol" aria-hidden="true">'+(item.kind==='coin'?'H':'✓')+'</span><span class="hi-toast-copy"><strong></strong><small></small></span>';
+ el.querySelector('strong').textContent=item.title;el.querySelector('small').textContent=item.detail;
+ let pop=false;
+ if(typeof el.showPopover==='function'){
+  el.setAttribute('popover','manual');document.body.append(el);
+  try{el.showPopover();pop=true}catch{el.removeAttribute('popover')}
+ }
+ if(!pop)(dialog||document.body).append(el);
+ const done=()=>{if(pop)try{el.hidePopover()}catch{}el.remove();setTimeout(showNextToast,150)};
+ setTimeout(()=>{el.classList.add('hi-toast-out');setTimeout(done,220)},2600);
+}
+function completedTasks(){return tasks.filter(t=>s.daily[t[3]]>=t[4]).map(t=>t[0])}
+function announceMilestones(before,wasReady){
+ const names=tasks.filter(t=>!before.includes(t[0])&&s.daily[t[3]]>=t[4]).map(t=>t[1]);
+ if(names.length)notify(names.length===1?'每日任務完成':'完成 '+names.length+' 項每日任務',names.join('、')+' · 可領取獎勵','task');
+ if(!wasReady&&ready())notify('升等任務完成','可以升至 Lv. '+(s.level+1),'task');
+}
 function begin(){return globalThis.crypto?.randomUUID?.()||Date.now().toString(36)+'-'+Math.random().toString(36).slice(2)}
 function complete(id,r){
  load();if(!id||s.runs.includes(id))return {coins:0,xp:0,eligible:false};
  const hit=n(r?.hitRate,100),perfect=n(r?.unprecedented),combo=n(r?.combo),d=r?.difficulty==='HARD'?3:r?.difficulty==='NORMAL'?2:1;
  if(hit<20||!n(r?.score))return {coins:0,xp:0,eligible:false};
+ const before=completedTasks(),wasReady=ready();
  const coins=12+d*4+Math.floor(hit/10)+Math.min(20,Math.floor(perfect/3)),xp=20+d*5+Math.floor(hit/5)+Math.min(25,Math.floor(perfect/2));
  s.coins=add(s.coins,coins);s.xp=add(s.xp,xp);s.plays=add(s.plays,1);s.daily.plays++;s.daily.perfect=add(s.daily.perfect,perfect);s.daily.hit=Math.max(s.daily.hit,hit);s.trial.plays++;s.trial.hit=Math.max(s.trial.hit,hit);s.trial.combo=Math.max(s.trial.combo,combo);
- s.runs.push(id);s.runs=s.runs.slice(-128);save();refreshUI();return {coins,xp,eligible:true};
+ s.runs.push(id);s.runs=s.runs.slice(-128);save();refreshUI();notify('獲得 '+fmt(coins)+' 嗨幣','完成歌曲 · +'+fmt(xp)+' XP');announceMilestones(before,wasReady);return {coins,xp,eligible:true};
 }
-function claim(id){load();const t=tasks.find(t=>t[0]===id);if(!t||s.daily.claimed.includes(id)||s.daily[t[3]]<t[4])return false;s.daily.claimed.push(id);s.coins=add(s.coins,t[5]);s.xp=add(s.xp,t[6]);save();refreshUI();return true}
+function claim(id){load();const t=tasks.find(t=>t[0]===id);if(!t||s.daily.claimed.includes(id)||s.daily[t[3]]<t[4])return false;const wasReady=ready(),before=completedTasks();s.daily.claimed.push(id);s.coins=add(s.coins,t[5]);s.xp=add(s.xp,t[6]);save();refreshUI();notify('獲得 '+fmt(t[5])+' 嗨幣',t[1]+' · +'+t[6]+' XP');announceMilestones(before,wasReady);return true}
 function owns(id){return id==='default'||id==='milkfrog'||(betaFree&&Object.prototype.hasOwnProperty.call(prices,id))||load().owned.includes(id)}
 function purchase(id){
  load();if(!Object.prototype.hasOwnProperty.call(prices,id))return {ok:false,reason:'unknown'};
@@ -36,7 +66,7 @@ function purchase(id){
  refreshUI();return {ok:true,coins:s.coins};
 }
 function ready(){const q=target(s.level);return s.level<100&&s.xp>=req(s.level)&&s.trial.plays>=q.plays&&s.trial.hit>=q.hit&&s.trial.combo>=q.combo}
-function promote(){load();if(!ready())return false;s.coins=add(s.coins,30+5*s.level);s.xp-=req(s.level);s.level++;s.trial=trial();save();refreshUI();return true}
+function promote(){load();if(!ready())return false;const gift=30+5*s.level;s.coins=add(s.coins,gift);s.xp-=req(s.level);s.level++;s.trial=trial();save();refreshUI();notify('恭喜升至 Lv. '+s.level,'升等獎勵 · +'+fmt(gift)+' 嗨幣','task');return true}
 const fmt=x=>x.toLocaleString('zh-TW'),coin='<span class="hi-coin" aria-hidden="true">H</span>',bar=(v,m)=>'<span class="hi-bar"><i style="width:'+Math.min(100,v/m*100)+'%"></i></span>';
 const row=(title,v,m,u='')=>'<div class="hi-row"><span>'+title+'</span><b>'+Math.min(v,m)+u+' / '+m+u+'</b>'+bar(v,m)+'</div>';
 let panel=null,tab='daily',notice='';

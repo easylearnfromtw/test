@@ -210,36 +210,78 @@ function milkfrog({torso,head,legs,arms,actorSide=0},egg,theme=null){
  if(isXu){
   const addGroup=()=>{const g=new head.constructor();torso.add(g);return g};
   const hair=0x222027,fur=yellow,ink=0x2a2225;
-  const cap=egg(torso,hair,0,1.27,-.045,.61,.39,.53);
-  for(const s of [-1,1]){
-   egg(torso,fur,s*.50,1.48,-.015,.15,.175,.14);
-   egg(torso,0xd69a23,s*.51,1.49,.100,.077,.10,.032);
-   egg(torso,hair,s*.49,1.19,.015,.12,.31,.36).rotation.z=s*.14;
+  const cy=1.31,cz=.12,rx=.55,ry=.49,rz=.435,resources=[];
+  function headPoint(x,y,z){
+   const width=1-.055*y-.075*y*y;
+   const muzzle=z>0?.050*Math.exp(-((x/.48)**2+((y+.36)/.36)**2))*z:0;
+   return [rx*x*width,cy+ry*y,cz+rz*z+muzzle];
   }
-  egg(torso,fur,0,1.075,.22,.57,.49,.40);
-  const sweep=egg(torso,hair,-.055,1.48,.22,.51,.16,.38);sweep.rotation.z=-.14;
-  egg(torso,0x302e35,-.16,1.545,.22,.38,.095,.31).rotation.z=-.16;
+  function surface(x,y){
+   const u=clamp((y-cy)/ry,-.999,.999),width=1-.055*u-.075*u*u;
+   const xx=clamp(x/(rx*width),-.999,.999),z=Math.sqrt(Math.max(.001,1-u*u-xx*xx));
+   return headPoint(xx,u,z)[2];
+  }
+  function sculpt(color,vs,ids){
+   const o=egg(torso,color,0,0,0,1,1,1),g=new Sphere(1,3,2);
+   for(const k of Object.keys(g.attributes))g.deleteAttribute(k);
+   g.setIndex(ids);g.setAttribute('position',new Attr(new Float32Array(vs),3));g.computeVertexNormals();
+   o.geometry=g;o.material=o.material.clone();o.material.roughness=.80;resources.push(g,o.material);return o;
+  }
+  // Single smoothly sculpted head, no separate cheek / apple-muscle spheres.
+  const skull=egg(torso,fur,0,0,0,1,1,1),skullGeo=new Sphere(1,48,36),sp=skullGeo.attributes.position;
+  for(let i=0;i<sp.count;i++)sp.setXYZ(i,...headPoint(sp.getX(i),sp.getY(i),sp.getZ(i)));
+  skullGeo.computeVertexNormals();skull.geometry=skullGeo;skull.material=skull.material.clone();skull.material.roughness=.74;resources.push(skullGeo,skull.material);skull.userData.orchidXuHead=true;
+  for(const s of [-1,1]){
+   egg(torso,fur,s*.465,1.68,.025,.129,.148,.115);
+   egg(torso,0xd89b26,s*.475,1.685,.110,.064,.082,.020);
+  }
+  // Fitted continuous hair cap with a curved hairline and slight sculpted sweep.
+  const hv=[],hi=[],A=64,B=20;
+  for(let j=0;j<=B;j++)for(let k=0;k<=A;k++){
+   const a=2*Math.PI*k/A,frontness=Math.sin(a),t=j/B;
+   const line=frontness>=0?.12+.39*Math.pow(frontness,.7)+.055*Math.cos(a*2):.12+.49*frontness;
+   const phi=t*Math.acos(clamp(line,-.9,.95)),u=Math.cos(phi),r=Math.sin(phi);
+   const p=headPoint(r*Math.cos(a),u,r*Math.sin(a)),thick=.022+.028*Math.sin(Math.PI*t)*Math.max(0,frontness);
+   hv.push(p[0]+r*Math.cos(a)*thick,p[1]+u*thick,p[2]+r*Math.sin(a)*thick);
+  }
+  for(let j=0;j<B;j++)for(let k=0;k<A;k++){const a=j*(A+1)+k,b=a+1,c=a+A+1,d=c+1;hi.push(a,b,c,b,d,c)}
+  const hairCap=sculpt(hair,hv,hi);hairCap.material.side=2;hairCap.userData.orchidXuHair=true;
+  const wave=egg(torso,hair,-.035,1.735,.155,.421,.115,.31);wave.rotation.z=-.095;
+  // Surface-fitted brows and mouth use continuous tapered geometry, not beads.
   xuFace=addGroup();xuMosaic=addGroup();xuMosaic.visible=false;
   xuMosaic.userData.orchidXuMosaic=true;xuFace.userData.orchidXuFace=true;
-  for(const s of [-1,1]){
-   egg(xuFace,0xf0ad25,s*.30,.98,.48,.25,.22,.16);
-   egg(xuFace,ink,s*.228,1.20,.566,.127,.032,.034).rotation.z=s*.36;
-   egg(xuFace,ink,s*.22,1.075,.592,.12,.020,.028).rotation.z=s*.09;
-   egg(xuFace,0xffd472,s*.21,1.045,.584,.14,.042,.027);
+  function line(points,width,color){
+   const vs=[],ids=[],N=24,K=8;
+   for(let i=0;i<=N;i++){
+    const t=i/N,u=1-t,[a,b,c]=points,x=u*u*a[0]+2*u*t*b[0]+t*t*c[0],y=u*u*a[1]+2*u*t*b[1]+t*t*c[1];
+    const dx=2*u*(b[0]-a[0])+2*t*(c[0]-b[0]),dy=2*u*(b[1]-a[1])+2*t*(c[1]-b[1]),len=Math.hypot(dx,dy)||1;
+    const r=width*(.10+.90*Math.sin(Math.PI*t)**.45);
+    for(let j=0;j<K;j++){const a=2*Math.PI*j/K,xx=x-dy/len*r*Math.cos(a),yy=y+dx/len*r*Math.cos(a);vs.push(xx,yy,surface(xx,yy)+.009+r*.72*Math.sin(a))}
+   }
+   for(let i=0;i<N;i++)for(let j=0;j<K;j++){const a=i*K+j,b=i*K+(j+1)%K,c=a+K,d=b+K;ids.push(a,b,c,b,d,c)}
+   const o=sculpt(color,vs,ids);torso.remove(o);xuFace.add(o);o.material.side=2;
   }
-  egg(xuFace,ink,0,.955,.666,.155,.091,.095);
-  egg(xuFace,0x65524d,-.035,.985,.738,.065,.018,.014);
-  for(let j=0;j<11;j++){const x=(j-5)*.024,y=.79+.052*(1-(x/.12)**2);egg(xuFace,ink,x,y,.572,.026,.012,.021)}
+  for(const s of [-1,1]){
+   const x=s*.207,y=1.355,z=surface(x,y);
+   const eye=egg(xuFace,ink,x,y,z+.009,.088,.036,.019);eye.rotation.y=s*.25;
+   line([[s*.10,1.455],[s*.19,1.445],[s*.30,1.503]],.023,ink);
+   line([[s*.105,1.365],[s*.205,1.385],[s*.302,1.371]],.010,ink);
+  }
+  const nose=egg(xuFace,ink,0,1.206,surface(0,1.206)+.032,.118,.067,.060);
+  nose.userData.orchidXuNose=true;
+  line([[-.119,1.064],[0,1.133],[.119,1.064]],.009,ink);
+  const oldDispose=root.userData.orchidDispose;
+  root.userData.orchidDispose=()=>{oldDispose();for(const r of resources)r.dispose?.()};
   // One curved opaque pixel surface, per-cell colors; it replaces face
   // details rather than masking the whole body or changing choreography.
   const verts=[],colors=[],indices=[],nx=12,ny=11;
   const palette=[0xf1b93d,0xe7a82f,0xffd16b,0xeab04d,0xd88a2c,0xf4c45b];
   const C=gold.clone();
-  function zAt(x,y){return .22+.43*Math.sqrt(Math.max(.05,1-(x/.59)**2-((y-1.075)/.51)**2))+.115}
+  function zAt(x,y){return surface(x,y)+.080}
   for(let row=0;row<ny;row++)for(let col=0;col<nx;col++){
-   const x=-.57+(col+.5)*1.14/nx,y=.60+(row+.5)*.93/ny;
-   if((x/.59)**2+((y-1.075)/.51)**2>1.02)continue;
-   const dx=1.14/nx/2,dy=.93/ny/2,base=verts.length/3;
+   const x=-.51+(col+.5)*1.02/nx,y=.89+(row+.5)*.79/ny;
+   if((x/.53)**2+((y-1.30)/.47)**2>.97)continue;
+   const dx=1.02/nx/2,dy=.79/ny/2,base=verts.length/3;
    for(const [xx,yy] of [[x-dx,y-dy],[x+dx,y-dy],[x+dx,y+dy],[x-dx,y+dy]])verts.push(xx,yy,zAt(xx,yy));
    const v=(row*31+col*17+row*col*7)%palette.length;
    let color=palette[v];

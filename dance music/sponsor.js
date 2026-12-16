@@ -48,7 +48,7 @@
   const el=document.createElement('dialog');if(typeof el.showModal!=='function')return false;
   el.id='orchid-sponsor';el.setAttribute('aria-labelledby','orchid-sponsor-title');
   el.style.setProperty('--sponsor-accent',offer.color);
-  el.innerHTML='<div class="sponsor-inner"><div class="sponsor-kicker"><span class="sponsor-dot"></span> ORCHID</div><div class="sponsor-symbol" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none"><rect x="9" y="12" width="30" height="24" rx="7" stroke="currentColor" stroke-width="2.2"/><path d="M21 19l9 5-9 5z" fill="currentColor"/></svg></div><h2 id="orchid-sponsor-title">觀看廣告後繼續</h2><div class="sponsor-ad-content"><a class="sponsor-offer" target="_blank" rel="sponsored noopener">開啟廣告連結並繼續 ↗</a><div class="sponsor-disclosure">外部購物網站 · 分潤連結（自願點選）</div><small class="sponsor-click-status" role="status" aria-live="polite" hidden></small><div class="sponsor-progress" aria-hidden="true" hidden><i></i></div></div><button class="sponsor-continue" type="button">僅觀看廣告</button><button class="sponsor-home" type="button">回到主畫面</button><small class="sponsor-status" role="status" aria-live="polite"></small></div>';
+  el.innerHTML='<div class="sponsor-inner"><div class="sponsor-kicker"><span class="sponsor-dot"></span> ORCHID</div><div class="sponsor-symbol" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none"><rect x="9" y="12" width="30" height="24" rx="7" stroke="currentColor" stroke-width="2.2"/><path d="M21 19l9 5-9 5z" fill="currentColor"/></svg></div><h2 id="orchid-sponsor-title">觀看廣告後繼續</h2><div class="sponsor-ad-content"><a class="sponsor-offer" target="_blank" rel="sponsored noopener">開啟廣告連結並繼續 ↗</a><div class="sponsor-disclosure">外部購物網站 · 分潤連結（自願點選）</div><small class="sponsor-click-status" role="status" aria-live="polite" hidden></small><div class="sponsor-progress" aria-hidden="true" hidden><i></i></div></div><button class="sponsor-continue" type="button" style="display:none" hidden disabled>繼續遊戲</button><button class="sponsor-home" type="button">回到主畫面</button><small class="sponsor-status" role="status" aria-live="polite"></small></div>';
   const link=el.querySelector('.sponsor-offer');link.href=offer.url;
   link.setAttribute('aria-label','查看'+offer.name+'商品（新分頁，非必要）');
   // Register the real anchor activation synchronously before the browser
@@ -72,7 +72,7 @@
   function exit(){if(active!==el)return;closeActive();goHome?.()}
   function beginViewing(){
    if(active!==el||phase!=='ready')return;
-   phase='viewing';progress.hidden=false;watch.disabled=true;watch.textContent='廣告觀看中';status.textContent='3 秒後可繼續';
+   phase='viewing';progress.hidden=false;status.textContent='3 秒後可繼續';
    last=performance.now();
    timer=setInterval(()=>{
     if(active!==el)return;
@@ -81,18 +81,17 @@
     bar.style.width=Math.min(100,elapsed/30)+'%';
     const remaining=Math.max(0,3000-elapsed);
     status.textContent=remaining>0?Math.ceil(remaining/1000)+' 秒後可繼續':'';
-    if(remaining<=0){clearInterval(timer);timer=null;phase='done';watch.disabled=false;watch.textContent='繼續遊戲'}
+    if(remaining<=0){clearInterval(timer);timer=null;phase='done';watch.hidden=false;watch.style.removeProperty('display');watch.disabled=false}
    },100);
   }
   watch.onclick=()=>{
    if(active!==el)return;
    if(phase==='done'){closeActive();proceed();return}
-   beginViewing();
   };
   el.querySelector('.sponsor-home').onclick=exit;
   el.addEventListener('cancel',event=>{event.preventDefault();exit()});
   el.addEventListener('close',()=>{if(active===el){closeActive();goHome?.()}});
-  try{document.body.append(el);active=el;el.showModal();return true}catch{closeActive();return false}
+  try{document.body.append(el);active=el;el.showModal();beginViewing();return true}catch{closeActive();return false}
  }
  window.orchidSponsors={
   beforeStart:(proceed,goHome)=>controller.needsStart()?show(proceed,goHome):false,
