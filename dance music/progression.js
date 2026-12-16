@@ -7,7 +7,7 @@ const date=()=>new Date().toLocaleDateString('sv-SE',{timeZone:'Asia/Taipei'});
 const daily=()=>({date:date(),plays:0,perfect:0,hit:0,claimed:[]});
 const trial=()=>({plays:0,hit:0,combo:0});
 const betaFree=true;
-const regularPrices=Object.freeze({bunny:100,bear:150,cat:180,penguin:220,panda:280,space:360});
+const regularPrices=Object.freeze({bunny:100,bear:150,cat:180,penguin:220,panda:280,space:360,banana:400});
 const prices=Object.freeze(Object.fromEntries(Object.entries(regularPrices).map(([id,price])=>[id,betaFree?0:price])));
 const fresh=()=>({coins:0,xp:0,level:1,plays:0,daily:daily(),trial:trial(),runs:[],owned:[]});
 let s=fresh(),stored=true;

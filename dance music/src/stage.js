@@ -94,7 +94,7 @@ function model(scene,side){
   for(let j=-2;j<=2;j++)egg(hand,skin,j*.033,.123-.013*Math.abs(j),0,.015,.101-.014*Math.abs(j),.024).rotation.z=-j*.22
   arms.push({s,sleeve,fore,hand})
  }
- window.orchidWardrobe?.applyModel(side,{torso,head,legs,arms},egg)
+ window.orchidWardrobe?.applyModel(side,{torso,head,legs,arms,makeTexture:image=>new T.Texture(image)},egg)
  const shadow=mesh(root,new T.CircleGeometry(1,40),ink)
  shadow.scale.set(.98,.255,1);shadow.rotation.x=-Math.PI/2;shadow.material=shadow.material.clone();shadow.material.transparent=true;shadow.material.opacity=.23
  let pose=[0,0,0,0],last=0
