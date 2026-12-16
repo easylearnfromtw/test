@@ -422,13 +422,13 @@ function beginSong(){
  }
  try{const playing=audio.play();if(playing?.then)playing.then(onReady,onBlocked);else onReady()}catch(error){onBlocked()}
 }
-let orchidExpressionPerfect=0
+let orchidExpressionPerfect=0,orchidRewardRun=null
 function start(orchidApproved=false,animated=false,origin=null){
  if(window.orchidWelcome?.ready===false)return
  if(!animated&&window.orchidStartTransition?.busy())return
  if(!orchidApproved&&window.orchidSponsors?.beforeStart(()=>start(true,false,origin),()=>{if(mode==='menu'){dialog.close();home()}else leave()})){if(mode==='menu')stopPreview();return}
  if(!animated&&window.orchidStartTransition?.play(origin,()=>start(true,true,origin)))return
- orchidExpressionPerfect=0;window.orchidWardrobe?.resetExpression?.()
+ orchidRewardRun=window.orchidProgress?.begin();orchidExpressionPerfect=0;window.orchidWardrobe?.resetExpression?.()
  clearScoreCard();++launchToken;stopRank();rankSession=Date.now();lastRankBeat=-10;countdownRemaining=3000;pausedFrom='playing';preludeShown=false
  if(mode==='menu')scrollPos=scrollY
  dialog.close();cancelAnimationFrame(frame)
@@ -529,6 +529,7 @@ function leave(){
  finishLeave()
 }
 function finishLeave(){
+ orchidRewardRun=null;window.orchidProgress?.refresh()
  window.orchidWardrobe?.resetExpression?.()
  window.orchidSponsors?.clearPause()
  clearScoreCard();++launchToken;cancelAnimationFrame(frame);stopRank();resetInputs();mode='menu';audio.pause();audio.currentTime=0;dialog.close();game.hidden=true;$('main').hidden=false;render();scrollTo(0,scrollPos||0)
@@ -587,7 +588,8 @@ audio.onended=()=>{
  const placement=rankRows(idx,difficulty,notes,rankSession,score).find(r=>r.id==='you')
  const grade=accuracy>=.95?'S':accuracy>=.85?'A':accuracy>=.7?'B':accuracy>=.5?'C':'D'
  const result={song:songs[idx][0],genre:songs[idx][1],bpm:songs[idx][2],difficulty:['','EASY','NORMAL','HARD'][difficulty],score,grade,placement:placement.rank,total:201,combo:maxCombo,excellent,good,miss:Math.max(0,judged-excellent-good),hitRate:Math.round(100*(excellent+good)/judged),zone:peakZone,falls,date:new Date().toLocaleDateString('sv-SE',{timeZone:'Asia/Taipei'}).replace(/-/g,'.')}
- modal('<h2>'+songs[idx][0]+' · '+level[difficulty]+'</h2><div class="rank">'+grade+'</div><h2>'+score.toLocaleString()+' 分</h2><div class="stats">Excellent　'+excellent+'　 Good　'+good+'　 Miss　'+(judged-excellent-good)+'<br>最大連擊　'+maxCombo+'　 命中率　'+Math.round(100*(excellent+good)/judged)+'%<br>最高階段　'+(peakZone?'Zone '+peakZone:'—')+'　 摔倒　'+falls+' 次</div><p class="result-placement">挑戰榜　第 '+placement.rank+' 名 / 201 · AI</p><section class="score-card-share"><img id="score-card-preview" alt="本次遊戲成績分享卡" hidden><div class="share-actions"><button data-a="shareResult" class="primary" disabled>分享成績</button><button data-a="saveResult" class="save-score" disabled>儲存圖片</button></div><small id="score-card-message" role="status">正在產生成績卡…</small></section>'+otherActions(),false)
+ const reward=window.orchidProgress?.complete(orchidRewardRun,result);orchidRewardRun=null
+ modal('<h2>'+songs[idx][0]+' · '+level[difficulty]+'</h2><div class="rank">'+grade+'</div><h2>'+score.toLocaleString()+' 分</h2><div class="stats">Excellent　'+excellent+'　 Good　'+good+'　 Miss　'+(judged-excellent-good)+'<br>最大連擊　'+maxCombo+'　 命中率　'+Math.round(100*(excellent+good)/judged)+'%<br>最高階段　'+(peakZone?'Zone '+peakZone:'—')+'　 摔倒　'+falls+' 次</div><p class="result-placement">挑戰榜　第 '+placement.rank+' 名 / 201 · AI</p>'+(window.orchidProgress?.resultHTML(reward)||'')+'<section class="score-card-share"><img id="score-card-preview" alt="本次遊戲成績分享卡" hidden><div class="share-actions"><button data-a="shareResult" class="primary" disabled>分享成績</button><button data-a="saveResult" class="save-score" disabled>儲存圖片</button></div><small id="score-card-message" role="status">正在產生成績卡…</small></section>'+otherActions(),false)
  prepareScoreCard(result)
  window.orchidResultIntro?.reveal(dialog)
 }
