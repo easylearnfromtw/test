@@ -18,10 +18,12 @@ function melodyChart(difficulty,events,grid){
  const d=Math.max(1,Math.min(3,Number(difficulty)||1));
  const out=[],usedAt=Array(4).fill(-Infinity),freeAt=Array(4).fill(-Infinity);
  let last=-Infinity,previousLane=-1,holdEnd=-Infinity;
- const minGap=[0,.79,.79,.39][d],repeat=[0,.79,.79,.79][d];
+ const minGap=[0,.79,.39,.39][d],repeat=[0,.79,.79,.79][d];
  for(let j=0;j<events.length;j++){
   const [beat,pitch,duration]=events[j],t=grid[beat];
   if(beat<5||beat>125||t-last<minGap-1e-7)continue;
+  // Normal keeps three of four quick melody attacks, leaving room for the next gesture.
+  if(d===2&&beat%4===3&&t-last<.6)continue;
   const target=pitch>=75?3:pitch>=71?2:pitch>=68?1:0;
   const lanes=[0,1,2,3].filter(l=>t-usedAt[l]>=repeat-1e-7&&t-freeAt[l]>=.24-1e-7)
     .sort((a,b)=>(Math.abs(a-target)+(a===previousLane?.6:0))-(Math.abs(b-target)+(b===previousLane?.6:0)));
