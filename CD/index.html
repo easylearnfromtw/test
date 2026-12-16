@@ -4,28 +4,48 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>ORCHID — CD opening</title>
 <style>
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden}body{font-family:system-ui,sans-serif;background:#f6f1ec;color:#211d32}
-#stage{position:relative;isolation:isolate;width:100%;height:100%;height:100dvh;overflow:hidden;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 48%,#fff 0%,#f6f1ec 70%)}
-.pack{--w:min(40vw,43dvh,330px);--d:calc(var(--w)*.94);--dx:calc(var(--w)*1.04);--dy:0px;position:relative;width:var(--w);height:calc(var(--w)*1.25);transform:translateX(calc(var(--w)*-.25));}
-.case{position:absolute;inset:0;z-index:2;border:5px solid #514caa;border-radius:10px;background:#1e1839;box-shadow:0 2px 2px #fff inset,0 14px 35px #29233b40;overflow:hidden}
+*{box-sizing:border-box}html,body{margin:0;width:100%;min-height:100%}body{font-family:system-ui,-apple-system,sans-serif;background:#f6f1ec;color:#211d32}
+#stage{position:relative;isolation:isolate;width:100%;min-height:100vh;min-height:100dvh;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px 16px max(26px,env(safe-area-inset-bottom));background:radial-gradient(ellipse at 50% 38%,#fff 0%,#f5f0eb 75%)}
+.exhibit{--w:min(43vw,35dvh,295px);position:relative;width:calc(var(--w)*2.08);height:calc(var(--w)*1.32);flex:none;perspective:1100px}
+.pack{--d:calc(var(--w)*.94);position:absolute;left:0;top:0;width:var(--w);height:calc(var(--w)*1.25);transform:translateX(calc(var(--w)*.54));transform-style:preserve-3d;isolation:isolate}
+.tray{position:absolute;inset:0;z-index:0;border:4px solid #6964ac;border-radius:9px;background:linear-gradient(115deg,#dddbea,#8d86b5 5%,#d9d7e8 10%,#b6b4c9 90%,#6964a1);box-shadow:0 15px 28px #29233b28,inset 0 0 0 2px #fff8}
+.tray:before{content:"";position:absolute;inset:8% 3%;border-radius:50%;border:1px solid #fff9;background:radial-gradient(circle,#9690b0 0 5%,transparent 6% 47%,#fff7 48% 49%,#80799c55 50% 54%,transparent 55%)}
+.case{position:absolute;inset:0;z-index:2;border:4px solid #514caa;border-radius:8px;background:#1e1839;box-shadow:inset 0 2px 2px #fff,4px 6px 9px #29233b40;overflow:hidden;transform-origin:left center;backface-visibility:hidden;transform:perspective(1000px) rotateY(0deg);will-change:transform}
 .case svg,.case img{width:100%;height:100%;display:block;object-fit:cover}.case img{position:absolute;inset:0;opacity:0}.case img.loaded{opacity:1}
-.disc{width:var(--d);aspect-ratio:1;position:absolute;left:50%;top:50%;z-index:1;transform:translate(-50%,-50%);border-radius:50%;filter:drop-shadow(0 6px 10px #24203c35)}
+.case:after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:4px;background:linear-gradient(128deg,#fff2,transparent 22%,transparent 78%,#fff1);box-shadow:inset 0 0 0 1px #fff6}
+.disc{width:var(--d);aspect-ratio:1;position:absolute;left:50%;top:50%;z-index:1;transform:translate(-50%,-50%);border-radius:50%;filter:drop-shadow(0 6px 10px #24203c35);will-change:transform}
 .disc svg{display:block;width:100%;height:100%;border-radius:50%;transform:rotate(-12deg)}
 .glint{position:absolute;inset:0;border-radius:50%;pointer-events:none;background:conic-gradient(from 25deg,transparent 0deg,#fff9 15deg,transparent 35deg,transparent 170deg,#fff7 190deg,transparent 214deg);mix-blend-mode:screen;opacity:0}
-.end{position:absolute;inset:0;display:grid;place-items:center;background:#211b36;color:#fff4e5;opacity:0;pointer-events:none;font-weight:950;font-style:italic;font-size:clamp(36px,10vw,90px);letter-spacing:-.07em}
-#replay{position:absolute;bottom:max(20px,env(safe-area-inset-bottom));right:20px;z-index:4;border:1px solid #fff6;background:#25203b;color:#fff;border-radius:999px;padding:10px 17px;cursor:pointer;font:600 13px system-ui;opacity:0;pointer-events:none}
-.done #replay{opacity:1;pointer-events:auto}.play .disc{animation:slide 3s both}.play .disc svg{animation:spin 3s both}.play .glint{animation:shine 3s both}.play .case{animation:caseout 3s both}.play .end{animation:finish 3s both}
-@keyframes slide{0%,13%{transform:translate(-50%,-50%)}40%{transform:translate(calc(-50% + var(--dx)*.60),calc(-50% + var(--dy)*.60))}60%{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy)))}73%{transform:translate(calc(-50% + var(--dx)*.40),calc(-50% + var(--dy)*.40)) scale(1.10);z-index:3}88%,100%{transform:translate(-50%,-50%) scale(11);z-index:3}}
-@keyframes spin{0%,40%{transform:rotate(-12deg)}60%{transform:rotate(60deg)}76%{transform:rotate(460deg)}100%{transform:rotate(1100deg)}}
-@keyframes shine{0%,40%{opacity:0}60%{opacity:.55}78%{opacity:.9}100%{opacity:0}}
-@keyframes caseout{0%,60%{opacity:1;transform:scale(1)}81%,100%{opacity:0;transform:translateY(12px) scale(.94)}}
-@keyframes finish{0%,83%{opacity:0}100%{opacity:1}}
-@media(orientation:portrait){.pack{--w:min(72vw,34dvh,340px);--dx:0px;--dy:calc(var(--w)*-1.16);transform:translateY(calc(var(--w)*.51))}}
-@media(prefers-reduced-motion:reduce){.play .disc,.play .disc svg,.play .glint,.play .case{animation:none}.play .end{animation:finish .2s both}}
+.details{width:min(100%,560px);margin:clamp(12px,3dvh,28px) auto 0;min-height:0}
+.detail-item{opacity:0;transform:translateY(12px);filter:blur(4px)}
+.kicker{font-size:10px;letter-spacing:.23em;font-weight:750;color:#766e84;margin:0 0 5px;text-transform:uppercase}
+.details h1{font-size:clamp(23px,5vw,38px);line-height:1.05;letter-spacing:-.05em;margin:0 0 6px;font-weight:900}
+.subtitle{font-size:13px;color:#655e72;margin:0 0 14px;letter-spacing:.05em}
+.specs{margin:0;border-top:1px solid #29233b24;display:grid;grid-template-columns:1fr 1fr;column-gap:20px}
+.specs div{padding:10px 0 9px;border-bottom:1px solid #29233b1a;min-width:0}
+.specs dt{font-size:10px;color:#776e82;margin-bottom:3px;letter-spacing:.08em}
+.specs dd{margin:0;font-size:13px;font-weight:650;overflow-wrap:anywhere}
+.actions{display:flex;justify-content:flex-end;margin-top:12px}
+#replay{border:1px solid #29233b30;background:transparent;color:#211d32;border-radius:999px;padding:8px 15px;cursor:pointer;font:600 12px system-ui;opacity:0;pointer-events:none}
+.done #replay{opacity:1;pointer-events:auto}
+.play .pack{animation:position 1.5s cubic-bezier(.22,.8,.24,1) both}
+.play .case{animation:lid 3.3s both}
+.play .disc{animation:slide 3.3s both}
+.play .disc svg{animation:spin 3.3s both}
+.play .glint{animation:shine 3.3s both}
+.play .detail-item{animation:reveal .48s cubic-bezier(.22,.8,.25,1) both;animation-delay:var(--delay,1.85s)}
+@keyframes position{0%,30%{transform:translateX(calc(var(--w)*.54))}100%{transform:translateX(0)}}
+@keyframes lid{0%,10%{transform:perspective(1000px) rotateY(0deg)}28%,100%{transform:perspective(1000px) rotateY(-23deg) translateZ(3px)}}
+@keyframes slide{0%,22%{transform:translate(-50%,-50%)}61%,100%{transform:translate(calc(-50% + var(--w)*1.06),-50%)}}
+@keyframes spin{0%,24%{transform:rotate(-12deg)}61%{transform:rotate(130deg)}82%,100%{transform:rotate(348deg)}}
+@keyframes shine{0%,25%{opacity:0}50%{opacity:.65}74%{opacity:.18}100%{opacity:.28}}
+@keyframes reveal{to{opacity:1;transform:translateY(0);filter:blur(0)}}
+@media(max-height:520px) and (orientation:landscape){#stage{flex-direction:row;gap:30px;padding:14px 25px}.exhibit{--w:min(22vw,55dvh,260px)}.details{margin:0;width:min(45vw,490px)}}
+@media(prefers-reduced-motion:reduce){.play .pack,.play .case,.play .disc,.play .disc svg,.play .glint,.play .detail-item{animation-duration:.01s;animation-delay:0s}}
 </style>
 </head>
 <body><main id="stage" aria-label="ORCHID CD 開場動畫">
-<div class="pack">
+<div class="exhibit"><div class="pack"><div class="tray" aria-hidden="true"></div>
 <div class="disc" aria-hidden="true"><svg viewBox="0 0 300 300" xmlns="http://www.w3.org/2000/svg">
 <defs><clipPath id="rim"><circle cx="150" cy="150" r="148"/></clipPath><linearGradient id="holo" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f7eed6"/><stop offset=".2" stop-color="#b1c5f4"/><stop offset=".4" stop-color="#eab0e9"/><stop offset=".58" stop-color="#9ee0de"/><stop offset=".8" stop-color="#f7a9a4"/><stop offset="1" stop-color="#e7e2d1"/></linearGradient><pattern id="dots" width="5" height="5" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".6" fill="#231d36" opacity=".25"/></pattern></defs>
 <g clip-path="url(#rim)"><circle cx="150" cy="150" r="148" fill="url(#holo)"/><path d="M-20 25L320 133 320 189-20 79Z" fill="#242039"/><path d="M-10 240L310 63 310 90-10 271Z" fill="#ffe44b"/><path d="M28-20L118 320 73 320-12-20Z" fill="#e952a3"/><circle cx="150" cy="150" r="148" fill="url(#dots)"/><g id="grooves" fill="none" stroke="#fff" stroke-width=".8" opacity=".35"></g><g transform="rotate(-13 150 95)"><text x="150" y="91" text-anchor="middle" font-family="Arial Black,Arial,sans-serif" font-size="44" font-weight="900" font-style="italic" fill="#fff6e8" stroke="#231d36" stroke-width="2" paint-order="stroke">ORCHID</text><text x="150" y="106" text-anchor="middle" font-family="Arial,sans-serif" font-size="10" font-weight="bold" letter-spacing="3" fill="#fff">RHYTHM DANCE</text></g>
@@ -42,7 +62,7 @@
 <g font-size="25" font-weight="900" text-anchor="middle" fill="#fff"><rect x="15" y="260" width="38" height="38" rx="7" fill="#e55f9d" transform="rotate(-12 34 279)"/><text x="34" y="288">←</text><rect x="267" y="209" width="38" height="38" rx="7" fill="#688be5" transform="rotate(10 286 228)"/><text x="286" y="237">↑</text></g>
 <path d="M52 67l5 17 17 5-17 5-5 17-5-17-17-5 17-5zM274 321l5 16 16 5-16 5-5 16-5-16-16-5 16-5z" fill="#fff4c7"/>
 <text x="16" y="384" font-size="9" font-weight="bold" letter-spacing="1.4" fill="#fff">ORCHID ASSOCIATION</text></svg><img id="cover" alt="ORCHID 封面" hidden></div>
-</div><div class="end" aria-hidden="true">ORCHID</div><button id="replay" type="button">重播</button></main>
+</div></div><section class="details" aria-label="CD 詳細資訊"><p class="kicker detail-item" style="--delay:1.85s">ORIGINAL GAME DISC</p><h1 class="detail-item" style="--delay:1.97s">ORCHID</h1><p class="subtitle detail-item" style="--delay:2.09s">Rhythm Dance Game · 音樂節奏遊戲</p><dl class="specs"><div class="detail-item" style="--delay:2.21s"><dt>製作</dt><dd>ORCHID 製作</dd></div><div class="detail-item" style="--delay:2.33s"><dt>遊戲類型</dt><dd>Rhythm / Dance</dd></div><div class="detail-item" style="--delay:2.45s"><dt>遊戲模式</dt><dd>Easy · Normal · Hard</dd></div><div class="detail-item" style="--delay:2.57s"><dt>唱片版本</dt><dd>Original Game Edition</dd></div></dl><div class="actions"><button id="replay" type="button">↻ 重播</button></div></section></main>
 <script>
 const stage=document.querySelector('#stage'),replay=document.querySelector('#replay'),cover=document.querySelector('#cover');
 const ns='http://www.w3.org/2000/svg';for(let r=42;r<145;r+=4){const c=document.createElementNS(ns,'circle');c.setAttribute('cx',150);c.setAttribute('cy',150);c.setAttribute('r',r);document.querySelector('#grooves').append(c)}
@@ -50,6 +70,6 @@ const ns='http://www.w3.org/2000/svg';for(let r=42;r<145;r+=4){const c=document.
 const art=new Image();art.onload=()=>{cover.src=art.src;cover.hidden=false;cover.classList.add('loaded')};art.src='./cover.webp';
 const reduce=matchMedia('(prefers-reduced-motion: reduce)');let timer;
 function finish(){stage.classList.add('done');window.dispatchEvent(new CustomEvent('orchid:intro-complete'));if(window.parent!==window)window.parent.postMessage({type:'orchid:intro-complete'},location.origin)}
-function play(){clearTimeout(timer);stage.classList.remove('play','done');void stage.offsetWidth;stage.classList.add('play');timer=setTimeout(finish,reduce.matches?220:3000)}
+function play(){clearTimeout(timer);stage.classList.remove('play','done');void stage.offsetWidth;stage.classList.add('play');timer=setTimeout(finish,reduce.matches?100:3300)}
 replay.addEventListener('click',play);window.addEventListener('pageshow',play);window.ORCHIDIntro={play};
 </script></body></html>
