@@ -3,7 +3,28 @@
 const KEY='orchidonWardrobeV1';
 const preview='<img class="milkfrog-photo" src="milkfrog-preview.webp" width="632" height="1264" alt="奶蛙套裝" decoding="async">';
 const original='<svg viewBox="0 0 110 132" aria-hidden="true"><circle cx="55" cy="23" r="12" fill="#83777b"/><path d="M43 20Q42 7 55 8Q69 8 68 22L61 17L48 22Z" fill="#252330"/><path d="M42 42L23 71M68 42L87 71" stroke="#252330" stroke-width="13" stroke-linecap="round"/><path d="M42 36Q55 32 68 36L74 76Q55 85 36 76Z" fill="#252330"/><path d="M44 76L35 114M65 76L76 114" stroke="#252330" stroke-width="16" stroke-linecap="round"/><path d="M39 58H71" stroke="#f35d50" stroke-width="4"/><path d="M26 120H41M69 120H84" stroke="#55505b" stroke-width="10" stroke-linecap="round"/></svg>';
+const themes={
+ bunny:{name:'雲朵兔',base:0xe6dce9,belly:0xfff3f0,tip:0xc9adc9,eye:0xa88b9e,accent:0xe7aebd},
+ bear:{name:'焦糖熊',base:0xbc9271,belly:0xf2dcc0,tip:0x95705b,eye:0x926a53,accent:0xe2b99a},
+ cat:{name:'霧藍貓',base:0x92aebd,belly:0xe8f0f0,tip:0x697f92,eye:0xc5d8bc,accent:0xdcaeae},
+ penguin:{name:'奶霜企鵝',base:0x697787,belly:0xfff7e5,tip:0xd8a16a,eye:0xb4c2cf,accent:0xe7af70},
+ panda:{name:'竹林熊貓',base:0xe6e6df,belly:0xfff9ed,tip:0x4f535d,eye:0x454650,accent:0xa4b69a},
+ space:{name:'星際布偶',base:0xaaa0c7,belly:0xe8e3f5,tip:0x756d99,eye:0x9bd6d6,accent:0xf3d598}
+};
+const hex=n=>'#'+n.toString(16).padStart(6,'0');
+function art(id,t){
+ const b=hex(t.base),c=hex(t.belly),d=hex(t.tip),a=hex(t.accent),e=hex(t.eye);
+ let top='',detail='';
+ if(id==='bunny')top=[43,67].map((x,i)=>'<g transform="rotate('+(i?13:-13)+' '+x+' 21)"><ellipse cx="'+x+'" cy="21" rx="10" ry="25" fill="'+b+'"/><ellipse cx="'+x+'" cy="19" rx="4" ry="16" fill="'+a+'"/></g>').join('');
+ if(id==='bear'||id==='panda')top=[32,78].map(x=>'<circle cx="'+x+'" cy="32" r="14" fill="'+(id==='panda'?d:b)+'"/><circle cx="'+x+'" cy="32" r="7" fill="'+a+'"/>').join('');
+ if(id==='cat')top='<path d="M25 48Q23 14 31 15L51 39M59 39L79 15Q87 14 85 48" fill="'+b+'"/><path d="M30 36L32 23L43 36M67 36L78 23L80 36" fill="'+a+'"/>';
+ if(id==='space')top='<path d="M55 33V12" stroke="'+d+'" stroke-width="5" stroke-linecap="round"/><circle cx="55" cy="9" r="7" fill="'+a+'"/>';
+ detail=id==='penguin'?'<path d="M48 63Q55 58 62 63L55 70Z" fill="'+a+'"/>':'<path d="M51 66Q55 69 59 66" stroke="#64535c" stroke-width="2.5" fill="none" stroke-linecap="round"/>';
+ if(id==='space')detail+='<circle cx="55" cy="88" r="9" fill="'+a+'"/><circle cx="55" cy="88" r="3" fill="#fff5d7"/>';
+ return '<svg viewBox="0 0 110 144" aria-hidden="true"><ellipse cx="55" cy="137" rx="35" ry="5" fill="#5f526b" opacity=".10"/>'+top+'<path d="M29 73Q9 79 13 105Q18 117 27 106L39 81M81 73Q101 79 97 105Q92 117 83 106L71 81" fill="'+b+'" stroke="'+b+'" stroke-width="4" stroke-linejoin="round"/><ellipse cx="19" cy="102" rx="8" ry="11" fill="'+d+'"/><ellipse cx="91" cy="102" rx="8" ry="11" fill="'+d+'"/><rect x="29" y="108" width="23" height="28" rx="12" fill="'+d+'"/><rect x="58" y="108" width="23" height="28" rx="12" fill="'+d+'"/><path d="M55 32C81 32 89 55 89 79C94 106 79 122 55 122C31 122 16 106 21 79C21 55 29 32 55 32Z" fill="'+b+'"/><ellipse cx="55" cy="95" rx="25" ry="24" fill="'+c+'"/><ellipse cx="42" cy="53" rx="9" ry="10" fill="'+e+'"/><ellipse cx="68" cy="53" rx="9" ry="10" fill="'+e+'"/><ellipse cx="43" cy="54" rx="4" ry="5.5" fill="#282630"/><ellipse cx="67" cy="54" rx="4" ry="5.5" fill="#282630"/><circle cx="41" cy="52" r="1.5" fill="#fff"/><circle cx="65" cy="52" r="1.5" fill="#fff"/>'+detail+'<ellipse cx="42" cy="39" rx="17" ry="5" fill="white" opacity=".13"/></svg>';
+}
 const catalog={default:{name:'經典套裝',art:original},milkfrog:{name:'奶蛙套裝',art:preview,model:milkfrog}};
+for(const [id,t] of Object.entries(themes))catalog[id]={name:t.name,art:art(id,t),price:window.orchidProgress?.prices[id]||0,model:(rig,egg)=>milkfrog(rig,egg,{...t,kind:id})};
 const valid=id=>typeof id==='string'&&Object.prototype.hasOwnProperty.call(catalog,id);
 let state={main:'default',backup:'default'},role='main',revision=0;
 let laughStart=-Infinity;
@@ -11,9 +32,10 @@ function resetExpression(){laughStart=-Infinity}
 function onPerfect(count){if(Number.isInteger(count)&&count>0&&count%3===0)laughStart=performance.now()}
 function laughAmount(){const t=performance.now()-laughStart;if(t<0||t>=1700)return 0;const k=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)};return k(t/140)*k((1700-t)/240)}
 try{const saved=JSON.parse(localStorage.getItem(KEY)||'{}');for(const k of ['main','backup'])if(valid(saved?.[k]))state[k]=saved[k]}catch{}
-function selected(side){return state[side===0?'main':'backup']}
+function owned(id){return id==='default'||id==='milkfrog'||!!window.orchidProgress?.owns(id)}
+function selected(side){const id=state[side===0?'main':'backup'];return owned(id)?id:'default'}
 function choose(who,id){
- if((who!=='main'&&who!=='backup')||!valid(id))return false;
+ if((who!=='main'&&who!=='backup')||!valid(id)||!owned(id))return false;
  if(state[who]!==id){state={...state,[who]:id};revision++}
  try{localStorage.setItem(KEY,JSON.stringify(state))}catch{}
  return true;
@@ -27,8 +49,8 @@ function applyModel(side,rig,egg){
 }
 // Milk frog v9: one watertight smooth-union mesh, skinned over the original dance rig.
 let milkfrogTemplate;
-function milkfrog({torso,head,legs,arms},egg){
- const yellow=0xf1c84d,cream=0xffe6a1,olive=0x91834a,green=0xb3c887,black=0x171c17,mouth=0x79613e;
+function milkfrog({torso,head,legs,arms},egg,theme=null){
+ const yellow=theme?.base??0xf1c84d,cream=theme?.belly??0xffe6a1,olive=theme?.tip??0x91834a,green=theme?.eye??0xb3c887,black=0x171c17,mouth=0x79613e;
  const body=torso.parent,root=body.parent;
  torso.clear();head.clear();torso.scale.x=1;
  for(const {thigh,calf,shoe} of legs){thigh.clear();calf.clear();shoe.clear()}
@@ -101,7 +123,7 @@ function milkfrog({torso,head,legs,arms},egg){
   const samples=new Float32Array(total);
   const xyz=id=>{const iz=Math.floor(id/plane),r=id-iz*plane,iy=Math.floor(r/nx),ix=r-iy*nx;return [x0+ix*step,y0+iy*step,z0+iz*step]};
   for(let z=0;z<nz;z++)for(let y=0;y<ny;y++)for(let x=0;x<nx;x++)samples[x+nx*y+plane*z]=field(x0+x*step,y0+y*step,z0+z*step);
-  const verts=[],indices=[],edges=new Map(),colors=[],weights=[],which=[],segments=[],fractions=[];
+  const verts=[],indices=[],edges=new Map(),colors=[],colorMix=[],weights=[],which=[],segments=[],fractions=[];
   function vertex(a,b){
    const lo=Math.min(a,b),hi=Math.max(a,b),key=lo*total+hi;
    if(edges.has(key))return edges.get(key);
@@ -113,6 +135,7 @@ function milkfrog({torso,head,legs,arms},egg){
    which.push(limb);segments.push(best.seg);fractions.push(best.frac);weights.push(w);
    const patch=(Math.atan2(x,z)/1.13)**2+((y-.045)/.73)**2;
    const creamMix=(1-smooth((patch-.91)/.16))*(1-w),darkMix=w*smooth((best.t-.76)/.20);
+   colorMix.push(creamMix,darkMix);
    colors.push(mix(mix(gold.r,belly.r,creamMix),dark.r,darkMix),mix(mix(gold.g,belly.g,creamMix),dark.g,darkMix),mix(mix(gold.b,belly.b,creamMix),dark.b,darkMix));
    return i;
   }
@@ -136,13 +159,37 @@ function milkfrog({torso,head,legs,arms},egg){
     else{const a=vertex(ins[0],outs[0]),b=vertex(ins[0],outs[1]),c=vertex(ins[1],outs[0]),d=vertex(ins[1],outs[1]);tri(a,b,c,dir);tri(b,d,c,dir)}
    }
   }
-  return {verts:new Float32Array(verts),colors:new Float32Array(colors),indices,weights:new Float32Array(weights),which:new Uint8Array(which),segments:new Uint8Array(segments),fractions:new Float32Array(fractions)};
+  return {verts:new Float32Array(verts),colors:new Float32Array(colors),colorMix:new Float32Array(colorMix),indices,weights:new Float32Array(weights),which:new Uint8Array(which),segments:new Uint8Array(segments),fractions:new Float32Array(fractions)};
  }
  const mesh=milkfrogTemplate||(milkfrogTemplate=build()),geometry=new Sphere(1,3,2);
  for(const k of Object.keys(geometry.attributes))geometry.deleteAttribute(k);
- geometry.setIndex(mesh.indices);geometry.setAttribute('position',new Attr(mesh.verts.slice(),3));geometry.setAttribute('color',new Attr(mesh.colors.slice(),3));geometry.computeVertexNormals();
+ geometry.setIndex(mesh.indices);geometry.setAttribute('position',new Attr(mesh.verts.slice(),3));
+ const clothColors=new Float32Array(mesh.verts.length);for(let i=0;i<mesh.weights.length;i++){const c=mesh.colorMix[2*i],d=mesh.colorMix[2*i+1];clothColors[3*i]=mix(mix(gold.r,belly.r,c),dark.r,d);clothColors[3*i+1]=mix(mix(gold.g,belly.g,c),dark.g,d);clothColors[3*i+2]=mix(mix(gold.b,belly.b,c),dark.b,d)}
+ geometry.setAttribute('color',new Attr(clothColors,3));geometry.computeVertexNormals();
  shell.geometry=geometry;material.color.setHex(0xffffff);material.vertexColors=true;material.roughness=.98;shell.material=material;shell.frustumCulled=false;
  root.userData.orchidDispose=()=>{geometry.dispose();material.dispose()};
+ if(theme){
+  const ac=theme.accent,k=theme.kind;
+  if(k==='bunny')for(const s of [-1,1]){
+   egg(torso,yellow,s*.25,1.54,0,.145,.30,.12).rotation.z=-s*.20;
+   egg(torso,ac,s*.27,1.58,.092,.065,.205,.028).rotation.z=-s*.20;
+  }
+  if(k==='bear'||k==='panda')for(const s of [-1,1]){
+   egg(torso,k==='panda'?olive:yellow,s*.40,1.30,0,.19,.19,.15);
+   egg(torso,ac,s*.43,1.32,.13,.10,.10,.026);
+  }
+  if(k==='cat')for(const s of [-1,1]){
+   egg(torso,yellow,s*.37,1.39,0,.14,.23,.12).rotation.z=-s*.30;
+   egg(torso,ac,s*.39,1.42,.091,.07,.13,.03).rotation.z=-s*.30;
+   for(let j=0;j<2;j++)egg(torso,olive,s*.40,.99+j*.05,front(.99+j*.05,s*.40)+.018,.085,.009,.018).rotation.z=s*(j?.16:-.12);
+  }
+  if(k==='space'){
+   egg(torso,olive,0,1.48,0,.035,.14,.035);egg(torso,ac,0,1.62,0,.09,.09,.09);
+   egg(torso,ac,0,.40,front(.40,0)+.012,.16,.15,.026);
+   egg(torso,0xfff5d7,0,.40,front(.40,0)+.038,.05,.05,.016);
+  }
+  if(k==='panda')for(const s of [-1,1])egg(torso,olive,s*.246,1.10,front(1.10,s*.246)+.003,.165,.16,.048).rotation.y=s*.39;
+ }
  const eyeSets=[];
  for(const s of [-1,1]){
   const x=s*.246,y=1.12,z=front(y,x);
@@ -152,7 +199,7 @@ function milkfrog({torso,head,legs,arms},egg){
   const closed=egg(torso,mouth,x,y,z+.075,.096,.022,.026);closed.rotation.z=-s*.13;closed.rotation.y=s*.25;closed.visible=false;
   eyeSets.push({eye,pupil,shine,closed});
  }
- const neutral=egg(torso,mouth,0,.91,front(.91,0)+.014,.126,.010,.019);
+ const neutral=theme?.kind==='penguin'?egg(torso,theme.accent,0,.92,front(.92,0)+.05,.114,.047,.08):egg(torso,mouth,0,.91,front(.91,0)+.014,.126,.010,.019);
  const grin=new head.constructor();torso.add(grin);grin.position.set(0,.915,front(.915,0)+.037);grin.visible=false;grin.userData.orchidLaughFace=true;
  egg(grin,mouth,0,0,0,.205,.158,.053);
  egg(grin,0x251918,0,.002,.022,.182,.137,.040);
@@ -225,34 +272,49 @@ function milkfrog({torso,head,legs,arms},egg){
 const root=document.getElementById('orchid-wardrobe');
 if(root){
  const shirt='<svg viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3 3 6 1 11l5 2 2-3v11h8V10l2 3 5-2-2-5-5-3a4 4 0 0 1-8 0Z"/></svg>';
- root.innerHTML='<button type="button" class="wardrobe-fab" aria-label="開啟衣櫥" aria-expanded="false" aria-controls="wardrobe-panel">'+shirt+'</button><div class="wardrobe-backdrop" hidden></div><section id="wardrobe-panel" role="dialog" aria-modal="true" aria-label="衣櫥" hidden><div class="wardrobe-heading"><h2>衣櫥</h2><button type="button" class="wardrobe-close" aria-label="關閉衣櫥">×</button></div><div class="wardrobe-tabs" role="group" aria-label="選擇舞者"><button type="button" data-role="main">主舞者</button><button type="button" data-role="backup">副舞者</button></div><div class="wardrobe-items" role="group" aria-label="選擇服裝"></div><p class="wardrobe-summary" role="status" aria-live="polite"></p><button type="button" class="wardrobe-done">完成</button></section>';
+ root.innerHTML='<button type="button" class="wardrobe-fab" aria-label="開啟衣櫥" aria-expanded="false" aria-controls="wardrobe-panel">'+shirt+'</button><div class="wardrobe-backdrop" hidden></div><section id="wardrobe-panel" role="dialog" aria-modal="true" aria-label="衣櫥" hidden><div class="wardrobe-heading"><h2>衣櫥</h2><button type="button" class="wardrobe-close" aria-label="關閉衣櫥">×</button></div><div class="wardrobe-tabs" role="group" aria-label="選擇舞者"><button type="button" data-role="main">主舞者</button><button type="button" data-role="backup">副舞者</button></div><div class="wardrobe-wallet"><span>嗨幣餘額</span><strong data-wardrobe-balance>0</strong></div><div class="wardrobe-items" role="group" aria-label="選擇服裝"></div><p class="wardrobe-summary" role="status" aria-live="polite"></p><button type="button" class="wardrobe-done">完成</button></section>';
  const fab=root.querySelector('.wardrobe-fab'),panel=root.querySelector('#wardrobe-panel'),backdrop=root.querySelector('.wardrobe-backdrop'),items=root.querySelector('.wardrobe-items');
  items.innerHTML=Object.entries(catalog).map(([id,o])=>'<button type="button" data-outfit="'+id+'"><span class="wardrobe-art">'+o.art+'</span><strong>'+o.name+'</strong><small class="wardrobe-check"></small></button>').join('');
+ let message='';
  function paint(){
-  root.querySelector('.wardrobe-summary').textContent='主舞者：'+catalog[state.main].name+'　副舞者：'+catalog[state.backup].name;
+  const wallet=window.orchidProgress?.snapshot();
+  root.querySelector('[data-wardrobe-balance]').textContent=(wallet?.coins||0).toLocaleString('zh-TW');
+  root.querySelector('.wardrobe-summary').textContent=message||'主舞者：'+catalog[selected(0)].name+'　副舞者：'+catalog[selected(1)].name;
   root.querySelectorAll('[data-role]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.role===role)));
-  items.querySelectorAll('[data-outfit]').forEach(b=>{const on=state[role]===b.dataset.outfit;b.setAttribute('aria-pressed',String(on));b.querySelector('.wardrobe-check').textContent=on?'✓ 已穿戴':'穿戴'});
+  items.querySelectorAll('[data-outfit]').forEach(b=>{const id=b.dataset.outfit,has=owned(id),on=has&&state[role]===id;b.setAttribute('aria-pressed',String(on));b.dataset.locked=String(!has);b.querySelector('.wardrobe-check').textContent=on?'✓ 已穿戴':has?'穿戴':'H '+catalog[id].price+' · 解鎖'});
  }
  function setOpen(open,restore=true){
   panel.hidden=!open;backdrop.hidden=!open;fab.setAttribute('aria-expanded',String(open));
-  if(open){paint();root.querySelector('[data-role="'+role+'"]')?.focus({preventScroll:true})}else if(restore)fab.focus({preventScroll:true});
+  if(open){message='';paint();root.querySelector('[data-role="'+role+'"]')?.focus({preventScroll:true})}else if(restore)fab.focus({preventScroll:true});
  }
  fab.onclick=()=>setOpen(panel.hidden);
  backdrop.onclick=()=>setOpen(false);
  root.querySelector('.wardrobe-close').onclick=()=>setOpen(false);
  root.querySelector('.wardrobe-done').onclick=()=>setOpen(false);
- root.querySelectorAll('[data-role]').forEach(b=>b.onclick=()=>{role=b.dataset.role;paint()});
- items.querySelectorAll('[data-outfit]').forEach(b=>b.onclick=()=>{if(choose(role,b.dataset.outfit))paint()});
+ root.querySelectorAll('[data-role]').forEach(b=>b.onclick=()=>{role=b.dataset.role;message='';paint()});
+ items.querySelectorAll('[data-outfit]').forEach(b=>b.onclick=()=>{
+  const id=b.dataset.outfit,o=catalog[id];message='';
+  if(!owned(id)){
+   const wallet=window.orchidProgress?.snapshot();
+   if(!wallet||wallet.coins<o.price){message='嗨幣不足，還需要 '+Math.max(0,o.price-(wallet?.coins||0))+' 嗨幣。';paint();return}
+   if(!confirm('使用 '+o.price+' 嗨幣解鎖「'+o.name+'」？'))return;
+   const r=window.orchidProgress?.purchase(id);
+   if(!r?.ok){message=r?.reason==='storage'?'無法保存購買，未扣除嗨幣。':'嗨幣不足，未完成購買。';paint();return}
+   message='已解鎖 '+o.name+'！';
+  }
+  choose(role,id);paint();
+ });
+ window.addEventListener?.('storage',()=>{if(!panel.hidden)paint()});
  root.addEventListener('keydown',e=>{if(e.key==='Escape'&&!panel.hidden){e.preventDefault();setOpen(false)}else if(e.key==='Tab'&&!panel.hidden){const buttons=[...panel.querySelectorAll('button')],first=buttons[0],last=buttons[buttons.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}}});
  const main=root.closest('main');
  if(main&&typeof MutationObserver!=='undefined')new MutationObserver(()=>{if(main.hidden)setOpen(false,false)}).observe(main,{attributes:true,attributeFilter:['hidden']});
  paint();
 }
 function frameShot(shot,aspect,spread){
- if(state.main==='default'&&state.backup==='default')return shot;
+ if(selected(0)==='default'&&selected(1)==='default')return shot;
  // Keep the full stage in frame in every pose, including slide close-ups.
  const a=Math.max(.15,aspect),wide=(2*spread+3.35)/a;
- return {...shot,height:Math.max(shot.height,4.85,wide),target:1.70,elevation:Math.max(-.15,Math.min(1.55,shot.elevation))};
+ return {...shot,height:Math.max(shot.height,5.05,wide),target:1.78,elevation:Math.max(-.15,Math.min(1.55,shot.elevation))};
 }
 window.orchidWardrobe={selected,choose,snapshot,applyModel,frameShot,resetExpression,onPerfect};
 })();

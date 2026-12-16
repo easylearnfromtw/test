@@ -6,9 +6,10 @@ const add=(a,b)=>Math.min(cap,a+b);
 const date=()=>new Date().toLocaleDateString('sv-SE',{timeZone:'Asia/Taipei'});
 const daily=()=>({date:date(),plays:0,perfect:0,hit:0,claimed:[]});
 const trial=()=>({plays:0,hit:0,combo:0});
-const fresh=()=>({coins:0,xp:0,level:1,plays:0,daily:daily(),trial:trial(),runs:[]});
+const prices=Object.freeze({bunny:100,bear:150,cat:180,penguin:220,panda:280,space:360});
+const fresh=()=>({coins:0,xp:0,level:1,plays:0,daily:daily(),trial:trial(),runs:[],owned:[]});
 let s=fresh(),stored=true;
-function load(){try{let v=localStorage.getItem(KEY);if(v!==null){const a=JSON.parse(v),b=fresh();for(const k of ['coins','xp','plays'])b[k]=n(a[k]);b.level=Math.max(1,n(a.level,100));if(a.daily?.date===b.daily.date){for(const k of ['plays','perfect','hit'])b.daily[k]=n(a.daily[k],k==='hit'?100:cap);b.daily.claimed=Array.isArray(a.daily.claimed)?a.daily.claimed.slice(0,4):[]}for(const k of ['plays','hit','combo'])b.trial[k]=n(a.trial?.[k],k==='hit'?100:cap);b.runs=Array.isArray(a.runs)?a.runs.slice(-128):[];s=b}else if(stored)s=fresh();stored=true}catch{stored=false}if(s.daily.date!==date())s.daily=daily();return s}
+function load(){try{let v=localStorage.getItem(KEY);if(v!==null){const a=JSON.parse(v),b=fresh();for(const k of ['coins','xp','plays'])b[k]=n(a[k]);b.level=Math.max(1,n(a.level,100));if(a.daily?.date===b.daily.date){for(const k of ['plays','perfect','hit'])b.daily[k]=n(a.daily[k],k==='hit'?100:cap);b.daily.claimed=Array.isArray(a.daily.claimed)?a.daily.claimed.slice(0,4):[]}for(const k of ['plays','hit','combo'])b.trial[k]=n(a.trial?.[k],k==='hit'?100:cap);b.runs=Array.isArray(a.runs)?a.runs.slice(-128):[];b.owned=Array.isArray(a.owned)?[...new Set(a.owned.filter(id=>Object.prototype.hasOwnProperty.call(prices,id)))]:[];s=b}else if(stored)s=fresh();stored=true}catch{stored=false}if(s.daily.date!==date())s.daily=daily();return s}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(s));stored=true}catch{stored=false}}
 const req=l=>100+50*(l-1);
 const target=l=>({plays:Math.min(6,1+Math.floor((l-1)/3)),hit:Math.min(90,65+5*Math.floor((l-1)/2)),combo:Math.min(50,8+3*(l-1))});
@@ -23,6 +24,15 @@ function complete(id,r){
  s.runs.push(id);s.runs=s.runs.slice(-128);save();refreshUI();return {coins,xp,eligible:true};
 }
 function claim(id){load();const t=tasks.find(t=>t[0]===id);if(!t||s.daily.claimed.includes(id)||s.daily[t[3]]<t[4])return false;s.daily.claimed.push(id);s.coins=add(s.coins,t[5]);s.xp=add(s.xp,t[6]);save();refreshUI();return true}
+function owns(id){return id==='default'||id==='milkfrog'||load().owned.includes(id)}
+function purchase(id){
+ load();if(!Object.prototype.hasOwnProperty.call(prices,id))return {ok:false,reason:'unknown'};
+ if(s.owned.includes(id))return {ok:true,already:true};
+ if(s.coins<prices[id])return {ok:false,reason:'balance'};
+ const before=JSON.parse(JSON.stringify(s));s.coins-=prices[id];s.owned.push(id);save();
+ if(!stored){s=before;return {ok:false,reason:'storage'}}
+ refreshUI();return {ok:true,coins:s.coins};
+}
 function ready(){const q=target(s.level);return s.level<100&&s.xp>=req(s.level)&&s.trial.plays>=q.plays&&s.trial.hit>=q.hit&&s.trial.combo>=q.combo}
 function promote(){load();if(!ready())return false;s.coins=add(s.coins,30+5*s.level);s.xp-=req(s.level);s.level++;s.trial=trial();save();refreshUI();return true}
 const fmt=x=>x.toLocaleString('zh-TW'),coin='<span class="hi-coin" aria-hidden="true">H</span>',bar=(v,m)=>'<span class="hi-bar"><i style="width:'+Math.min(100,v/m*100)+'%"></i></span>';
@@ -39,5 +49,5 @@ function refresh(){load();refreshUI()}
 function open(){load();notice='';if(!panel){panel=document.createElement('dialog');panel.id='hi-progression-dialog';panel.setAttribute('aria-label','我的舞台');document.body.append(panel);panel.addEventListener('click',e=>{const a=e.target.closest('[data-hi]');if(!a)return;const k=a.dataset.hi;if(k==='close'){panel.close();return}if(k==='daily'||k==='level'){tab=k;notice='';render();return}if(k==='claim'&&claim(a.dataset.id)){notice='已領取獎勵';render()}if(k==='promote'&&promote()){notice='恭喜升至 Lv. '+s.level+'！';render()}})}if(!panel.open)panel.showModal();render()}
 function resultHTML(r){if(!r)return '';return '<section class="hi-result"><small>本場獎勵</small>'+(r.eligible?'<div>'+coin+' <strong>+'+fmt(r.coins)+'</strong> 嗨幣 <strong>+'+fmt(r.xp)+'</strong> XP</div>':'<div>本場未獲得獎勵</div>')+'</section>'}
 refresh();window.addEventListener?.('storage',e=>{if(e.key===KEY||e.key===null)refresh()});window.addEventListener?.('pageshow',refresh);document.addEventListener?.('visibilitychange',()=>{if(!document.hidden)refresh()});if(typeof setInterval==='function')setInterval(()=>{if(s.daily.date!==date())refresh()},30000);
-window.orchidProgress={begin,complete,claim,promote,resultHTML,open,refresh,snapshot:()=>JSON.parse(JSON.stringify(load()))};
+window.orchidProgress={begin,complete,claim,promote,resultHTML,open,refresh,prices,owns,purchase,snapshot:()=>JSON.parse(JSON.stringify(load()))};
 })();
