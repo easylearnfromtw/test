@@ -23,8 +23,39 @@
 .wardrobe-done:hover{color:white;background:#e8493c}
 #orchid-wardrobe button:focus-visible{outline:2px solid #b69758;outline-offset:2px}
 @media(prefers-reduced-motion:reduce){#wardrobe-panel{animation:none}}
-.wardrobe-items [data-outfit=milkfrog] .wardrobe-art{background:#fff;overflow:hidden;padding:5px}.wardrobe-art .milkfrog-photo{display:block;width:100%;height:100%;min-height:0;max-height:100%;object-fit:contain;object-position:center;pointer-events:none}
-
+/* One small stage shared by wardrobe and shop. The two legacy SVG cards
+   keep their original framing. */
+.costume-studio{
+ --wash:#c4c8ea;--base:#e1e5f8;
+ display:grid;place-items:center;position:relative;isolation:isolate;
+ width:100%;aspect-ratio:1;overflow:hidden;border-radius:12px;
+ background:
+  radial-gradient(ellipse 58% 10% at 50% 93%,#39234834,transparent 56%),
+  radial-gradient(ellipse 73% 28% at 50% 110%,#fff9 98%,transparent 100%),
+  linear-gradient(114deg,transparent 23%,#fff3 23% 38%,transparent 38%),
+  radial-gradient(circle at 50% 43%,#ffffff96 0 41%,transparent 41.7%),
+  linear-gradient(155deg,var(--base),var(--wash))
+}
+.costume-studio[data-look=milkfrog]{--base:#e6faf3;--wash:#a3dccc}
+.costume-studio[data-look=bunny]{--base:#fff2e6;--wash:#f3c0cd}
+.costume-studio[data-look=bear]{--base:#fff3d9;--wash:#edbe92}
+.costume-studio[data-look=cat]{--base:#eef8ff;--wash:#afd3f6}
+.costume-studio[data-look=penguin]{--base:#dbfcff;--wash:#94c5e9}
+.costume-studio[data-look=panda]{--base:#eff8e8;--wash:#aacfb8}
+.costume-studio[data-look=space]{--base:#e8e9fe;--wash:#a6aae8}
+.costume-studio[data-look=ace]{--base:#ebf3ff;--wash:#98b4e3}
+.costume-studio[data-look=dailuwei]{--base:#fff4ee;--wash:#eca8aa}
+.costume-studio[data-look=lebronbron]{--base:#fff4da;--wash:#e2ae72}
+.costume-studio:before,.costume-studio:after{
+ content:"";position:absolute;top:15%;left:12%;width:9%;aspect-ratio:1;
+ background:#fffc;clip-path:polygon(50% 0,62% 37%,100% 50%,62% 63%,50% 100%,38% 63%,0 50%,38% 37%)
+}
+.costume-studio:after{top:28%;left:84%;width:5.5%}
+.costume-studio img.costume-portrait{
+ display:block;position:absolute;width:94%;height:94%;max-height:none;object-fit:contain;
+ pointer-events:none;filter:drop-shadow(0 3px 2px #29214225)
+}
+.costume-studio[data-look=milkfrog] img{height:87%}
 .wardrobe-wallet{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px;margin-bottom:12px;border:1px solid #f0e3c9;border-radius:13px;background:#fffbf1;color:#92713e;font-size:12px}
 .wardrobe-wallet strong{font-size:17px;color:#815c26;font-variant-numeric:tabular-nums}.wardrobe-wallet strong:before{content:'H';display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;margin-right:6px;background:#efd09a;color:#956b2c;font-size:11px;border:1px solid #d7b575}
 .wardrobe-items [data-locked=true] .wardrobe-check{background:#f8edd8;color:#896735;border-radius:8px;padding:5px 8px;font-weight:750}

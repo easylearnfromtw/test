@@ -15,7 +15,7 @@ const model = new Function('T', 'window',
   stage.slice(stage.indexOf('const V='), stage.indexOf('function smoothOrchidShot')) + '\nreturn model'
 )(T, browser)
 
-for (const id of ['ace', 'dailuwei']) {
+for (const id of ['ace', 'dailuwei', 'lebronbron']) {
   for (const side of [0, -1, 1]) {
     wardrobe.resetExpression()
     assert(wardrobe.choose(side ? 'backup' : 'main', id))
@@ -36,6 +36,8 @@ for (const id of ['ace', 'dailuwei']) {
       actor.traverse(o => assert(o.matrixWorld.elements.every(Number.isFinite)))
     }
     pose(2, -1)
+    const stockings = actor.children.filter(o => o.userData.paddedLeg)
+    assert.equal(stockings.length, id === 'ace' ? 2 : 0)
     const neutral = visible()
     const buffers = new Set()
     actor.traverse(o => {
@@ -60,6 +62,13 @@ for (const id of ['ace', 'dailuwei']) {
       for (const beat of [2, 2.5, 3.5, 8]) {
         pose(beat, move)
         assert.equal(visible(), neutral)
+        for (const leg of stockings) {
+          assert.equal(leg.children.length, 1)
+          const {position, normal} = leg.children[0].geometry.attributes
+          assert(normal.array.every(Number.isFinite))
+          assert(position.array.every(Number.isFinite))
+          for (let j = 0; j < position.count; j++) assert(position.getY(j) >= 0)
+        }
         const bounds = new T.Box3().setFromObject(actor, true)
         const edge = Math.max(-bounds.min.x, bounds.max.x)
         assert(edge < shot.height / 2, id+' exceeds front frame at '+beat+' / '+move+' / '+side+' / '+edge)

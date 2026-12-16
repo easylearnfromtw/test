@@ -1,8 +1,6 @@
 (()=>{
 'use strict';
 const KEY='orchidonWardrobeV1';
-const preview='<img class="milkfrog-photo" src="milkfrog-preview.webp" width="632" height="1264" alt="奶蛙套裝" decoding="async">';
-const original='<svg viewBox="0 0 110 132" aria-hidden="true"><circle cx="55" cy="23" r="12" fill="#83777b"/><path d="M43 20Q42 7 55 8Q69 8 68 22L61 17L48 22Z" fill="#252330"/><path d="M42 42L23 71M68 42L87 71" stroke="#252330" stroke-width="13" stroke-linecap="round"/><path d="M42 36Q55 32 68 36L74 76Q55 85 36 76Z" fill="#252330"/><path d="M44 76L35 114M65 76L76 114" stroke="#252330" stroke-width="16" stroke-linecap="round"/><path d="M39 58H71" stroke="#f35d50" stroke-width="4"/><path d="M26 120H41M69 120H84" stroke="#55505b" stroke-width="10" stroke-linecap="round"/></svg>';
 const themes={
  bunny:{name:'雲朵兔',base:0xe6dce9,belly:0xfff3f0,tip:0xc9adc9,eye:0xa88b9e,accent:0xe7aebd},
  bear:{name:'焦糖熊',base:0xbc9271,belly:0xf2dcc0,tip:0x95705b,eye:0x926a53,accent:0xe2b99a},
@@ -11,24 +9,19 @@ const themes={
  panda:{name:'竹林熊貓',base:0xe6e6df,belly:0xfff9ed,tip:0x4f535d,eye:0x454650,accent:0xa4b69a},
  space:{name:'星際布偶',base:0xaaa0c7,belly:0xe8e3f5,tip:0x756d99,eye:0x9bd6d6,accent:0xf3d598}
 };
-const hex=n=>'#'+n.toString(16).padStart(6,'0');
-function art(id,t){
- const b=hex(t.base),c=hex(t.belly),d=hex(t.tip),a=hex(t.accent),e=hex(t.eye);
- let top='',detail='';
- if(id==='bunny')top=[43,67].map((x,i)=>'<g transform="rotate('+(i?13:-13)+' '+x+' 21)"><ellipse cx="'+x+'" cy="21" rx="10" ry="25" fill="'+b+'"/><ellipse cx="'+x+'" cy="19" rx="4" ry="16" fill="'+a+'"/></g>').join('');
- if(id==='bear'||id==='panda')top=[32,78].map(x=>'<circle cx="'+x+'" cy="32" r="14" fill="'+(id==='panda'?d:b)+'"/><circle cx="'+x+'" cy="32" r="7" fill="'+a+'"/>').join('');
- if(id==='cat')top='<path d="M25 48Q23 14 31 15L51 39M59 39L79 15Q87 14 85 48" fill="'+b+'"/><path d="M30 36L32 23L43 36M67 36L78 23L80 36" fill="'+a+'"/>';
- if(id==='space')top='<path d="M55 33V12" stroke="'+d+'" stroke-width="5" stroke-linecap="round"/><circle cx="55" cy="9" r="7" fill="'+a+'"/>';
- detail=id==='penguin'?'<path d="M48 63Q55 58 62 63L55 70Z" fill="'+a+'"/>':'<path d="M51 66Q55 69 59 66" stroke="#64535c" stroke-width="2.5" fill="none" stroke-linecap="round"/>';
- if(id==='space')detail+='<circle cx="55" cy="88" r="9" fill="'+a+'"/><circle cx="55" cy="88" r="3" fill="#fff5d7"/>';
- return '<svg viewBox="0 0 110 144" aria-hidden="true"><ellipse cx="55" cy="137" rx="35" ry="5" fill="#5f526b" opacity=".10"/>'+top+'<path d="M29 73Q9 79 13 105Q18 117 27 106L39 81M81 73Q101 79 97 105Q92 117 83 106L71 81" fill="'+b+'" stroke="'+b+'" stroke-width="4" stroke-linejoin="round"/><ellipse cx="19" cy="102" rx="8" ry="11" fill="'+d+'"/><ellipse cx="91" cy="102" rx="8" ry="11" fill="'+d+'"/><rect x="29" y="108" width="23" height="28" rx="12" fill="'+d+'"/><rect x="58" y="108" width="23" height="28" rx="12" fill="'+d+'"/><path d="M55 32C81 32 89 55 89 79C94 106 79 122 55 122C31 122 16 106 21 79C21 55 29 32 55 32Z" fill="'+b+'"/><ellipse cx="55" cy="95" rx="25" ry="24" fill="'+c+'"/><ellipse cx="42" cy="53" rx="9" ry="10" fill="'+e+'"/><ellipse cx="68" cy="53" rx="9" ry="10" fill="'+e+'"/><ellipse cx="43" cy="54" rx="4" ry="5.5" fill="#282630"/><ellipse cx="67" cy="54" rx="4" ry="5.5" fill="#282630"/><circle cx="41" cy="52" r="1.5" fill="#fff"/><circle cx="65" cy="52" r="1.5" fill="#fff"/>'+detail+'<ellipse cx="42" cy="39" rx="17" ry="5" fill="white" opacity=".13"/></svg>';
+function portraitArt(id,name){
+ return '<span class="costume-studio" data-look="'+id+'"><img class="costume-portrait" src="'+(id==='milkfrog'?'milkfrog-preview.webp?v=cutout1':id+'-portrait.webp?v=studio2')+'" alt="'+name+'" decoding="async"></span>';
 }
-const catalog={default:{name:'經典套裝',art:original},milkfrog:{name:'奶蛙套裝',art:preview,model:milkfrog}};
-for(const [id,t] of Object.entries(themes))catalog[id]={name:t.name,art:art(id,t),price:window.orchidProgress?.prices[id]||0,model:(rig,egg)=>milkfrog(rig,egg,{...t,kind:id})};
+const catalog={
+ default:{name:'經典套裝',art:portraitArt('default','經典套裝')},
+ milkfrog:{name:'奶蛙套裝',art:portraitArt('milkfrog','奶蛙套裝'),model:milkfrog}
+};
+for(const [id,t] of Object.entries(themes))catalog[id]={name:t.name,art:portraitArt(id,t.name),price:window.orchidProgress?.prices[id]||0,model:(rig,egg)=>milkfrog(rig,egg,{...t,kind:id})};
 catalog.banana={name:'黃子蕉',art:"<svg class=\"banana-photo\" viewBox=\"0 0 384 384\" role=\"img\" aria-label=\"黃子蕉，兩隻短手與兩隻短腳\" xmlns=\"http://www.w3.org/2000/svg\"><defs><linearGradient id=\"hzjPeel\" x1=\"0\" y1=\".15\" x2=\"1\" y2=\".8\" gradientUnits=\"objectBoundingBox\"><stop stop-color=\"#a18b19\"/><stop offset=\".22\" stop-color=\"#d8c326\"/><stop offset=\".53\" stop-color=\"#f5e44c\"/><stop offset=\".79\" stop-color=\"#dfc626\"/><stop offset=\"1\" stop-color=\"#a28a1b\"/></linearGradient><radialGradient id=\"hzjFur\"><stop stop-color=\"#cdbda7\"/><stop offset=\"1\" stop-color=\"#97846b\"/></radialGradient><linearGradient id=\"hzjStem\"><stop stop-color=\"#80663b\"/><stop offset=\"1\" stop-color=\"#48391b\"/></linearGradient><clipPath id=\"hzjFaceClip\"><path d=\"M136 162C137 123 170 108 199 113C231 119 254 136 254 165C254 191 226 210 202 219C181 221 139 193 136 162Z\"/></clipPath></defs><ellipse cx=\"194\" cy=\"347\" rx=\"79\" ry=\"8\" fill=\"#52462c\" opacity=\".10\"/><g fill=\"url(#hzjFur)\" stroke=\"#9c8a6d\" stroke-width=\"1.7\" stroke-linejoin=\"round\"><path d=\"M153 302Q143 313 145 328Q139 340 155 342L171 342Q181 338 175 329L177 306Z\"/><path d=\"M214 306L216 329Q210 339 223 342L239 342Q251 339 244 328Q246 314 237 302Z\"/><path d=\"M132 246Q117 252 107 268Q100 282 107 288Q114 292 120 282L145 265Z\"/><path d=\"M255 246Q270 252 280 268Q287 282 280 288Q273 292 267 282L242 265Z\"/></g><path d=\"M178 70L164 31Q163 23 179 22Q188 21 190 28L199 69Z\" fill=\"url(#hzjStem)\" stroke=\"#5a4727\" stroke-width=\"2\"/><ellipse cx=\"176\" cy=\"25\" rx=\"12\" ry=\"5\" fill=\"#9d8150\"/><path d=\"M184 63C221 62 262 101 273 156C288 223 263 297 221 319C196 333 153 318 133 291C105 253 112 203 117 160C122 112 142 72 184 63Z\" fill=\"url(#hzjPeel)\" stroke=\"#8d791b\" stroke-width=\"2.2\"/><path d=\"M164 77C142 122 133 184 138 238Q141 279 165 303\" fill=\"none\" stroke=\"#bca21d\" stroke-width=\"7\" opacity=\".60\" stroke-linecap=\"round\"/><path d=\"M218 83C260 135 269 216 245 270Q229 306 207 315\" fill=\"none\" stroke=\"#b49b20\" stroke-width=\"5\" opacity=\".65\" stroke-linecap=\"round\"/><path d=\"M176 83C162 101 159 113 157 124M178 235Q163 283 186 301\" fill=\"none\" stroke=\"#fff1a1\" stroke-width=\"8\" opacity=\".43\" stroke-linecap=\"round\"/><path d=\"M150 298Q171 322 201 316Q220 314 225 311Q219 330 193 329Q163 326 150 298Z\" fill=\"#7b6525\" opacity=\".8\"/><path d=\"M136 162C137 123 170 108 199 113C231 119 254 136 254 165C254 191 226 210 202 219C181 221 139 193 136 162Z\" fill=\"#a89b89\" stroke=\"#b69d23\" stroke-width=\"6\"/><image href=\"banana-face.webp\" x=\"130\" y=\"107\" width=\"130\" height=\"120\" preserveAspectRatio=\"xMidYMid slice\" clip-path=\"url(#hzjFaceClip)\"/><path d=\"M136 162C137 123 170 108 199 113C231 119 254 136 254 165C254 191 226 210 202 219C181 221 139 193 136 162Z\" fill=\"none\" stroke=\"#d3b92a\" stroke-width=\"3\"/><g stroke=\"#99886f\" stroke-width=\"1.4\" fill=\"none\" stroke-linecap=\"round\" opacity=\".6\"><path d=\"M154 339l1-4M163 340l1-4M225 339l1-4M234 340l-1-4\"/></g></svg>",price:window.orchidProgress?.prices.banana||0,model:bananaCat};
 catalog.xuweini={name:'許維尼',art:"<svg viewBox=\"0 0 200 260\" role=\"img\" aria-label=\"許維尼\"><defs><radialGradient id=\"x5gold\" cx=\".37\" cy=\".25\" r=\".85\"><stop stop-color=\"#ffd361\"/><stop offset=\".62\" stop-color=\"#f6b522\"/><stop offset=\"1\" stop-color=\"#cf8718\"/></radialGradient><linearGradient id=\"x5red\" x2=\".8\" y2=\"1\"><stop stop-color=\"#ee5654\"/><stop offset=\"1\" stop-color=\"#b92d34\"/></linearGradient><linearGradient id=\"x5hair\" x2=\".6\" y2=\"1\"><stop stop-color=\"#47434a\"/><stop offset=\"1\" stop-color=\"#1d1c22\"/></linearGradient></defs><ellipse cx=\"100\" cy=\"249\" rx=\"66\" ry=\"5\" fill=\"#4e3c34\" opacity=\".12\"/><g fill=\"url(#x5gold)\"><path d=\"M59 191Q46 208 51 230Q39 247 60 248H79Q89 246 86 233L91 198Z\"/><path d=\"M109 198L114 233Q111 246 121 248H140Q161 247 149 230Q154 208 141 191Z\"/><ellipse cx=\"100\" cy=\"176\" rx=\"54\" ry=\"49\"/><path d=\"M47 139Q27 155 28 179Q24 198 40 201Q56 203 62 184L73 153Z\"/><path d=\"M153 139Q173 155 172 179Q176 198 160 201Q144 203 138 184L127 153Z\"/><circle cx=\"48\" cy=\"39\" r=\"16\"/><circle cx=\"152\" cy=\"39\" r=\"16\"/></g><path d=\"M52 124Q100 108 148 124L166 148L148 163L138 151Q100 162 62 151L52 163L34 148Z\" fill=\"url(#x5red)\"/><path d=\"M62 151Q100 162 138 151M64 122Q100 135 136 122\" stroke=\"#ad292e\" stroke-width=\"4\" fill=\"none\" stroke-linecap=\"round\"/><path d=\"M39 65Q38 29 100 29Q162 29 161 65L157 97Q164 132 100 136Q36 132 43 97Z\" fill=\"url(#x5gold)\"/><path d=\"M39 88Q20 45 51 23Q83 3 120 18Q159 21 167 54L161 86L151 71L146 50Q114 58 88 45Q58 35 52 62L47 87Z\" fill=\"url(#x5hair)\"/><path d=\"M56 28Q89 6 130 27M61 34Q89 18 133 37\" stroke=\"#6b6570\" stroke-width=\"2\" opacity=\".38\" fill=\"none\" stroke-linecap=\"round\"/><ellipse cx=\"100\" cy=\"108\" rx=\"27\" ry=\"21\" fill=\"#f9c34c\" opacity=\".7\"/><g fill=\"none\" stroke=\"#292027\" stroke-linecap=\"round\"><path d=\"M66 69Q77 81 88 80M112 80Q123 81 134 69\" stroke-width=\"5\"/><path d=\"M65 89L88 90M112 90L135 89\" stroke-width=\"3\"/></g><path d=\"M72 91Q77 104 84 91M116 91Q123 104 128 91\" fill=\"#292027\"/><path d=\"M85 97Q100 91 115 97Q118 105 100 111Q82 105 85 97Z\" fill=\"#292027\"/><path d=\"M84 121Q100 111 116 121\" stroke=\"#492e1e\" stroke-width=\"2.5\" stroke-linecap=\"round\" fill=\"none\"/></svg>",price:window.orchidProgress?.prices.xuweini||0,model:xuWeiniSculpt};
-catalog.dailuwei={name:'大尾鱸鰻',art:'<img class="banana-photo" src="dailuwei-portrait.webp" width="512" height="540" alt="大尾鱸鰻" decoding="async">',price:window.orchidProgress?.prices.dailuwei||0,model:(rig,egg)=>tailoredDancer(rig,egg,'dailuwei')};
-catalog.ace={name:'A•C•E',art:'<img class="banana-photo" src="ace-portrait.webp" width="512" height="540" alt="A•C•E" decoding="async">',price:window.orchidProgress?.prices.ace||0,model:(rig,egg)=>tailoredDancer(rig,egg,'ace')};
+for(const [id,name] of Object.entries({dailuwei:'大尾鱸鰻',ace:'A•C•E',lebronbron:'Le-BronBron'})){
+ catalog[id]={name,art:portraitArt(id,name),price:window.orchidProgress?.prices[id]||0,model:(rig,egg)=>tailoredDancer(rig,egg,id)};
+}
 const valid=id=>typeof id==='string'&&Object.prototype.hasOwnProperty.call(catalog,id);
 let state={main:'default',backup:'default'},role='main',revision=0;
 let laughStart=-Infinity,cryStart=-Infinity;
@@ -734,7 +727,7 @@ function xuWeiniSculpt({torso,head,legs,arms,actorSide=0},egg){
 // The stage owns the skeleton. Keep its joint transforms intact and drive a
 // shorter articulated figure alongside it, including head turns and falls.
 function tailoredDancer({torso,head,arms,legs,actorSide},egg,id){
- const ace=id==='ace',body=torso.parent,root=body.parent;
+ const ace=id==='ace',bron=id==='lebronbron',body=torso.parent,root=body.parent;
  torso.clear();head.clear();
  for(const a of arms){a.sleeve.clear();a.fore.clear();a.hand.clear()}
  for(const l of legs){l.thigh.clear();l.calf.clear();l.shoe.clear()}
@@ -743,7 +736,7 @@ function tailoredDancer({torso,head,arms,legs,actorSide},egg,id){
  const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),mix=(a,b,t)=>a+(b-a)*t;
  const smooth=x=>(x=clamp(x),x*x*(3-2*x)),bell=x=>exp(-x*x);
  const group=(p,x=0,y=0,z=0)=>{const g=new head.constructor();p.add(g);g.position.set(x,y,z);return g};
- const core=group(root),pivot=group(core,0,ace?2.54:2.12),skull=group(pivot,0,-pivot.position.y);
+ const core=group(root),pivot=group(core,0,ace?2.54:bron?1.695:2.12),skull=group(pivot,0,-pivot.position.y);
  const skin=ace?0xb9d9f8:0xf0b18d,suit=ace?0x343b60:0xfff8f4,white=0xfffbff,ink=0x191622;
  const sides=[-1,1],expressions=[],joints=[],resources=[];
  // One indexed batch per joint and finish. Independent ornaments do not
@@ -858,7 +851,7 @@ function tailoredDancer({torso,head,arms,legs,actorSide},egg,id){
  function aceSuit(){
   const front=shell(coat,suit,[[.67,.02,.02],[.70,.54,.39],[.76,.61,.42],[1.1,.86,.55],[1.54,1.1,.66],[2,1.25,.685],[2.32,1.31,.625],[2.49,1.26,.57],[2.62,1.04,.46],[2.72,.63,.32],[2.75,.01,.01]],72,52,
    (a,y)=>.91+.08*cos(a)-.26*bell((y-2.52)/.13));
-  oval(coat,skin,0,.696,0,.53,.19,.37);
+  oval(coat,skin,0,.714,0,.518,.132,.352);
   const lapel=0x3d456c;
   for(const s of sides){
    fabric(coat,white,front,s,[[2.506,0,.54,.032],[2.29,0,.376,.043],[1.84,0,.005,.04]]);
@@ -1112,23 +1105,219 @@ function tailoredDancer({torso,head,arms,legs,actorSide},egg,id){
    if(!e)stroke(0x863d36,t=>{const x=(t*2-1)*span;return [x,lip(x)]},.006,.026)
   }
  }
- // Segments use local +Y from one joint to the next. Only their transforms
- // change while dancing; all vertex buffers and normals stay on the GPU.
+ // One padded shell from the sole through the knee into the coat.
+ // Radius and depth are continuous across the ankle. Bending changes
+ // the ring centres, never the distance between separate rigid parts.
+ function plushLeg(){
+  const count=32,rows=27;
+  const profileAt=profile([
+   [0,.001,.001,.072],[.04,.23,.285,.085],[.09,.294,.357,.09],
+   [.19,.302,.365,.086],[.26,.276,.332,.069],[.36,.222,.237,.016],
+   [.46,.212,.207,.002],[.69,.237,.226,0],[.88,.271,.256,0],
+   [.96,.25,.239,0],[1,.001,.001,0]
+  ]);
+  const sock=group(root),b=batch(sock);
+  const rings=Array.from({length:rows+1},(_,i)=>profileAt(i/rows));
+  const circle=Array.from({length:count},(_,j)=>[sin(TAU*j/count),cos(TAU*j/count)]);
+  const centre=V(),across=V(),forward=V(),rotation=root.quaternion.clone();
+  sock.userData.paddedLeg=true;
+  grid(b,skin,count,rows,(u,t)=>{
+   const [w,d,z]=rings[Math.round(t*rows)];
+   return [sin(TAU*u)*w,t,d*cos(TAU*u)+z,.98-.22*bell(t/.08)-.25*smooth((t-.63)/.26)]
+  },true);
+  return (hip,foot,knee,yaw)=>{
+   const mesh=sock.children[0],geometry=mesh.geometry,p=geometry.attributes.position;
+   mesh.frustumCulled=false;
+   const axis=hip.clone().sub(foot),length=axis.length();
+   const direction=axis.clone().normalize();
+   const swing=root.quaternion.clone().setFromUnitVectors(up,direction);
+   const lift=smooth((.93-direction.y)/.62);
+   const curve=knee.clone().sub(foot).addScaledVector(axis,-.5);
+   const c=cos(yaw),s=sin(yaw);
+   for(let i=0;i<=rows;i++){
+    const t=i/rows,[w,d,z]=rings[i];
+    // Keep a flat planted foot, then turn the whole slipper with a kick.
+    rotation.identity().slerp(swing,mix(lift,1,smooth((t-.2)/.53)));
+    across.set(c,0,-s).applyQuaternion(rotation);
+    forward.set(s,0,c).applyQuaternion(rotation);
+    const f=smooth((t-.13)/.87);
+    const y=mix(-.207,.82,t)+.05*(1-smooth(t/.135))+(length-.64)*f;
+    centre.copy(foot).addScaledVector(direction,y).addScaledVector(curve,4*f*(1-f));
+    const plant=(1-lift)*(1-smooth((t-.13)/.6));
+    centre.x=mix(centre.x,foot.x,plant);
+    centre.y=mix(centre.y,foot.y+y,plant);
+    centre.z=mix(centre.z,foot.z,plant);
+    centre.addScaledVector(forward,z);
+    for(let j=0;j<count;j++){
+     const x=w*circle[j][0],depth=d*circle[j][1];
+     p.setXYZ(i*count+j,centre.x+across.x*x+forward.x*depth,
+      Math.max(.003,centre.y+across.y*x+forward.y*depth),centre.z+across.z*x+forward.z*depth)
+    }
+   }
+   p.needsUpdate=true;geometry.computeVertexNormals()
+  }
+ }
+ // Plush rabbit keychain. The hood is a bowl with an open, rolled rim.
+ // A deterministic pile of short tufts follows the moving fabric panels.
+ function fleece(b,col,n,m,surface,density=1){
+  const hash=(i,j)=>{const z=sin(i*127.1+j*311.7)*43758.5453;return z-Math.floor(z)};
+  const N=actorSide?Math.round(n*.68):n,M=actorSide?Math.round(m*.68):m;
+  function point(u,v){
+   const [x,y,z,dx,dy,dz,shade=1]=surface(u,v);
+   const k=hash(Math.round(u*N),Math.round(v*M)),h=(k-.42)*.035;
+   return [x+h*dx,y+h*dy,z+h*dz,(.58+.74*k)*shade]
+  }
+  grid(b,col,N,M,point,true);
+  const count=Math.round(N*M*density*(actorSide?.86:1.25));
+  for(let i=1;i<=count;i++){
+   const u=hash(i,21),v=hash(i,17),k=hash(i,7);
+   const [x,y,z,dx,dy,dz,shade=1]=surface(u,v);
+   const n=V(dx,dy,dz).normalize(),a=V(0,1,0);
+   if(abs(n.y)>.93)a.set(1,0,0);
+   a.cross(n).normalize().applyAxisAngle(n,TAU*k);
+   const side=n.clone().cross(a),size=.013+.013*hash(i,39);
+   grid(b,col,1,2,(s,t)=>{
+    const p=V(x,y,z).addScaledVector(n,size*(1.85*t-.18))
+       .addScaledVector(a,size*(s-.5)*(1-.81*t))
+       .addScaledVector(side,size*sin(t*4.1)*.69);
+    return [p.x,p.y-t*.016,p.z,shade*(.42+.73*t+.43*k)]
+   })
+  }
+ }
+ const cocoa=0x78422a,caramel=0xa7603b,pad=0xf1be85;
+ function fluff(b,x,y,z,w,h,d,col=cocoa,n=32){
+  fleece(b,col,n,Math.round(n*.69),(u,v)=>{
+   const f=PI*(v-.5),a=sin(u*TAU)*cos(f),q=sin(f),r=cos(u*TAU)*cos(f);
+   return [x+a*w,y+q*h,z+r*d,a,q,r,.87+.12*q]
+  },.72)
+ }
+ function bronSuit(){
+  fleece(coat,0x925333,74,44,(u,v)=>{
+   const f=PI*(v-.5),x=sin(TAU*u)*cos(f),y=sin(f),z=cos(TAU*u)*cos(f);
+   const w=.678-.149*y;
+   return [x*w,1.156+.766*y,z*w*.87,x,y,z,.95-.36*smooth((y-.34)/.42)]
+  });
+  fluff(coat,0,.815,-.552,.202,.207,.197,caramel,24);
+  const center=2.354;
+  fleece(face,0x935433,88,44,(u,v)=>{
+   const a=u*TAU,f=mix(.81,PI,v),x=sin(a)*sin(f),y=cos(a)*sin(f),z=cos(f);
+   return [.827*x,center+.808*y,-.028+.771*z,x,y,z,.93+.14*y]
+  });
+  fleece(face,caramel,84,13,(u,v)=>{
+   const a=TAU*u,f=PI*(v-.18),x=sin(a),y=cos(a),r=.604+.092*cos(f);
+   return [r*x,center+r*y,.494+.114*sin(f),x*cos(f),y*cos(f),sin(f),.87+.16*y]
+  },1.26);
+  for(const s of sides){
+   // Cream outer ear, darker velvet inset and piping.
+   oval(face,0xffefd2,s*.285,3.274,-.064,.173,.423,.118,-s*.224,26);
+   oval(face,0x623325,s*.298,3.302,.003,.10,.325,.066,-s*.224,24);
+   oval(face,0x94563d,s*.299,3.318,.045,.064,.261,.026,-s*.224,20)
+  }
+  const metal=batch(skull,.24);
+  cord(metal,0xe3b15b,t=>[.124*sin(TAU*t),3.487+.152*cos(TAU*t),-.023],.023,36,9);
+  shell(metal,0xd5a04e,[[3.068,.072,.072],[3.245,.076,.074],[3.283,.055,.054],[3.36,.048,.048]],20,12);
+  for(const y of [3.19,3.225,3.257])cord(metal,0xffda7c,t=>[.074*sin(TAU*t),y,.074*cos(TAU*t)],.011,20);
+  bronFace(center)
+ }
+ function bronFace(cy){
+  // Continuous inset face with a full beard, broad nose and rounded cheeks.
+  const brown=0x7b4331,beard=0x251b1d;
+  for(let e=0;e<(actorSide?1:3);e++){
+   const g=group(skull),b=batch(g),smiling=e===1,shock=e===2;
+   expressions.push(g);
+   function front(x,y){
+    const a=abs(x),spot=(u,v,r,h)=>bell((a-u)/r)*bell((y-v)/h);
+    return .478+.261*sqrt(Math.max(0,1-(x*x+y*y)/.355))
+     +.065*spot(.301,-.055,.127,.121)+.037*spot(.208,.177,.163,.075)
+     -.058*spot(.219,.099,.134,.083)+.044*spot(0,-.211,.27,.127)
+     +.062*spot(0,.046,.079,.162)+.137*spot(0,-.041,.119,.074)
+     +.09*spot(.116,-.067,.062,.049)+.076*spot(0,-.393,.288,.15)
+   }
+   const beardLine=x=>-.166+.338*pow(abs(x)/.55,2.85);
+   grid(b,brown,actorSide?60:96,actorSide?32:51,(u,v)=>{
+    const a=TAU*u,x=.595*v*sin(a),y=.595*v*cos(a);
+    const hair=y<beardLine(x)&&abs(x)>.298||y<-.35-.063*bell(x/.189)||y>.439-.136*(x/.5)**4;
+    const ao=.98-.28*smooth((v-.68)/.24)-.33*bell((y+.11)/.032)*bell(x/.137);
+    return [x,cy+y,front(x,y),ao,hair?beard:brown]
+   },true);
+   // Curled beard follows jawline, leaving the mouth and smile lines free.
+   grid(b,beard,72,19,(u,v)=>{
+    const x=(u-.5)*1.092,h=sqrt(.339-x*x);
+    const y=mix(-h,Math.min(h,beardLine(x)-(shock?.24:.203)*bell(x/.305)),v);
+    const wave=sin(189*x+v*7)*sin(83*y-3*v);
+    return [x,cy+y,front(x,y)+.012+(.021+.011*wave)*sin(PI*v),.88+.33*wave]
+   });
+   function stroke(col,path,r,off=.009){
+    cord(b,col,t=>{
+     const [x,y]=path(t);return [x,cy+y,front(x,y)+off]
+    },t=>r*pow(sin(t*PI),.46),24,7)
+   }
+   for(const s of sides){
+    const brow=t=>[s*(.074+.293*t),.178+.048*sin(t*2.84)-.025*t+(shock?.049:0)];
+    stroke(0x2a191b,brow,.031);
+    const eye=(u,v)=>{
+     const a=(u-.5)*PI,x=s*(.204+.115*sin(a)),y=.085+.011*sin(a)+cos(a)*mix(shock?-.059:-.026,shock?.078:smiling?.02:.041,v);
+     return [x,cy+y,front(x,y)+.013+.026*sin(PI*u),.86+.12*sin(PI*v)]
+    };
+    grid(b,0xffead8,24,9,eye);
+    cord(b,0x321c1a,t=>eye(t,1),t=>.009*sin(PI*t),22);
+    const [x,y,z]=eye(.48,.53),h=shock?.052:smiling?.026:.037;
+    oval(b,0x351d18,x,y,z,.048,h,.019);
+    oval(b,0x120e11,x,y,z+.01,.028,h*.91,.014);
+    oval(b,white,x+.009,y+.009,z+.025,.008,.009,.004,0,10);
+    stroke(0x5b3023,t=>[s*(.106+.214*t),.065-.042*sin(t*PI)],.005);
+    stroke(0x331815,t=>[s*(.037+.098*t),-.082+.012*sin(t*PI)],.015,.012);
+    stroke(0x653023,t=>[s*(.151+.172*t),-.065-.166*t+.027*sin(t*PI)],.006);
+    stroke(beard,t=>[s*(.005+.31*t),-.134-.068*t*t+.019*sin(PI*t)],.038,.015)
+   }
+   const mouth=(u,v)=>{
+    const a=(u-.5)*PI,x=sin(a)*[.266,.317,.126][e];
+    const y=-.237+(shock?0:.067)*sin(a)**2+[.056,.091,.102][e]*cos(a)*(v*2-1);
+    return [x,cy+y,front(x,y)+(shock?.04:.024)]
+   };
+   grid(b,0x41181b,34,9,mouth);
+   if(!shock)grid(b,0xfff8eb,50,8,(u,v)=>{
+    const [x,y,z]=mouth(u,(smiling?.46:.27)+(smiling?.54:.73)*v);
+    return [x,y,z+.016,.97-.14*bell(6*sin(42*x))-.19*v**4]
+   });
+   else oval(b,0xc56161,0,cy-.3,front(0,-.3)+.045,.067,.028,.012);
+   for(const j of [0,1])cord(b,j?0x66302b:0xae5a4e,t=>{
+    const [x,y,z]=mouth(t,j);return [x,y,z+.012]
+   },t=>(j?.013:.023)*sin(PI*t)**.55,32)
+  }
+ }
+ function bronLimbs(sleeve,forearm,hand,thigh,calf,shoe){
+  fluff(batch(sleeve),0,.43,0,.214,1.043,.218);
+  fluff(batch(forearm),0,.48,0,.186,.997,.19,0x925435);
+  fluff(batch(thigh),0,.53,0,.278,1.089,.26);
+  fluff(batch(calf),0,.44,0,.228,1.041,.225,0x814427);
+  fluff(batch(shoe),0,.012,.066,.247,.183,.279,cocoa,26);
+  const palm=batch(hand),foot=batch(shoe);
+  hand.scale.setScalar(1.16);
+  oval(palm,pad,0,.083,0,.121,.134,.104);
+  oval(palm,pad,-.089,.11,.048,.045,.084,.046);
+  oval(foot,pad,0,-.059,.25,.185,.119,.125);
+  for(let j=-1;j<=1;j++){
+   oval(palm,pad,j*.064,.176,0,.039,.069,.053,0,12);
+   oval(foot,pad,j*.091,-.022,.333,.057,.073,.062,0,12)
+  }
+ }
  function limbs(i){
   const arm=arms[i],leg=legs[i],s=arm.s;
   const sleeve=group(root),forearm=group(root),hand=group(root);
   const thigh=group(root),calf=group(root),shoe=group(root);
   const upper=batch(sleeve),lower=batch(forearm),palm=batch(hand);
-  const shorts=batch(thigh),shin=batch(calf),boot=batch(shoe,ace?.8:.29);
+  const sock=ace?plushLeg():null;
   if(ace){
    shell(upper,suit,[[-.465,.004,.004],[-.38,.187,.18],[-.15,.297,.295],[.18,.32,.312],[.77,.271,.274],[1.12,.239,.24],[1.35,.01,.01]]);
    shell(lower,suit,[[-.47,.002,.002],[-.2,.23,.23],[.09,.262,.259],[.65,.214,.218],[.89,.222,.219],[.94,.01,.01]]);
    shell(lower,white,[[.895,.175,.175],[.906,.202,.202],[1.04,.201,.201],[1.06,.167,.167]],30,9);
-   oval(shorts,skin,0,.38,0,.252,1.047,.232);
-   oval(shin,skin,0,.41,0,.215,.926,.208);
-   shell(boot,skin,[[-.155,.004,.004,.064],[-.142,.278,.317,.079],[-.048,.308,.349,.086],[.072,.269,.311,.062],[.157,.171,.205,.042],[.187,.01,.01,0]],40,17,
-    (a,y)=>.99-.22*bell((y+.16)/.046))
+  }else if(bron){
+   bronLimbs(sleeve,forearm,hand,thigh,calf,shoe);
+   joints.push({s,arm,leg,sleeve,forearm,hand,thigh,calf,shoe});
+   return
   }else{
+   const shorts=batch(thigh),shin=batch(calf),boot=batch(shoe,.29);
    shell(upper,suit,[[-.325,.001,.001],[-.274,.085,.087],[-.08,.138,.14],[.18,.146,.148],[.63,.127,.126],[.75,.123,.123],[.76,.01,.01]]);
    shell(upper,ink,[[.67,.129,.129],[.759,.128,.128],[.77,.01,.01]],24,6);
    oval(upper,skin,0,.901,0,.104,.37,.103);
@@ -1151,12 +1340,13 @@ function tailoredDancer({torso,head,arms,legs,actorSide},egg,id){
    oval(palm,skin,a*.051,.157-.014*abs(a),.016,.035,.099-.014*abs(a),.052,-a*.077,12)
   }
   oval(palm,skin,-s*.094,.067,.049,.047,.091,.05,.45*s);
-  joints.push({s,arm,leg,sleeve,forearm,hand,thigh,calf,shoe})
+  joints.push({s,arm,leg,sleeve,forearm,hand,thigh,calf,shoe,sock})
  }
- if(ace){aceSuit();blueFace()}else{tux();portrait()}
+ if(bron)bronSuit();else if(ace){aceSuit();blueFace()}else{tux();portrait()}
  if(ace){skull.position.y+=.022;skull.position.z=.032}
- hair();limbs(0);limbs(1);finish();
- const up=V(0,1),origin=V(),rest=ace?.972:1.39;
+ if(!bron)hair();
+ limbs(0);limbs(1);finish();
+ const up=V(0,1),origin=V(),rest=ace?.972:bron?1.02:1.39;
  function align(obj,a,b){
   const d=b.clone().sub(a);
   obj.position.copy(a);obj.scale.y=d.length();obj.quaternion.setFromUnitVectors(up,d.normalize())
@@ -1169,13 +1359,13 @@ function tailoredDancer({torso,head,arms,legs,actorSide},egg,id){
   const expression=actorSide!==0?0:elapsed>=0&&elapsed<1600?2:laughAmount()>.12?1:0;
   expressions.forEach((m,i)=>m.visible=i===expression);
   const drop=clamp((1.02-body.position.y)/.68);
-  origin.set(body.position.x*.76,rest+(body.position.y-1.635)*(ace?.34:.68)+drop*(ace?.31:.09),0);
+  origin.set(body.position.x*.76,rest+(body.position.y-1.635)*(ace?.34:bron?.47:.68)+drop*(ace?.31:bron?.25:.09),0);
   core.rotation.set(body.rotation.x*.77,body.rotation.y,body.rotation.z*.83);
   core.position.copy(project(0,0,0));
-  const nod=ace?.13:.75;
+  const nod=ace?.13:bron?.58:.75;
   pivot.rotation.set(head.rotation.x*nod,head.rotation.y*nod,head.rotation.z*nod);
-  for(const {s,arm,leg,sleeve,forearm,hand,thigh,calf,shoe} of joints){
-   const shoulder=project(s*(ace?1.078:.402),ace?2.34:1.899,0);
+  for(const {s,arm,leg,sleeve,forearm,hand,thigh,calf,shoe,sock} of joints){
+   const shoulder=project(s*(ace?1.078:bron?.492:.402),ace?2.34:bron?1.48:1.899,0);
    const upper=arm.fore.position.clone().sub(arm.sleeve.position).normalize();
    const lower=arm.hand.position.clone().sub(arm.fore.position).normalize();
    // Keep the heavy jacket relaxed at rest, then fully extend on lifts.
@@ -1188,6 +1378,11 @@ function tailoredDancer({torso,head,arms,legs,actorSide},egg,id){
      upper.lerp(V(s*.54,.79,.23).applyQuaternion(core.quaternion),.46*reach).normalize();
      lower.lerp(V(s*.12,.89,.42).applyQuaternion(core.quaternion),.38*reach).normalize()
     }
+   }else if(bron){
+    const lift=smooth((upper.y+.26)/.78);
+    upper.lerp(V(.86*s,.465,.21).applyQuaternion(core.quaternion),lift).normalize();
+    lower.lerp(V(.44*s,.78,.38).applyQuaternion(core.quaternion),lift).normalize();
+    lower.lerp(V(-.089*s,-.76,.645),.68*relaxed).normalize()
    }else{
     // Open the lifted arm around the wide bob, even on an inward lean.
     const lift=smooth((upper.y+.19)/.81);
@@ -1195,18 +1390,19 @@ function tailoredDancer({torso,head,arms,legs,actorSide},egg,id){
     lower.lerp(V(s*.55,.786,.27).applyQuaternion(core.quaternion),lift).normalize();
     lower.lerp(V(-.635*s,-.43,.62),.88*relaxed).normalize()
    }
-   const elbow=shoulder.clone().addScaledVector(upper,ace?.49:.397);
-   const wrist=elbow.clone().addScaledVector(lower,ace?.444:.357);
+   const elbow=shoulder.clone().addScaledVector(upper,ace?.49:bron?.392:.397);
+   const wrist=elbow.clone().addScaledVector(lower,ace?.444:bron?.343:.357);
    align(sleeve,shoulder,elbow);align(forearm,elbow,wrist);
    hand.position.copy(wrist);hand.quaternion.copy(forearm.quaternion);
-   const hip=project(s*(ace?.238:.185),ace?.701:1.114,0);
+   const hip=project(s*(ace?.247:bron?.304:.185),ace?.701:bron?.81:1.114,0);
    const foot=leg.shoe.position.clone();
-   foot.x=mix(foot.x,body.position.x,ace?.45:.385);
-   foot.y=(ace?.157:.129)+Math.max(0,foot.y-.14)*(ace?.61:.86);
+   foot.x=mix(foot.x,body.position.x,ace?.411:bron?.26:.385);
+   foot.y=(ace?.157:bron?.196:.129)+Math.max(0,foot.y-.14)*(ace?.61:bron?.65:.86);
    foot.z*=ace?.74:.9;
    const knee=hip.clone().lerp(foot,.5);
    const bend=leg.calf.position.clone().sub(leg.thigh.position.clone().lerp(leg.shoe.position,.5));
    knee.addScaledVector(bend,ace?.1:.214);
+   if(sock){sock(hip,foot,knee,leg.shoe.rotation.y*.32);continue}
    align(thigh,hip,knee);align(calf,knee,foot);
    shoe.position.copy(foot);shoe.rotation.set(leg.shoe.rotation.x*.84,leg.shoe.rotation.y*.41,0)
   }
