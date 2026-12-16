@@ -17,7 +17,24 @@ function originalCover(i){
  const svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240"><defs><linearGradient id="g" x2="1" y2="1"><stop stop-color="'+a+'"/><stop offset="1" stop-color="'+b+'"/></linearGradient></defs><rect width="240" height="240" fill="url(#g)"/>'+body+'<circle cx="120" cy="120" r="113" stroke="#fff" stroke-opacity=".13" fill="none"/></svg>',url="data:image/svg+xml,"+encodeURIComponent(svg);return {src:url,thumb:url,filter:"none"}
 }
 
+function cityCover(i){
+ const track=window.orchidCitymusExpansion?.tracks?.find(t=>t.id===i);if(!track)return null;
+ let seed=(i*2654435761)>>>0;const rng=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
+ const hue=Math.floor(rng()*360),h2=(hue+45+Math.floor(rng()*100))%360;
+ const colors=['hsl('+hue+' 32% 20%)','hsl('+h2+' 43% 56%)','hsl('+((hue+170)%360)+' 58% 76%)'];
+ const [a,b,c]=colors,parts=['<rect width="240" height="240" fill="url(#g)"/>'];
+ const style=i%5;
+ if(style===0){parts.push('<circle cx="'+(58+rng()*110).toFixed(1)+'" cy="79" r="46" fill="'+c+'"/>');for(let x=0;x<240;){const w=12+rng()*30,h=25+rng()*100;parts.push('<rect x="'+x.toFixed(1)+'" y="'+(205-h).toFixed(1)+'" width="'+w.toFixed(1)+'" height="'+(h+35).toFixed(1)+'" fill="'+a+'"/>');x+=w+3}}
+ else if(style===1){for(let j=0;j<9;j++){const r=15+j*13;parts.push('<circle cx="120" cy="120" r="'+r+'" fill="none" stroke="'+(j%2?c:b)+'" stroke-width="'+(2+rng()*6).toFixed(1)+'" stroke-dasharray="'+(15+rng()*50).toFixed(1)+' 12" transform="rotate('+Math.floor(rng()*360)+' 120 120)"/>')}}
+ else if(style===2){for(let j=0;j<8;j++){const y=20+j*29;parts.push('<path d="M-10 '+y+' Q55 '+(y-42*rng())+' 120 '+y+' T250 '+y+'" fill="none" stroke="'+(j%2?c:b)+'" stroke-width="'+(5+rng()*12).toFixed(1)+'" opacity=".72"/>')}}
+ else if(style===3){for(let j=0;j<12;j++){const x=rng()*240,y=rng()*240,r=10+rng()*52;parts.push('<rect x="'+x.toFixed(1)+'" y="'+y.toFixed(1)+'" width="'+r.toFixed(1)+'" height="'+(r*.72).toFixed(1)+'" rx="5" transform="rotate('+Math.floor(rng()*140)+' '+x.toFixed(1)+' '+y.toFixed(1)+')" fill="'+(j%2?b:c)+'" opacity=".55"/>')}}
+ else{for(let j=0;j<7;j++){let y=48+j*25;parts.push('<path d="M0 '+y+' L'+(70+rng()*80).toFixed(1)+' '+(y-40-rng()*35).toFixed(1)+' L240 '+y+' V240 H0Z" fill="'+(j%2?b:a)+'" opacity=".75"/>')}parts.push('<circle cx="172" cy="45" r="24" fill="'+c+'"/>')}
+ const defs='<defs><linearGradient id="g" x2="1" y2="1"><stop stop-color="'+a+'"/><stop offset="1" stop-color="'+b+'"/></linearGradient></defs>';
+ const svg=(size,body)=>'data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="'+size+'" height="'+size+'" viewBox="0 0 240 240">'+defs+body+'</svg>');
+ return {src:svg(480,parts.join('')),thumb:svg(24,parts.slice(0,4).join('')),filter:'none'};
+}
 function source(i,t){
+ const city=cityCover(i);if(city)return city;
  const custom=originalCover(i);if(custom)return custom;
  const isNew=Object.hasOwn(fresh,i);
  return {src:isNew?'covers/'+String(i+1).padStart(2,'0')+'.webp':'covers/legacy-'+t+'.png',
