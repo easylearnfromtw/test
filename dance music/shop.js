@@ -55,7 +55,7 @@ function activate(){
  }
 }
 function buildCabinet(){
- dialog.innerHTML='<div class="arcade-stage"><div class="arcade-floor" aria-hidden="true"></div><section class="arcade-cabinet" aria-label="街機商城"><div class="arcade-marquee"><span class="arcade-stars" aria-hidden="true">✦</span><div><small>ORCHID · ORトウオン</small><h2>ORCADE SHOP</h2></div><button class="arcade-close" data-shop="close" aria-label="關閉商城">×</button></div><div class="arcade-brow" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div><div class="arcade-bezel"><div class="arcade-crt"><div class="arcade-hud"><span class="arcade-live"><i></i> <span data-arcade-mode></span></span><span class="arcade-credit"><b>H</b> <span data-arcade-coins>0</span></span></div><div class="arcade-tabs"><button data-shop="outfits">玩偶服</button><button data-shop="items">道具</button></div><div class="arcade-overview" aria-live="polite"></div><div class="arcade-index"><button data-arcade-nav="-1" aria-label="上一個"><svg class="arcade-direction-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M15 5l-7 7 7 7"/></svg></button><span data-arcade-count></span><button data-arcade-nav="1" aria-label="下一個"><svg class="arcade-direction-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 5l7 7-7 7"/></svg></button></div><div class="arcade-status" role="status" aria-live="polite"></div></div></div><div class="arcade-deck"><div class="arcade-joystick-area"><div class="arcade-joystick" role="group" aria-label="街機方向滑桿"><button class="joy-dir joy-left" data-arcade-nav="-1" aria-label="向左選擇"><svg class="arcade-direction-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M15 5l-7 7 7 7"/></svg></button><button class="joy-dir joy-right" data-arcade-nav="1" aria-label="向右選擇"><svg class="arcade-direction-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 5l7 7-7 7"/></svg></button><button class="joy-dir joy-up" data-arcade-category="1" aria-label="切換商品類別"><svg class="arcade-direction-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 15l7-7 7 7"/></svg></button><button class="joy-dir joy-down" data-arcade-category="-1" aria-label="切換商品類別"><svg class="arcade-direction-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 9l7 7 7-7"/></svg></button><div class="joy-well" aria-hidden="true"></div><button class="joy-stick" aria-label="拖曳滑桿選擇商品" title="向左或右拖曳"><span class="joy-shaft"></span><span class="joy-knob"></span></button></div><small>SELECT</small></div><div class="arcade-buttons"><div class="arcade-mini-buttons"><button data-arcade-role aria-label="切換主舞者及副舞者">P1</button><button data-shop="back" aria-label="返回">↶</button></div><button class="arcade-action" data-arcade-action><span>確認</span></button><small>CONFIRM</small></div></div><div class="arcade-footer"><div class="arcade-speaker"></div><div class="arcade-coin-slot"><i></i></div><span>ORCHID<br>GAME CLUB</span><div class="arcade-speaker"></div></div></section></div>';
+ dialog.innerHTML='<div class="arcade-stage"><div class="arcade-floor" aria-hidden="true"></div><section class="arcade-cabinet" aria-label="街機商城"><div class="arcade-marquee"><span class="arcade-stars" aria-hidden="true">✦</span><div><small>ORCHID · ORトウオン</small><h2>ORCADE SHOP</h2></div><button class="arcade-close" data-shop="close" aria-label="關閉商城">×</button></div><div class="arcade-brow" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div><div class="arcade-bezel"><div class="arcade-crt"><div class="arcade-hud"><span class="arcade-live"><i></i> <span data-arcade-mode></span></span><span class="arcade-credit"><b>H</b> <span data-arcade-coins>0</span></span></div><div class="arcade-tabs"><button data-shop="outfits">玩偶服</button><button data-shop="items">道具</button></div><div class="arcade-overview" aria-live="polite"></div><div class="arcade-index"><button data-arcade-nav="-1" aria-label="上一個"><svg class="arcade-direction-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M15 5l-7 7 7 7"/></svg></button><span data-arcade-count></span><button data-arcade-nav="1" aria-label="下一個"><svg class="arcade-direction-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 5l7 7-7 7"/></svg></button></div><div class="arcade-status" role="status" aria-live="polite"></div></div></div><div class="arcade-deck"><div class="arcade-joystick-area"><div class="arcade-joystick" role="group" aria-label="街機方向滑桿"><button class="joy-dir joy-left" data-arcade-nav="-1" aria-label="向左選擇"><svg class="arcade-direction-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M15 5l-7 7 7 7"/></svg></button><button class="joy-dir joy-right" data-arcade-nav="1" aria-label="向右選擇"><svg class="arcade-direction-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 5l7 7-7 7"/></svg></button><button class="joy-dir joy-up" data-arcade-category="1" aria-label="切換商品類別"><svg class="arcade-direction-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 15l7-7 7 7"/></svg></button><button class="joy-dir joy-down" data-arcade-category="-1" aria-label="切換商品類別"><svg class="arcade-direction-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 9l7 7 7-7"/></svg></button><div class="joy-well" aria-hidden="true"><i></i></div><button class="joy-stick" aria-label="拖曳搖桿選擇商品" title="上下左右拖曳"><span class="joy-stem-shadow"></span><span class="joy-shaft"></span><span class="joy-pivot"></span><span class="joy-knob"></span></button></div><small>SELECT</small></div><div class="arcade-buttons"><div class="arcade-mini-buttons"><button data-arcade-role aria-label="切換主舞者及副舞者">P1</button><button data-shop="back" aria-label="返回">↶</button></div><button class="arcade-action" data-arcade-action><span>確認</span></button><small>CONFIRM</small></div></div><div class="arcade-footer"><div class="arcade-speaker"></div><div class="arcade-coin-slot"><i></i></div><span>ORCHID<br>GAME CLUB</span><div class="arcade-speaker"></div></div></section></div>';
 }
 function render(keepArtwork=false){
  if(!dialog?.open)return;
@@ -121,7 +121,7 @@ function closeAnimated(){
  const target=originButton?.isConnected?originButton:document.querySelector('#orchid-shop-entry button');
  if(!cabinet||!target){dialog.close();return}
  const token=++openSerial;
- opening=false;closing=true;joy=null;
+ opening=false;closing=true;if(joy){joy.stick.classList.remove('joy-dragging');returnStick(joy.stick)}joy=null;
  dialog.classList.remove('arcade-opening');
  dialog.querySelector('.arcade-morph')?.remove();
  target.classList.add('arcade-origin-hidden');
@@ -140,6 +140,30 @@ function closeAnimated(){
  const finish=()=>{if(token===openSerial&&dialog.open&&closing)dialog.close()};
  cabinet.addEventListener('animationend',e=>{if(e.target===cabinet&&e.animationName==='arcade-cabinet-return')finish()});
  setTimeout(finish,950);
+}
+// The shaft is projected from one fixed pivot; only its free end moves.
+const stickMotion=new WeakMap();
+function poseStick(stick,x=0,y=0){
+ const state=stickMotion.get(stick)||{frame:0,x:0,y:0};
+ state.x=x;state.y=y;stickMotion.set(stick,state);
+ const dy=40-y,angle=Math.atan2(x,dy)*180/Math.PI,length=Math.hypot(x,dy);
+ stick.style.setProperty('--joy-x',x+'px');stick.style.setProperty('--joy-y',y+'px');
+ stick.style.setProperty('--joy-angle',angle+'deg');stick.style.setProperty('--joy-length',length+'px');
+}
+function stopStick(stick){const state=stickMotion.get(stick);if(state?.frame){cancelAnimationFrame(state.frame);state.frame=0}}
+function returnStick(stick){
+ stopStick(stick);const state=stickMotion.get(stick);if(!state)return;
+ if(reduce()){poseStick(stick,0,0);return}
+ const x=state.x,y=state.y,start=performance.now();
+ const tick=now=>{
+  if(!stick.isConnected){state.frame=0;return}
+  const t=Math.min(1,(now-start)/240);
+  // Critically damped spring approximation, clamped to an exact rest position.
+  const k=t===1?0:Math.exp(-7.5*t)*(1+7.5*t);
+  poseStick(stick,x*k,y*k);
+  state.frame=t<1?requestAnimationFrame(tick):0;
+ };
+ state.frame=requestAnimationFrame(tick);
 }
 function open(event){
  if(window.orchidWelcome?.ready===false)return false;
@@ -165,15 +189,15 @@ function open(event){
  });
  dialog.addEventListener('pointerdown',e=>{
   const stick=e.target.closest('.joy-stick');if(!stick||opening||closing||e.button>0)return;
-  e.preventDefault();stick.setPointerCapture?.(e.pointerId);joy={id:e.pointerId,x:e.clientX,y:e.clientY,stick,dx:0,dy:0};
+  e.preventDefault();stopStick(stick);poseStick(stick,0,0);stick.setPointerCapture?.(e.pointerId);stick.classList.add('joy-dragging');joy={id:e.pointerId,x:e.clientX,y:e.clientY,stick,dx:0,dy:0};
  });
  dialog.addEventListener('pointermove',e=>{
   if(!joy||joy.id!==e.pointerId)return;
   joy.dx=e.clientX-joy.x;joy.dy=e.clientY-joy.y;
-  const d=Math.hypot(joy.dx,joy.dy)||1,k=Math.min(1,24/d);
-  joy.stick.style.setProperty('--joy-x',joy.dx*k+'px');joy.stick.style.setProperty('--joy-y',joy.dy*k+'px');
+  const d=Math.hypot(joy.dx,joy.dy)||1,k=Math.min(1,30/d);
+  poseStick(joy.stick,joy.dx*k*.68,joy.dy*k*.42);
  });
- const release=(e,cancel)=>{if(!joy||joy.id!==e.pointerId)return;const j=joy;joy=null;j.stick.style.removeProperty('--joy-x');j.stick.style.removeProperty('--joy-y');if(cancel)return;
+ const release=(e,cancel)=>{if(!joy||joy.id!==e.pointerId)return;const j=joy;joy=null;j.stick.classList.remove('joy-dragging');returnStick(j.stick);if(cancel)return;
   if(Math.max(Math.abs(j.dx),Math.abs(j.dy))>=12){joystickSuppressUntil=performance.now()+250;if(Math.abs(j.dx)>=Math.abs(j.dy))navigate(j.dx<0?-1:1);else switchCategory(j.dy<0?1:-1)}
  };
  dialog.addEventListener('pointerup',e=>release(e,false));dialog.addEventListener('pointercancel',e=>release(e,true));dialog.addEventListener('lostpointercapture',e=>release(e,true));

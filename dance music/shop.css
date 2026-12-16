@@ -144,3 +144,18 @@ html.arcade-active{overflow:hidden}
  37.5%,87.5%{transform:translateX(-37%) scale(.83);opacity:.11;animation-timing-function:ease-in-out}
 }
 @media(prefers-reduced-motion:reduce){.arcade-product-art--dance.arcade-dance-ready .shop-art,.arcade-product-art--dance.arcade-dance-ready:after{animation:none;will-change:auto}}
+
+/* Fixed-center mechanical ball-top joystick: all motion is relative to the pivot. */
+.arcade-joystick{width:126px;height:108px;isolation:isolate}
+.joy-well{left:50%;top:68px;width:64px;height:36px;z-index:0;border:1px solid #c4b3c6;background:linear-gradient(180deg,#62576b 0%,#302737 48%,#1e1926 100%);box-shadow:0 3px 0 #65516e,0 5px 7px #3a2c4d66,inset 0 3px 5px #ffffff30}
+.joy-well:before{content:'';position:absolute;inset:4px 7px 5px;border:1px solid #97879c;border-radius:50%;background:radial-gradient(ellipse at 50% 42%,#403645,#201a2b 68%,#514257 100%);box-shadow:inset 0 2px 5px #110c1c}
+.joy-well i{position:absolute;left:50%;top:50%;width:24px;height:13px;transform:translate(-50%,-50%);border-radius:50%;background:#17131d;box-shadow:0 0 0 2px #5b4b60,inset 0 2px 3px #0008}
+.joy-dir{z-index:2}.joy-left,.joy-right{top:46px}.joy-up{top:0}.joy-down{bottom:0}
+#orchid-shop-dialog .joy-stick{position:absolute;left:calc(50% - 22px);top:6px;width:44px;height:62px;z-index:3;overflow:visible;transform:none;transition:none;scale:1;touch-action:none;background:none;cursor:grab;--joy-x:0px;--joy-y:0px;--joy-angle:0deg;--joy-length:40px}
+#orchid-shop-dialog .joy-stick.joy-dragging{cursor:grabbing}
+.joy-shaft{position:absolute;left:16px;top:auto;bottom:0;width:12px;height:var(--joy-length);border-radius:5px 5px 3px 3px;transform-origin:50% 100%;transform:rotate(var(--joy-angle));background:linear-gradient(90deg,#35313c 0%,#797683 18%,#ece8ed 42%,#b4acbd 57%,#605767 78%,#3b3443 100%);box-shadow:1px 1px 2px #21182d99;pointer-events:none;z-index:1}
+.joy-stem-shadow{position:absolute;left:19px;bottom:0;width:8px;height:calc(var(--joy-length)*.85);background:#17101d55;border-radius:8px;transform-origin:50% 100%;transform:rotate(var(--joy-angle)) skewX(-12deg);filter:blur(2px);pointer-events:none;z-index:0}
+.joy-pivot{position:absolute;left:50%;bottom:0;width:13px;height:7px;transform:translate(-50%,50%);border-radius:50%;background:linear-gradient(#a99baa,#514658);box-shadow:0 1px 2px #17121a;pointer-events:none;z-index:2}
+.joy-knob{position:absolute;left:2px;top:2px;width:40px;height:40px;border-radius:50%;transform:translate(var(--joy-x),var(--joy-y));background:radial-gradient(ellipse at 30% 20%,#fff1d8 0%,#f6b3ae 15%,#da8396 38%,#b05c80 63%,#70395d 87%,#522b4b 100%);box-shadow:0 5px 8px #251b3566,inset 0 -3px 5px #69345199,inset 1px 1px 2px #ffebda88;pointer-events:none;z-index:3}
+.joy-knob:after{content:'';position:absolute;width:38%;height:19%;top:12%;left:17%;border-radius:50%;transform:rotate(-28deg);background:#fff8e7a6;filter:blur(1px)}
+#orchid-shop-dialog .joy-stick:focus-visible{outline:none}#orchid-shop-dialog .joy-stick:focus-visible .joy-knob{outline:2px solid #ffe5aa;outline-offset:3px}
