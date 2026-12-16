@@ -88,7 +88,7 @@ function milkfrog({torso,head,legs,arms},egg){
   return d;
  }
  function build(){
-  const step=.070,nx=49,ny=59,nz=39,x0=-1.68,y0=-2.10,z0=-1.16,plane=nx*ny,total=plane*nz;
+  const step=.105,nx=33,ny=40,nz=27,x0=-1.68,y0=-2.10,z0=-1.16,plane=nx*ny,total=plane*nz;
   const samples=new Float32Array(total);
   const xyz=id=>{const iz=Math.floor(id/plane),r=id-iz*plane,iy=Math.floor(r/nx),ix=r-iy*nx;return [x0+ix*step,y0+iy*step,z0+iz*step]};
   for(let z=0;z<nz;z++)for(let y=0;y<ny;y++)for(let x=0;x<nx;x++)samples[x+nx*y+plane*z]=field(x0+x*step,y0+y*step,z0+z*step);
@@ -142,7 +142,8 @@ function milkfrog({torso,head,legs,arms},egg){
  }
  egg(torso,mouth,0,.91,front(.91,0)+.014,.126,.010,.019);
  const inv=body.quaternion.clone(),local=v(),p=v(),r0=v(),r1=v(),delta=v(),axisA=v(),axisB=v(),bound=v();
- const pos=geometry.attributes.position,updateWorld=root.updateMatrixWorld;
+ const pos=geometry.attributes.position,normal=geometry.attributes.normal,restNormal=normal.array.slice(),updateWorld=root.updateMatrixWorld;
+ const xyz=pos.array,nrm=normal.array;
  function toLocal(point){return point.clone().sub(body.position).applyQuaternion(inv)}
  root.updateMatrixWorld=function(force){
   let bottom=Infinity;
@@ -161,23 +162,37 @@ function milkfrog({torso,head,legs,arms},egg){
    const toe=ankle.clone().add(v(s*.035,-.025,.25));
    return legPath(s,ankle,toe,knee);
   });
-  const transforms=rest.map((path,k)=>Array.from({length:N},(_,j)=>{
-   axisA.copy(path[j+1]).sub(path[j]).normalize();axisB.copy(posed[k][j+1]).sub(posed[k][j]).normalize();
+  const transforms=rest.map((path,k)=>Array.from({length:N+1},(_,j)=>{
+   const lo=Math.max(0,j-1),hi=Math.min(N,j+1);
+   axisA.copy(path[hi]).sub(path[lo]).normalize();axisB.copy(posed[k][hi]).sub(posed[k][lo]).normalize();
    const q=body.quaternion.clone().identity();if(axisA.lengthSq()>.5&&axisB.lengthSq()>.5)q.setFromUnitVectors(axisA,axisB);
-   return q;
+   return [q.x,q.y,q.z,q.w];
   }));
-  for(let i=0;i<pos.count;i++){
-   const ix=i*3,w=mesh.weights[i];p.set(mesh.verts[ix],mesh.verts[ix+1],mesh.verts[ix+2]);
+  const bq=body.quaternion,bx=bq.x,by=bq.y,bz=bq.z,bw=bq.w;
+  const fx=2*(bx*by+bw*bz),fy=1-2*(bx*bx+bz*bz),fz=2*(by*bz-bw*bx);
+  const floor=.035-body.position.y;
+  for(let i=0,ix=0;i<pos.count;i++,ix+=3){
+   const w=mesh.weights[i],ox=mesh.verts[ix],oy=mesh.verts[ix+1],oz=mesh.verts[ix+2];
+   let x=ox,y=oy,z=oz,nx=restNormal[ix],ny=restNormal[ix+1],nz=restNormal[ix+2];
    if(w>.0001){
-    const k=mesh.which[i],j=mesh.segments[i],f=mesh.fractions[i];
-    r0.copy(rest[k][j]).lerp(rest[k][j+1],f);r1.copy(posed[k][j]).lerp(posed[k][j+1],f);
-    delta.copy(p).sub(r0).applyQuaternion(transforms[k][j]).add(r1);p.lerp(delta,w);
+    const k=mesh.which[i],j=mesh.segments[i],f=mesh.fractions[i],a=rest[k][j],b=rest[k][j+1],c=posed[k][j],d=posed[k][j+1];
+    const q0=transforms[k][j],q1=transforms[k][j+1],sign=q0[0]*q1[0]+q0[1]*q1[1]+q0[2]*q1[2]+q0[3]*q1[3]<0?-1:1;
+    let qx=mix(q0[0],sign*q1[0],f),qy=mix(q0[1],sign*q1[1],f),qz=mix(q0[2],sign*q1[2],f),qw=mix(q0[3],sign*q1[3],f);
+    const ql=1/Math.sqrt(qx*qx+qy*qy+qz*qz+qw*qw);qx*=ql;qy*=ql;qz*=ql;qw*=ql;
+    const rx=ox-mix(a.x,b.x,f),ry=oy-mix(a.y,b.y,f),rz=oz-mix(a.z,b.z,f);
+    const tx=2*(qy*rz-qz*ry),ty=2*(qz*rx-qx*rz),tz=2*(qx*ry-qy*rx);
+    x=mix(ox,rx+qw*tx+qy*tz-qz*ty+mix(c.x,d.x,f),w);
+    y=mix(oy,ry+qw*ty+qz*tx-qx*tz+mix(c.y,d.y,f),w);
+    z=mix(oz,rz+qw*tz+qx*ty-qy*tx+mix(c.z,d.z,f),w);
+    const ux=2*(qy*nz-qz*ny),uy=2*(qz*nx-qx*nz),uz=2*(qx*ny-qy*nx);
+    nx+=w*(qw*ux+qy*uz-qz*uy);ny+=w*(qw*uy+qz*ux-qx*uz);nz+=w*(qw*uz+qx*uy-qy*ux);
    }
-   bound.copy(p).applyQuaternion(body.quaternion).add(body.position);
-   if(bound.y<.035){bound.y=.035;p.copy(bound).sub(body.position).applyQuaternion(inv)}
-   pos.setXYZ(i,p.x,p.y,p.z);
+   const h=floor-(fx*x+fy*y+fz*z);
+   if(h>0){x+=h*fx;y+=h*fy;z+=h*fz;const k=smooth(h/.10);nx=mix(nx,-fx,k);ny=mix(ny,-fy,k);nz=mix(nz,-fz,k)}
+   xyz[ix]=x;xyz[ix+1]=y;xyz[ix+2]=z;
+   const len=1/(Math.sqrt(nx*nx+ny*ny+nz*nz)||1);nrm[ix]=nx*len;nrm[ix+1]=ny*len;nrm[ix+2]=nz*len;
   }
-  pos.needsUpdate=true;geometry.computeVertexNormals();return updateWorld.call(this,force);
+  pos.needsUpdate=true;normal.needsUpdate=true;return updateWorld.call(this,force);
  };
 }
 
