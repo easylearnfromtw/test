@@ -295,10 +295,12 @@ export function stage(container,options={}){
   rim.position.set(2,4,-4);scene.add(rim)
  }
  const wardrobeKey=[-1,0,1].map(s=>window.orchidWardrobe?.selected(s)||'default').join('|')
- if(!actors||scene.userData.orchidWardrobeKey!==wardrobeKey){
+ const actualWardrobeKey=scene.children.filter(actor=>actor.userData.orchidDancer).map(actor=>actor.userData.orchidOutfit||'default').join('|')
+ if(!actors||actualWardrobeKey!==wardrobeKey||scene.userData.orchidWardrobeKey!==wardrobeKey){
   for(const actor of [...scene.children])if(actor.userData.orchidDancer){actor.userData.orchidDispose?.();scene.remove(actor)}
   actors=[-1,0,1].map(s=>model(scene,s));scene.userData.orchidWardrobeKey=wardrobeKey
  }
+ container.dataset.mainOutfit=window.orchidWardrobe?.selected(0)||'default';container.dataset.backupOutfit=window.orchidWardrobe?.selected(1)||'default'
  const effects=document.createElement('canvas')
  effects.className='particles'
  const ctx=effects.getContext('2d')
