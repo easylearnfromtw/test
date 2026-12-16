@@ -1206,5 +1206,19 @@
     "bpm": 101.33,
     "sourceSHA256": "eafb7a030afffe26f52c0c849b4c3ea487ba18ce63a0b466090e774fc9bbb607",
     "id": 99
+  },
+  {
+    "id": 100,
+    "title": "台灣垃圾車（給愛麗絲）",
+    "artist": "L. van Beethoven / ORCHLD ASOCIATION",
+    "composer": "Ludwig van Beethoven",
+    "work": "Für Elise, WoO 59",
+    "masterId": "orchid-elise-100",
+    "source": "https://imslp.org/wiki/Fur_elise",
+    "license": "Public-domain underlying composition; independently synthesized arrangement, no third-party recording or samples",
+    "url": "taiwan-elise.js",
+    "bpm": 150,
+    "genre": "Taipei Dream",
+    "audio": "Generated locally as PCM WAV"
   }
 ]

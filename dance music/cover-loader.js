@@ -34,6 +34,10 @@ function cityCover(i){
  return {src:svg(480,parts.join('')),thumb:svg(24,parts.slice(0,4).join('')),filter:'none'};
 }
 function source(i,t){
+ if(i===100){
+  const svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240"><rect width="240" height="240" fill="#b8c9c1"/><circle cx="174" cy="50" r="35" fill="#f7e1a0"/><path d="M0 165h240v75H0z" fill="#72808a"/><path d="M0 205h240" stroke="#efe9c7" stroke-width="4" stroke-dasharray="20 12"/><rect x="30" y="81" width="123" height="96" rx="14" fill="#e8bd51" stroke="#b48a35" stroke-width="3"/><path d="M148 112h42l23 35v30h-65z" fill="#eec765" stroke="#b48a35" stroke-width="3"/><path d="M158 120h28l14 23h-42z" fill="#b3d8df"/><rect x="39" y="92" width="103" height="12" rx="5" fill="#f9e4a3"/><path d="M61 116v42M88 116v42M115 116v42" stroke="#c59e40" stroke-width="3"/><circle cx="66" cy="178" r="18" fill="#343d45"/><circle cx="66" cy="178" r="7" fill="#cad0cf"/><circle cx="180" cy="178" r="18" fill="#343d45"/><circle cx="180" cy="178" r="7" fill="#cad0cf"/><path d="M158 30q20-15 40 0M164 42q14-10 28 0" fill="none" stroke="#637f80" stroke-width="4" stroke-linecap="round"/></svg>';
+  const src='data:image/svg+xml,'+encodeURIComponent(svg);return {src,thumb:src,filter:'none'};
+ }
  const city=cityCover(i);if(city)return city;
  const custom=originalCover(i);if(custom)return custom;
  const isNew=Object.hasOwn(fresh,i);
