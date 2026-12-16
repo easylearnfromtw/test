@@ -26,6 +26,7 @@ function art(id,t){
 const catalog={default:{name:'經典套裝',art:original},milkfrog:{name:'奶蛙套裝',art:preview,model:milkfrog}};
 for(const [id,t] of Object.entries(themes))catalog[id]={name:t.name,art:art(id,t),price:window.orchidProgress?.prices[id]||0,model:(rig,egg)=>milkfrog(rig,egg,{...t,kind:id})};
 catalog.banana={name:'黃子蕉',art:"<svg class=\"banana-photo\" viewBox=\"0 0 384 384\" role=\"img\" aria-label=\"黃子蕉，兩隻短手與兩隻短腳\" xmlns=\"http://www.w3.org/2000/svg\"><defs><linearGradient id=\"hzjPeel\" x1=\"0\" y1=\".15\" x2=\"1\" y2=\".8\" gradientUnits=\"objectBoundingBox\"><stop stop-color=\"#a18b19\"/><stop offset=\".22\" stop-color=\"#d8c326\"/><stop offset=\".53\" stop-color=\"#f5e44c\"/><stop offset=\".79\" stop-color=\"#dfc626\"/><stop offset=\"1\" stop-color=\"#a28a1b\"/></linearGradient><radialGradient id=\"hzjFur\"><stop stop-color=\"#cdbda7\"/><stop offset=\"1\" stop-color=\"#97846b\"/></radialGradient><linearGradient id=\"hzjStem\"><stop stop-color=\"#80663b\"/><stop offset=\"1\" stop-color=\"#48391b\"/></linearGradient><clipPath id=\"hzjFaceClip\"><path d=\"M136 162C137 123 170 108 199 113C231 119 254 136 254 165C254 191 226 210 202 219C181 221 139 193 136 162Z\"/></clipPath></defs><ellipse cx=\"194\" cy=\"347\" rx=\"79\" ry=\"8\" fill=\"#52462c\" opacity=\".10\"/><g fill=\"url(#hzjFur)\" stroke=\"#9c8a6d\" stroke-width=\"1.7\" stroke-linejoin=\"round\"><path d=\"M153 302Q143 313 145 328Q139 340 155 342L171 342Q181 338 175 329L177 306Z\"/><path d=\"M214 306L216 329Q210 339 223 342L239 342Q251 339 244 328Q246 314 237 302Z\"/><path d=\"M132 246Q117 252 107 268Q100 282 107 288Q114 292 120 282L145 265Z\"/><path d=\"M255 246Q270 252 280 268Q287 282 280 288Q273 292 267 282L242 265Z\"/></g><path d=\"M178 70L164 31Q163 23 179 22Q188 21 190 28L199 69Z\" fill=\"url(#hzjStem)\" stroke=\"#5a4727\" stroke-width=\"2\"/><ellipse cx=\"176\" cy=\"25\" rx=\"12\" ry=\"5\" fill=\"#9d8150\"/><path d=\"M184 63C221 62 262 101 273 156C288 223 263 297 221 319C196 333 153 318 133 291C105 253 112 203 117 160C122 112 142 72 184 63Z\" fill=\"url(#hzjPeel)\" stroke=\"#8d791b\" stroke-width=\"2.2\"/><path d=\"M164 77C142 122 133 184 138 238Q141 279 165 303\" fill=\"none\" stroke=\"#bca21d\" stroke-width=\"7\" opacity=\".60\" stroke-linecap=\"round\"/><path d=\"M218 83C260 135 269 216 245 270Q229 306 207 315\" fill=\"none\" stroke=\"#b49b20\" stroke-width=\"5\" opacity=\".65\" stroke-linecap=\"round\"/><path d=\"M176 83C162 101 159 113 157 124M178 235Q163 283 186 301\" fill=\"none\" stroke=\"#fff1a1\" stroke-width=\"8\" opacity=\".43\" stroke-linecap=\"round\"/><path d=\"M150 298Q171 322 201 316Q220 314 225 311Q219 330 193 329Q163 326 150 298Z\" fill=\"#7b6525\" opacity=\".8\"/><path d=\"M136 162C137 123 170 108 199 113C231 119 254 136 254 165C254 191 226 210 202 219C181 221 139 193 136 162Z\" fill=\"#a89b89\" stroke=\"#b69d23\" stroke-width=\"6\"/><image href=\"banana-face.webp\" x=\"130\" y=\"107\" width=\"130\" height=\"120\" preserveAspectRatio=\"xMidYMid slice\" clip-path=\"url(#hzjFaceClip)\"/><path d=\"M136 162C137 123 170 108 199 113C231 119 254 136 254 165C254 191 226 210 202 219C181 221 139 193 136 162Z\" fill=\"none\" stroke=\"#d3b92a\" stroke-width=\"3\"/><g stroke=\"#99886f\" stroke-width=\"1.4\" fill=\"none\" stroke-linecap=\"round\" opacity=\".6\"><path d=\"M154 339l1-4M163 340l1-4M225 339l1-4M234 340l-1-4\"/></g></svg>",price:window.orchidProgress?.prices.banana||0,model:bananaCat};
+catalog.xuweini={name:'許維尼',art:"<svg viewBox=\"0 0 180 210\" role=\"img\" aria-label=\"許維尼\"><defs><radialGradient id=\"xwGold\" cx=\".35\" cy=\".25\" r=\".85\"><stop stop-color=\"#ffdd68\"/><stop offset=\".65\" stop-color=\"#efb529\"/><stop offset=\"1\" stop-color=\"#cf8920\"/></radialGradient><linearGradient id=\"xwRed\" x2=\".8\" y2=\"1\"><stop stop-color=\"#f35c53\"/><stop offset=\"1\" stop-color=\"#b52230\"/></linearGradient><linearGradient id=\"xwHair\" x2=\".6\" y2=\"1\"><stop stop-color=\"#49434a\"/><stop offset=\"1\" stop-color=\"#16151c\"/></linearGradient></defs><ellipse cx=\"90\" cy=\"201\" rx=\"57\" ry=\"6\" fill=\"#645443\" opacity=\".13\"/><g fill=\"url(#xwGold)\"><path d=\"M54 151Q40 167 41 185Q30 199 47 200H70Q80 197 76 186L83 158Z\"/><path d=\"M97 158L104 186Q100 197 110 200H133Q150 199 139 185Q140 167 126 151Z\"/><path d=\"M48 104Q27 107 23 132Q19 150 32 155Q44 156 49 140L61 120Z\"/><path d=\"M132 104Q153 107 157 132Q161 150 148 155Q136 156 131 140L119 120Z\"/><ellipse cx=\"90\" cy=\"136\" rx=\"45\" ry=\"45\"/><circle cx=\"51\" cy=\"29\" r=\"12\"/><circle cx=\"129\" cy=\"29\" r=\"12\"/></g><path d=\"M46 91Q90 78 134 91L146 118L133 130L126 117Q90 126 54 117L47 130L34 118Z\" fill=\"url(#xwRed)\"/><path d=\"M54 117Q90 126 126 117\" stroke=\"#a72730\" stroke-width=\"3\" fill=\"none\"/><path d=\"M44 48Q41 19 90 19Q139 19 136 48L132 72Q139 98 90 103Q41 98 48 72Z\" fill=\"url(#xwGold)\"/><path d=\"M44 63Q33 35 55 19Q78 3 113 15Q137 20 139 42L136 68L126 56L126 40Q99 50 72 36Q54 32 54 49L51 66Z\" fill=\"url(#xwHair)\"/><path d=\"M61 25Q82 12 113 25\" fill=\"none\" stroke=\"#656068\" stroke-width=\"2\" opacity=\".55\" stroke-linecap=\"round\"/><g fill=\"none\" stroke=\"#292127\" stroke-linecap=\"round\"><path d=\"M62 53L78 59M118 53L102 59\" stroke-width=\"5\"/><path d=\"M62 67Q70 62 79 67M101 67Q110 62 118 67\" stroke-width=\"2.5\"/><path d=\"M73 89Q90 79 107 89\" stroke-width=\"2.5\"/></g><path d=\"M79 72Q90 67 101 72Q104 77 90 83Q76 77 79 72Z\" fill=\"#23212a\"/><ellipse cx=\"86\" cy=\"73\" rx=\"6\" ry=\"2\" fill=\"#8b7a75\" opacity=\".5\"/></svg>",price:window.orchidProgress?.prices.xuweini||0,model:(rig,egg)=>milkfrog(rig,egg,{kind:'xuweini',base:0xf6bd31,belly:0xf6bd31,tip:0xf6bd31,eye:0x292126,accent:0xe03939})};
 const valid=id=>typeof id==='string'&&Object.prototype.hasOwnProperty.call(catalog,id);
 let state={main:'default',backup:'default'},role='main',revision=0;
 let laughStart=-Infinity,cryStart=-Infinity;
@@ -51,7 +52,8 @@ function applyModel(side,rig,egg){
 }
 // Milk frog v9: one watertight smooth-union mesh, skinned over the original dance rig.
 let milkfrogTemplate;
-function milkfrog({torso,head,legs,arms},egg,theme=null){
+function milkfrog({torso,head,legs,arms,actorSide=0},egg,theme=null){
+ const isXu=theme?.kind==='xuweini';
  const yellow=theme?.base??0xf1c84d,cream=theme?.belly??0xffe6a1,olive=theme?.tip??0x91834a,green=theme?.eye??0xb3c887,black=0x171c17,mouth=0x79613e;
  const body=torso.parent,root=body.parent;
  torso.clear();head.clear();torso.scale.x=1;
@@ -167,6 +169,17 @@ function milkfrog({torso,head,legs,arms},egg,theme=null){
  for(const k of Object.keys(geometry.attributes))geometry.deleteAttribute(k);
  geometry.setIndex(mesh.indices);geometry.setAttribute('position',new Attr(mesh.verts.slice(),3));
  const clothColors=new Float32Array(mesh.verts.length);for(let i=0;i<mesh.weights.length;i++){const c=mesh.colorMix[2*i],d=mesh.colorMix[2*i+1];clothColors[3*i]=mix(mix(gold.r,belly.r,c),dark.r,d);clothColors[3*i+1]=mix(mix(gold.g,belly.g,c),dark.g,d);clothColors[3*i+2]=mix(mix(gold.b,belly.b,c),dark.b,d)}
+ if(isXu){
+  const red=gold.clone().setHex(0xd82e35),hem=gold.clone().setHex(0xb8232d);
+  for(let i=0;i<mesh.weights.length;i++){
+   const y=mesh.verts[i*3+1],arm=mesh.which[i]<2,part=(mesh.segments[i]+mesh.fractions[i])/N;
+   const sleeve=arm?1-smooth((part-.23)/.16):1;
+   const band=smooth((y-.27)/.08)*(1-smooth((y-.84)/.075))*mix(1,sleeve,mesh.weights[i]);
+   const seam=Math.max(0,1-Math.abs(y-.34)/.035);
+   const c=gold.clone().lerp(red,band).lerp(hem,band*.32*seam);
+   clothColors.set([c.r,c.g,c.b],i*3);
+  }
+ }
  geometry.setAttribute('color',new Attr(clothColors,3));geometry.computeVertexNormals();
  shell.geometry=geometry;material.color.setHex(0xffffff);material.vertexColors=true;material.roughness=.98;shell.material=material;shell.frustumCulled=false;
  root.userData.orchidDispose=()=>{geometry.dispose();material.dispose()};
@@ -193,7 +206,56 @@ function milkfrog({torso,head,legs,arms},egg,theme=null){
   if(k==='panda')for(const s of [-1,1])egg(torso,olive,s*.246,1.10,front(1.10,s*.246)+.003,.165,.16,.048).rotation.y=s*.39;
  }
  const eyeSets=[];
- for(const s of [-1,1]){
+ let xuFace=null,xuMosaic=null;
+ if(isXu){
+  const addGroup=()=>{const g=new head.constructor();torso.add(g);return g};
+  const hair=0x222027,fur=yellow,ink=0x2a2225;
+  const cap=egg(torso,hair,0,1.27,-.045,.61,.39,.53);
+  for(const s of [-1,1]){
+   egg(torso,fur,s*.50,1.48,-.015,.15,.175,.14);
+   egg(torso,0xd69a23,s*.51,1.49,.100,.077,.10,.032);
+   egg(torso,hair,s*.49,1.19,.015,.12,.31,.36).rotation.z=s*.14;
+  }
+  egg(torso,fur,0,1.075,.22,.57,.49,.40);
+  const sweep=egg(torso,hair,-.055,1.48,.22,.51,.16,.38);sweep.rotation.z=-.14;
+  egg(torso,0x302e35,-.16,1.545,.22,.38,.095,.31).rotation.z=-.16;
+  xuFace=addGroup();xuMosaic=addGroup();xuMosaic.visible=false;
+  xuMosaic.userData.orchidXuMosaic=true;xuFace.userData.orchidXuFace=true;
+  for(const s of [-1,1]){
+   egg(xuFace,0xf0ad25,s*.30,.98,.48,.25,.22,.16);
+   egg(xuFace,ink,s*.228,1.20,.566,.127,.032,.034).rotation.z=s*.36;
+   egg(xuFace,ink,s*.22,1.075,.592,.12,.020,.028).rotation.z=s*.09;
+   egg(xuFace,0xffd472,s*.21,1.045,.584,.14,.042,.027);
+  }
+  egg(xuFace,ink,0,.955,.666,.155,.091,.095);
+  egg(xuFace,0x65524d,-.035,.985,.738,.065,.018,.014);
+  for(let j=0;j<11;j++){const x=(j-5)*.024,y=.79+.052*(1-(x/.12)**2);egg(xuFace,ink,x,y,.572,.026,.012,.021)}
+  // One curved opaque pixel surface, per-cell colors; it replaces face
+  // details rather than masking the whole body or changing choreography.
+  const verts=[],colors=[],indices=[],nx=12,ny=11;
+  const palette=[0xf1b93d,0xe7a82f,0xffd16b,0xeab04d,0xd88a2c,0xf4c45b];
+  const C=gold.clone();
+  function zAt(x,y){return .22+.43*Math.sqrt(Math.max(.05,1-(x/.59)**2-((y-1.075)/.51)**2))+.115}
+  for(let row=0;row<ny;row++)for(let col=0;col<nx;col++){
+   const x=-.57+(col+.5)*1.14/nx,y=.60+(row+.5)*.93/ny;
+   if((x/.59)**2+((y-1.075)/.51)**2>1.02)continue;
+   const dx=1.14/nx/2,dy=.93/ny/2,base=verts.length/3;
+   for(const [xx,yy] of [[x-dx,y-dy],[x+dx,y-dy],[x+dx,y+dy],[x-dx,y+dy]])verts.push(xx,yy,zAt(xx,yy));
+   const v=(row*31+col*17+row*col*7)%palette.length;
+   let color=palette[v];
+   if(row>=9||(row===8&&(col<3||col>8)))color=(col+row)%2?0x302c32:0x1e1d24;
+   if(row===5&&(col===3||col===8))color=0x554032;
+   if(row===3&&(col===5||col===6))color=0x765033;
+   C.setHex(color);for(let k=0;k<4;k++)colors.push(C.r,C.g,C.b);
+   indices.push(base,base+1,base+2,base,base+2,base+3);
+  }
+  const px=egg(xuMosaic,0xffffff,0,0,0,1,1,1),g=new Sphere(1,3,2);
+  for(const k of Object.keys(g.attributes))g.deleteAttribute(k);
+  g.setIndex(indices);g.setAttribute('position',new Attr(new Float32Array(verts),3));g.setAttribute('color',new Attr(new Float32Array(colors),3));g.computeVertexNormals();
+  px.geometry=g;px.material=px.material.clone();px.material.vertexColors=true;px.material.roughness=1;
+  const dispose=root.userData.orchidDispose;root.userData.orchidDispose=()=>{dispose();g.dispose();px.material.dispose()};
+ }
+ if(!isXu)for(const s of [-1,1]){
   const x=s*.246,y=1.12,z=front(y,x);
   const eye=egg(torso,green,x,y,z+.025,.122,.127,.064);eye.rotation.y=s*.39;
   const pupil=egg(torso,black,x+s*.020,y,z+.078,.074,.080,.031);pupil.rotation.y=s*.39;
@@ -201,13 +263,14 @@ function milkfrog({torso,head,legs,arms},egg,theme=null){
   const closed=egg(torso,mouth,x,y,z+.075,.096,.022,.026);closed.rotation.z=-s*.13;closed.rotation.y=s*.25;closed.visible=false;
   eyeSets.push({eye,pupil,shine,closed});
  }
- const neutral=theme?.kind==='penguin'?egg(torso,theme.accent,0,.92,front(.92,0)+.05,.114,.047,.08):egg(torso,mouth,0,.91,front(.91,0)+.014,.126,.010,.019);
+ const neutral=isXu?new head.constructor():theme?.kind==='penguin'?egg(torso,theme.accent,0,.92,front(.92,0)+.05,.114,.047,.08):egg(torso,mouth,0,.91,front(.91,0)+.014,.126,.010,.019);
  const grin=new head.constructor();torso.add(grin);grin.position.set(0,.915,front(.915,0)+.037);grin.visible=false;grin.userData.orchidLaughFace=true;
  egg(grin,mouth,0,0,0,.205,.158,.053);
  egg(grin,0x251918,0,.002,.022,.182,.137,.040);
  egg(grin,0xfff3d1,0,.083,.055,.121,.026,.014);
  egg(grin,0xb45b53,0,-.081,.052,.100,.037,.012);
  function updateExpression(){
+  if(isXu){const t=performance.now()-cryStart,fallen=actorSide===0&&t>=0&&t<3000;xuFace.visible=!fallen;xuMosaic.visible=fallen;grin.visible=false;return}
   const k=laughAmount(),open=k>.025;
   neutral.visible=!open;grin.visible=open;grin.scale.set(1,.08+.92*k,1);
   for(const {eye,pupil,shine,closed} of eyeSets){

@@ -205,7 +205,16 @@ function model(scene,side){
   }
  }
 }
+function smoothOrchidShot(previous,next,ms,reduce=false){
+ if(!previous||reduce)return {...next};
+ const dt=Math.max(0,Math.min(50,ms||16.7))/1000;
+ const blend=1-Math.exp(-dt/0.40),clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+ const angleDiff=Math.atan2(Math.sin(next.angle-previous.angle),Math.cos(next.angle-previous.angle));
+ const move=(a,b,max)=>a+clamp((b-a)*blend,-max*dt,max*dt);
+ return {...next,angle:previous.angle+clamp(angleDiff*blend,-1.8*dt,1.8*dt),height:move(previous.height,next.height,3.5),target:move(previous.target,next.target,1.5),elevation:move(previous.elevation,next.elevation,2.1)};
+}
 function cameraCue(beat,options={},aspect=1,blocked=false){
+ if(!blocked&&options.slideClose?.(beat))return {kind:'close',angle:.045*Math.sin(beat*.35),height:Math.max(1.55,1.65/aspect),target:2.94-.11*(.5+.5*Math.cos(beat*Math.PI*2)),elevation:.12,turn:0,glance:0};
  const b=Math.max(0,Math.min(127.999,Number(beat)||0)), song=Number(options.song)||0;
  const side=song%2?-1:1, bpm=Number(options.bpm)||130, wave=options.wave||[];
  const clamp=(v,a=0,z=1)=>Math.max(a,Math.min(z,v));
@@ -309,7 +318,7 @@ export function stage(container,options={}){
  lightLayer.className='concert-lights';lightLayer.setAttribute('aria-hidden','true')
  lightLayer.innerHTML='<i class="concert-beam beam-left"></i><i class="concert-beam beam-right"></i><i class="concert-beam beam-center"></i><i class="concert-pool"></i><i class="concert-spot"></i>'
  container.append(lightLayer,effects,renderer.domElement)
- let w,h,spread,scaleApplied=0,lastFrame=0,lastFx=-Infinity,lastFxZone=-1,lastFxSteady=null,lastLight=-Infinity,lastLightSignature=''
+ let smoothShot=null,shotClock=0,w,h,spread,scaleApplied=0,lastFrame=0,lastFx=-Infinity,lastFxZone=-1,lastFxSteady=null,lastLight=-Infinity,lastLightSignature=''
  const maxScale=Math.min(devicePixelRatio||1,1.5),minScale=Math.min(maxScale,.8)
  const quality={scale:Math.min(maxScale,1.2),avg:16.7,slow:0,fast:0}
  const cssCache=new Map()
@@ -329,7 +338,8 @@ export function stage(container,options={}){
   const fixed=reduce||options.enabled?.()===false
   const down=(slip?.downAge??10)<3
   const baseShot=cameraCue(beat,options,w/h,fixed||down)
-  const shot=window.orchidWardrobe?.frameShot?.(baseShot,w/h,spread)||baseShot
+  const desiredShot=window.orchidWardrobe?.frameShot?.(baseShot,w/h,spread)||baseShot
+  const shot=smoothShot=smoothOrchidShot(smoothShot,desiredShot,frameNow-shotClock,reduce);shotClock=frameNow
   const width=shot.height*w/h, radius=12
   // Actual 3D camera position, not a CSS rotation of the canvas.
   cam.position.set(Math.sin(shot.angle)*radius,shot.target+shot.elevation,Math.cos(shot.angle)*radius)
