@@ -54,92 +54,68 @@ function milkfrog({torso,head,legs,arms},egg){
  egg(torso,mouth,0,.91,front(.91,0)+.014,.126,.010,.019);
  const updates=[],owned=[shell.geometry,material];
  root.userData.orchidDispose=()=>owned.forEach(resource=>resource.dispose());
- function limb(first,second,tip,radius,kind,s){
+ function limb(first,second,tip,size,kind,s){
   first.clear();second.clear();tip.clear();
-  const skin=egg(root,yellow,0,0,0,1,1,1);skin.geometry=new Sphere(1,20,24);owned.push(skin.geometry);skin.frustumCulled=false;
-  const end=new tip.constructor();root.add(end);
-  if(kind==='leg')egg(end,olive,0,-.018,.105,.205,.117,.293);
-  else{egg(end,olive,0,.070,.012,.119,.146,.085);egg(end,olive,-s*.076,.045,.025,.062,.079,.067)}
-  const p=skin.geometry.attributes.position,rest=Float32Array.from(p.array);
+  // A single continuous fabric mesh runs from the hidden attachment to the
+  // rounded fingertip or toe. No individual elbow, knee, glove or shoe meshes.
+  const skin=egg(root,yellow,0,0,0,1,1,1);
+  skin.geometry=new Sphere(1,28,40);owned.push(skin.geometry);skin.frustumCulled=false;
+  const fabric=skin.material.clone();fabric.color.setHex(0xffffff);fabric.vertexColors=true;fabric.roughness=1;skin.material=fabric;owned.push(fabric);
+  const p=skin.geometry.attributes.position,rest=Float32Array.from(p.array),col=new Float32Array(p.count*3),gold=base.clone().setHex(yellow),glove=base.clone().setHex(olive);
   const v=()=>first.position.clone().set(0,0,0);
-  const a=v(),b=v(),c=v(),before=v(),after=v(),tangent=v(),axisX=v(),axisZ=v(),ref=v(),local=v(),anchor=v(),inverse=body.quaternion.clone();
-  const armPose=p=>{toLocal(p);return {angle:clamp(Math.atan2(local.z/depth,Math.max(.18,s*local.x)),-.32,.91),y:clamp(local.y,-.38,.89)}};
-  const smoothRadius=(y,pad)=>Math.max(radiusY(y-pad),radiusY(y-pad*.5),radiusY(y),radiusY(y+pad*.5),radiusY(y+pad)) + pad/depth;
+  const a=v(),b=v(),c=v(),d=v(),tangent=v(),axisX=v(),axisZ=v(),prevAxis=v(),local=v(),toe=v(),ankle=v(),inverse=body.quaternion.clone();
   const ringsMap=new Map();
   for(let i=0;i<p.count;i++){
    const t=clamp((rest[i*3+1]+1)/2),key=Math.round(t*100000);
    if(!ringsMap.has(key))ringsMap.set(key,{t,ids:[],center:v()});ringsMap.get(key).ids.push(i);
+   const k=smooth((t-(kind==='arm'?.76:.78))/.15);
+   col[3*i]=gold.r+(glove.r-gold.r)*k;col[3*i+1]=gold.g+(glove.g-gold.g)*k;col[3*i+2]=gold.b+(glove.b-gold.b)*k;
   }
+  skin.geometry.setAttribute('color',new p.constructor(col,3));
   const rings=[...ringsMap.values()].sort((a,b)=>a.t-b.t);
   function toLocal(point){return local.copy(point).sub(body.position).applyQuaternion(inverse)}
   function toRoot(point){return point.applyQuaternion(body.quaternion).add(body.position)}
-  function clearBody(point,padding,t){
-   toLocal(point);
-   // Each sleeve leaves its own side of the shell, never crosses through it.
-   const sideMin=kind==='arm'?.21:.24;
-   local.x=s*Math.max(sideMin,s*local.x);
-   if(kind==='leg'&&t>.20)local.y=Math.min(local.y,-.33-.10*t);
-   // Inflate the shell by the sleeve radius, including its rounded top/bottom.
-   const y=local.y,u=(y-mid)/height;
-   if(Math.abs(u)<1+padding/height){
-    const closest=clamp(u,-.999,.999);
-    const edge=radiusY(mid+height*closest);
-    const verticalGap=Math.max(0,Math.abs(y-mid)-height);
-    const extra=Math.sqrt(Math.max(0,padding*padding-verticalGap*verticalGap));
-    const required=edge+extra,rad=Math.hypot(local.x,local.z/depth);
-    if(rad<required&&rad>1e-6){
-     const scale=required/rad;local.x*=scale;local.z*=scale;
-    }
-   }
-   point.copy(local);toRoot(point);
-   // The standing stage is at y=0 in actor-local coordinates.
-   if(t>.1)point.y=Math.max(point.y,kind==='leg'?.105:.11+padding*.6);
-   return point;
-  }
-  function path(t,out){
-   if(t<.32)out.copy(a).lerp(before,t/.32);
-   else if(t>.68)out.copy(after).lerp(c,(t-.68)/.32);
-   else{const u=(t-.32)/.36,k=1-u;out.copy(before).multiplyScalar(k*k).addScaledVector(b,2*k*u).addScaledVector(after,u*u)}
+  function safeRadius(y,pad){return Math.max(radiusY(y-pad),radiusY(y-pad*.5),radiusY(y),radiusY(y+pad*.5),radiusY(y+pad))+pad/depth}
+  function armPose(point){toLocal(point);return {angle:clamp(Math.atan2(local.z/depth,Math.max(.18,s*local.x)),-.15,.96),y:clamp(local.y,-.40,.31)}}
+  function cubic(t,out){const k=1-t;out.copy(a).multiplyScalar(k*k*k).addScaledVector(b,3*k*k*t).addScaledVector(c,3*k*t*t).addScaledVector(d,t*t*t)}
+  function profile(t){
+   // Broad sleeves with gradual taper: no abrupt joint bulges, cuffs or separate hands.
+   const cap=Math.sqrt(Math.max(0,1-Math.pow(2*t-1,10)));
+   return size*cap*(kind==='arm'?1.04-.31*t:1.04-.46*t+.16*Math.exp(-((t-.87)**2)/.012));
   }
   updates.push(()=>{
    inverse.copy(body.quaternion).invert();
-   // Anchor arms to the side of the actual costume and legs to its lower edge.
-   const ay=kind==='arm'?.68:-.44,ax=kind==='arm'?radiusY(ay)*.92:.34;
-   anchor.set(s*ax,ay,.025);a.copy(anchor);toRoot(a);
-   b.copy(second.position);c.copy(tip.position);
-   clearBody(b,radius*.90,.5);clearBody(c,kind==='arm'?.20:.19,1);
-   if(kind==='leg'){
-    c.y=Math.max(.14,c.y);
-    c.x=s*Math.max(.29,s*c.x);
-   }
-   before.copy(a).lerp(b,.68);after.copy(b).lerp(c,.32);
-   const elbowPose=kind==='arm'?armPose(second.position):null,handPose=kind==='arm'?armPose(tip.position):null;
-   for(const ring of rings){
-    const {t,center}=ring;path(t,center);
-    const taper=kind==='leg'?1.05-.43*t:1.03-.28*t;
-    const cap=Math.sqrt(Math.max(0,1-Math.pow(2*t-1,8)));
-    ring.rad=radius*taper*cap;
-    if(kind==='arm'){
-     // Surface-following sleeves: keep the entire tube and mitten outside the torso.
-     const k=smooth(t),midBend=4*t*(1-t),angle=handPose.angle*k+(.55*elbowPose.angle-.275*handPose.angle)*midBend;
-     const y=.68+(handPose.y-.68)*k+(.50*elbowPose.y-.25*(.68+handPose.y))*midBend;
-     const pad=(ring.rad+.07)*smooth(t/.16)+.27*smooth((t-.67)/.33);
-     const rr=t===0?radiusY(y)*.92:smoothRadius(y,pad);
+   if(kind==='arm'){
+    const hand=armPose(tip.position),elbow=armPose(second.position);
+    const angleEnd=clamp(hand.angle*.75+elbow.angle*.25,-.15,.96),yEnd=clamp(hand.y*.78+elbow.y*.22-.08,-.46,.24);
+    for(const ring of rings){
+     const {t,center}=ring;ring.rad=profile(t);
+     const angle=angleEnd*smooth(t),y=.72+(yEnd-.72)*t;
+     const pad=ring.rad+.045;
+     const surface=safeRadius(y,pad);
+     // The upper sleeve is sewn into the suit; the remaining fabric follows
+     // the inflated outer surface, never taking a chord through the belly.
+     const join=smooth(t/.23),rr=radiusY(y)*.77*(1-join)+surface*join;
      center.set(s*rr*Math.cos(angle),y,depth*rr*Math.sin(angle)+.025);toRoot(center);
-    }else if(t>0)clearBody(center,(ring.rad+.028)*smooth(t/.24),t);
+    }
+   }else{
+    a.set(s*.335,-.32,.025);toRoot(a);
+    ankle.copy(tip.position);ankle.x=s*Math.max(.30,s*ankle.x);ankle.y=Math.max(.17,ankle.y);
+    toe.set(0,0,.28).applyQuaternion(tip.quaternion);d.copy(ankle).add(toe);d.x=s*Math.max(.30,s*d.x);d.y=Math.max(.17,d.y);
+    b.copy(a).lerp(second.position,.60);b.x=s*Math.max(.31,s*b.x);b.y=Math.max(.21,b.y);
+    c.copy(ankle);c.y=Math.max(.17,c.y+.04);
+    for(const ring of rings){const {t,center}=ring;ring.rad=profile(t);cubic(t,center);center.y=Math.max(ring.rad+.025,center.y)}
    }
-   end.position.copy(rings[rings.length-1].center);
-   if(kind==='leg')end.quaternion.copy(tip.quaternion);
-   else{
-    tangent.copy(end.position).sub(rings[rings.length-3].center);
-    if(tangent.lengthSq()>1e-8){ref.set(0,1,0);end.quaternion.setFromUnitVectors(ref,tangent.normalize())}else end.quaternion.copy(tip.quaternion);
-   }
+   // Parallel transport the cross-section so it cannot flip at the elbow or knee.
+   prevAxis.set(0,0,0);
    for(let j=0;j<rings.length;j++){
     const {center,ids,t,rad}=rings[j];
     tangent.copy(rings[Math.min(j+1,rings.length-1)].center).sub(rings[Math.max(j-1,0)].center);
-    if(tangent.lengthSq()<1e-8)tangent.set(0,-1,0);tangent.normalize();
-    ref.set(0,0,1);if(Math.abs(tangent.z)>.94)ref.set(1,0,0);
-    axisX.crossVectors(tangent,ref).normalize();axisZ.crossVectors(axisX,tangent).normalize();
+    if(tangent.lengthSq()<1e-10)tangent.set(0,-1,0);tangent.normalize();
+    if(j===0){axisX.set(1,0,0);if(Math.abs(tangent.x)>.90)axisX.set(0,0,1)}else axisX.copy(prevAxis);
+    axisX.addScaledVector(tangent,-axisX.dot(tangent));
+    if(axisX.lengthSq()<1e-10){axisX.set(0,0,1);axisX.addScaledVector(tangent,-axisX.dot(tangent))}
+    axisX.normalize();prevAxis.copy(axisX);axisZ.crossVectors(axisX,tangent).normalize();
     const denom=Math.sqrt(Math.max(0,1-(2*t-1)**2));
     for(const i of ids){
      const x=denom>1e-6?rest[i*3]/denom*rad:0,z=denom>1e-6?rest[i*3+2]/denom*rad:0;
@@ -147,6 +123,17 @@ function milkfrog({torso,head,legs,arms},egg){
     }
    }
    p.needsUpdate=true;skin.geometry.computeVertexNormals();
+   // Sphere UVs duplicate the seam. Average their normals to remove the
+   // artificial seam highlight, including the rounded tips.
+   const normal=skin.geometry.attributes.normal;
+   for(const {ids} of rings){
+    const firstId=ids[0],lastId=ids[ids.length-1];
+    if(ids.length<2)continue;
+    if(firstId===lastId)continue;
+    const nx=normal.getX(firstId)+normal.getX(lastId),ny=normal.getY(firstId)+normal.getY(lastId),nz=normal.getZ(firstId)+normal.getZ(lastId),len=Math.hypot(nx,ny,nz)||1;
+    normal.setXYZ(firstId,nx/len,ny/len,nz/len);normal.setXYZ(lastId,nx/len,ny/len,nz/len);
+   }
+   normal.needsUpdate=true;
   });
  }
  for(const {s,thigh,calf,shoe} of legs)limb(thigh,calf,shoe,.275,'leg',s);
