@@ -43,18 +43,21 @@
   try{if(el.open)el.close()}catch{}
   el.remove();
  }
- function show(proceed,goHome){
+ function show(proceed,goHome,resuming=false){
   if(active)return true;
   const offer=controller.next();if(!offer)return false;
   const el=document.createElement('dialog');if(typeof el.showModal!=='function')return false;
   el.id='orchid-sponsor';el.setAttribute('aria-labelledby','orchid-sponsor-title');
   el.style.setProperty('--sponsor-accent',offer.color);
-  el.innerHTML='<div class="sponsor-inner"><div class="sponsor-kicker"><span class="sponsor-dot"></span> ORCHID</div><div class="sponsor-symbol" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none"><rect x="9" y="12" width="30" height="24" rx="7" stroke="currentColor" stroke-width="2.2"/><path d="M21 19l9 5-9 5z" fill="currentColor"/></svg></div><h2 id="orchid-sponsor-title">贊助廣告</h2><div class="sponsor-ad-content"><a class="sponsor-offer" target="_blank" rel="sponsored noopener">開啟廣告連結並繼續 ↗</a><div class="sponsor-disclosure">外部購物網站 · 分潤連結<br>開啟後可繼續遊戲，無須購買；若不接受，請返回主畫面。</div><small class="sponsor-click-status" role="status" aria-live="polite" hidden></small><div class="sponsor-count" hidden><strong aria-hidden="true">3</strong><small>準備繼續遊戲</small><div class="sponsor-progress"><i></i></div></div></div><button class="sponsor-home" type="button">回到主畫面</button></div>';
+  el.innerHTML='<div class="sponsor-inner"><div class="sponsor-kicker"><span class="sponsor-dot"></span> ORCHID</div><div class="sponsor-symbol" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none"><rect x="9" y="12" width="30" height="24" rx="7" stroke="currentColor" stroke-width="2.2"/><path d="M21 19l9 5-9 5z" fill="currentColor"/></svg></div><h2 id="orchid-sponsor-title">贊助廣告</h2><div class="sponsor-ad-content"><a class="sponsor-offer" target="_blank" rel="sponsored noopener">開啟廣告連結並繼續 ↗</a><div class="sponsor-disclosure">外部購物網站 · 分潤連結<br>開啟後可繼續遊戲，無須購買；若不接受，請返回主畫面。</div><small class="sponsor-click-status" role="status" aria-live="polite" hidden></small><div class="sponsor-count" hidden><strong aria-hidden="true">3</strong><small>準備繼續遊戲</small><div class="sponsor-progress"><i></i></div></div></div><button class="sponsor-continue sponsor-confirm" type="button" hidden disabled></button><button class="sponsor-home" type="button">回到主畫面</button></div>';
   const link=el.querySelector('.sponsor-offer');link.href=offer.url;
   link.setAttribute('aria-label','開啟'+offer.name+'分潤廣告連結（新分頁），並繼續遊戲');
   const status=el.querySelector('.sponsor-click-status');
   const count=el.querySelector('.sponsor-count'),number=count.querySelector('strong'),bar=count.querySelector('.sponsor-progress i');
-  let clicked=false,elapsed=0,last=null,armed=false;
+  const confirm=el.querySelector('.sponsor-confirm');
+  confirm.textContent=resuming?'繼續遊戲':'開始遊戲';
+  let clicked=false,elapsed=0,last=null,armed=false,ready=false;
+  confirm.onclick=()=>{if(active!==el||!ready||confirm.disabled||document.hidden)return;confirm.disabled=true;closeActive();proceed()};
   function exit(){if(active!==el)return;closeActive();goHome?.()}
   function pauseClock(){
    last=null;
@@ -62,7 +65,7 @@
   }
   function tick(){
    timer=null;
-   if(active!==el||!clicked||!armed)return;
+   if(active!==el||!clicked||!armed||ready)return;
    if(document.hidden){last=null;return}
    const now=performance.now();
    if(last!==null)elapsed+=Math.min(250,Math.max(0,now-last));
@@ -70,11 +73,11 @@
    const remain=Math.max(0,3000-elapsed),digit=Math.max(1,Math.ceil(remain/1000));
    if(number.textContent!==String(digit)){number.textContent=String(digit);status.textContent=digit+' 秒後繼續遊戲'}
    bar.style.width=Math.min(100,elapsed/30)+'%';
-   if(remain<=0){closeActive();proceed();return}
+   if(remain<=0){ready=true;number.textContent='✓';status.textContent='倒數完成，請按下'+confirm.textContent+'。';count.querySelector('small').textContent='準備完成';confirm.hidden=false;confirm.disabled=false;return}
    timer=setTimeout(tick,80);
   }
   function resumeWhenVisible(){
-   if(active!==el||!clicked||!armed)return;
+   if(active!==el||!clicked||!armed||ready)return;
    if(document.hidden){pauseClock();return}
    if(timer===null){last=null;status.textContent=Math.max(1,Math.ceil((3000-elapsed)/1000))+' 秒後繼續遊戲';tick()}
   }
@@ -100,7 +103,7 @@
  }
  window.orchidSponsors={
   beforeStart:(proceed,goHome)=>controller.needsStart()?show(proceed,goHome):false,
-  beforeResume:(proceed,goHome)=>needsResume?show(proceed,goHome):false,
+  beforeResume:(proceed,goHome)=>needsResume?show(proceed,goHome,true):false,
   markPaused:()=>{needsResume=true},
   clearPause:()=>{needsResume=false},
   recordStart:()=>{needsResume=false;controller.recordStart()},
