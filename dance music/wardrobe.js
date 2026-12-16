@@ -10,7 +10,7 @@ const themes={
  space:{name:'星際布偶',base:0xaaa0c7,belly:0xe8e3f5,tip:0x756d99,eye:0x9bd6d6,accent:0xf3d598}
 };
 function portraitArt(id,name){
- return '<span class="costume-studio" data-look="'+id+'"><img class="costume-portrait" src="'+(id==='milkfrog'?'milkfrog-preview.webp?v=cutout1':id+'-portrait.webp?v=studio2')+'" alt="'+name+'" decoding="async"></span>';
+ return '<span class="costume-studio" data-look="'+id+'"><img class="costume-portrait" src="'+(id==='milkfrog'?'milkfrog-preview.webp?v=cutout1':id+'-portrait.webp?v='+(id==='dailuwei'?'skin1':'studio2'))+'" alt="'+name+'" decoding="async"></span>';
 }
 const catalog={
  default:{name:'經典套裝',art:portraitArt('default','經典套裝')},
@@ -726,7 +726,9 @@ function xuWeiniSculpt({torso,head,legs,arms,actorSide=0},egg){
 // Build in the same units as the stage (feet at 0, crown at 3.65).
 // The stage owns the skeleton. Keep its joint transforms intact and drive a
 // shorter articulated figure alongside it, including head turns and falls.
-function tailoredDancer({torso,head,arms,legs,actorSide},egg,id){
+const portraitImage=typeof Image==='function'?new Image():null;
+if(portraitImage)portraitImage.src='dailuwei-skin.webp?v=1';
+function tailoredDancer({torso,head,arms,legs,actorSide,makeTexture},egg,id){
  const ace=id==='ace',bron=id==='lebronbron',body=torso.parent,root=body.parent;
  torso.clear();head.clear();
  for(const a of arms){a.sleeve.clear();a.fore.clear();a.hand.clear()}
@@ -745,24 +747,51 @@ function tailoredDancer({torso,head,arms,legs,actorSide},egg,id){
  const Attribute=seed.geometry.attributes.position.constructor,tint=seed.material.color.clone();
  core.remove(seed);
  const batches=new Map(),materials=new Map();
+ let skinMap=null;
+ const fallbackParts=[],mappedParts=[];
  function batch(parent,rough=.8){
   const key=parent.id+'/'+rough;
   if(!batches.has(key))batches.set(key,{parent,rough,pos:[],index:[],rgb:[]});
   return batches.get(key)
  }
  function finish(){
-  for(const {parent,rough,pos,index,rgb} of batches.values()){
+  for(const {parent,rough,pos,index,rgb,uv} of batches.values()){
    const obj=egg(parent,white,0,0,0,1,1,1),geo=new Geometry(1,3,2);
    for(const key in geo.attributes)geo.deleteAttribute(key);
    geo.setIndex(index);
    geo.setAttribute('position',new Attribute(new Float32Array(pos),3));
    geo.setAttribute('color',new Attribute(new Float32Array(rgb),3));
    geo.computeVertexNormals();obj.geometry=geo;resources.push(geo);
-   if(!materials.has(rough)){
+   const finishKey=uv?'portrait':rough;
+   if(!materials.has(finishKey)){
     const m=obj.material.clone();m.vertexColors=true;m.roughness=rough;
-    materials.set(rough,m);resources.push(m)
+    materials.set(finishKey,m);resources.push(m)
    }
-   obj.material=materials.get(rough)
+   obj.material=materials.get(finishKey);
+   if(uv){
+    geo.setAttribute('uv',new Attribute(new Float32Array(uv),2));
+    obj.material.map=skinMap;
+    // Blend the cropped ends of the atlas into the skin of the chin
+    // and forehead. The middle band keeps the full skin microdetail.
+    obj.material.onBeforeCompile=shader=>{
+     const map='#include <map_fragment>';
+     shader.fragmentShader=shader.fragmentShader.replace(map,map+`
+
+      float row = 1.0 - vMapUv.y;
+      float panel = vMapUv.x * 3.0;
+      float edge = abs(fract(panel) - .5);
+      float temples = smoothstep(.29,.449,edge);
+      float jaw = smoothstep(.909, .993, row);
+      float hairStart = panel > 2.0 ? .038 : .072;
+      if (panel < 1.) hairStart += .043 * (1. - smoothstep(.15,.46,panel));
+      hairStart += .138 * temples;
+      float hairline = 1.0 - smoothstep(hairStart, hairStart+.061, row);
+      vec3 baseSkin = vec3(.675,.294,.182);
+      diffuseColor.rgb = mix(diffuseColor.rgb,baseSkin,max(jaw,hairline));
+     `)
+    };
+    mappedParts.push(obj)
+   }
   }
   batches.clear()
  }
@@ -906,8 +935,8 @@ function tailoredDancer({torso,head,arms,legs,actorSide},egg,id){
   const b=batch(skull,ace?.72:.42),col=ace?0x484955:0x17121d;
   const point=(a,t,extra=0)=>{
    const c=cos(a),front=smooth((c-(ace?.07:.486))/(ace?.82:.26));
-   const cut=ace?mix(2.03,1.016,front):mix(2.87,1.047,front);
-   const theta=t*(cut+.023*sin(5*a+.6)+.012*sin(27*a)+.008*cos(57*a));
+   const cut=ace?mix(2.03,1.016,front):mix(2.87,1.032,front);
+   const theta=t*(cut+(ace?1:.66)*(.023*sin(5*a+.6)+.012*sin(27*a)+.008*cos(57*a)));
    const phi=a+.073*(1-t)*sin(2*a+.8)+.047*(1-t);
    const wave=54*a+.4*sin(9*a)+.72*sin(3*t+4*a);
    const ends=smooth((t-.945)/.055);
@@ -915,7 +944,7 @@ function tailoredDancer({torso,head,arms,legs,actorSide},egg,id){
    const width=ace?pow(Math.max(0,sin(theta)),.79):sin(theta);
    const x=((ace?.613:.827)*width+r)*sin(phi);
    const y=(ace?3.054:2.892)+(ace?.594:.778)*cos(theta)+extra*cos(theta)+ends*.015;
-   const z=(ace?-.028:-.092)+((ace?.572:.803)*width+r)*cos(phi);
+   const z=(ace?-.028:-.071)+((ace?.572:.821)*width+r)*cos(phi);
    const shine=bell((theta-1.03+.055*sin(3*a))/.18);
    return [x,y,z,(.88+.23*sin(wave)+.15*cos(89*a+4*t)+.15*sin(115*a)+.28*shine)*(1-.47*ends)]
   };
@@ -990,9 +1019,72 @@ function tailoredDancer({torso,head,arms,legs,actorSide},egg,id){
    cord(b,0xa4c9ee,t=>mouth(t,0),t=>.012*sin(t*PI),28)
   }
  }
+ // Landmarks in the three 724-unit panels of the skin atlas. The expression
+ // controls the brow, lid, cheek, lip and jaw relief as well as the UVs.
+ function sculptFace(g,e,radii){
+  const smile=e===1,shock=e===2;
+  const center=[351,724+363,1448+366][e];
+  const rows=profile([
+   [2.134,721,590],[2.28,shock?715:687,610],
+   [2.52,[569,551,595][e],627],[2.75,[427,406,400][e],649],
+   [3.022,[216,213,205][e],685],[3.20,[101,101,90][e],680],
+   [3.33,[55,49,31][e],680],[3.605,33,620]
+  ]);
+  const b=batch(g,.77);
+  b.uv=[];
+  const faceWidth=actorSide?76:124,faceHeight=actorSide?74:128;
+  grid(b,white,faceWidth,faceHeight,(u,t)=>{
+   const y=mix(2.134,3.605,t),[w,d,z]=radii(y);
+   const angle=(u-.5)*PI,c=cos(angle),x=w*sin(angle),a=abs(x);
+   const side=x<0?-1:1;
+   const f=(cx,cy,rx,ry)=>bell((a-cx)/rx)*bell((y-cy)/ry);
+   const eyeY=3.022+side*[.013,.009,.006][e],eyeX=shock?.204:.223;
+   const browY=eyeY+[.127+.049*side,.134,.191][e]-.75*(a-.236)**2;
+   const brow=f(.218,browY,.177,.064),furrow=f(.048,3.15,.017,.084);
+   const socket=f(eyeX,eyeY,.174,.109),eye=f(eyeX,eyeY,.105,shock?.073:.045);
+   const lid=f(eyeX,eyeY+(shock?.071:.041),.11,.016);
+   const cheek=f(.336,smile?2.862:2.79,.179,.169);
+   const bag=f(eyeX,eyeY-.085,.147,.034);
+   const bridge=f(0,2.918,.075+.032*clamp((3-y)*4),.198);
+   const alar=smile?.134:.117;
+   const fold=bell((a-alar-.203*sin(clamp((2.865-y)*2.51)*1.49))/.023)*bell((y-2.604)/.21);
+   const tip=f(0,2.805,.109,.079),wing=f(alar,2.769,.062,.051);
+   const nostril=f(.088,2.754,.036,.019),septum=f(0,2.727,.034,.037);
+   const width=[.233,.282,.131][e],along=clamp(a/width);
+   const lipY=[2.52,2.531,2.469][e]+[-.019,.059,.002][e]*along**2;
+   const gap=[.002,.048,.091][e]*sqrt(1-along**2);
+   const lips=bell((y-lipY-gap-.025)/.024)+1.26*bell((y-lipY+gap+.034)/.031);
+   const mouth=(.022*lips-[.014,.046,.088][e]*bell((y-lipY)/(gap+.015)))*bell((a/width)**4);
+   const chin=f(0,shock?2.235:2.272,.205,.118),jowl=f(.346,2.423,.118,.136);
+   const dz=.047*brow-.01*furrow-.043*socket+.04*eye+.009*lid+.015*bag
+     +(smile?.075:.052)*cheek+.09*bridge+.116*tip+.091*wing+.026*septum
+     -.034*nostril-.017*fold+.041*f(.055,2.568,.203,.149)+mouth
+     +.051*chin+.034*jowl-.017*f(0,2.395,.145,.041);
+   // Limit the UV footprint at the temples and jaw, where hair and the
+   // neighbouring expression would otherwise bleed onto the turned face.
+   const [py,scale]=rows(y);
+   const raised=smooth((x+.16)/.32)*bell((y-3.186)/.151);
+   const leftLid=f(.228,3.003,.119,.049);
+   const innerBrow=f(.104,3.114,.139,.076);
+   const corner=f(.23,2.506,.093,.084);
+   const row=e===0?py-12*raised+10*innerBrow-12*corner+
+    (x<0?leftLid*(234*(y-3.003)+4):0):py;
+   const px=a*scale;
+   const limit=338-74*smooth((2.58-y)/.36)-42*smooth((y-3.13)/.175);
+   const edge=limit-54;
+   const offset=px<edge?px:edge+54*Math.tanh((px-edge)/54);
+   b.uv.push((center+side*offset)/2172,1-row/724);
+   const shade=1.19-.29*smooth((y-3.16)/.14)-.074*furrow-.06*fold-.11*smooth((2.29-y)/.14);
+   return [x,y,z+d*c+smooth(c*2.5)*dz,shade]
+  });
+ }
  function portrait(){
-  const radii=profile([[2.134,.002,.004,.272],[2.156,.14,.165,.271],[2.233,.299,.322,.185],
-   [2.383,.447,.448,.096],[2.576,.522,.526,.063],[2.837,.574,.593,.031],
+  if(makeTexture&&portraitImage){
+   skinMap=makeTexture(portraitImage);skinMap.colorSpace='srgb';
+   resources.push(skinMap)
+  }
+  const radii=profile([[2.134,.002,.004,.266],[2.156,.16,.18,.259],[2.233,.325,.346,.179],
+   [2.383,.466,.483,.09],[2.576,.536,.539,.063],[2.837,.58,.588,.031],
    [3.095,.566,.601,.016],[3.292,.53,.558,.015],[3.475,.4,.41,0],[3.605,.001,.001,0]]);
   for(const s of sides){
    oval(face,0xdc9270,.553*s,2.677,.065,.094,.132,.074,s*.19,20);
@@ -1005,7 +1097,14 @@ function tailoredDancer({torso,head,arms,legs,actorSide},egg,id){
    return [w*cos(PI*u),y,z-d*sin(PI*u)]
   });
   for(let e=0;e<(actorSide?1:3);e++){
-   const g=group(skull),b=batch(g);expressions.push(g);
+   const g=group(skull);expressions.push(g);
+   if(skinMap){
+    sculptFace(g,e,radii);
+    if(portraitImage.naturalWidth)continue
+   }
+   // Keep the procedural features visible on slow or offline connections.
+   const fallback=group(g),b=batch(fallback);
+   fallbackParts.push(fallback);
    const smile=e===1,wow=e===2,span=[.238,.329,.148][e],lipY=[2.538,2.512,2.477][e];
    const lip=x=>lipY+[ -.051,.061,.006 ][e]*(x/span)**2+.007*sin(x*10);
    const gap=x=>[.001,.062,.128][e]*sqrt(Math.max(0,1-(x/span)**2));
@@ -1353,7 +1452,22 @@ function tailoredDancer({torso,head,arms,legs,actorSide},egg,id){
  }
  const project=(x,y,z)=>V(x,y-rest,z).applyQuaternion(core.quaternion).add(origin);
  const original=root.updateMatrixWorld;
- root.userData.orchidDispose=()=>resources.forEach(r=>r.dispose());
+ const showSkin=()=>{
+  skinMap.needsUpdate=true;
+  for(const o of mappedParts)o.visible=true;
+  for(const o of fallbackParts)o.visible=false
+ };
+ if(skinMap){
+  if(portraitImage.naturalWidth)showSkin();
+  else{
+   for(const o of mappedParts)o.visible=false;
+   portraitImage.addEventListener('load',showSkin,{once:true})
+  }
+ }
+ root.userData.orchidDispose=()=>{
+  if(skinMap)portraitImage.removeEventListener('load',showSkin);
+  resources.forEach(r=>r.dispose())
+ };
  root.updateMatrixWorld=function(force){
   const elapsed=performance.now()-cryStart;
   const expression=actorSide!==0?0:elapsed>=0&&elapsed<1600?2:laughAmount()>.12?1:0;
