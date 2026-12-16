@@ -69,3 +69,22 @@
 .wardrobe-items [data-outfit=banana] .wardrobe-art{background:#faf8f7;overflow:hidden}.wardrobe-art .banana-photo{image-rendering:auto;object-fit:contain;display:block;width:100%;height:100%}
 
 .wardrobe-items [data-outfit=banana] .wardrobe-art svg.banana-photo{width:100%;height:100%;max-height:150px;overflow:visible;display:block}
+
+/* Progressive outfit art: a persistent preview underneath a center-out sharp layer. */
+.costume-studio{isolation:isolate}
+.costume-studio .costume-portrait{opacity:0}
+.costume-studio::before{content:"";position:absolute;inset:5%;width:90%;height:90%;aspect-ratio:auto;clip-path:none;background:var(--portrait-thumb) center/contain no-repeat;filter:blur(8px);opacity:.95;z-index:1;transition:opacity .25s ease;pointer-events:none}
+.costume-studio.portrait-ready::before{opacity:0}
+.costume-studio img.costume-portrait.portrait-base{opacity:1;filter:blur(8px);z-index:2}
+.costume-studio img.costume-portrait.portrait-sharp{opacity:1;filter:drop-shadow(0 3px 2px #29214225);z-index:3;clip-path:circle(0% at 50% 50%)}
+.costume-studio.portrait-reveal img.portrait-sharp{animation:portrait-center-reveal .85s cubic-bezier(.22,.65,.26,1) forwards}
+.costume-studio.portrait-complete img.portrait-sharp{clip-path:none;animation:none}
+.costume-studio.portrait-complete img.portrait-base{opacity:0}
+.wardrobe-art,.shop-art{position:relative;overflow:hidden}
+.wardrobe-art>svg:not(.portrait-sharp),.shop-art>svg:not(.portrait-sharp){filter:blur(7px)}
+.wardrobe-art>svg.portrait-sharp,.shop-art>svg.portrait-sharp{position:absolute;inset:0;margin:auto;filter:none;clip-path:circle(0% at 50% 50%);pointer-events:none}
+.wardrobe-art.portrait-reveal>svg.portrait-sharp,.shop-art.portrait-reveal>svg.portrait-sharp{animation:portrait-center-reveal .85s cubic-bezier(.22,.65,.26,1) forwards}
+.wardrobe-art.portrait-complete>svg.portrait-sharp,.shop-art.portrait-complete>svg.portrait-sharp{clip-path:none;animation:none}
+.wardrobe-art.portrait-complete>svg:not(.portrait-sharp),.shop-art.portrait-complete>svg:not(.portrait-sharp){opacity:0}
+@keyframes portrait-center-reveal{from{clip-path:circle(0% at 50% 50%)}to{clip-path:circle(75% at 50% 50%)}}
+@media(prefers-reduced-motion:reduce){.costume-studio.portrait-reveal img.portrait-sharp,.wardrobe-art.portrait-reveal>svg.portrait-sharp,.shop-art.portrait-reveal>svg.portrait-sharp{animation-duration:.01s}}
