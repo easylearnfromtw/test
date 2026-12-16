@@ -61,3 +61,9 @@ JavaScript 語法已檢查；未進行此次版本的真實瀏覽器及 WebGL sh
 - Mobile detail tiers HIGH/BALANCED/ECO; automatic resolution/detail reduction, frustum culling of dynamic entities, reusable vertex buffer capacity, deadline-based 45 FPS pacing. Performance targets, not measured iPhone FPS.
 - Residential Buildings 001 and 003 converted locally into `exodus_residential_v1.json`, 7,115 triangles total, original UV/normals, 2048×1024 atlas. User confirmed building-material authorization; binary asset pack is supplied separately, not embedded in public repo. Import from graphics settings or `?qa=buildings`; local storage persistence is best effort. Buildings have collision boxes; static baked shadows do not include newly imported models. GL texture decoding and physical device QA remain pending.
 - Tests: 285 mock assertions in four rendering/fallback environments. Run `node tests/visual-regression.cjs`. No claim of real GPU or AAA visual validation.
+
+## V1.1 — AFTERLIGHT
+- Vendored Khronos PBR Neutral tone mapper and Apache-2.0 license; blended into the legacy color pipeline for highlight rolloff. Not full HDR/PBR.
+- Bounded GGX-style highlights on reflective surfaces and wet asphalt, weighted 9-tap PCF on high quality, 4-tap balanced, 1-tap eco; derivative-filtered asphalt/cracks and nearby ground grain; rain mist and horizon haze.
+- Adaptive recovery restores detail before raising resolution. Existing gameplay, mobile quality tiers and Canvas fallback unchanged. See [third-party notices](third_party/khronos-tone-mapping/NOTICE.md).
+- This release requires real GPU/browser and device verification; no measured FPS or AAA claim. Asset packs remain separate; no new external binary models installed.
