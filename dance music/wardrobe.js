@@ -575,11 +575,11 @@ function xuWeiniSculpt({torso,head,legs,arms,actorSide=0},egg){
  const body=torso.parent,root=body.parent;torso.clear();head.clear();torso.scale.set(1,1,1);
  for(const a of arms){a.sleeve.clear();a.fore.clear();a.hand.clear()}
  for(const l of legs){l.thigh.clear();l.calf.clear();l.shoe.clear()}
- const GOLD=0xf6b522,RED=0xd93637,HAIR=0x222127,INK=0x292027;
+ const GOLD=0xffbd25,RED=0xd93637,HAIR=0x252227,INK=0x242026;
  const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),mix=(a,b,t)=>a+(b-a)*t,smooth=x=>{x=clamp(x);return x*x*(3-2*x)};
  const v=(x=0,y=0,z=0)=>body.position.clone().set(x,y,z),res=[],floor=[];
  const seed=egg(torso,GOLD,0,0,0,1,1,1),Sphere=seed.geometry.constructor,Attr=seed.geometry.attributes.position.constructor,base=seed.material.color.clone();torso.remove(seed);
- const C=n=>base.clone().setHex(n),gold=C(GOLD),red=C(RED),cream=C(0xffc94f),dark=C(0xb7252d);
+ const C=n=>base.clone().setHex(n),gold=C(GOLD),red=C(RED),cream=C(0xffd16b),dark=C(0xb7252d);
  const group=p=>{const g=new head.constructor();p.add(g);return g};
  function volume(v,i){let s=0;for(let j=0;j<i.length;j+=3){const a=3*i[j],b=3*i[j+1],c=3*i[j+2];s+=(v[a]*(v[b+1]*v[c+2]-v[b+2]*v[c+1])+v[a+1]*(v[b+2]*v[c]-v[b]*v[c+2])+v[a+2]*(v[b]*v[c+1]-v[b+1]*v[c]))/6}return s}
  function mesh(parent,col,verts,ids,colors=null,rough=.74,closed=false){
@@ -589,6 +589,7 @@ function xuWeiniSculpt({torso,head,legs,arms,actorSide=0},egg){
   g.setIndex(ids);g.setAttribute('position',new Attr(new Float32Array(verts),3));
   if(colors)g.setAttribute('color',new Attr(new Float32Array(colors),3));
   g.computeVertexNormals();o.geometry=g;o.material=o.material.clone();o.material.roughness=rough;
+  if(o.material.emissive){o.material.emissive.setHex(col===HAIR?0x15141a:col===RED?0x662023:col===GOLD?0x5e3e08:0x141217);o.material.emissiveIntensity=col===HAIR?.18:.13}
   if(colors){o.material.color.setHex(0xffffff);o.material.vertexColors=true}
   if(!closed)o.material.side=2;
   res.push(g,o.material);return o
@@ -605,32 +606,36 @@ function xuWeiniSculpt({torso,head,legs,arms,actorSide=0},egg){
  function bodyPoint(x,y,z){const r=radius(y);return [r[0]*x,.015+.83*y,r[1]*z+.055*(1-y*y)]}
  const belly=globe(torso,GOLD,bodyPoint,64,42,(x,y,z)=>gold.clone().lerp(cream,.075*Math.max(0,z)),.68);belly.userData.orchidXuBody=true;
  function torsoR(y){const u=clamp((y-.015)/.83,-.999,.999),r=radius(u),t=Math.sqrt(1-u*u);return [r[0]*t,r[1]*t,.055*(1-u*u)]}
- const prof=[[.10,.008],[.135,.019],[.17,.032],[.21,.034],[.29,.035],[.41,.036],[.54,.045],[.65,.051],[.74,.055],[.81,.05],[.86,.035],[.895,.012]],M=80,sv=[],si=[],sc=[];
+ const prof=[[.18,.005],[.205,.017],[.24,.025],[.28,.026],[.36,.035],[.44,.038],[.55,.048],[.65,.060],[.73,.061],[.80,.055],[.85,.035],[.895,.012]],M=80,sv=[],si=[],sc=[];
  for(let i=0;i<prof.length;i++){const [y,d]=prof[i],r=torsoR(Math.min(y,.812)),t=i/(prof.length-1);
-  for(let j=0;j<M;j++){const a=j*2*Math.PI/M,fold=.009*Math.cos(5*a+4*t)*Math.sin(Math.PI*t)*Math.max(0,Math.sin(a));sv.push(Math.cos(a)*Math.max(.25,r[0]+d+fold),y+.012*Math.sin(a)*Math.sin(Math.PI*t),Math.sin(a)*Math.max(.23,r[1]+d+fold)+r[2]);const q=red.clone().lerp(dark,i<2||i>prof.length-3?.12:.03);sc.push(q.r,q.g,q.b)}}
+  for(let j=0;j<M;j++){const a=j*2*Math.PI/M,fold=.014*Math.cos(5*a+4*t)*Math.sin(Math.PI*t)*Math.max(0,Math.sin(a));sv.push(Math.cos(a)*Math.max(.25,r[0]+d+fold),y+.012*Math.sin(a)*Math.sin(Math.PI*t),Math.sin(a)*Math.max(.23,r[1]+d+fold)+r[2]);const q=red.clone().lerp(dark,i<2||i>prof.length-3?.12:.03);sc.push(q.r,q.g,q.b)}}
  for(let i=0;i<prof.length-1;i++)for(let j=0;j<M;j++){const a=i*M+j,b=i*M+(j+1)%M,c=a+M,d=b+M;si.push(a,c,b,b,c,d)}
  for(const i of [0,prof.length-1]){const o=sv.length/3;sv.push(0,prof[i][0],0);sc.push(red.r,red.g,red.b);for(let j=0;j<M;j++){const a=i*M+j,b=i*M+(j+1)%M;si.push(...(i===0?[o,a,b]:[o,b,a]))}}
  const shirt=mesh(torso,RED,sv,si,sc,.88,true);shirt.userData.orchidXuShirt=true;
  function ring(y,rx,rz,r,offset){const vs=[],ids=[],A=72,B=12;for(let i=0;i<A;i++){const a=i*2*Math.PI/A;for(let j=0;j<B;j++){const b=j*2*Math.PI/B,q=r*Math.cos(b);vs.push((rx+q)*Math.cos(a),y+r*Math.sin(b),offset+(rz+q)*Math.sin(a))}}for(let i=0;i<A;i++)for(let j=0;j<B;j++){const a=i*B+j,b=i*B+(j+1)%B,c=((i+1)%A)*B+j,d=((i+1)%A)*B+(j+1)%B;ids.push(a,b,c,b,d,c)}return mesh(torso,0xce3035,vs,ids,null,.85,true)}
- const rr=torsoR(.17);ring(.17,rr[0]+.025,rr[1]+.025,.023,rr[2]);ring(.862,.285,.255,.036,.02);
+ const rr=torsoR(.235);ring(.235,rr[0]+.021,rr[1]+.021,.026,rr[2]);ring(.87,.327,.29,.043,.02);
  const neck=globe(torso,GOLD,(x,y,z)=>[x*.347,.855+y*.242,z*.296+.012],48,30,null,.70);neck.userData.orchidXuNeck=true;
  // Independent head sculpt: smooth cheeks, integrated muzzle, slight eye sockets.
- const hg=group(torso);hg.position.set(0,1.39,.015);
- const rx=.69,ry=.642,rz=.545;
- function facePoint(x,y,z){const width=1-.12*y-.065*y*y,f=Math.max(0,z),m=.065*Math.exp(-((x/.53)**2+((y+.34)/.40)**2))*f,e=.019*(Math.exp(-(((x-.32)/.21)**2+((y-.18)/.15)**2))+Math.exp(-(((x+.32)/.21)**2+((y-.18)/.15)**2)))*f;return [rx*x*width,ry*y,rz*z+.020+m-e]}
- function surf(x,y){const u=clamp(y/ry,-.998,.998),width=1-.12*u-.065*u*u,xx=clamp(x/(rx*width),-.998,.998);return facePoint(xx,u,Math.sqrt(Math.max(.001,1-u*u-xx*xx)))[2]}
- const skull=globe(hg,GOLD,facePoint,80,54,(x,y,z)=>gold.clone().lerp(cream,.53*Math.exp(-((x/.60)**4+((y+.36)/.48)**4))*Math.max(0,z)),.67);skull.userData.orchidXuHead=true;
- for(const s of [-1,1]){const ear=group(hg);ear.position.set(s*.543,.493,-.055);ear.rotation.z=-s*.19;ear.rotation.y=s*.13;globe(ear,GOLD,(x,y,z)=>[x*.171,y*.183,z*.125-(z>0?.047*Math.exp(-((x/.64)**2+(y/.68)**2))*z:0)],36,28,(x,y,z)=>gold.clone().lerp(C(0xd78d1c),.27*Math.max(0,z)*Math.exp(-(x*x+y*y)*3.2)),.71)}
+ const hg=group(torso);hg.position.set(0,1.325,.027);
+ const rx=.704,ry=.628,rz=.55;
+ const lat=y=>Math.sign(y)*Math.pow(Math.abs(y),y<0?.69:.92),unlat=y=>Math.sign(y)*Math.pow(Math.abs(y),y<0?1/.69:1/.92);
+ const widthAt=y=>1+.23*Math.max(0,-y)-.14*Math.max(0,y)-.045*y*y;
+ function facePoint(x,y,z){const width=widthAt(y),f=Math.max(0,z),m=.092*Math.exp(-((x/.61)**2+((y+.37)/.48)**2))*f,e=.026*(Math.exp(-(((x-.32)/.21)**2+((y-.18)/.15)**2))+Math.exp(-(((x+.32)/.21)**2+((y-.18)/.15)**2)))*f;return [rx*x*width,ry*lat(y),rz*z+.020+m-e]}
+ function surf(x,y){const u=unlat(clamp(y/ry,-.998,.998)),width=widthAt(u),xx=clamp(x/(rx*width),-.998,.998);return facePoint(xx,u,Math.sqrt(Math.max(.001,1-u*u-xx*xx)))[2]}
+ const skull=globe(hg,GOLD,facePoint,80,54,(x,y,z)=>gold.clone().lerp(cream,.80*Math.exp(-((x/.56)**4+((y+.36)/.46)**4))*Math.max(0,z)),.67);skull.userData.orchidXuHead=true;
+ for(const s of [-1,1]){const ear=group(hg);ear.position.set(s*.558,.505,-.036);ear.rotation.z=-s*.19;ear.rotation.y=s*.13;globe(ear,GOLD,(x,y,z)=>[x*.171,y*.183,z*.125-(z>0?.047*Math.exp(-((x/.64)**2+(y/.68)**2))*z:0)],36,28,(x,y,z)=>gold.clone().lerp(C(0xd78d1c),.27*Math.max(0,z)*Math.exp(-(x*x+y*y)*3.2)),.71)}
  // Sculpted side-swept pompadour cap, continuous front to back. Fine grooves are actual surface relief.
  const hv=[],hi=[],hc=[],HM=96,HN=38;
  for(let j=0;j<=HN;j++)for(let k=0;k<=HM;k++){
-  const a=k*Math.PI*2/HM,f=Math.sin(a),t=j/HN,front=smooth((f-.06)/.88),edge=mix(-.39+.15*f,.61+.075*Math.cos(2*a)-.075*Math.cos(a),front),phi=t*Math.acos(clamp(edge,-.94,.94)),u=Math.cos(phi),r=Math.sin(phi),x=r*Math.cos(a),z=r*Math.sin(a),q=facePoint(x,u,z);
-  const sweep=Math.exp(-(((a-1.65)/1.0)**2))*Math.sin(Math.PI*t)**1.2,groove=.0045*Math.cos(30*a+4.7*t+.8*Math.sin(a*3))*Math.sin(Math.PI*t),thick=.030+.047*Math.sin(Math.PI*t)+.073*sweep+groove;
+  const a=k*Math.PI*2/HM,f=Math.sin(a),t=j/HN,front=smooth((f-.02)/.73),edge=mix(-.26+.10*f,.73+.035*Math.cos(2*a)-.025*Math.cos(a),front),phi=t*Math.acos(clamp(edge,-.94,.94)),u=Math.cos(phi),r=Math.sin(phi),x=r*Math.cos(a),z=r*Math.sin(a),q=facePoint(x,u,z);
+  const sweep=Math.exp(-(((a-1.65)/1.0)**2))*Math.sin(Math.PI*t)**1.2,groove=.0045*Math.cos(30*a+4.7*t+.8*Math.sin(a*3))*Math.sin(Math.PI*t),thick=.026+.034*Math.sin(Math.PI*t)+.026*sweep+groove;
   hv.push(q[0]+x*thick,q[1]+u*thick+.020*sweep,q[2]+z*thick);
   const cc=C(HAIR).multiplyScalar(.94+.09*Math.cos(30*a+4.7*t)*Math.sin(Math.PI*t)+.07*sweep);hc.push(cc.r,cc.g,cc.b)
  }
  for(let j=0;j<HN;j++)for(let k=0;k<HM;k++){const a=j*(HM+1)+k,b=a+1,c=a+HM+1,d=c+1;hi.push(a,c,b,b,c,d)}
- const hair=mesh(hg,HAIR,hv,hi,hc,.57);hair.userData.orchidXuHair=true;
+ const hair=mesh(hg,HAIR,hv,hi,hc,.64);hair.userData.orchidXuHair=true;
+ const quiff=globe(hg,HAIR,(x,y,z)=>{const a=Math.atan2(z,x),r=.007*Math.cos(17*a+5*y)*Math.max(0,z);return [x*(.49+.025*y),.459+y*.213-.061*x+.027*Math.sin(2.9*x)*Math.max(0,z)+r,.235+z*.338+.036*x+r]},72,42,(x,y,z)=>C(HAIR).multiplyScalar(.92+.14*Math.max(0,z)+.06*Math.cos(17*Math.atan2(z,x)+5*y)),.52);quiff.userData.orchidXuQuiff=true;
+ const crest=globe(hg,HAIR,(x,y,z)=>[x*.398-.048,.568+y*.124-.061*x,.175+z*.257+.028*x],56,32,(x,y,z)=>C(HAIR).multiplyScalar(.96+.08*Math.max(0,z)),.57);
  const face=group(hg),mosaic=group(hg);face.userData.orchidXuFace=true;mosaic.userData.orchidXuMosaic=true;mosaic.visible=false;
  function patch(outline,col,offset=.009){
   const cx=outline.reduce((n,p)=>n+p[0],0)/outline.length,cy=outline.reduce((n,p)=>n+p[1],0)/outline.length,vs=[cx,cy,surf(cx,cy)+offset],ids=[],M=outline.length,R=6;
@@ -646,18 +651,18 @@ function xuWeiniSculpt({torso,head,legs,arms,actorSide=0},egg){
   return mesh(face,col,vs,ids,null,.65)
  }
  for(const s of [-1,1]){
-  const x=s*.241,y=.116,outline=[],pupil=[];
-  for(let j=0;j<=24;j++){const t=j/24;outline.push([x-.136+.272*t,y+.012-.008*s*(2*t-1)+.008*Math.sin(Math.PI*t)])}
-  for(let j=23;j>=1;j--){const t=j/24;outline.push([x-.136+.272*t,y+.012-.008*s*(2*t-1)-.080*Math.sin(Math.PI*t)])}
-  const eye=patch(outline,0xe9b456,.012);eye.userData.orchidXuEye=true;
-  for(let j=0;j<=20;j++){const t=j/20;pupil.push([x-.056+.112*t,y+.010-.008*s*(2*t-1)])}
-  for(let j=19;j>=1;j--){const t=j/20;pupil.push([x-.056+.112*t,y+.010-.008*s*(2*t-1)-.065*Math.sin(Math.PI*t)])}
-  patch(pupil,INK,.019);curve([[x-.145,y+.014],[x,y+.026],[x+.145,y+.014-.014*s]],.016,INK,.023);
-  curve([[s*.100,.254],[s*.211,.254],[s*.345,.321]],.033,INK,.013);
+  const x=s*.244,y=.104,outline=[],pupil=[];
+  for(let j=0;j<=24;j++){const t=j/24;outline.push([x-.145+.290*t,y+.018+ .004*Math.sin(Math.PI*t)])}
+  for(let j=23;j>=1;j--){const t=j/24;outline.push([x-.145+.290*t,y+.018-.093*Math.sin(Math.PI*t)])}
+  const eye=patch(outline,0xffdfa4,.018);eye.userData.orchidXuEye=true;
+  for(let j=0;j<=20;j++){const t=j/20;pupil.push([x-.068+.136*t,y+.015])}
+  for(let j=19;j>=1;j--){const t=j/20;pupil.push([x-.068+.136*t,y+.015-.076*Math.sin(Math.PI*t)])}
+  patch(pupil,INK,.032);curve([[x-.151,y+.019],[x,y+.022],[x+.151,y+.018]],.021,INK,.036);
+  curve([[s*.104,.248],[s*.214,.241],[s*.362,.335]],.040,INK,.023);
   curve([[s*.087,.273],[s*.060,.241],[s*.080,.212]],.006,0xd39220,.008);
  }
- const nose=globe(face,INK,(x,y,z)=>[x*.188*(.79+.21*y),-.047+y*.102,surf(0,-.047)+.017+z*.087],48,32,null,.43);nose.userData.orchidXuNose=true;
- curve([[-.161,-.279],[0,-.205],[.161,-.279]],.013,0x492e1e,.012);curve([[-.082,-.327],[0,-.337],[.082,-.327]],.006,0xe6a535,.008);
+ const nose=globe(face,INK,(x,y,z)=>[x*.216*(.81+.19*y),-.072+y*.116,surf(0,-.072)+.028+z*.105],48,32,null,.43);nose.userData.orchidXuNose=true;
+ curve([[-.177,-.303],[0,-.237],[.177,-.303]],.012,0x492e1e,.018);curve([[-.082,-.327],[0,-.337],[.082,-.327]],.006,0xe6a535,.008);
  // The fall reference has a peach/black pixelated human-like face, not a yellow blur.
  const mv=[],mi=[],mc=[],MX=14,MY=13,shades=[0xe6b48c,0xf2c09a,0xd39d76,0xeab792,0xc78d69,0xf5cba7,0xe4aa83];
  for(let row=0;row<MY;row++)for(let col=0;col<MX;col++){
@@ -678,7 +683,7 @@ function xuWeiniSculpt({torso,head,legs,arms,actorSide=0},egg){
   const o=mesh(torso,GOLD,vs,ids,cs,.71,true);o.frustumCulled=false;o.userData.orchidXuLimb=kind;limbs.push({kind,rig,o});
  }
  arms.forEach(r=>makeLimb('arm',r));legs.forEach(r=>makeLimb('leg',r));
- const ar=[[0,.237],[.24,.226],[.35,.224],[.39,.20],[.64,.179],[.81,.213],[.91,.161],[1,.004]],lr=[[0,.265],[.24,.28],[.51,.215],[.67,.199],[.80,.245],[.92,.179],[1,.004]];
+ const ar=[[0,.236],[.19,.230],[.30,.231],[.35,.246],[.39,.209],[.55,.192],[.72,.195],[.84,.223],[.94,.155],[1,.004]],lr=[[0,.265],[.24,.28],[.51,.215],[.67,.199],[.80,.245],[.92,.179],[1,.004]];
  function sample(t,a){let j=1;while(j<a.length-1&&t>a[j][0])j++;return mix(a[j-1][1],a[j][1],smooth((t-a[j-1][0])/(a[j][0]-a[j-1][0])))}
  function sweep(o,kind,points){
   const [a,b,c,d]=points,p=o.geometry.attributes.position;
@@ -706,7 +711,7 @@ function xuWeiniSculpt({torso,head,legs,arms,actorSide=0},egg){
   o.userData.wound=true;pos.needsUpdate=true;o.geometry.computeVertexNormals()
  }
  for(const o of [belly,shirt,neck]){const p=o.geometry.attributes.position;for(let i=0;i<p.count;i+=7)floor.push(v(p.getX(i),p.getY(i),p.getZ(i)))}
- for(const o of [skull,hair]){const p=o.geometry.attributes.position;for(let i=0;i<p.count;i+=7)floor.push(v(p.getX(i),p.getY(i)+1.39,p.getZ(i)+.015))}
+ for(const o of [skull,hair,quiff,crest]){const p=o.geometry.attributes.position;for(let i=0;i<p.count;i+=7)floor.push(v(p.getX(i),p.getY(i)+1.325,p.getZ(i)+.027))}
  const bound=v(),update=root.updateMatrixWorld;
  root.userData.orchidDispose=()=>res.forEach(r=>r.dispose?.());
  root.updateMatrixWorld=function(force){
@@ -716,7 +721,7 @@ function xuWeiniSculpt({torso,head,legs,arms,actorSide=0},egg){
   body.position.y=Math.max(.055-bottom,Math.min(body.position.y,ideal));
   inv.copy(body.quaternion).invert();const local=p=>p.clone().sub(body.position).applyQuaternion(inv);
   for(const {kind,rig,o} of limbs){const s=rig.s;
-   if(kind==='arm'){const raw=local(rig.hand.position),el=local(rig.fore.position),a=v(s*.43,.60,.03),end=v(s*clamp(Math.abs(raw.x)*.69,.77,1.10),clamp(raw.y*.62-.36,-.65,.78),clamp(raw.z*.58,-.28,.50)),b=v(s*.69,clamp(.31+el.y*.18,.09,.58),clamp(el.z*.24,-.14,.30));sweep(o,kind,[a,b,end.clone().add(v(-s*.018,.22,-.025)),end])}
+   if(kind==='arm'){const raw=local(rig.hand.position),el=local(rig.fore.position),a=v(s*.44,.64,.02),end=v(s*clamp(.78+Math.abs(raw.x)*.22,.80,1.12),clamp(raw.y*.69-.61,-.88,.66),clamp(raw.z*.54,-.27,.48)),b=v(s*.74,clamp(.27+el.y*.17,.00,.53),clamp(el.z*.24,-.14,.28));sweep(o,kind,[a,b,end.clone().add(v(s*.045,.27,-.025)),end])}
    else{if(Math.abs(body.rotation.z)<.66&&body.position.y>.93){plantedLeg(o,rig,s);continue}o.userData.wound=false;const a=v(s*.285,-.46,.02),raw=local(rig.shoe.position),k=local(rig.calf.position),p=v(s*clamp(Math.abs(raw.x)*.64,.30,.79),clamp(raw.y,-1.41,-.66),clamp(raw.z,-.28,.56));world.copy(p).applyQuaternion(body.quaternion).add(body.position);if(world.y<.16){world.y=.16;p.copy(world.sub(body.position).applyQuaternion(inv))}const b=v(s*clamp(Math.abs(k.x)*.55,.30,.64),clamp(k.y,-1.13,-.66),clamp(k.z*.35,-.15,.27)),toe=p.clone().add(v(s*.025,-.045,.235));sweep(o,kind,[a,b,p.clone().add(v(0,.045,-.10)),toe])}
   }
   return update.call(this,force)
