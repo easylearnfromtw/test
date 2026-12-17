@@ -14,3 +14,6 @@ Physics: fixed 120 Hz flight and roll, gravity, relative-air drag, approximate s
 
 ### v0.3.1 checks
 Coastal dry ground kept above sea level; Alpine lake restricted to its own ellipse instead of covering the entire mountain valley; real-map backdrop kept beyond playable boundary. Repeated facade, road, palm and tree components batched where they share material/geometry type; duplicate facade trim removed. Photo overlay pauses simulation. All fifteen tee/green definitions and test trajectories finite; obstacle rebound test passed. Browser/GPU/real imagery access still unverified.
+
+## Golf v0.4 — Motion golf
+Inspired by Nintendo's official Wii Sports Resort golf guide (https://www.guiasnintendo.com/2a_WII/wii_sports_resort/wii_sports_resort_sp/dep_golf.html). Original UI and code: eight clubs, practice swings without strokes, lie-dependent power caps, over-swing directional error, lateral spin after charge, terrain minimap with predicted path, green contour grid and overhead view. Touch drag remains the control; no Wii Remote or motion sensor integration. Physics syntax and six pure tests passed; runtime/device QA pending.
