@@ -502,7 +502,7 @@ function tableTennisMotion(){
  if(touches.size>1){const dist=touchDist(),mid=touchMean();if(touchDepth!==null)placePolar(polarR+(dist-touchDepth)/Math.min(w,h)*1.8+(mid-touchMid)/h*2.0,polarAngle,padY);touchDepth=dist;touchMid=mid;return}
  if(!gesture||gesture.id!==e.pointerId)return;const g=gesture,dx=e.clientX-g.x,dy=e.clientY-g.y,ms=performance.now()-g.t;
  // Tangential swipes follow an arc; radial pinches control distance from net.
- placePolar(polarR,polarAngle+(e.clientX-prev.x)/w*2.1,padY-(e.clientY-prev.y)/h*1.65);
+ const controlGain=phase==='toss'?.45:1;placePolar(polarR,polarAngle+(e.clientX-prev.x)/w*2.1*controlGain,padY-(e.clientY-prev.y)/h*1.65*controlGain);
  if(!g.used&&Math.hypot(dx,dy)>Math.max(14,w*.032)&&ms<420){const speed=Math.hypot(dx,dy)/Math.max(25,ms);if(speed>.23){g.used=true;request(automaticShot(dx,dy,ms))}}
  if(ms>430||g.used&&ms>180){g.x=e.clientX;g.y=e.clientY;g.t=performance.now();g.used=false}
  });
