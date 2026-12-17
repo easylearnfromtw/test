@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {MODES,createGame,press,release,step,stats} from './world-arena-logic-v1.js?v=1';
+import {MODES,createGame,press,release,step,stats} from './world-arena-logic-v1.js?v=11';
 const $=id=>document.getElementById(id),mode=Object.hasOwn(MODES,new URLSearchParams(location.search).get('sport'))?new URLSearchParams(location.search).get('sport'):'football',config=MODES[mode];let s=createGame(mode),running=false,paused=false,held={},last=0,scene,camera,renderer,actor,enemy,ballObj,reticle,animal,float,rodObj,gates=[],stones=[],bat,net,goalie,fishObj;
 $('name').textContent=config.name;$('en').textContent=config.en;$('title').textContent=config.name;$('description').textContent=config.help;
 const mat=(c,r=.72,m=0)=>new T.MeshStandardMaterial({color:c,roughness:r,metalness:m}),white=mat(0xf5f4e9),dark=mat(0x263e4d),blue=mat(0x489ed1),red=mat(0xd9635e),green=mat(0x78ab66),grass=mat(0x669453),wood=mat(0xbc9465),sand=mat(0xcbb18a),ice=mat(0xc1e1e9,.23),water=mat(0x519db1,.24,.22),silver=mat(0xa6b7c3,.38,.35),gold=mat(0xe4b75e),skin=mat(0xd7a884),line=mat(0xffffff),ink=new T.LineBasicMaterial({color:0x243c47,transparent:true,opacity:.35});
