@@ -1,5 +1,5 @@
 {
-  "version": "0.7",
+  "version": "0.8",
   "local": [
     {
       "path": "or-sport/assets/rocks/rock-face-02.glb",
@@ -83,6 +83,87 @@
       "triangles": 900,
       "license": "CC0-1.0",
       "source": "https://quaternius.itch.io/stylized-nature-megakit"
+    },
+    {
+      "path": "or-sport/assets/architecture/Streetlight_Single.obj",
+      "sha": "9a439b067fb07fe1c414ca5b2ee1d6bcdae0eebc",
+      "bytes": 46472,
+      "artist": "Quaternius",
+      "source": "https://quaternius.com",
+      "upstream": "https://github.com/tilakpatell/tilakverse-assets/blob/85064399bbdacc0e8cc50807179490314bc4ff1c/quaternius/street-pack/OBJ/Streetlight_Single.obj",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "or-sport/assets/architecture/Streetlight_Single.mtl",
+      "sha": "24ddb3e880ee620162fa2ac24e2f74e5a1ace7a3",
+      "bytes": 601,
+      "artist": "Quaternius",
+      "source": "https://quaternius.com",
+      "upstream": "https://github.com/tilakpatell/tilakverse-assets/blob/85064399bbdacc0e8cc50807179490314bc4ff1c/quaternius/street-pack/OBJ/Streetlight_Single.mtl",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "or-sport/assets/architecture/TrafficLight.obj",
+      "sha": "388d3b8f86528419c9bb7dd97a67fa0f6f1873f2",
+      "bytes": 15634,
+      "artist": "Quaternius",
+      "source": "https://quaternius.com",
+      "upstream": "https://github.com/tilakpatell/tilakverse-assets/blob/85064399bbdacc0e8cc50807179490314bc4ff1c/quaternius/street-pack/OBJ/TrafficLight.obj",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "or-sport/assets/architecture/TrafficLight.mtl",
+      "sha": "034c40db3dd0a8b033557a77d74fe3973f9c1743",
+      "bytes": 964,
+      "artist": "Quaternius",
+      "source": "https://quaternius.com",
+      "upstream": "https://github.com/tilakpatell/tilakverse-assets/blob/85064399bbdacc0e8cc50807179490314bc4ff1c/quaternius/street-pack/OBJ/TrafficLight.mtl",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "or-sport/assets/architecture/Street_Bridge.obj",
+      "sha": "012732fae39777c680b83afcd670e64e08454e6c",
+      "bytes": 43279,
+      "artist": "Quaternius",
+      "source": "https://quaternius.com",
+      "upstream": "https://github.com/tilakpatell/tilakverse-assets/blob/85064399bbdacc0e8cc50807179490314bc4ff1c/quaternius/street-pack/OBJ/Street_Bridge.obj",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "or-sport/assets/architecture/Street_Bridge.mtl",
+      "sha": "ef117f59fc750944eeb7e08c17e761b8958c4a13",
+      "bytes": 773,
+      "artist": "Quaternius",
+      "source": "https://quaternius.com",
+      "upstream": "https://github.com/tilakpatell/tilakverse-assets/blob/85064399bbdacc0e8cc50807179490314bc4ff1c/quaternius/street-pack/OBJ/Street_Bridge.mtl",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "or-sport/assets/architecture/Sign_NoParking.obj",
+      "sha": "a1807a7358238fba436dbbb4a4bbac613cde0dd5",
+      "bytes": 8560,
+      "artist": "Quaternius",
+      "source": "https://quaternius.com",
+      "upstream": "https://github.com/tilakpatell/tilakverse-assets/blob/85064399bbdacc0e8cc50807179490314bc4ff1c/quaternius/street-pack/OBJ/Sign_NoParking.obj",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "or-sport/assets/architecture/Sign_NoParking.mtl",
+      "sha": "e6b2ff8a6309546f6065e2daafdd4f15f06138b9",
+      "bytes": 784,
+      "artist": "Quaternius",
+      "source": "https://quaternius.com",
+      "upstream": "https://github.com/tilakpatell/tilakverse-assets/blob/85064399bbdacc0e8cc50807179490314bc4ff1c/quaternius/street-pack/OBJ/Sign_NoParking.mtl",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "or-sport/assets/architecture/building-small.glb",
+      "sha": "8f8edb201fc44f8b9eb7a4d4778cd1272e28c0e4",
+      "bytes": 1202148,
+      "artist": "Quaternius",
+      "source": "https://quaternius.itch.io/downtown-city-megakit",
+      "upstream": "https://github.com/anshaneja5/skyline-run/blob/0c41526d8d4130c37c15e219c2c3737fa8cb4ad8/public/assets/models/b_small.glb",
+      "license": "CC0-1.0"
     }
   ],
   "remote": [
@@ -135,6 +216,12 @@
       "path": "engine/nature.js",
       "source": "Original OR-sport instanced vegetation placement and GPU wind",
       "status": "integrated; local CC0 models"
+    },
+    {
+      "id": "urban-reality",
+      "path": "engine/urban.js",
+      "source": "Original OR-sport urban placement and lighting; local Quaternius CC0 assets; OSM-derived backdrop",
+      "status": "integrated; runtime geographic data remains optional"
     }
   ]
 }

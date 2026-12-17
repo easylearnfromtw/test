@@ -4,3 +4,4 @@
 #terrainCredit{position:absolute;left:12px;bottom:calc(max(5px,env(safe-area-inset-bottom)) + 18px);font-size:8px;display:flex;gap:7px;color:#fff;text-shadow:0 1px 4px #000;pointer-events:none}#terrainCredit a{pointer-events:auto;color:#e9f0d9}@media(max-width:600px){#terrainCredit{left:8px;bottom:calc(max(5px,env(safe-area-inset-bottom)) + 24px);font-size:8px}#shotHUD{bottom:max(54px,calc(env(safe-area-inset-bottom) + 48px))}}
 #waterSource{color:#aee5e1;white-space:nowrap}#terrainCredit{flex-wrap:wrap;max-width:96vw;line-height:1.25}
 #natureSource{color:#cce5a5;white-space:nowrap}#terrainCredit{gap:3px 7px}
+#urbanSource{color:#d5dce9;white-space:nowrap}#terrainCredit{max-width:96vw;gap:3px 7px}
