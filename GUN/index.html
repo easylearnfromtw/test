@@ -397,15 +397,35 @@ function wrapDistrictTree(x,z){
   sceneryFallbacks.push({site,mesh:G.splice(before)});
  }
 }
+function hydrantLayout(random,occupied){
+ const points=[];
+ for(let ix=0;ix<4;ix++)for(let iz=0;iz<4;iz++){
+  const cx=-120+ix*80,cz=-120+iz*80;
+  const candidates=[];
+  for(const side of [-1,1])for(const offset of [14,18,22,26]){
+   candidates.push([cx+side*31,cz+offset],[cx-offset,cz+side*31],[cx+side*31,cz-offset],[cx+offset,cz+side*31]);
+  }
+  // Prefer curbside positions near intersections, with a stable random tie-break.
+  const ranked=candidates.map(([x,z])=>({x,z,score:random()})).sort((a,b)=>a.score-b.score);
+  const q=ranked.find(q=>!occupied(q.x,q.z)&&points.every(p=>Math.hypot(p.x-q.x,p.z-q.z)>=60));
+  if(q)points.push({x:q.x,z:q.z,turn:random()*Math.PI*2});
+ }
+ return points;
+}
 function sceneryLandmarks(){
  if(software)return;
  gl.activeTexture(gl.TEXTURE4);sceneryWhite=sceneryTexture();gl.activeTexture(gl.TEXTURE0);
  // Retain roads, terminal hull and the player's normal spawn / entry routes.
  const p=(x,y,z,w,h,d,url,turn=0,opts={})=>registerScenery(x,y,z,w,h,d,url,turn,opts);
- // CC0 Poly Haven hydrant: aged variant, shared mesh and texture cache.
- for(const [x,z,turn] of [[7.2,-153,.2],[-7.2,-83,1.4],[-72.8,-153,2.1],[-152.8,-83,.6],[-72.8,7,1.1],[87.2,-153,2.8]]){
-  if(!blocked(x,z,.45)){p(x,.28,z,.8,1.05,.8,cc+'fire_hydrant/fire_hydrant_4k.gltf',turn,{cull:1.5});colliders.push({x,z,w:.65,d:.65});}
+ // Taiwan urban hydrant spacing guideline: 60–120 m, curbside.
+ let hydrantSeed=(Math.random()*4294967296)>>>0;
+ const hr=()=>{hydrantSeed=(Math.imul(hydrantSeed,1664525)+1013904223)>>>0;return hydrantSeed/4294967296};
+ const hydrants=hydrantLayout(hr,(x,z)=>blocked(x,z,1.1)||roads.some(r=>Math.abs(x-r)<8||Math.abs(z-r)<8));
+ for(const {x,z,turn} of hydrants){
+  p(x,.28,z,.85,.95,.85,cc+'fire_hydrant/fire_hydrant_4k.gltf',turn,{cull:1.5});
+  colliders.push({x,z,w:.65,d:.65});
  }
+ window.exodusHydrants=hydrants;
  p(-14,.02,-181,3.1,2.1,5.4,conv+'mclaren-preview.glb',.54,{cull:4});
  p(13,.02,-180,3.2,2.0,5.1,cc+'race-future.glb',-.62,{cull:4});
  p(-15,.28,-133,2.8,1.7,4.8,cc+'sedan-sports.glb',.25,{cull:4});
