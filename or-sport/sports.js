@@ -1,4 +1,4 @@
-import {syncArenaAds} from './arena-ads-v11.js?v=12';
+import {syncArenaAds} from './arena-ads-v13.js?v=13';
 import {previewEnabled,previewRender,previewError} from './scene-preview-v11.js?v=11';
 import * as T from 'three';
 import {buildTableTennisArena} from './tt-arena.js?v=39';
