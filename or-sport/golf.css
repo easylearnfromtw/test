@@ -5,3 +5,4 @@
 #waterSource{color:#aee5e1;white-space:nowrap}#terrainCredit{flex-wrap:wrap;max-width:96vw;line-height:1.25}
 #natureSource{color:#cce5a5;white-space:nowrap}#terrainCredit{gap:3px 7px}
 #urbanSource{color:#d5dce9;white-space:nowrap}#terrainCredit{max-width:96vw;gap:3px 7px}
+#clubAssetRow{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:9px;color:#bcd0c7}#clubImport{pointer-events:auto;font-size:9px;padding:4px 7px}#clubFile[hidden]{display:none!important}

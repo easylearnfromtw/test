@@ -1,0 +1,1 @@
+Optional licensed sand-wedge.glb (Y-up, grip origin, shaft pointing down, 1.10 m full height). Alternatively select the local GLB via the game; no upload occurs. Original game club models are always available.
