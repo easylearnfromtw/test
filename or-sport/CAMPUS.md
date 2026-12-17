@@ -1,2 +1,2 @@
-# Sports City V3
-Native 3D seven distinct districts. Cell-batched instancing for shared primitives, spatial merging for unique geometry, GPU crowd batches, cached static shadows, adaptive render resolution and a depth/color screen-space outline pass. Procedural surface detail and unique streetscape additions. Runtime browser visual validation pending.
+# Sports City V4 Stability
+Native MSAA rendering, fixed DPR, static spatially batched geometry edges instead of depth postprocessing. Reduced coplanar surfaces, separate glass panes, persistent annotation DOM and cached shadows. V3 archived. No browser/device validation yet.
