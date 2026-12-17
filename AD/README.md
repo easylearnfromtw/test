@@ -1,4 +1,4 @@
-# AD — ORCHID Advertising System
+# ORI-AD — ORCHID Advertising System
 
 Static frontend sandbox. No real affiliate billing, click verification or remote reward service.
 
