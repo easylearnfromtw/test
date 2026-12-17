@@ -598,7 +598,7 @@ function tableTennisMotion(){
  // Ball/racket impact: normal restitution with finite effective racket mass;
  // tangential friction supplies angular impulse. No landing target solver.
  const p=ball.position,force=clamp(shot.force??shot.speed,.03,1),az=clamp(shot.x*.31,-.42,.42);
- const elevation=clamp(.13+(H+.28-p.y)*.40+.23*(shot.top||0)-.045*force,-.28,.52);
+ const elevation=clamp(.19+(H+.28-p.y)*.40+.23*(shot.top||0)-.23*force,-.28,.52);
  const n=V(Math.sin(az)*Math.cos(elevation),Math.sin(elevation),-side*Math.cos(az)*Math.cos(elevation)).normalize();
  const incoming=vel.clone(),w=omega.clone(),arm=n.clone().multiplyScalar(-R);
  const racketSpeed=.42+5.8*Math.pow(force,1.13);
