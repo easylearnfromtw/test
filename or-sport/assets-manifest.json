@@ -1,5 +1,5 @@
 {
-  "version": "0.5",
+  "version": "0.6",
   "local": [
     {
       "path": "or-sport/assets/rocks/rock-face-02.glb",
@@ -69,6 +69,16 @@
       "license": "Per-source attribution",
       "attribution": "https://github.com/tilezen/joerd/blob/master/docs/attribution.md",
       "status": "runtime loader only; not vendored"
+    }
+  ],
+  "engine": [
+    {
+      "id": "ocean-engine",
+      "path": "engine/ocean.js",
+      "source": "Original OR-sport shader and shoreline field",
+      "dependency": "Three.js r170 Reflector (MIT)",
+      "dependencyUrl": "https://github.com/mrdoob/three.js/blob/r170/examples/jsm/objects/Reflector.js",
+      "status": "integrated; no additional remote texture required"
     }
   ]
 }

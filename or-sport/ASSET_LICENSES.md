@@ -11,3 +11,6 @@ Local binaries copied byte-for-byte from the pinned revision of [the-lost-storm 
 [Mapzen/AWS Terrain Tiles](https://registry.opendata.aws/terrain-tiles/), Terrarium PNG, [source-specific attribution and licenses](https://github.com/tilezen/joerd/blob/master/docs/attribution.md). Data is resampled and scaled for scenery; playable course remains original. DEM tiles not bundled. [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) ODbL for existing map layer. [Three.js](https://github.com/mrdoob/three.js) MIT.
 
 CC0: https://creativecommons.org/publicdomain/zero/1.0/
+
+## Ocean Engine v0.6
+Original analytic water shader, shoreline field, wave and splash effects written for OR-sport. Planar reflection uses [Three.js r170 Reflector](https://github.com/mrdoob/three.js/blob/r170/examples/jsm/objects/Reflector.js), MIT; [MIT license](https://github.com/mrdoob/three.js/blob/r170/LICENSE). No third-party image or ocean-model binary was added in v0.6. The procedural coast is the game's existing course boundary, not real bathymetry.
