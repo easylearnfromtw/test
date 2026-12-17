@@ -1,5 +1,5 @@
 {
-  "version": "1.1",
+  "version": "1.2",
   "local": [
     {
       "path": "or-sport/assets/rocks/rock-face-02.glb",
@@ -321,6 +321,12 @@
       "path": "engine/model-detail.js",
       "source": "Original branching foliage, ridged terrain, existing Quaternius athlete with arm IK",
       "status": "Integrated; live rendering unverified"
+    },
+    {
+      "id": "broadcast-swing",
+      "path": "engine/broadcast.js",
+      "source": "Original broadcast HUD composition and arc timing functions",
+      "status": "integrated; browser visual QA pending"
     }
   ]
 }

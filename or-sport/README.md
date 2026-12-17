@@ -46,3 +46,6 @@ Four additional local Poly Haven CC0 photogrammetry GLBs. Replace Heping polygon
 
 ### v1.1 hotfix
 Hide fallback shoes along with the other mannequin components; add side-facing window bays, vertical mullions, layered roof setbacks, storefront canopies and roof equipment to the original Ginza facades. Geometry is still an interpretation, not a scan of the actual buildings.
+
+## v1.2 — Broadcast Swing
+Original broadcast-style score strip, independent WebGL viewport and side rail, responsive portrait/landscape layout. All ordinary HUD/club/map/arc controls sit outside the canvas rather than over the player. Pause/score/photo dialogs intentionally overlay the screen. Original arc control supports drag-and-release as well as three-stage start/lock/impact timing with a sweet spot, accuracy feedback and directional miss. Existing canvas drag and keyboard inputs remain. Camera address pose is closer and offset for a left-side golfer and central ball, with aspect-aware framing. The trajectory guide is light blue. All prior asset engines and physics remain; no actual browser screenshot or device QA yet.
