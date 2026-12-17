@@ -105,3 +105,24 @@
 #shotStatus{min-height:12px;color:#fff}#shotStatus #shotReport{max-width:48%}#holeCard{left:50%}
 @media(orientation:landscape){#game{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) auto}#shotHUD #quickControls{grid-template-columns:minmax(200px,.8fr) minmax(240px,1fr);align-items:center}#world #courseMap{width:65px}#world #miniMap{max-height:80px}#shotHUD{margin:3px 7px;padding:4px 7px}#top{min-height:28px}}
 @media(max-width:350px){#shotHUD #lie{display:none}#shotHUD .smallrow button{font-size:9px}#shotInfo #condition{display:none}}
+
+/* V1.2.6 — image-only club switcher; no bottom control panel. */
+#game:not([hidden]){grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr);grid-template-areas:"top" "score" "world"}
+#shotHUD,#shotHUD[hidden]{display:none!important}
+#clubPicker{position:absolute;right:max(12px,env(safe-area-inset-right));bottom:12px;z-index:5;display:flex;flex-direction:column;align-items:flex-end;gap:8px;pointer-events:none}
+#clubPicker button{pointer-events:auto;touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none}
+#clubImageToggle{order:2;position:relative;width:66px;height:74px;display:grid;place-items:center;grid-template-rows:1fr auto;gap:0;padding:3px 5px 5px;border:1px solid #edf7ef8c;border-radius:15px;background:linear-gradient(155deg,#f5fff0be,#cadbd3a0);box-shadow:0 3px 15px #152b3140,inset 0 1px 0 #ffffff8a;color:#21372f;backdrop-filter:blur(15px);-webkit-backdrop-filter:blur(15px)}
+#currentClubArt{display:block;width:53px;height:51px;line-height:0}
+#currentClubArt svg{width:100%;height:100%}
+#currentClubCode{font-size:12px;font-weight:850;letter-spacing:.04em;line-height:1}
+.clubChevron{position:absolute;top:4px;right:5px;font-size:12px;line-height:1;opacity:.6}
+#clubImageToggle[aria-expanded=true] .clubChevron{transform:rotate(180deg)}
+#clubImageMenu{order:1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;width:min(288px,calc(100vw - 32px));padding:7px;border-radius:16px;border:1px solid #ffffff85;background:linear-gradient(150deg,#dbe8dfd9,#526d64db);box-shadow:0 6px 24px #102c3440;backdrop-filter:blur(19px);-webkit-backdrop-filter:blur(19px);pointer-events:auto}
+#clubImageMenu[hidden]{display:none!important}
+#clubImageMenu .clubImageOption{min-width:0;display:grid;place-items:center;grid-template-rows:minmax(0,1fr) auto;padding:4px 3px 5px;gap:1px;height:69px;border-radius:10px;background:#ffffff32;color:#152b2d;border:1px solid #f1fff04a}
+#clubImageMenu .clubImageOption svg{width:100%;height:48px;max-width:57px}
+#clubImageMenu .clubImageOption span{font-size:10px;line-height:1;font-weight:850}
+#clubImageMenu .clubImageOption[aria-pressed=true]{background:#dcf7a9d9;border-color:#f4ffd4;box-shadow:inset 0 0 0 1px #567d3a}
+#clubPicker button:disabled{opacity:.45}
+#game.in-flight #clubPicker,.charging #clubPicker{visibility:hidden}
+@media(orientation:landscape) and (max-height:520px){#clubPicker{right:9px;bottom:8px}#clubImageToggle{width:54px;height:60px}#currentClubArt{width:42px;height:40px}#clubImageMenu{grid-template-columns:repeat(8,minmax(0,1fr));width:min(448px,calc(100vw - 24px))}#clubImageMenu .clubImageOption{height:59px}#clubImageMenu .clubImageOption svg{height:39px}}
