@@ -1,0 +1,36 @@
+{
+  "default": {
+    "image": "./assets/orchid-logo.webp",
+    "label": "ORCHID",
+    "background": "#f3f0e9"
+  },
+  "venues": {
+    "peace": {
+      "slots": {}
+    },
+    "champs": {
+      "slots": {}
+    },
+    "ntu": {
+      "slots": {}
+    },
+    "times": {
+      "slots": {}
+    },
+    "paris": {
+      "slots": {}
+    },
+    "taipei101": {
+      "slots": {}
+    },
+    "ximen": {
+      "slots": {}
+    },
+    "shibuya": {
+      "slots": {}
+    },
+    "indoor": {
+      "slots": {}
+    }
+  }
+}
