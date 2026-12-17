@@ -793,11 +793,11 @@ function propHandFrame(axis,grip,anchor,side,reverse){
 // Two rigid skeletal links in viewmodel space. Only the wrist and elbow can articulate.
 // A hidden shoulder proxy may translate if a legacy authored grip is outside the reach envelope;
 // the visible forearm and upper arm never stretch to accommodate it.
-function solveHumanArm(wrist,side,anchor){
+function solveHumanArm(wrist,side,anchor,profile='normal'){
  const add=(a,b,s=1)=>a.map((v,i)=>v+b[i]*s);
  const sub=(a,b)=>a.map((v,i)=>v-b[i]);
  const upper=.315,fore=.285,limMax=upper+fore-.009,limMin=Math.sqrt(upper*upper+fore*fore+2*upper*fore*Math.cos(145*Math.PI/180));
- let shoulder=[side*.25,-.43,.27];
+ let shoulder=profile==='sidearm'?[side*.24,-.48,.035]:[side*.25,-.43,.27];
  if(anchor)shoulder[1]+=Math.min(0,anchor[1]+.64)*.65;
  let delta=sub(wrist,shoulder),d=Math.hypot(...delta),dir=handNorm(delta,[0,0,1]);
  const reach=clamp(d,limMin,limMax);
@@ -805,7 +805,7 @@ function solveHumanArm(wrist,side,anchor){
  d=reach;
  const along=(upper*upper-fore*fore+d*d)/(2*d);
  const height=Math.sqrt(Math.max(0,upper*upper-along*along));
- const pole=[side*.85,-.85,-.24],perp=handNorm(add(pole,dir,-handDot(pole,dir)),handNorm(handCross(dir,[0,1,0]),[side,0,0]));
+ const pole=profile==='sidearm'?[side*.40,-.92,-.18]:[side*.85,-.85,-.24],perp=handNorm(add(pole,dir,-handDot(pole,dir)),handNorm(handCross(dir,[0,1,0]),[side,0,0]));
  const elbow=add(add(shoulder,dir,along),perp,height);
  return {wrist,elbow,shoulder,fore,upper};
 }
@@ -820,16 +820,16 @@ function humanHandPose(side,x,y,z,opts,model){
   const w=frame.rot(...local).map((v,j)=>v*scale+[x,y,z][j]);
   const arm=solveHumanArm(w,side,anchor);frame=propHandFrame(axis,[x,y,z],arm.elbow,side,reverse);
  }
- if(opts.wristNeutral&&!axis){for(let i=0;i<4;i++){const local=[join.edge+.00035-localSocket[0],join.center[0]-localSocket[1],join.center[1]-localSocket[2]],w=frame.rot(...local).map((v,j)=>v*scale+[x,y,z][j]),arm=solveHumanArm(w,side,anchor),xx=handNorm(w.map((v,j)=>v-arm.elbow[j])),zz0=frame.rot(0,0,1).map(v=>v*(side<0?-1:1)),zz=handNorm(zz0.map((v,j)=>v-xx[j]*handDot(zz0,xx)),handNorm(handCross(xx,[0,1,0]),[0,0,1])),yy=handNorm(handCross(zz,xx)),mirror=side<0?-1:1;frame={basis:[...xx,...yy,...zz],flip:[1,1,mirror],rot:(a,b,c)=>xx.map((v,j)=>v*a+yy[j]*b+zz[j]*c*mirror)};}}
+ if(opts.wristNeutral&&!axis){for(let i=0;i<(opts.armProfile==='sidearm'?12:4);i++){const local=[join.edge+.00035-localSocket[0],join.center[0]-localSocket[1],join.center[1]-localSocket[2]],w=frame.rot(...local).map((v,j)=>v*scale+[x,y,z][j]),arm=solveHumanArm(w,side,anchor,opts.armProfile),xx=handNorm(w.map((v,j)=>v-arm.elbow[j])),zz0=frame.rot(0,0,1).map(v=>v*(side<0?-1:1)),zz=handNorm(zz0.map((v,j)=>v-xx[j]*handDot(zz0,xx)),handNorm(handCross(xx,[0,1,0]),[0,0,1])),yy=handNorm(handCross(zz,xx)),mirror=side<0?-1:1;frame={basis:[...xx,...yy,...zz],flip:[1,1,mirror],rot:(a,b,c)=>xx.map((v,j)=>v*a+yy[j]*b+zz[j]*c*mirror)};}}
  const offset=frame.rot(...localSocket).map(v=>v*scale);
  const p={x:x-offset[0],y:y-offset[1],z:z-offset[2],width:b.size[0]*scale,height:b.size[1]*scale,depth:b.size[2]*scale,turn:-Math.PI/2+turn,bank,handFlip:frame.flip,basis:frame.basis};
  const at=(a,b,c)=>frame.rot(a,b,c).map((v,i)=>v*scale+[p.x,p.y,p.z][i]);
- return {p,at,frame,join,scale,reach,anchor};
+ return {p,at,frame,join,scale,reach,anchor,armProfile:opts.armProfile};
 }
 
 function drawConnectedForearm(h,side){
- const {at,frame,join,scale,anchor}=h,skin=join.skin||bareHandColor;
- const wrist=at(join.edge+.00035,join.center[0],join.center[1]),arm=solveHumanArm(wrist,side,anchor);
+ const {at,frame,join,scale,anchor,armProfile}=h,skin=join.skin||bareHandColor;
+ const wrist=at(join.edge+.00035,join.center[0],join.center[1]),arm=solveHumanArm(wrist,side,anchor,armProfile);
  const {elbow,shoulder}=arm,sub=(a,b)=>a.map((v,i)=>v-b[i]),mix3=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
  const fore=handNorm(sub(elbow,wrist)),upper=handNorm(sub(shoulder,elbow)),bisector=handNorm(fore.map((v,i)=>v+upper[i]),fore);
  const ry=join.radii[0]*scale,rz=join.radii[1]*scale,n=28;
@@ -848,6 +848,13 @@ function drawConnectedForearm(h,side){
   [mix3(elbow,shoulder,.55),upper,ry*1.82,rz*1.49,.77],
   [shoulder,upper,ry*1.83,rz*1.50,1]
  ];
+ // The shoulder-to-torso continuation is visual body geometry, not a stretching bone.
+ // Its terminal ring is wholly behind the first-person near plane.
+ if(armProfile==='sidearm'){
+  const hidden=[shoulder[0]+side*.025,Math.min(shoulder[1]-.12,-.62),-.20];
+  const dir=handNorm(sub(hidden,shoulder),upper);
+  rows.push([mix3(shoulder,hidden,.40),dir,ry*1.85,rz*1.52,1],[hidden,dir,ry*1.85,rz*1.52,1]);
+ }
  let up=handNorm(frame.rot(0,1,0)),previous=null;
  for(const [center,axis,h,w,t] of rows){
   up=handNorm(up.map((v,i)=>v-axis[i]*handDot(up,axis)),handNorm(handCross(axis,Math.abs(axis[1])<.85?[0,1,0]:[1,0,0])));
@@ -1597,7 +1604,7 @@ const glbSidearm=stageFirstPersonMesh('sidearm',{
   }
   box(x,y+.163,z+.196,.01,.018,.02,color('d19148'),5);
  }
- if(!drawPlayerHand(1,x-.009,y-.031,z-.126,{bank:-1.49,turn:-.10,size:1.5,socket:true,wristNeutral:true,reach:[.21,-.22,-.34]})){box(x,y-.11,z-.25,.21,.19,.23,hand);sculpt(v,x+.09,y-.25,z-.38,.24,.25,.39,sleeve,10,.22);box(x+.09,y-.16,z-.27,.20,.025,.055,color('3e4b47'),10);}if(!drawPlayerHand(-1,x-.024-.012*cell.hold,y-.04-.079*cell.hold-cell.drop-.64*inspect,z-.14-.015*cell.hold,{bank:1.34,turn:.12,size:1.48,socket:true,wristNeutral:true,reach:[-.25,-.22,-.34]})){sculpt(v,x-.15,y-.17,z-.04,.23,.17,.27,hand,10,.24);for(let j=0;j<4;j++)sculpt(v,x-.12+j*.037,y-.12,z+.08,.034,.063,.12,mix(bareHandColor,[.48,.37,.28],.20),10,.22);sculpt(v,x-.24,y-.30,z-.24,.23,.23,.36,sleeve,10,.22);}if(!glbSidearm)for(let i=0;i<6;i++)box(x+.11,y+.11,z-.21+i*.035,.012,.075,.012,grip);if(flash>.01&&run<.15){let f=clamp(flash/.09,0,1),z0=z+.39;for(let j=0;j<5;j++){let a=j*2*Math.PI/5,rr=.07*f,xx=x+Math.cos(a)*rr,yy=y+.1+Math.sin(a)*rr;let c=color(j%2?'f7d59c':'e9ab60');V([x,y+.1,z0+.04],[0,0,1],c,0,0,5);V([xx,yy,z0+.09],[0,0,1],c,1,0,5);V([x+Math.cos(a+.7)*rr*.32,y+.1+Math.sin(a+.7)*rr*.32,z0+.26*f],[0,0,1],c,.5,1,5);}}}else if(player.weapon===4){drawKarambit(run,motion,sleeve,hand)}else if(player.weapon===2||player.weapon===3){drawNaturalProp(player.weapon===2?'pan':'bat',run,motion,sleeve,hand);}arcanaHands();finishStream();upload(viewBuf,G,gl.DYNAMIC_DRAW)}
+ if(!drawPlayerHand(1,x-.009,y-.031,z-.126,{bank:-1.49,turn:-.10,size:1.5,socket:true,wristNeutral:true,armProfile:'sidearm',reach:[.21,-.22,-.34]})){box(x,y-.11,z-.25,.21,.19,.23,hand);sculpt(v,x+.09,y-.25,z-.38,.24,.25,.39,sleeve,10,.22);box(x+.09,y-.16,z-.27,.20,.025,.055,color('3e4b47'),10);}if(!drawPlayerHand(-1,x-.024-.012*cell.hold,y-.04-.079*cell.hold-cell.drop-.64*inspect,z-.14-.015*cell.hold,{bank:1.34,turn:.12,size:1.48,socket:true,wristNeutral:true,armProfile:'sidearm',reach:[-.25,-.22,-.34]})){sculpt(v,x-.15,y-.17,z-.04,.23,.17,.27,hand,10,.24);for(let j=0;j<4;j++)sculpt(v,x-.12+j*.037,y-.12,z+.08,.034,.063,.12,mix(bareHandColor,[.48,.37,.28],.20),10,.22);sculpt(v,x-.24,y-.30,z-.24,.23,.23,.36,sleeve,10,.22);}if(!glbSidearm)for(let i=0;i<6;i++)box(x+.11,y+.11,z-.21+i*.035,.012,.075,.012,grip);if(flash>.01&&run<.15){let f=clamp(flash/.09,0,1),z0=z+.39;for(let j=0;j<5;j++){let a=j*2*Math.PI/5,rr=.07*f,xx=x+Math.cos(a)*rr,yy=y+.1+Math.sin(a)*rr;let c=color(j%2?'f7d59c':'e9ab60');V([x,y+.1,z0+.04],[0,0,1],c,0,0,5);V([xx,yy,z0+.09],[0,0,1],c,1,0,5);V([x+Math.cos(a+.7)*rr*.32,y+.1+Math.sin(a+.7)*rr*.32,z0+.26*f],[0,0,1],c,.5,1,5);}}}else if(player.weapon===4){drawKarambit(run,motion,sleeve,hand)}else if(player.weapon===2||player.weapon===3){drawNaturalProp(player.weapon===2?'pan':'bat',run,motion,sleeve,hand);}arcanaHands();finishStream();upload(viewBuf,G,gl.DYNAMIC_DRAW)}
 
 // EXODUS original procedural score and environmental soundscape, 2026-12.
 // Shares the existing AudioContext; original shot oscillators and encounters.shot remain untouched.
