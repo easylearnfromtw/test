@@ -48,7 +48,7 @@ class TaipeiRun {
     const {map}=this;
     map.area(player.x,player.z);
     this.swimming=!this.trip&&!riding&&map.wet(player.x,player.z);
-    this.under=this.swimming&&player.y<-.51;
+    this.under=this.swimming&&player.y<waterWave(player.x,player.z)-.12;
     this.room=!this.trip&&map.room(player.x,player.z);
   }
   makeNest(first=false){
@@ -237,7 +237,7 @@ class TaipeiRun {
   }
   tick(dt){
     this.locate();
-    if(!this.under)this.o2=Math.min(100,this.o2+dt*16);
+    if(!this.swimming)this.o2=Math.min(100,this.o2+dt*16);
     if(!this.trip){
       const g=this.giant;
       if(!g||this.distance(g)>170)this.setGiant();
@@ -347,9 +347,9 @@ function longHUD(run){
   document.querySelector('.mission .eyebrow').textContent='TAIPEI   /   '+label;
   document.querySelector('.mission b').textContent=s?'下一站　'+s.route[0].name:'松山機場　01 登機口';
   $('objective').textContent=s?Math.round(s.speed*3.6)+' km/h　·　'+(s.stop?'即將下車':'救援專線'):
-    run.swimming?'X 下潛　空白鍵上浮':run.room?'沿原路離開　·　搜查補給':danger?'附近有 '+danger+' 隻異常體正在追擊':'藍點搭乘救援交通　·　黃點取車';
+    run.swimming?'X 下潛 · 空白上浮 · Shift 快游':run.room?'沿原路離開　·　搜查補給':danger?'附近有 '+danger+' 隻異常體正在追擊':'藍點搭乘救援交通　·　黃點取車';
   $('oxygen').hidden=!run.swimming;
-  $('oxygen').textContent='O₂　'+Math.ceil(run.o2)+'%　/　'+Math.max(0,-player.y-.46).toFixed(1)+' m';
+  $('oxygen').textContent='O₂　'+Math.ceil(run.o2)+'%　/　'+Math.max(0,waterWave(player.x,player.z)-player.y).toFixed(1)+' m';
   $('oxygen').classList.toggle('low',run.o2<25);
   if(s)$('cross').style.display='none';
   $('way').textContent='松山機場　'+(hypot(player.x,player.z)/1000).toFixed(2)+' km';
