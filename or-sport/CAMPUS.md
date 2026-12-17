@@ -1,2 +1,2 @@
-# Sports City V4 Stability
-Native MSAA rendering, fixed DPR, static spatially batched geometry edges instead of depth postprocessing. Reduced coplanar surfaces, separate glass panes, persistent annotation DOM and cached shadows. V3 archived. No browser/device validation yet.
+# Sports City V5
+High fidelity fixed quality modes, default high; pixel budget and GPU dimension limits. Higher geometry resolution, mipmapped signs, filtered material details, environment reflection and cached high-resolution shadows. Retains V4 stable geometric outlines and native MSAA. Runtime browser validation pending.
