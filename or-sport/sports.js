@@ -419,9 +419,9 @@ function bowling(){
  function shotVelocity(p,m){return Math.sqrt(2*MAX_ENERGY/m)*clamp(p,0,1);}
  const canvas=renderer.domElement;canvas.style.touchAction='none';
  const ui=$('controls'),action=$('action'),aimEl=$('aim'),powerEl=$('power'),spinEl=$('spin');
- let setupStep='position',setupDrag=null,zoomed=false,hasBall=false,pickupTaken=false;
+ let setupStep='position',setupDrag=null,zoomed=false,hasBall=false,pickupTaken=false,musicPanelOpen=false;
  function canBowlInput(kind,p,held,step){if(kind==='pickup')return p==='select'&&!held;if(kind==='adjust')return p==='ready'&&held;if(kind==='confirm')return p==='ready'&&held&&step==='angle';if(kind==='pull')return p==='armed'&&held;if(kind==='release')return p==='pull'&&held;if(kind==='launch')return p==='approach'&&held;return false;}
- const allowed=kind=>!characterPicking&&!finished&&canBowlInput(kind,phase,hasBall,setupStep);
+ const allowed=kind=>!characterPicking&&!finished&&!musicPanelOpen&&canBowlInput(kind,phase,hasBall,setupStep);
  controls('左右站位',false,true,false,'取球','先取球，再調整站位與角度。');
  $('scoreLabel').textContent='TOTAL';$('roundLabel').textContent='FRAME';$('gameKicker').textContent='OR-SPORT / SLINGSHOT FINALS';
  Object.assign(ui.style,{width:'min(520px,94vw)',left:'50%',right:'auto',transform:'translateX(-50%)',gridTemplateColumns:'1fr 1fr',padding:'9px 12px',gap:'6px 12px',background:'#142638dd'});
@@ -529,22 +529,23 @@ function bowling(){
   for(let n=0;n<18;n++){const start=t+.12+Math.random()*Math.max(.25,duration-.25),clap=audio.createBufferSource(),filter=audio.createBiquadFilter(),gain=audio.createGain();clap.buffer=crowdBuffer;filter.type='highpass';filter.frequency.value=1450;gain.gain.setValueAtTime(.033*level,start);gain.gain.exponentialRampToValueAtTime(.001,start+.065);clap.connect(filter);filter.connect(gain);gain.connect(audio.destination);clap.start(start,Math.random()*2.6,.075);}
  }catch{}}
  // Shared local Citymus expansion files. Provenance: dance music/sources.json (CC0).
- const musicTracks=[{"id":33,"title":"Just A Little Bit More","artist":"SUPERARE"},{"id":34,"title":"Lie To Me","artist":"SUPERARE"},{"id":36,"title":"Like Us","artist":"SUPERARE"},{"id":38,"title":"Sunday","artist":"SUPERARE"},{"id":40,"title":"Friends With Benz","artist":"SUPERARE"},{"id":44,"title":"Hey Friends","artist":"SUPERARE"},{"id":48,"title":"Breath","artist":"HoliznaCC0"},{"id":51,"title":"Make Money","artist":"HoliznaCC0"},{"id":57,"title":"Make Funk","artist":"HoliznaCC0"},{"id":59,"title":"Golden Woman From A Dream V2","artist":"HoliznaCC0"},{"id":66,"title":"Swingin' Richards","artist":"HoliznaCC0"},{"id":75,"title":"Hard To Love","artist":"HoliznaCC0"}];
+ const musicTracks=[{"id":33,"title":"Just A Little Bit More","artist":"SUPERARE","genre":"Sport","bpm":136},{"id":34,"title":"Lie To Me","artist":"SUPERARE","genre":"Sport","bpm":152},{"id":36,"title":"Like Us","artist":"SUPERARE","genre":"Sport","bpm":161.5},{"id":38,"title":"Sunday","artist":"SUPERARE","genre":"Sport","bpm":143.55},{"id":40,"title":"Friends With Benz","artist":"SUPERARE","genre":"Sport","bpm":147.66},{"id":44,"title":"Hey Friends","artist":"SUPERARE","genre":"Sport","bpm":120.19},{"id":48,"title":"Breath","artist":"HoliznaCC0","genre":"Sport","bpm":139.67},{"id":51,"title":"Make Money","artist":"HoliznaCC0","genre":"Sport","bpm":129.2},{"id":57,"title":"Make Funk","artist":"HoliznaCC0","genre":"Sport","bpm":99.38},{"id":59,"title":"Golden Woman From A Dream V2","artist":"HoliznaCC0","genre":"Rock","bpm":120.19},{"id":66,"title":"Swingin' Richards","artist":"HoliznaCC0","genre":"Rock","bpm":95.7},{"id":75,"title":"Hard To Love","artist":"HoliznaCC0","genre":"Rock","bpm":126.05}];
  const musicOrder=musicTracks.slice();for(let n=musicOrder.length-1;n>0;n--){const k=Math.floor(Math.random()*(n+1));[musicOrder[n],musicOrder[k]]=[musicOrder[k],musicOrder[n]];}
  const music=new Audio();music.preload='none';music.loop=false;music.volume=.20;
  let musicIndex=0,musicEnabled=true,musicStarted=false,musicNode=null,musicGain=null,musicDuckUntil=0,musicLastLevel=-1,musicErrors=0;
  try{musicEnabled=localStorage.getItem('orSportBowlingMusic')!=='off';}catch{}
- const musicHUD=document.createElement('div');Object.assign(musicHUD.style,{position:'absolute',zIndex:'9',left:'max(10px,env(safe-area-inset-left))',bottom:'max(112px,calc(env(safe-area-inset-bottom) + 102px))',display:'none',maxWidth:'min(210px,55vw)',alignItems:'center',gap:'5px',background:'#102338b8',border:'1px solid #d9f1ff38',borderRadius:'20px',padding:'4px 7px',backdropFilter:'blur(9px)',color:'#e3f0f8'});gameRoot.append(musicHUD);
- const musicToggle=document.createElement('button'),musicNext=document.createElement('button'),musicLabel=document.createElement('span');
- for(const btn of [musicToggle,musicNext]){btn.type='button';Object.assign(btn.style,{width:'32px',height:'32px',padding:'0',borderRadius:'50%',background:'#ffffff12',border:'1px solid #ffffff24',color:'#fff',fontSize:'15px',flexShrink:'0'});}
- musicToggle.setAttribute('aria-label','背景音樂開關');musicNext.setAttribute('aria-label','下一首');musicNext.textContent='»';Object.assign(musicLabel.style,{fontSize:'10px',lineHeight:'1.2',overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap',maxWidth:'118px'});musicHUD.append(musicToggle,musicLabel,musicNext);
- function musicUI(){musicToggle.textContent=musicEnabled?'♪':'×';musicToggle.setAttribute('aria-pressed',String(musicEnabled));musicLabel.textContent=musicEnabled?(musicOrder[musicIndex]?.title||'CITYMUS'):'音樂已關閉';musicLabel.title=musicOrder[musicIndex]?.artist||'CITYMUS';}
+ const musicEntry=$('restart');let musicPanel=null,musicPanelLoading=false;
+ musicEntry.textContent='♫  音樂';musicEntry.setAttribute('aria-label','開啟音樂資訊');musicEntry.setAttribute('aria-haspopup','dialog');
+ musicEntry.style.minWidth='76px';musicEntry.onclick=openMusicPanel;
+ function musicUI(){musicEntry.textContent=musicEnabled?'♫  音樂':'♪  音樂';musicEntry.title=musicOrder[musicIndex]?.title||'CITYMUS';musicPanel?.sync();}
+ function toggleMusic(){musicEnabled=!musicEnabled;try{localStorage.setItem('orSportBowlingMusic',musicEnabled?'on':'off');}catch{}if(musicEnabled){unlock();}else music.pause();musicLevel();musicUI();}
+ function selectMusic(id){const index=musicOrder.findIndex(t=>t.id===id);if(index<0)return;if(index===musicIndex&&musicStarted){if(musicEnabled)startMusic();return;}musicIndex=index;musicStarted=false;music.pause();if(musicEnabled)startMusic();musicUI();}
+ async function openMusicPanel(){if(characterPicking||musicPanelOpen||musicPanelLoading)return;cancelActiveInput();musicPanelLoading=true;musicPanelOpen=true;musicEntry.setAttribute('aria-expanded','true');try{if(!musicPanel){const module=await import('./bowling-disc.js?v=19');musicPanel=module.mountBowlingDisc({audio:music,tracks:()=>musicOrder,current:()=>musicOrder[musicIndex],enabled:()=>musicEnabled,toggle:toggleMusic,step:direction=>selectMusic(musicOrder[(musicIndex+direction+musicOrder.length)%musicOrder.length].id),select:selectMusic,onClose:()=>{musicPanelOpen=false;musicEntry.setAttribute('aria-expanded','false');}});}musicPanel.open();}catch(err){console.warn('Bowling music information',err);musicPanelOpen=false;musicEntry.setAttribute('aria-expanded','false');musicEntry.textContent='♫ 重試';}finally{musicPanelLoading=false;}}
  function musicLevel(){const low=phase==='replay'||(audio&&audio.currentTime<musicDuckUntil),level=musicEnabled?(low?.075:.20):0;if(level===musicLastLevel)return;musicLastLevel=level;if(musicGain&&audio){musicGain.gain.setTargetAtTime(level,audio.currentTime,.14);}else{music.volume=level;}}
  function startMusic(){if(!musicEnabled||document.hidden)return;try{if(audio&&!musicNode){musicNode=audio.createMediaElementSource(music);musicGain=audio.createGain();musicGain.gain.value=.20;musicNode.connect(musicGain);musicGain.connect(audio.destination);music.volume=1;musicLastLevel=-1;}}catch{}if(!musicStarted){musicStarted=true;music.src='../dance%20music/'+musicOrder[musicIndex].id+'.mp3';}musicLevel();music.play().catch(()=>{});musicUI();}
  function nextMusic(){musicIndex=(musicIndex+1)%musicOrder.length;musicStarted=false;music.pause();if(musicEnabled)startMusic();musicUI();}
  music.addEventListener('ended',()=>{musicErrors=0;nextMusic();});music.addEventListener('playing',()=>{musicErrors=0;});music.addEventListener('error',()=>{if(musicEnabled&&++musicErrors<musicOrder.length)nextMusic();else{musicEnabled=false;musicUI();}});
- musicToggle.onclick=()=>{musicEnabled=!musicEnabled;try{localStorage.setItem('orSportBowlingMusic',musicEnabled?'on':'off');}catch{}if(musicEnabled){unlock();startMusic();}else music.pause();musicLevel();musicUI();};
- musicNext.onclick=()=>{musicErrors=0;nextMusic();};musicUI();
+ musicUI();
  document.addEventListener('visibilitychange',()=>{if(document.hidden)music.pause();else if(!characterPicking&&musicEnabled)startMusic();});window.addEventListener('pagehide',()=>music.pause());
  function unlock(){try{audio??=new(window.AudioContext||window.webkitAudioContext)();if(audio.state==='suspended')audio.resume().catch(()=>{});}catch{}if(!characterPicking&&musicEnabled)startMusic();}
  function lock(b){const adjust=!b&&hasBall&&phase==='ready';aimEl.disabled=!adjust;angleEl.disabled=!adjust;spinEl.disabled=!adjust;action.disabled=b;pickBtns.forEach(p=>p.disabled=phase!=='select'||hasBall);}
@@ -652,7 +653,7 @@ function bowling(){
   avatar.updateMatrixWorld(true);const bounds=new T.Box3().setFromObject(candidate.visual);const dimensions=bounds.getSize(V());bodyHalfWidth=clamp(dimensions.x*.36,.24,.64);bodyHalfDepth=clamp(dimensions.z*.36,.18,.52);
   const cloned=new Map();danceGhostMaterials=[];candidate.visual.traverse(o=>{if(!o.isMesh)return;const clone=m=>{if(!cloned.has(m)){const x=m.clone();cloned.set(m,x);danceGhostMaterials.push({m:x,opacity:x.opacity,transparent:x.transparent,depthWrite:x.depthWrite});}return cloned.get(m);};o.material=Array.isArray(o.material)?o.material.map(clone):clone(o.material);});
   try{localStorage.setItem('orSportBowlingCharacter',chosenCharacter);localStorage.setItem('orSportBowlingMode',courseMode);}catch{}
-  characterPicking=false;gameRoot.classList.remove('bowl-choosing');picker.remove();musicHUD.style.display='flex';unlock();playerTag.textContent=characterName+' / 01';playerTag.title=courseMode==='challenge'?'CHALLENGE · 障礙球道':'CLASSIC · 標準球道';$('gameKicker').textContent='ORCHID × OR-SPORT / '+characterName;ready();pose();syncDirect();
+  characterPicking=false;gameRoot.classList.remove('bowl-choosing');picker.remove();unlock();playerTag.textContent=characterName+' / 01';playerTag.title=courseMode==='challenge'?'CHALLENGE · 障礙球道':'CLASSIC · 標準球道';$('gameKicker').textContent='ORCHID × OR-SPORT / '+characterName;ready();pose();syncDirect();
  }catch(err){console.error('Bowling avatar creation failed',err);sub.textContent='此角色暫時無法載入，請選擇其他角色。';startBtn.disabled=false;}};
  loadCharacters();
 
@@ -660,6 +661,7 @@ function bowling(){
  const smooth=x=>x*x*(3-2*x),lerp=T.MathUtils.lerp;
  return {action(){if(characterPicking||finished)return;if(allowed('pickup')){pick();}else if(allowed('adjust')){setupDrag=null;if(setupStep==='position'){setupStep='angle';syncDirect();hud(bowlScore(rolls),frame+'/10','ANGLE','左右滑動調整出球角度');}else armSlingshot();}else if(allowed('pull')){lockedShot=null;pullHeading=0;pullSpin=0;aiming('angle');}},update(dt){
   if(characterPicking){syncDirect();return;}
+  if(musicPanelOpen){musicLevel();return;}
   musicLevel();if(phase==='replay'){updateReplay(dt);return;}
   flowAge+=dt;
   if(phase!=='roll')updateObstacles(dt);
