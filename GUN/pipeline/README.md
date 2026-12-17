@@ -21,3 +21,7 @@ Maintain asset_registry.json, production_queue.json, licenses.json, quality_cont
 Report discovered, converted, uploaded, mounted, rendered, blocked and pending separately. Prioritize user-provided licensed assets, then verified CC0 sources. The 40-minute production and 20-minute integration split is a workload target, not claimed elapsed time.
 
 Existing hydrant workflow is the reference implementation. This SOP is documentation, not an executable importer or proof of completed assets.
+
+
+## Expanded licensing and original production
+Accept CC0, CC BY, CC BY-SA, MIT/BSD or explicit redistribution licenses covering the asset and textures. Record attribution and derivative license before publication. Unknown or incompatible assets remain quarantined. Independent original modeling from lawful references is allowed; modification alone does not grant redistribution rights. Each new scene asset requires category-specific placement, spacing, collision and rendered acceptance evidence.
