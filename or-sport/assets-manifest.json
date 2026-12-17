@@ -1,0 +1,74 @@
+{
+  "version": "0.5",
+  "local": [
+    {
+      "path": "or-sport/assets/rocks/rock-face-02.glb",
+      "sha": "f68065fd37f102cad5d0626592afa8cc8a3ace0c",
+      "bytes": 229180,
+      "triangles": 2850,
+      "artist": "Dario Barresi, Rico Cilliers",
+      "source": "https://polyhaven.com/a/rock_face_02",
+      "upstream": "https://github.com/marginsystems/the-lost-storm/blob/89ec37e9bf6f9ff70f79e72b713c59705fcacdaa/public/models/cave/rock_face_b.glb",
+      "license": "CC0-1.0",
+      "modified": "Upstream optimized GLB; byte-for-byte copy."
+    },
+    {
+      "path": "or-sport/assets/rocks/rock-07.glb",
+      "sha": "9796ce01dac9506d9c694abe262ef63d99af4beb",
+      "bytes": 111356,
+      "triangles": 1382,
+      "artist": "Jenelle van Heerden",
+      "source": "https://polyhaven.com/a/rock_07",
+      "upstream": "https://github.com/marginsystems/the-lost-storm/blob/89ec37e9bf6f9ff70f79e72b713c59705fcacdaa/public/models/cave/rock_chunk_a.glb",
+      "license": "CC0-1.0",
+      "modified": "Upstream optimized GLB; byte-for-byte copy."
+    },
+    {
+      "path": "or-sport/assets/rocks/boulder-01.glb",
+      "sha": "decb69e8e338f7da2c28ddd8074c1706fb0c5948",
+      "bytes": 251864,
+      "triangles": 2850,
+      "artist": "Rico Cilliers",
+      "source": "https://polyhaven.com/a/boulder_01",
+      "upstream": "https://github.com/marginsystems/the-lost-storm/blob/89ec37e9bf6f9ff70f79e72b713c59705fcacdaa/public/models/cave/boulder_large.glb",
+      "license": "CC0-1.0",
+      "modified": "Upstream optimized GLB; byte-for-byte copy."
+    }
+  ],
+  "remote": [
+    {
+      "id": "mountain-peak",
+      "source": "https://tevy.dev/models/mountain-peak",
+      "license": "CC0-1.0",
+      "version": "v1",
+      "lod": [
+        {
+          "level": 0,
+          "url": "https://tevy.dev/models/mountain-peak/v1/lod0.glb",
+          "local": "assets/mountains/mountain-peak-lod0.glb",
+          "triangles": 39999
+        },
+        {
+          "level": 1,
+          "url": "https://tevy.dev/models/mountain-peak/v1/lod1.glb",
+          "local": "assets/mountains/mountain-peak-lod1.glb",
+          "triangles": 12000
+        },
+        {
+          "level": 2,
+          "url": "https://tevy.dev/models/mountain-peak/v1/lod2.glb",
+          "local": "assets/mountains/mountain-peak-lod2.glb",
+          "triangles": 3000
+        }
+      ],
+      "status": "runtime loader only; not vendored"
+    },
+    {
+      "id": "terrain-tiles",
+      "source": "https://registry.opendata.aws/terrain-tiles/",
+      "license": "Per-source attribution",
+      "attribution": "https://github.com/tilezen/joerd/blob/master/docs/attribution.md",
+      "status": "runtime loader only; not vendored"
+    }
+  ]
+}

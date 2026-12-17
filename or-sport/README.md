@@ -17,3 +17,8 @@ Coastal dry ground kept above sea level; Alpine lake restricted to its own ellip
 
 ## Golf v0.4 — Motion golf
 Inspired by Nintendo's official Wii Sports Resort golf guide (https://www.guiasnintendo.com/2a_WII/wii_sports_resort/wii_sports_resort_sp/dep_golf.html). Original UI and code: eight clubs, practice swings without strokes, lie-dependent power caps, over-swing directional error, lateral spin after charge, terrain minimap with predicted path, green contour grid and overhead view. Touch drag remains the control; no Wii Remote or motion sensor integration. Physics syntax and six pure tests passed; runtime/device QA pending.
+
+## v0.5 — Terrain Engine
+# Terrain Engine v0.5
+
+Three actual compressed CC0 rocks are stored in Git. Alpine scenery attempts the pinned Tevy model with distance-based LOD; Central/Alps attempt real AWS Terrarium elevation backdrop. Original scenery remains available if assets cannot load. Heping Island uses rock models on dry outer margins. All 15 holes and existing physics unchanged; rocks and DEM are scenic only. Abortable loads and 22-second timeout. No Tevy peak binary or DEM tile bundled yet; remote loads and browser performance unverified. Run `python3 or-sport/tools/import-assets.py` on a networked development machine to vendor the peak, verify GLB structure and record SHA256. No automatic push.
