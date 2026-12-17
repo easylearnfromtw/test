@@ -402,6 +402,10 @@ function sceneryLandmarks(){
  gl.activeTexture(gl.TEXTURE4);sceneryWhite=sceneryTexture();gl.activeTexture(gl.TEXTURE0);
  // Retain roads, terminal hull and the player's normal spawn / entry routes.
  const p=(x,y,z,w,h,d,url,turn=0,opts={})=>registerScenery(x,y,z,w,h,d,url,turn,opts);
+ // CC0 Poly Haven hydrant: aged variant, shared mesh and texture cache.
+ for(const [x,z,turn] of [[7.2,-153,.2],[-7.2,-83,1.4],[-72.8,-153,2.1],[-152.8,-83,.6],[-72.8,7,1.1],[87.2,-153,2.8]]){
+  if(!blocked(x,z,.45)){p(x,.28,z,.8,1.05,.8,cc+'fire_hydrant/fire_hydrant_4k.gltf',turn,{cull:1.5});colliders.push({x,z,w:.65,d:.65});}
+ }
  p(-14,.02,-181,3.1,2.1,5.4,conv+'mclaren-preview.glb',.54,{cull:4});
  p(13,.02,-180,3.2,2.0,5.1,cc+'race-future.glb',-.62,{cull:4});
  p(-15,.28,-133,2.8,1.7,4.8,cc+'sedan-sports.glb',.25,{cull:4});
@@ -587,6 +591,9 @@ async function sceneryImage(doc,id,source){
  const d=doc.g.images?.[id];if(!d)return null;
  let blob;const b=doc.g.bufferViews?.[d.bufferView];
  if(b&&b.buffer===0&&(b.byteOffset||0)+b.byteLength<=doc.len)blob=new Blob([new Uint8Array(doc.raw,doc.bin+(b.byteOffset||0),b.byteLength)],{type:d.mimeType||'image/png'});
+ else if(source===cc+'fire_hydrant/fire_hydrant_4k.gltf'&&/^textures\/fire_hydrant(?:_aged)?_(?:diff|nor_gl|arm)_4k\.jpg$/.test(d.uri||'')){
+  const r=await fetch(sceneRoot+cc+'fire_hydrant/'+d.uri);if(r.ok)blob=await r.blob();
+ }
  else if(d.uri==='Textures/colormap.png'&&source.startsWith(cc)){
   const r=await fetch(sceneRoot+cc+d.uri);if(r.ok)blob=await r.blob();
  }
@@ -599,14 +606,24 @@ async function sceneryImage(doc,id,source){
 async function sceneryLoad(it){
  try{
   const r=await fetch(sceneRoot+it.url);if(!r.ok)throw Error('HTTP '+r.status);
-  const raw=await r.arrayBuffer();if(raw.byteLength>8500000)throw Error('GLB file budget');
-  const doc=sceneryGLB(raw),model=sceneryCPU(doc,it.tree,it.url,it.onlyNode),textures=new Map();let textureBytes=0;
+  let doc;
+  if(it.url===cc+'fire_hydrant/fire_hydrant_4k.gltf'){
+   const g=await r.json(),b=g.buffers?.[0];
+   if(g.buffers.length!==1||b.uri!=='fire_hydrant.bin'||b.byteLength>8500000)throw Error('hydrant buffer');
+   const br=await fetch(sceneRoot+cc+'fire_hydrant/fire_hydrant.bin');if(!br.ok)throw Error('hydrant HTTP');
+   const raw=await br.arrayBuffer();if(raw.byteLength!==b.byteLength)throw Error('hydrant length');
+   g.scenes[g.scene??0].nodes=g.scenes[g.scene??0].nodes.filter(i=>g.nodes[i].name.endsWith('_aged'));
+   doc={g,raw,bin:0,len:raw.byteLength,v:new DataView(raw)};
+  }else{
+   const raw=await r.arrayBuffer();if(raw.byteLength>8500000)throw Error('GLB file budget');doc=sceneryGLB(raw);
+  }
+  const model=sceneryCPU(doc,it.tree,it.url,it.onlyNode),textures=new Map();let textureBytes=0;
   const maps=[...new Set(model.parts.map(v=>v.map).filter(v=>v!==null))];
   for(const id of maps){
    let image=null;try{image=await sceneryImage(doc,id,it.url)}catch{}
    gl.activeTexture(gl.TEXTURE4);const t=sceneryTexture();
    if(image)try{
-    let src=image, cap=mobile?1024:2048, scale=Math.min(1,cap/Math.max(image.width,image.height));
+    let src=image, cap=mobile?1024:it.url.endsWith('fire_hydrant_4k.gltf')&&renderTier===0?4096:2048, scale=Math.min(1,cap/Math.max(image.width,image.height));
     if(scale<1){const tile=document.createElement('canvas');tile.width=Math.max(1,Math.round(image.width*scale));tile.height=Math.max(1,Math.round(image.height*scale));const c=tile.getContext('2d');if(c){c.drawImage(image,0,0,tile.width,tile.height);src=tile}}
     gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,src);gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);textureBytes+=src.width*src.height*5.34;
    }catch{}finally{image.close?.()}
