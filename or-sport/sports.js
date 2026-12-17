@@ -59,7 +59,9 @@ function golf(){
 }
 function bowling(){
  initScene(false);
- const R=.24,PR=.15,DECK=-11.2,LANE=1.65,STEP=1/120;
+ const R=.24,PR=.15,DECK=-11.2,LANE=1.65,STEP=1/120,BALL_MASS=6.8,PIN_MASS=1.55;
+ // Independent standard normal impulse: equal and opposite momentum exchange, restitution models energy loss.
+ function impactSpeed(closing,m1,m2,e){return Math.max(0,closing)*(1+e)/(1/m1+1/m2);}
  const wood=[0xc39a62,0xd1ad76,0xd8b781,0xc9a370,0xe0bd87].map(c=>mat(c,.39));
  const lacquer=mat(0xf2d9a6,.24),gutter=mat(0x29323d,.31,.35),trim=mat(0x71818b,.36,.55),back=mat(0x283746,.48);
  for(let k=0;k<39;k++){const x=(k-19)*3.3/39;const o=box(3.3/39-.001,.10,24,wood[k%5],x,0,-3);o.castShadow=false;}
@@ -101,7 +103,7 @@ function bowling(){
  mode.onclick=()=>{if(phase!=='ready')return;aimMode=aimMode==='station'?'angle':'station';$('aimLabel').textContent=aimMode==='station'?'站位':'瞄準角度';mode.textContent=aimMode==='station'?'切換：瞄準角度':'切換：站位';aimEl.value=Math.round((aimMode==='station'?station:angle)*100);aimEl.oninput();};
  const strip=document.createElement('div');Object.assign(strip.style,{position:'absolute',top:'max(116px, calc(env(safe-area-inset-top) + 110px))',left:'50%',transform:'translateX(-50%)',display:'flex',gap:'3px',width:'min(430px,94vw)',pointerEvents:'none'});$('game').append(strip);
  const cells=frames.map((_,i)=>{const el=document.createElement('div');Object.assign(el.style,{flex:'1',minWidth:'0',textAlign:'center',padding:'4px 0',border:'1px solid #ffffff30',borderRadius:'5px',background:'#102032c9',color:'#fff',fontSize:'10px',fontVariantNumeric:'tabular-nums'});strip.append(el);return el;});
- function scorecard(){frames.forEach((f,i)=>{const marks=f.map((v,j)=>v===10?'X':j>0&&f[j-1]!==10&&f[j-1]+v===10&&(j===1||f[0]===10)?'/':v===0?'–':String(v));cells[i].textContent=(i+1)+'  '+(marks.join(' ')||'·');cells[i].style.borderColor=i===frame-1?'#e5d293':'#ffffff30';});}
+ function scorecard(){frames.forEach((f,i)=>{const marks=f.map((v,j)=>j>0&&f[j-1]!==10&&f[j-1]+v===10&&(j===1||f[0]===10)?'/':v===10?'X':v===0?'–':String(v));cells[i].textContent=(i+1)+'  '+(marks.join(' ')||'·');cells[i].style.borderColor=i===frame-1?'#e5d293':'#ffffff30';});}
  function sound(freq,vol=.06){try{if(!audio||audio.state!=='running')return;const o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime;o.type='triangle';o.frequency.setValueAtTime(freq,t);o.frequency.exponentialRampToValueAtTime(freq*.40,t+.09);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+.12);o.connect(g);g.connect(audio.destination);o.start(t);o.stop(t+.13);}catch{}}
  function unlock(){try{audio??=new(window.AudioContext||window.webkitAudioContext)();if(audio.state==='suspended')audio.resume().catch(()=>{});}catch{}}
  function lock(b){aimEl.disabled=b;mode.disabled=b;$('action').disabled=b;}
@@ -150,17 +152,17 @@ function bowling(){
    ball.rotation.x+=vz*dt/R;ball.rotation.z-=vx*dt/R;
    if(!guttered&&p.y<R+.28)for(const q of pins){if(q.removed)continue;const dx=q.p.position.x-p.x,dz=q.p.position.z-p.z,d=Math.hypot(dx,dz),min=R+PR;if(d>=min||d<.0001)continue;
     const nx=dx/d,nz=dz/d,approach=(vx-q.vx)*nx+(vz-q.vz)*nz;if(approach<=0)continue;
-    const impulse=approach*1.20;q.vx+=nx*impulse;q.vz+=nz*impulse;vx-=nx*impulse*.16;vz-=nz*impulse*.16;p.x-=nx*(min-d+.002);p.z-=nz*(min-d+.002);if(impulse>.55)topple(q,nx,nz);
+    const impulse=impactSpeed(approach,BALL_MASS,PIN_MASS,.27),dv=impulse/PIN_MASS;q.vx+=nx*dv;q.vz+=nz*dv;vx-=nx*impulse/BALL_MASS;vz-=nz*impulse/BALL_MASS;const correction=Math.max(0,min-d-.002)*.85;p.x-=nx*correction*PIN_MASS/(BALL_MASS+PIN_MASS);p.z-=nz*correction*PIN_MASS/(BALL_MASS+PIN_MASS);q.p.position.x+=nx*correction*BALL_MASS/(BALL_MASS+PIN_MASS);q.p.position.z+=nz*correction*BALL_MASS/(BALL_MASS+PIN_MASS);if(dv>.58)topple(q,nx,nz);
    }
    if(p.z<-13.65||age>6.4||Math.abs(vz)<.45){phase='settle';age=0;ball.visible=false;}
   }
   if(phase!=='roll'&&phase!=='settle')return;
   for(const q of pins){if(q.removed)continue;q.p.position.x+=q.vx*dt;q.p.position.z+=q.vz*dt;const damp=Math.exp(-(q.fallen?2.1:4.2)*dt);q.vx*=damp;q.vz*=damp;if(q.fallen){q.tilt=Math.min(Math.PI*.49,q.tilt+dt*(3.2+Math.hypot(q.vx,q.vz)*.18));q.p.quaternion.setFromAxisAngle(q.axis,q.tilt);}}
   for(let i=0;i<pins.length;i++)for(let j=i+1;j<pins.length;j++){
-   const a=pins[i],b=pins[j];if(a.removed||b.removed)continue;const dx=b.p.position.x-a.p.position.x,dz=b.p.position.z-a.p.position.z,d=Math.hypot(dx,dz),limit=(a.fallen||b.fallen)?.44:.30;if(d>=limit||d<.00001)continue;const nx=dx/d,nz=dz/d,approach=(a.vx-b.vx)*nx+(a.vz-b.vz)*nz;if(approach<=.08)continue;const impulse=approach*.76;a.vx-=nx*impulse;a.vz-=nz*impulse;b.vx+=nx*impulse;b.vz+=nz*impulse;const sep=(limit-d)*.5;a.p.position.x-=nx*sep;a.p.position.z-=nz*sep;b.p.position.x+=nx*sep;b.p.position.z+=nz*sep;if(impulse>.48){topple(a,-nx,-nz);topple(b,nx,nz);}
+   const a=pins[i],b=pins[j];if(a.removed||b.removed)continue;const dx=b.p.position.x-a.p.position.x,dz=b.p.position.z-a.p.position.z,d=Math.hypot(dx,dz),limit=.30+.13*Math.max(Math.sin(a.tilt),Math.sin(b.tilt));if(d>=limit||d<.00001)continue;const nx=dx/d,nz=dz/d,approach=(a.vx-b.vx)*nx+(a.vz-b.vz)*nz;const sep=Math.max(0,limit-d-.004)*.40;a.p.position.x-=nx*sep;a.p.position.z-=nz*sep;b.p.position.x+=nx*sep;b.p.position.z+=nz*sep;if(approach<=.04)continue;const impulse=impactSpeed(approach,PIN_MASS,PIN_MASS,(a.fallen||b.fallen)?.23:.43),dv=impulse/PIN_MASS;a.vx-=nx*dv;a.vz-=nz*dv;b.vx+=nx*dv;b.vz+=nz*dv;if(dv>.50){topple(a,-nx,-nz);topple(b,nx,nz);}
   }
   for(const q of pins){if(q.removed)continue;if(Math.abs(q.p.position.x)>1.7||q.p.position.z<-13.85){topple(q,q.vx,q.vz);q.p.position.x=clamp(q.p.position.x,-2.25,2.25);q.p.position.z=Math.max(-14,q.p.position.z);q.vx=q.vz=0;}}
-  if(phase==='settle'&&age>1.35){phase='result';age=0;const result=knocked===10&&inFrame.length===0?'STRIKE!':pins.every(q=>q.fallen)?'SPARE!':guttered?'GUTTER':knocked+' PINS';hud(bowlScore(rolls),frame+'/10',result,feedback);if(result==='STRIKE!'||result==='SPARE!')sound(760,.06);}
+  if(phase==='settle'&&(age>3.0||(age>1.25&&pins.every(q=>q.removed||Math.hypot(q.vx,q.vz)<.13)))){phase='result';age=0;const result=knocked===10?'STRIKE!':pins.every(q=>q.fallen)?'SPARE!':guttered?'GUTTER':knocked+' PINS';hud(bowlScore(rolls),frame+'/10',result,feedback);if(result==='STRIKE!'||result==='SPARE!')sound(760,.06);}
  }
  rack();ready();cameraAt(0,4.6,13.8,0,.5,-5);
  return {action(){if(phase==='ready'){unlock();launch(.68,0,0);}},update(dt){
