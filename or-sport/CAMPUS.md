@@ -1,2 +1,2 @@
-# Sports City V5
-High fidelity fixed quality modes, default high; pixel budget and GPU dimension limits. Higher geometry resolution, mipmapped signs, filtered material details, environment reflection and cached high-resolution shadows. Retains V4 stable geometric outlines and native MSAA. Runtime browser validation pending.
+# Sports City V7
+Continuous 2.4 km terrain, river corridor, loop road, bridges, urban blocks, docks, street furniture, tree belts. Ten game entry URLs and V5 quality modes retained. Procedural fictional surroundings, no real-world GIS. Static batches and cached shadows. Runtime visual testing pending.
