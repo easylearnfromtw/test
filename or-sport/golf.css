@@ -126,3 +126,10 @@
 #clubPicker button:disabled{opacity:.45}
 #game.in-flight #clubPicker,.charging #clubPicker{visibility:hidden}
 @media(orientation:landscape) and (max-height:520px){#clubPicker{right:9px;bottom:8px}#clubImageToggle{width:54px;height:60px}#currentClubArt{width:42px;height:40px}#clubImageMenu{grid-template-columns:repeat(8,minmax(0,1fr));width:min(448px,calc(100vw - 24px))}#clubImageMenu .clubImageOption{height:59px}#clubImageMenu .clubImageOption svg{height:39px}}
+
+/* v1.2.7 WebKit game surface: no native page manipulation. */
+html,body{overscroll-behavior:none}
+html:has(#game:not([hidden])),body:has(#game:not([hidden])){overflow:hidden;overscroll-behavior:none}
+#game,#game #world,#game #world *{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-user-drag:none;-webkit-tap-highlight-color:transparent}
+#game #world,#game #world canvas,#game #clubPicker button,#game #courseMap button,#game #miniMap{touch-action:none;overscroll-behavior:none}
+#game .panel{touch-action:pan-y;overscroll-behavior:contain}
