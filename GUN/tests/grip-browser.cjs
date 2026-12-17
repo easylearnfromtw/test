@@ -19,9 +19,13 @@ const assert=require('node:assert/strict');
     elapsed=10;player.x=0;player.z=-150;
     canvas.width=1200;canvas.height=760;
   });
-  for(const pose of ['sidearm','blade','swing','ads','reload','pan','club']){
+  for(const pose of ['sidearm','blade','swing','ads','reload','pan','club','inspect']){
    const result=await page.evaluate(pose=>{
      selectWeapon(pose==='pan'?2:pose==='club'?3:['blade','swing'].includes(pose)?4:1);
+     keys.v=pose==='inspect';
+     for(let i=0;i<15;i++)sprintTick(.04);
+     if(keys.v&&inspectBlend<.95)throw Error('inspection input');
+     if(pose==='ads')player.ammo=3;
      lastFire=pose==='swing'?elapsed-.19:0;
      aimBlend=pose==='ads'?1:0;
      if(pose==='reload')reloadUntil=elapsed+.525;
@@ -35,6 +39,11 @@ const assert=require('node:assert/strict');
    assert.equal(result[0],0);
    assert.equal(result[1].filter(n=>n==='handGrip').length,['blade','swing','pan','club'].includes(pose)?1:2);
    assert(result[2]>15000);
+   {
+     const overlay=pose==='pan'?'pan':pose==='club'?'reed':['blade','swing'].includes(pose)?'lily':'halo';
+     assert.ok(result[1].includes(overlay));
+     assert.ok(await page.evaluate(key=>firstPersonStats[key]>0,overlay));
+   }
    if(process.env.SHOTS)await page.screenshot({path:process.env.SHOTS+'/'+pose+'.png'});
   }
   assert.deepEqual(errors,[]);

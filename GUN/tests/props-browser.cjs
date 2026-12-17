@@ -14,7 +14,7 @@ const fs=require('node:fs');
   });
   await page.goto(process.env.EXODUS_ORIGIN||'http://127.0.0.1:3000');
   const report=await page.evaluate(async()=>{
-   const assets=(await (await fetch('./assets/taipei/models.json')).json()).assets.slice(4);
+   const assets=(await (await fetch('./assets/taipei/models.json')).json()).assets.slice(4).filter(m=>m.file!=='brass_pan_01.glb'); // pan uses grip-browser
    const props=[];
    for(const {file} of assets){
     const url='taipei/'+file;

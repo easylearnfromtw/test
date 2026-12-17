@@ -15,3 +15,18 @@ fallback.
 握持姿勢輸出 9,154 頂點、16,944 三角面，另有張手姿勢。握持點以模型底部中心為基準，利用相同的縮放、偏航與旋轉去定位掌心。握把與手同動，換彈時左手另有位移。袖口、腕帶和手錶為即時幾何。姿勢仍為烘焙網格，未提供逐指碰撞或骨架反向運動學。Canvas 路徑保留簡化手部。
 
 使用 `CHROMIUM=/usr/bin/chromium SHOTS=/tmp/hands node tests/grip-browser.cjs` 檢查七種視角。請先建立輸出目錄。近照使用中性背景和遊戲繪製程式，便於檢查手指、袖口和握把是否分離。
+
+## IRIS foreground parts
+
+The three original accessories `iris-halo.glb`, `iris-lily.glb` and
+`iris-reed.glb` are generated using only the mesh profiles in
+`tools/iris.py`. Run `blender -b -t 2 -P tools/iris.py` from GUN with
+Blender 4.3. They contain no third-party geometry or textures. Keep the
+socket origin when importing these parts. They layer over the existing
+sidearm, blade and club. The hand and the base weapons retain their
+respective licenses.
+
+The brass pan is a separate CC0 asset by Rico Cilliers from
+[Poly Haven](https://polyhaven.com/a/brass_pan_01). The importer preserves
+the source mesh and base color, rotating the node for upright use.
+See `../taipei/models.json` for the exact sources and checksums.

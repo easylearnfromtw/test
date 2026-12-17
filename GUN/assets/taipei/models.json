@@ -289,6 +289,28 @@
         }
       ],
       "sha256": "5a657ca331dea8425ecdcb9b44120c50a7290bb55e0a403327e5df8185babad5"
+    },
+    {
+      "file": "brass_pan_01.glb",
+      "authors": {
+        "Rico Cilliers": "All"
+      },
+      "source": "https://polyhaven.com/a/brass_pan_01",
+      "inputs": [
+        {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/brass_pan_01/brass_pan_01_1k.gltf",
+          "md5": "4baf504c0b665858296de702f93beda5"
+        },
+        {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/brass_pan_01/brass_pan_01.bin",
+          "md5": "3099c59ef46a50380487ad9b92d4dfbd"
+        },
+        {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/brass_pan_01/brass_pan_01_diff_1k.jpg",
+          "md5": "50d7fe9790c6ad162674e7b536ff3e49"
+        }
+      ],
+      "sha256": "d3094941a86aa28cc3f0425dab91b65d34191489508e41c0765a01deb367fec9"
     }
   ]
 }

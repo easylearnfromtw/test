@@ -21,7 +21,7 @@ const assert=require('node:assert/strict');
   const draw=()=>p.evaluate(()=>{frame(Math.max(last,lastDraw)+150);drawMap();updateHUD();gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array(4))});
   await p.goto(process.env.EXODUS_ORIGIN||'http://127.0.0.1:3000/');
   await tap('#start');
-  await p.waitForFunction(()=>window.fieldHUD && sceneryModels.get('view/sidearm')?.gpu);
+  await p.waitForFunction(()=>window.fieldHUD && sceneryModels.get('view/sidearm')?.gpu && sceneryModels.get('view/halo')?.gpu);
   await p.evaluate(()=>{player.health=55;elapsed=6;toastUntil=0;player.x=-2;player.z=-154});
   await draw();await shot('mobile');
   await tap('#fieldBar [data-page="0"]');

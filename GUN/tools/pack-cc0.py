@@ -41,6 +41,9 @@ def pack(key):
         return fetch(CACHE/'gltf'/key/file, ref['url'], ref['md5'])
 
     obj = json.loads(source('model.gltf'))
+    if key == 'brass_pan_01':
+        # Rotate the handle down into the shared upright grip, bowl facing the player.
+        obj['nodes'][0]['rotation'] = [-2**-.5, 0, 0, 2**-.5]
     data = align(source(obj['buffers'][0]['uri']))
     mat = obj['materials'][0]
     tex = obj['textures'][mat['pbrMetallicRoughness']['baseColorTexture']['index']]
@@ -63,9 +66,12 @@ def pack(key):
 
 
 catalog = json.loads(fetch(CACHE/'poly', 'https://api.polyhaven.com/assets?t=models'))
+if '--pan' in sys.argv:
+    print(json.dumps(pack('brass_pan_01'), indent=2))
+    sys.exit()
 manifest = {'retrievalDate': date.today().isoformat(), 'license': 'CC0-1.0',
             'licenseURL': 'https://polyhaven.com/license', 'processingScript': 'tools/pack-cc0.py',
             'assets': [pack(key) for key in ['trashbag', 'covered_car', 'street_lamp_02', 'street_rat',
                 'utility_box_01', 'hand_truck', 'barrel_03', 'painted_wooden_bench',
-                'cardboard_box_01', 'plastic_crate_01', 'medical_box', 'ammo_box', 'metal_toolbox']]}
+                'cardboard_box_01', 'plastic_crate_01', 'medical_box', 'ammo_box', 'metal_toolbox', 'brass_pan_01']]}
 (OUT/'models.json').write_text(json.dumps(manifest, ensure_ascii=False, indent=2)+'\n')

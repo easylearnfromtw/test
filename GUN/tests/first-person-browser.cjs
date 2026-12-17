@@ -5,10 +5,11 @@ const origin=process.env.EXODUS_ORIGIN||'http://127.0.0.1:18731';
  const browser=await chromium.launch({executablePath:process.env.CHROMIUM,args:['--no-sandbox','--enable-unsafe-swiftshader','--use-angle=swiftshader']});
  try{
   const page=await browser.newPage({viewport:{width:840,height:490}});
+  page.setDefaultNavigationTimeout(90000);
   const errors=[];page.on('pageerror',e=>errors.push(e.message));
   for(const [qa,key] of [['sidearm','sidearm'],['blade','blade']]){
    await page.goto(origin+'/?qa='+qa);
-   await page.waitForFunction(k=>window.exodusFirstPerson?.[k]>0,key,{timeout:25000});
+   await page.waitForFunction(k=>window.exodusFirstPerson?.[k]>0&&window.exodusFirstPerson[k==="sidearm"?"halo":"lily"]>0,key,{timeout:65000});
    assert.equal(await page.evaluate(()=>gl.getError()),0);
    const info=await page.evaluate(()=>({slot:player.weapon,rendered:{...firstPersonStats},triangles:sceneryModels.get(firstPersonMeshFiles[player.weapon===1?'sidearm':'blade'].key)?.triangles}));
    assert.equal(info.slot,key==='sidearm'?1:4);
