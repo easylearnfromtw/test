@@ -133,8 +133,8 @@ export function buildTableTennisArena(scene,renderer,stage){
  const broadcastPlayer=actor('OR-SPORT / BROADCAST PLAYER',false);
  // Broadcast-only actor: the first-person game camera never sees the body.
  broadcastPlayer.root.traverse(o=>o.layers.set(2));broadcastPlayer.root.visible=false;
- let judgeClock=0,judgeZ=0,feedClock=1,feedDisabled=false,target=null,sideCamera=null;
- try{const compact=matchMedia('(pointer:coarse)').matches;target=new THREE.WebGLRenderTarget(compact?480:640,compact?270:360,{depthBuffer:true,stencilBuffer:false,minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter,generateMipmaps:false});target.texture.colorSpace=THREE.LinearSRGBColorSpace;
+ const compact=matchMedia('(pointer:coarse)').matches;let judgeClock=0,judgeZ=0,feedClock=1,feedDisabled=false,target=null,sideCamera=null;
+ try{target=new THREE.WebGLRenderTarget(compact?480:640,compact?270:360,{depthBuffer:true,stencilBuffer:false,minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter,generateMipmaps:false});target.texture.colorSpace=THREE.LinearSRGBColorSpace;
   sideCamera=new THREE.PerspectiveCamera(44,16/9,.1,45);sideCamera.position.set(4.9,2.42,.15);sideCamera.lookAt(0,.98,0);sideCamera.layers.enable(2);for(const panel of feedPanels){panel.material.map=target.texture;panel.material.needsUpdate=true}
  }catch(e){feedDisabled=true;console.warn('Broadcast unavailable',e)}
  function updateLive(dt,state){
@@ -143,7 +143,7 @@ export function buildTableTennisArena(scene,renderer,stage){
   judgeZ+=clamp(desired-judgeZ,-dt*2.6,dt*2.6);referee.root.position.set(-2.32,0,judgeZ);
   referee.root.rotation.y=Math.PI/2;const headTurn=clamp(-Math.atan2(p.z-judgeZ,Math.max(.4,p.x+2.32)),-.85,.85);referee.pose(judgeClock,(judgeZ-prev)/Math.max(.001,dt),headTurn,null);
   if(feedDisabled||!target||!sideCamera)return;feedClock+=dt;
-  if(feedClock<(matchMedia('(pointer:coarse)').matches?1/12:1/18))return;feedClock=0;
+  if(feedClock<(compact?1/12:1/18))return;feedClock=0;
   const actorRoot=broadcastPlayer.root;actorRoot.position.copy(state.player);actorRoot.rotation.y=state.yaw;
   // Update the broadcast player's hand in its own local coordinates.
   actorRoot.updateMatrixWorld(true);let localGrip=null;if(state.grip)localGrip=actorRoot.worldToLocal(state.grip.clone());broadcastPlayer.pose(judgeClock,state.playerSpeed||0,0,localGrip);
