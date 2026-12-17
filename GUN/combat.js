@@ -106,12 +106,14 @@ const exodusCombat = (() => {
     const age=elapsed-s.swing;
     const strike=Math.sin(Math.PI*clamp(age/(s.heavy?.56:.35),0,1));
     const power=charge(), t=motion?elapsed:0;
-    const x=.365-.25*strike+.024*power,y=-.293+.075*strike-.52*run+.006*Math.sin(t*2);
-    const z=.91+.15*strike-.06*power;
-    const bank=.32+.14*power-.33*strike;
+    const x=.308-.21*strike+.025*power,y=-.214+.045*strike-.58*run+.005*Math.sin(t*2);
+    const z=.735+.19*strike-.024*power;
+    const bank=.43+.08*power-.43*strike;
+    const inspect=software?0:inspectBlend*(1-run)*(1-strike)*(1-power);
+    if(inspect>.001)setCam(x*inspect,y*inspect,(z-.43)*inspect,0,0,1);
     // Both joints use the same local transform so the knuckle never detaches.
     const advance=(p,a,d)=>[p[0]-Math.sin(a)*d,p[1]+Math.cos(a)*d,p[2]];
-    const part=(name,p,a)=>stageFirstPersonMesh(name,{x:p[0],y:p[1],z:p[2],bank:a,socketSpace:true});
+    const part=(name,p,a)=>stageFirstPersonMesh(name,{x:p[0],y:p[1],z:p[2],bank:a,socketSpace:true,power});
     const palm=[x,y,z],core=advance(palm,bank,.153);
     if(!part('aegis',palm,bank)){
       jointSegment(origin,advance(palm,bank,-.41),palm,.07,.09,color('28505b'),9);
@@ -132,6 +134,23 @@ const exodusCombat = (() => {
       const a=bank-k*(.49+.34*power-.59*strike+.045*Math.sin(t*3+k));
       const b=bank+k*(.59-.26*power-.20*strike);
       const hinge=advance(base,a,.112);
+      // Flexible control leads follow both sockets on each outside finger.
+      if(k){
+        const root=advance(palm,bank,-.083);
+        root[0]+=k*.076*Math.cos(bank);root[1]+=k*.076*Math.sin(bank);root[2]-=.032;
+        const end=advance(base,a,.071);end[2]-=.006;
+        const ctrl=advance(base,bank,-.02);
+        ctrl[0]+=k*.135*Math.cos(bank);ctrl[1]+=k*.135*Math.sin(bank);ctrl[2]-=.045;
+        let prev=root;
+        for(let j=1;j<=14;j++){
+          const f=j/14;
+          const next=mix(mix(root,ctrl,f),mix(ctrl,end,f),f);
+          const collar=j===2||j===13;
+          const radius=collar?.006:.0035;
+          jointSegment(origin,prev,next,radius,radius,color(collar?'ff9941':'192133'),9);
+          prev=next;
+        }
+      }
       if(!part('servo',base,a))jointSegment(origin,base,hinge,.025,.021,color('259f96'),9);
       if(!part('talon',hinge,b))jointSegment(origin,hinge,advance(hinge,b,.142),.022,.004,color('e0eeec'),9);
     }

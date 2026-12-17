@@ -39,3 +39,10 @@ fingers reuses `iris-servo.glb` and `iris-talon.glb`. Their local origins
 are the two hinge centres. The joint spacing in `combat.js` matches the
 112-unit pitch in Blender after conversion to metres. All geometry and
 materials are generated locally without external textures.
+
+Mk II uses rounded cross sections and weighted normals. Contact occlusion is
+baked per rigid link into a vertex color attribute. Blender 4.3 exports a
+white COLOR_0 followed by the Contact channel in COLOR_1 for these meshes.
+The loader batches finishes per link and uses one 256 × 512 texture for
+the two instrument faces and casing labels. Dynamic leads follow the
+outside joints. Hold V on slot 6 to inspect the assembly.

@@ -136,7 +136,7 @@ body.driving #prompt{top:55%;font-size:12px}
   </div>
  </div>
  <div class="statusline"><span>TAIPEI EXODUS　 /　 V3.0</span><span>虛構災變情境　 ·　 松山撤離區</span></div>
-</div><div id="panel" class="panel"><div class="panelbox"><div class="eyebrow">SYSTEM / CONFIGURATION</div><h2 id="paneltitle">系統設定</h2><div id="settingsbody"><div class="setting">渲染解析度<select id="quality"><option value="auto">自動 / 動態解析度</option><option value="720">720p 省電上限</option><option value="1080">1080p 上限</option><option value="1440">2K / 1440p 上限</option><option value="2160">4K 上限</option><option value="4320">8K 實驗上限</option></select></div><div class="setting">幀率上限<select id="cap"><option value="auto">自動 / 30–60 FPS</option><option value="30">30 FPS</option><option value="45">45 FPS</option><option value="60">60 FPS</option><option value="120">120 FPS</option><option value="200">200 FPS</option><option value="300">300 FPS</option></select></div><div class="setting">觸控靈敏度<select id="sensitivity"><option value="0.7">低</option><option value="1" selected>標準</option><option value="1.35">高</option></select></div><div class="setting">瞄準操作<select id="aimMode"><option value="toggle">點擊切換</option><option value="hold">按住瞄準</option></select></div><div class="setting">瞄準靈敏度<select id="aimSensitivity"><option value="0.45">精細</option><option value="0.65" selected>標準</option><option value="0.85">快速</option></select></div><div class="setting">渲染細節<select id="detailMode"><option value="auto">自動 / 手機自適應</option><option value="0">高精細</option><option value="1">均衡</option><option value="2">效能優先</option></select></div><div class="setting">環境光照<select id="envMode"><option value="on">自然環境反射</option><option value="off">簡化光照</option></select></div><div class="setting">住宅模型資產<input id="buildingFile" type="file" accept=".json,application/json"></div><p id="buildingStatus">匯入 exodus-residential-v1 素材包，在住宅區顯示精細建築。</p><div class="setting">視覺風格<select id="artProfile"><option value="0">沉浸 / 自然電影感</option><option value="1">清晰 / 戰鬥辨識</option><option value="2">冷霧 / 灰城</option></select></div><div class="setting">本機爪刀模型<input id="karambitFile" type="file" accept=".json,application/json" aria-label="匯入爪刀模型"></div><p id="karambitStatus">未匯入：使用原創簡化預覽。匯入 exodus-viewmodel-v1 JSON 後，模型只保存在本機瀏覽器。</p><div class="setting">戰鬥資訊<select id="combatFeedback"><option value="on">完整</option><option value="off">極簡</option></select></div><div class="setting">日光陰影<select id="shadows"><option value="on">精緻</option><option value="off">省電</option></select></div><div class="setting">畫面晃動<select id="motion"><option value="on">自然動態</option><option value="off">減少晃動</option></select></div><div class="setting">音效<select id="sound"><option value="on">開啟</option><option value="off">關閉</option></select></div><p>WASD 移動／滑鼠視角（J/L、I/K 備援）／左鍵攻擊／右鍵或 Q 瞄準／E 互動上下車／R 換彈／按住 V 檢視手槍／1–4 武器／5 空拳／6 脈衝機爪（蓄滿命中回血）／近戰左鍵連擊、按住右鍵再放開重擊、空白鍵閃避、Alt 跳躍／Z 靈震／G 引路精靈／H 治療／Shift 衝刺／遠程空白鍵跳躍、車上煞車／Esc 暫停。手機左側搖桿、右側拖曳視角；點瞄準鍵切換，射擊鍵可同時拖曳修正視角。設定可改成按住瞄準。建議橫向遊玩。</p><p>解析度與幀率為上限，取決於裝置及瀏覽器；Canvas 相容模式固定上限 720p / 30 FPS。地圖是虛構壓縮街區，非真實道路導航。V1.0：程序化天空環境光照、粗糙度反射、手機自適應細節及住宅素材匯入。保留衝刺、瞄準、爪刀與載具。保留美術 QA 與啟動容錯。手機真機效能尚未驗證。</p></div><div id="result" style="display:none"></div><button class="primary" id="resume">返回</button><button class="secondary" id="save" style="display:none">儲存進度</button><button class="secondary" id="home" style="display:none">回主選單</button></div></div><div id="error">此瀏覽器無法啟動 WebGL 2。請使用支援 WebGL 2 的 Chrome、Edge 或 Safari。</div><script>
+</div><div id="panel" class="panel"><div class="panelbox"><div class="eyebrow">SYSTEM / CONFIGURATION</div><h2 id="paneltitle">系統設定</h2><div id="settingsbody"><div class="setting">渲染解析度<select id="quality"><option value="auto">自動 / 動態解析度</option><option value="720">720p 省電上限</option><option value="1080">1080p 上限</option><option value="1440">2K / 1440p 上限</option><option value="2160">4K 上限</option><option value="4320">8K 實驗上限</option></select></div><div class="setting">幀率上限<select id="cap"><option value="auto">自動 / 30–60 FPS</option><option value="30">30 FPS</option><option value="45">45 FPS</option><option value="60">60 FPS</option><option value="120">120 FPS</option><option value="200">200 FPS</option><option value="300">300 FPS</option></select></div><div class="setting">觸控靈敏度<select id="sensitivity"><option value="0.7">低</option><option value="1" selected>標準</option><option value="1.35">高</option></select></div><div class="setting">瞄準操作<select id="aimMode"><option value="toggle">點擊切換</option><option value="hold">按住瞄準</option></select></div><div class="setting">瞄準靈敏度<select id="aimSensitivity"><option value="0.45">精細</option><option value="0.65" selected>標準</option><option value="0.85">快速</option></select></div><div class="setting">渲染細節<select id="detailMode"><option value="auto">自動 / 手機自適應</option><option value="0">高精細</option><option value="1">均衡</option><option value="2">效能優先</option></select></div><div class="setting">環境光照<select id="envMode"><option value="on">自然環境反射</option><option value="off">簡化光照</option></select></div><div class="setting">住宅模型資產<input id="buildingFile" type="file" accept=".json,application/json"></div><p id="buildingStatus">匯入 exodus-residential-v1 素材包，在住宅區顯示精細建築。</p><div class="setting">視覺風格<select id="artProfile"><option value="0">沉浸 / 自然電影感</option><option value="1">清晰 / 戰鬥辨識</option><option value="2">冷霧 / 灰城</option></select></div><div class="setting">本機爪刀模型<input id="karambitFile" type="file" accept=".json,application/json" aria-label="匯入爪刀模型"></div><p id="karambitStatus">未匯入：使用原創簡化預覽。匯入 exodus-viewmodel-v1 JSON 後，模型只保存在本機瀏覽器。</p><div class="setting">戰鬥資訊<select id="combatFeedback"><option value="on">完整</option><option value="off">極簡</option></select></div><div class="setting">日光陰影<select id="shadows"><option value="on">精緻</option><option value="off">省電</option></select></div><div class="setting">畫面晃動<select id="motion"><option value="on">自然動態</option><option value="off">減少晃動</option></select></div><div class="setting">音效<select id="sound"><option value="on">開啟</option><option value="off">關閉</option></select></div><p>WASD 移動／滑鼠視角（J/L、I/K 備援）／左鍵攻擊／右鍵或 Q 瞄準／E 互動上下車／R 換彈／按住 V 檢視手槍或機爪／1–4 武器／5 空拳／6 脈衝機爪（蓄滿命中回血）／近戰左鍵連擊、按住右鍵再放開重擊、空白鍵閃避、Alt 跳躍／Z 靈震／G 引路精靈／H 治療／Shift 衝刺／遠程空白鍵跳躍、車上煞車／Esc 暫停。手機左側搖桿、右側拖曳視角；點瞄準鍵切換，射擊鍵可同時拖曳修正視角。設定可改成按住瞄準。建議橫向遊玩。</p><p>解析度與幀率為上限，取決於裝置及瀏覽器；Canvas 相容模式固定上限 720p / 30 FPS。地圖是虛構壓縮街區，非真實道路導航。V1.0：程序化天空環境光照、粗糙度反射、手機自適應細節及住宅素材匯入。保留衝刺、瞄準、爪刀與載具。保留美術 QA 與啟動容錯。手機真機效能尚未驗證。</p></div><div id="result" style="display:none"></div><button class="primary" id="resume">返回</button><button class="secondary" id="save" style="display:none">儲存進度</button><button class="secondary" id="home" style="display:none">回主選單</button></div></div><div id="error">此瀏覽器無法啟動 WebGL 2。請使用支援 WebGL 2 的 Chrome、Edge 或 Safari。</div><script>
 'use strict';
 (function(){var msg=document.getElementById('bootmsg');window.addEventListener('error',function(e){if(window.exodusReady)return;if(msg){msg.className='error';msg.textContent='啟動失敗：'+String(e.message||'初始化錯誤').slice(0,140)+' ';var a=document.createElement('a');a.href='?safe=1';a.textContent='切換相容模式';msg.appendChild(a)}});})();
 const $=id=>document.getElementById(id);
@@ -235,6 +235,35 @@ if(m==7.||m==9.||m==12.||m==20.||(m==2.&&wetness>.05)){vec3 L=viewModel>.5?norma
  float bounce=.54+.23*n.y+.16*max(0.,dot(n,normalize(vec3(-.6,.6,-.3))));
  vec3 reflection=vec3(.76,.86,1.)*(.11*max(0.,r.y)+.42*strip+.16*edge);
  col=(C*(bounce+.045*brushing)+reflection*(1.-.53*ceramic))*max(.66,daylight);
+}
+if(viewModel>.5 && m>=26. && m<=30.){
+ vec3 R=reflect(-Vw,n);
+ float f=pow(1.-clamp(abs(dot(n,Vw)),0.,1.),3.);
+ float key=max(dot(n,normalize(vec3(-.49,.74,-.65))),0.);
+ float fill=clamp(.55+.45*n.y,.0,1.);
+ float softbox=smoothstep(.68,.98,dot(R,normalize(vec3(-.5,.6,-.8))));
+ float glint=pow(max(0.,1.-abs(R.x+.43)),30.);
+ float micro=noise(T.xy*1300.);
+ bool china=m==26.||m==30.;
+ float metal=m==27.?1.:china?.34:.38;
+ vec3 surface=china?vec3(.97,1.,1.085)*C:C;
+ if(m==30. && abs(T.x)>.052 && abs(T.x)<.076 && T.y>-.039 && T.y<-.005){
+  vec2 uv=vec2((abs(T.x)-.052)/.024,(-T.y-.005)/.034);
+  uv.x=T.x<0.?1.-uv.x:uv.x;
+  vec2 label=vec2((T.x<0.?0.:.5)+uv.x*.5,(209.+uv.y*150.)/512.);
+  surface*=texture(sceneryTex,label).rgb;
+ }
+ col=surface*(.43+.26*fill+.47*key+.035*micro);
+ col+=vec3(.84,.94,1.)*metal*(glint*.55+softbox*.36+f*.38);
+ col+=vec3(.91,.64,.36)*metal*.19*max(0.,-R.y);
+ col*=max(.74,daylight);
+ if(m==29.){
+  vec2 uv=vec2(.5+T.x/.128,(.01-T.y)/.256);
+  bool dial=length(T.xy-vec2(0.,-.043))<.036;
+  vec2 panel=abs(T.xy-vec2(0.,-.207));
+  if(dial||(panel.x<.051&&panel.y<.023))
+    col=texture(sceneryTex,uv).rgb+vec3(.03,.07,.09)*(f+softbox);
+ }
 }
 if(m==5.&&viewModel==0.)col+=C*(1.-daylight)*.5;col+=flash*vec3(.25,.13,.04)/(1.+D*.04);float lowMist=(1.-smoothstep(0.,18.,max(P.y,0.)))*wetness*.0018;float fog=1.-exp(-max(D,0.)*(.0034+wetness*.0032+lowMist));if(viewModel>0.)fog=0.;vec3 fogCol=mix(vec3(.20,.26,.29),vec3(.46,.52,.49),daylight);col=mix(col,fogCol,fog);col=pow(max(col,0.),vec3(.88));float luminance=dot(col,vec3(.2126,.7152,.0722));col=mix(col,vec3(luminance),artProfile>1.5?.23:artProfile>.5?.025:.065);if(artProfile>1.5)col*=vec3(.91,1.01,1.09);else if(artProfile>.5)col=col*.92+.065;else col*=mix(vec3(.94,1.02,1.05),vec3(1.06,1.01,.91),smoothstep(.30,.75,luminance));outColor=vec4(outputGrade(col),1.);}`;
 function shader(type,src){let sh=gl.createShader(type);if(!sh)throw Error('Shader allocation failed');gl.shaderSource(sh,src);gl.compileShader(sh);if(!gl.getShaderParameter(sh,gl.COMPILE_STATUS)){let msg=gl.getShaderInfoLog(sh);gl.deleteShader(sh);throw Error(msg||'Shader compile failed')}return sh}
@@ -531,6 +560,7 @@ function scenerySkipNode(url,name=''){
  return false;
 }
 function sceneryCPU(doc,plant=false,url='',onlyNode=null){
+ const arm=/^viewmodel\/iris-(aegis|servo|talon)\.glb$/.test(url);
  const g=doc.g,parts=[],low=[Infinity,Infinity,Infinity],high=[-Infinity,-Infinity,-Infinity];
  let vertices=0,triangles=0;
  function visit(id,parent,depth){
@@ -541,6 +571,9 @@ function sceneryCPU(doc,plant=false,url='',onlyNode=null){
    const mat=g.materials?.[item.material]||{},pal=mat.pbrMetallicRoughness||{},bc=onlyNode==='Cube.011'?[.27,.32,.35,1]:(pal.baseColorFactor||[.59,.65,.60,1]);
    const tx=pal.baseColorTexture, f=tx?.extensions?.KHR_texture_transform;
    const attrs=item.attributes,p=sceneryAccessor(doc,attrs.POSITION,3);
+   // Blender's weighted normal modifier can prepend a white COLOR_0.
+   const contactId=attrs.COLOR_1??attrs.COLOR_0;
+   const contact=arm&&contactId!==undefined?sceneryAccessor(doc,contactId,4):null;
    const handAO=url.endsWith('hands-fitted.glb')&&attrs.COLOR_0!==undefined?sceneryAccessor(doc,attrs.COLOR_0,4):null;
    const uvRef=attrs['TEXCOORD_'+(f?.texCoord??tx?.texCoord??0)];
    const uv=uvRef===undefined?null:sceneryAccessor(doc,uvRef,2);
@@ -582,6 +615,13 @@ function sceneryCPU(doc,plant=false,url='',onlyNode=null){
     if(url.startsWith('viewmodel/iris-')){
      a[k+11]=mat.name==='ice'?5:mat.name==='rubber'?10:25;
      a[k+9]=z+x;a[k+10]=y;
+     if(arm){
+      const ao=contact?.get(i,0)??1;
+      for(let j=0;j<3;j++)a[k+6+j]*=ao;
+      a[k+11]=mat.name==='porcelain'?(url.endsWith('aegis.glb')?30:26):mat.name==='silver'?27:mat.name==='ice'?5:
+        mat.name==='rubber'&&onlyNode===null&&url.endsWith('aegis.glb')?29:28;
+      a[k+9]=x;
+     }
     }
    }
    for(let i=0;i<num;i++){const j=idx?idx.get(i):i;if(!Number.isInteger(j)||j<0||j>=p.count)throw Error('GLB index');ix[i]=j}
@@ -594,6 +634,17 @@ function sceneryCPU(doc,plant=false,url='',onlyNode=null){
  // IRIS accessories are authored about the hand socket, not the bounding centre.
  const origin=url.startsWith('viewmodel/iris-')?[0,0,0]:[(low[0]+high[0])*.5,low[1],(low[2]+high[2])*.5];
  for(const p of parts)for(let i=0;i<p.a.length;i+=12)for(let j=0;j<3;j++)p.a[i+j]-=origin[j];
+ // Arm finishes are per-vertex. One indexed submission per rigid link.
+ if(arm){
+  const a=new Float32Array(vertices*12),ix=new Uint32Array(triangles*3);
+  let v=0,q=0;
+  for(const part of parts){
+   a.set(part.a,v*12);
+   for(const index of part.ix)ix[q++]=index+v;
+   v+=part.a.length/12;
+  }
+  parts.splice(0,parts.length,{a,ix,map:null});
+ }
  return {parts,size:high.map((n,i)=>n-low[i]),triangles};
 }
 const firstPersonMeshFiles={
@@ -779,6 +830,49 @@ function sceneryFit(model,it){
  const s=Math.min(it.width/model.size[0],it.height/model.size[1],it.depth/model.size[2]);
  return Number.isFinite(s)&&s>0?s:1;
 }
+// One small local texture for both instruments. Only redraw on a changed reading.
+let armPanel=null;
+function armDisplay(power){
+ const level=Math.floor(power*50)*2, hp=clamp(Math.ceil(player.health),0,100);
+ if(!armPanel){
+  const surface=document.createElement('canvas');surface.width=256;surface.height=512;
+  armPanel={surface,ctx:surface.getContext('2d'),tex:sceneryTexture(),key:-1};
+ }
+ const {surface,ctx:c,tex}=armPanel;
+ if(armPanel.key===level*101+hp)return tex;
+ armPanel.key=level*101+hp;
+ const ink=level===100?'#ffbf54':'#63ffed';
+ c.fillStyle='#081621';c.fillRect(0,0,256,512);
+ // The gap between the screens in the atlas holds the casing decals.
+ c.fillStyle='#fff';c.fillRect(0,201,256,166);
+ c.fillStyle='#154951';c.fillRect(23,245,80,23);c.fillRect(52,216,23,81);
+ c.font='bold 25px monospace';c.fillText('IRIS',33,327);
+ c.fillStyle='#202e3f';c.font='bold 55px monospace';c.fillText('06',159,272);
+ c.fillStyle='#ff7628';
+ for(let j=0;j<3;j++)c.fillRect(160+22*j,283,14,9);
+ c.fillStyle='#253344';
+ for(let j=0;j<14;j++)c.fillRect(158+j*5,304,1+j%3,20);
+ c.save();c.translate(128,106);
+ for(let i=0;i<40;i++){
+  c.fillStyle=i<level*.4?ink:'#39616a';c.fillRect(-3,-67,6,i%5?10:15);
+  c.rotate(Math.PI/20);
+ }
+ c.textAlign='center';c.fillStyle='#e2ffff';c.font='bold 46px monospace';
+ c.fillText(String(level).padStart(2,'0'),0,12);
+ c.font='bold 15px monospace';c.fillStyle=ink;c.fillText(level===100?'READY':'PULSE',0,35);
+ c.fillStyle='#b8ccdb';c.fillText('M-06',0,-27);c.restore();
+ c.fillStyle='#e7f9ff';c.font='bold 21px monospace';c.fillText('HP',37,430);
+ c.fillStyle=hp<30?'#ff8053':'#6dfceb';c.font='bold 35px monospace';c.fillText(String(hp),36,467);
+ for(let j=0;j<10;j++){
+  c.fillStyle=j*10<hp?'#57edcf':'#2b4753';c.fillRect(122+10*j,446,7,16);
+ }
+ c.font='bold 16px monospace';c.fillStyle='#b8ccdb';c.fillText('VITALS',128,431);
+ gl.bindTexture(gl.TEXTURE_2D,tex);
+ gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,surface);
+ gl.generateMipmap(gl.TEXTURE_2D);
+ gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
+ return tex;
+}
 function sceneryDrawModel(it){
  const model=sceneryModels.get(it.key||it.url);
  if(!model?.gpu)return false;
@@ -786,7 +880,8 @@ function sceneryDrawModel(it){
  gl.uniform4f(U.modelPlace,it.x,it.y,it.z,s);
  if(it.fixed)gl.uniform3f(U.modelStretch,it.width/model.size[0]/s,it.height/model.size[1]/s,it.depth/model.size[2]/s);else if(it.mirror)gl.uniform3f(U.modelStretch,1,1,-1);gl.uniform2f(U.modelYaw,Math.cos(angle),Math.sin(angle));if(it.bank)gl.uniform2f(U.modelBank,Math.cos(it.bank),Math.sin(it.bank));
  gl.activeTexture(gl.TEXTURE4);
- for(const b of model.gpu){gl.bindTexture(gl.TEXTURE_2D,(b.texture||sceneryWhite));gl.bindVertexArray(b.vao);gl.drawElements(gl.TRIANGLES,b.count,gl.UNSIGNED_INT,0)}
+ const panel=it.which==='aegis'?armDisplay(it.power):null;
+ for(const b of model.gpu){gl.bindTexture(gl.TEXTURE_2D,panel||b.texture||sceneryWhite);gl.bindVertexArray(b.vao);gl.drawElements(gl.TRIANGLES,b.count,gl.UNSIGNED_INT,0)}
  gl.uniform4f(U.modelPlace,0,0,0,1);if(it.fixed||it.mirror)gl.uniform3f(U.modelStretch,1,1,1);gl.uniform2f(U.modelYaw,1,0);if(it.bank)gl.uniform2f(U.modelBank,1,0);gl.activeTexture(gl.TEXTURE0);return true;
 }
 function vehicleScenery(v){
@@ -948,7 +1043,7 @@ function realmHUD(){let r=player.realm;$('realmClass').textContent='Lv.'+r.level
 
 function sprintRequested(){let forward=(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0)+joy.y;return state==='play'&&!riding&&!inWater()&&!!keys.shift&&forward>.12&&!sprintExhausted&&player.stamina>0&&!firing&&!reloadUntil;}
 function sprintTick(dt){if(!keys.shift||player.stamina>=25)sprintExhausted=false;sprintActive=sprintRequested();
-inspectBlend=lerp(inspectBlend,keys.v&&player.weapon===1&&!riding&&!firing&&!aimIntent&&!reloadUntil&&!sprintActive?1:0,1-Math.exp(-dt*12));
+inspectBlend=lerp(inspectBlend,keys.v&&(player.weapon===1||player.weapon===6)&&!riding&&!firing&&!aimIntent&&!reloadUntil&&!sprintActive?1:0,1-Math.exp(-dt*12));
 if(sprintActive)aimIntent=false;sprintBlend=lerp(sprintBlend,sprintActive?1:0,1-Math.exp(-dt*(sprintActive?12:16)));if(sprintBlend<.001)sprintBlend=0;document.body.classList.toggle('sprinting',sprintActive||sprintBlend>.55);}
 function resetSprint(){sprintActive=false;sprintBlend=0;sprintExhausted=false;document.body.classList.remove('sprinting');}
 function aimAllowed(){return state==='play'&&!riding&&player.weapon===1&&!inWater()&&!reloadUntil&&!sprintRequested()&&!sprintActive;}

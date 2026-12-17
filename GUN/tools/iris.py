@@ -169,58 +169,151 @@ for i in range(8):
                     [(-b,d-12),(b,d-12),(b,d),(-b,d)]] for h,d in profile],1)
 save('reed')
 
-# M-06. Palm, proximal actuator and distal hook have independent pivot origins.
-plate('graphite',rect(0,-90,128,268,27),-41,56,5)
-plate('rubber',rect(0,-276,125,257,34),-30,85,6)
-for y in range(-325,-144,25):
-    plate('silver',rect(0,y,139,12,5),-41,62,2)
-plate('porcelain',rect(0,-207,161,121,27),-53,57,6)
-plate('jade',rect(0,-154,165,30,12),-55,48,3)
-plate('graphite',rect(0,-196,101,81,14),-62,-46,3)
-plate('rubber',rect(0,-195,88,64,11),-65,-57,2)
+# M-06 Mk II. Contoured shells use a stack of rounded cross sections.
+from mathutils.bvhtree import BVHTree
+from math import sqrt
+
+def shell(col, rows, depth=0):
+    loops=[]
+    for y,w,h in rows:
+        ring=[]
+        for j in range(32):
+            a=j*tau/32
+            u,v=cos(a),sin(a)
+            ring.append((w*u/sqrt(abs(u)+1e-8),y,depth+h*v/sqrt(abs(v)+1e-8)))
+        loops.append(ring)
+    solid(col,loops,0)
+
+def pin(x,y,z,r):
+    for color,k,d in [('rubber',1,0),('silver',.77,-1),('rubber',.38,-1.5)]:
+        boss(color,x,y,z+d,k*r,3-d,6 if k<.5 else 12)
+
+def bake_arm(name):
+    # Static short-range occlusion at seams. Only adjacent geometry in
+    # this rigid component contributes, so shadows cannot stick to a hinge.
+    tree=BVHTree.FromBMesh(mesh)
+    mesh.normal_update()
+    layer=mesh.verts.layers.float_color.new('Contact')
+    for e in mesh.edges:
+        e.smooth=e.calc_face_angle(0)<.85
+    for f in mesh.faces:
+        f.smooth=True
+    for v in mesh.verts:
+        n=v.normal
+        u=n.orthogonal().normalized()
+        w=n.cross(u)
+        ao=0
+        for j in range(10):
+            a=2.39996*j
+            r=sqrt((j+.5)/10)
+            ray=(u*cos(a)+w*sin(a))*r+n*sqrt(1-r*r)
+            d=tree.ray_cast(v.co+n*.00009,ray,.016)[3]
+            if d is not None:
+                ao+=1-d/.016
+        shade=1-.052*ao
+        v[layer]=(shade,shade,shade,1)
+    data=bpy.data.meshes.new(name)
+    mesh.to_mesh(data)
+    mesh.clear()
+    data.color_attributes.active_color=data.color_attributes['Contact']
+    for mat in materials:
+        data.materials.append(mat)
+    ob=bpy.data.objects.new(name,data)
+    bpy.context.collection.objects.link(ob)
+    ob.select_set(True)
+    bpy.context.view_layer.objects.active=ob
+    normal=ob.modifiers.new('Panel normals','WEIGHTED_NORMAL')
+    normal.keep_sharp=True
+    bpy.ops.object.modifier_apply(modifier=normal.name)
+    bpy.ops.export_scene.gltf(filepath=str(out/('iris-'+name+'.glb')),export_format='GLB',
+        use_selection=True,export_yup=True,export_vertex_color='ACTIVE',export_cameras=False)
+    ob.select_set(False)
+
+# Recessed pressure bellows, wide cuff and a narrower wrist spindle.
+shell('rubber',[(-410,69,58),(-225,70,56),(-185,61,53),(-78,54,42)],7)
+for y in range(-345,-226,19):
+    shell('graphite',[(y,69,58),(y+3,75,63),(y+10,75,63),(y+13,69,58)],7)
+shell('porcelain',[(-261,71,60),(-257,80,67),(-248,86,70),
+      (-204,86,70),(-183,80,65),(-164,65,58),(-161,60,55)])
+shell('jade',[(-247,87,71),(-241,87,71),(-240,85,69)])
+shell('silver',[(-165,66,58),(-159,68,59),(-153,65,56)])
 for i in range(5):
-    plate('ice',rect(i*14-28,-202,8,12+i*4,2),-67,-64,.5)
-for x in (-1,1):
-    plate('porcelain',[(x*a,y) for a,y in
-          [(0,-99),(69,-133),(94,-92),(85,17),(53,52),(0,27)]],-44,38,4)
-    plate('jade',[(x*a,y) for a,y in
-          [(53,-101),(83,-90),(77,10),(65,29),(55,0)]],-49,-38,2)
-    for y in [-77,-63,-49]:
-        plate('rubber',rect(x*69,y,17,6,2),-52,-48,.8)
-    cord('graphite',[(x*a,y,z) for a,y,z in
-         [(58,-251,0),(94,-210,-12),(111,-127,-18),(98,-68,-22),(79,-29,-16)]],8)
-    cord('saffron',[(x*a,y,z) for a,y,z in
-         [(52,-169,-35),(84,-128,-42),(91,-94,-40),(76,-63,-25)]],4)
-    for y in (-227,-164,-9):
-        boss('gold',x*59,y,-58,6,16,8)
-        boss('rubber',x*59,y,-59,3,2,6)
-for col,r,z in [('graphite',59,-52),('silver',51,-58),('jade',46,-62),
-                ('rubber',39,-64),('gold',33,-66),('graphite',29,-68)]:
-    boss(col,0,-29,z,r,11,24)
-for i in range(12):
-    a=i*tau/12
-    boss('ice',42*cos(a),-29+42*sin(a),-65,2.8,5,8)
-for w,h in [(33,10),(10,33)]:
-    plate('ice',rect(0,-29,w,h,2),-70,-67,.6)
-save('aegis')
+    y=-153+10*i
+    shell('graphite' if i!=2 else 'jade',[(y,55,45),(y+3,61,50),(y+7,61,50),(y+9,55,45)])
+plate('graphite',rect(0,-207,120,62,11),-74,-48,3)
+plate('silver',rect(0,-207,109,54,8),-76,-72,1)
+plate('rubber',rect(0,-207,104,48,6),-79,-75,1)
+for x in (-54,54):
+    pin(x,-207,-76,4)
+# Palm shell with a tapered heel, independent fairings and split seams.
+shell('rubber',[(-115,52,43),(-89,76,51),(-15,92,48),(27,82,34)])
+shell('silver',[(-119,53,44),(-113,65,48),(-104,69,52)])
+shell('porcelain',[(-111,63,49),(-104,71,54),(-75,87,58),(-41,94,61),
+                    (-12,94,59),(8,91,52),(19,84,45),(22,77,37)])
+for k in [-1,1]:
+    side=[(k*x,y) for x,y in [(53,-101),(73,-98),(98,-62),(103,-17),
+                               (95,10),(72,8),(65,-46)]]
+    plate('graphite',side,-45,25,3)
+    plate('porcelain',[(x*.99,y*.93) for x,y in side],-50,26,4)
+    for j in range(4):
+        y=-61+9*j
+        plate('rubber',rect(k*(81+j),y,15,4,1),-52,-49,.5)
+    for y in [-15,-77]:
+        pin(k*(86 if y==-15 else 75),y,-52,4)
+    # Hydraulic couplings and hoses routed around the wrist.
+    for col,r,offset in [('rubber',6,0),('jade',3.6,-12)]:
+        cord(col,[(k*x,y,z+offset) for x,y,z in
+            [(67,-230,-25),(86,-216,-29),(101,-190,-32),(111,-149,-29),
+             (111,-122,-26),(105,-100,-23),(88,-79,-20),(76,-67,-20)]],r)
+    plate('graphite',rect(k*76,-203,22,37,5),-49,8,2)
+    for y in [-213,-206,-199]:
+        plate('silver',rect(k*78,y,21,3,1),-50,-43,.5)
+    pin(k*76,-191,-51,4)
+    for y in (-90,-8):
+        pin(k*49,y,-58,4)
+    plate('saffron',rect(k*70,-23,4,25,1),-53,-47,.6)
+# Raised, concentric metal bezel around a live display.
+for col,r,z in [('graphite',54,-62),('silver',51,-66),('jade',48,-68),
+                ('rubber',46,-69),('porcelain',44,-71),('graphite',40,-73),('rubber',37,-75)]:
+    boss(col,0,-43,z,r,-z-49,48)
+for i in range(8):
+    a=(i+.5)*tau/8
+    pin(48*cos(a),-43+48*sin(a),-70,2.6)
+for i in (-1,0,1):
+    plate('jade',rect(11*i,-99,7,6,1),-55,-51,.6)
+bake_arm('aegis')
 
-plate('graphite',rect(0,56,43,132,12),-16,16,2)
-plate('jade',rect(0,57,53,82,14),-21,20,3)
-plate('porcelain',rect(0,72,48,54,10),-24,24,3)
-plate('ice',rect(0,68,8,32,3),-26,-23,.7)
+# Twin exposed guide rods, actuator boots, hydraulic lines and pivot bearings.
+shell('graphite',[(-12,14,13),(13,19,15),(93,18,14),(123,13,13)])
+for k in [-1,1]:
+    cord('silver',[(k*17,7,-13),(k*17,101,-13)],3.5)
+    cord('rubber',[(k*x,y,z) for x,y,z in
+        [(12,4,1),(24,16,0),(30,32,-4),(31,66,-6),(28,90,-6),(18,108,-3)]],3.4)
+shell('porcelain',[(17,19,16),(21,25,21),(29,26,22),(62,22,20),(78,19,17),(81,15,14)])
+shell('jade',[(24,26,22),(30,27,23),(34,26,22)])
+plate('silver',rect(0,53,25,35,6),-23,-14,1)
+plate('graphite',rect(0,53,20,30,5),-24,-20,1)
+plate('ice',rect(0,53,4,21,1),-25,-23,.4)
 for y in (0,112):
-    for col,r,z in [('rubber',26,-23),('silver',21,-27),('jade',16,-30),('gold',8,-32)]:
-        boss(col,0,y,z,r,23-z,16)
-for x in (-1,1):
-    cord('silver',[(14*x,1,0),(31*x,28,0),(31*x,85,0),(14*x,110,0)],3)
-save('servo')
+    for col,r,z in [('rubber',25,-20),('porcelain',23,-25),('silver',18,-28),
+                    ('graphite',15,-30),('jade',13,-31),('silver',10,-33)]:
+        boss(col,0,y,z,r,21-z,24)
+    pin(0,y,-35,5)
+    for k in (-1,1):
+        pin(20*k,y,-27,2.4)
+bake_arm('servo')
 
-plate('graphite',rect(0,45,32,101,10),-12,12,2)
-plate('porcelain',rect(0,49,40,68,9),-16,16,2)
-plate('jade',rect(0,85,32,28,7),-18,18,2)
-plate('saffron',rect(0,71,37,7,2),-18,-15,1)
-plate('silver',[(-11,92),(11,92),(5,125),(0,142),(-5,125)],-6,6,1)
-plate('ice',rect(0,106,6,28,2),-8,-5,.5)
-for y in (30,44,58):
-    plate('graphite',rect(0,y,23,5,2),-18,-14,.6)
-save('talon')
+# Distal segments: a ceramic shield encloses a translucent-looking needle carrier.
+shell('graphite',[(-8,11,11),(9,16,13),(78,11,10),(94,9,9)])
+shell('porcelain',[(18,17,15),(25,21,18),(40,20,17),(69,15,14),(75,13,13)])
+shell('jade',[(69,17,15),(73,18,16),(82,16,14),(84,14,12)])
+for k in (-1,1):
+    plate('graphite',rect(k*11,47,3,22,1),-17,-12,.4)
+plate('jade',rect(0,46,12,37,4),-19,-15,1)
+plate('ice',rect(0,48,6,25,2),-20,-18,.5)
+for y in (87,94,101):
+    shell('silver',[(y,10,10),(y+3,12,12),(y+5,10,10)])
+shell('graphite',[(101,8,8),(111,7,7),(118,4,4)])
+shell('silver',[(116,3.4,3.4),(145,2.6,2.6),(153,.4,.4)])
+shell('saffron',[(109,8,8),(113,8,8)])
+bake_arm('talon')

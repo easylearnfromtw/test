@@ -33,14 +33,18 @@ const assert=require('node:assert/strict');
    document.querySelectorAll('#grain,#vignette,#weather').forEach(x=>x.style.display='none');
    canvas.width=1060;canvas.height=600;
   });
-  for(const pose of ['idle','charged','strike']){
+  for(const pose of ['idle','inspect','charged','strike']){
    const result=await page.evaluate(pose=>{
+    keys.v=pose==='inspect';for(let i=0;i<16;i++)sprintTick(.04);
     if(pose==='charged'){exodusCombat.begin();elapsed+=1;}
     if(pose==='strike'){exodusCombat.strike(true);elapsed+=.25;}
     gl.useProgram(pr);gl.viewport(0,0,1060,600);
     gl.clearColor(.19,.24,.29,1);gl.clear(gl.DEPTH_BUFFER_BIT|gl.COLOR_BUFFER_BIT);
     setCam(0,0,0,0,0,1);viewModel();draw(viewBuf);drawFirstPersonMeshes();
     gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array(4));
+    if(pose==='inspect' && inspectBlend<.98)throw Error('inspection did not engage');
+    if(armPanel.key!==(pose==='charged'?10150:pose==='strike'?62:50))throw Error('instrument readout');
+    if(['aegis','servo','talon'].some(k=>sceneryModels.get('view/'+k).gpu.length!==1))throw Error('link batch count');
     return [gl.getError(),firstPersonMeshes.map(p=>p.which),player.health,player.stamina,enemies[0].hp];
    },pose);
    console.log(pose,result);
