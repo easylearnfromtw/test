@@ -161,8 +161,54 @@ function buildBowlingChampionshipArena(){
  },0,1024);
  for(const side of [-1,1]){
   sign(3.65,.64,side*4.55,1.9,-13.78,(ctx,w,h)=>{ctx.fillStyle='#193451';ctx.fillRect(0,0,w,h);label(ctx,'LANE 0'+(side<0?2:3),w/2,h/2,h*.47);});
-  for(let j=0;j<4;j++){const z=8.0-j*6.0;block(.10,.55,5.5,navy,side*6.57,.43,z);
-   sign(5.35,.49,side*6.49,.43,z,(ctx,w,h)=>{ctx.fillStyle='#173559';ctx.fillRect(0,0,w,h);label(ctx,j%2?'WORLD SERIES  /  FINALS':'OR-SPORT  /  BOWLING',w/2,h/2,h*.43);},-side*Math.PI/2);}
+ }
+ // Volleyball perimeter architecture: exact original ORCHID artwork, 45-degree upward-facing LED panels.
+ const adGroup=new T.Group();adGroup.name='ORCHID / BOWLING LED PERIMETER';arena.add(adGroup);
+ const adFrame=mat(0x14191f,.62,.35),adFoot=mat(0x3b4653,.62,.35),adSteel=mat(0x87919c,.37,.58);
+ const adTextures=[],adSlots=[],adLoader=new T.TextureLoader(),reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const adThemes=[{image:'../ball/assets/orchid-led-white.webp',bg:'#080808',fg:'#fafafa'},{image:'../ball/assets/orchid-led-black.webp',bg:'#fcfcfc',fg:'#090909'}];
+ function creative(theme){const c=document.createElement('canvas');c.width=768;c.height=192;const ctx=c.getContext('2d'),tex=new T.CanvasTexture(c);tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy());const item={c,ctx,tex,theme,img:null,m:new T.MeshBasicMaterial({map:tex,toneMapped:false})};adTextures.push(item);const img=new Image();img.onload=()=>{item.img=img;paintAd(item,0);};img.src=theme.image;paintAd(item,0);return item;}
+ function paintAd(e,t){const {ctx,c,theme,img,tex}=e,w=c.width,h=c.height;ctx.fillStyle=theme.bg;ctx.fillRect(0,0,w,h);if(img?.naturalWidth){const k=Math.min(w/img.naturalWidth,h/img.naturalHeight),iw=img.naturalWidth*k,ih=img.naturalHeight*k;ctx.drawImage(img,(w-iw)/2+(reduced?0:Math.sin(t*.7)*4),(h-ih)/2,iw,ih);}else label(ctx,'ORCHID',w/2,h/2,h*.45,theme.fg);ctx.fillStyle='rgba(0,0,0,.055)';for(let y=2;y<h;y+=4)ctx.fillRect(0,y,w,1);if(!reduced){const x=((t*.14)%1.4-.2)*w,g=ctx.createLinearGradient(x-110,0,x+110,0);g.addColorStop(0,'rgba(150,175,190,0)');g.addColorStop(.5,'rgba(150,175,190,.10)');g.addColorStop(1,'rgba(150,175,190,0)');ctx.fillStyle=g;ctx.fillRect(0,0,w,h);}tex.needsUpdate=true;}
+ const adMats=adThemes.map(creative);
+ function adBox(parent,w,h,d,m,x,y,z){const o=box(w,h,d,m,x,y,z,parent);o.castShadow=false;return o;}
+ function adFace(parent,w,h,m,x,y,z){const o=new T.Mesh(new T.PlaneGeometry(w,h),m);o.position.set(x,y,z);parent.add(o);return o;}
+ function angledBoard(side,z,n){const g=new T.Group();g.name='LED '+(side<0?'WEST':'EAST')+' '+n;g.position.set(side*6.58,.07,z);g.rotation.y=-side*Math.PI/2;adGroup.add(g);
+  const t=new T.Group();t.rotation.x=-Math.PI/4;t.position.y=.47;g.add(t);const w=3.02,h=.84;
+  adBox(t,w+.09,h+.08,.13,adFrame,0,0,0);adFace(t,w,h,adMats[(n+(side>0?1:0))%2].m,0,0,.069);
+  for(const sx of [-1,1]){adBox(t,.04,h+.06,.035,adSteel,sx*(w/2+.02),0,.065);adBox(g,.15,.075,.66,adFoot,sx*(w/2-.25),.045,-.15);const support=rod(V(sx*(w/2-.25),.07,-.43),V(sx*(w/2-.25),.60,-.17),.027,adFoot,g);support.castShadow=false;}
+  adBox(g,w+.08,.065,.33,adFrame,0,.04,-.08);adSlots.push(g);
+ }
+ for(const side of [-1,1])for(let n=0;n<8;n++)angledBoard(side,10.2-n*3.27,n);
+ // Flat, authentic project-owned campaign artwork on upper walls and rear flanks.
+ const staticMats=adThemes.map(theme=>{const m=new T.MeshBasicMaterial({color:new T.Color(theme.bg),toneMapped:false});adLoader.load(theme.image,tex=>{tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy());m.color.setHex(0xffffff);m.map=tex;m.needsUpdate=true;},undefined,()=>{});return m;});
+ function wallPanel(name,x,y,z,w,h,yaw,material){const g=new T.Group();g.name=name;g.position.set(x,y,z);g.rotation.y=yaw;adGroup.add(g);adBox(g,w+.18,h+.18,.19,adFrame,0,0,0);adFace(g,w,h,material,0,0,.102);for(const sx of [-1,1])adBox(g,.055,h+.15,.035,adSteel,sx*(w/2+.055),0,.105);return g;}
+ for(const side of [-1,1]){
+  for(let n=0;n<3;n++)wallPanel('ORCHID ORIGINAL CREATIVE',side*13.63,7.75,9-n*8,6.35,1.58,-side*Math.PI/2,staticMats[(n+(side>0?1:0))%2]);
+  wallPanel('ORCHID ORIGINAL CREATIVE',side*8.55,6.75,-19.65,5.6,1.40,0,staticMats[side>0?1:0]);
+ }
+ // Real scene render targets, not fabricated video. Exclude screens from the broadcast camera.
+ const tvs=[],tvCameras=[new T.PerspectiveCamera(48,16/9,.15,100),new T.PerspectiveCamera(51,16/9,.15,100)];
+ camera.layers.enable(1);const mobile=matchMedia('(pointer: coarse)').matches;
+ for(let n=0;n<2;n++){
+  const rt=new T.WebGLRenderTarget(mobile?384:512,mobile?216:288,{depthBuffer:true,stencilBuffer:false});rt.texture.colorSpace=T.SRGBColorSpace;rt.texture.generateMipmaps=false;rt.texture.minFilter=T.LinearFilter;rt.texture.magFilter=T.LinearFilter;
+  const m=new T.MeshBasicMaterial({map:rt.texture,toneMapped:false});const side=n===0?-1:1;
+  const g=wallPanel('LIVE BOWLING / CAMERA '+(n+1),side*8.15,4.62,-14.6,4.8,2.7,-side*Math.PI*.12,m);
+  const sideScreen=wallPanel('LIVE BOWLING / SIDE SCREEN '+(n+1),side*13.62,5.9,1.4,6.4,3.6,-side*Math.PI/2,m);
+  for(const panel of [g,sideScreen]){panel.traverse(o=>{if(o.isMesh&&o.material===m)o.layers.set(1);});const flag=adBox(panel,.43,.09,.032,new T.MeshBasicMaterial({color:0xea4b5c,toneMapped:false}),-1.8,1.42,.13);flag.layers.set(1);}
+  tvs.push({rt,cam:tvCameras[n]});
+ }
+ // Camera ID / LIVE status display uses the same live game state.
+ const liveLabels=[];for(let n=0;n<2;n++){const side=n===0?-1:1;liveLabels.push(sign(4.55,.35,side*8.15,3.06,-14.46,(ctx,w,h,d)=>{ctx.fillStyle='#102239';ctx.fillRect(0,0,w,h);ctx.fillStyle='#ef5364';ctx.fillRect(9,h*.27,h*.36,h*.36);label(ctx,'LIVE  /  '+(d.name||'CAM 0'+(n+1))+'   ·   LANE 01',w*.54,h*.5,h*.48);},-side*Math.PI*.12,512));}
+ let lastAd=-1,lastVideo=-1,feedIndex=0,lastLabel='',fpsEMA=1/60;
+ function updateMedia(data){const t=performance.now()/1000;if(!reduced&&t-lastAd>.1){lastAd=t;for(const e of adTextures)paintAd(e,t);}
+  if(!data||document.hidden)return;fpsEMA=fpsEMA*.96+Math.min(.2,data.dt||1/60)*.04;const period=fpsEMA>1/28?.30:mobile?.15:.10;if(t-lastVideo<period)return;lastVideo=t;
+  const n=feedIndex++%2,tv=tvs[n],cam=tv.cam,p=data.ball,rolling=data.phase==='roll',active=data.phase==='approach'||rolling;
+  const mode=n===0?(rolling?'TRACKING':'LANE WIDE'):(rolling&&p.z>-7?'OVERHEAD':'PIN DECK');
+  if(n===0){const z=rolling?clamp(p.z+5.7,-6,12):12.8;cam.position.set(rolling?p.x*.4:0,3.5,z);cam.lookAt(rolling?p.x*.3:0,.65,rolling?Math.max(-12.7,p.z-4):-5.5);}
+  else if(mode==='OVERHEAD'){cam.position.set(4.2,5.6,clamp(p.z+1,-8,6));cam.lookAt(p.x,.15,p.z-1.8);}else{cam.position.set(2.65,2.4,-7.2);cam.lookAt(0,.48,-11.85);}
+  const prevTarget=renderer.getRenderTarget(),oldShadow=renderer.shadowMap.autoUpdate,oldXR=renderer.xr.enabled;
+  try{renderer.xr.enabled=false;renderer.shadowMap.autoUpdate=false;renderer.setRenderTarget(tv.rt);renderer.clear();renderer.render(scene,cam);}catch(err){console.warn('Bowling live feed',err);}finally{renderer.setRenderTarget(prevTarget);renderer.shadowMap.autoUpdate=oldShadow;renderer.xr.enabled=oldXR;}
+  const status=rolling?'TRACKING|OVERHEAD':'LANE WIDE|PIN DECK';if(lastLabel!==status){lastLabel=status;const names=status.split('|');liveLabels.forEach((f,i)=>f({name:names[i]}));}
  }
  // Abstract international-team pennants; no external images or logos.
  const flagColors=['#315b9a','#b84a54','#dfb86b','#3b897e','#7774ae','#e1e7ef'];
@@ -188,7 +234,7 @@ function buildBowlingChampionshipArena(){
   label(ctx,'BALL PATH',w*.80,h*.90,h*.07,'#91cde8');label(ctx,pts.filter(Boolean).length+' STANDING',w*.30,h*.90,h*.08);
  });
  for(const side of [-1,1])monitor(side*4.55,4.35,4.55,2.6,1.47,(ctx,w,h)=>{ctx.fillStyle='#102e50';ctx.fillRect(0,0,w,h);for(let k=0;k<7;k++){ctx.strokeStyle='rgba(65,169,235,.25)';ctx.lineWidth=8;ctx.beginPath();ctx.moveTo(0,h*(k/7));ctx.lineTo(w,h*(k/7)-h*.45);ctx.stroke();}label(ctx,'OR-SPORT',w*.5,h*.37,h*.17);label(ctx,'LANE 0'+(side<0?2:3),w*.5,h*.66,h*.13,'#8bd5ff');});
- let prev='',lastTick=0;return {update(frame,score,event,frames,pins,speed,trace){const key=frame+'|'+score+'|'+event+'|'+JSON.stringify(frames);const now=performance.now();if(key!==prev||now-lastTick>150){if(key!==prev)board({frame,score,event});prev=key;lastTick=now;scoreMonitor({frame,score,event,frames,speed});pinMonitor({pins,trace});}}};
+ let prev='',lastTick=0;return {updateMedia,update(frame,score,event,frames,pins,speed,trace){const key=frame+'|'+score+'|'+event+'|'+JSON.stringify(frames);const now=performance.now();if(key!==prev||now-lastTick>150){if(key!==prev)board({frame,score,event});prev=key;lastTick=now;scoreMonitor({frame,score,event,frames,speed});pinMonitor({pins,trace});}}};
 }
 function bowling(){
  initScene(false);
@@ -544,6 +590,7 @@ function bowling(){
   if(dancePlayer&&ghost!==danceGhost){danceGhost=ghost;for(const a of danceGhostMaterials){a.m.opacity=a.opacity*ghost;a.m.transparent=a.transparent||ghost<1;a.m.depthWrite=a.depthWrite&&ghost===1;a.m.needsUpdate=true;}}
   syncDirect();
   championship.update(frame+'/10',$('score').textContent,$('event').textContent,frames,pins.map(q=>!q.fallen),shotSpeed,shotTrace);
+  championship.updateMedia({dt,phase,ball:ball.position});
  }};
 }
 function basketball(){
