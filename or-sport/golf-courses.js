@@ -1,4 +1,4 @@
-import {expandCourse} from './engine/large-world.js?v=131';
+import {expandCourse} from './engine/large-world.js?v=132';
 export const COURSES=[
   {
     "id": "maldives",

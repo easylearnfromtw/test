@@ -137,3 +137,15 @@ html:has(#game:not([hidden])),body:has(#game:not([hidden])){overflow:hidden;over
 .worldLoading{position:fixed;inset:0;z-index:999;display:grid;place-items:center;background:#152b31db;color:#ebf4df;font:600 13px system-ui;letter-spacing:.08em;text-align:center;backdrop-filter:blur(12px);padding:24px}
 
 .osmCredit{position:absolute;bottom:3px;left:5px;z-index:3;font:9px system-ui;color:#fff;background:#12282c9e;padding:2px 4px;border-radius:3px;text-decoration:none;touch-action:manipulation}
+
+/* V1.3.2 — progress reflects completed data and real world build milestones. */
+.worldLoading132{background:radial-gradient(ellipse at 50% 28%,#35584f 0%,#142b2b 44%,#0b191e 100%);padding:max(24px,env(safe-area-inset-top)) 22px max(24px,env(safe-area-inset-bottom));overflow:auto;touch-action:none;text-align:left;letter-spacing:normal}
+.mapLoadCard{width:min(100%,410px);padding:23px 21px;border:1px solid #e8f5e623;background:#e2f0e90c;border-radius:24px;box-shadow:0 22px 80px #0004,inset 0 1px 0 #ffffff15;box-sizing:border-box}
+.mapLoadLogo{font-size:14px;letter-spacing:.18em;font-weight:850;color:#edf6e6}.mapLoadLogo>span{color:#9fd5a9}.mapLoadLogo small{display:block;font-size:8px;letter-spacing:.21em;color:#acc6bb;margin-top:4px;font-weight:600}
+.mapLoadVenue{font-size:26px;line-height:1.2;font-weight:800;color:#f0f4e9;margin-top:22px}.mapLoadMeta{font-size:10px;color:#b1c6ba;letter-spacing:.06em;margin:6px 0 24px}
+.mapLoadLine{display:flex;align-items:center;justify-content:space-between;gap:10px}.mapLoadStage{font-size:13px;font-weight:650;color:#e2efe2}.mapLoadPercent{font-size:28px;font-weight:760;line-height:1;font-variant-numeric:tabular-nums;color:#e7f4d7}
+.mapLoadTrack{height:7px;background:#e9fff01a;border-radius:8px;overflow:hidden;margin-top:10px}.mapLoadFill{height:100%;width:0;background:linear-gradient(90deg,#82b7a0,#d1e9ac);border-radius:8px;transition:width .18s ease-out}
+.mapLoadDetail{min-height:32px;font-size:11px;line-height:1.45;color:#b6c8bd;margin:10px 0 11px;overflow-wrap:anywhere}
+.mapLoadRows{display:grid;gap:0;border-top:1px solid #f0f8e517;border-bottom:1px solid #f0f8e517;padding:4px 0}.mapLoadRows>div{display:grid;grid-template-columns:7px 1fr auto;align-items:center;gap:9px;min-height:31px;font-size:11px;color:#c6d5cc}.mapLoadRows i{width:6px;height:6px;border-radius:50%;background:#82988d55}.mapLoadRows b{font-size:10px;color:#a1b4a9;font-weight:600;font-variant-numeric:tabular-nums}.mapLoadRows [data-status=active] i{background:#d7e7b1;box-shadow:0 0 8px #c5e6a777}.mapLoadRows [data-status=done] i{background:#92d2a4}.mapLoadRows [data-status=done] b{color:#b0e0bb}.mapLoadRows [data-status=fallback] i{background:#ddba7b}.mapLoadRows [data-status=fallback] b{color:#e4c38d}.mapLoadFoot{font-size:8px;color:#94ada0;letter-spacing:.075em;margin-top:14px}
+@media(max-height:500px){.mapLoadCard{padding:14px 17px}.mapLoadVenue{margin-top:9px;font-size:20px}.mapLoadMeta{margin:4px 0 9px}.mapLoadDetail{min-height:14px;margin:6px 0}.mapLoadRows>div{min-height:23px}.mapLoadFoot{margin-top:7px}}
+@media(prefers-reduced-motion:reduce){.mapLoadFill{transition:none}}
