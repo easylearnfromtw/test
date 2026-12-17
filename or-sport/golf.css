@@ -34,3 +34,40 @@
 #holeCard{top:44%;left:calc((100% - clamp(94px,15vw,154px))/2);max-width:75%}#game.in-flight #arcControl{opacity:.55}
 @media(max-width:560px) and (orientation:portrait){#game{grid-template-columns:minmax(0,1fr) 86px;grid-template-rows:auto auto minmax(0,1fr) auto}#top{min-height:36px}#broadcastBar{flex-wrap:wrap;min-height:0}#playCount{padding:3px 6px}#broadcastPlayer{min-width:58px;padding:3px 5px}#broadcastPlayer small{font-size:6px}#stats{gap:4px;padding:3px 4px}#stats b{font-size:13px}#stats small{font-size:6px}#weather{flex:1 0 100%;justify-content:center;padding:2px 6px}#weather>div:last-of-type{display:flex;align-items:center;gap:7px}#weather #condition{max-width:none}#windCompass{width:23px;height:23px}#weather b{font-size:12px}#controlRail{padding:4px;gap:4px}#arcMeter{height:clamp(110px,23vh,190px)}#meterAction{font-size:10px;padding:7px 1px}#quickControls{display:grid;grid-template-columns:1fr;gap:3px}#clubbar{justify-content:space-between}#clubbar select{max-width:none;flex:1}#shotHUD .smallrow button{font-size:9px;padding:6px 1px}#shotStatus #shotReport{display:none}#holeCard{left:calc((100% - 86px)/2)}}
 @media(max-height:480px) and (orientation:landscape){#game{grid-template-columns:minmax(0,1fr) 112px}#top{min-height:30px;padding:2px 7px}#broadcastBar{min-height:35px}#playCount strong{font-size:24px}#stats b{font-size:13px}#controlRail{display:grid;grid-template-columns:40px minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;gap:2px;padding:3px}#lie{grid-column:1/-1;font-size:8px;padding:3px 1px}#courseMap{grid-column:1;grid-row:2;min-height:0;padding:1px;border:0;justify-content:center}#courseMap small{display:none}#courseMap button{font-size:8px;padding:3px 1px;max-width:100%}#miniMap{max-height:84px;width:100%}#arcControl{grid-column:2;grid-row:2/4;justify-content:center;min-height:0}#arcMeter{height:clamp(72px,25vh,119px)}#meterAction{font-size:8px;padding:5px 0}#aimHud{grid-column:1;grid-row:3;font-size:7px;gap:1px}#angle{font-size:8px}#shotHUD{padding:3px 6px;gap:1px}#shotHUD .smallrow button{padding:4px 3px}#shotStatus{min-height:12px}#holeCard{left:calc((100% - 112px)/2)}}
+
+/* v1.2.3: separate full-width portrait viewport from controls.
+   Build-specific URLs avoid old cached HTML/CSS/JS mixes. */
+#top .buildMark{font-size:8px;font-weight:800;letter-spacing:.06em;color:#cafa78;line-height:1;white-space:nowrap}
+#top>div:not(.topActions){display:flex;flex-direction:column;align-items:center;gap:1px}
+#game{height:100dvh;max-height:100dvh;box-sizing:border-box}
+#world{isolation:isolate;contain:layout paint;touch-action:none}
+#world canvas{position:absolute;inset:0;display:block;width:100%;height:100%}
+#controlRail,#shotHUD,#broadcastBar,#top{z-index:1}
+#holeCard{z-index:5}
+#assetDetails{touch-action:pan-y}
+@media(orientation:portrait){
+ #game{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) auto auto;grid-template-areas:"top" "score" "world" "rail" "controls"}
+ #controlRail{display:grid;grid-template-columns: minmax(65px,.9fr) minmax(85px,1fr) minmax(128px,1.5fr);grid-template-rows:auto auto;gap:3px 7px;padding:4px 8px;overflow:hidden;align-items:center;border-top:1px solid #82a58b55}
+ #lie{grid-column:1;grid-row:1;white-space:normal;padding:3px;font-size:9px}
+ #aimHud{grid-column:1;grid-row:2;display:grid;align-content:center;min-height:29px;font-size:9px}
+ #angle{font-size:15px}
+ #courseMap{grid-column:2;grid-row:1/3;min-height:0;height:clamp(82px,15dvh,116px);width:100%;display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;align-content:center;padding:2px;gap:1px}
+ #miniMap{height:clamp(41px,8dvh,65px);width:auto;max-height:none;max-width:100%}
+ #courseMap small{font-size:7px}
+ #courseMap button{padding:2px 8px;font-size:9px}
+ #arcControl{grid-column:3;grid-row:1/3;display:grid;grid-template-columns:minmax(0,1fr) minmax(54px, .85fr);align-items:center;gap:3px}
+ #arcMeter{height:clamp(82px,15dvh,120px);width:100%;max-width:100%}
+ #meterAction{font-size:10px;white-space:normal;line-height:1.3;padding:10px 4px;min-height:44px}
+ #shotHUD{padding:4px 7px;gap:3px}
+ #quickControls{display:grid;grid-template-columns:1fr;gap:3px}
+ #clubbar{justify-content:space-between;min-height:27px}
+ #clubbar select{max-width:none;padding:4px;font-size:11px}
+ #shotHUD .smallrow button{font-size:10px;padding:6px 2px}
+ #shotStatus{min-height:14px}
+ #shotStatus #shotReport{display:block;max-width:50%}
+ #holeCard{left:50%;top:40%}
+}
+@media(orientation:portrait) and (max-height:640px){
+ #controlRail{padding:2px 5px}#arcMeter{height:82px}#courseMap{height:82px}
+ #top{min-height:32px}#broadcastBar{min-height:33px}#shotHUD .smallrow button{padding:4px 1px}
+}
