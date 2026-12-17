@@ -1141,12 +1141,12 @@ function tableTennisMotion(){
  }
  function startReplay(){replayQueued=false;if(replayFrames.length<3){if(deferredFinish){const args=deferredFinish;deferredFinish=null;finish(...args)}return}
   const frames=replayFrames.slice(),start=frames[0].t,end=frames[frames.length-1].t;
-  replay={frames,start,end,age:0,cursor:0,restore:snapshot(),fov:camera.fov,angle:endAngle};replayUI.hidden=false;serveDock.hidden=true;hint.hidden=true;polarGuide.visible=false;camera.layers.enable(2);camera.fov=innerHeight>innerWidth?64:46;camera.updateProjectionMatrix();sound(680,.03)
+  replay={frames,start,end,age:0,cursor:0,restore:snapshot(),fov:camera.fov,angle:endAngle};replayUI.hidden=false;serveDock.hidden=true;hint.hidden=true;polarGuide.visible=false;camera.layers.enable(2);camera.fov=innerHeight>innerWidth?86:46;camera.updateProjectionMatrix();sound(680,.03)
  }
  function finishReplay(){if(!replay)return;const saved=replay.restore,oldFov=replay.fov;applyFrame(saved,saved,0);moving.rotation.y=endAngle;arena.setReplayActor?.(null);camera.layers.disable(2);camera.fov=oldFov;camera.updateProjectionMatrix();replay=null;replayUI.hidden=true;replayFrames.length=0;replayTime=0;delay=Math.min(delay,.30);if(deferredFinish){const args=deferredFinish;deferredFinish=null;finish(...args)}}
  function updateReplay(dt){const r=replay;r.age+=dt;const duration=Math.max(.1,r.end-r.start),playTime=Math.min(r.end,r.start+r.age*.65);while(r.cursor<r.frames.length-2&&r.frames[r.cursor+1].t<playTime)r.cursor++;const a=r.frames[r.cursor],b=r.frames[Math.min(r.cursor+1,r.frames.length-1)],mix=clamp((playTime-a.t)/Math.max(.0001,b.t-a.t),0,1),state=applyFrame(a,b,mix);
   arena.setReplayActor?.(state);const portrait=innerHeight>innerWidth;const progress=clamp((playTime-r.start)/duration,0,1);$('ttReplayProgress').style.width=progress*100+'%';
-  const dist=portrait?7.3:4.85;cameraAt(dist,2.36,.22-.44*progress,0,1.01,0);
+  const dist=portrait?4.40:4.35;cameraAt(dist,2.37,.22-.44*progress,0,1.01,0);
   if(r.age>duration/.65+.36)finishReplay()
  }
 
