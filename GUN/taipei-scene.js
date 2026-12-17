@@ -164,6 +164,17 @@ class TaipeiScene {
     const p=this.map.at(b,-w*.36,f+.69);
     if(id%3===0)models.push({...p,y:.02,width:.7,height:.9,depth:.76,url:'taipei/trashbag.glb',turn:a});
     if(id%4===1)models.push({...p,y:.02,width:2.5,height:7.9,depth:2.5,url:'taipei/street_lamp_02.glb',turn:a});
+    // Opposite edge of the frontage, leaving the central doorway clear.
+    if(w>5.5 && id%3!==0){
+      const items=[
+        ['utility_box_01',.62,1.25,.52],['hand_truck',.63,1.45,.74],
+        ['barrel_03',.68,.95,.68],['painted_wooden_bench',1.46,1.04,.64],
+        ['cardboard_box_01',.52,.47,.64],['plastic_crate_01',.46,.38,.56]
+      ];
+      const [file,width,height,depth]=items[Math.floor(seed*600)%items.length];
+      const q=this.map.at(b,w*.32,f+.46);
+      models.push({...q,y:.025,width,height,depth,url:'taipei/'+file+'.glb',turn:a,cull:2});
+    }
     if(id%5===2){
       const pot={...p,a};
       tube(p.x,.27,p.z,.28,.36,.54,color('935637'));

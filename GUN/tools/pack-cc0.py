@@ -65,5 +65,7 @@ def pack(key):
 catalog = json.loads(fetch(CACHE/'poly', 'https://api.polyhaven.com/assets?t=models'))
 manifest = {'retrievalDate': date.today().isoformat(), 'license': 'CC0-1.0',
             'licenseURL': 'https://polyhaven.com/license', 'processingScript': 'tools/pack-cc0.py',
-            'assets': [pack(key) for key in ['trashbag', 'covered_car', 'street_lamp_02', 'street_rat']]}
+            'assets': [pack(key) for key in ['trashbag', 'covered_car', 'street_lamp_02', 'street_rat',
+                'utility_box_01', 'hand_truck', 'barrel_03', 'painted_wooden_bench',
+                'cardboard_box_01', 'plastic_crate_01', 'medical_box', 'ammo_box', 'metal_toolbox']]}
 (OUT/'models.json').write_text(json.dumps(manifest, ensure_ascii=False, indent=2)+'\n')

@@ -211,7 +211,7 @@ const exodusCombat = (() => {
     }
     ctx.restore();
   }
-  return {reset,cancel,begin,strike,dodge,cast,tick,heal,hands,draw,focused,busy,charge,
+  return {remaining:spirit=>Math.max(0,Math.ceil((spirit?s.spirit:s.spell)-elapsed)),reset,cancel,begin,strike,dodge,cast,tick,heal,hands,draw,focused,busy,charge,
     evade:enemy=>ready() && elapsed-s.dodge<.21 && enemies.includes(enemy),
     swing:()=>s.heavy?1.6:s.chain===2?-.75:1};
 })();

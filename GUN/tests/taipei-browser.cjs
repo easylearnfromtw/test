@@ -50,9 +50,15 @@ const origin=process.env.EXODUS_ORIGIN||'http://127.0.0.1:3000';
       for(const type of ['jiangshi','shrine','lantern','pilgrim'])drawActor(()=>spirit.wanderer({x:2,z:4,type,gait:.5,a:0,phase:0},7));
       drawActor(()=>spirit.grin(b));drawActor(()=>spirit.river(expedition.giant));
       check('folklore and giant meshes finite',true);
-      for(const file of ['covered_car','street_lamp_02','street_rat','trashbag']){
-        const url='taipei/'+file+'.glb';
+      const manifest=await (await fetch('./assets/taipei/models.json')).json();
+      check('CC0 asset inventory',manifest.assets.length>=13 && manifest.license==='CC0-1.0');
+      for(const {file} of manifest.assets){
+        const url='taipei/'+file;
         if(!sceneryModels.has(url)){sceneryInflight++;await sceneryLoad({url})}
+      }
+      for(const {file} of manifest.assets){
+        const model=sceneryModels.get('taipei/'+file);
+        check(file+' decoded',model?.gpu?.length>0 && model.triangles>0);
       }
       const car=vehicles[1];
       Object.assign(player,{x:car.x+1.3,z:car.z});interact();
@@ -111,6 +117,6 @@ const origin=process.env.EXODUS_ORIGIN||'http://127.0.0.1:3000';
     }));
     await page.waitForFunction(()=>['covered_car','street_lamp_02','street_rat','trashbag'].every(k=>sceneryModels.get('taipei/'+k+'.glb')?.gpu));
     assert.deepEqual(errors,[]);
-    console.log('Four CC0 models loaded, no browser exceptions.');
+    console.log('Full CC0 manifest loaded, no browser exceptions.');
   }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});
