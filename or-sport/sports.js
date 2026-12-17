@@ -897,9 +897,10 @@ function tableTennisMotion(){
  const rShoulder=V(b.x+.25,1.32,b.z+.12),rElbow=V(b.x+.43,Math.min(1.11,grip.y-.04),b.z-.08);
  rightPalm.position.copy(grip);rightPalm.quaternion.copy(bat.quaternion);limbPose(rightUpper,rShoulder,rElbow);limbPose(rightFore,rElbow,grip);
  // Visible first-person arm chain follows the actual handle; the body stays behind camera.
- humanBody.visible=false;const showLeft=freeReach||ownPrep||serviceFollow>.22;
- humanHand.visible=humanArm.visible=leftUpper.visible=leftFingers.visible=showLeft;
- rightPalm.visible=rightUpper.visible=rightFore.visible=true;
+ // First-person presentation: only the open tossing palm during own service.
+ humanBody.visible=false;const showLeft=ownPrep;
+ humanHand.visible=leftFingers.visible=showLeft;
+ humanArm.visible=leftUpper.visible=rightPalm.visible=rightUpper.visible=rightFore.visible=false;
  if(doubles){for(const side of [1,-1]){const partnerAvatar=passive[side],pos=passiveCenter(side);if(partnerAvatar){partnerAvatar.visual.position.set(pos.x,0,pos.z);partnerAvatar.update({motionX:0,motionZ:0,act:0,jump:0,tableTennis:{swing:0,serve:false}},avatarClock);partnerAvatar.grip(passiveRacket[side].position);moving.worldToLocal(passiveRacket[side].position);passiveRacket[side].position.y+=.12;passiveRacket[side].rotation.y=side===1?0:Math.PI;}else passiveRacket[side].visible=false}}
  endAngle+=(endTarget-endAngle)*Math.min(1,dt*5);moving.rotation.y=endAngle;
 
