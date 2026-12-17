@@ -208,7 +208,7 @@ function buildBowlingChampionshipArena(){
   else if(mode==='OVERHEAD'){cam.position.set(4.2,5.6,clamp(p.z+1,-8,6));cam.lookAt(p.x,.15,p.z-1.8);}else{cam.position.set(2.65,2.4,-7.2);cam.lookAt(0,.48,-11.85);}
   const prevTarget=renderer.getRenderTarget(),oldShadow=renderer.shadowMap.autoUpdate,oldXR=renderer.xr.enabled;
   try{renderer.xr.enabled=false;renderer.shadowMap.autoUpdate=false;renderer.setRenderTarget(tv.rt);renderer.clear();renderer.render(scene,cam);}catch(err){console.warn('Bowling live feed',err);}finally{renderer.setRenderTarget(prevTarget);renderer.shadowMap.autoUpdate=oldShadow;renderer.xr.enabled=oldXR;}
-  const status=rolling?'TRACKING|OVERHEAD':'LANE WIDE|PIN DECK';if(lastLabel!==status){lastLabel=status;const names=status.split('|');liveLabels.forEach((f,i)=>f({name:names[i]}));}
+  const names=[rolling?'TRACKING':'LANE WIDE',rolling&&p.z>-7?'OVERHEAD':'PIN DECK'],status=names.join('|');if(lastLabel!==status){lastLabel=status;liveLabels.forEach((f,i)=>f({name:names[i]}));}
  }
  // Abstract international-team pennants; no external images or logos.
  const flagColors=['#315b9a','#b84a54','#dfb86b','#3b897e','#7774ae','#e1e7ef'];
