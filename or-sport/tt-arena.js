@@ -21,9 +21,9 @@ export function buildTableTennisArena(scene,renderer,stage){
  function plane(w,h,x,y,z,texture,rot=0){const o=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:texture,transparent:true,toneMapped:false}));o.position.set(x,y,z);o.rotation.y=rot;group.add(o);return o}
  function texture(w,h,fn){const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');fn(g,w,h);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return {c,g,t}}
  // Existing volleyball arena proportions adapted to a 14 x 7 m playing enclosure.
- box(17,.10,23,0,-.055,0,floor);box(7,.025,14,0,.007,0,arenaFloor);
+ box(17,.10,23,0,-.055,0,floor);box(7,.025,14,0,-.0125,0,arenaFloor);
  for(const s of [-1,1]){
-  box(.025,.006,14,s*3.47,.023,0,trim);box(7,.006,.025,0,.023,s*6.97,trim);
+  box(.025,.006,14,s*3.47,.003,0,trim);box(7,.006,.025,0,.003,s*6.97,trim);
   box(.35,6.5,23,s*8.65,3.25,0,wall);box(.39,1.30,23,s*8.40,.65,0,navy);
   box(17,6.5,.35,0,3.25,s*11.65,wall);box(17,1.30,.39,0,.65,s*11.42,navy);
   for(let z=-9;z<=9;z+=3.6){
