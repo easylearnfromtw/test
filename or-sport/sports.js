@@ -645,7 +645,7 @@ function tableTennisMotion(){
  function unlock(){try{audio??=new (window.AudioContext||window.webkitAudioContext)();if(audio.state==='suspended')audio.resume().catch(()=>{})}catch{}}
  function status(event,msg){hud(points.join(' : '),gameNo,event,msg);arena.updateScore(points.join(' : '),gameNo,event);$('ttMatch').textContent='局數 '+games.join(' : ')+' · '+(server===1?'YOU SERVE':'AI SERVE')+(expedite?' · EXPEDITE':'')+(endChanged?' · 已換邊':'')+(doubles?' · '+playerLabel(order[serveIndex])+' 發 / '+playerLabel(order[(serveIndex+1)%4])+' 接 · '+playerLabel(active[1])+' 操作':'')}
  function chooseServer(){const total=points[0]+points[1];if(doubles){if(expedite||total>=20||total%2===0)serveIndex=(serveIndex+1)%4;server=team(order[serveIndex]);setupOrder()}else server=expedite?-server:firstServer*((total>=20?total-20:Math.floor(total/2))%2===0?1:-1)}
- function prep(){serviceFollow=0;serviceHand=0;if(doubles){setupOrder();if(server===1){playerX=.34;playerZ=1.72;padX=0;padY=1.03}else{aiX=-.34;aiZ=-1.72}}coverFault=false;phase='ready';delay=server===-1?.95:0;tossAge=0;pending=null;lastHit=0;rally=0;netTouch=false;receiverReturns=0;vel.set(0,0,0);omega.set(0,0,0);ball.position.set(server===1?playerX:aiX,H+.24,server===1?Math.max(half+.08,playerZ-.10):Math.min(-half-.08,aiZ+.10));ball.visible=true;syncPolar();timingAge=0;status('SERVICE',server===1?'開始發球 · 兩階段時機':'對手發球 · 滑動接球')}
+ function prep(){serviceFollow=0;serviceHand=0;paddleHistory[1]=paddleHistory[-1]=null;paddleFrames[1]=paddleFrames[-1]=null;if(doubles){setupOrder();if(server===1){playerX=.34;playerZ=1.72;padX=0;padY=1.03}else{aiX=-.34;aiZ=-1.72}}coverFault=false;phase='ready';delay=server===-1?.95:0;tossAge=0;pending=null;lastHit=0;rally=0;netTouch=false;receiverReturns=0;vel.set(0,0,0);omega.set(0,0,0);ball.position.set(server===1?playerX:aiX,H+.24,server===1?Math.max(half+.08,playerZ-.10):Math.min(-half-.08,aiZ+.10));ball.visible=true;syncPolar();timingAge=0;status('SERVICE',server===1?'開始發球 · 兩階段時機':'對手發球 · 滑動接球')}
  function point(winner,why){if(phase==='point'||finished)return;points[sideIndex(winner)]++;phase='point';delay=1.05;pending=null;pointWasGame=false;sound(winner===1?720:180,.035);
  const switchNow=gameNo===3&&!endChanged&&Math.max(...points)>=5;if(switchNow){endChanged=true;changeEnds();why+=' · 決勝局換邊'}
  if(Math.max(...points)>=11&&Math.abs(points[0]-points[1])>=2){games[sideIndex(winner)]++;status(winner===1?'GAME WON':'GAME LOST',why+' · '+points.join(' : '));if(games[sideIndex(winner)]>=2){finish(games.join(' : '),'三局兩勝 · 最後一局 '+points.join(' : ')+' · '+(winner===1?'勝利':'落敗'),winner===1);return}pointWasGame=true;delay=1.9;return}
@@ -741,9 +741,14 @@ function tableTennisMotion(){
  function paddleSweep(side,a,b){const f=poseAt(side,frameFrom),g=poseAt(side,frameFraction);if(!f||!g)return null;
   const local=(p,o)=>p.clone().sub(o.p).applyQuaternion(o.q.clone().invert()).divide(o.s);
   const u=local(a,f),w=local(b,g),r=R/Math.min(g.s.x,g.s.y,g.s.z);let first=null;
-  // Blade is elliptical; test the expanded thin slab and ellipse together.
-  const t=segmentBox(u,w,V(-.089-r,-.087-r,-.009-r),V(.089+r,.103+r,.009+r));
-  if(t!==null){const p=u.clone().lerp(w,t);if((p.x/(.089+r))**2+((p.y-.008)/(.095+r))**2<=1.12)first=t}
+  // Clip the entire segment to the ellipse and face thickness, not just
+  // the first AABB entry (which can occur outside the rounded blade).
+  const ax=.089+r,ay=.095+r,ux=u.x/ax,uy=(u.y-.008)/ay,dx=(w.x-u.x)/ax,dy=(w.y-u.y)/ay;
+  const A=dx*dx+dy*dy,B=2*(ux*dx+uy*dy),C=ux*ux+uy*uy-1.08;
+  let lo=0,hi=1;
+  if(A<1e-12){if(C>0)lo=2}else{const disc=B*B-4*A*C;if(disc<0){lo=2}else{const root=Math.sqrt(disc);lo=Math.max(lo,(-B-root)/(2*A));hi=Math.min(hi,(-B+root)/(2*A))}}
+  const dz=w.z-u.z,depth=.009+r;if(Math.abs(dz)<1e-12){if(Math.abs(u.z)>depth)lo=2}else{const a=(-depth-u.z)/dz,b=(depth-u.z)/dz;lo=Math.max(lo,Math.min(a,b));hi=Math.min(hi,Math.max(a,b))}
+  if(lo<=hi&&lo<=1&&hi>=0)first=Math.max(0,lo);
   const h=segmentBox(u,w,V(-.025-r,-.176-r,-.016-r),V(.025+r,-.070+r,.016+r));if(h!==null&&(first===null||h<first))first=h;
   return first
  }
@@ -803,7 +808,7 @@ function tableTennisMotion(){
  if(bodyBallFault(p))return;
  // Net plane collision: low hits rebound; grazing the tape can continue.
  if(Number.isFinite(netT)){const t=netT,y=T.MathUtils.lerp(old.y,p.y,t),x=T.MathUtils.lerp(old.x,p.x,t);if(Math.abs(x)<=limit+.035+R&&y-R<H+N&&y+R>H){netTouch=true;sound(150,.026);
-  if(y>=H+N-R*.70){vel.z*=.63;vel.y=Math.max(.15,vel.y*.38+.30);p.y=Math.max(p.y,H+N+R*.75);p.z=Math.sign(vel.z)*(R+.004)}
+  if(y>=H+N-R*.70){vel.z*=.63;vel.y=Math.max(.15,vel.y*.38+.30);p.y=Math.max(p.y,H+N+R+.001);p.z=Math.sign(vel.z)*(R+.004)}
   else{vel.z*=-.22;vel.y*=.50;p.z=Math.sign(old.z||1)*(R+.004)}
  }}
  // Swept collision against the top and rounded upper edge. The vertical side
@@ -820,7 +825,7 @@ function tableTennisMotion(){
  }
  // Resolve a side-wall strike before the ball can enter the solid tabletop.
  const sideT=segmentBox(old,p,V(-limit-R,H-.057-R,-half-R),V(limit+R,H+R,half+R));
- if(sideT!==null&&p.y<H+R-.0003&&old.y<H+R){p.copy(old.clone().lerp(p,sideT));point(bounces[sideIndex(-lastHit)]?lastHit:-lastHit,'側邊球 · 非有效桌面');return}
+ if(sideT!==null&&p.y<H+R-.0003&&old.y<H+R){p.copy(old.clone().lerp(p,sideT));const sx=Math.abs(p.x)-(limit+R),sz=Math.abs(p.z)-(half+R);if(sx>sz)p.x=Math.sign(p.x||1)*(limit+R+.001);else p.z=Math.sign(p.z||1)*(half+R+.001);point(bounces[sideIndex(-lastHit)]?lastHit:-lastHit,'側邊球 · 非有效桌面');return}
  // Inform the player of legal contact; actual returns are handled by swept blade collision.
  if(lastHit===-1)$('message').textContent=bounces[0]?'滑動揮拍 · '+(autoKind()==='fore'?'正手':'反手'):'等待落桌';
  if(p.y<H-.012&&p.y>H-.065&&Math.abs(p.x)<limit+R&&Math.abs(p.z)<half+R&&!bounces[sideIndex(-lastHit)]){point(-lastHit,'側邊球 · 未觸及有效桌面');return}
