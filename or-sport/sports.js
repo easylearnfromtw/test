@@ -128,11 +128,11 @@ function buildBowlingChampionshipArena(){
  const crowdArms=new T.InstancedMesh(new T.CapsuleGeometry(.5,1,3,7),mat(0xffffff,.85),bodies.length*2);crowdArms.castShadow=false;crowdArms.receiveShadow=false;arena.add(crowdArms);
  const crowdDummy=new T.Object3D(),up=V(0,1,0),armFrom=V(),armTo=V(),armDir=V();
  for(let n=0;n<bodies.length;n++)for(let side=0;side<2;side++)crowdArms.setColorAt(n*2+side,new T.Color(heads[n][7]));crowdArms.instanceColor.needsUpdate=true;
- let crowdLast=-1,crowdLevel=0,crowdTarget=0;
+ let crowdLast=-1,crowdLevel=0,crowdTarget=0,crowdSettled=false;
  function cheerCrowd(level){crowdTarget=Math.max(crowdTarget,level);}
- function updateCrowd(dt,active=false){crowdTarget=Math.max(0,crowdTarget-dt*(active?.10:.40));crowdLevel+=(crowdTarget-crowdLevel)*Math.min(1,dt*6);const t=performance.now()/1000;if(t-crowdLast<.066)return;crowdLast=t;
+ function updateCrowd(dt,active=false){crowdTarget=Math.max(0,crowdTarget-dt*(active?.10:.40));crowdLevel+=(crowdTarget-crowdLevel)*Math.min(1,dt*6);const t=performance.now()/1000;if(t-crowdLast<.066)return;crowdLast=t;if(crowdLevel<.005&&crowdTarget===0){crowdLevel=0;if(crowdSettled)return;crowdSettled=true;}else crowdSettled=false;
   for(let n=0;n<bodies.length;n++){const p=bodies[n],h=heads[n],a=(n*1.618)%6.28,amp=crowdLevel*(.55+.45*Math.sin(a+2)**2),jump=amp*(.18+.15*Math.max(0,Math.sin(t*8+a))),yaw=p[6]||0;crowdDummy.rotation.set(0,yaw,0);crowdDummy.position.set(p[0],p[1]+jump,p[2]);crowdDummy.scale.set(p[3],p[4]*(1+amp*.12),p[5]);crowdDummy.updateMatrix();crowdBodies.setMatrixAt(n,crowdDummy.matrix);crowdDummy.position.set(h[0],h[1]+jump+amp*.06,h[2]);crowdDummy.scale.set(h[3],h[4],h[5]);crowdDummy.updateMatrix();crowdHeads.setMatrixAt(n,crowdDummy.matrix);
-   for(let side=0;side<2;side++){const sign=side?1:-1,ox=Math.cos(yaw)*sign*.17,oz=-Math.sin(yaw)*sign*.17;armFrom.set(p[0]+ox,p[1]+jump+.12,p[2]+oz);const raise=amp*(.75+.25*Math.sin(t*9+a+side));armTo.set(armFrom.x+ox*(.35+raise*.62),armFrom.y-.21+raise*.62,armFrom.z+oz*(.35+raise*.62));armDir.copy(armTo).sub(armFrom);crowdDummy.position.copy(armFrom).lerp(armTo,.5);crowdDummy.quaternion.setFromUnitVectors(up,armDir.clone().normalize());crowdDummy.scale.set(.065,armDir.length()*.53,.065);crowdDummy.updateMatrix();crowdArms.setMatrixAt(n*2+side,crowdDummy.matrix);}
+   for(let side=0;side<2;side++){const sign=side?1:-1,ox=Math.cos(yaw)*sign*.17,oz=-Math.sin(yaw)*sign*.17;armFrom.set(p[0]+ox,p[1]+jump+.12,p[2]+oz);const raise=amp*(.75+.25*Math.sin(t*9+a+side));armTo.set(armFrom.x+ox*(.35+raise*.62),armFrom.y-.21+raise*.62,armFrom.z+oz*(.35+raise*.62));armDir.copy(armTo).sub(armFrom);crowdDummy.position.copy(armFrom).lerp(armTo,.5);const armLength=armDir.length();crowdDummy.quaternion.setFromUnitVectors(up,armDir.normalize());crowdDummy.scale.set(.065,armLength*.53,.065);crowdDummy.updateMatrix();crowdArms.setMatrixAt(n*2+side,crowdDummy.matrix);}
   }crowdBodies.instanceMatrix.needsUpdate=true;crowdHeads.instanceMatrix.needsUpdate=true;crowdArms.instanceMatrix.needsUpdate=true;
  }
  updateCrowd(0);
@@ -584,15 +584,15 @@ function bowling(){
  const replayQ0=new T.Quaternion(),replayQ1=new T.Quaternion();
  function applySnapshot(a,b,u){let k=0;function object(o){const v=a.v,w=b.v;o.position.set(v[k]+(w[k]-v[k])*u,v[k+1]+(w[k+1]-v[k+1])*u,v[k+2]+(w[k+2]-v[k+2])*u);replayQ0.set(v[k+3],v[k+4],v[k+5],v[k+6]);replayQ1.set(w[k+3],w[k+4],w[k+5],w[k+6]);o.quaternion.copy(replayQ0).slerp(replayQ1,u);o.visible=(u<.5?v[k+7]:w[k+7])>.5;k+=8;}object(ball);for(const q of pins)object(q.p);for(const q of obstacleList){q.g.position.x=a.v[k]+(b.v[k]-a.v[k])*u;k++;}}
  function playbackAt(t){let lo=0,hi=replayFrames.length-1;t=clamp(t,replayFrames[0].t,replayFrames[hi].t);while(hi-lo>1){const m=(hi+lo)>>1;if(replayFrames[m].t<=t)lo=m;else hi=m;}const a=replayFrames[lo],b=replayFrames[hi];applySnapshot(a,b,clamp((t-a.t)/Math.max(.00001,b.t-a.t),0,1));}
- function beginReplay(){if(replayPlayed||knocked<=0||replayFrames.length<2)return false;replayPlayed=true;replayFinal=snapshot();replayAge=0;replayPart=-1;phase='replay';avatar.visible=false;guide.visible=false;arrows.visible=false;replayHUD.style.display='block';replaySkip.style.display='block';resultPop.style.display='none';return true;}
+ function beginReplay(){if(replayPlayed||knocked<=0||replayFrames.length<2)return false;replayPlayed=true;replayFinal=snapshot();replayAge=0;replayPart=-1;phase='replay';avatar.visible=false;guide.visible=false;arrows.visible=false;lastResult='';replayHUD.style.display='block';replaySkip.style.display='block';resultPop.style.display='none';return true;}
  function endReplay(){if(replayFinal)applySnapshot(replayFinal,replayFinal,0);replayHUD.style.display='none';replaySkip.style.display='none';phase='result';age=1.10;acc=0;replayFinal=null;}
  function updateReplay(dt){replayAge+=dt;const d0=REPLAY_DUR[0],d1=REPLAY_DUR[1],d2=REPLAY_DUR[2],hit=Math.max(0,impactTime),end=replayFrames[replayFrames.length-1].t;
   const part=replayAge<d0?0:replayAge<d0+d1?1:2;if(replayAge>=d0+d1+d2){endReplay();return;}
   const local=replayAge-(part===0?0:part===1?d0:d0+d1),u=clamp(local/REPLAY_DUR[part],0,1);
   if(part!==replayPart){replayPart=part;replayHUD.textContent=['REPLAY  01 / 03  ·  SIDE VIEW','REPLAY  02 / 03  ·  PIN DECK','REPLAY  03 / 03  ·  CROWD'][part];if(part===2)crowdCheer(knocked===10?1:.45+knocked*.045,2.1);}
-  if(part===0){const from=Math.max(0,hit-3.2),to=Math.min(end,hit+.22);playbackAt(from+(to-from)*u);const p=ball.position;camera.position.set(4.1,1.55,clamp(p.z+.75,-12,8));camera.lookAt(p.x,.35,p.z-.45);}
+  if(part===0){const from=Math.max(0,hit-3.2),to=Math.min(end,hit+.22);playbackAt(from+(to-from)*u);const p=ball.position;camera.position.set(3.05,1.85,clamp(p.z+1.05,-12,8));camera.lookAt(p.x,.35,p.z-.45);}
   else if(part===1){const from=Math.max(0,hit-.36),to=Math.min(end,hit+1.8);playbackAt(from+(to-from)*u);camera.position.set(2.6,1.75,-8.65-.55*u);camera.lookAt(0,.40,-11.75);}
-  else{if(replayFinal)applySnapshot(replayFinal,replayFinal,0);camera.position.set(4.7+.30*u,2.25,-4.5+1.1*u);camera.lookAt(9.8,2.05,-4.1+1.1*u);}
+  else{if(replayFinal)applySnapshot(replayFinal,replayFinal,0);camera.position.set(5.2+.30*u,2.45,-4.5+1.1*u);camera.lookAt(10.0,2.30,-4.1+1.1*u);}
   championship.updateCrowd(dt,true);championship.updateMedia();
  }
  const ghostMaterials=[];avatar.traverse(o=>{if(o.isMesh){o.material=o.material.clone();o.material.transparent=true;ghostMaterials.push(o.material);}});let lastGhost=null;
