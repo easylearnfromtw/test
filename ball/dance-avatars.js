@@ -1739,13 +1739,13 @@ function poseRig(r,p,t){if(p.bowling){poseBowling(r,p.bowling);return;}const {bo
 }
 // Optional bowling animation uses the original Dance rig and preserves every costume.
 function poseBowling(r,b){
- const {body,head,pony,legs,arms}=r,cl=(x,a,b)=>Math.max(a,Math.min(b,x)),swing=cl(b.swing||0,-1.65,1.45),walk=b.walk||0,run=b.moving?1:0,crouch=cl(b.crouch||0,0,1),lean=cl(b.lean||0,0,.4),carry=!!b.carry;
+ const {body,head,pony,legs,arms}=r,cl=(x,a,b)=>Math.max(a,Math.min(b,x)),swing=cl(b.swing||0,-1.65,1.45),walk=b.walk||0,run=b.moving?1:0,crouch=cl(b.crouch||0,0,1),lean=cl(b.lean||0,0,.4),carry=!!b.carry,reach=cl(b.reach||0,0,1);
  body.position.set(Math.sin(walk)*.035*run,1.70-.24*crouch-.035*run*Math.cos(walk*2),0);
  body.rotation.set(-lean-.10*crouch,0,.035*Math.sin(walk)*run);head.rotation.set(lean*.30,0,0);pony.rotation.set(.10+.11*run,0,.08*Math.sin(walk)*run);
  for(const {s,thigh,calf,shoe} of legs){const hip=vec(s*.17,-.066,0).applyQuaternion(body.quaternion).add(body.position),a=Math.sin(walk+s*Math.PI*.5)*run,ankle=vec(s*(.34+.05*crouch),.14+Math.max(0,a)*.17,a*.42+(s===1?-.26:.17)*crouch),d=ankle.clone().sub(hip),len=d.length(),axis=d.clone().normalize(),normal=vec(s*.08,0,1);normal.addScaledVector(axis,-normal.dot(axis)).normalize();const knee=hip.clone().lerp(ankle,.5).addScaledVector(normal,Math.sqrt(Math.max(.012,.89**2-len*len/4)));aim(thigh,hip,knee);aim(calf,knee,ankle);shoe.position.copy(ankle);shoe.rotation.set(-.12*a,s*.10,0);}
  for(const {s,sleeve,fore,hand} of arms){const shoulder=vec(s*.341,.808,0).applyQuaternion(body.quaternion).add(body.position);let upper,lower;
-  if(s===-1){if(carry){upper=vec(-.17,-.82,.51);lower=vec(.26,-.08,.96);}else{upper=vec(-.16,-Math.cos(swing),-Math.sin(swing));lower=vec(.05,-Math.cos(swing-.13),-Math.sin(swing-.13));}}
-  else if(carry){upper=vec(.12,-.78,.56);lower=vec(-.65,.06,.76);}
+  if(s===-1){if(reach>.001){upper=vec(-.78,-.55,.17);lower=vec(-.95,-.15,.19);}else if(carry){upper=vec(-.53,-.73,.45);lower=vec(-.15,-.10,.98);}else{upper=vec(-.55,-Math.cos(swing),-Math.sin(swing));lower=vec(-.28,-Math.cos(swing-.13),-Math.sin(swing-.13));}}
+  else if(carry){upper=vec(.38,-.78,.48);lower=vec(.14,-.46,.88);}
   else{upper=vec(.55,-.79,.20+.30*Math.sin(swing));lower=vec(.22,-.88,.39);}
   const elbow=shoulder.clone().addScaledVector(upper.normalize(),.547),wrist=elbow.clone().addScaledVector(lower.normalize(),.518);aim(sleeve,shoulder,elbow);aim(fore,elbow,wrist);hand.position.copy(wrist);hand.quaternion.copy(fore.quaternion);
  }
