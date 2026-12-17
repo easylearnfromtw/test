@@ -166,3 +166,15 @@ html:has(#game:not([hidden])),body:has(#game:not([hidden])){overflow:hidden;over
 #game #overlay .panel{max-height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px) - 24px);box-sizing:border-box}
 #game .soundSetting button{width:auto;margin:0;padding:6px 12px;font-size:12px}
 @media(orientation:landscape) and (max-height:520px){#game #world #courseMap{width:80px}#game #world #miniMap{max-height:86px}}
+
+/* V1.3.4 — single-tap expand; double-tap contour, no native zoom. */
+#game #world #courseMap{touch-action:none;transform-origin:top right;transition:width .18s ease,background .18s ease;box-sizing:border-box}
+#game #world #miniMap{touch-action:none;-webkit-touch-callout:none;cursor:zoom-in;outline:none}
+#game #world #miniMap:focus-visible{outline:2px solid #d2f0bc;outline-offset:2px}
+#game #world #courseMap.expanded{z-index:6;width:min(74vw,340px,calc((100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px) - 95px)*.75));max-width:calc(100vw - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px) - 20px);padding:8px;gap:4px;background:#142b32e8;border-radius:15px;box-shadow:0 8px 30px #091c2960}
+#game #world #courseMap.expanded #miniMap{width:100%;height:auto;max-height:none;cursor:zoom-out;aspect-ratio:3/4}
+#game #world #courseMap .mapGestureHint{display:none}
+#game #world #courseMap.expanded .mapGestureHint{display:block;font-size:9px;color:#c4dbce;line-height:1.3;white-space:nowrap}
+#game #world #courseMap.expanded #mapRange{font-size:10px}
+#game #world #courseMap.expanded #mapMode{font-size:11px;padding:6px 4px}
+@media(prefers-reduced-motion:reduce){#game #world #courseMap{transition:none}}
