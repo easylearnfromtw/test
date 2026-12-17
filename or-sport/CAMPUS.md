@@ -1,0 +1,1 @@
+# OR-SPORT Sports City\nOriginal procedural Three.js campus, no Blender or background render. Seven existing game links retained. Orbit, zoom, selection, fallback directory. Concept-inspired fictional architecture.\n
