@@ -174,7 +174,7 @@ if(realGL)gl=realGL;else useSoftware(safeMode?'Manual safe mode':rendererNote||'
 let camera=null;
 
 const VS=`#version 300 es
-precision highp float;layout(location=0)in vec3 p;layout(location=1)in vec3 n;layout(location=2)in vec3 c;layout(location=3)in vec3 uv;uniform vec3 eye,right,up,forward;uniform vec2 lens;uniform float time,wind;uniform vec4 modelPlace;uniform vec2 modelYaw,modelBank;uniform vec3 modelStretch;out vec3 P,N,C,T;out float D;void main(){vec3 p0=p*modelStretch;vec3 p1=vec3(modelYaw.x*p0.x+modelYaw.y*p0.z,p0.y,modelYaw.x*p0.z-modelYaw.y*p0.x);vec3 worldP=vec3(modelBank.x*p1.x-modelBank.y*p1.y,modelBank.y*p1.x+modelBank.x*p1.y,p1.z)*modelPlace.w+modelPlace.xyz;if(uv.z==6.||uv.z==14.){float a=clamp((p.y-.2)/5.,0.,1.);worldP.x+=sin(p.x*.47+p.z*.33+time*1.8)*a*a*wind*.32;worldP.z+=cos(p.z*.31+time*1.25)*a*wind*.16;}vec3 q=worldP-eye;float z=dot(q,forward);gl_Position=vec4(dot(q,right)*lens.x,dot(q,up)*lens.y,z*1.0002-.16,z);P=worldP;vec3 n0=n/modelStretch;vec3 n1=vec3(modelYaw.x*n0.x+modelYaw.y*n0.z,n0.y,modelYaw.x*n0.z-modelYaw.y*n0.x);N=vec3(modelBank.x*n1.x-modelBank.y*n1.y,modelBank.y*n1.x+modelBank.x*n1.y,n1.z);C=c;T=uv;D=z;}`;
+precision highp float;layout(location=0)in vec3 p;layout(location=1)in vec3 n;layout(location=2)in vec3 c;layout(location=3)in vec3 uv;uniform vec3 eye,right,up,forward;uniform vec2 lens;uniform float time,wind;uniform vec4 modelPlace;uniform vec2 modelYaw,modelBank;uniform vec3 modelStretch;uniform mat3 modelBasis;uniform float modelBasisOn;out vec3 P,N,C,T;out float D;void main(){vec3 p0=p*modelStretch;vec3 p1=vec3(modelYaw.x*p0.x+modelYaw.y*p0.z,p0.y,modelYaw.x*p0.z-modelYaw.y*p0.x);vec3 worldP=vec3(modelBank.x*p1.x-modelBank.y*p1.y,modelBank.y*p1.x+modelBank.x*p1.y,p1.z)*modelPlace.w+modelPlace.xyz;if(modelBasisOn>.5)worldP=(modelBasis*p0)*modelPlace.w+modelPlace.xyz;if(uv.z==6.||uv.z==14.){float a=clamp((p.y-.2)/5.,0.,1.);worldP.x+=sin(p.x*.47+p.z*.33+time*1.8)*a*a*wind*.32;worldP.z+=cos(p.z*.31+time*1.25)*a*wind*.16;}vec3 q=worldP-eye;float z=dot(q,forward);gl_Position=vec4(dot(q,right)*lens.x,dot(q,up)*lens.y,z*1.0002-.16,z);P=worldP;vec3 n0=n/modelStretch;vec3 n1=vec3(modelYaw.x*n0.x+modelYaw.y*n0.z,n0.y,modelYaw.x*n0.z-modelYaw.y*n0.x);N=vec3(modelBank.x*n1.x-modelBank.y*n1.y,modelBank.y*n1.x+modelBank.x*n1.y,n1.z);if(modelBasisOn>.5)N=modelBasis*n0;C=c;T=uv;D=z;}`;
 const FS=`#version 300 es
 precision highp float;in vec3 P,N,C,T;in float D;uniform vec3 eye;uniform float time,viewModel,flash,wetness,daylight,wind;uniform sampler2D atlas,shadowTex,microTex,assetTex,sceneryTex;uniform float shadowOn,shadowStep,artProfile,environmentOn,detailLevel;out vec4 outColor;
 float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+1.),f.x),f.y);}const vec3 SUN=vec3(-0.504484,0.807175,0.322870);
@@ -209,7 +209,7 @@ void main(){
  if(viewModel>.5&&abs(T.z-24.)<.1){
   vec3 sn=normalize(N),sv=normalize(eye-P),sk=normalize(vec3(-.55,.83,-.46));
   float wr=clamp((dot(sn,sk)+.36)/1.36,0.,1.),rim=pow(1.-clamp(dot(sn,sv),0.,1.),3.);
-  vec3 sc=C*(vec3(.64,.56,.52)+vec3(.48,.52,.55)*wr);
+  float skinNoise=(noise(P.xy*290.+P.z*173.)-.5)*.045;vec3 sc=C*(vec3(.64,.56,.52)+vec3(.48,.52,.55)*wr+skinNoise);
   sc+=vec3(.15,.085,.046)*rim+.09*pow(max(0.,dot(sn,normalize(sk+sv))),22.);
   sc*=max(.61,daylight);sc+=vec3(1.,.51,.17)*flash*(.18+.62*max(0.,sn.z));
   outColor=vec4(pow(max(sc,vec3(0.)),vec3(.9)),1.);return;
@@ -276,7 +276,7 @@ if(viewModel>.5 && m>=26. && m<=30.){
 }
 if(m==5.&&viewModel==0.)col+=C*(1.-daylight)*.5;col+=flash*vec3(.25,.13,.04)/(1.+D*.04);float lowMist=(1.-smoothstep(0.,18.,max(P.y,0.)))*wetness*.0018;float fog=1.-exp(-max(D,0.)*(.0034+wetness*.0032+lowMist));if(viewModel>0.)fog=0.;vec3 fogCol=mix(vec3(.20,.26,.29),vec3(.46,.52,.49),daylight);col=mix(col,fogCol,fog);col=pow(max(col,0.),vec3(.88));float luminance=dot(col,vec3(.2126,.7152,.0722));col=mix(col,vec3(luminance),artProfile>1.5?.23:artProfile>.5?.025:.065);if(artProfile>1.5)col*=vec3(.91,1.01,1.09);else if(artProfile>.5)col=col*.92+.065;else col*=mix(vec3(.94,1.02,1.05),vec3(1.06,1.01,.91),smoothstep(.30,.75,luminance));outColor=vec4(outputGrade(col),1.);}`;
 function shader(type,src){let sh=gl.createShader(type);if(!sh)throw Error('Shader allocation failed');gl.shaderSource(sh,src);gl.compileShader(sh);if(!gl.getShaderParameter(sh,gl.COMPILE_STATUS)){let msg=gl.getShaderInfoLog(sh);gl.deleteShader(sh);throw Error(msg||'Shader compile failed')}return sh}
-let pr=null,U={};function initMainProgram(){pr=gl.createProgram();if(!pr)throw Error('Program allocation failed');let vs=shader(gl.VERTEX_SHADER,VS),fs=shader(gl.FRAGMENT_SHADER,FS);gl.attachShader(pr,vs);gl.attachShader(pr,fs);gl.linkProgram(pr);if(!gl.getProgramParameter(pr,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(pr)||'Shader link failed');gl.useProgram(pr);for(let k of ['eye','right','up','forward','lens','time','viewModel','flash','atlas','wetness','daylight','wind','shadowTex','shadowOn','shadowStep','microTex','artProfile','assetTex','environmentOn','detailLevel','modelPlace','modelYaw','modelBank','modelStretch','sceneryTex'])U[k]=gl.getUniformLocation(pr,k);gl.uniform4f(U.modelPlace,0,0,0,1);gl.uniform2f(U.modelYaw,1,0);gl.uniform2f(U.modelBank,1,0);gl.uniform3f(U.modelStretch,1,1,1);gl.uniform1i(U.sceneryTex,4);gl.enable(gl.DEPTH_TEST);gl.clearColor(.31,.40,.40,1);}
+let pr=null,U={};function initMainProgram(){pr=gl.createProgram();if(!pr)throw Error('Program allocation failed');let vs=shader(gl.VERTEX_SHADER,VS),fs=shader(gl.FRAGMENT_SHADER,FS);gl.attachShader(pr,vs);gl.attachShader(pr,fs);gl.linkProgram(pr);if(!gl.getProgramParameter(pr,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(pr)||'Shader link failed');gl.useProgram(pr);for(let k of ['eye','right','up','forward','lens','time','viewModel','flash','atlas','wetness','daylight','wind','shadowTex','shadowOn','shadowStep','microTex','artProfile','assetTex','environmentOn','detailLevel','modelPlace','modelYaw','modelBank','modelStretch','modelBasis','modelBasisOn','sceneryTex'])U[k]=gl.getUniformLocation(pr,k);gl.uniform4f(U.modelPlace,0,0,0,1);gl.uniform2f(U.modelYaw,1,0);gl.uniform2f(U.modelBank,1,0);gl.uniform3f(U.modelStretch,1,1,1);gl.uniform1i(U.sceneryTex,4);gl.enable(gl.DEPTH_TEST);gl.clearColor(.31,.40,.40,1);}
 try{initMainProgram()}catch(e){if(software)throw e;useSoftware('Main shader: '+String(e));initMainProgram()}
 
 let skyPr=null,skyVao=null,skyU={};
@@ -710,23 +710,34 @@ function handFrame(turn,bank,side,reverse){
  const rot=(x,y,z)=>{const q=ca*x+sa*z*sz;return [q*cb-y*sy*sb,q*sb+y*sy*cb,ca*z*sz-sa*x];};
  return {rot,flip:[1,sy,sz]};
 }
+
+// A viewmodel-only orthonormal palm frame. The wrist points back toward its own arm,
+// while the prop's visual axis remains constant. No Euler flip during the animation.
+function propHandFrame(axis,grip,anchor,side,reverse){
+ const z=handNorm(axis).map(v=>v*(reverse?-1:1));
+ const away=grip.map((v,i)=>v-anchor[i]),d=handDot(away,z);
+ const fallback=handNorm(handCross(Math.abs(z[1])>.85?[1,0,0]:[0,1,0],z));
+ const x=handNorm(away.map((v,i)=>v-z[i]*d),fallback);
+ const y=handNorm(handCross(z,x)),mirror=side<0?-1:1;
+ return {basis:[...x,...y,...z],flip:[1,1,mirror],rot:(a,b,c)=>x.map((v,i)=>v*a+y[i]*b+z[i]*c*mirror)};
+}
 function humanHandPose(side,x,y,z,opts,model){
- const {open=false,bank=0,turn=0,size=1,socket=false,reverse=false,reach=[side*.13,-.26,-.39]}=opts;
- const b=humanHandBounds[open?'open':'grip'],scale=size*(open?.91:1.05),frame=handFrame(-Math.PI/2+turn,bank,side,reverse),join=model?.handJoin||b;
+ const {open=false,bank=0,turn=0,size=1,socket=false,reverse=false,reach=[side*.13,-.26,-.39],anchor=null,axis=null}=opts;
+ const b=humanHandBounds[open?'open':'grip'],scale=size*(open?.91:1.05),frame=axis&&anchor?propHandFrame(axis,[x,y,z],anchor,side,reverse):handFrame(-Math.PI/2+turn,bank,side,reverse),join=model?.handJoin||b;
  const localSocket=socket&&!open?[.062,.037,0]:[0,.046,0],offset=frame.rot(...localSocket).map(v=>v*scale);
- const p={x:x-offset[0],y:y-offset[1],z:z-offset[2],width:b.size[0]*scale,height:b.size[1]*scale,depth:b.size[2]*scale,turn:-Math.PI/2+turn,bank,handFlip:frame.flip};
+ const p={x:x-offset[0],y:y-offset[1],z:z-offset[2],width:b.size[0]*scale,height:b.size[1]*scale,depth:b.size[2]*scale,turn:-Math.PI/2+turn,bank,handFlip:frame.flip,basis:frame.basis};
  const at=(a,b,c)=>frame.rot(a,b,c).map((v,i)=>v*scale+[p.x,p.y,p.z][i]);
- return {p,at,frame,join,scale,reach};
+ return {p,at,frame,join,scale,reach,anchor};
 }
 function drawConnectedForearm(h,side){
- const {at,frame,join,scale,reach}=h,skin=join.skin||bareHandColor;
+ const {at,frame,join,scale,reach,anchor}=h,skin=join.skin||bareHandColor;
  // Start inside the measured rear ring by 1 mm; no gap or oversized cuff.
- const root=at(join.edge+.001,join.center[0],join.center[1]),out=handNorm(frame.rot(-1,0,0));
- const end=root.map((v,i)=>v+reach[i]),distance=Math.max(.12,Math.hypot(...reach));
- const control=root.map((v,i)=>v+out[i]*Math.min(.065,distance*.23));
- const endDir=handNorm(reach,out),steps=13,n=20;
+ const root=at(join.edge+.00035,join.center[0],join.center[1]),out=handNorm(frame.rot(-1,0,0));
+ const end=anchor||root.map((v,i)=>v+reach[i]),delta=end.map((v,i)=>v-root[i]),distance=Math.max(.12,Math.hypot(...delta));
+ const control=root.map((v,i)=>v+out[i]*Math.min(.030,distance*.13));
+ const endDir=handNorm(delta,out),steps=16,n=32;
  let up=handNorm(frame.rot(0,1,0)),previous=null;
- const rgba=skin.map((v,i)=>Math.min(1,v*(i===0?1.02:1.015)));
+ const rgba=skin.slice();
  for(let j=0;j<=steps;j++){
   const t=j/steps,q=1-t;
   const center=root.map((v,i)=>q*q*v+2*q*t*control[i]+t*t*end[i]);
@@ -734,7 +745,7 @@ function drawConnectedForearm(h,side){
   // Parallel transport a transverse frame; never interpolate opposing axes through zero.
   up=handNorm(up.map((v,i)=>v-axis[i]*handDot(up,axis)),handNorm(handCross(axis,Math.abs(axis[1])<.85?[0,1,0]:[1,0,0])));
   const across=handNorm(handCross(axis,up));
-  const growth=t*t*(3-2*t),ry=join.radii[0]*scale*(1+1.05*growth),rz=join.radii[1]*scale*(1+.66*growth);
+  const growth=t*t*(3-2*t),ry=join.radii[0]*scale*(1+.62*growth),rz=join.radii[1]*scale*(1+.34*growth);
   const ring=Array.from({length:n},(_,k)=>{
    const a=k*2*Math.PI/n,c=Math.cos(a),s=Math.sin(a),normal=handNorm(up.map((v,i)=>v*c/ry+across[i]*s/rz));
    const pt=center.map((v,i)=>v+up[i]*ry*c+across[i]*rz*s);
@@ -831,7 +842,7 @@ function drawFirstPersonMeshes(){
  const world=U;
  try{
   for(const p of firstPersonMeshes){
-   const useClose=closeProgram&&['halo','handGrip','handOpen'].includes(p.which);
+   const useClose=closeProgram&&p.which==='halo'; // same shader for human palms and forearms
    const next=useClose?closeProgram.uniforms:world;
    if(next!==U){
     U=next;gl.useProgram(useClose?closeProgram.program:pr);
@@ -958,11 +969,12 @@ function sceneryDrawModel(it){
  if(!model?.gpu)return false;
  model.used=performance.now();const s=sceneryFit(model,it), angle=it.turn||0;
  gl.uniform4f(U.modelPlace,it.x,it.y,it.z,s);
+ if(it.basis){gl.uniformMatrix3fv(U.modelBasis,false,it.basis);gl.uniform1f(U.modelBasisOn,1);}
  if(it.fixed)gl.uniform3f(U.modelStretch,it.width/model.size[0]/s,it.height/model.size[1]/s,it.depth/model.size[2]/s);else if(it.handFlip)gl.uniform3f(U.modelStretch,...it.handFlip);else if(it.mirror)gl.uniform3f(U.modelStretch,1,1,-1);gl.uniform2f(U.modelYaw,Math.cos(angle),Math.sin(angle));if(it.bank)gl.uniform2f(U.modelBank,Math.cos(it.bank),Math.sin(it.bank));
  gl.activeTexture(gl.TEXTURE4);
  const panel=it.which==='aegis'?armDisplay(it.power):null;
  for(const b of model.gpu){gl.bindTexture(gl.TEXTURE_2D,panel||b.texture||sceneryWhite);gl.bindVertexArray(b.vao);gl.drawElements(gl.TRIANGLES,b.count,gl.UNSIGNED_INT,0)}
- gl.uniform4f(U.modelPlace,0,0,0,1);if(it.fixed||it.mirror||it.handFlip)gl.uniform3f(U.modelStretch,1,1,1);gl.uniform2f(U.modelYaw,1,0);if(it.bank)gl.uniform2f(U.modelBank,1,0);gl.activeTexture(gl.TEXTURE0);return true;
+ gl.uniform4f(U.modelPlace,0,0,0,1);if(it.basis)gl.uniform1f(U.modelBasisOn,0);if(it.fixed||it.mirror||it.handFlip)gl.uniform3f(U.modelStretch,1,1,1);gl.uniform2f(U.modelYaw,1,0);if(it.bank)gl.uniform2f(U.modelBank,1,0);gl.activeTexture(gl.TEXTURE0);return true;
 }
 function vehicleScenery(v){
  if(v.type==='moto')return null;
@@ -1398,8 +1410,8 @@ function drawNaturalProp(kind,run,motion,sleeve,hand){
  const isPan=kind==='pan',origin={x:0,z:0,a:0},p=propAnimation(kind);
  const idle=motion&&!p.active?Math.sin(elapsed*1.9)*.006:0;
  // Pan bowl opens along local +Z; the inward-facing 45-degree rest pose must have negative world Z.
- const bank=(isPan?-Math.PI/4:.12)+p.bank,turn=(isPan?-3*Math.PI/4:0)+p.yaw;
- const gx=.32+p.x+.12*run,gy=-.30+p.y+idle-.72*run,gz=.76+p.z-.10*run;
+ const bank=(isPan?-Math.PI/4:.72)+p.bank,turn=(isPan?-3*Math.PI/4:0)+p.yaw;
+ const gx=(isPan?.32:.15)+p.x+.12*run,gy=(isPan?-.30:-.40)+p.y+idle-.72*run,gz=(isPan?.76:.96)+p.z-.10*run;
  const start=cursor,ca=Math.cos(bank),sa=Math.sin(bank),cyaw=Math.cos(turn),syaw=Math.sin(turn);
  const rotate=(x,y,z)=>{const q=cyaw*x+syaw*z;return [ca*q-sa*y,sa*q+ca*y,cyaw*z-syaw*x];};
  const point=(x,y,z)=>rotate(x,y,z).map((v,i)=>v+[gx,gy,gz][i]);
@@ -1440,19 +1452,14 @@ function drawNaturalProp(kind,run,motion,sleeve,hand){
  for(let i=start;i<cursor;i+=12){const v=point(stream[i],stream[i+1],stream[i+2]),n=rotate(stream[i+3],stream[i+4],stream[i+5]);stream.set(v,i);stream.set(n,i+3);}
  // Every visible grip is attached to the same prop transform. Arms follow it, rather than staying fixed.
  const showGrip=(side,offset,size,reverse=false)=>{
-  const [hx,hy,hz]=point(0,offset,0),anchor=side===1?[.50,-.66,.37]:[-.36,-.61,.34],reach=anchor.map((v,i)=>v-[hx,hy,hz][i]);
-  const gripTurn=isPan?p.yaw:turn,gripBank=bank-Math.PI/2;
-  if(!drawPlayerHand(side,hx,hy,hz,{turn:gripTurn,bank:gripBank,size,socket:true,reach,reverse})){
-   // Keep the opposite palm orientation in the compatibility mesh as well.
-   const palm=(u,v,w)=>point(u,offset+v,reverse?-w:w);
-   const wrist=palm(side*.023,-.045,-.035);
-   jointSegment(origin,anchor,wrist,.077,.054,sleeve,10);
-   ellipsoid(origin,hx,hy,hz,.063*size,.067*size,.064*size,hand,10,12,7);
-   for(let j=0;j<4;j++){const f=palm(-.023+j*.013,-.014,.036);ellipsoid(origin,...f,.017,.038,.023,hand,10,10,5);}
-   const thumb=palm(side*.052,.018,.018);ellipsoid(origin,...thumb,.022,.032,.027,hand,10,10,5);
-  }
+  const [hx,hy,hz]=point(0,offset,0);
+  const anchor=side===1?[.41,-.64-.40*run,.58]:[-.36,-.62-.40*run,.58];
+  const reach=anchor.map((v,i)=>v-[hx,hy,hz][i]);
+  // Both arms enter from their own side of the lower screen, with separate palm frames.
+  drawPlayerHand(side,hx,hy,hz,{turn:isPan?p.yaw:turn,bank:bank-Math.PI/2,size,socket:true,reach,anchor,axis:rotate(0,1,0),reverse});
  };
- if(isPan)showGrip(1,0,1.27);else{showGrip(1,-.115,1.05,false);showGrip(-1,.085,1.02,true);}
+ if(isPan)showGrip(1,0,1.10);else{showGrip(1,-.105,.94,false);showGrip(-1,.092,.94,true);}
+
 
 }
 
