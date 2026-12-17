@@ -815,7 +815,7 @@ for(const b of document.querySelectorAll('[data-vvtab]'))b.onclick=()=>vvShow(b.
 $('vvQuick').onclick=vvStart;$('vvConfigure').onclick=()=>vvShow('match');$('start').onclick=vvStart;$('vvRematch').onclick=vvStart;$('vvResume').onclick=()=>togglePause();$('vvExit').onclick=()=>{$('vvExitConfirm').hidden=false};$('vvExitNo').onclick=()=>{$('vvExitConfirm').hidden=true};$('vvExitYes').onclick=vvExitMatch;$('vvResultHome').onclick=vvExitMatch;
 $('menu').querySelector('.vvBody').addEventListener('touchmove',e=>e.stopPropagation(),{passive:true});
 if([1,2,3].includes(vvData.mode))selectMode(vvData.mode);if(VENUES.some(v=>v.id===vvData.venue))chooseVenue(vvData.venue);if(typeof vvData.assist==='boolean'){assist=vvData.assist;$('assist').classList.toggle('selected',assist);$('assist').textContent='輔助 '+(assist?'ON':'OFF')}
-vvPreferences();vvQuality();vvShow('home');if(previewEnabled){const requested=new URLSearchParams(location.search).get('venue');chooseVenue(VENUES.some(v=>v.id===requested)?requested:'indoor');}
+vvPreferences();vvQuality();vvShow('home');{const requested=new URLSearchParams(location.search).get('venue');if(VENUES.some(v=>v.id===requested))chooseVenue(requested);else if(previewEnabled)chooseVenue('indoor');}
 
 resetPositions();serve(1);camera.position.set(0,innerWidth<innerHeight?15:10.8,innerWidth<innerHeight?23:17);camera.lookAt(0,1,0);
 const clock=new THREE.Clock();let frame=0,physicsDebt=0;
