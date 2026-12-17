@@ -205,7 +205,16 @@ vec3 outputGrade(vec3 c){vec3 linearColor=pow(max(c,vec3(0.)),vec3(2.2));vec3 ma
 vec3 shadowCoords(vec3 p){vec3 u=normalize(cross(vec3(0.,1.,0.),SUN));vec3 v=cross(SUN,u);return vec3(dot(p,u),dot(p,v),-dot(p,SUN))/vec3(350.,350.,350.)*.5+.5;}
 vec3 environmentRadiance(vec3 r,float rough){float up=max(r.y,0.),down=max(-r.y,0.);vec3 horizon=mix(vec3(.59,.66,.64),vec3(.31,.39,.43),wetness*.72);vec3 zenith=mix(vec3(.18,.38,.57),vec3(.31,.40,.47),wetness*.70);vec3 ground=vec3(.19,.22,.19)*(1.-wetness*.22);vec3 sky=mix(horizon,zenith,smoothstep(0.,.86,up));float cityBand=(1.-smoothstep(.04,.27,abs(r.y)))*(.5+.5*sin(atan(r.z,r.x)*17.+sin(atan(r.z,r.x)*8.)));sky=mix(sky,vec3(.24,.32,.33),cityBand*.40*(1.-rough));vec3 c=mix(sky,ground,smoothstep(0.,.65,down));float sun=pow(max(dot(r,SUN),0.),mix(200.,4.,rough));return (c+vec3(1.,.72,.40)*sun*(1.-wetness*.70)*.65)*mix(.45,1.,daylight);}
 float directVisibility(vec3 p,vec3 normal){if(shadowOn<.5||viewModel>.5)return 1.;vec3 q=shadowCoords(p);if(any(lessThan(q,vec3(.002)))||any(greaterThan(q,vec3(.998))))return 1.;float bias=.0008+.0012*(1.-max(0.,dot(normal,SUN)));float d=q.z-bias;if(detailLevel>1.5)return step(d,texture(shadowTex,q.xy).r);if(detailLevel<.5){float sum=0.;for(int j=-1;j<=1;j++){for(int i=-1;i<=1;i++){float w=float(2-abs(i))*float(2-abs(j));sum+=w*step(d,texture(shadowTex,q.xy+vec2(float(i),float(j))*shadowStep).r);}}return sum/16.;}float sh=0.;sh+=step(d,texture(shadowTex,q.xy+vec2(-.5,-.5)*shadowStep).r);sh+=step(d,texture(shadowTex,q.xy+vec2(.5,-.5)*shadowStep).r);sh+=step(d,texture(shadowTex,q.xy+vec2(-.5,.5)*shadowStep).r);sh+=step(d,texture(shadowTex,q.xy+vec2(.5,.5)*shadowStep).r);return sh*.25;}
-void main(){vec3 n=normalize(N),col=C;float m=floor(T.z+.5);vec2 wall=vec2(abs(n.x)>.5?P.z:P.x,P.y);vec2 baseUV=abs(n.y)>.5?P.xz:wall;float fineFade=1.-smoothstep(.025,.19,length(fwidth(baseUV)));float grit=mix(.5,noise(baseUV*9.),fineFade);col*=.83+.25*grit;float low=noise((abs(n.y)>.5?P.xz:wall)*.35);col*=.88+.19*low;vec3 Vw=normalize(eye-P);vec2 surfUV=abs(n.y)>.65?P.xz:wall;vec4 grainMap=texture(microTex,surfUV*.38);float microFade=1.-smoothstep(.015,.11,length(fwidth(surfUV)));float micro=(grainMap.r-.5)*microFade;if(m==2.||m==8.||m==9.||m==15.){vec3 tangent=normalize(abs(n.y)>.85?vec3(1.,0.,0.):cross(vec3(0.,1.,0.),n));vec3 bitangent=normalize(cross(n,tangent));vec2 bump=vec2(grainMap.r-.5,grainMap.g-.5);n=normalize(n+(tangent*bump.x+bitangent*bump.y)*(m==2.?.18:.08)*microFade);}float skyF=pow(1.-clamp(abs(dot(n,Vw)),0.,1.),4.);
+void main(){
+ if(viewModel>.5&&abs(T.z-24.)<.1){
+  vec3 sn=normalize(N),sv=normalize(eye-P),sk=normalize(vec3(-.55,.83,-.46));
+  float wr=clamp((dot(sn,sk)+.36)/1.36,0.,1.),rim=pow(1.-clamp(dot(sn,sv),0.,1.),3.);
+  vec3 sc=C*(vec3(.64,.56,.52)+vec3(.48,.52,.55)*wr);
+  sc+=vec3(.15,.085,.046)*rim+.09*pow(max(0.,dot(sn,normalize(sk+sv))),22.);
+  sc*=max(.61,daylight);sc+=vec3(1.,.51,.17)*flash*(.18+.62*max(0.,sn.z));
+  outColor=vec4(pow(max(sc,vec3(0.)),vec3(.9)),1.);return;
+ }
+vec3 n=normalize(N),col=C;float m=floor(T.z+.5);vec2 wall=vec2(abs(n.x)>.5?P.z:P.x,P.y);vec2 baseUV=abs(n.y)>.5?P.xz:wall;float fineFade=1.-smoothstep(.025,.19,length(fwidth(baseUV)));float grit=mix(.5,noise(baseUV*9.),fineFade);col*=.83+.25*grit;float low=noise((abs(n.y)>.5?P.xz:wall)*.35);col*=.88+.19*low;vec3 Vw=normalize(eye-P);vec2 surfUV=abs(n.y)>.65?P.xz:wall;vec4 grainMap=texture(microTex,surfUV*.38);float microFade=1.-smoothstep(.015,.11,length(fwidth(surfUV)));float micro=(grainMap.r-.5)*microFade;if(m==2.||m==8.||m==9.||m==15.){vec3 tangent=normalize(abs(n.y)>.85?vec3(1.,0.,0.):cross(vec3(0.,1.,0.),n));vec3 bitangent=normalize(cross(n,tangent));vec2 bump=vec2(grainMap.r-.5,grainMap.g-.5);n=normalize(n+(tangent*bump.x+bitangent*bump.y)*(m==2.?.18:.08)*microFade);}float skyF=pow(1.-clamp(abs(dot(n,Vw)),0.,1.),4.);
 if(m==1.){vec2 g=wall/vec2(2.8,3.1),f=fract(g);float window=step(.20,f.x)*step(f.x,.82)*step(.29,f.y)*step(f.y,.83);float frame=step(.05,abs(f.x-.51));vec3 glass=mix(vec3(.035,.075,.083),vec3(.37,.43,.39),noise(floor(g)+12.));glass*=.65+.35*f.y;float lit=step(.89,hash(floor(g)+floor(P.xz*.1)));glass=mix(glass,vec3(.80,.55,.29),lit*.75);float recess=smoothstep(.19,.25,f.x)*(1.-smoothstep(.77,.83,f.x))*smoothstep(.28,.35,f.y)*(1.-smoothstep(.78,.84,f.y));glass=mix(glass,vec3(.41,.55,.56),skyF*.40);float mullion=1.-smoothstep(.013,.025,abs(f.x-.51));glass=mix(glass,vec3(.12,.15,.14),mullion*.8);float sill=step(.27,f.y)*step(f.y,.32)*step(.17,f.x)*step(f.x,.85);col=mix(col,glass,window*recess);col=mix(col,col*.48,sill*.7);float streak=noise(vec2(wall.x*2.9,wall.y*.095));float damp=(1.-smoothstep(.15,2.7,P.y))*(.40+.60*noise(wall*.9));float stain=smoothstep(.42,.76,noise(vec2(wall.x*.62,wall.y*.12)));col*=.82+.18*streak;col=mix(col,col*vec3(.66,.75,.69),damp*.55+stain*.10);col*=.74+.26*step(.035,f.y);}
 if(m==2.){float crackNoise=noise(P.xz*.7)-.48;float aa=max(.002,fwidth(crackNoise));float cracks=(1.-smoothstep(.006,.028+aa,abs(crackNoise)))*(1.-smoothstep(.025,.18,aa));float roadPatch=noise(P.xz*.15);float crossRoad=abs(mod(P.x+40.,80.)-40.);float crossRoadZ=abs(mod(P.z+40.,80.)-40.);float lane= min(abs(crossRoad-3.7),abs(crossRoadZ-3.7));float tracks=(1.-smoothstep(.22,.86,lane))*.14;float edge=min(abs(crossRoad-6.8),abs(crossRoadZ-6.8));float dust=(1.-smoothstep(.12,1.05,edge))*(.3+.7*noise(P.xz*.73));float aggregate=mix(.5,noise(P.xz*38.),1.-smoothstep(.012,.055,length(fwidth(P.xz))));col*=1.-.17*cracks-.15*roadPatch-tracks;col=mix(col,vec3(.31,.30,.25),dust*.22);col*=1.+(aggregate-.5)*.30*microFade;float puddle=smoothstep(.62-wetness*.28,.74-wetness*.18,noise(P.xz*.14))*wetness;vec3 V=normalize(eye-P);float fr=pow(1.-clamp(dot(V,n),0.,1.),4.);col*=1.-wetness*.23;vec3 reflected=mix(vec3(.24,.32,.35),vec3(.54,.61,.60),daylight);col=mix(col,reflected,puddle*(.12+fr*.68));}
 if(m==24. && viewModel>.5){
@@ -650,7 +659,14 @@ function sceneryCPU(doc,plant=false,url='',onlyNode=null){
   }
   parts.splice(0,parts.length,{a,ix,map:null});
  }
- return {parts,size:high.map((n,i)=>n-low[i]),triangles};
+ let handJoin=null;
+ if(url.endsWith('hands-fitted.glb')){
+  // Measure the actual open rear edge of this particular baked pose in mesh coordinates.
+  const edge=low[0]-origin[0],samples=[];
+  for(const p of parts)for(let i=0;i<p.a.length;i+=12)if(p.a[i]<edge+.004)samples.push(Array.from(p.a.subarray(i,i+9)));
+  if(samples.length){const lo=[1,2].map(j=>Math.min(...samples.map(v=>v[j]))),hi=[1,2].map(j=>Math.max(...samples.map(v=>v[j])));handJoin={edge,center:[(lo[0]+hi[0])*.5,(lo[1]+hi[1])*.5],radii:[(hi[0]-lo[0])*.5,(hi[1]-lo[1])*.5],skin:[6,7,8].map(j=>samples.reduce((n,v)=>n+v[j],0)/samples.length)};}
+ }
+ return {parts,size:high.map((n,i)=>n-low[i]),triangles,handJoin};
 }
 const firstPersonMeshFiles={
  aegis:{key:'view/aegis',url:'viewmodel/iris-aegis.glb'},
@@ -678,90 +694,79 @@ function stageFirstPersonMesh(which,pose){
  return false;
 }
 const bareHandColor=[.79,.55,.43];
-function drawWristSleeve(p,side,open,sleeve,reach,socket=false){
- // The two baked poses have different bounds; their wrist rims share the negative local X edge.
- const wristY=open?.427:.689,wristZ=open?-.085:-.078;
- const ry=open?.427:.236,rz=open?.218:.259;
- const ca=Math.cos(p.turn),sa=Math.sin(p.turn),cb=Math.cos(p.bank),sb=Math.sin(p.bank),mirror=side<0?-1:1;
- const rot=(x,y,z)=>[(ca*x+sa*z)*cb-y*sb,(ca*x+sa*z)*sb+y*cb,ca*z-sa*x];
- const at=(x,y,z)=>rot(x*p.width,y*p.height,z*p.depth*mirror).map((v,i)=>v+[p.x,p.y,p.z][i]);
- const cuff=at(-.675,wristY,wristZ);
- const base=cuff.map((v,i)=>v+reach[i]);
- const up=rot(0,1,0),across=rot(0,0,1);
- const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
- const dot=(a,b)=>a.reduce((n,v,i)=>n+v*b[i],0);
- const norm=a=>{const d=hypot(...a)||1;return a.map(v=>v/d)};
- const endAxis=norm(reach.map(v=>-v));
- let endAcross=norm(cross(endAxis,up));if(dot(endAcross,across)<0)endAcross=endAcross.map(v=>-v);
- let endUp=norm(cross(endAcross,endAxis));if(dot(endUp,up)<0)endUp=endUp.map(v=>-v);
- const rows=[
-  [at(-.484,wristY,wristZ),0,ry*p.height*.98,rz*p.depth*.98,open?bareHandColor:color("273239")],
-  [at(-.595,wristY,wristZ),0,ry*p.height*1.04,rz*p.depth*1.04,open?bareHandColor:color("18242b")],
-  [at(-.592,wristY,wristZ),0,ry*p.height*1.18,rz*p.depth*1.19,mix(sleeve,[.16,.19,.18],.55)],
-  [cuff,.22,ry*p.height*1.28,rz*p.depth*1.31,sleeve],
-  [mix(cuff,base,.37),.72,.052,.063,sleeve],
-  [mix(cuff,base,.72),.92,.073,.081,sleeve],
-  [base,1,.077,.087,sleeve]
- ];
- // Cuff binding, piping, a raised fastening strap and folded fabric.
- const cuffRows=[[.04,.045,.054,'21292b'],[.068,.047,.055,'161e21'],[.09,.046,.054,'8d7146'],
-  [.104,.047,.055,'99774a'],[.119,.051,.057,'172226'],[.19,.052,.061,'273233'],
-  [.206,.054,.062,'131a1d'],[.23,.051,.06,'2c3839'],[.265,.047,.055,'455250'],
-  [.303,.054,.062,'687366'],[.343,.049,.057,'354241']];
- rows.splice(4,0,...cuffRows.map(([t,h,w,c])=>[mix(cuff,base,t),.22+1.35*t,h,w,color(c)]));
- if(socket){
-  rows.unshift([at(-.394,wristY,wristZ),0,ry*p.height*1.04,rz*p.depth*1.05,color('172428')]);
-  rows.splice(1,0,[at(-.426,wristY,wristZ),0,ry*p.height*1.17,rz*p.depth*1.15,color('314042')]);
- }
- const n=22,rings=rows.map(([center,turn,h,w,col])=>Array.from({length:n},(_,k)=>{
-  const a=k*Math.PI*2/n,cs=Math.cos(a),sn=Math.sin(a),u=mix(up,endUp,turn),v=mix(across,endAcross,turn);
-  return [center.map((c,i)=>c+h*cs*u[i]+w*sn*v[i]),norm(u.map((x,i)=>x*cs/h+v[i]*sn/w)),col];
- }));
- function tri(a,b,c){
-  const ab=b[0].map((v,i)=>v-a[0][i]),ac=c[0].map((v,i)=>v-a[0][i]);
-  if(dot(cross(ab,ac),a[1])<0)[b,c]=[c,b];
-  for(const [pt,normal,col] of [a,b,c])V(pt,normal,col,0,0,10);
- }
- for(let i=0;i<rings.length-1;i++)for(let k=0;k<n;k++){
-  const a=rings[i][k],b=rings[i][(k+1)%n],c=rings[i+1][k],d=rings[i+1][(k+1)%n];
-  tri(a,b,d);tri(a,d,c);
- }
- if(socket&&side===-1){
-  // The face sits on the dorsal side; local coordinates follow the forearm.
-  const o={x:0,z:0,a:0},axis=norm(cross([1,0,0],endAxis));
-  const v=norm(cross(axis,endAxis)),q=mix(cuff,base,.025);
-  const at=(x,y,d)=>q.map((c,i)=>c+x*v[i]+y*endAxis[i]+d*axis[i]);
-  const dial=(h,d,r,c,m=9)=>jointSegment(o,at(0,0,h),at(0,0,d),r,r,color(c),m);
-  dial(-.039,-.059,.042,'141b1e');dial(-.059,-.064,.039,'7c7968');
-  dial(-.064,-.066,.034,'0d2429');dial(-.066,-.067,.028,'102128');
-  for(let j=0;j<24;j++){
-   const a=j*Math.PI/12,b=a+Math.PI/12;
-   const front=t=>at(.034*Math.sin(t),.034*Math.cos(t),-.0668);
-   meshTri(at(0,0,-.0668),front(b),front(a),axis,axis,axis,color('0f1b1b'),9);
+
+// All human hand poses share their actual GLB coordinate system and one uniform physical scale.
+// Rear edge data measured from both source meshes, used before their GPU upload is ready.
+const humanHandBounds={
+ grip:{size:[.19523805,.08060633,.11240758],edge:-.09761903,center:[.05662,-.00934],radii:[.01939,.02873],skin:[.79,.55,.43]},
+ open:{size:[.25519811,.04417155,.13639943],edge:-.12759906,center:[.01939,-.01182],radii:[.01939,.02866],skin:[.79,.55,.43]}
+};
+const handDot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+const handCross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+const handNorm=(v,f=[0,0,1])=>{const n=Math.hypot(...v);return n>1e-7?v.map(k=>k/n):f.slice();};
+function handFrame(turn,bank,side,reverse){
+ const ca=Math.cos(turn),sa=Math.sin(turn),cb=Math.cos(bank),sb=Math.sin(bank);
+ const sy=reverse?-1:1,sz=(side<0?-1:1)*sy;
+ const rot=(x,y,z)=>{const q=ca*x+sa*z*sz;return [q*cb-y*sy*sb,q*sb+y*sy*cb,ca*z*sz-sa*x];};
+ return {rot,flip:[1,sy,sz]};
+}
+function humanHandPose(side,x,y,z,opts,model){
+ const {open=false,bank=0,turn=0,size=1,socket=false,reverse=false,reach=[side*.13,-.26,-.39]}=opts;
+ const b=humanHandBounds[open?'open':'grip'],scale=size*(open?.91:1.05),frame=handFrame(-Math.PI/2+turn,bank,side,reverse),join=model?.handJoin||b;
+ const localSocket=socket&&!open?[.062,.037,0]:[0,.046,0],offset=frame.rot(...localSocket).map(v=>v*scale);
+ const p={x:x-offset[0],y:y-offset[1],z:z-offset[2],width:b.size[0]*scale,height:b.size[1]*scale,depth:b.size[2]*scale,turn:-Math.PI/2+turn,bank,handFlip:frame.flip};
+ const at=(a,b,c)=>frame.rot(a,b,c).map((v,i)=>v*scale+[p.x,p.y,p.z][i]);
+ return {p,at,frame,join,scale,reach};
+}
+function drawConnectedForearm(h,side){
+ const {at,frame,join,scale,reach}=h,skin=join.skin||bareHandColor;
+ // Start inside the measured rear ring by 1 mm; no gap or oversized cuff.
+ const root=at(join.edge+.001,join.center[0],join.center[1]),out=handNorm(frame.rot(-1,0,0));
+ const end=root.map((v,i)=>v+reach[i]),distance=Math.max(.12,Math.hypot(...reach));
+ const control=root.map((v,i)=>v+out[i]*Math.min(.065,distance*.23));
+ const endDir=handNorm(reach,out),steps=13,n=20;
+ let up=handNorm(frame.rot(0,1,0)),previous=null;
+ const rgba=skin.map((v,i)=>Math.min(1,v*(i===0?1.02:1.015)));
+ for(let j=0;j<=steps;j++){
+  const t=j/steps,q=1-t;
+  const center=root.map((v,i)=>q*q*v+2*q*t*control[i]+t*t*end[i]);
+  const axis=handNorm(root.map((v,i)=>2*q*(control[i]-v)+2*t*(end[i]-control[i])),endDir);
+  // Parallel transport a transverse frame; never interpolate opposing axes through zero.
+  up=handNorm(up.map((v,i)=>v-axis[i]*handDot(up,axis)),handNorm(handCross(axis,Math.abs(axis[1])<.85?[0,1,0]:[1,0,0])));
+  const across=handNorm(handCross(axis,up));
+  const growth=t*t*(3-2*t),ry=join.radii[0]*scale*(1+1.05*growth),rz=join.radii[1]*scale*(1+.66*growth);
+  const ring=Array.from({length:n},(_,k)=>{
+   const a=k*2*Math.PI/n,c=Math.cos(a),s=Math.sin(a),normal=handNorm(up.map((v,i)=>v*c/ry+across[i]*s/rz));
+   const pt=center.map((v,i)=>v+up[i]*ry*c+across[i]*rz*s);
+   const tone=1+.025*Math.cos(a-1.1)*Math.sin(t*Math.PI);
+   return {pt,normal,col:rgba.map(v=>v*tone),u:a*.02,v:t};
+  });
+  if(previous)for(let k=0;k<n;k++){
+   const l=(k+1)%n;
+   const tri=(a,b,c)=>{if(handDot(handCross(b.pt.map((v,i)=>v-a.pt[i]),c.pt.map((v,i)=>v-a.pt[i])),a.normal)<0)[b,c]=[c,b];for(const v of [a,b,c])V(v.pt,v.normal,v.col,v.u,v.v,24);};
+   tri(previous[k],previous[l],ring[l]);tri(previous[k],ring[l],ring[k]);
   }
-  for(let j=0;j<12;j++){
-   const a=j*Math.PI/6,x=Math.sin(a),y=Math.cos(a);
-   jointSegment(o,at(.026*x,.026*y,-.067),at(.031*x,.031*y,-.067),.0013,.0013,color(j%3?'b8d5cb':'ffb764'),5);
-  }
-  const t=remaining*Math.PI/30;
-  jointSegment(o,at(0,0,-.068),at(.024*Math.sin(t),.024*Math.cos(t),-.068),.0014,.001,color('e6ad5f'),5);
-  jointSegment(o,at(0,0,-.068),at(-.011,.011,-.068),.002,.001,color('85eac4'),5);
+  previous=ring;
  }
 }
-function drawPlayerHand(side,x,y,z,{open=false,bank=0,turn=0,size=1,socket=false,reach=[side*.13,-.26,-.39]}={}){
- const p={x,y:y-.046*size,z,
-    width:(open?.23:.205)*size,height:(open?.10:.125)*size,depth:(open?.165:.145)*size,
-    turn:-Math.PI/2+turn,bank,mirror:side<0};
- if(socket&&!open){
-  // Bind-space centre of the curled fingers, relative to the bottom-centred GLB.
-  const scale=p.width/.195238, gx=.062*scale,gy=.037*scale;
-  const lateral=Math.cos(p.turn)*gx;
-  p.x=x-lateral*Math.cos(bank)+gy*Math.sin(bank);
-  p.y=y-lateral*Math.sin(bank)-gy*Math.cos(bank);
-  p.z=z+Math.sin(p.turn)*gx;
+function drawHandCompatibility(h,open){
+ const {at,scale}=h,origin={x:0,z:0,a:0};
+ const segment=(a,b,r,s)=>jointSegment(origin,at(...a),at(...b),r*scale,s*scale,bareHandColor,24);
+ // Lightweight anatomical silhouette during loading / Canvas fallback.
+ segment([-.10,.052,0],[-.022,.051,0],.029,.037);
+ for(let f=0;f<4;f++){
+  const z=-.035+f*.022,root=[-.017,.052,z],middle=[.025,.045,z],tip=open?[.062,.035,z]:[.019,.014,z];
+  segment(root,middle,.0105,.009);segment(middle,tip,.009,.0075);
+  const p=at(...tip);ellipsoid(origin,...p,.008*scale,.008*scale,.008*scale,bareHandColor,24,7,4);
  }
- if(!stageFirstPersonMesh(open?'handOpen':'handGrip',p))return false;
- drawWristSleeve(p,side,open,color('586760'),reach,socket);
+ segment([-.041,.049,.034],[-.008,.029,.053],.017,.013);
+ segment([-.008,.029,.053],[.020,.023,.042],.013,.010);
+}
+function drawPlayerHand(side,x,y,z,opts={}){
+ const open=!!opts.open,which=open?'handOpen':'handGrip',key=firstPersonMeshFiles[which].key,model=sceneryModels.get(key);
+ const h=humanHandPose(side,x,y,z,opts,model);
+ if(!stageFirstPersonMesh(which,h.p))drawHandCompatibility(h,open);
+ drawConnectedForearm(h,side);
  return true;
 }
 // Opaque close-up surfaces only. No cutouts, world shadows or facade sampling.
@@ -790,7 +795,7 @@ void main(){
    vec3 band=vec3(.12,.175,.19)*(.68+.35*diffuse+.16*grain+.08*sin(wrist*3300.));
    if(wrist>.071&&wrist<.075)band=vec3(.76,.5,.22);
    if(wrist>.059&&wrist<.07)band*=.51;
-   c=mix(skin,band,smoothstep(.057,.06,wrist));
+   c=skin;
  }else{
    float metal=m==27.?1.:m==31.?.09:m==26.?.26:.49;
    float top=smoothstep(.12,.52,r.y);
@@ -953,11 +958,11 @@ function sceneryDrawModel(it){
  if(!model?.gpu)return false;
  model.used=performance.now();const s=sceneryFit(model,it), angle=it.turn||0;
  gl.uniform4f(U.modelPlace,it.x,it.y,it.z,s);
- if(it.fixed)gl.uniform3f(U.modelStretch,it.width/model.size[0]/s,it.height/model.size[1]/s,it.depth/model.size[2]/s);else if(it.mirror)gl.uniform3f(U.modelStretch,1,1,-1);gl.uniform2f(U.modelYaw,Math.cos(angle),Math.sin(angle));if(it.bank)gl.uniform2f(U.modelBank,Math.cos(it.bank),Math.sin(it.bank));
+ if(it.fixed)gl.uniform3f(U.modelStretch,it.width/model.size[0]/s,it.height/model.size[1]/s,it.depth/model.size[2]/s);else if(it.handFlip)gl.uniform3f(U.modelStretch,...it.handFlip);else if(it.mirror)gl.uniform3f(U.modelStretch,1,1,-1);gl.uniform2f(U.modelYaw,Math.cos(angle),Math.sin(angle));if(it.bank)gl.uniform2f(U.modelBank,Math.cos(it.bank),Math.sin(it.bank));
  gl.activeTexture(gl.TEXTURE4);
  const panel=it.which==='aegis'?armDisplay(it.power):null;
  for(const b of model.gpu){gl.bindTexture(gl.TEXTURE_2D,panel||b.texture||sceneryWhite);gl.bindVertexArray(b.vao);gl.drawElements(gl.TRIANGLES,b.count,gl.UNSIGNED_INT,0)}
- gl.uniform4f(U.modelPlace,0,0,0,1);if(it.fixed||it.mirror)gl.uniform3f(U.modelStretch,1,1,1);gl.uniform2f(U.modelYaw,1,0);if(it.bank)gl.uniform2f(U.modelBank,1,0);gl.activeTexture(gl.TEXTURE0);return true;
+ gl.uniform4f(U.modelPlace,0,0,0,1);if(it.fixed||it.mirror||it.handFlip)gl.uniform3f(U.modelStretch,1,1,1);gl.uniform2f(U.modelYaw,1,0);if(it.bank)gl.uniform2f(U.modelBank,1,0);gl.activeTexture(gl.TEXTURE0);return true;
 }
 function vehicleScenery(v){
  if(v.type==='moto')return null;
@@ -1436,8 +1441,8 @@ function drawNaturalProp(kind,run,motion,sleeve,hand){
  // Every visible grip is attached to the same prop transform. Arms follow it, rather than staying fixed.
  const showGrip=(side,offset,size,reverse=false)=>{
   const [hx,hy,hz]=point(0,offset,0),anchor=side===1?[.50,-.66,.37]:[-.36,-.61,.34],reach=anchor.map((v,i)=>v-[hx,hy,hz][i]);
-  const gripTurn=turn+(reverse?Math.PI:0),gripBank=bank-Math.PI/2+(reverse?Math.PI:0);
-  if(!drawPlayerHand(side,hx,hy,hz,{turn:gripTurn,bank:gripBank,size,socket:true,reach})){
+  const gripTurn=isPan?p.yaw:turn,gripBank=bank-Math.PI/2;
+  if(!drawPlayerHand(side,hx,hy,hz,{turn:gripTurn,bank:gripBank,size,socket:true,reach,reverse})){
    // Keep the opposite palm orientation in the compatibility mesh as well.
    const palm=(u,v,w)=>point(u,offset+v,reverse?-w:w);
    const wrist=palm(side*.023,-.045,-.035);
@@ -1707,7 +1712,7 @@ function updateHUD(){stockHUD();if(expedition)longHUD(expedition);window.fieldHU
 const weatherCanvas=$('weather'),weatherCtx=weatherCanvas.getContext('2d');let flakes=Array.from({length:62},(_,i)=>({x:(i*.6180339887)%1,y:(i*.4142135623)%1,s:1+(i%5)*.4,v:.013+(i%7)*.004}));
 function updateCombatFx(){let enabled=state==='play'&&$('combatFeedback').value!=='off';let h=enabled?clamp((fxHitUntil-elapsed)/.54,0,1):0,d=enabled?clamp((fxDangerUntil-elapsed)/.72,0,1):0;$('combatPulse').style.opacity=String(Math.min(1,h*2.8));$('hitNumber').style.opacity=String(Math.min(1,h*2));$('hitNumber').style.transform='translateY('+(-16*(1-h))+'px)';$('hitNumber').textContent=String(fxHitValue);$('damageArc').style.opacity=String(d);$('damageArc').style.transform='translate(-50%,-50%) rotate('+((fxDangerBearing-player.yaw)*180/Math.PI)+'deg)';$('contactInfo').style.opacity=String(h);$('contactInfo').textContent=fxHitValue?'接觸確認 / CONTACT':'';}
 function drawWeather(dt){let w=weatherCanvas.clientWidth,h=weatherCanvas.clientHeight;if(weatherCanvas.width!==w||weatherCanvas.height!==h){weatherCanvas.width=w;weatherCanvas.height=h}weatherCtx.clearRect(0,0,w,h);if(expedition?(expedition.room||expedition.under||expedition.trip):state!=='menu'&&district?.sheltered(player.x,player.z))return;weatherCtx.fillStyle='rgba(207,211,189,.42)';for(let f of flakes){f.x=(f.x+dt*f.v*nature.wind)%1;f.y=(f.y+dt*f.v*(1-nature.rain*.6))%1;weatherCtx.fillRect(f.x*w,f.y*h,f.s,Math.max(.6,f.s*.7))}if(nature.rain>.015){weatherCtx.strokeStyle=`rgba(178,207,216,${.13*nature.rain})`;weatherCtx.lineWidth=1;weatherCtx.beginPath();for(let i=0;i<Math.floor(110*nature.rain);i++){let x=((i*.6180339+elapsed*.17*nature.wind)%1)*w,y=((i*.4142135+elapsed*(.8+(i%5)*.13))%1)*h,len=9+i%12;weatherCtx.moveTo(x,y);weatherCtx.lineTo(x+len*nature.wind*.5,y+len)}weatherCtx.stroke();if(riding){weatherCtx.fillStyle='rgba(205,226,225,.12)';for(let i=0;i<14;i++){let x=((i*.618+elapsed*.018)%1)*w,y=((i*.382+elapsed*.11)%1)*h;weatherCtx.beginPath();weatherCtx.ellipse(x,y,1.1+i%3*.4,2.4+i%3*.8,.12,0,Math.PI*2);weatherCtx.fill()}}}if(inWater()&&state==='play'){let g=weatherCtx.createLinearGradient(0,h*.55,0,h);g.addColorStop(0,'rgba(39,107,100,0)');g.addColorStop(1,'rgba(39,107,100,.35)');weatherCtx.fillStyle=g;weatherCtx.fillRect(0,0,w,h)}}
-const QA_SCENES=Object.freeze({relief:{name:'緊急補給站',x:-32.8,y:1.65,z:-157.5,yaw:.18,pitch:.02,time:85,weapon:false},cockpit:{name:'汽車駕駛視角',x:-4.5,y:1.35,z:-139,yaw:0,pitch:0,time:85,weapon:true,ride:2},street:{name:'乾燥街景',x:-2,y:1.72,z:-154,yaw:.10,pitch:-.035,time:0,weapon:false},rain:{name:'降雨與濕路',x:-2,y:1.72,z:-154,yaw:.10,pitch:-.035,time:85,weapon:false},car:{name:'超跑近景',x:-4.5,y:1.50,z:-133,yaw:Math.PI,pitch:-.12,time:0,weapon:false},moto:{name:'機車駕駛視角',x:3.5,y:1.58,z:-151,yaw:0,pitch:0,time:85,weapon:true,ride:1},ads:{name:'第一人稱瞄準',x:-2,y:1.72,z:-154,yaw:0,pitch:0,time:0,weapon:true,aim:true},river:{name:'河岸與山景',x:-200,y:1.72,z:3,yaw:-1.42,pitch:-.10,time:85,weapon:false},hands:{name:'第一人稱 · 裸手與袖口',x:-221,y:.62,z:3,yaw:-1.42,pitch:-.10,time:22,weapon:true},buildings:{name:'精細住宅區（先匯入素材）',x:-160,y:2.1,z:-136,yaw:Math.PI/2,pitch:.08,time:0,weapon:false},pan:{name:'第一人稱 · 鐵鍋',x:-2,y:1.72,z:-154,yaw:0,pitch:0,time:0,weapon:true,slot:2},bat:{name:'第一人稱 · 球棒',x:-2,y:1.72,z:-154,yaw:0,pitch:0,time:0,weapon:true,slot:3},panmotion:{name:'鐵鍋 · 循環重揮動畫',x:-2,y:1.72,z:-154,yaw:0,pitch:0,time:0,weapon:true,slot:2,propTime:'loop'},batmotion:{name:'球棒 · 循環重揮動畫',x:-2,y:1.72,z:-154,yaw:0,pitch:0,time:0,weapon:true,slot:3,propTime:'loop'},panpose:{name:'鐵鍋 · 動畫姿勢',x:-2,y:1.72,z:-154,yaw:0,pitch:0,time:0,weapon:true,slot:2,propTime:.42},batpose:{name:'球棒 · 動畫姿勢',x:-2,y:1.72,z:-154,yaw:0,pitch:0,time:0,weapon:true,slot:3,propTime:.49},blade:{name:'第一人稱爪刀',x:-2,y:1.72,z:-154,yaw:0,pitch:0,time:0,weapon:true,slot:4},sidearm:{name:'第一人稱 · 腰射站姿',x:-2,y:1.72,z:-154,yaw:0,pitch:0,time:0,weapon:true},assets:{name:'模型展示區',x:-152,y:3.5,z:-129,yaw:1.33,pitch:-.03,time:0,weapon:false},terminal:{name:'原創撤離航廈',x:160,y:1.72,z:166,yaw:-2.19,pitch:.10,time:0,weapon:false}});
+const QA_SCENES=Object.freeze({relief:{name:'緊急補給站',x:-32.8,y:1.65,z:-157.5,yaw:.18,pitch:.02,time:85,weapon:false},cockpit:{name:'汽車駕駛視角',x:-4.5,y:1.35,z:-139,yaw:0,pitch:0,time:85,weapon:true,ride:2},street:{name:'乾燥街景',x:-2,y:1.72,z:-154,yaw:.10,pitch:-.035,time:0,weapon:false},rain:{name:'降雨與濕路',x:-2,y:1.72,z:-154,yaw:.10,pitch:-.035,time:85,weapon:false},car:{name:'超跑近景',x:-4.5,y:1.50,z:-133,yaw:Math.PI,pitch:-.12,time:0,weapon:false},moto:{name:'機車駕駛視角',x:3.5,y:1.58,z:-151,yaw:0,pitch:0,time:85,weapon:true,ride:1},ads:{name:'第一人稱瞄準',x:-2,y:1.72,z:-154,yaw:0,pitch:0,time:0,weapon:true,aim:true},river:{name:'河岸與山景',x:-200,y:1.72,z:3,yaw:-1.42,pitch:-.10,time:85,weapon:false},handcheck:{name:'左右手 · 自然握持外觀',x:-2,y:1.72,z:-154,yaw:0,pitch:0,time:0,weapon:true,slot:3},hands:{name:'第一人稱 · 裸手與前臂',x:-221,y:.62,z:3,yaw:-1.42,pitch:-.10,time:22,weapon:true},buildings:{name:'精細住宅區（先匯入素材）',x:-160,y:2.1,z:-136,yaw:Math.PI/2,pitch:.08,time:0,weapon:false},pan:{name:'第一人稱 · 鐵鍋',x:-2,y:1.72,z:-154,yaw:0,pitch:0,time:0,weapon:true,slot:2},bat:{name:'第一人稱 · 球棒',x:-2,y:1.72,z:-154,yaw:0,pitch:0,time:0,weapon:true,slot:3},panmotion:{name:'鐵鍋 · 循環重揮動畫',x:-2,y:1.72,z:-154,yaw:0,pitch:0,time:0,weapon:true,slot:2,propTime:'loop'},batmotion:{name:'球棒 · 循環重揮動畫',x:-2,y:1.72,z:-154,yaw:0,pitch:0,time:0,weapon:true,slot:3,propTime:'loop'},panpose:{name:'鐵鍋 · 動畫姿勢',x:-2,y:1.72,z:-154,yaw:0,pitch:0,time:0,weapon:true,slot:2,propTime:.42},batpose:{name:'球棒 · 動畫姿勢',x:-2,y:1.72,z:-154,yaw:0,pitch:0,time:0,weapon:true,slot:3,propTime:.49},blade:{name:'第一人稱爪刀',x:-2,y:1.72,z:-154,yaw:0,pitch:0,time:0,weapon:true,slot:4},sidearm:{name:'第一人稱 · 腰射站姿',x:-2,y:1.72,z:-154,yaw:0,pitch:0,time:0,weapon:true},assets:{name:'模型展示區',x:-152,y:3.5,z:-129,yaw:1.33,pitch:-.03,time:0,weapon:false},terminal:{name:'原創撤離航廈',x:160,y:1.72,z:166,yaw:-2.19,pitch:.10,time:0,weapon:false}});
 let qaScene=null,qaCapture=false,qaStatsAt=0;
 function applyQAScene(id){if(!Object.prototype.hasOwnProperty.call(QA_SCENES,id))return false;const scene=QA_SCENES[id];reset(false);state='qa';qaScene=scene;elapsed=scene.time;remaining=720-elapsed;naturalUpdate(elapsed);Object.assign(player,{x:scene.x,y:scene.y,z:scene.z,yaw:scene.yaw,pitch:scene.pitch});riding=scene.ride?vehicles.find(v=>v.id===scene.ride)||null:null;aimBlend=scene.aim?1:0;aimIntent=false;if(scene.slot)selectWeapon(scene.slot);enemies=[];traffic=[];loot=[];keys={};joy={x:0,y:0};firing=false;document.body.classList.remove('play');document.body.classList.add('qa');$('menu').classList.add('hidden');$('panel').classList.remove('open');$('qaPanel').hidden=false;$('qaSceneName').textContent=scene.name;$('qaImportLabel').style.display=id==='buildings'?'inline-block':'none';return true;}
 function captureQA(){try{let copy=document.createElement('canvas');copy.width=canvas.width;copy.height=canvas.height;let c=copy.getContext('2d');c.drawImage(canvas,0,0);c.drawImage(weatherCanvas,0,0,copy.width,copy.height);let a=document.createElement('a');a.download='ashfall-qa-'+Object.keys(QA_SCENES).find(k=>QA_SCENES[k]===qaScene)+'.png';a.href=copy.toDataURL('image/png');a.click();$('qaStatus').textContent='已要求匯出 PNG（不含 HTML 介面）';}catch(e){$('qaStatus').textContent='擷取失敗，請使用裝置截圖：'+String(e.message||e).slice(0,60)}}
