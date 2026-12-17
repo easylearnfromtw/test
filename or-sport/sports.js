@@ -312,11 +312,11 @@ function tableTennisMotion(){
  // SI units: ball 40 mm / 2.7 g; quadratic aerodynamic drag, Magnus lift and restitution.
  // The angular velocity is in radians/sec, and is damped by air and tabletop contact.
  function advance(p,v,w,dt){const drag=-PHYS.drag*v.length();const lift=V().crossVectors(w,v).multiplyScalar(PHYS.magnus);v.addScaledVector(v,drag*dt);v.addScaledVector(lift,dt);v.y-=G*dt;p.addScaledVector(v,dt);w.multiplyScalar(Math.exp(-.7*dt))}
- function rebound(v,w){v.y=-v.y*PHYS.rest;v.x=v.x*PHYS.friction+w.z*R*.16;v.z=v.z*PHYS.friction-w.x*R*.16;w.multiplyScalar(.77)}
+ function rebound(v,w){v.y=-v.y*PHYS.rest;v.x=v.x*PHYS.friction-w.z*R*.16;v.z=v.z*PHYS.friction+w.x*R*.16;w.multiplyScalar(.77)}
  function sound(freq,vol=.045){try{if(!audio||audio.state!=='running')return;const o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime;o.type='triangle';o.frequency.setValueAtTime(freq,t);o.frequency.exponentialRampToValueAtTime(freq*.55,t+.055);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+.075);o.connect(g);g.connect(audio.destination);o.start(t);o.stop(t+.08)}catch{}}
  function unlock(){try{audio??=new (window.AudioContext||window.webkitAudioContext)();if(audio.state==='suspended')audio.resume().catch(()=>{})}catch{}}
  function status(event,msg){hud(points.join(' : '),gameNo,event,msg);$('ttMatch').textContent='局數 '+games.join(' : ')+' · '+(server===1?'YOU SERVE':'AI SERVE')+(expedite?' · EXPEDITE':'')+(endChanged?' · 已換邊':'')}
- function chooseServer(){const total=points[0]+points[1];server=firstServer*((expedite?total:total>=20?total-20:Math.floor(total/2))%2===0?1:-1)}
+ function chooseServer(){const total=points[0]+points[1];server=expedite?-server:firstServer*((total>=20?total-20:Math.floor(total/2))%2===0?1:-1)}
  function prep(){phase='ready';delay=server===-1?.95:0;tossAge=0;pending=null;lastHit=0;rally=0;netTouch=false;receiverReturns=0;vel.set(0,0,0);omega.set(0,0,0);ball.position.set(server===1?playerX:aiX,H+.24,server===1?Math.max(half+.08,playerZ-.10):Math.min(-half-.08,aiZ+.10));ball.visible=true;status('SERVICE',server===1?'按發球拋球，下降時擊球':'對手發球 · 移動接球')}
  function point(winner,why){if(phase==='point'||finished)return;points[sideIndex(winner)]++;phase='point';delay=1.05;pending=null;pointWasGame=false;sound(winner===1?720:180,.035);
  if(gameNo===3&&!endChanged&&Math.max(...points)>=5){endChanged=true;why+=' · 決勝局換邊'}
@@ -328,7 +328,7 @@ function tableTennisMotion(){
  // Predict with the same force model used by the actual ball; prediction only
  // selects a launch impulse, never controls the position after contact.
  function predict(start,v0,w0,maxB=1){const p=start.clone(),v=v0.clone(),w=w0.clone(),hits=[];let net=Infinity;for(let k=0;k<350;k++){const o=p.clone();advance(p,v,w,1/240);if(o.z*p.z<=0){let t=o.z/(o.z-p.z||1);net=Math.min(net,T.MathUtils.lerp(o.y,p.y,t))}if(o.y>=H+R&&p.y<=H+R&&v.y<0){let t=(o.y-H-R)/(o.y-p.y||1);hits.push(V(T.MathUtils.lerp(o.x,p.x,t),H+R,T.MathUtils.lerp(o.z,p.z,t)));if(hits.length>=maxB)break;p.y=H+R+.0002;rebound(v,w)}if(p.y<.02||Math.abs(p.z)>8)break}return {hits,net}}
- function launch(side,serve,shot){const p=ball.position,spin=clamp(shot.top||0,-1,1),speed=clamp(shot.speed||.55,.15,1),x=clamp(shot.x||0,-1,1),w=V(side*spin*115,(shot.sidespin||0)*85,0);
+ function launch(side,serve,shot){const p=ball.position,spin=clamp(shot.top||0,-1,1),speed=clamp(shot.speed||.55,.15,1),x=clamp(shot.x||0,-1,1),w=V(-side*spin*115,(shot.sidespin||0)*85,0);
  const targetX=x*(limit-.065),targetZ=-side*(.64+.39*speed);let best=null;
  if(serve){
   // Search a physically valid two-bounce serve by varying time to first
@@ -362,7 +362,7 @@ function tableTennisMotion(){
  function makeShot(kind,x=0,top=null,speed=.58){return {kind,x:clamp(x,-1,1),top:top??(kind==='top'?.82:kind==='slice'?-.78:kind==='back'?.10:.24),speed,sidespin:kind==='back'?-.2:.12}}
  function request(shot){if(finished||phase==='loading'||phase==='point')return;unlock();
  if(phase==='ready'&&server===1){toss();return}
- if(phase==='toss'&&server===1){if(tossAge<tossV/G){pending={shot,until:sim+.26};return}strike(1,true,shot);return}
+ if(phase==='toss'&&server===1){if(tossAge<tossV/G){pending={shot,until:sim+.26};return}if(!within(1,.17)){point(-1,'發球失誤 · 球拍未觸及球');return}strike(1,true,shot);return}
  if(phase==='flight'){if(lastHit===1){const p=ball.position;if(rally>0&&swingAge<=0&&p.z>0&&p.distanceTo(contact(1))<.19)point(-1,'故意連擊');return}
   pending={shot,until:sim+.21};stroke=shot.kind;swingAge=.32;
  }
@@ -389,7 +389,7 @@ function tableTennisMotion(){
  if(phase==='toss'||phase==='flight'){gameClock+=dt;if(!expedite&&gameClock>=600&&points[0]+points[1]<18){expedite=true;receiverReturns=0;status('EXPEDITE','輪換發球制 · 每球換發，接發方合法回擊13次得分')}}
  if(phase==='toss'){tossAge+=dt;p.y=tossY+tossV*tossAge-.5*G*tossAge*tossAge;
  if(server===-1&&tossAge>=.32){strike(-1,true,makeShot(rand(0,1)<.5?'fore':'back',rand(-.65,.65),rand(-.25,.25),.53));return}
- if(server===1&&pending&&sim<=pending.until&&tossAge>=tossV/G){strike(1,true,pending.shot);return}
+ if(server===1&&pending&&sim<=pending.until&&tossAge>=tossV/G&&within(1,.17)){strike(1,true,pending.shot);return}
  if(tossAge>2*tossV/G+.035){point(-server,'發球失誤 · 拋球未擊中');return}return}
  if(phase!=='flight')return;
  const old=p.clone();advance(p,vel,omega,dt);
