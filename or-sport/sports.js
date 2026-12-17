@@ -95,20 +95,94 @@ function racket(kind){
 function tableTennisMotion(){
  initScene(false);
  const W=1.525,L=2.74,H=.76,N=.1525,R=.029,G=9.81,half=L/2,limit=W/2;
- const navy=mat(0x244b72,.55),edge=mat(0x182b3b),rubber=mat(0xc73537,.79),black=mat(0x20252b,.82),ply=mat(0xcfa477,.55),skin=mat(0xe3b092);
- box(7,.045,8.8,mat(0x647c85),0,.003,0);rect(6.7,8.5,0,0,.03);
- box(W,.045,L,navy,0,H-.0225,0);box(W+.008,.058,L+.008,edge,0,H-.075,0);
- rect(W-.022,L-.022,0,0,H+.009);line(0,0,.008,L,H+.011);
- for(const z of [-.94,.94]){for(const x of [-.53,.53]){rod(V(x,.045,z),V(x,H-.09,z),.033,M.metal);box(.21,.035,.13,M.dark,x,.035,z)}rod(V(-.53,.27,z),V(.53,.27,z),.022,M.metal)}
- for(const x of [-limit-.035,limit+.035]){rod(V(x,H-.02,0),V(x,H+N+.02,0),.014,M.metal);box(.095,.024,.12,M.dark,x,H-.019,0)}
- const netMat=new T.MeshBasicMaterial({color:0x172c39,transparent:true,opacity:.45,side:T.DoubleSide});
- mesh(new T.PlaneGeometry(W+.05,N),netMat,0,H+N/2,0);
- for(let i=0;i<=72;i++){const x=-limit+i*W/72;rod(V(x,H,0),V(x,H+N,0),.0013,M.white)}
- for(let j=0;j<=7;j++)rod(V(-limit,H+j*N/7,0),V(limit,H+j*N/7,0),.0012,M.white);
- rod(V(-limit-.035,H+N,0),V(limit+.035,H+N,0),.007,M.white);
+ const edge=mat(0x1c2a33,.43,.38),skin=mat(0xe3b092);
+ const aluminum=mat(0xa6b1b9,.28,.78),steel=mat(0x34434b,.34,.64),tire=mat(0x191d21,.88),ivory=mat(0xf3f5f2,.68),rubber=mat(0xb9212e,.84),black=mat(0x171b20,.87);
+ function tex(w,h,draw,srgb=true){const cv=document.createElement('canvas');cv.width=w;cv.height=h;draw(cv.getContext('2d'),w,h);const t=new T.CanvasTexture(cv);if(srgb)t.colorSpace=T.SRGBColorSpace;t.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());return t}
+ let seed=8231;const noise=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};
+ const tableMap=tex(512,512,(g,w,h)=>{const im=g.createImageData(w,h);for(let i=0;i<w*h;i++){const v=(noise()-.5)*8;im.data.set([34+v,68+v,105+v,255],i*4)}g.putImageData(im,0,0)});
+ const tableBump=tex(256,256,(g,w,h)=>{const im=g.createImageData(w,h);for(let i=0;i<w*h;i++){const v=105+noise()*42;im.data.set([v,v,v,255],i*4)}g.putImageData(im,0,0)},false);
+ const navy=new T.MeshStandardMaterial({map:tableMap,bumpMap:tableBump,bumpScale:.0006,roughness:.72,metalness:.02});
+ const floor=box(7,.045,8.8,mat(0x647c85),0,.003,0);rect(6.7,8.5,0,0,.03);
+ // Two independent tournament panels; preserve the exact collision plane.
+ for(const s of [-1,1]){
+  box(W,.025,L/2-.001,navy,0,H-.0125,s*L/4);
+  box(W+.002,.022,L/2-.002,edge,0,H-.036,s*L/4);
+  for(const x of [-limit+.016,limit-.016]){
+   box(.028,.060,L/2-.038,steel,x,H-.070,s*L/4);
+   box(.009,.004,L/2-.06,aluminum,x+s*.003,H-.043,s*L/4);
+  }
+  box(W-.034,.060,.028,steel,0,H-.070,s*(half-.020));
+  box(W-.04,.038,.025,steel,0,H-.064,s*.024);
+ }
+ const whiteWidth=.020;
+ for(const x of [-limit+whiteWidth/2,limit-whiteWidth/2])decal(whiteWidth,L,x,0);
+ for(const z of [-half+whiteWidth/2,half-whiteWidth/2])decal(W,whiteWidth,0,z);
+ // Use a thin decal plane, not a raised collider.
+ function decal(w,d,x,z){const o=mesh(new T.PlaneGeometry(w,d),new T.MeshBasicMaterial({color:0xf3f5f2}),x,H+.0007,z);o.rotation.x=-Math.PI/2;return o}
+ decal(.003,L,0,0);
+ // Powder-coated rectangular folding frame, cross-members and hinge plates.
+ function beam(a,b,w,d,m){const delta=b.clone().sub(a),o=box(w,delta.length(),d,m,0,0,0);o.position.copy(a).add(b).multiplyScalar(.5);o.quaternion.setFromUnitVectors(V(0,1,0),delta.normalize());return o}
+ function bolt(x,y,z,axis='x'){const o=mesh(new T.CylinderGeometry(.009,.009,.005,6),aluminum,x,y,z);if(axis==='x')o.rotation.z=Math.PI/2;else if(axis==='z')o.rotation.x=Math.PI/2;return o}
+ for(const s of [-1,1]){
+  const z=s*.94;
+  for(const x of [-.54,.54]){
+   beam(V(x,.085,z),V(x,H-.10,z),.047,.047,steel);
+   beam(V(x,.25,z),V(x,H-.10,s*.30),.028,.032,steel);
+   box(.066,.085,.012,edge,x,H-.14,z+s*.028);
+   bolt(x,H-.115,z+s*.036,'z');bolt(x,H-.167,z+s*.036,'z');
+   box(.085,.028,.105,aluminum,x,.080,z);
+   const wheel=mesh(new T.CylinderGeometry(.046,.046,.035,24),tire,x,.051,z);wheel.rotation.z=Math.PI/2;
+   for(const a of [-1,1]){const hub=mesh(new T.CylinderGeometry(.024,.024,.005,18),aluminum,x+a*.020,.051,z);hub.rotation.z=Math.PI/2;bolt(x+a*.025,.051,z)}
+   box(.014,.061,.072,steel,x-.029,.066,z);box(.014,.061,.072,steel,x+.029,.066,z);
+   box(.045,.012,.056,rubber,x,.104,z+s*.037);
+  }
+  beam(V(-.54,.22,z),V(.54,.22,z),.038,.038,steel);
+  beam(V(-.54,H-.106,s*.30),V(.54,H-.106,s*.30),.027,.030,steel);
+  for(const x of [-.54,.54]){box(.073,.052,.067,edge,x,H-.105,s*.30);bolt(x+(x>0?.039:-.039),H-.105,s*.30)}
+ }
+ const branding=tex(512,80,(g,w,h)=>{g.clearRect(0,0,w,h);g.fillStyle='#dbe4e9';g.font='italic 700 38px Arial';g.textAlign='center';g.textBaseline='middle';g.fillText('OR-SPORT  /  COMPETITION',w/2,h/2)});
+ const brandmat=new T.MeshBasicMaterial({map:branding,transparent:true,depthWrite:false});
+ for(const s of [-1,1]){const b=mesh(new T.PlaneGeometry(.59,.044),brandmat,0,H-.068,s*(half-.004));b.rotation.y=s===1?0:Math.PI;}
+ // Woven net with transparent apertures, reinforced top/bottom tape and clamp screws.
+ const netW=W+.070;
+ const netTexture=tex(1024,128,(g,w,h)=>{g.clearRect(0,0,w,h);g.strokeStyle='#273947';g.lineWidth=1.6;for(let x=0;x<=w;x+=9){g.beginPath();g.moveTo(x,0);g.lineTo(x,h);g.stroke()}for(let y=0;y<=h;y+=9){g.beginPath();g.moveTo(0,y);g.lineTo(w,y);g.stroke()}g.strokeStyle='#6c8190';g.lineWidth=.65;for(let x=1;x<=w;x+=9){g.beginPath();g.moveTo(x,0);g.lineTo(x,h);g.stroke()}});
+ const netMat=new T.MeshStandardMaterial({map:netTexture,transparent:true,alphaTest:.30,side:T.DoubleSide,roughness:.92,depthWrite:true});
+ const netMesh=mesh(new T.PlaneGeometry(netW,N),netMat,0,H+N/2,0);netMesh.castShadow=false;
+ box(netW,.012,.006,ivory,0,H+N-.006,0);box(netW,.007,.004,edge,0,H+.0035,0);
+ for(const s of [-1,1]){
+  const x=s*(limit+.035);
+  rod(V(x,H-.034,0),V(x,H+N+.009,0),.009,steel);sphere(.010,aluminum,x,H+N+.009,0);
+  box(.075,.012,.074,edge,s*(limit-.008),H-.012,0);
+  box(.013,.085,.054,steel,s*(limit+.024),H-.045,0);
+  box(.074,.013,.054,steel,s*(limit-.003),H-.085,0);
+  rod(V(s*(limit-.025),H-.113,0),V(s*(limit-.025),H-.068,0),.006,aluminum);
+  box(.035,.009,.010,black,s*(limit-.025),H-.111,0);
+  rod(V(x,H+N-.012,0),V(s*limit,H+N-.012,0),.003,ivory);
+ }
  const ball=sphere(R,mat(0xfff6de,.37),0,1.12,1.55);
  const shadow=mesh(new T.CircleGeometry(.053,24),new T.MeshBasicMaterial({color:0x101c26,transparent:true,opacity:.28,depthWrite:false}),0,H+.014,0);shadow.rotation.x=-Math.PI/2;
- function paddle(parent){const p=new T.Group();parent.add(p);const disk=mesh(new T.CylinderGeometry(.087,.087,.012,40),ply,0,0,0,p);disk.rotation.x=Math.PI/2;disk.scale.set(1,1,1.15);for(const s of [-1,1]){const o=mesh(new T.CylinderGeometry(.084,.084,.003,40),s===1?rubber:black,0,0,s*.007,p);o.rotation.x=Math.PI/2;o.scale.set(1,1,1.15)}box(.034,.115,.027,ply,0,-.119,0,p);return p}
+ const gripWood=tex(128,256,(g,w,h)=>{g.fillStyle='#bd8e58';g.fillRect(0,0,w,h);for(let i=0;i<100;i++){const x=noise()*w;g.strokeStyle=i%3?'rgba(91,50,25,.13)':'rgba(255,224,171,.22)';g.lineWidth=.5+noise()*1.6;g.beginPath();g.moveTo(x,-10);g.bezierCurveTo(x+noise()*9,70,x-5,160,x+noise()*5,h+10);g.stroke()}});
+ const sponge=mat(0xe5ad5d,.92),plyLight=mat(0xe0ba85,.66),plyDark=mat(0x99704c,.72),handleMat=new T.MeshStandardMaterial({map:gripWood,roughness:.63});
+ const rubberBump=tex(128,128,(g,w,h)=>{g.fillStyle='#929292';g.fillRect(0,0,w,h);g.fillStyle='#acacac';for(let y=2;y<h;y+=5)for(let x=2;x<w;x+=5){g.beginPath();g.arc(x+(y%2),y,.85,0,Math.PI*2);g.fill()}},false);
+ for(const m of [rubber,black]){m.bumpMap=rubberBump;m.bumpScale=.00022;m.roughness=.87}
+ const blade=new T.Shape();blade.moveTo(-.025,-.087);blade.bezierCurveTo(-.054,-.078,-.086,-.051,-.087,-.008);blade.bezierCurveTo(-.093,.056,-.050,.101,0,.103);blade.bezierCurveTo(.050,.101,.093,.056,.087,-.008);blade.bezierCurveTo(.086,-.051,.054,-.078,.025,-.087);blade.quadraticCurveTo(0,-.092,-.025,-.087);
+ const gripShape=new T.Shape();gripShape.moveTo(-.017,-.075);gripShape.quadraticCurveTo(-.017,-.111,-.023,-.163);gripShape.quadraticCurveTo(-.024,-.173,-.014,-.175);gripShape.lineTo(.014,-.175);gripShape.quadraticCurveTo(.024,-.173,.023,-.163);gripShape.quadraticCurveTo(.017,-.111,.017,-.075);gripShape.quadraticCurveTo(0,-.071,-.017,-.075);
+ function extruded(shape,depth,bevel){return new T.ExtrudeGeometry(shape,{depth,steps:1,curveSegments:24,bevelEnabled:true,bevelThickness:bevel,bevelSize:bevel,bevelSegments:2})}
+ const layers=[];for(let i=0;i<5;i++)layers.push({g:extruded(blade,.00115,.00016),m:i%2===0?plyLight:plyDark,z:-.003+i*.0012});
+ const spongeGeo=extruded(blade,.0017,.00012),rubberGeo=extruded(blade,.00165,.00045),handleGeo=extruded(gripShape,.022,.003),handleInlay=mat(0x253b54,.50);
+ const badgeTex=tex(256,96,(g,w,h)=>{g.clearRect(0,0,w,h);g.fillStyle='#ede7d8';g.font='italic 700 26px Arial';g.textAlign='center';g.fillText('OR / 01',w/2,39);g.font='11px Arial';g.fillText('CARBON SERIES',w/2,57)});
+ const badgeMat=new T.MeshBasicMaterial({map:badgeTex,transparent:true,depthWrite:false});
+ function paddle(parent){const p=new T.Group();parent.add(p);
+  for(const l of layers)mesh(l.g,l.m,0,0,l.z,p);
+  for(const s of [-1,1]){
+   const sp=mesh(spongeGeo,sponge,0,0,s*.0033,p);const face=mesh(rubberGeo,s===1?rubber:black,0,0,s*.0051,p);
+   if(s===-1){sp.rotation.y=Math.PI;face.rotation.y=Math.PI}
+   const label=mesh(new T.PlaneGeometry(.047,.0176),badgeMat,0,-.057,s*.0074,p);if(s<0)label.rotation.y=Math.PI;label.castShadow=false;
+  }
+  const handle=mesh(handleGeo,handleMat,0,0,-.011,p);
+  for(const s of [-1,1]){const stripe=box(.005,.077,.0015,handleInlay,0,-.126,s*.0148,p);stripe.castShadow=false;const rim=box(.022,.009,.0016,plyDark,0,-.163,s*.0148,p);rim.castShadow=false;}
+  return p;
+ }
  const bat=paddle(stage),op=paddle(stage);bat.scale.setScalar(1.5);op.scale.setScalar(1.5);
  const opponent=new T.Group();stage.add(opponent);opponent.position.z=-1.97;
  const jersey=mat(0x527d90),shorts=mat(0x25384a);
