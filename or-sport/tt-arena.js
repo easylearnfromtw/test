@@ -15,7 +15,7 @@ export function buildTableTennisArena(scene,renderer,stage){
  const blue=mat(0x375887),red=mat(0x934846),metal=mat(0x65717b,.5,.5);
  const unit=new THREE.BoxGeometry(1,1,1),batches=new Map(),dummy=new THREE.Object3D();
  function batch(geo,m,x,y,z,sx=1,sy=1,sz=1,ry=0,rx=0,rz=0){const key=geo.uuid+'/'+m.uuid;let b=batches.get(key);if(!b){b={geo,m,items:[]};batches.set(key,b)}b.items.push([x,y,z,sx,sy,sz,ry,rx,rz])}
- function box(w,h,d,x,y,z,m,ry=0){batch(unit,m,x,y,z,w,h,d,ry)}
+ function box(w,h,d,x,y,z,m,ry=0){if(!m||!Number.isFinite(x)||!Number.isFinite(y)||!Number.isFinite(z))throw Error('Invalid arena box: '+[w,h,d,x,y,z].join(','));batch(unit,m,x,y,z,w,h,d,ry)}
  function rod(a,b,r,m){const delta=b.clone().sub(a);dummy.position.copy(a).add(b).multiplyScalar(.5);dummy.quaternion.setFromUnitVectors(V(0,1,0),delta.normalize());const e=new THREE.Euler().setFromQuaternion(dummy.quaternion);batch(cylinder,m,dummy.position.x,dummy.position.y,dummy.position.z,r, a.distanceTo(b),r,e.y,e.x,e.z)}
  const cylinder=new THREE.CylinderGeometry(1,1,1,10);
  function plane(w,h,x,y,z,texture,rot=0){const o=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:texture,transparent:true,toneMapped:false}));o.position.set(x,y,z);o.rotation.y=rot;group.add(o);return o}
@@ -36,7 +36,7 @@ export function buildTableTennisArena(scene,renderer,stage){
    box(2.35,1.70,.036,i*3.05,4.55,s*11.39,windowMat);
    for(let j=-1;j<=1;j++)box(.045,1.70,.05,i*3.05+j*.78,4.55,s*11.35,steel);
   }
-  for(let r=0;r<3;r++){const x=s*(4.8+r*1.08),y=.18+r*.38;box(1.10,y*2,18.3,x,y,0,wood);box(1.10,.055,18.3,x,y*2+.025,navy);}
+  for(let r=0;r<3;r++){const x=s*(4.8+r*1.08),y=.18+r*.38;box(1.10,y*2,18.3,x,y,0,wood);box(1.10,.055,18.3,x,y*2+.025,0,navy);}
   for(let i=0;i<12;i++){const z=-6.6+i*1.2;box(.035,.79,.035,s*3.86,.405,z,metal)}
   for(const y of [.30,.77])box(.035,.035,13.6,s*3.86,y,0,metal);
  }
