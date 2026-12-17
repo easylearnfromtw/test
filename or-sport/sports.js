@@ -764,33 +764,49 @@ function tableTennisMotion(){
  w.addScaledVector(V().crossVectors(arm,jt),1/PHYS.inertia);
  return {v,w,impulse:impulse.length(),racketSpeed}
  }
- function launch(side,serve,shot){if(shot.manual&&!serve){const raw=manualReturn(side,shot);if(!raw)return null;const p=ball.position;let best=raw.v,bestCost=Infinity;const speed=raw.v.length();for(let k=-7;k<=7;k++){const candidate=raw.v.clone();candidate.y+=k*.29;candidate.setLength(speed);const q=predict(p,candidate,raw.w,1),h=q.hits[0];if(!h)continue;const bad=Math.max(0,Math.abs(h.x)-limit+.04)+Math.max(0,side*h.z+.06)+Math.max(0,-side*h.z-half+.04)+Math.max(0,H+N+R+.012-q.net)*3;const cost=bad*25+Math.abs(k)*.13;if(cost<bestCost){bestCost=cost;best=candidate}}raw.v=best;return raw;}const p=ball.position,spin=clamp(shot.top||0,-1,1),speed=clamp(shot.speed||.55,.15,1),x=clamp(shot.x||0,-1,1),w=V(-side*spin*115,(shot.sidespin||0)*85,0);
- const targetX=doubles&&serve?-side*(.18+.40*(x+1)/2):x*(limit-.065),targetZ=-side*(.64+.39*speed);let best=null;
+ // Calibrate initial impulse only. The released ball is never steered.
+ function landingOK(q,side,serve){const h=q.hits,a=h[0],b=h[1],inside=p=>p&&Math.abs(p.x)<=limit-.025&&Math.abs(p.z)<=half-.035;
+ return inside(a)&&q.net>=H+N+R+.018&&(serve?side*a.z>.04&&inside(b)&&side*b.z<-.04&&(!doubles||side*a.x>=.015&&side*b.x<=-.015):side*a.z<-.04)}
+ function launch(side,serve,shot){
+ const p=ball.position,spin=clamp(shot.top||0,-1,1),speed=clamp(shot.force??shot.speed??.55,.03,1),x=clamp(shot.x||0,-1,1);
+ const raw=shot.manual&&!serve?manualReturn(side,shot):null;
+ const w=raw?raw.w:V(-side*spin*100,(shot.sidespin||0)*65,0);
+ const targetX=doubles&&serve?-side*(.17+.33*(x+1)/2):x*(limit-.13);
+ const targetZ=-side*(serve?.55+.42*speed:.50+.62*speed);
+ const desiredSpeed=raw?raw.v.length():null;let best=null;
+ function consider(v,q,cost){if(!landingOK(q,side,serve))return;if(!best||cost<best.cost)best={v:v.clone(),w,cost}}
+ if(raw){
+  // Prefer the actual impact; small corrections preserve direction and power.
+  const q=predict(p,raw.v,w,1);consider(raw.v,q,0);
+  if(best)return {...best,impulse:raw.impulse};
+ }
  if(serve){
-  // Search a physically valid two-bounce serve by varying time to first
-  // bounce and its depth, optimizing the second landing without teleportation.
-  for(let t=.20;t<=.39;t+=.025)for(let z=.38;z<=1.10;z+=.10)for(const fx of doubles?[.025,.07,.12,.19,.26]:[0]){
-   const firstZ=side*z,firstX=doubles?side*fx:p.x*.45+targetX*.36;let v=V((firstX-p.x)/t,(H+R-p.y+.5*G*t*t)/t,(firstZ-p.z)/t);
-   for(let j=0;j<2;j++){const h=predict(p,v,w,1).hits[0];if(!h)break;v.x+=(firstX-h.x)/t*.85;v.z+=(firstZ-h.z)/t*.85}
-   const q=predict(p,v,w,2),a=q.hits[0],b=q.hits[1];if(!a||!b)continue;
-   const bad=Math.max(0,Math.abs(a.x)-limit+.015)+Math.max(0,side*a.z-half+.02)+Math.max(0,.03-side*a.z)+Math.max(0,Math.abs(b.x)-limit+.015)+Math.max(0,-side*b.z-half+.02)+Math.max(0,.03+side*b.z)+Math.max(0,H+N+R+.015-q.net)*4;
-   const diagonal=doubles?Math.max(0,.025-side*a.x)+Math.max(0,.025+side*b.x):0;const cost=(bad+diagonal)*60+Math.abs(b.x-targetX)*1.8+Math.abs(b.z-targetZ)+Math.abs(t-(.31-speed*.07))*.5;
-   if(!best||cost<best.cost)best={v,cost};
+  for(let t=.18;t<=.43;t+=.025)for(let z=.34;z<=1.16;z+=.12)for(const fx of doubles?[.025,.07,.13,.20,.28]:[0]){
+   const firstZ=side*z,firstX=doubles?side*fx:p.x*.32+targetX*.28;
+   const v=V((firstX-p.x)/t,(H+R-p.y+.5*G*t*t)/t,(firstZ-p.z)/t);
+   for(let j=0;j<3;j++){const h=predict(p,v,w,1).hits[0];if(!h)break;v.x+=(firstX-h.x)/t*.88;v.z+=(firstZ-h.z)/t*.88}
+   const q=predict(p,v,w,2),b=q.hits[1];if(!b)continue;consider(v,q,Math.abs(b.x-targetX)*2+Math.abs(b.z-targetZ)+Math.abs(t-(.34-speed*.10))*.9);
   }
  }else{
-  const t0=.57-.16*speed;
-  for(let j=0;j<5;j++){const t=t0+j*.048;let v=V((targetX-p.x)/t,(H+R-p.y+.5*G*t*t)/t,(targetZ-p.z)/t);
-   for(let k=0;k<3;k++){const h=predict(p,v,w,1).hits[0];if(!h)break;v.x+=(targetX-h.x)/t*.85;v.z+=(targetZ-h.z)/t*.85}
-   const q=predict(p,v,w,1),h=q.hits[0];if(!h)continue;const cost=Math.max(0,H+N+R+.025-q.net)*30+Math.hypot(h.x-targetX,h.z-targetZ)+j*.03;
-   if(!best||cost<best.cost)best={v,cost};
+  // Search a reachable return arc with enough net clearance. Time of flight
+  // remains linked to power; short/long and left/right targets stay distinct.
+  const base=.66-.23*speed;
+  for(let j=0;j<11;j++){
+   const t=clamp(base+(j-3)*.045,.24,.92),v=V((targetX-p.x)/t,(H+R-p.y+.5*G*t*t)/t,(targetZ-p.z)/t);
+   for(let k=0;k<4;k++){const h=predict(p,v,w,1).hits[0];if(!h)break;v.x+=(targetX-h.x)/t*.90;v.z+=(targetZ-h.z)/t*.90}
+   const q=predict(p,v,w,1),h=q.hits[0];if(!h)continue;consider(v,q,Math.hypot(h.x-targetX,h.z-targetZ)*2+Math.abs(t-base)*.8+(desiredSpeed?Math.abs(v.length()-desiredSpeed)*.09:0));
   }
  }
- if(!best)return null;return {v:best.v,w}
+ if(best)return best;
+ // Extreme spin may make all candidates invalid. Retry with reduced spin,
+ // and a centered, higher-clearance trajectory before declaring a miss.
+ if(!shot.safeRetry){return launch(side,serve,{...shot,manual:false,top:spin*.25,sidespin:0,x:x*.5,speed:.42,force:.42,safeRetry:true})}
+ return raw||null
  }
  function strike(side,serve,shot){const p=ball.position;
  if(doubles&&team(order[hitIndex])!==side){point(-side,'雙打擊球順序錯誤');return}if(serve&&coverFault){point(-side,'發球遮蔽 · 球或自由手遮擋視線');return}if(serve&&(tossAge<tossV/G||side*p.z<=half||p.y<H||tossV*tossV/(2*G)<.16)){point(-side,'發球犯規 · 未在下降時於端線後擊球');return}
  const incomingV=vel.clone();const impulse=launch(side,serve,shot);if(!impulse){point(-side,'擊球失誤');return}
- if(serve&&shot.manual){const force=clamp(shot.force??shot.speed,.03,1),factor=.76+.48*force;impulse.v.multiplyScalar(factor);impulse.w.multiplyScalar(.55+.9*force)}
+ // Service power is incorporated before trajectory validation; never rescale a validated serve.
  const hitImpulse=impulse.impulse??impulse.v.clone().sub(incomingV).length()*PHYS.mass;vel.copy(impulse.v);omega.copy(impulse.w);lastHit=side;bounces=[0,0];isServe=serve;netTouch=false;phase='flight';rally++;pending=null;advanceHitter();
  if(side===1){stroke=shot.kind||'fore';swingAge=.32;if(serve){serviceFollow=.58;serviceBatAt.copy(p);serviceBatRot.set(-.10,polarAngle,-.28)}}else{aiStroke=shot.kind||'fore';aiSwing=.32}
  if(expedite&&side!==server&&!serve)receiverReturns++;
@@ -839,13 +855,13 @@ function tableTennisMotion(){
   const h=segmentBox(u,w,V(-.025-r,-.176-r,-.016-r),V(.025+r,-.070+r,.016+r));if(h!==null&&(first===null||h<first))first=h;
   return first
  }
- function paddleImpact(side,old,p,dt,tableT,netT){const exact=paddleSweep(side,old,p),activeSwing=side===1&&pending&&sim<=pending.until&&bounces[0]===1;const t=exact??(activeSwing?paddleSweep(side,old,p,.075):null);if(t===null||t>Math.min(tableT,netT)||lastHit===side)return false;
+ function paddleImpact(side,old,p,dt,tableT,netT){const exact=paddleSweep(side,old,p),activeSwing=side===1&&pending&&sim<=pending.until&&bounces[0]===1;const t=exact??(activeSwing?paddleSweep(side,old,p,.075):side===-1&&bounces[1]===1?paddleSweep(side,old,p,.10):null);if(t===null||t>Math.min(tableT,netT)||lastHit===side)return false;if(side===-1&&!bounces[1])return false;
   p.copy(old.clone().lerp(p,t));const pose=poseAt(side,frameFrom+(frameFraction-frameFrom)*t),normal=V(0,0,side).applyQuaternion(pose.q);if(normal.z*side<0)normal.multiplyScalar(-1);
   // Move the sphere out of the blade at the impact instant; avoid repeat overlap.
   const rel=p.clone().sub(pose.p).applyQuaternion(pose.q.clone().invert());const faceNormal=V(0,0,rel.z>=0?1:-1).applyQuaternion(pose.q);const faceClear=.009*pose.s.z+R+.003;if(Math.abs(rel.z)<faceClear)p.addScaledVector(faceNormal,faceClear-Math.abs(rel.z));
   if(!bounces[sideIndex(side)]){if(isServe&&netTouch)letServe();else if(side*p.z>half+R&&side*vel.z>0)point(-lastHit,'出界');else point(-side,'阻擋球 · 未落桌先碰拍');return true}
   let shot;if(side===1){shot=pending&&sim<=pending.until?pending.shot:{...makeShot(autoKind(),clamp(-Math.tan(polarAngle)*.74,-1,1),0,.05),manual:true,force:.04,sideSwipe:0};}
-  else shot=makeShot(p.x>aiX?'back':'fore',rand(-.82,.82),rand(-.35,.55),rand(.38,.72));
+  else shot=makeShot(p.x>aiX?'back':'fore',clamp(playerX*.48+rand(-.28,.28),-.65,.65),rand(-.18,.28),rand(.34,.58));
   strike(side,false,shot);return true
  }
  function within(side,extra=0){const p=ball.position,q=contact(side);return Math.abs(p.x-q.x)<.23+extra&&Math.abs(p.y-q.y)<.20+extra&&Math.abs(p.z-q.z)<.24+extra}
@@ -873,7 +889,8 @@ function tableTennisMotion(){
  if((side===-1||freeReach||phase==='toss'&&server===1)&&netContact(hand,.05)||netContact(b,.17)){point(-side,'身體／球拍觸網');return true}
  // Body/table overlap is intentionally not a scoring fault in arcade mode.
  }return false}
- function bodyBallFault(p){for(const side of [1,-1]){if(side===lastHit)continue;const b=bodyCenter(side),h=freeHand(side);const touch=(side===-1&&((Math.abs(p.x-b.x)<.18&&Math.abs(p.z-b.z)<.13&&Math.abs(p.y-b.y)<.38)||p.distanceTo(h)<.07))||(doubles&&p.distanceTo(passiveCenter(side))<.22);if(!touch)continue;if(!bounces[sideIndex(side)]&&(Math.abs(p.z)>half||Math.abs(p.x)>limit)&&side*vel.z>0)continue;if(isServe&&netTouch&&!bounces[sideIndex(side)])letServe();else point(-side,'球碰身體／非持拍手或搭檔');return true}return false}
+ function bodyBallFault(p){for(const side of [1,-1]){if(side===lastHit)continue;const b=bodyCenter(side),h=freeHand(side);const touch=(side===-1&&bounces[1]===1&&p.z<aiZ-.42&&Math.abs(p.x-b.x)<.15&&Math.abs(p.y-b.y)<.28)||(doubles&&p.distanceTo(passiveCenter(side))<.22);if(!touch)continue;if(!bounces[sideIndex(side)]&&(Math.abs(p.z)>half||Math.abs(p.x)>limit)&&side*vel.z>0)continue;if(isServe&&netTouch&&!bounces[sideIndex(side)])letServe();else point(-side,'球碰身體／非持拍手或搭檔');return true}return false}
+ function forecastAI(start,v0,w0,counts){const p=start.clone(),v=v0.clone(),w=w0.clone();let landed=counts[1]>0;let best=null;for(let i=0;i<116;i++){const old=p.clone();advance(p,v,w,1/120);if(old.y>=H+R&&p.y<=H+R&&v.y<0){const t=(old.y-H-R)/(old.y-p.y||1),x=T.MathUtils.lerp(old.x,p.x,t),z=T.MathUtils.lerp(old.z,p.z,t);if(Math.abs(x)>limit+R*.7||Math.abs(z)>half+R*.7)break;if(z<0){if(landed)break;landed=true}p.set(x,H+R+.0002,z);rebound(v,w)}if(landed&&p.z<-.38&&p.z>-2.62&&Math.abs(p.x)<1.65&&p.y>H+.15&&p.y<H+.83){best=p.clone();if(p.z<-1.03||i>55)return best}if(p.y<R||Math.abs(p.z)>3)break}return best}
  function faultForExit(){point(bounces[sideIndex(-lastHit)]?lastHit:-lastHit,bounces[sideIndex(-lastHit)]?'未能回擊':'出界／未落對方桌面')}
  function step(dt){sim+=dt;const p=ball.position;
  if(phase==='point'){delay-=dt;if(delay<=0){if(pointWasGame)nextGame();else prep()}return}
@@ -890,8 +907,9 @@ function tableTennisMotion(){
  const old=p.clone();advance(p,vel,omega,dt);
  let tableT=old.y>=H+R&&p.y<=H+R?clamp((old.y-H-R)/(old.y-p.y||1),0,1):Infinity;if(Number.isFinite(tableT)){const x=T.MathUtils.lerp(old.x,p.x,tableT),z=T.MathUtils.lerp(old.z,p.z,tableT);if(Math.hypot(Math.max(0,Math.abs(x)-limit),Math.max(0,Math.abs(z)-half))>R*.70)tableT=Infinity}
  const netFace=Math.sign(old.z||1)*(R+.003);
- let netT=(old.z-netFace)*(p.z-netFace)<=0&&Math.abs(old.z)>R+.002&&Math.abs(p.z)<Math.abs(old.z)?clamp((old.z-netFace)/(old.z-p.z||1),0,1):Infinity;if(Number.isFinite(netT)){const x=T.MathUtils.lerp(old.x,p.x,netT),y=T.MathUtils.lerp(old.y,p.y,netT);if(Math.abs(x)>limit+.035+R||y-R>=H+N||y+R<=H)netT=Infinity}
+ let netT=(old.z-netFace)*(p.z-netFace)<=0&&Math.abs(old.z)>R+.002&&(p.z-old.z)*Math.sign(old.z)<0?clamp((old.z-netFace)/(old.z-p.z||1),0,1):Infinity;if(Number.isFinite(netT)){const x=T.MathUtils.lerp(old.x,p.x,netT),y=T.MathUtils.lerp(old.y,p.y,netT);if(Math.abs(x)>limit+.035+R||y-R>=H+N||y+R<=H)netT=Infinity}
  if(paddleImpact(-lastHit,old,p,dt,tableT,netT))return;
+ if(lastHit===1&&bounces[1]===1&&p.z<-.45&&p.z>-2.8&&p.y>H+.12&&p.y<H+.90&&p.distanceTo(op.position)<.29&&vel.z<0){strike(-1,false,makeShot('fore',clamp(playerX*.48+rand(-.22,.22),-.65,.65),rand(-.12,.24),rand(.36,.55)));return}
  // Net plane collision: low hits rebound; grazing the tape can continue.
  if(Number.isFinite(netT)){const t=netT,y=T.MathUtils.lerp(old.y,p.y,t),x=T.MathUtils.lerp(old.x,p.x,t);if(Math.abs(x)<=limit+.035+R&&y-R<H+N&&y+R>H){p.copy(old.clone().lerp(p,t));netTouch=true;sound(150,.026);
   if(y>=H+N-R*.70){vel.z*=.63;vel.y=Math.max(.15,vel.y*.38+.30);p.y=Math.max(p.y,H+N+R+.001);p.z=Math.sign(vel.z)*(R+.004)}
@@ -930,8 +948,11 @@ function tableTennisMotion(){
  // Radial position and azimuth are controlled by the finger, not AI tracking.
  if(phase==='ready'||phase==='serveTiming'){freeReach=false}
  shotFlash=Math.max(0,shotFlash-dt);if(shotFlash===0)shotBadge.style.opacity='0';
- const aiIncoming=phase==='flight'&&lastHit===1,ax=aiIncoming?clamp(p.x+vel.x*.12,-1.25,1.25):(doubles&&server===-1&&['ready','toss'].includes(phase)?-.34:0),az=aiIncoming?clamp(p.z+vel.z*.12-.16,-2.48,-1.04):-1.72;
- aiX+=clamp(ax-aiX,-dt*2.75,dt*2.75);aiZ+=clamp(az-aiZ,-dt*2.5,dt*2.5);aiY+=clamp((aiIncoming?clamp(p.y,H+.02,H+.77):1.03)-aiY,-dt*3.0,dt*3.0);
+ const aiIncoming=phase==='flight'&&lastHit===1;
+ const forecast=aiIncoming?forecastAI(p,vel,omega,bounces):null;
+ const ax=forecast?clamp(forecast.x,-1.55,1.55):aiIncoming?clamp(p.x+vel.x*.12,-1.45,1.45):(doubles&&server===-1&&['ready','toss'].includes(phase)?-.34:0);
+ const az=forecast?clamp(forecast.z-.20,-2.80,-.72):aiIncoming?clamp(p.z+vel.z*.12-.20,-2.80,-.72):-1.72;
+ aiX+=clamp(ax-aiX,-dt*5.2,dt*5.2);aiZ+=clamp(az-aiZ,-dt*4.8,dt*4.8);aiY+=clamp((forecast?clamp(forecast.y,H+.16,H+.88):aiIncoming?clamp(p.y,H+.16,H+.88):1.03)-aiY,-dt*5.8,dt*5.8);
  swingAge=Math.max(0,swingAge-dt);aiSwing=Math.max(0,aiSwing-dt);const sw=Math.sin(swingAge/.32*Math.PI),as=Math.sin(aiSwing/.32*Math.PI);
  const q=contact(1),aq=contact(-1),sg=(swingAge>0?stroke:autoKind())==='back'?-1:1,ag=aiStroke==='back'?-1:1;
  bat.position.copy(q).add(V(sg*.14*sw,stroke==='top'?.13*sw:stroke==='slice'?-.11*sw:0,-.17*sw));bat.rotation.set(-.14-sw*.66,polarAngle+sg*sw*.83,-.16+sg*sw*.42);
@@ -948,7 +969,7 @@ function tableTennisMotion(){
  if(danceAvatar){avatarClock+=dt;const speed=(aiX-previousAI)/Math.max(dt,.001),speedZ=(aiZ-previousAZ)/Math.max(dt,.001);danceAvatar.visual.position.set(aiX*.93,0,aiZ-.36);danceAvatar.update({motionX:speed,motionZ:speedZ,act:0,jump:0,tableTennis:{swing:aiSwing>0?1-aiSwing/.32:0,backhand:aiStroke==='back',serve:server===-1&&(phase==='ready'||phase==='toss'),serveStage:server===-1?(phase==='ready'?'ready':phase==='toss'?(tossAge<tossV/G?'rise':'fall'):aiSwing>0&&isServe?'follow':null):null,serveProgress:phase==='ready'?1-clamp(delay/.95,0,1):clamp(tossAge/Math.max(.01,tossV/G),0,2)}},avatarClock);danceAvatar.grip(op.position);moving.worldToLocal(op.position);op.position.add(V(.015,.12,.025));}
  previousAI=aiX;previousAZ=aiZ;
  if(incoming&&bounces[0]===1&&pending&&sim<=pending.until){const near=p.clone().sub(bat.position);if(Math.abs(near.x)<.52&&Math.abs(near.y)<.43&&Math.abs(near.z)<.60&&p.z>0){const aim=p.clone().addScaledVector(V(0,0,1),R+.016);const delta=aim.sub(bat.position);bat.position.addScaledVector(delta,Math.min(1,dt*19,.32/Math.max(.001,delta.length())));bat.rotation.y*=.65}}
- if(aiIncoming&&bounces[1]===1&&p.z<0&&p.distanceTo(op.position)<.48){op.position.lerp(p.clone().add(V(0,0,-R-.016)),Math.min(1,dt*16))}
+ if(aiIncoming&&bounces[1]===1&&p.z<-.32&&p.y>H+.12&&p.distanceTo(op.position)<.85){op.position.lerp(p.clone().add(V(0,0,-R-.017)),Math.min(1,dt*28));op.rotation.y=Math.PI;op.rotation.x=.06;op.rotation.z=.02}
  solidPaddle(bat,1);solidPaddle(op,-1);capturePaddle(1,bat);capturePaddle(-1,op);
  const b=bodyCenter(1),h=freeHand(1);humanBody.position.set(b.x,0,b.z);humanHand.position.copy(h);humanHand.scale.set(1.05,.47,1.15);leftFingers.position.copy(h);
  const lShoulder=V(b.x-.23,1.29,b.z+.09),lElbow=V(b.x-.38,Math.min(1.04,h.y-.09),b.z-.10);
