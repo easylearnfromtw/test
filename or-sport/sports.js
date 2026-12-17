@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {buildTableTennisArena} from './tt-arena.js?v=321';
+import {buildTableTennisArena} from './tt-arena.js?v=39';
 const $=id=>document.getElementById(id),clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z);
 const sports=[{"id":"volley","name":"排球","en":"VALLEY-VOLLEY","desc":"完整3D對戰・九大球場","color":"#426878","icon":"volley"},{"id":"golf","name":"高爾夫球","en":"GOLF","desc":"三洞挑戰・方向與力度","color":"#456a49","icon":"golf"},{"id":"bowling","name":"保齡球","en":"BOWLING","desc":"十局計分・旋球","color":"#705448","icon":"bowling"},{"id":"badminton","name":"羽球","en":"BADMINTON","desc":"單打AI・高遠球","color":"#47747c","icon":"badminton"},{"id":"pickleball","name":"匹克球","en":"PICKLEBALL","desc":"單打AI・落地與回擊","color":"#5e764e","icon":"pickleball"},{"id":"tabletennis","name":"桌球","en":"TABLE TENNIS","desc":"單打AI・反彈與旋球","color":"#3a5a87","icon":"tabletennis"},{"id":"basketball","name":"籃球","en":"BASKETBALL","desc":"十球挑戰・兩分與三分","color":"#865b3d","icon":"basketball"}],id=new URLSearchParams(location.search).get('sport')||'golf',sport=sports.find(s=>s.id===id);
 let renderer,scene,camera,stage,M,game,finished=false,elapsed=0,last=0;
@@ -1050,6 +1050,7 @@ function tableTennisMotion(){
  
  const frameSim=dt*(phase==='toss'&&server===1?SERVICE_SLOW:1);acc+=frameSim;const nSteps=Math.floor(acc*240);for(let k=0;k<nSteps;k++){frameFrom=k/Math.max(1,nSteps);frameFraction=(k+1)/Math.max(1,nSteps);step(1/240);acc-=1/240}
  timingUI();
+ if(arena.updateLive){moving.updateMatrixWorld(true);const worldBall=moving.localToWorld(p.clone()),worldPlayer=moving.localToWorld(V(playerX,0,playerZ+.35)),worldGrip=moving.localToWorld(V(0,-.123*bat.scale.y,0).applyQuaternion(bat.quaternion).add(bat.position));arena.updateLive(dt,{ball:worldBall,phase,player:worldPlayer,grip:worldGrip,yaw:Math.PI+endAngle,playerSpeed:gesture?1.6:0})}
  shadow.visible=Math.abs(p.x)<limit&&Math.abs(p.z)<half;shadow.position.set(p.x,H+.014,p.z);shadow.scale.setScalar(1+Math.max(0,p.y-H)*.9);ball.rotation.x+=omega.x*dt;ball.rotation.y+=omega.y*dt;ball.rotation.z+=omega.z*dt;
  const portrait=innerHeight>innerWidth;const pos=V(playerX*.16,portrait?2.5:2.05,(portrait?4.65:3.55)+(playerZ-1.72)*.52).applyAxisAngle(V(0,1,0),endAngle),look=V(0,H+.20,-.15).applyAxisAngle(V(0,1,0),endAngle);cameraAt(pos.x,pos.y,pos.z,look.x,look.y,look.z);
  }};
