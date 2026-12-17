@@ -1,4 +1,4 @@
-# BALL — third-party assets and research
+# Valley-Volley — third-party assets and research
 
 ## Shipped assets
 - **Quaternius Animated Men Pack** — rigged athlete with 11 original animation clips, CC0 1.0. Official source: https://quaternius.com/packs/animatedmen.html . Local file `assets/athlete-quaternius.glb`, byte-identical to https://github.com/kendrekaran/striker-3d/blob/main/assets/player.glb (Git blob 2faab1ed245bbe2b28153151d3b301913a216f69, 498212 bytes). The upstream asset's license notice is preserved at `assets/LICENSE-quaternius.txt`. BALL uses original team colors, procedural limb pose adaptations and independent cloned skeletons. No donor game source code copied.
@@ -13,3 +13,8 @@
 
 ## Scope
 Offline 1v1/2v2/3v3 with AI, simplified rally rules; no online multiplayer. Full-body volleyball motion capture is not included. The imported athlete animation library supplies generic locomotion; serve, dig, spike, block and fall are procedural pose layers. Browser/device visual QA and GPU profiling remain outstanding.
+
+## v0.27 — original character equipment and architecture
+- The existing licensed Quaternius rig remains unchanged. Added original fitted knee pads and wrist wraps attached to its leg and arm bones using inherited scale. These are mesh attachments, not new face scans or full-body models.
+- Original modular facade details, window frames, cornices, rooftop equipment, landmark-specific architectural trim, indoor wall vents and structural braces, broadcast camera tripods, hydration carts and perimeter railings. Repeated architectural components use per-venue material-batched instanced geometry. No new third-party model or texture files introduced.
+- The nine venue layouts are stylized interpretations rather than surveyed architectural replicas. Visual/device profiling and attachment-fit QA remain outstanding.
