@@ -76,6 +76,18 @@
     "ph.brass_pan_01": {
       "test": "tests/grip-browser.cjs",
       "evidence": "docs/screens/iris-pan.webp"
+    },
+    "view.iris-aegis": {
+      "test": "tests/mech-browser.cjs",
+      "evidence": "docs/screens/m06-street.webp"
+    },
+    "view.iris-servo": {
+      "test": "tests/mech-browser.cjs",
+      "evidence": "docs/screens/m06-charged.webp"
+    },
+    "view.iris-talon": {
+      "test": "tests/mech-browser.cjs",
+      "evidence": "docs/screens/m06-strike.webp"
     }
   }
 }

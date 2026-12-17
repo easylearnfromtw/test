@@ -124,5 +124,32 @@
     "source": "https://polyhaven.com/a/brass_pan_01",
     "license": "CC0-1.0",
     "commit": "93d8ab75608c5df16a0679a428feffb150b20aff"
+  },
+  "view.iris-aegis": {
+    "file": "assets/viewmodel/iris-aegis.glb",
+    "bytes": 683700,
+    "sha256": "72a772dfba5ff9bb51ff7fe81d134c30f684841a6effec0df52a23b0eb68a06e",
+    "triangles": 15836,
+    "source": "tools/iris.py",
+    "license": "project-original",
+    "commit": "49ee044bc90a7eead21fad39d8ac8146a40ea72b"
+  },
+  "view.iris-servo": {
+    "file": "assets/viewmodel/iris-servo.glb",
+    "bytes": 199676,
+    "sha256": "b7b96201e5f169d380b1dc96179b2bce19f5e4e7b393e125bff0a3fe5589ae82",
+    "triangles": 4584,
+    "source": "tools/iris.py",
+    "license": "project-original",
+    "commit": "49ee044bc90a7eead21fad39d8ac8146a40ea72b"
+  },
+  "view.iris-talon": {
+    "file": "assets/viewmodel/iris-talon.glb",
+    "bytes": 83176,
+    "sha256": "60225e5e782867e1a6a9ff844756da1f33fd987634057d2a44f78ef902c05515",
+    "triangles": 1896,
+    "source": "tools/iris.py",
+    "license": "project-original",
+    "commit": "49ee044bc90a7eead21fad39d8ac8146a40ea72b"
   }
 }

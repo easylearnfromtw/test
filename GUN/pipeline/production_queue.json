@@ -14,7 +14,10 @@
     "view.iris-halo",
     "view.iris-lily",
     "view.iris-reed",
-    "ph.brass_pan_01"
+    "ph.brass_pan_01",
+    "view.iris-aegis",
+    "view.iris-servo",
+    "view.iris-talon"
   ],
   "deferred": {
     "ph.fire_hydrant": "已由其他提交整合",

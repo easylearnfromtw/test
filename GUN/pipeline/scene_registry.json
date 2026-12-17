@@ -68,5 +68,20 @@
     "module": "index.html / viewModel",
     "placement": "camera",
     "collision": "viewmodel only"
+  },
+  "view.iris-aegis": {
+    "module": "combat.js / mechanicalArm",
+    "placement": "camera",
+    "collision": "viewmodel only"
+  },
+  "view.iris-servo": {
+    "module": "combat.js / mechanicalArm",
+    "placement": "camera",
+    "collision": "viewmodel only"
+  },
+  "view.iris-talon": {
+    "module": "combat.js / mechanicalArm",
+    "placement": "camera",
+    "collision": "viewmodel only"
   }
 }

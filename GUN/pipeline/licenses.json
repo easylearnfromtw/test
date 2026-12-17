@@ -98,5 +98,20 @@
     "authors": {
       "Rico Cilliers": "All"
     }
+  },
+  "view.iris-aegis": {
+    "license": "project-original",
+    "evidence": "assets/viewmodel/README.md",
+    "source": "tools/iris.py"
+  },
+  "view.iris-servo": {
+    "license": "project-original",
+    "evidence": "assets/viewmodel/README.md",
+    "source": "tools/iris.py"
+  },
+  "view.iris-talon": {
+    "license": "project-original",
+    "evidence": "assets/viewmodel/README.md",
+    "source": "tools/iris.py"
   }
 }
