@@ -198,7 +198,8 @@ const exodusCombat = (() => {
       const wind=k===1?charge():0;
       const x=k*(.305-.205*reach+.07*wind),y=-.18+.137*reach-.09*wind-.42*run+(motion?.009*Math.sin(elapsed*3+k):0);
       const z=.69+.31*reach-.08*wind;
-      const wrist=[x+k*.035,y-.08,z-.045],end=[x+k*.16,y-.32,z-.33];
+      // Extend the visible forearm toward the lower screen; keep fist motion and combat range unchanged.
+      const wrist=[x+k*.035,y-.08,z-.045],end=[x+k*.16,y-.38,z-.46];
       jointSegment(origin,end,wrist,.106,.069,color('2c3939'),10);
       ellipsoid(origin,x,y,z,.091,.085,.091,color('253133'),10,16,10);
       for(let j=0;j<4;j++){
