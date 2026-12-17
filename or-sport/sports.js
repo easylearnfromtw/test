@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {buildTableTennisArena} from './tt-arena.js?v=32';
 const $=id=>document.getElementById(id),clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z);
 const sports=[{"id":"volley","name":"排球","en":"VALLEY-VOLLEY","desc":"完整3D對戰・九大球場","color":"#426878","icon":"volley"},{"id":"golf","name":"高爾夫球","en":"GOLF","desc":"三洞挑戰・方向與力度","color":"#456a49","icon":"golf"},{"id":"bowling","name":"保齡球","en":"BOWLING","desc":"十局計分・旋球","color":"#705448","icon":"bowling"},{"id":"badminton","name":"羽球","en":"BADMINTON","desc":"單打AI・高遠球","color":"#47747c","icon":"badminton"},{"id":"pickleball","name":"匹克球","en":"PICKLEBALL","desc":"單打AI・落地與回擊","color":"#5e764e","icon":"pickleball"},{"id":"tabletennis","name":"桌球","en":"TABLE TENNIS","desc":"單打AI・反彈與旋球","color":"#3a5a87","icon":"tabletennis"},{"id":"basketball","name":"籃球","en":"BASKETBALL","desc":"十球挑戰・兩分與三分","color":"#865b3d","icon":"basketball"}],id=new URLSearchParams(location.search).get('sport')||'golf',sport=sports.find(s=>s.id===id);
 let renderer,scene,camera,stage,M,game,finished=false,elapsed=0,last=0;
@@ -200,7 +201,8 @@ function racket(kind){
 
 /* Original gesture-controlled table tennis. No dependencies beyond existing Three.js. */
 function tableTennisMotion(){
- initScene(false);
+ initScene(false);for(const o of [...stage.children]){stage.remove(o);o.geometry?.dispose()}
+ const arena=buildTableTennisArena(scene,renderer,stage);
  const W=1.525,L=2.74,H=.76,N=.1525,R=.020,G=9.81,half=L/2,limit=W/2;
  const edge=mat(0x1c2a33,.43,.38),skin=mat(0xe3b092);
  const aluminum=mat(0xa6b1b9,.28,.78),steel=mat(0x34434b,.34,.64),tire=mat(0x191d21,.88),ivory=mat(0xf3f5f2,.68),rubber=mat(0xb9212e,.84),black=mat(0x171b20,.87);
@@ -209,7 +211,7 @@ function tableTennisMotion(){
  const tableMap=tex(512,512,(g,w,h)=>{const im=g.createImageData(w,h);for(let i=0;i<w*h;i++){const v=(noise()-.5)*8;im.data.set([34+v,68+v,105+v,255],i*4)}g.putImageData(im,0,0)});
  const tableBump=tex(256,256,(g,w,h)=>{const im=g.createImageData(w,h);for(let i=0;i<w*h;i++){const v=105+noise()*42;im.data.set([v,v,v,255],i*4)}g.putImageData(im,0,0)},false);
  const navy=new T.MeshStandardMaterial({map:tableMap,bumpMap:tableBump,bumpScale:.0006,roughness:.72,metalness:.02});
- const floor=box(7,.045,8.8,mat(0x647c85),0,.003,0);rect(6.7,8.5,0,0,.03);const tableStart=stage.children.length;
+ const tableStart=stage.children.length;
  // Two independent tournament panels; preserve the exact collision plane.
  for(const s of [-1,1]){
   box(W,.025,L/2-.001,navy,0,H-.0125,s*L/4);
@@ -306,7 +308,7 @@ function tableTennisMotion(){
  const canvas=renderer.domElement;canvas.style.touchAction='none';
  const doubles=new URLSearchParams(location.search).get('mode')==='doubles';
  const moving=new T.Group();stage.add(moving);for(const obj of [ball,shadow,bat,op,opponent])moving.add(obj);
- const endSign=[1,-1].map((s,i)=>{const canvas=document.createElement('canvas');canvas.width=512;canvas.height=128;const ctx=canvas.getContext('2d');ctx.fillStyle=i?'#314858':'#49736e';ctx.fillRect(0,0,512,128);ctx.fillStyle='#eaf4ef';ctx.font='bold 38px Arial';ctx.textAlign='center';ctx.fillText(i?'OR-SPORT / NORTH':'OR-SPORT / SOUTH',256,77);const t=new T.CanvasTexture(canvas);t.colorSpace=T.SRGBColorSpace;const o=mesh(new T.PlaneGeometry(3.1,.78),new T.MeshBasicMaterial({map:t}),0,2.15,s*4.24);o.rotation.y=s>0?Math.PI:0;return o});
+
  let endAngle=0,endTarget=0;function changeEnds(){endTarget+=Math.PI}
  const humanBody=new T.Group();moving.add(humanBody);const humanTorso=mesh(new T.CapsuleGeometry(.16,.36,5,12),mat(0x9ebbd0),0,1.20,0,humanBody);const humanHead=sphere(.12,skin,0,1.62,0,humanBody);const humanHand=sphere(.047,skin,0,0,0,moving);
  const humanArm=rod(V(0,0,0),V(0,1,0),.037,skin,moving);
@@ -338,7 +340,7 @@ function tableTennisMotion(){
  function rebound(v,w){v.y=-v.y*PHYS.rest;v.x=v.x*PHYS.friction-w.z*R*.16;v.z=v.z*PHYS.friction+w.x*R*.16;w.multiplyScalar(.77)}
  function sound(freq,vol=.045){try{if(!audio||audio.state!=='running')return;const o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime;o.type='triangle';o.frequency.setValueAtTime(freq,t);o.frequency.exponentialRampToValueAtTime(freq*.55,t+.055);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+.075);o.connect(g);g.connect(audio.destination);o.start(t);o.stop(t+.08)}catch{}}
  function unlock(){try{audio??=new (window.AudioContext||window.webkitAudioContext)();if(audio.state==='suspended')audio.resume().catch(()=>{})}catch{}}
- function status(event,msg){hud(points.join(' : '),gameNo,event,msg);$('ttMatch').textContent='局數 '+games.join(' : ')+' · '+(server===1?'YOU SERVE':'AI SERVE')+(expedite?' · EXPEDITE':'')+(endChanged?' · 已換邊':'')+(doubles?' · '+playerLabel(order[serveIndex])+' 發 / '+playerLabel(order[(serveIndex+1)%4])+' 接 · '+playerLabel(active[1])+' 操作':'')}
+ function status(event,msg){hud(points.join(' : '),gameNo,event,msg);arena.updateScore(points.join(' : '),gameNo,event);$('ttMatch').textContent='局數 '+games.join(' : ')+' · '+(server===1?'YOU SERVE':'AI SERVE')+(expedite?' · EXPEDITE':'')+(endChanged?' · 已換邊':'')+(doubles?' · '+playerLabel(order[serveIndex])+' 發 / '+playerLabel(order[(serveIndex+1)%4])+' 接 · '+playerLabel(active[1])+' 操作':'')}
  function chooseServer(){const total=points[0]+points[1];if(doubles){if(expedite||total>=20||total%2===0)serveIndex=(serveIndex+1)%4;server=team(order[serveIndex]);setupOrder()}else server=expedite?-server:firstServer*((total>=20?total-20:Math.floor(total/2))%2===0?1:-1)}
  function prep(){if(doubles){setupOrder();if(server===1){playerX=.34;playerZ=1.72;padX=0;padY=1.03}else{aiX=-.34;aiZ=-1.72}}coverFault=false;phase='ready';delay=server===-1?.95:0;tossAge=0;pending=null;lastHit=0;rally=0;netTouch=false;receiverReturns=0;vel.set(0,0,0);omega.set(0,0,0);ball.position.set(server===1?playerX:aiX,H+.24,server===1?Math.max(half+.08,playerZ-.10):Math.min(-half-.08,aiZ+.10));ball.visible=true;status('SERVICE',server===1?'按發球拋球，下降時擊球':'對手發球 · 移動接球')}
  function point(winner,why){if(phase==='point'||finished)return;points[sideIndex(winner)]++;phase='point';delay=1.05;pending=null;pointWasGame=false;sound(winner===1?720:180,.035);
