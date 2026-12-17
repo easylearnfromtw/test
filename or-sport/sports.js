@@ -349,7 +349,12 @@ function bowling(){
  function carryBall(){const p=pose(0,0,0,true);ball.position.copy(heldCenter(p,true));}
  let rolls=[],frames=Array.from({length:10},()=>[]),frame=1,inFrame=[],phase='ready',gesture=null,station=0,angle=0,vx=0,vz=0,hook=0,age=0,acc=0,guttered=false,knocked=0,follow=0,releaseHeight=0,vertical=0,feedback='',audio=null;
  let shotTrace=[],shotSpeed='0.0',traceTime=0;
- let flowAge=0,charge=0,chosenShot=null,pickupOrigin=V(),pickupStart=V(),lockedShot=null;
+ let flowAge=0,charge=0,chosenShot=null,pickupOrigin=V(),pickupStart=V(),lockedShot=null,pullHeading=0;
+ // Screen drag is a stretched spring: release points opposite the drag vector.
+ // Compress lateral steering into a bowling-friendly +/- 18 degree correction.
+ function elasticPull(dx,dy,range){const y=Math.max(0,dy),limit=Math.max(1,range),length=Math.hypot(dx,y),scale=length>limit?limit/length:1,x=dx*scale,back=y*scale;const strength=Math.hypot(x,back)/limit,heading=back>0?clamp(-Math.atan2(x,back)*.28,-Math.PI/10,Math.PI/10):0;return {x,y:back,strength,heading,valid:back>=limit*.035};}
+ const previewHeading=()=>lockedShot?lockedShot.angle*Math.PI/36+pullHeading:angle*Math.PI/36;
+ const degrees=rad=>(rad*180/Math.PI).toFixed(1);
  const MAX_ENERGY=365; // Joules: slingshot spring energy scales with squared pull distance.
  function shotVelocity(p,m){return Math.sqrt(2*MAX_ENERGY/m)*clamp(p,0,1);}
  const canvas=renderer.domElement;canvas.style.touchAction='none';
@@ -368,7 +373,7 @@ function bowling(){
  const meterText=document.createElement('div');Object.assign(meterText.style,{gridColumn:'1/-1',fontSize:'11px',color:'#dcecff',textAlign:'center',fontVariantNumeric:'tabular-nums'});ui.insertBefore(meterText,meter);
  const aimControl=aimEl.closest('.control');const spinControl=$('spinControl');
  const pullOverlay=document.createElement('div');Object.assign(pullOverlay.style,{position:'absolute',inset:'0',pointerEvents:'none',zIndex:'4',display:'none'});$('game').append(pullOverlay);
- const tether=document.createElement('div');Object.assign(tether.style,{position:'absolute',height:'4px',borderRadius:'4px',background:'#b8f5ff',boxShadow:'0 0 10px #66e3ff',transformOrigin:'0 50%'});pullOverlay.append(tether);
+ const tether=document.createElement('div');Object.assign(tether.style,{position:'absolute',height:'4px',borderRadius:'4px',background:'linear-gradient(90deg,#123f88,#9be7ff)',boxShadow:'0 0 8px #66e3ff',transformOrigin:'0 50%'});pullOverlay.append(tether);
  const anchor=document.createElement('div'),handle=document.createElement('div');for(const el of [anchor,handle]){Object.assign(el.style,{position:'absolute',width:'27px',height:'27px',border:'2px solid #dcfaff',borderRadius:'50%',transform:'translate(-50%,-50%)',boxShadow:'0 0 13px #6dd9ed99'});pullOverlay.append(el);}handle.style.background='#62b8d866';
  const pullHint=document.createElement('div');Object.assign(pullHint.style,{position:'absolute',left:'50%',top:'50%',transform:'translate(-50%,-50%)',color:'#fff',background:'#142638bd',border:'1px solid #a7dfed66',borderRadius:'18px',padding:'10px 15px',fontSize:'13px',textAlign:'center',pointerEvents:'none',display:'none'});pullHint.textContent='↓ 向後拉，再放開';$('game').append(pullHint);
  function setMeter(v){const p=clamp(v,0,1),n=Math.round(p*100),speed=shotVelocity(p,lockedShot?.mass??BALL_MASS);fill.style.width=n+'%';meter.setAttribute('aria-valuenow',String(n));meterText.textContent='力量 '+n+'%  ·  '+(speed*3.6).toFixed(1)+' km/h  ·  '+Math.round(MAX_ENERGY*p*p)+' J';}
@@ -431,14 +436,14 @@ function bowling(){
  let lastDirect='',lastResult='',lastPinKey='';
  function syncDirect(){
   const setup=phase==='ready'&&hasBall,selecting=phase==='select'&&!hasBall,armed=phase==='armed'&&hasBall,pull=phase==='pull'&&hasBall,pickup=phase==='pickup';
-  const key=[phase,setupStep,zoomed,selected,Math.round(station*15),(angle*5).toFixed(1),Math.round(charge*100),finished,action.disabled,characterPicking,hasBall].join('|');
+  const key=[phase,setupStep,zoomed,selected,Math.round(station*15),(angle*5).toFixed(1),Math.round(charge*100),degrees(pullHeading),finished,action.disabled,characterPicking,hasBall].join('|');
   if(key!==lastDirect){lastDirect=key;
    tools.style.display=!characterPicking&&(selecting||setup||armed)?'flex':'none';
    backBtn.style.display=setup&&setupStep==='angle'?'':'none';zoomBtn.style.display=setup&&setupStep==='angle'?'':'none';
    weightBtn.style.display=selecting?'':'none';weightBtn.textContent='●  '+choices[selected].lb+' lb';
    zoomBtn.classList.toggle('active',zoomed);
    confirmBtn.textContent=selecting?'取球  ›':armed?'‹ 返回角度':setupStep==='position'?'下一步  ›':'確認  ›';confirmBtn.disabled=finished||action.disabled||!(selecting||setup||armed);
-   directHint.textContent=selecting?'01 / 04   選擇球重並取球':pickup?'取球中…':setup?(setupStep==='position'?'02 / 04   左右滑動 · '+Math.round(station*15)+' 板':'03 / 04   調整角度 · '+(angle*5).toFixed(1)+'°'):armed?'04 / 04   向後拉，放手投球':pull?'04 / 04   放手投球 · '+Math.round(charge*100)+'%':'';
+   directHint.textContent=selecting?'01 / 04   選擇球重並取球':pickup?'取球中…':setup?(setupStep==='position'?'02 / 04   左右滑動 · '+Math.round(station*15)+' 板':'03 / 04   調整角度 · '+(angle*5).toFixed(1)+'°'):armed?'04 / 04   向後斜拉，放手投球':pull?'04 / 04   '+Math.round(charge*100)+'%  ·  '+degrees(previewHeading())+'°':'';
    directHint.style.display=!characterPicking&&(selecting||pickup||setup||armed||pull)?'block':'none';
   }
   const pinKey=pins.map(q=>q.fallen?'0':'1').join('');if(pinKey!==lastPinKey){lastPinKey=pinKey;pinIcons.forEach((el,k)=>{el.style.opacity=pins[k].fallen?'.22':'1';});}
@@ -456,11 +461,11 @@ function bowling(){
  function lock(b){const adjust=!b&&hasBall&&phase==='ready';aimEl.disabled=!adjust;angleEl.disabled=!adjust;spinEl.disabled=!adjust;action.disabled=b;pickBtns.forEach(p=>p.disabled=phase!=='select'||hasBall);}
  function showSetup(show){ui.style.setProperty('display','none','important');syncDirect();}
  function rack(){for(const q of pins){q.fallen=false;q.removed=false;q.tilt=0;q.vx=q.vz=0;q.p.rotation.set(0,0,0);q.p.position.set(q.x,.055,q.z);q.p.visible=true;}}
- function ready(){phase='select';hasBall=false;pickupTaken=false;setupCourse();obstacleHits=0;setupStep='position';setupDrag=null;zoomed=false;gesture=null;lockedShot=null;age=0;flowAge=0;follow=0;charge=0;ball.visible=false;avatar.visible=true;avatar.position.set(stanceX(),0,startZ);rackBalls.forEach(q=>q.visible=true);guide.visible=false;lock(false);showSetup(true);pullOverlay.style.display='none';pullHint.style.display='none';action.textContent='取球 · '+choices[selected].lb+' lb';$('help').textContent='選擇球重，先取球。';setMeter(0);scorecard();hud(bowlScore(rolls),frame+'/10','PREPARE','準備投球 · '+pins.filter(q=>!q.fallen).length+' 瓶');}
+ function ready(){phase='select';hasBall=false;pickupTaken=false;setupCourse();obstacleHits=0;setupStep='position';setupDrag=null;zoomed=false;gesture=null;lockedShot=null;pullHeading=0;age=0;flowAge=0;follow=0;charge=0;ball.visible=false;avatar.visible=true;avatar.position.set(stanceX(),0,startZ);rackBalls.forEach(q=>q.visible=true);guide.visible=false;lock(false);showSetup(true);pullOverlay.style.display='none';pullHint.style.display='none';action.textContent='取球 · '+choices[selected].lb+' lb';$('help').textContent='選擇球重，先取球。';setMeter(0);scorecard();hud(bowlScore(rolls),frame+'/10','PREPARE','準備投球 · '+pins.filter(q=>!q.fallen).length+' 瓶');}
  function pick(){if(!allowed('pickup'))return;pickupTaken=false;unlock();applyBall();pickupStart.copy(avatar.position);phase='pickup';flowAge=0;lock(true);selector.style.display='none';action.textContent='取球中…';pickupOrigin.copy(rackBalls[selected].getWorldPosition(V()));ball.visible=false;hud(bowlScore(rolls),frame+'/10','PICK UP','取球並走向起始站位');}
  function aiming(step='position'){if(!hasBall)return;phase='ready';setupStep=step;setupDrag=null;flowAge=0;avatar.position.set(stanceX(),0,startZ);lock(false);showSetup(true);action.textContent='確認站位與角度';$('help').textContent='確認後鎖定設定，進入彈弓發球。';pullHint.style.display='none';pullOverlay.style.display='none';hud(bowlScore(rolls),frame+'/10','AIM','取球完成 · '+(step==='position'?'左右移動':'調整角度'));}
- function armSlingshot(){if(!allowed('confirm'))return;lockedShot={station,angle,spin:Number(spinEl.value)/100,mass:BALL_MASS};phase='armed';gesture=null;charge=0;lock(true);action.disabled=false;action.textContent='返回調整';showSetup(false);setMeter(0);pullHint.style.display='none';$('help').textContent='在球道畫面向下拖拉，放開即投球。';hud(bowlScore(rolls),frame+'/10','SLINGSHOT','按住球道畫面，往後拉，再放開');}
- function throwShot(strength){if(!allowed('release')||!lockedShot)return;gesture=null;chosenShot={strength:clamp(strength,0,1),spinValue:lockedShot.spin,release:0,drift:0};phase='approach';flowAge=0;lock(true);action.textContent='投球中…';guide.visible=false;pullOverlay.style.display='none';pullHint.style.display='none';setMeter(chosenShot.strength);hud(bowlScore(rolls),frame+'/10','RELEASE','力量 '+Math.round(chosenShot.strength*100)+'% · '+(shotVelocity(chosenShot.strength,lockedShot.mass)*3.6).toFixed(1)+' km/h');}
+ function armSlingshot(){if(!allowed('confirm'))return;lockedShot={station,angle,spin:Number(spinEl.value)/100,mass:BALL_MASS};phase='armed';gesture=null;charge=0;pullHeading=0;lock(true);action.disabled=false;action.textContent='返回調整';showSetup(false);setMeter(0);pullHint.style.display='none';$('help').textContent='向後斜拉，放手後往反方向發球。';hud(bowlScore(rolls),frame+'/10','SLINGSHOT','往後斜拉 · 拉左向右，拉右向左');}
+ function throwShot(strength){if(!allowed('release')||!lockedShot)return;const drift=pullHeading;gesture=null;chosenShot={strength:clamp(strength,0,1),spinValue:lockedShot.spin,release:0,drift};phase='approach';flowAge=0;lock(true);action.textContent='投球中…';guide.visible=false;pullOverlay.style.display='none';pullHint.style.display='none';setMeter(chosenShot.strength);hud(bowlScore(rolls),frame+'/10','RELEASE','力量 '+Math.round(chosenShot.strength*100)+'% · '+(shotVelocity(chosenShot.strength,lockedShot.mass)*3.6).toFixed(1)+' km/h');}
  pickBtns.forEach(btn=>btn.addEventListener('click',()=>{if(phase==='select')action.textContent='取球 · '+choices[selected].lb+' lb';}));
  function advance(){rolls.push(knocked);inFrame.push(knocked);frames[frame-1].push(knocked);scorecard();const a=inFrame[0],b=inFrame[1];
  if(frame<10){if(a===10||inFrame.length===2){frame++;inFrame=[];rack();}}
@@ -471,18 +476,18 @@ function bowling(){
   hasBall=false;pickupTaken=false;
   strength=clamp(strength,0,1);hook=clamp(spinValue,-1,1)*choices[selected].spin;releaseHeight=clamp(release,0,.8);
   ball.position.set(lockedShot.station*1.24,R+.055+releaseHeight,6.82);ball.visible=true;ball.rotation.set(0,0,0);
-  const heading=lockedShot.angle*Math.PI/36;const speed=shotVelocity(strength,lockedShot.mass);
+  const heading=lockedShot.angle*Math.PI/36+clamp(drift,-Math.PI/10,Math.PI/10);const speed=shotVelocity(strength,lockedShot.mass);
   shotTrace=[[lockedShot.station*1.24,6.82]];traceTime=0;shotSpeed=(speed*3.6).toFixed(1);vx=Math.sin(heading)*speed;vz=-Math.cos(heading)*speed;vertical=releaseHeight>0?.35:0;
   phase='roll';age=0;guttered=false;knocked=0;follow=.65;lock(true);guide.visible=false;
-  feedback=(strength*100|0)+'% · '+(hook>.18?'右旋':hook<-.18?'左旋':'直球')+(releaseHeight>.25?' · 放手偏早':'');
+  feedback=(strength*100|0)+'% · '+degrees(heading)+'° · '+(hook>.18?'右旋':hook<-.18?'左旋':'直球')+(releaseHeight>.25?' · 放手偏早':'');
   hud(bowlScore(rolls),frame+'/10','ROLL',feedback);sound(160,.055);
  }
- function renderPull(g){const rect=$('game').getBoundingClientRect(),x=g.x-rect.left,y=g.y-rect.top,dy=g.distance;powerFloat.style.display='block';powerFloat.style.left=x+'px';powerFloat.style.top=Math.max(46,y-20)+'px';powerFloat.textContent=Math.round(charge*100)+'% · '+(shotVelocity(charge,lockedShot?.mass??BALL_MASS)*3.6).toFixed(1)+' km/h';anchor.style.left=x+'px';anchor.style.top=y+'px';handle.style.left=x+'px';handle.style.top=(y+dy)+'px';tether.style.left=x+'px';tether.style.top=y+'px';tether.style.width=dy+'px';tether.style.transform='rotate(90deg)';handle.style.borderColor=charge>.85?'#ffd08a':'#dcfaff';}
- canvas.addEventListener('pointerdown',e=>{if(characterPicking||!hasBall)return;if(allowed('adjust')&&!setupDrag&&e.isPrimary&&e.button===0){e.preventDefault();setupDrag={id:e.pointerId,x:e.clientX,station,angle};try{canvas.setPointerCapture(e.pointerId);}catch{}return;}if(!allowed('pull')||gesture||!e.isPrimary||e.button!==0)return;e.preventDefault();unlock();gesture={id:e.pointerId,x:e.clientX,y:e.clientY,distance:0,range:Math.max(65,Math.min(190,canvas.clientHeight*.25,Math.max(65,canvas.clientHeight-e.clientY+canvas.getBoundingClientRect().top-20)))};phase='pull';charge=0;pullHint.style.display='none';pullOverlay.style.display='block';action.disabled=true;try{canvas.setPointerCapture(e.pointerId);}catch{}renderPull(gesture);hud(bowlScore(rolls),frame+'/10','PULL','向後拉動，距離越長力量越大');});
- function sample(e){if(!hasBall)return;if(setupDrag?.id===e.pointerId&&allowed('adjust')){const dx=(e.clientX-setupDrag.x)/Math.max(80,canvas.clientWidth*.34);if(setupStep==='position'){station=clamp(setupDrag.station+dx,-1,1);aimEl.value=Math.round(station*100);}else{angle=clamp(setupDrag.angle+dx,-1,1);angleEl.value=Math.round(angle*100);}syncDirect();return;}if(!allowed('release')||!gesture||gesture.id!==e.pointerId)return;gesture.distance=clamp(e.clientY-gesture.y,0,gesture.range);charge=gesture.distance/gesture.range;setMeter(charge);renderPull(gesture);$('message').textContent='力量 '+Math.round(charge*100)+'% · 放手發球';}
+ function renderPull(g){const rect=$('game').getBoundingClientRect(),x=g.x-rect.left,y=g.y-rect.top,dx=g.dx||0,dy=g.dy||0;powerFloat.style.display='block';powerFloat.style.left=clamp(x+dx*.5,95,Math.max(95,rect.width-95))+'px';powerFloat.style.top=Math.max(46,y-20)+'px';powerFloat.textContent=Math.round(charge*100)+'% · '+degrees(previewHeading())+'° · '+(shotVelocity(charge,lockedShot?.mass??BALL_MASS)*3.6).toFixed(1)+' km/h';anchor.style.left=x+'px';anchor.style.top=y+'px';handle.style.left=(x+dx)+'px';handle.style.top=(y+dy)+'px';tether.style.left=x+'px';tether.style.top=(y-2)+'px';tether.style.width=Math.hypot(dx,dy)+'px';tether.style.height=(4-charge*1.5)+'px';tether.style.transform='rotate('+Math.atan2(dy,dx)+'rad)';handle.style.borderColor=charge>.85?'#ffd08a':'#dcfaff';}
+ canvas.addEventListener('pointerdown',e=>{if(characterPicking||!hasBall)return;if(allowed('adjust')&&!setupDrag&&e.isPrimary&&e.button===0){e.preventDefault();setupDrag={id:e.pointerId,x:e.clientX,station,angle};try{canvas.setPointerCapture(e.pointerId);}catch{}return;}if(!allowed('pull')||gesture||!e.isPrimary||e.button!==0)return;e.preventDefault();unlock();gesture={id:e.pointerId,x:e.clientX,y:e.clientY,dx:0,dy:0,valid:false,range:Math.max(65,Math.min(190,canvas.clientHeight*.25,Math.max(65,canvas.clientHeight-e.clientY+canvas.getBoundingClientRect().top-20)))};phase='pull';charge=0;pullHeading=0;pullHint.style.display='none';pullOverlay.style.display='block';action.disabled=true;try{canvas.setPointerCapture(e.pointerId);}catch{}renderPull(gesture);hud(bowlScore(rolls),frame+'/10','PULL','向後斜拉 · 長度決定力量，偏移決定方向');});
+ function sample(e){if(!hasBall)return;if(setupDrag?.id===e.pointerId&&allowed('adjust')){const dx=(e.clientX-setupDrag.x)/Math.max(80,canvas.clientWidth*.34);if(setupStep==='position'){station=clamp(setupDrag.station+dx,-1,1);aimEl.value=Math.round(station*100);}else{angle=clamp(setupDrag.angle+dx,-1,1);angleEl.value=Math.round(angle*100);}syncDirect();return;}if(!allowed('release')||!gesture||gesture.id!==e.pointerId)return;const pull=elasticPull(e.clientX-gesture.x,e.clientY-gesture.y,gesture.range);gesture.dx=pull.x;gesture.dy=pull.y;gesture.valid=pull.valid;charge=pull.strength;pullHeading=pull.heading;setMeter(charge);renderPull(gesture);$('message').textContent='力量 '+Math.round(charge*100)+'% · 角度 '+degrees(previewHeading())+'°';}
  canvas.addEventListener('pointermove',sample);
- canvas.addEventListener('pointerup',e=>{if(setupDrag?.id===e.pointerId){sample(e);setupDrag=null;return;}if(!gesture||gesture.id!==e.pointerId)return;sample(e);if(charge<.035){resetPull();return;}throwShot(charge);});
- function resetPull(){gesture=null;charge=0;if(!hasBall)return;phase='armed';setMeter(0);pullOverlay.style.display='none';pullHint.style.display='none';action.disabled=false;hud(bowlScore(rolls),frame+'/10','SLINGSHOT','向後拉，再放開');}
+ canvas.addEventListener('pointerup',e=>{if(setupDrag?.id===e.pointerId){sample(e);setupDrag=null;return;}if(!gesture||gesture.id!==e.pointerId)return;sample(e);if(!gesture.valid||charge<.035){resetPull();return;}throwShot(charge);});
+ function resetPull(){gesture=null;charge=0;pullHeading=0;if(!hasBall)return;phase='armed';setMeter(0);pullOverlay.style.display='none';pullHint.style.display='none';action.disabled=false;hud(bowlScore(rolls),frame+'/10','SLINGSHOT','向後拉，再放開');}
  function cancel(e){if(setupDrag?.id===e.pointerId)setupDrag=null;if(gesture&&gesture.id===e.pointerId)resetPull();}
  canvas.addEventListener('pointercancel',cancel);canvas.addEventListener('lostpointercapture',cancel);
  function topple(q,ix,iz){if(q.fallen)return;q.fallen=true;knocked++;q.axis.set(-iz,0,ix);if(q.axis.lengthSq()<.001)q.axis.set(1,0,0);q.axis.normalize();sound(410+knocked*13,.045);}
@@ -548,7 +553,7 @@ function bowling(){
 
  let target=V(0,1.05,4.5),camPos=V();
  const smooth=x=>x*x*(3-2*x),lerp=T.MathUtils.lerp;
- return {action(){if(characterPicking||finished)return;if(allowed('pickup')){pick();}else if(allowed('adjust')){setupDrag=null;if(setupStep==='position'){setupStep='angle';syncDirect();hud(bowlScore(rolls),frame+'/10','ANGLE','左右滑動調整出球角度');}else armSlingshot();}else if(allowed('pull')){lockedShot=null;aiming('angle');}},update(dt){
+ return {action(){if(characterPicking||finished)return;if(allowed('pickup')){pick();}else if(allowed('adjust')){setupDrag=null;if(setupStep==='position'){setupStep='angle';syncDirect();hud(bowlScore(rolls),frame+'/10','ANGLE','左右滑動調整出球角度');}else armSlingshot();}else if(allowed('pull')){lockedShot=null;pullHeading=0;aiming('angle');}},update(dt){
   if(characterPicking){syncDirect();return;}
   flowAge+=dt;
   if(phase!=='roll')updateObstacles(dt);
@@ -571,7 +576,7 @@ function bowling(){
    while(acc>=STEP){if(phase==='roll'||phase==='settle'){if(phase==='roll')updateObstacles(STEP);step(STEP);}else if(phase==='result'){age+=STEP;if(age>1.65){for(const q of pins)if(q.fallen){q.removed=true;q.p.visible=false;}advance();}}acc-=STEP;}
   }
   const positioning=hasBall&&phase==='ready'&&setupStep==='position';guide.visible=hasBall&&['ready','armed','pull'].includes(phase)&&!positioning;
-  if(guide.visible)guide.children.forEach((o,k)=>{const d=.45+k*.66;o.position.set(station*1.24+Math.tan(angle*Math.PI/36)*d,.086,releaseZ-d);o.rotation.y=-angle*Math.PI/36;o.visible=Math.abs(o.position.x)<1.56;});
+  if(guide.visible){const heading=previewHeading();guide.children.forEach((o,k)=>{const d=.45+k*.66;o.position.set(station*1.24+Math.tan(heading)*d,.086,releaseZ-d);o.rotation.y=-heading;o.visible=Math.abs(o.position.x)<1.56;});}
   arrows.visible=positioning;arrows.position.set(station*1.24,.085,10.0);
   if(phase!=='pull')powerFloat.style.display='none';
   const portrait=innerHeight>innerWidth;
