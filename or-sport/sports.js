@@ -205,8 +205,8 @@ function bowling(){
   avatar.updateMatrixWorld(true);return ra.hand.getWorldPosition(V());
  }
  function carryBall(){const p=pose(0,0,0,true);ball.position.copy(p);ball.position.z-=.10;ball.position.y+=.01;}
- let rolls=[],frames=Array.from({length:10},()=>[]),frame=1,inFrame=[],phase='ready',gesture=null,station=0,angle=0,aimMode='station',vx=0,vz=0,hook=0,age=0,acc=0,guttered=false,knocked=0,follow=0,releaseHeight=0,vertical=0,feedback='',audio=null;
- let flowAge=0,charge=0,chargeDir=1,chosenShot=null,carryFrom=V(),pickupOrigin=V(),buttonHeld=false,skipClick=false;
+ let rolls=[],frames=Array.from({length:10},()=>[]),frame=1,inFrame=[],phase='ready',gesture=null,station=0,angle=0,vx=0,vz=0,hook=0,age=0,acc=0,guttered=false,knocked=0,follow=0,releaseHeight=0,vertical=0,feedback='',audio=null;
+ let flowAge=0,charge=0,chargeDir=1,chosenShot=null,pickupOrigin=V(),buttonHeld=false,skipClick=false;
  const canvas=renderer.domElement;canvas.style.touchAction='none';
  const ui=$('controls'),action=$('action'),aimEl=$('aim'),powerEl=$('power'),spinEl=$('spin');
  controls('左右站位',true,true,false,'取球','先選擇球重，再取球、調整站位與角度。');
@@ -231,7 +231,7 @@ function bowling(){
  function unlock(){try{audio??=new(window.AudioContext||window.webkitAudioContext)();if(audio.state==='suspended')audio.resume().catch(()=>{});}catch{}}
  function lock(b){aimEl.disabled=b;angleEl.disabled=b;powerEl.disabled=b;spinEl.disabled=b;action.disabled=b;pickBtns.forEach(p=>p.disabled=phase!=='select');}
  function rack(){for(const q of pins){q.fallen=false;q.removed=false;q.tilt=0;q.vx=q.vz=0;q.p.rotation.set(0,0,0);q.p.position.set(q.x,.055,q.z);q.p.visible=true;}}
- function ready(){phase='select';gesture=null;age=0;flowAge=0;follow=0;charge=0;buttonHeld=false;ball.visible=false;avatar.visible=true;avatar.position.set(2.13,0,9.50);rackBalls.forEach(q=>q.visible=true);guide.visible=false;lock(true);action.disabled=false;action.textContent='取球  ·  '+choices[selected].lb+' lb';selector.style.display='flex';setMeter(0);scorecard();hud(bowlScore(rolls),frame+'/10','SELECT BALL','選擇球重，從右側回球架取球 · '+pins.filter(q=>!q.fallen).length+' 瓶');}
+ function ready(){phase='select';gesture=null;age=0;flowAge=0;follow=0;charge=0;buttonHeld=false;skipClick=false;ball.visible=false;avatar.visible=true;avatar.position.set(2.13,0,9.50);rackBalls.forEach(q=>q.visible=true);guide.visible=false;lock(true);action.disabled=false;action.textContent='取球  ·  '+choices[selected].lb+' lb';selector.style.display='flex';setMeter(0);scorecard();hud(bowlScore(rolls),frame+'/10','SELECT BALL','選擇球重，從右側回球架取球 · '+pins.filter(q=>!q.fallen).length+' 瓶');}
  function pick(){if(phase!=='select')return;unlock();applyBall();phase='pickup';flowAge=0;lock(true);selector.style.display='none';action.textContent='取球中…';pickupOrigin.copy(rackBalls[selected].getWorldPosition(V()));ball.visible=false;hud(bowlScore(rolls),frame+'/10','PICK UP','取球並走向起始站位');}
  function aiming(){phase='ready';flowAge=0;avatar.position.set(station*1.24-.36,0,startZ);lock(false);action.textContent='按住蓄力 · 放開投球';powerEl.oninput();hud(bowlScore(rolls),frame+'/10','AIM','調整站位、角度、力量及旋球；也可在球道上滑動揮球');}
  function startCharge(){if(phase!=='ready')return;unlock();phase='charge';charge=Math.max(.10,Number(powerEl.value)/100);chargeDir=1;flowAge=0;lock(true);action.disabled=false;action.textContent='放手出球';hud(bowlScore(rolls),frame+'/10','POWER','放手鎖定力量，再完成助走與出手');}
