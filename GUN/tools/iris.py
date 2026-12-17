@@ -65,6 +65,50 @@ def cord(color,points,radius):
         rings.append([p+radius*(axis*cos(tau*j/10)+v*sin(tau*j/10)) for j in range(10)])
     solid(color,rings,0)
 
+from mathutils.bvhtree import BVHTree
+from math import sqrt
+
+def bake_rigid(name):
+    # Static short-range occlusion at seams. Only adjacent geometry in
+    # this rigid component contributes, so shadows cannot stick to a hinge.
+    tree=BVHTree.FromBMesh(mesh)
+    mesh.normal_update()
+    layer=mesh.verts.layers.float_color.new('Contact')
+    for e in mesh.edges:
+        e.smooth=e.calc_face_angle(0)<.85
+    for f in mesh.faces:
+        f.smooth=True
+    for v in mesh.verts:
+        n=v.normal
+        u=n.orthogonal().normalized()
+        w=n.cross(u)
+        ao=0
+        for j in range(10):
+            a=2.39996*j
+            r=sqrt((j+.5)/10)
+            ray=(u*cos(a)+w*sin(a))*r+n*sqrt(1-r*r)
+            d=tree.ray_cast(v.co+n*.00009,ray,.016)[3]
+            if d is not None:
+                ao+=1-d/.016
+        shade=1-.052*ao
+        v[layer]=(shade,shade,shade,1)
+    data=bpy.data.meshes.new(name)
+    mesh.to_mesh(data)
+    mesh.clear()
+    data.color_attributes.active_color=data.color_attributes['Contact']
+    for mat in materials:
+        data.materials.append(mat)
+    ob=bpy.data.objects.new(name,data)
+    bpy.context.collection.objects.link(ob)
+    ob.select_set(True)
+    bpy.context.view_layer.objects.active=ob
+    normal=ob.modifiers.new('Panel normals','WEIGHTED_NORMAL')
+    normal.keep_sharp=True
+    bpy.ops.object.modifier_apply(modifier=normal.name)
+    bpy.ops.export_scene.gltf(filepath=str(out/('iris-'+name+'.glb')),export_format='GLB',
+        use_selection=True,export_yup=True,export_vertex_color='ACTIVE',export_cameras=False)
+    ob.select_set(False)
+
 def save(name):
     data = bpy.data.meshes.new(name)
     mesh.to_mesh(data)
@@ -142,7 +186,44 @@ for s in (-1,1):
         plate('graphite',rect(a,113,1+j%2,12-(j%3),.25),s*77,s*78,0,True)
     for j in range(3):
         plate('graphite',rect(27-j*2,114+j*4,43-j*6,1.5,.35),s*75,s*76,0,True)
-save('halo')
+# Floating objective bezel, concentric diopter, indexing teeth and cable retainers.
+frame('silver',0,207,132,110,25,2,-156,4)
+frame('jade',0,207,108,87,19,2,-151,6)
+for side in (-1,1):
+    for y in (177,237):
+        boss('rubber',side*58,y,-156,4,-2,12)
+        boss('silver',side*58,y,-158,2.3,-1,6)
+    for z in (-85,56):
+        plate('graphite',rect(z,150,11,15,3),side*68,side*84,1,True)
+        boss('silver',z,150,side*83,3,2*side,6,True)
+    # Raised side ribs, recessed grip pads and base caps.
+    plate('graphite',[(-174,-86),(-150,28),(-90,28),(-77,-80),(-91,-93)],side*21,side*31,2,True)
+    plate('rubber',rect(-125,-36,61,92,10),side*30,side*33,1,True)
+    for j in range(7):
+        y=-75+j*11
+        plate('graphite',[(-150,y),(-104,y+8),(-104,y+12),(-150,y+4)],side*32,side*34,.5,True)
+    for z in (-150,-94):
+        boss('gold',z,-85,side*31,4,2*side,8,True)
+    for j in range(5):
+        plate('graphite',rect(side*49,91+j*5,7,2,.5),-217,-210,.3)
+    plate('silver',rect(side*35,134,16,3,1),-226,-220,.3)
+    for y in (66,119):
+        boss('silver',side*61,y,-228,3,-2,6)
+# Dial protrudes from the left side of the optical housing.
+for col,r,x,w in [('silver',15,-66,-6),('rubber',14,-72,-10),('gold',11,-82,-2),
+                  ('graphite',9,-84,-2),('silver',5,-86,-1)]:
+    boss(col,-129,205,x,r,w,24,True)
+for i in range(16):
+    a=i*tau/16
+    boss('silver',-129+14*cos(a),205+14*sin(a),-73,1,-8,6,True)
+plate('ice',rect(-129,205,2,7,.5),-87,-88,.2,True)
+# Lower frame, recessed power bridge and guard around the space ahead of the grip.
+plate('graphite',[(-97,44),(40,44),(27,-12),(-98,-30),(-98,-15),(16,0),(23,34),(-97,34)],-17,17,2,True)
+plate('silver',[(-94,-26),(25,-10),(35,30),(29,30),(19,-4),(-94,-19)],-19,19,1,True)
+plate('saffron',[(-67,38),(-52,38),(-54,17),(-39,4),(-48,5),(-65,16)],-8,8,1,True)
+bake_rigid('halo')
+if '--halo-only' in __import__('sys').argv:
+    raise SystemExit(0)
 
 # Lily-shaped guard with a cutout and recessed pivot.
 plate('graphite',[(-43,72),(-36,137),(-16,154),(12,128),(48,123),(31,79)],-31,28,3)
@@ -170,8 +251,6 @@ for i in range(8):
 save('reed')
 
 # M-06 Mk II. Contoured shells use a stack of rounded cross sections.
-from mathutils.bvhtree import BVHTree
-from math import sqrt
 
 def shell(col, rows, depth=0):
     loops=[]
@@ -187,47 +266,6 @@ def shell(col, rows, depth=0):
 def pin(x,y,z,r):
     for color,k,d in [('rubber',1,0),('silver',.77,-1),('rubber',.38,-1.5)]:
         boss(color,x,y,z+d,k*r,3-d,6 if k<.5 else 12)
-
-def bake_arm(name):
-    # Static short-range occlusion at seams. Only adjacent geometry in
-    # this rigid component contributes, so shadows cannot stick to a hinge.
-    tree=BVHTree.FromBMesh(mesh)
-    mesh.normal_update()
-    layer=mesh.verts.layers.float_color.new('Contact')
-    for e in mesh.edges:
-        e.smooth=e.calc_face_angle(0)<.85
-    for f in mesh.faces:
-        f.smooth=True
-    for v in mesh.verts:
-        n=v.normal
-        u=n.orthogonal().normalized()
-        w=n.cross(u)
-        ao=0
-        for j in range(10):
-            a=2.39996*j
-            r=sqrt((j+.5)/10)
-            ray=(u*cos(a)+w*sin(a))*r+n*sqrt(1-r*r)
-            d=tree.ray_cast(v.co+n*.00009,ray,.016)[3]
-            if d is not None:
-                ao+=1-d/.016
-        shade=1-.052*ao
-        v[layer]=(shade,shade,shade,1)
-    data=bpy.data.meshes.new(name)
-    mesh.to_mesh(data)
-    mesh.clear()
-    data.color_attributes.active_color=data.color_attributes['Contact']
-    for mat in materials:
-        data.materials.append(mat)
-    ob=bpy.data.objects.new(name,data)
-    bpy.context.collection.objects.link(ob)
-    ob.select_set(True)
-    bpy.context.view_layer.objects.active=ob
-    normal=ob.modifiers.new('Panel normals','WEIGHTED_NORMAL')
-    normal.keep_sharp=True
-    bpy.ops.object.modifier_apply(modifier=normal.name)
-    bpy.ops.export_scene.gltf(filepath=str(out/('iris-'+name+'.glb')),export_format='GLB',
-        use_selection=True,export_yup=True,export_vertex_color='ACTIVE',export_cameras=False)
-    ob.select_set(False)
 
 # Recessed pressure bellows, wide cuff and a narrower wrist spindle.
 shell('rubber',[(-410,69,58),(-225,70,56),(-185,61,53),(-78,54,42)],7)
@@ -281,7 +319,7 @@ for i in range(8):
     pin(48*cos(a),-43+48*sin(a),-70,2.6)
 for i in (-1,0,1):
     plate('jade',rect(11*i,-99,7,6,1),-55,-51,.6)
-bake_arm('aegis')
+bake_rigid('aegis')
 
 # Twin exposed guide rods, actuator boots, hydraulic lines and pivot bearings.
 shell('graphite',[(-12,14,13),(13,19,15),(93,18,14),(123,13,13)])
@@ -301,7 +339,7 @@ for y in (0,112):
     pin(0,y,-35,5)
     for k in (-1,1):
         pin(20*k,y,-27,2.4)
-bake_arm('servo')
+bake_rigid('servo')
 
 # Distal segments: a ceramic shield encloses a translucent-looking needle carrier.
 shell('graphite',[(-8,11,11),(9,16,13),(78,11,10),(94,9,9)])
@@ -316,4 +354,4 @@ for y in (87,94,101):
 shell('graphite',[(101,8,8),(111,7,7),(118,4,4)])
 shell('silver',[(116,3.4,3.4),(145,2.6,2.6),(153,.4,.4)])
 shell('saffron',[(109,8,8),(113,8,8)])
-bake_arm('talon')
+bake_rigid('talon')

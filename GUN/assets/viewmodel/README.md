@@ -46,3 +46,9 @@ white COLOR_0 followed by the Contact channel in COLOR_1 for these meshes.
 The loader batches finishes per link and uses one 256 × 512 texture for
 the two instrument faces and casing labels. Dynamic leads follow the
 outside joints. Hold V on slot 6 to inspect the assembly.
+
+The revised Halo chassis uses the same weighted normals and Contact bake
+as the M-06 links. Run `blender -b -t 2 -P tools/iris.py -- --halo-only`
+to regenerate this part alone. The nine material groups are combined into
+one indexed draw at load time. The moving power cell is generated in
+`drawPowerCell` in index.html and is excluded from static occlusion.
