@@ -168,3 +168,59 @@ for i in range(8):
         solid(col,[[(r*sin(a+t),h,r*cos(a+t)) for t,r in
                     [(-b,d-12),(b,d-12),(b,d),(-b,d)]] for h,d in profile],1)
 save('reed')
+
+# M-06. Palm, proximal actuator and distal hook have independent pivot origins.
+plate('graphite',rect(0,-90,128,268,27),-41,56,5)
+plate('rubber',rect(0,-276,125,257,34),-30,85,6)
+for y in range(-325,-144,25):
+    plate('silver',rect(0,y,139,12,5),-41,62,2)
+plate('porcelain',rect(0,-207,161,121,27),-53,57,6)
+plate('jade',rect(0,-154,165,30,12),-55,48,3)
+plate('graphite',rect(0,-196,101,81,14),-62,-46,3)
+plate('rubber',rect(0,-195,88,64,11),-65,-57,2)
+for i in range(5):
+    plate('ice',rect(i*14-28,-202,8,12+i*4,2),-67,-64,.5)
+for x in (-1,1):
+    plate('porcelain',[(x*a,y) for a,y in
+          [(0,-99),(69,-133),(94,-92),(85,17),(53,52),(0,27)]],-44,38,4)
+    plate('jade',[(x*a,y) for a,y in
+          [(53,-101),(83,-90),(77,10),(65,29),(55,0)]],-49,-38,2)
+    for y in [-77,-63,-49]:
+        plate('rubber',rect(x*69,y,17,6,2),-52,-48,.8)
+    cord('graphite',[(x*a,y,z) for a,y,z in
+         [(58,-251,0),(94,-210,-12),(111,-127,-18),(98,-68,-22),(79,-29,-16)]],8)
+    cord('saffron',[(x*a,y,z) for a,y,z in
+         [(52,-169,-35),(84,-128,-42),(91,-94,-40),(76,-63,-25)]],4)
+    for y in (-227,-164,-9):
+        boss('gold',x*59,y,-58,6,16,8)
+        boss('rubber',x*59,y,-59,3,2,6)
+for col,r,z in [('graphite',59,-52),('silver',51,-58),('jade',46,-62),
+                ('rubber',39,-64),('gold',33,-66),('graphite',29,-68)]:
+    boss(col,0,-29,z,r,11,24)
+for i in range(12):
+    a=i*tau/12
+    boss('ice',42*cos(a),-29+42*sin(a),-65,2.8,5,8)
+for w,h in [(33,10),(10,33)]:
+    plate('ice',rect(0,-29,w,h,2),-70,-67,.6)
+save('aegis')
+
+plate('graphite',rect(0,56,43,132,12),-16,16,2)
+plate('jade',rect(0,57,53,82,14),-21,20,3)
+plate('porcelain',rect(0,72,48,54,10),-24,24,3)
+plate('ice',rect(0,68,8,32,3),-26,-23,.7)
+for y in (0,112):
+    for col,r,z in [('rubber',26,-23),('silver',21,-27),('jade',16,-30),('gold',8,-32)]:
+        boss(col,0,y,z,r,23-z,16)
+for x in (-1,1):
+    cord('silver',[(14*x,1,0),(31*x,28,0),(31*x,85,0),(14*x,110,0)],3)
+save('servo')
+
+plate('graphite',rect(0,45,32,101,10),-12,12,2)
+plate('porcelain',rect(0,49,40,68,9),-16,16,2)
+plate('jade',rect(0,85,32,28,7),-18,18,2)
+plate('saffron',rect(0,71,37,7,2),-18,-15,1)
+plate('silver',[(-11,92),(11,92),(5,125),(0,142),(-5,125)],-6,6,1)
+plate('ice',rect(0,106,6,28,2),-8,-5,.5)
+for y in (30,44,58):
+    plate('graphite',rect(0,y,23,5,2),-18,-14,.6)
+save('talon')

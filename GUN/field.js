@@ -6,6 +6,7 @@
   pan:'M14 13l7 7-1 1-7-7 M16 9a7 7 0 1 1-14 0 7 7 0 1 1 14 0 M5 9a4 4 0 0 1 4-4',
   club:'M3 21l6-7 8-11q5-3 4 3L10 15z M2 19l3 3 M6 16l2 2',
   blade:'M4 17Q1 8 20 3l-7 7-4 5 3 3-4 4z M7 16l3-3 M8 19h.1',
+  claw:'M8 21v-5l-5-5V5l3-3 1 6 3 3V4l2-2 2 2v7l3-3 1-6 3 3v6l-5 5v5z M10 16h4m-2-2v4',
   fists:'M4 13V7q2-3 4 0V5q2-3 4 0v1q2-3 4 0v2q3-3 4 1v5l-3 4v3H8v-3l-5-4q-2-5 4-3l4 2 M8 7v4 M12 6v4 M16 7v4 M8 18h9',
   heal:'M3 6h18v15H3z M8 6V3h8v3 M12 9v9 M8 13.5h8',
   spell:'M12 1l3 8 7 3-7 3-3 8-3-8-7-3 7-3z M3 3l3 3 M18 18l3 3',
@@ -30,12 +31,14 @@
   ['club','球棒','近戰','按住右鍵蓄力，放開重擊'],
   ['blade','爪刀','近戰','移動時按空白鍵閃避'],
   ['fists','空拳','近戰','雙拳交替，第三擊加強'],
+  ['claw','脈衝機爪','近戰','蓄滿重擊命中，回復最多 12 點生命。消耗 22 點體力'],
   ['heal','醫療包','補給','立即恢復最多 35 點生命'],
   ['spell','靈震','異能','震擊周圍 6 公尺內可見的異常體'],
   ['fairy','引路精靈','異能','召喚 10 秒，定期恢復生命'],
   ['stock','備用彈藥','補給','補滿目前的彈匣']
  ];
- const hot='12345HZGR';
+ const sectors=9,step=2*Math.PI/sectors;
+ const hot='123456HZGR';
  const names=['快捷輪盤','隨身背包','撤離地圖'];
  const tabs=['Tab','B','M'];
  const icon=['wheel','pack','map'];
@@ -45,7 +48,7 @@
  const dialog=document.createElement('dialog');
  dialog.id='field';dialog.setAttribute('aria-label','行動裝備與導航');
  document.body.append(dialog);
- document.body.insertAdjacentHTML('beforeend','<nav id="fieldBar">'+links.join('')+'</nav><div id="belt">'+gear.slice(0,5).map(([k,n],i)=>'<button data-slot="'+i+'" aria-label="'+n+'"><small>'+(i+1)+'</small>'+svg(k)+'</button>').join('')+'</div>');
+ document.body.insertAdjacentHTML('beforeend','<nav id="fieldBar">'+links.join('')+'</nav><div id="belt">'+gear.slice(0,6).map(([k,n],i)=>'<button data-slot="'+i+'" aria-label="'+n+'"><small>'+(i+1)+'</small>'+svg(k)+'</button>').join('')+'</div>');
  const el=id=>document.getElementById(id);
  const relief=new Image();
  // Never recapture the pointer if focus left the game.
@@ -53,13 +56,13 @@
  let mode=-1,choice=0,filter='全部',region=false,base=null,restoreLock=false;
 
  function amount(i){
-  return [player.ammo+' / '+player.reserve,1,1,1,'∞',player.med,'5 秒','16 秒',player.reserve][i];
+  return [player.ammo+' / '+player.reserve,1,1,1,'∞',1,player.med,'5 秒','16 秒',player.reserve][i];
  }
  function usable(i){
-  if(i===5)return player.med>0&&player.health<100;
+  if(i===6)return player.med>0&&player.health<100;
   if(riding||expedition?.trip||player.realm.training)return false;
-  if(i===8)return player.weapon===1&&player.ammo<12&&player.reserve>0&&!reloadUntil;
-  return i<6||(!inWater()&&!reloadUntil&&!exodusCombat.busy()&&!exodusCombat.remaining(i===7));
+  if(i===9)return player.weapon===1&&player.ammo<12&&player.reserve>0&&!reloadUntil;
+  return i<7||(!inWater()&&!reloadUntil&&!exodusCombat.busy()&&!exodusCombat.remaining(i===8));
  }
  function close(){
   if(!dialog.open)return;
@@ -71,10 +74,10 @@
  function use(i){
   if(!usable(i))return;
   close();
-  if(i<5)selectWeapon(i+1);
-  else if(i===5)heal();
-  else if(i===8)reload();
-  else exodusCombat.cast(i===7);
+  if(i<6)selectWeapon(i+1);
+  else if(i===6)heal();
+  else if(i===9)reload();
+  else exodusCombat.cast(i===8);
   updateHUD();
  }
  const atStore=()=>nearest()?.type==='shop';
@@ -97,17 +100,17 @@
   choice=i;
   dialog.querySelectorAll('[data-item]').forEach(b=>b.classList.toggle('on',Number(b.getAttribute('data-item'))===i));
   const [k,n,type,hint]=gear[i];
-  const seconds=i===6||i===7?exodusCombat.remaining(i===7):0;
-  const group=i<5?'裝備位置 '+(i+1):i===6||i===7?'冷卻時間':'持有數量';
+  const seconds=i===7||i===8?exodusCombat.remaining(i===8):0;
+  const group=i<6?'裝備位置 '+(i+1):i===7||i===8?'冷卻時間':'持有數量';
   const detail='<div class="readout"><span>'+group+'</span><b>'+amount(i)+'</b></div>'+
-    (i===5?'<div class="meter" style="--fill:'+player.health+'%"></div>':i===0||i===8?'<div class="meter" style="--fill:'+player.ammo/12*100+'%"></div>':'');
-  const action=i<5?'裝備':i===5?'治療':i===8?'換彈':'施放';
-  const msg=seconds?seconds+' 秒後可用':usable(i)?action:i===5&&!player.med?'已用完':i===5?'生命已滿':'暫不可用';
+    (i===6?'<div class="meter" style="--fill:'+player.health+'%"></div>':i===0||i===9?'<div class="meter" style="--fill:'+player.ammo/12*100+'%"></div>':'');
+  const action=i<6?'裝備':i===6?'治療':i===9?'換彈':'施放';
+  const msg=seconds?seconds+' 秒後可用':usable(i)?action:i===6&&!player.med?'已用完':i===6?'生命已滿':'暫不可用';
   el('inspect').innerHTML='<small>'+type+'　/　'+hot[i]+'</small>'+svg(k)+'<h2>'+n+'</h2>'+(mode===1?detail:'<b>'+amount(i)+'</b>')+
    (mode===1?'<p>'+hint+'</p>':'')+'<button id="useItem" '+(usable(i)?'':'disabled')+'>'+msg+'</button>';
   el('useItem').onclick=()=>use(choice);
-  if(mode===1 && [5,8].includes(i)){
-   const stock=i===5?'med':'reserve',units=i===5?1:12,price=i===5?60:30;
+  if(mode===1 && [6,9].includes(i)){
+   const stock=i===6?'med':'reserve',units=i===6?1:12,price=i===6?60:30;
    if(atStore()){
     el('inspect').insertAdjacentHTML('beforeend','<button id="sell" '+(player[stock]<units?'disabled':'')+'>出售 ×'+units+'　+$'+price+'</button>');
     el('sell').onclick=()=>{
@@ -118,25 +121,25 @@
  }
  function wheel(){
   const stats='<aside class="reserve"><small>隨身補給</small><div>'+svg('heal')+'醫療包　'+player.med+'</div><div>'+svg('stock')+'備彈　'+player.reserve+'</div></aside>';
-  const abilities='<aside class="reserve"><small>異能冷卻</small>'+[6,7].map(i=>'<div>'+svg(gear[i][0])+gear[i][1]+'　'+(exodusCombat.remaining(i===7)?exodusCombat.remaining(i===7)+' s':'就緒')+'</div>').join('')+'</aside>';
+  const abilities='<aside class="reserve"><small>異能冷卻</small>'+[7,8].map(i=>'<div>'+svg(gear[i][0])+gear[i][1]+'　'+(exodusCombat.remaining(i===8)?exodusCombat.remaining(i===8)+' s':'就緒')+'</div>').join('')+'</aside>';
   const point=a=>[50+50*Math.sin(a),50-50*Math.cos(a)].join(' ');
-  const rows=gear.slice(0,8).map(([k,n],i)=>{
-   const a=i*Math.PI/4;
+  const rows=gear.slice(0,sectors).map(([k,n],i)=>{
+   const a=i*step;
    return '<button data-item="'+i+'" aria-label="'+n+'" style="left:'+(50+37.5*Math.sin(a))+'%;top:'+(50-37.5*Math.cos(a))+'%">'+svg(k)+'<small>'+hot[i]+'</small></button>';
   });
   el('fieldView').innerHTML=stats+'<div id="wheel"><svg viewBox="0 0 100 100">'+rows.map((_,i)=>{
-   const a=i*Math.PI/4;
-   return '<path data-item="'+i+'" d="M50 50L'+point(a-.38)+' A50 50 0 0 1 '+point(a+.38)+'Z"/>';
+   const a=i*step;
+   return '<path data-item="'+i+'" d="M50 50L'+point(a-step*.48)+' A50 50 0 0 1 '+point(a+step*.48)+'Z"/>';
   }).join('')+'</svg>'+rows.join('')+'<div id="inspect"></div></div>'+abilities;
   el('wheel').onpointermove=e=>{
    const box=el('wheel').getBoundingClientRect(),dx=e.clientX-box.x-box.width/2,dy=e.clientY-box.y-box.height/2;
    const r=Math.hypot(dx,dy)/box.width;
    if(r>.245&&r<.5){
-    const i=(Math.round(Math.atan2(dx,-dy)*4/Math.PI)+8)%8;
+    const i=(Math.round(Math.atan2(dx,-dy)/step)+sectors)%sectors;
     if(i!==choice)select(i);
    }
   };
-  select(choice%8);
+  select(choice%sectors);
  }
  function bag(){
   el('fieldView').innerHTML='<div id="bag"><main><div id="groups">'+['全部','遠程','近戰','補給','異能'].map(f=>'<button data-filter="'+f+'" class="'+(filter===f?'on':'')+'">'+f+'</button>').join('')+'</div><div id="goods">'+gear.map(([k,n,t],i)=>filter==='全部'||t===filter?'<button data-item="'+i+'">'+svg(k)+'<span>'+n+'</span><small>'+amount(i)+'</small></button>':'').join('')+'</div><p>NT$ '+player.cash+'　 /　生命 '+Math.ceil(player.health)+'%</p></main><div id="inspect"></div></div>';
@@ -219,7 +222,7 @@
   else if(mode===0){
    e.preventDefault();
    if(key==='ENTER')use(choice);
-   else if(key.startsWith('ARROW'))select((choice+(['ARROWUP','ARROWLEFT'].includes(key)?7:1))%8);
+   else if(key.startsWith('ARROW'))select((choice+(['ARROWUP','ARROWLEFT'].includes(key)?sectors-1:1))%sectors);
    else if(key.length===1&&hot.includes(key))use(hot.indexOf(key));
   }
  },true);

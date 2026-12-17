@@ -21,15 +21,15 @@ const exodusCombat = (() => {
     if(heavy && s.charge<0)return;
     if(heavy)s.charge=-1;
     if(!ready() || busy() || sprintActive || sprintBlend>.15 || elapsed<s.next || s.charge>=0 || player.weapon===1)return;
-    const fist=player.weapon===5;
+    const fist=player.weapon===5,claw=player.weapon===6;
     if(heavy && player.stamina<22){notify('重擊需要 22 點體力');return;}
     if(heavy)player.stamina-=22;
     s.chain=heavy?0:elapsed-s.swing<.86?s.chain%3+1:1;
     s.swing=lastFire=elapsed;
     s.heavy=heavy;
-    s.next=elapsed+(heavy?.72:s.chain===3?.53:fist?.26:.36);
+    s.next=elapsed+(heavy?.72:s.chain===3?.53:claw?.43:fist?.26:.36);
     sound(heavy?165:240,.16,'triangle',.09,38);
-    let best=null, distance=fist?2.05:2.8;
+    let best=null, distance=claw?3.35:fist?2.05:2.8;
     for(const e of enemies){
       if(e.dead)continue;
       const x=e.x-player.x,z=e.z-player.z,d=hypot(x,z);
@@ -40,7 +40,14 @@ const exodusCombat = (() => {
     if(best){
       realmAct('melee');
       const boost=player.realm.gear*4+(player.realm.second && player.realm.first==='近身'?12:0);
-      deal(best,Math.round((fist?27:38)*(heavy?1.55+power*1.45:s.chain===3?1.55:1))+boost);
+      deal(best,Math.round((claw?43:fist?27:38)*(heavy?1.55+power*1.45:s.chain===3?1.55:1))+boost);
+      if(claw && heavy && power>=1){
+        const gain=Math.min(12,100-player.health);
+        player.health+=gain;
+        s.heal=elapsed;
+        sound(460,.31,'sine',.08,920);
+        if(gain>0)notify('機爪回充　+'+Math.ceil(gain)+' HP');
+      }
     }
   }
   function deal(e,value){
@@ -95,6 +102,55 @@ const exodusCombat = (() => {
     s.focus=0;return bonus?16:0;
   }
   const origin={x:0,z:0,a:0};
+  function mechanicalArm(run,motion){
+    const age=elapsed-s.swing;
+    const strike=Math.sin(Math.PI*clamp(age/(s.heavy?.56:.35),0,1));
+    const power=charge(), t=motion?elapsed:0;
+    const x=.365-.25*strike+.024*power,y=-.293+.075*strike-.52*run+.006*Math.sin(t*2);
+    const z=.91+.15*strike-.06*power;
+    const bank=.32+.14*power-.33*strike;
+    // Both joints use the same local transform so the knuckle never detaches.
+    const advance=(p,a,d)=>[p[0]-Math.sin(a)*d,p[1]+Math.cos(a)*d,p[2]];
+    const part=(name,p,a)=>stageFirstPersonMesh(name,{x:p[0],y:p[1],z:p[2],bank:a,socketSpace:true});
+    const palm=[x,y,z],core=advance(palm,bank,.153);
+    if(!part('aegis',palm,bank)){
+      jointSegment(origin,advance(palm,bank,-.41),palm,.07,.09,color('28505b'),9);
+      ellipsoid(origin,x,y,z,.094,.085,.064,color('d1e3df'),9);
+    }
+    // Keep the flexible sleeve connected even at maximum extension.
+    const elbow=advance(palm,bank,-.36),cuff=[.54,-.82,.48];
+    jointSegment(origin,elbow,cuff,.062,.102,color('233440'),10);
+    for(let i=0;i<4;i++){
+      const a=i*.063;
+      jointSegment(origin,mix(elbow,cuff,a),mix(elbow,cuff,a+.031),
+        .071+a*.04,.072+a*.04,color(i===1?'20aea6':'4a5963'),9);
+    }
+    for(const k of [-1,0,1]){
+      const base=advance(palm,bank,.015);
+      base[0]+=k*.066*Math.cos(bank);base[1]+=k*.066*Math.sin(bank);
+      if(!k)base[2]+=.054;
+      const a=bank-k*(.49+.34*power-.59*strike+.045*Math.sin(t*3+k));
+      const b=bank+k*(.59-.26*power-.20*strike);
+      const hinge=advance(base,a,.112);
+      if(!part('servo',base,a))jointSegment(origin,base,hinge,.025,.021,color('259f96'),9);
+      if(!part('talon',hinge,b))jointSegment(origin,hinge,advance(hinge,b,.142),.022,.004,color('e0eeec'),9);
+    }
+    const energy=power>=1?'fff4a8':'50ffee';
+    const r=.019+.023*power+.006*strike;
+    ellipsoid(origin,core[0],core[1],z-.044,r*.73,r*.73,r*.73,color(energy),5,12,7);
+    for(let ring=0;ring<2;ring++){
+      const a=t*(ring?1:-1)*2;
+      const orbit=u=>[core[0]+r*Math.cos(u+a),core[1]+r*Math.sin(u+a),z-.044+r*.5*Math.sin(u)];
+      for(let i=0;i<12;i++){
+        jointSegment(origin,orbit(i*.21+ring*Math.PI),orbit((i+1)*.21+ring*Math.PI),
+          .002,.002,color(ring?'d9ffff':energy),5);
+      }
+    }
+    for(let i=0;i<8;i++){
+      const a=i*Math.PI/4+t*(2+power*3);
+      arcanaOct(core[0]+Math.cos(a)*r*1.44,core[1]+Math.sin(a)*r*1.44,z-.044,.003+.002*power,color(energy));
+    }
+  }
   function hands(run){
     if(!ready())return false;
     const motion=setting('motion')!=='off';
@@ -114,6 +170,7 @@ const exodusCombat = (() => {
         {open:true,bank:-k*.54,turn:-k*.54,reach:[k*.18,-.32,-.35]});
       return true;
     }
+    if(player.weapon===6){mechanicalArm(run,motion);return true;}
     if(player.weapon!==5)return false;
     const t=clamp((elapsed-s.swing)/(s.heavy?.59:.31),0,1);
     for(const k of [-1,1]){

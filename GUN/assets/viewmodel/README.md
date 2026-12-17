@@ -30,3 +30,12 @@ The brass pan is a separate CC0 asset by Rico Cilliers from
 [Poly Haven](https://polyhaven.com/a/brass_pan_01). The importer preserves
 the source mesh and base color, rotating the node for upright use.
 See `../taipei/models.json` for the exact sources and checksums.
+
+## M-06 articulated arm
+
+The original M-06 uses three additional Blender meshes generated in
+`tools/iris.py`. The palm and cuff are in `iris-aegis.glb`. Each of three
+fingers reuses `iris-servo.glb` and `iris-talon.glb`. Their local origins
+are the two hinge centres. The joint spacing in `combat.js` matches the
+112-unit pitch in Blender after conversion to metres. All geometry and
+materials are generated locally without external textures.
