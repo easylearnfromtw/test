@@ -1,5 +1,5 @@
 {
-  "version": "1.0",
+  "version": "1.1",
   "local": [
     {
       "path": "or-sport/assets/rocks/rock-face-02.glb",
@@ -209,6 +209,42 @@
       "source": "https://polyhaven.com/a/gravel_stones",
       "upstream": "https://github.com/marginsystems/the-lost-storm/blob/89ec37e9bf6f9ff70f79e72b713c59705fcacdaa/public/textures/half/grit_orm.webp",
       "license": "CC0-1.0"
+    },
+    {
+      "path": "or-sport/assets/rocks/rock-face-01.glb",
+      "sha": "b3bace0da9bcc6216c92549cffcf1f046a6242db",
+      "bytes": 182496,
+      "artist": "Dario Barresi",
+      "source": "https://polyhaven.com/a/rock_face_01",
+      "upstream": "https://github.com/marginsystems/the-lost-storm/blob/89ec37e9bf6f9ff70f79e72b713c59705fcacdaa/public/models/cave/rock_face_a.glb",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "or-sport/assets/rocks/rock-09.glb",
+      "sha": "fe164548304abe2ad3efdd76be715b461c52ca7f",
+      "bytes": 108092,
+      "artist": "Jenelle van Heerden",
+      "source": "https://polyhaven.com/a/rock_09",
+      "upstream": "https://github.com/marginsystems/the-lost-storm/blob/89ec37e9bf6f9ff70f79e72b713c59705fcacdaa/public/models/cave/rock_chunk_b.glb",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "or-sport/assets/rocks/rock-moss-set-02.glb",
+      "sha": "78cf6cea444be94c929e6db534c87684a0f6d797",
+      "bytes": 149440,
+      "artist": "Kless Gyzen",
+      "source": "https://polyhaven.com/a/rock_moss_set_02",
+      "upstream": "https://github.com/marginsystems/the-lost-storm/blob/89ec37e9bf6f9ff70f79e72b713c59705fcacdaa/public/models/cave/scree_shards.glb",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "or-sport/assets/rocks/root-cluster-01.glb",
+      "sha": "ff0c76aaaf1bc19d7f8c2d0571d25f3616a81021",
+      "bytes": 210084,
+      "artist": "Jenelle van Heerden, Rico Cilliers",
+      "source": "https://polyhaven.com/a/root_cluster_01",
+      "upstream": "https://github.com/marginsystems/the-lost-storm/blob/89ec37e9bf6f9ff70f79e72b713c59705fcacdaa/public/models/cave/earth_roots_a.glb",
+      "license": "CC0-1.0"
     }
   ],
   "remote": [
@@ -279,6 +315,12 @@
       "path": "engine/world-tour.js",
       "source": "Original tour scoring, swing timeline, shot trail and impact feedback",
       "status": "integrated; pure tests passed, browser QA pending"
+    },
+    {
+      "id": "model-detail",
+      "path": "engine/model-detail.js",
+      "source": "Original branching foliage, ridged terrain, existing Quaternius athlete with arm IK",
+      "status": "Integrated; live rendering unverified"
     }
   ]
 }
