@@ -1,5 +1,6 @@
 import * as T from 'three';
 import {buildTableTennisArena} from './tt-arena.js?v=39';
+import {buildVillaArena} from './tt-villa.js?v=40';
 const $=id=>document.getElementById(id),clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z);
 const sports=[{"id":"volley","name":"排球","en":"VALLEY-VOLLEY","desc":"完整3D對戰・九大球場","color":"#426878","icon":"volley"},{"id":"golf","name":"高爾夫球","en":"GOLF","desc":"三洞挑戰・方向與力度","color":"#456a49","icon":"golf"},{"id":"bowling","name":"保齡球","en":"BOWLING","desc":"十局計分・旋球","color":"#705448","icon":"bowling"},{"id":"badminton","name":"羽球","en":"BADMINTON","desc":"單打AI・高遠球","color":"#47747c","icon":"badminton"},{"id":"pickleball","name":"匹克球","en":"PICKLEBALL","desc":"單打AI・落地與回擊","color":"#5e764e","icon":"pickleball"},{"id":"tabletennis","name":"桌球","en":"TABLE TENNIS","desc":"單打AI・反彈與旋球","color":"#3a5a87","icon":"tabletennis"},{"id":"basketball","name":"籃球","en":"BASKETBALL","desc":"十球挑戰・兩分與三分","color":"#865b3d","icon":"basketball"}],id=new URLSearchParams(location.search).get('sport')||'golf',sport=sports.find(s=>s.id===id);
 let renderer,scene,camera,stage,M,game,finished=false,elapsed=0,last=0;
@@ -630,17 +631,17 @@ function racket(kind){
 
 /* Original gesture-controlled table tennis. No dependencies beyond existing Three.js. */
 function tableTennisMotion(){
- initScene(false);const originalStage=[...stage.children],originalLights=[...scene.children],originalBackground=scene.background,originalFog=scene.fog;let arena;
- try{arena=buildTableTennisArena(scene,renderer,stage);for(const o of originalStage){stage.remove(o);o.geometry?.dispose()}}
+ initScene(false);const villa=new URLSearchParams(location.search).get('venue')!=='championship';const originalStage=[...stage.children],originalLights=[...scene.children],originalBackground=scene.background,originalFog=scene.fog;let arena;
+ try{arena=villa?buildVillaArena(scene,renderer,stage):buildTableTennisArena(scene,renderer,stage);for(const o of originalStage){stage.remove(o);o.geometry?.dispose()}}
  catch(e){console.warn('Detailed arena fallback',e);for(const o of [...stage.children])if(!originalStage.includes(o))stage.remove(o);for(const o of [...scene.children])if(!originalLights.includes(o))scene.remove(o);scene.background=originalBackground;scene.fog=originalFog;box(7,.025,14,mat(0x344c62),0,-.0125,0);arena={updateScore(){}};}
  const W=1.525,L=2.74,H=.76,N=.1525,R=.020,G=9.81,half=L/2,limit=W/2;
- const edge=mat(0x1c2a33,.43,.38),skin=mat(0xe3b092);
- const aluminum=mat(0xa6b1b9,.28,.78),steel=mat(0x34434b,.34,.64),tire=mat(0x191d21,.88),ivory=mat(0xf3f5f2,.68),rubber=mat(0xb9212e,.84),black=mat(0x171b20,.87);
+ const edge=mat(villa?0x171717:0x1c2a33,.43,.38),skin=mat(0xe3b092);
+ const aluminum=mat(0xa6b1b9,.28,.78),steel=mat(villa?0x252525:0x34434b,.34,.64),tire=mat(0x191d21,.88),ivory=mat(0xf3f5f2,.68),rubber=mat(0xb9212e,.84),black=mat(0x171b20,.87);
  function tex(w,h,draw,srgb=true){const cv=document.createElement('canvas');cv.width=w;cv.height=h;draw(cv.getContext('2d'),w,h);const t=new T.CanvasTexture(cv);if(srgb)t.colorSpace=T.SRGBColorSpace;t.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());return t}
  let seed=8231;const noise=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};
- const tableMap=tex(512,512,(g,w,h)=>{const im=g.createImageData(w,h);for(let i=0;i<w*h;i++){const v=(noise()-.5)*8;im.data.set([34+v,68+v,105+v,255],i*4)}g.putImageData(im,0,0)});
+ const tableMap=tex(512,512,(g,w,h)=>{const im=g.createImageData(w,h);for(let i=0;i<w*h;i++){const v=(noise()-.5)*8;im.data.set(villa?[29+v,30+v,29+v,255]:[34+v,68+v,105+v,255],i*4)}g.putImageData(im,0,0)});
  const tableBump=tex(256,256,(g,w,h)=>{const im=g.createImageData(w,h);for(let i=0;i<w*h;i++){const v=105+noise()*42;im.data.set([v,v,v,255],i*4)}g.putImageData(im,0,0)},false);
- const navy=new T.MeshStandardMaterial({map:tableMap,bumpMap:tableBump,bumpScale:.0006,roughness:.72,metalness:.02});
+ const navy=new T.MeshStandardMaterial({map:tableMap,bumpMap:tableBump,bumpScale:.0006,roughness:villa?.53:.72,metalness:.02});
  const tableStart=stage.children.length;
  // Two independent tournament panels; preserve the exact collision plane.
  for(const s of [-1,1]){
@@ -664,6 +665,7 @@ function tableTennisMotion(){
  function bolt(x,y,z,axis='x'){const o=mesh(new T.CylinderGeometry(.009,.009,.005,6),aluminum,x,y,z);if(axis==='x')o.rotation.z=Math.PI/2;else if(axis==='z')o.rotation.x=Math.PI/2;return o}
  for(const s of [-1,1]){
   const z=s*.94;
+  if(villa)for(const x of [-.54,.54]){box(.042,.49,.042,edge,x,.30,s*1.18);box(.047,.025,.047,aluminum,x,.046,s*1.18);box(.041,.036,.34,aluminum,x,.095,s*.88);}
   for(const x of [-.54,.54]){
    beam(V(x,.085,z),V(x,H-.10,z),.047,.047,steel);
    beam(V(x,.25,z),V(x,H-.10,s*.30),.028,.032,steel);
@@ -679,12 +681,13 @@ function tableTennisMotion(){
   beam(V(-.54,H-.106,s*.30),V(.54,H-.106,s*.30),.027,.030,steel);
   for(const x of [-.54,.54]){box(.073,.052,.067,edge,x,H-.105,s*.30);bolt(x+(x>0?.039:-.039),H-.105,s*.30)}
  }
- const branding=tex(512,80,(g,w,h)=>{g.clearRect(0,0,w,h);g.fillStyle='#dbe4e9';g.font='italic 700 38px Arial';g.textAlign='center';g.textBaseline='middle';g.fillText('OR-SPORT  /  COMPETITION',w/2,h/2)});
+ const branding=tex(512,80,(g,w,h)=>{g.clearRect(0,0,w,h);g.fillStyle='#dbe4e9';g.font='italic 700 38px Arial';g.textAlign='center';g.textBaseline='middle';g.fillText(villa?'OR-SPORT  /  CARBON':'OR-SPORT  /  COMPETITION',w/2,h/2)});
  const brandmat=new T.MeshBasicMaterial({map:branding,transparent:true,depthWrite:false});
+ if(villa)for(const s of [-1,1]){const sideLabel=mesh(new T.PlaneGeometry(.67,.038),brandmat,s*(limit+.003),H-.047,.70);sideLabel.rotation.y=s*Math.PI/2;}
  for(const s of [-1,1]){const b=mesh(new T.PlaneGeometry(.59,.044),brandmat,0,H-.068,s*(half-.004));b.rotation.y=s===1?0:Math.PI;}
  // Woven net with transparent apertures, reinforced top/bottom tape and clamp screws.
  const netW=W+.070;
- const netTexture=tex(1024,128,(g,w,h)=>{g.clearRect(0,0,w,h);g.strokeStyle='#273947';g.lineWidth=1.6;for(let x=0;x<=w;x+=9){g.beginPath();g.moveTo(x,0);g.lineTo(x,h);g.stroke()}for(let y=0;y<=h;y+=9){g.beginPath();g.moveTo(0,y);g.lineTo(w,y);g.stroke()}g.strokeStyle='#6c8190';g.lineWidth=.65;for(let x=1;x<=w;x+=9){g.beginPath();g.moveTo(x,0);g.lineTo(x,h);g.stroke()}});
+ const netTexture=tex(1024,128,(g,w,h)=>{g.clearRect(0,0,w,h);g.strokeStyle=villa?'#202020':'#273947';g.lineWidth=1.6;for(let x=0;x<=w;x+=9){g.beginPath();g.moveTo(x,0);g.lineTo(x,h);g.stroke()}for(let y=0;y<=h;y+=9){g.beginPath();g.moveTo(0,y);g.lineTo(w,y);g.stroke()}g.strokeStyle=villa?'#50504b':'#6c8190';g.lineWidth=.65;for(let x=1;x<=w;x+=9){g.beginPath();g.moveTo(x,0);g.lineTo(x,h);g.stroke()}});
  const netMat=new T.MeshStandardMaterial({map:netTexture,transparent:true,alphaTest:.30,side:T.DoubleSide,roughness:.92,depthWrite:true});
  const netMesh=mesh(new T.PlaneGeometry(netW,N),netMat,0,H+N/2,0);netMesh.castShadow=false;
  box(netW,.012,.006,ivory,0,H+N-.006,0);box(netW,.007,.004,edge,0,H+.0035,0);
