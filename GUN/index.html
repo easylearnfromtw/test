@@ -354,12 +354,22 @@ function scenerySiteFor(x,z,list){return list.findIndex(p=>p[0]===x&&p[1]===z)}
 let districtRenderer=null, expedition=null, taipeiMap=null;
 function inWater(){return !riding&&!expedition?.trip&&(expedition?expedition.map.wet(player.x,player.z):player.x< -207.5);}
 
-const swimState={active:false,vx:0,vz:0,oxygen:100,fast:false,exhausted:false,phase:0,lastStroke:0,up:false,down:false,boost:false,depth:0};
-function resetSwim(){Object.assign(swimState,{active:false,vx:0,vz:0,oxygen:100,fast:false,exhausted:false,phase:0,lastStroke:0,up:false,down:false,boost:false,depth:0});}
+const swimState={active:false,vx:0,vz:0,oxygen:100,fast:false,exhausted:false,phase:0,lastStroke:0,up:false,down:false,boost:false,depth:0,lastWake:-10,wakes:[]};
+function resetSwim(){Object.assign(swimState,{active:false,vx:0,vz:0,oxygen:100,fast:false,exhausted:false,phase:0,lastStroke:0,up:false,down:false,boost:false,depth:0,lastWake:-10,wakes:[]});}
 function waterBase(){return expedition?-.46:-.13;}
-function waterWave(x,z,t=elapsed){
- const strength=.075+Math.max(0,nature.wind)*.10+Math.max(0,nature.rain)*.04;
- return waterBase()+.14+strength*(.55*Math.sin(x*.47+z*.31-t*1.55)+.30*Math.sin(x*.19-z*.78-t*1.07)+.15*Math.sin(x*1.17+z*.42-t*2.15));
+function waterClock(){return state==='qa'&&qaScene?.name?.includes('水面波浪')?elapsed+performance.now()*.001:elapsed;}
+function waterWave(x,z,t=waterClock()){
+ const strength=.11+Math.max(0,nature.wind)*.15+Math.max(0,nature.rain)*.07;
+ return waterBase()+.24+strength*(.55*Math.sin(x*.47+z*.31-t*1.55)+.30*Math.sin(x*.19-z*.78-t*1.07)+.15*Math.sin(x*1.17+z*.42-t*2.15));
+}
+function surfaceBreath(t,fast=false){return .075+Math.sin(t*2.65)*(.15+(fast?.065:0))+Math.sin(t*4.7)*.035;}
+function emitSwimWake(s,t,input){
+ const speed=Math.hypot(s.vx,s.vz),interval=s.fast?.19:input>.1?.34:.55;
+ if(t-s.lastWake<interval)return;s.lastWake=t;
+ const yaw=player.yaw,side=Math.sin(s.phase)>0?1:-1;
+ const x=player.x+Math.cos(yaw)*side*.34+Math.sin(yaw)*.24,z=player.z-Math.sin(yaw)*side*.34+Math.cos(yaw)*.24;
+ s.wakes.push({x,z,t,seed:Math.floor(t*1000)%997,strength:s.fast?1:input>.1?.68:.39,dx:s.vx,dz:s.vz});
+ if(s.wakes.length>22)s.wakes.shift();
 }
 function wetAt(x,z){return expedition?expedition.map.wet(x,z):x< -207.5&&x> -263&&Math.abs(z)<210;}
 function swimStep(dt,forward,side){
@@ -377,19 +387,20 @@ function swimStep(dt,forward,side){
  if(Math.abs(player.x-ox)<Math.abs(s.vx*dt)*.2)s.vx*=.45;if(Math.abs(player.z-oz)<Math.abs(s.vz*dt)*.2)s.vz*=.45;
  if(!wetAt(player.x,player.z)){player.y=1.72;player.vy=0;resetSwim();if(expedition){expedition.swimming=false;expedition.under=false;}return;}
  const surface=waterWave(player.x,player.z),tired=player.stamina<1,depth=surface-player.y;
- let vertical=down&&!up&&!tired?-1.05:up?1.40:clamp((surface+(tired?-.13:.19)-player.y)*2.3,-.62,.95);
- player.vy=lerp(player.vy,vertical,1-Math.exp(-dt*2.7));
- player.y=clamp(player.y+player.vy*dt,waterBase()-5.6,surface+.28);if(player.y>=surface+.28)player.vy=Math.min(0,player.vy);
+ const restOffset=tired?-.19:surfaceBreath(elapsed,s.fast),target=surface+restOffset;
+ let vertical=down&&!up&&!tired?-1.05:up?1.40:clamp((target-player.y)*8.5,-1.3,1.3);
+ player.vy=lerp(player.vy,vertical,1-Math.exp(-dt*6.5));
+ player.y=clamp(player.y+player.vy*dt,waterBase()-5.6,surface+.36);if(player.y>=surface+.36)player.vy=Math.min(0,player.vy);
  s.depth=Math.max(0,surface-player.y);
  player.stamina=clamp(player.stamina+dt*(s.fast?-14:down?-6:input>.1?-3.8:depth>.15?-.8:7.5),0,100);
  if(s.depth>.12)s.oxygen=Math.max(0,s.oxygen-dt*(s.fast?5.2:3.2));else s.oxygen=Math.min(100,s.oxygen+dt*22);
  if(!s.oxygen)hurt(dt*7);
  if(expedition){expedition.o2=s.oxygen;expedition.under=s.depth>.12;}
- s.phase+=dt*(s.fast?6.2:input>.1?3.9:1.65);
+ s.phase+=dt*(s.fast?6.2:input>.1?3.9:1.65);s.wakes=s.wakes.filter(w=>elapsed-w.t<2.4);if(s.depth<.45)emitSwimWake(s,elapsed,input);
  if(input>.1&&elapsed-s.lastStroke>(s.fast?.32:.60)){s.lastStroke=elapsed;exodusCue('swim');}
 }
 function drawSwimHands(){
- const s=swimState,p=s.phase,effort=s.fast?1:Math.hypot(s.vx,s.vz)>.25?.75:.28;
+ const s=swimState,p=state==='qa'?waterClock()*3.9:s.phase,effort=s.fast?1:Math.hypot(s.vx,s.vz)>.25||state==='qa'?.75:.28;
  for(const side of [-1,1]){
   const a=p+(side<0?Math.PI:0),cycle=(1+Math.sin(a))*.5;
   const x=side*(.32+.11*Math.cos(a)*effort),y=-.36+Math.sin(a)*.065*effort,z=.66+.30*cycle*effort;
@@ -407,17 +418,50 @@ function drawLocalWaves(){
   const A=P(x,z),B=P(x+step,z),C=P(x+step,z+step),D=P(x,z+step);
   const n=handNorm([A[1]-B[1],step,A[1]-D[1]],[0,1,0]);
   quad(A,B,C,D,n,water,4);
-  if(A[1]>waterBase()+.205&&((Math.floor(x*3)+Math.floor(z*7))%5===0)){
+  if(A[1]>waterBase()+.315&&((Math.floor(x*3)+Math.floor(z*7))%5===0)){
    const a=[x,A[1]+.009,z],b=[x+step*.48,waterWave(x+step*.48,z)+.009,z],c=[b[0],b[1]+.002,z+.045],d=[a[0],a[1]+.002,z+.045];quad(a,b,c,d,n,foam,0);
+  }
+ }
+}
+// Player-centred water disturbance. World-space expanding ripples, floating foam and ballistic droplets.
+function drawSwimWake(){
+ if(!inWater()||riding||expedition?.trip||state==='menu')return;
+ const t=waterClock(),s=swimState;
+ const list=state==='qa'?Array.from({length:5},(_,i)=>({x:player.x+Math.cos(i*2.1)*.65,z:player.z+Math.sin(i*2.1)*.65,t:t-((t+i*.43)%2.15),seed:i*23,strength:.8,dx:0,dz:0})):s.wakes;
+ const water=color('456e70'),pale=color('d2e6d9'),whiteFoam=color('edf4e6'),n=[0,1,0];
+ for(const w of list){
+  const age=t-w.t,life=clamp(1-age/2.4,0,1);if(age<0||!life)continue;
+  const cx=w.x+w.dx*age*.07,cz=w.z+w.dz*age*.07+nature.current*age*.12,rad=.12+age*.85;
+  const segments=renderTier===2?22:36;
+  for(let ring=0;ring<2;ring++){
+   const rr=rad+ring*.18,alpha=life*(ring?.55:1),width=.012+.035*alpha;
+   for(let k=0;k<segments;k++){
+    const a=k*Math.PI*2/segments,b=(k+1)*Math.PI*2/segments;if(ring&&Math.sin(k*2.17+w.seed)<-.28)continue;
+    const P=(r,q)=>{const x=cx+Math.cos(q)*r,z=cz+Math.sin(q)*r;return [x,waterWave(x,z,t)+.045,z];};
+    const A=P(rr,a),B=P(rr,b),C=P(rr+width,b),D=P(rr+width,a);if(!wetAt(A[0],A[2])||!wetAt(C[0],C[2]))continue;
+    quad(A,B,C,D,n,mix(water,pale,alpha*.85),0);
+   }
+  }
+  const count=renderTier===2?8:15;
+  for(let i=0;i<count;i++){
+   const a=i*2.399+w.seed*.013,r=.10+age*(.22+(i%5)*.09),x=cx+Math.cos(a)*r,z=cz+Math.sin(a)*r;if(!wetAt(x,z))continue;
+   const y=waterWave(x,z,t)+.05,size=(.035+(i%4)*.014)*life*w.strength;
+   quad([x-size,y,z-size*.45],[x+size,y,z-size*.45],[x+size*.72,y,z+size*.50],[x-size*.8,y,z+size*.50],n,mix(water,whiteFoam,life*.95),0);
+   if(age<.48&&i%2===0){
+    const h=Math.max(0,age*(1.7+(i%3)*.31)-age*age*4.7)*w.strength,ds=.012+size*.24;
+    const c=mix(pale,whiteFoam,life),yy=y+h;
+    quad([x-ds,yy-ds,z],[x+ds,yy-ds,z],[x+ds,yy+ds,z],[x-ds,yy+ds,z],[0,0,1],c,0);
+    quad([x,yy-ds,z-ds],[x,yy-ds,z+ds],[x,yy+ds,z+ds],[x,yy+ds,z-ds],[1,0,0],c,0);
+   }
   }
  }
 }
 function swimOverlay(w,h){
  if(!inWater()||riding||state==='menu')return;
- const surface=waterWave(player.x,player.z),depth=Math.max(0,surface-player.y),c=weatherCtx;
+ const surface=waterWave(player.x,player.z),depth=Math.max(0,surface-(state==='qa'?surface+surfaceBreath(waterClock()):player.y)),c=weatherCtx;
  c.save();
  if(depth>.12){const opacity=clamp(.14+depth*.10,.14,.62);c.fillStyle='rgba(9,68,77,'+opacity+')';c.fillRect(0,0,w,h);for(let i=0;i<18;i++){let x=((i*.618+elapsed*.017)%1)*w,y=((i*.381-elapsed*.08)%1+1)%1*h;c.beginPath();c.strokeStyle='rgba(190,228,220,.21)';c.arc(x,y,1.5+i%4,0,Math.PI*2);c.stroke();}}
- else {const wave=h*(.77+Math.sin(elapsed*1.7)*.025);const g=c.createLinearGradient(0,wave,0,h);g.addColorStop(0,'rgba(53,116,125,0)');g.addColorStop(1,'rgba(31,94,103,.22)');c.fillStyle=g;c.fillRect(0,wave,w,h-wave);if(swimState.fast){c.strokeStyle='rgba(214,239,233,.32)';for(let i=0;i<12;i++){let q=(i*.618+elapsed*.65)%1;c.beginPath();c.moveTo(q*w,h*(.86+q*.12));c.lineTo(q*w+8,h*(.88+q*.12));c.stroke();}}}
+ else {const wave=h*(.67+Math.sin(waterClock()*2.65)*.065);const g=c.createLinearGradient(0,wave,0,h);g.addColorStop(0,'rgba(53,116,125,0)');g.addColorStop(1,'rgba(31,94,103,.22)');c.fillStyle=g;c.fillRect(0,wave,w,h-wave);if(swimState.fast){c.strokeStyle='rgba(214,239,233,.32)';for(let i=0;i<12;i++){let q=(i*.618+elapsed*.65)%1;c.beginPath();c.moveTo(q*w,h*(.86+q*.12));c.lineTo(q*w+8,h*(.88+q*.12));c.stroke();}}}
  c.restore();
 }
 
@@ -732,7 +776,13 @@ function sceneryCPU(doc,plant=false,url='',onlyNode=null){
   // Measure the actual open rear edge of this particular baked pose in mesh coordinates.
   const edge=low[0]-origin[0],samples=[];
   for(const p of parts)for(let i=0;i<p.a.length;i+=12)if(p.a[i]<edge+.004)samples.push(Array.from(p.a.subarray(i,i+9)));
-  if(samples.length){const lo=[1,2].map(j=>Math.min(...samples.map(v=>v[j]))),hi=[1,2].map(j=>Math.max(...samples.map(v=>v[j])));handJoin={edge,center:[(lo[0]+hi[0])*.5,(lo[1]+hi[1])*.5],radii:[(hi[0]-lo[0])*.5,(hi[1]-lo[1])*.5],skin:[6,7,8].map(j=>samples.reduce((n,v)=>n+v[j],0)/samples.length)};}
+  if(samples.length){
+   const lo=[1,2].map(j=>Math.min(...samples.map(v=>v[j]))),hi=[1,2].map(j=>Math.max(...samples.map(v=>v[j]))),center=[(lo[0]+hi[0])*.5,(lo[1]+hi[1])*.5];
+   const unique=new Map();
+   for(const v of samples){const k=v.slice(0,3).map(q=>Math.round(q*1e6)).join(',');if(!unique.has(k))unique.set(k,v);}
+   const ring=[...unique.values()].sort((a,b)=>Math.atan2(a[2]-center[1],a[1]-center[0])-Math.atan2(b[2]-center[1],b[1]-center[0]));
+   handJoin={edge,center,radii:[(hi[0]-lo[0])*.5,(hi[1]-lo[1])*.5],skin:[6,7,8].map(j=>samples.reduce((n,v)=>n+v[j],0)/samples.length),ring};
+  }
  }
  return {parts,size:high.map((n,i)=>n-low[i]),triangles,handJoin};
 }
@@ -832,7 +882,7 @@ function drawConnectedForearm(h,side){
  const wrist=at(join.edge+.00035,join.center[0],join.center[1]),arm=solveHumanArm(wrist,side,anchor,armProfile);
  const {elbow,shoulder}=arm,sub=(a,b)=>a.map((v,i)=>v-b[i]),mix3=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
  const fore=handNorm(sub(elbow,wrist)),upper=handNorm(sub(shoulder,elbow)),bisector=handNorm(fore.map((v,i)=>v+upper[i]),fore);
- const ry=join.radii[0]*scale,rz=join.radii[1]*scale,n=28;
+ const ry=join.radii[0]*scale,rz=join.radii[1]*scale;
  const wristAxis=handNorm(frame.rot(-1,0,0));
  // Bone centerlines remain straight. The very short wrist collar transitions only the cross section.
  const rows=[
@@ -856,17 +906,31 @@ function drawConnectedForearm(h,side){
   rows.push([mix3(shoulder,hidden,.40),dir,ry*1.85,rz*1.52,1],[hidden,dir,ry*1.85,rz*1.52,1]);
  }
  let up=handNorm(frame.rot(0,1,0)),previous=null;
+ const seam=join.ring?.length>=16?join.ring:null;
+ // Use the source perimeter exactly. The initial local angular frame must match the transported one.
+ const seamAxis=handNorm(frame.rot(-1,0,0)),seamUp=up,seamAcross=handNorm(handCross(seamAxis,seamUp));
+ const samples=seam?seam.map(v=>{
+  const pt=at(v[0],v[1],v[2]),rel=pt.map((q,i)=>q-wrist[i]);
+  const u=handDot(rel,seamUp)/ry,w=handDot(rel,seamAcross)/rz,a=Math.atan2(w,u);
+  const radial=handNorm(seamUp.map((q,i)=>q*u/ry+seamAcross[i]*w/rz));
+  let normal=handNorm(frame.rot(v[3],v[4],v[5]),radial);
+  if(handDot(normal,radial)<.45)normal=radial;
+  return {a,pt,normal,col:v.slice(6,9),factor:Math.hypot(u,w)};
+ }).sort((a,b)=>a.a-b.a):Array.from({length:28},(_,k)=>({a:k*2*Math.PI/28,factor:1}));
+ const n=samples.length;
  for(const [center,axis,h,w,t] of rows){
   up=handNorm(up.map((v,i)=>v-axis[i]*handDot(up,axis)),handNorm(handCross(axis,Math.abs(axis[1])<.85?[0,1,0]:[1,0,0])));
   const across=handNorm(handCross(axis,up));
   const ring=Array.from({length:n},(_,k)=>{
-   const a=k*2*Math.PI/n,c=Math.cos(a),s=Math.sin(a);
+   const sample=samples[k],a=sample.a,c=Math.cos(a),s=Math.sin(a);
+   if(seam&&t===0)return {pt:sample.pt,normal:sample.normal,col:sample.col,u:a*.02,v:t};
    // Mild tendon contour along the forearm, and a defined elbow rather than a smooth tube.
    const tendon=1+.025*Math.cos(2*a+.35)*Math.sin(Math.PI*clamp(t*2,0,1));
    const normal=handNorm(up.map((v,i)=>v*c/h+across[i]*s/w));
-   const pt=center.map((v,i)=>v+(up[i]*h*c+across[i]*w*s)*tendon);
+   const blend=clamp(t/.12,0,1),shape=lerp(sample.factor,1,blend);
+   const pt=center.map((v,i)=>v+(up[i]*h*c+across[i]*w*s)*tendon*shape);
    const tone=1+.025*Math.cos(a-1.1)*Math.sin(t*Math.PI);
-   return {pt,normal,col:skin.map(v=>v*tone),u:a*.02,v:t};
+   return {pt,normal,col:skin.map((v,i)=>lerp(sample.col?.[i]??v,v*tone,blend)),u:a*.02,v:t};
   });
   if(previous)for(let k=0;k<n;k++){
    const l=(k+1)%n;
@@ -1432,7 +1496,7 @@ function drawDrop(l){
  return true;
 }
 
-function updateDynamic(){beginStream();sceneryVehicles.length=0;drawLocalWaves();
+function updateDynamic(){beginStream();sceneryVehicles.length=0;drawLocalWaves();drawSwimWake();
 if(expedition){
  if(expedition.trip?.kind==='metro'){
   expedition.actors.tunnel(expedition.trip);
@@ -1842,7 +1906,7 @@ let qaScene=null,qaCapture=false,qaStatsAt=0;
 function applyQAScene(id){if(!Object.prototype.hasOwnProperty.call(QA_SCENES,id))return false;const scene=QA_SCENES[id];reset(false);state='qa';qaScene=scene;elapsed=scene.time;remaining=720-elapsed;naturalUpdate(elapsed);Object.assign(player,{x:scene.x,y:scene.y,z:scene.z,yaw:scene.yaw,pitch:scene.pitch});riding=scene.ride?vehicles.find(v=>v.id===scene.ride)||null:null;aimBlend=scene.aim?1:0;aimIntent=false;if(scene.slot)selectWeapon(scene.slot);enemies=[];traffic=[];loot=[];keys={};joy={x:0,y:0};firing=false;document.body.classList.remove('play');document.body.classList.add('qa');$('menu').classList.add('hidden');$('panel').classList.remove('open');$('qaPanel').hidden=false;$('qaSceneName').textContent=scene.name;$('qaImportLabel').style.display=id==='buildings'?'inline-block':'none';return true;}
 function captureQA(){try{let copy=document.createElement('canvas');copy.width=canvas.width;copy.height=canvas.height;let c=copy.getContext('2d');c.drawImage(canvas,0,0);c.drawImage(weatherCanvas,0,0,copy.width,copy.height);let a=document.createElement('a');a.download='ashfall-qa-'+Object.keys(QA_SCENES).find(k=>QA_SCENES[k]===qaScene)+'.png';a.href=copy.toDataURL('image/png');a.click();$('qaStatus').textContent='已要求匯出 PNG（不含 HTML 介面）';}catch(e){$('qaStatus').textContent='擷取失敗，請使用裝置截圖：'+String(e.message||e).slice(0,60)}}
 $('qaCapture').onclick=()=>{if(qaScene)qaCapture=true};$('qaBuildingFile').onchange=async()=>{let f=$('qaBuildingFile').files?.[0];if(!f)return;try{if(f.size>6000000)throw Error('檔案超過 6 MB');if(!importBuildingPack(JSON.parse(await f.text())))throw Error('住宅格式錯誤');$('qaStatus').textContent='住宅已匯入 · '+residentialTriangles+' 三角面';}catch(e){$('qaStatus').textContent='匯入失敗：'+String(e.message||e).slice(0,80)}};
-let hudTick=0, menuTime=0;function frame(now){requestAnimationFrame(frame);let raw=last?(now-last)/1000:.016,dt=Math.min(.1,raw);last=now;if(state==='play')update(dt,Math.max(0,raw));else if(state==='menu')menuTime+=dt;let cap=state==='qa'?12:state==='pause'||state==='field'||state==='end'?12:state==='menu'&&mobile?30:targetFPS();if(!frameDue(now,cap))return;renderTier=detailTier();fps=lerp(fps,1000/Math.max(1,now-lastDraw),.08);let renderDt=Math.min(.15,(now-lastDraw)/1000);lastDraw=now;let renderStart=performance.now();gl.clearColor(.31*nature.light,.40*nature.light,.40*nature.light,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);if(state==='qa'){setCam(qaScene.x,qaScene.y,qaScene.z,qaScene.yaw,qaScene.pitch)}else if(state==='menu'){setCam(-.38,1.50,-158.95,(canvas.width<canvas.height?-.084:-.305)+Math.sin(menuTime*.07)*.021,canvas.width<canvas.height?.21:.048)}else {let bob=$('motion').value==='on'&&!riding&&!inWater()?Math.sin(elapsed*lerp(10,13,sprintBlend))*lerp(.024,.042,sprintBlend)*(1-aimBlend*.8)*Math.min(1,hypot(joy.x,joy.y)+(keys.w||keys.a||keys.s||keys.d?1:0)):0;let shake=$('motion').value==='off'?0:realmQuake;let lean=riding&&riding.type==='moto'?Math.sin(elapsed*5)*Math.min(.025,Math.abs(riding.speed)*.001):0;const pm=propCameraMotion();setCam(player.x+Math.sin(elapsed*43)*shake*.07,player.y+bob+Math.cos(elapsed*39)*shake*.10+lean-pickupPose().bend*.78+pm[1],player.z,player.yaw+Math.sin(elapsed*31)*shake*.025+pm[0],player.pitch+Math.cos(elapsed*37)*shake*.025+pm[2])}pickupWorldCamera={...camera};if(expedition&&expedition.trip?.kind!=='metro')expedition.scene.stream(expedition);
+let hudTick=0, menuTime=0;function frame(now){requestAnimationFrame(frame);let raw=last?(now-last)/1000:.016,dt=Math.min(.1,raw);last=now;if(state==='play')update(dt,Math.max(0,raw));else if(state==='menu')menuTime+=dt;let cap=state==='qa'?12:state==='pause'||state==='field'||state==='end'?12:state==='menu'&&mobile?30:targetFPS();if(!frameDue(now,cap))return;renderTier=detailTier();fps=lerp(fps,1000/Math.max(1,now-lastDraw),.08);let renderDt=Math.min(.15,(now-lastDraw)/1000);lastDraw=now;let renderStart=performance.now();gl.clearColor(.31*nature.light,.40*nature.light,.40*nature.light,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);if(state==='qa'){const swimming=qaScene.name.includes('水面波浪');setCam(qaScene.x,swimming?waterWave(qaScene.x,qaScene.z)+surfaceBreath(waterClock()):qaScene.y,qaScene.z,qaScene.yaw,qaScene.pitch)}else if(state==='menu'){setCam(-.38,1.50,-158.95,(canvas.width<canvas.height?-.084:-.305)+Math.sin(menuTime*.07)*.021,canvas.width<canvas.height?.21:.048)}else {let bob=$('motion').value==='on'&&!riding&&!inWater()?Math.sin(elapsed*lerp(10,13,sprintBlend))*lerp(.024,.042,sprintBlend)*(1-aimBlend*.8)*Math.min(1,hypot(joy.x,joy.y)+(keys.w||keys.a||keys.s||keys.d?1:0)):0;let shake=$('motion').value==='off'?0:realmQuake;let lean=riding&&riding.type==='moto'?Math.sin(elapsed*5)*Math.min(.025,Math.abs(riding.speed)*.001):0;const pm=propCameraMotion();setCam(player.x+Math.sin(elapsed*43)*shake*.07,player.y+bob+Math.cos(elapsed*39)*shake*.10+lean-pickupPose().bend*.78+pm[1],player.z,player.yaw+Math.sin(elapsed*31)*shake*.025+pm[0],player.pitch+Math.cos(elapsed*37)*shake*.025+pm[2])}pickupWorldCamera={...camera};if(expedition&&expedition.trip?.kind!=='metro')expedition.scene.stream(expedition);
 updateDynamic();
 if(expedition)expedition.scene.shadows(expedition);
 if(software){drawSky();drawSoft(statBuf.faces,assetBuf.faces,dynBuf.faces)}else drawDistrict();if(state!=='menu'&&(state!=='qa'||qaScene.weapon)){gl.clear(gl.DEPTH_BUFFER_BIT);setCam(0,0,0,0,0,1);viewModel();draw(viewBuf);if(!software)drawFirstPersonMeshes()}drawWeather(state==='qa'?0:renderDt);swimOverlay(weatherCanvas.width,weatherCanvas.height);window.combat?.draw();window.encounters?.warning();if(state==='qa'){if(now-qaStatsAt>500){qaStatsAt=now;$('qaStats').textContent=(software?'Canvas compatibility':'WebGL2')+' | '+canvas.width+'×'+canvas.height+' | 靜態 '+(statBuf.count+assetBuf.count)+' 頂點 | 畫面模型 '+sceneryVisible+' | 更新上限 12 FPS';}if(qaCapture){qaCapture=false;captureQA()}}updateCombatFx();if(state==='play'&&now-hudTick>90){hudTick=now;drawMap();updateHUD()}frameCost=lerp(frameCost,performance.now()-renderStart,.12);adapt(now)}window.exodusReady=true;$('start').disabled=false;$('expedition').disabled=!districtRenderer;
