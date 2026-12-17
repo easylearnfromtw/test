@@ -1,3 +1,4 @@
+import {syncArenaAds} from './arena-ads-v11.js?v=12';
 import {previewEnabled,previewRender,previewError} from './scene-preview-v11.js?v=11';
 import * as T from 'three';
 import {buildTableTennisArena} from './tt-arena.js?v=39';
@@ -22,7 +23,7 @@ for(const k of ['aim','power','spin'])$(k).oninput=()=>{$(k+'Value').textContent
 function finish(score,note,win=true){if(previewEnabled||finished)return;finished=true;$('resultTitle').textContent=win?'GAME OVER':'MATCH COMPLETE';$('resultScore').textContent=score;$('resultNote').textContent=note;$('result').hidden=false;try{const r=JSON.parse(localStorage.getItem('orSportHistoryV1')||'[]');localStorage.setItem('orSportHistoryV1',JSON.stringify([{name:sport.name,score,note,date:new Date().toLocaleDateString('zh-TW')},...(Array.isArray(r)?r:[])].slice(0,100)))}catch{}}
 function path(o,from,to,dur,arc,done,curve=0){let age=0;return dt=>{age+=dt;const t=clamp(age/dur,0,1);o.position.copy(from).lerp(to,t);o.position.y+=4*arc*t*(1-t);o.position.x+=curve*Math.sin(Math.PI*t);o.rotation.x+=dt*9;if(t===1)done()}}
 function resize(){if(!renderer||!camera)return;renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix()}
-function loop(t){const dt=last?Math.min(.05,(t-last)/1000):.016;last=t;elapsed+=dt;try{if(previewEnabled){previewRender(renderer,scene,camera,id)}else{if(!finished)game.update(dt);renderer.render(scene,camera)}requestAnimationFrame(loop)}catch(e){console.error(e);$('message').textContent='遊戲運算中斷，請重新開始。'}}
+function loop(t){const dt=last?Math.min(.05,(t-last)/1000):.016;last=t;elapsed+=dt;try{syncArenaAds(scene,id,t/1000,{villa:new URLSearchParams(location.search).get('venue')!=='championship'});if(previewEnabled){previewRender(renderer,scene,camera,id)}else{if(!finished)game.update(dt);renderer.render(scene,camera)}requestAnimationFrame(loop)}catch(e){console.error(e);$('message').textContent='遊戲運算中斷，請重新開始。'}}
 
 function bowlScore(rolls){let score=0,i=0;for(let f=0;f<10;f++){if(i>=rolls.length)break;const a=rolls[i],b=rolls[i+1];if(a===10){if(i+2>=rolls.length)break;score+=10+b+rolls[i+2];i++}else if(b===undefined)break;else if(a+b===10){if(i+2>=rolls.length)break;score+=10+rolls[i+2];i+=2}else{score+=a+b;i+=2}}return score}
 /* CC0 alpine backdrop, version-pinned source. Native local mesh fallback
