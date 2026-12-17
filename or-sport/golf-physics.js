@@ -6,14 +6,24 @@ const clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),hypot=Math.hypot,R=.115;
 export function powerLimit(surface,club){return club==='putter'?1:surface==='sand'?(club==='wedge'?.78:.48):surface==='rough'?.82:1}
 export function swingQuality(raw,surface,club,curve=0){const limit=powerLimit(surface,club),excess=Math.max(0,raw-limit),power=clamp(raw,.025,limit),error=excess*(club==='putter'?.08:.46),bend=clamp(curve,-1,1);return {power,limit,error,bend,over:excess>.015}}
 export function startShot(pos,heading,power,club,surface='fairway',curve=0){const c=CLUBS[club]||CLUBS.iron,eff=1,v=c.speed*Math.pow(clamp(power,.025,1),.96)*eff,theta=c.loft*Math.PI/180;return{x:pos.x,y:pos.y,z:pos.z,vx:Math.sin(heading)*v*Math.cos(theta),vy:Math.sin(theta)*v,vz:-Math.cos(heading)*v*Math.cos(theta),spin:c.spin*power,sideSpin:clamp(curve,-1,1)*power,phase:club==='putter'?'roll':'flight',age:0,rollAge:0,carry:0,bounces:0,landed:false,status:'live'} }
+export function groundGrade(env,x,z){
+ const h=env.height(x,z),at=(a,b)=>env.surface(a,b)==='water'?h:env.height(a,b),r=.30;
+ return {x:clamp((at(x+r,z)-at(x-r,z))/(2*r),-.55,.55),z:clamp((at(x,z+r)-at(x,z-r))/(2*r),-.55,.55)}
+}
+export function slopeBounce(vx,vy,vz,grade,surf,wet){
+ const len=hypot(grade.x,1,grade.z),nx=-grade.x/len,ny=1/len,nz=-grade.z/len,dot=vx*nx+vy*ny+vz*nz;
+ if(dot>=0)return {vx,vy,vz,hit:false};
+ const e=surf.bounce*(1-wet*.28),tx=vx-dot*nx,ty=vy-dot*ny,tz=vz-dot*nz,imp=-dot*e;
+ return {vx:tx*surf.slide+imp*nx,vy:ty*surf.slide+imp*ny,vz:tz*surf.slide+imp*nz,hit:true,normalSpeed:imp}
+}
 export function stepBall(s,dt,env){
  if(s.status!=='live')return s.status;const old={x:s.x,y:s.y,z:s.z};s.age+=dt;const wx=env.wind.x,wz=env.wind.z,wet=env.wet||0;
  if(s.phase==='flight'){const rx=s.vx-wx,rz=s.vz-wz,rel=hypot(rx,s.vy,rz),drag=.010*env.density,up=clamp(s.spin*.005*rel/12,0,2.2);const side=(s.sideSpin||0)*.045;s.vx+=(-drag*rel*rx-side*rz)*dt;s.vy+=(-9.81-drag*rel*s.vy+up)*dt;s.vz+=(-drag*rel*rz+side*rx)*dt;s.spin*=Math.exp(-dt*.65);s.sideSpin=(s.sideSpin||0)*Math.exp(-dt*.48);s.x+=s.vx*dt;s.y+=s.vy*dt;s.z+=s.vz*dt;
- }else{const a=env.height(s.x-.30,s.z),b=env.height(s.x+.30,s.z),c=env.height(s.x,s.z-.30),d=env.height(s.x,s.z+.30),gx=clamp((b-a)/.60,-.55,.55),gz=clamp((d-c)/.60,-.55,.55),surf=SURFACES[env.surface(s.x,s.z)]||SURFACES.rough;let speed=hypot(s.vx,s.vz);const dec=surf.friction*(1+wet*.58)*dt;if(speed>0){const factor=Math.max(0,1-dec/speed);s.vx*=factor;s.vz*=factor}s.vx+=-gx*6.8*dt;s.vz+=-gz*6.8*dt;s.x+=s.vx*dt;s.z+=s.vz*dt;s.y=env.height(s.x,s.z)+R;s.rollAge+=dt;if(hypot(s.vx,s.vz)<.15&&hypot(gx,gz)*6.8<surf.friction||s.rollAge>13)s.status='rest'}
+ }else{const grade=groundGrade(env,s.x,s.z),gx=grade.x,gz=grade.z,surf=SURFACES[env.surface(s.x,s.z)]||SURFACES.rough;let speed=hypot(s.vx,s.vz);const dec=surf.friction*(1+wet*.58)*dt;if(speed>0){const factor=Math.max(0,1-dec/speed);s.vx*=factor;s.vz*=factor}s.vx+=-gx*6.8*dt;s.vz+=-gz*6.8*dt;s.x+=s.vx*dt;s.z+=s.vz*dt;s.y=env.height(s.x,s.z)+R;s.rollAge+=dt;if(hypot(s.vx,s.vz)<.15&&hypot(gx,gz)*6.8<surf.friction||s.rollAge>13)s.status='rest'}
  if(env.out(s.x,s.z)||s.age>24){s.status='ob';return s.status}
  for(const box of env.obstacles||[]){if(s.x>box.minX-R&&s.x<box.maxX+R&&s.z>box.minZ-R&&s.z<box.maxZ+R&&s.y-R<box.top&&s.y+R>box.base){const xhit=old.x<=box.minX-R||old.x>=box.maxX+R,zhit=old.z<=box.minZ-R||old.z>=box.maxZ+R;if(xhit&&!zhit)s.vx*=-.48;else if(zhit&&!xhit)s.vz*=-.48;else{if(Math.abs(s.vx)>Math.abs(s.vz))s.vx*=-.48;else s.vz*=-.48}s.vy*=.68;s.x=old.x;s.z=old.z;s.y=Math.max(old.y,env.height(s.x,s.z)+R);break}}
  const ground=env.height(s.x,s.z)+R,surfName=env.surface(s.x,s.z),surf=SURFACES[surfName]||SURFACES.rough;if(surfName==='water'&&s.y<=Math.max(env.waterLevel??0,ground)+R){s.status='water';return s.status}
- if(s.phase==='flight'&&s.y<=ground&&s.vy<0){s.y=ground;if(!s.landed){s.landed=true;s.carry=hypot(s.x-env.origin.x,s.z-env.origin.z)}s.bounces++;s.vy=-s.vy*surf.bounce*(1-wet*.28);s.vx*=surf.slide;s.vz*=surf.slide;if(s.vy<.85||s.bounces>5){s.phase='roll';s.vy=0;s.rollAge=0}}
+ if(s.phase==='flight'&&s.y<=ground){s.y=ground;const r=slopeBounce(s.vx,s.vy,s.vz,groundGrade(env,s.x,s.z),surf,wet);if(r.hit){if(!s.landed){s.landed=true;s.carry=hypot(s.x-env.origin.x,s.z-env.origin.z)}s.bounces++;s.vx=r.vx;s.vy=r.vy;s.vz=r.vz;if(r.normalSpeed<.85||s.bounces>5){s.phase='roll';s.vy=0;s.rollAge=0}}}
  const cup=env.cup,dx=s.x-old.x,dz=s.z-old.z,t=clamp(((cup.x-old.x)*dx+(cup.z-old.z)*dz)/Math.max(.0000001,dx*dx+dz*dz),0,1),near=hypot(old.x+dx*t-cup.x,old.z+dz*t-cup.z);if(near<.30&&s.y<env.height(cup.x,cup.z)+.34&&hypot(s.vx,s.vz)<2.5){s.x=cup.x;s.z=cup.z;s.y=env.height(cup.x,cup.z)-.025;s.status='hole'}
  if(!Number.isFinite(s.x+s.y+s.z+s.vx+s.vy+s.vz))s.status='ob';return s.status;
 }
