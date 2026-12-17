@@ -518,7 +518,15 @@ function tableTennisMotion(){
 
  let endAngle=0,endTarget=0;function changeEnds(){endTarget+=Math.PI}
  const humanBody=new T.Group();moving.add(humanBody);const humanTorso=mesh(new T.CapsuleGeometry(.16,.36,5,12),mat(0x9ebbd0),0,1.20,0,humanBody);const humanHead=sphere(.12,skin,0,1.62,0,humanBody);const humanHand=sphere(.047,skin,0,0,0,moving);
- const humanArm=rod(V(0,0,0),V(0,1,0),.037,skin,moving);
+ const humanArm=rod(V(0,0,0),V(0,1,0),.043,skin,moving);
+ const leftUpper=rod(V(0,0,0),V(0,1,0),.054,skin,moving),rightUpper=rod(V(0,0,0),V(0,1,0),.055,skin,moving),rightFore=rod(V(0,0,0),V(0,1,0),.044,skin,moving);
+ const rightPalm=sphere(.047,skin,0,0,0,moving);rightPalm.scale.set(.77,1.10,.86);
+ const leftFingers=new T.Group();moving.add(leftFingers);
+ for(let i=0;i<4;i++){const finger=mesh(new T.CapsuleGeometry(.009,.035,3,8),skin,(i-1.5)*.017,.004,-.043,leftFingers);finger.rotation.x=-Math.PI/2}
+ const thumb=mesh(new T.CapsuleGeometry(.011,.030,3,8),skin,-.045,.005,-.005,leftFingers);thumb.rotation.z=-.9;thumb.rotation.x=-.8;
+ function limbPose(o,a,b){const d=b.clone().sub(a);o.position.copy(a).add(b).multiplyScalar(.5);o.scale.y=Math.max(.001,d.length());o.quaternion.setFromUnitVectors(V(0,1,0),d.normalize())}
+ function ease(t){t=clamp(t,0,1);return t*t*(3-2*t)}
+
  for(const s of [-1,1])rod(V(s*.10,.15,0),V(s*.11,.88,0),.065,steel,humanBody);
  // Collision proxies stay in court-local coordinates even when the ends rotate.
  let reserveHuman=null;const passive={1:null,'-1':null},passiveRacket={1:paddle(moving),'-1':paddle(moving)};
@@ -528,7 +536,7 @@ function tableTennisMotion(){
  document.head.append(css);const ui=document.createElement('div');ui.id='ttUI';ui.innerHTML='<div id="ttMatch"></div><div id="ttShot"></div><div id="ttServeDock"><button id="ttStart">開始發球</button><div id="ttMeter" hidden><div id="ttMeterLabel"></div><div id="ttTrack"><div id="ttZone"></div><div id="ttNeedle"></div></div><div id="ttQuality"></div></div></div><div id="ttHint" hidden>滑動控拍 · 雙指上下滑動／縮放走位</div>'; $('game').append(ui);
  Object.assign($('message').style,{top:'auto',bottom:'max(96px, calc(env(safe-area-inset-bottom) + 75px))',maxWidth:'74%',fontSize:'11px',pointerEvents:'none'});
  const serveDock=$('ttServeDock'),startServe=$('ttStart'),meter=$('ttMeter'),meterLabel=$('ttMeterLabel'),zone=$('ttZone'),needle=$('ttNeedle'),quality=$('ttQuality'),hint=$('ttHint'),shotBadge=$('ttShot');
- let timingAge=0,timingTarget=.5,timingWidth=.1,timingDuration=1.4,tossQuality=1,hitTarget=.35,hitWidth=.065,hitEnd=.6,shotFlash=0,touchDepth=null,polarR=1.56,polarAngle=0;
+ const SERVICE_SLOW=.40;let serviceFollow=0,serviceHand=0,serviceBatAt=V(),serviceBatRot=V();let timingAge=0,timingTarget=.5,timingWidth=.1,timingDuration=2.9,tossQuality=1,hitTarget=.35,hitWidth=.065,hitEnd=.6,shotFlash=0,touchDepth=null,polarR=1.56,polarAngle=0;
  const touches=new Map();let touchMid=null;
  // Court-local polar coordinates centered on the middle of the net.
  const polarGuide=new T.Group();moving.add(polarGuide);const guideMat=new T.MeshBasicMaterial({color:0xd7edff,transparent:true,opacity:.10,depthWrite:false,side:T.DoubleSide});
@@ -540,9 +548,9 @@ function tableTennisMotion(){
  const target=clamp(-Math.tan(polarAngle)*.74+dx/(w*.32)*.45,-1,1);
  return makeShot(kind,target,spin,speed)}
  function showShot(kind){shotBadge.textContent=(kind==='fore'?'FOREHAND · 正手':'BACKHAND · 反手');shotFlash=.75;shotBadge.style.opacity='1'}
- function startTiming(){if(phase!=='ready'||server!==1)return;unlock();phase='serveTiming';timingAge=0;timingDuration=rand(1.25,1.75);timingTarget=rand(.20,.80);timingWidth=.13;tossQuality=1;status('SERVICE','第一階段 · 在綠色區域點擊拋球')}
+ function startTiming(){if(phase!=='ready'||server!==1)return;unlock();phase='serveTiming';timingAge=0;timingDuration=rand(2.65,3.25);timingTarget=rand(.28,.80);timingWidth=.20;serviceFollow=0;serviceHand=0;tossQuality=1;status('SERVICE','第一階段 · 在綠色區域點擊拋球')}
  function lockToss(){if(phase!=='serveTiming')return;const pos=clamp(timingAge/timingDuration,0,1),error=Math.abs(pos-timingTarget);tossQuality=clamp(1-error*2.0,.40,1);toss();sound(error<=timingWidth/2?830:360,.045)}
- function timingUI(){const own=server===1&&!finished;serveDock.hidden=!(own&&['ready','serveTiming','toss'].includes(phase));startServe.hidden=phase!=='ready';meter.hidden=!['serveTiming','toss'].includes(phase);meter.classList.toggle('tap',phase==='serveTiming');hint.hidden=phase!=='flight';polarGuide.visible=phase==='flight';if(phase==='serveTiming'){meterLabel.textContent='01 / 拋球最佳時機 · 點擊';zone.style.left=(timingTarget-timingWidth/2)*100+'%';zone.style.width=timingWidth*100+'%';needle.style.left=clamp(timingAge/timingDuration,0,1)*100+'%';quality.textContent='在綠色區域點一下'}else if(phase==='toss'&&own){meterLabel.textContent='02 / 擊球最佳時機 · 滑動揮拍';zone.style.left=(hitTarget-hitWidth)/hitEnd*100+'%';zone.style.width=hitWidth*2/hitEnd*100+'%';needle.style.left=clamp(tossAge/hitEnd,0,1)*100+'%';quality.textContent='拋球 '+Math.round(tossQuality*100)+'% · 綠區揮拍'}}
+ function timingUI(){const own=server===1&&!finished;serveDock.hidden=!(own&&['ready','serveTiming','toss'].includes(phase));startServe.hidden=phase!=='ready';meter.hidden=!['serveTiming','toss'].includes(phase);meter.classList.toggle('tap',phase==='serveTiming');hint.hidden=phase!=='flight';polarGuide.visible=phase==='flight';if(phase==='serveTiming'){meterLabel.textContent='01 / 拋球最佳時機 · 點擊';zone.style.left=(timingTarget-timingWidth/2)*100+'%';zone.style.width=timingWidth*100+'%';needle.style.left=clamp(timingAge/timingDuration,0,1)*100+'%';quality.textContent='在綠色區域點一下'}else if(phase==='toss'&&own){meterLabel.textContent='02 / 等待下降 · 綠區揮拍';zone.style.left=(hitTarget-hitWidth)/hitEnd*100+'%';zone.style.width=hitWidth*2/hitEnd*100+'%';needle.style.left=clamp(tossAge/hitEnd,0,1)*100+'%';quality.textContent='拋球 '+Math.round(tossQuality*100)+'% · 慢動作揮拍'}}
  startServe.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();startTiming()});
  meter.addEventListener('pointerdown',e=>{if(phase==='serveTiming'){e.preventDefault();e.stopPropagation();lockToss()}});
  let points=[0,0],games=[0,0],gameNo=1,firstServer=Math.random()<.5?1:-1,server=firstServer,phase='loading',delay=0,tossAge=0,tossY=0,tossV=0,lastHit=0,bounces=[0,0],isServe=false,netTouch=false,rally=0,vel=V(),omega=V(),playerX=0,playerZ=1.72,padX=0,padY=1.03,aiX=0,aiZ=-1.72,aiY=1.03,gesture=null,pending=null,swingAge=0,aiSwing=0,sim=0,acc=0,audio=null,stroke='fore',aiStroke='fore',gameClock=0,expedite=false,receiverReturns=0,endChanged=false,pointWasGame=false;
@@ -562,14 +570,14 @@ function tableTennisMotion(){
  function unlock(){try{audio??=new (window.AudioContext||window.webkitAudioContext)();if(audio.state==='suspended')audio.resume().catch(()=>{})}catch{}}
  function status(event,msg){hud(points.join(' : '),gameNo,event,msg);arena.updateScore(points.join(' : '),gameNo,event);$('ttMatch').textContent='局數 '+games.join(' : ')+' · '+(server===1?'YOU SERVE':'AI SERVE')+(expedite?' · EXPEDITE':'')+(endChanged?' · 已換邊':'')+(doubles?' · '+playerLabel(order[serveIndex])+' 發 / '+playerLabel(order[(serveIndex+1)%4])+' 接 · '+playerLabel(active[1])+' 操作':'')}
  function chooseServer(){const total=points[0]+points[1];if(doubles){if(expedite||total>=20||total%2===0)serveIndex=(serveIndex+1)%4;server=team(order[serveIndex]);setupOrder()}else server=expedite?-server:firstServer*((total>=20?total-20:Math.floor(total/2))%2===0?1:-1)}
- function prep(){if(doubles){setupOrder();if(server===1){playerX=.34;playerZ=1.72;padX=0;padY=1.03}else{aiX=-.34;aiZ=-1.72}}coverFault=false;phase='ready';delay=server===-1?.95:0;tossAge=0;pending=null;lastHit=0;rally=0;netTouch=false;receiverReturns=0;vel.set(0,0,0);omega.set(0,0,0);ball.position.set(server===1?playerX:aiX,H+.24,server===1?Math.max(half+.08,playerZ-.10):Math.min(-half-.08,aiZ+.10));ball.visible=true;syncPolar();timingAge=0;status('SERVICE',server===1?'開始發球 · 兩階段時機':'對手發球 · 滑動接球')}
+ function prep(){serviceFollow=0;serviceHand=0;if(doubles){setupOrder();if(server===1){playerX=.34;playerZ=1.72;padX=0;padY=1.03}else{aiX=-.34;aiZ=-1.72}}coverFault=false;phase='ready';delay=server===-1?.95:0;tossAge=0;pending=null;lastHit=0;rally=0;netTouch=false;receiverReturns=0;vel.set(0,0,0);omega.set(0,0,0);ball.position.set(server===1?playerX:aiX,H+.24,server===1?Math.max(half+.08,playerZ-.10):Math.min(-half-.08,aiZ+.10));ball.visible=true;syncPolar();timingAge=0;status('SERVICE',server===1?'開始發球 · 兩階段時機':'對手發球 · 滑動接球')}
  function point(winner,why){if(phase==='point'||finished)return;points[sideIndex(winner)]++;phase='point';delay=1.05;pending=null;pointWasGame=false;sound(winner===1?720:180,.035);
  const switchNow=gameNo===3&&!endChanged&&Math.max(...points)>=5;if(switchNow){endChanged=true;changeEnds();why+=' · 決勝局換邊'}
  if(Math.max(...points)>=11&&Math.abs(points[0]-points[1])>=2){games[sideIndex(winner)]++;status(winner===1?'GAME WON':'GAME LOST',why+' · '+points.join(' : '));if(games[sideIndex(winner)]>=2){finish(games.join(' : '),'三局兩勝 · 最後一局 '+points.join(' : ')+' · '+(winner===1?'勝利':'落敗'),winner===1);return}pointWasGame=true;delay=1.9;return}
  chooseServer();if(switchNow&&doubles){rotateReceive();setupOrder()}status(winner===1?'POINT!':'AI POINT',why)}
  function letServe(){phase='point';delay=.9;pending=null;pointWasGame=false;status('LET','發球擦網後合法落桌 · 原發球者重發');sound(430,.025)}
  function nextGame(){gameNo++;changeEnds();points=[0,0];firstServer=-firstServer;server=firstServer;if(doubles){order=[order[1],order[0],order[3],order[2]];if(team(order[0])!==firstServer)order=[order[1],order[0],order[3],order[2]];serveIndex=0;setupOrder()}gameClock=0;receiverReturns=0;endChanged=false;pointWasGame=false;playerX=aiX=padX=0;playerZ=1.72;aiZ=-1.72;padY=1.03;prep();status('CHANGE ENDS','交換場地與首發球者 · 第 '+gameNo+' 局')}
- function toss(){if(!['ready','serveTiming'].includes(phase))return;phase='toss';tossAge=0;pending=null;tossY=H+.24;tossV=server===1?2.45+rand(.0,.50)*tossQuality:2.35;hitEnd=2*tossV/G+.025;hitWidth=.055+.018*tossQuality;hitTarget=tossV/G+hitWidth+rand(.010,.075);if(server===1){padY=H+N+.18;syncPolar()}ball.position.set(server===1?playerX:aiX,tossY,server===1?Math.max(half+.08,playerZ-.10):Math.min(-half-.08,aiZ+.10));vel.set(0,tossV,0);omega.set(0,0,0);status('TOSS',server===1?'第二階段 · 綠區滑動揮拍':'對手拋球')}
+ function toss(){if(!['ready','serveTiming'].includes(phase))return;phase='toss';tossAge=0;pending=null;tossY=H+.24;tossV=server===1?2.45+rand(.0,.50)*tossQuality:2.35;hitEnd=2*tossV/G+.025;hitWidth=.082+.018*tossQuality;hitTarget=tossV/G+hitWidth+rand(.012,.055);serviceHand=0;if(server===1){padY=H+N+.18;syncPolar()}ball.position.set(server===1?playerX:aiX,tossY,server===1?Math.max(half+.08,playerZ-.10):Math.min(-half-.08,aiZ+.10));vel.set(0,tossV,0);omega.set(0,0,0);status('TOSS',server===1?'第二階段 · 綠區滑動揮拍':'對手拋球')}
  // Predict with the same force model used by the actual ball; prediction only
  // selects a launch impulse, never controls the position after contact.
  function predict(start,v0,w0,maxB=1){const p=start.clone(),v=v0.clone(),w=w0.clone(),hits=[];let net=Infinity;for(let k=0;k<350;k++){const o=p.clone();advance(p,v,w,1/240);if(o.z*p.z<=0){let t=o.z/(o.z-p.z||1);net=Math.min(net,T.MathUtils.lerp(o.y,p.y,t))}if(o.y>=H+R&&p.y<=H+R&&v.y<0){let t=(o.y-H-R)/(o.y-p.y||1);hits.push(V(T.MathUtils.lerp(o.x,p.x,t),H+R,T.MathUtils.lerp(o.z,p.z,t)));if(hits.length>=maxB)break;p.y=H+R+.0002;rebound(v,w)}if(p.y<.02||Math.abs(p.z)>8)break}return {hits,net}}
@@ -600,7 +608,7 @@ function tableTennisMotion(){
  if(doubles&&team(order[hitIndex])!==side){point(-side,'雙打擊球順序錯誤');return}if(serve&&coverFault){point(-side,'發球遮蔽 · 球或自由手遮擋視線');return}if(serve&&(tossAge<tossV/G||side*p.z<=half||p.y<H||tossV*tossV/(2*G)<.16)){point(-side,'發球犯規 · 未在下降時於端線後擊球');return}
  const impulse=launch(side,serve,shot);if(!impulse){point(-side,'擊球失誤');return}
  vel.copy(impulse.v);omega.copy(impulse.w);lastHit=side;bounces=[0,0];isServe=serve;netTouch=false;phase='flight';rally++;pending=null;advanceHitter();
- if(side===1){stroke=shot.kind||'fore';swingAge=.32}else{aiStroke=shot.kind||'fore';aiSwing=.32}
+ if(side===1){stroke=shot.kind||'fore';swingAge=.32;if(serve){serviceFollow=.58;serviceBatAt.copy(p);serviceBatRot.set(-.10,polarAngle,-.28)}}else{aiStroke=shot.kind||'fore';aiSwing=.32}
  if(expedite&&side!==server&&!serve)receiverReturns++;
  status(serve?'SERVE':shot.kind==='back'?'BACKHAND':shot.kind==='slice'?'SLICE':shot.kind==='top'?'TOPSPIN':'FOREHAND','第 '+rally+' 拍');sound(530+shot.speed*220,.06);
  }
@@ -630,7 +638,7 @@ function tableTennisMotion(){
  for(const t of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(t,end);
  addEventListener('blur',()=>{touches.clear();gesture=null;touchDepth=null;touchMid=null});
  function bodyCenter(side){return side===1?V(playerX,1.18,playerZ+.36):V(aiX,1.18,aiZ-.36)}
- function freeHand(side){if(side===1){if(['ready','serveTiming'].includes(phase)&&server===1&&!freeReach)return ball.position.clone().add(V(0,-R-.025,0));return V(playerX-.25+(freeReach?padX*.65:0),freeReach?H+.025:H+.30,playerZ+(freeReach?-.36:.17))}return V(aiX+.29,H+.33,aiZ-.20)}
+ function freeHand(side){if(side===1){if(['ready','serveTiming'].includes(phase)&&server===1&&!freeReach)return ball.position.clone().add(V(0,-R-.025,0));if(phase==='toss'&&server===1){const f=ease(tossAge/.16);return V(ball.position.x-.30*f,tossY-R-.025+.16*Math.sin(Math.PI*f),ball.position.z+.16*f)}return V(playerX-.25+(freeReach?padX*.65:0),freeReach?H+.025:H+.30,playerZ+(freeReach?-.36:.17))}return V(aiX+.29,H+.33,aiZ-.20)}
  function passiveCenter(side){const x=side===1?playerX:aiX;return V(x>=0?-1.25:1.25,1.0,side*2.15)}
  function occludedServe(p,side){const eye=V(side===1?aiX:playerX,1.55,-side*1.90),d=eye.clone().sub(p);const dd=d.lengthSq();const centers=[bodyCenter(side)];if(doubles)centers.push(passiveCenter(side));return centers.some(o=>{const t=clamp(o.clone().sub(p).dot(d)/dd,0,1),q=p.clone().addScaledVector(d,t);return t>.04&&t<.96&&Math.abs(q.x-o.x)<.17&&Math.abs(q.z-o.z)<.15&&Math.abs(q.y-o.y)<.35})}
  function netContact(p,r){return Math.abs(p.z)<r+.008&&Math.abs(p.x)<limit+.04+r&&p.y+r>H&&p.y-r<H+N}
@@ -680,7 +688,7 @@ function tableTennisMotion(){
  }
  let danceAvatar=null,avatarName='',previousAI=0,previousAZ=-1.72,avatarClock=0;
  status('MATCH UP','正在抽選 ORCHID 舞者…');
- async function loadOpponent(){try{const mod=await import('../ball/dance-avatars.js?v=tt-grip3');let prior='';try{prior=localStorage.getItem('orSportTTLastOpponent')||''}catch{}const options=mod.danceRoster.filter(x=>x.id!==prior);const pool=options.length?options:mod.danceRoster;const shuffled=[...pool];for(let i=shuffled.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[shuffled[i],shuffled[j]]=[shuffled[j],shuffled[i]]}for(const entry of shuffled){try{const candidate=mod.createDanceAvatar(entry.id);danceAvatar=candidate;avatarName=entry.name;moving.add(candidate.visual);candidate.visual.position.set(0,0,-2.03);opponent.visible=false;try{localStorage.setItem('orSportTTLastOpponent',entry.id)}catch{}break}catch(err){console.warn('Dance opponent unavailable',entry.id,err)}}if(!danceAvatar)throw Error('No dance opponent could be constructed');
+ async function loadOpponent(){try{const mod=await import('../ball/dance-avatars.js?v=tt-serve34');let prior='';try{prior=localStorage.getItem('orSportTTLastOpponent')||''}catch{}const options=mod.danceRoster.filter(x=>x.id!==prior);const pool=options.length?options:mod.danceRoster;const shuffled=[...pool];for(let i=shuffled.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[shuffled[i],shuffled[j]]=[shuffled[j],shuffled[i]]}for(const entry of shuffled){try{const candidate=mod.createDanceAvatar(entry.id);danceAvatar=candidate;avatarName=entry.name;moving.add(candidate.visual);candidate.visual.position.set(0,0,-2.03);opponent.visible=false;try{localStorage.setItem('orSportTTLastOpponent',entry.id)}catch{}break}catch(err){console.warn('Dance opponent unavailable',entry.id,err)}}if(!danceAvatar)throw Error('No dance opponent could be constructed');
  if(doubles){const available=shuffled.filter(e=>e.name!==avatarName);for(const side of [1,-1]){for(const entry of available){try{const candidate=mod.createDanceAvatar(entry.id);passive[side]=candidate;moving.add(candidate.visual);candidate.visual.rotation.y=side===1?Math.PI:0;available.splice(available.indexOf(entry),1);break}catch(e){console.warn('partner model',e)}}}for(const entry of available){try{reserveHuman=mod.createDanceAvatar(entry.id);moving.add(reserveHuman.visual);reserveHuman.visual.rotation.y=Math.PI;reserveHuman.visual.visible=false;break}catch(e){console.warn('reserve player',e)}}}
  $('gameKicker').textContent='ORCHID × OR-SPORT / VS '+avatarName;}catch(e){console.warn('Dance crossover unavailable',e);$('gameKicker').textContent='OR-SPORT / AI OPPONENT';}finally{prep()}}
  loadOpponent();
@@ -694,18 +702,33 @@ function tableTennisMotion(){
  swingAge=Math.max(0,swingAge-dt);aiSwing=Math.max(0,aiSwing-dt);const sw=Math.sin(swingAge/.32*Math.PI),as=Math.sin(aiSwing/.32*Math.PI);
  const q=contact(1),aq=contact(-1),sg=(swingAge>0?stroke:autoKind())==='back'?-1:1,ag=aiStroke==='back'?-1:1;
  bat.position.copy(q).add(V(sg*.14*sw,stroke==='top'?.13*sw:stroke==='slice'?-.11*sw:0,-.17*sw));bat.rotation.set(-.14-sw*.66,polarAngle+sg*sw*.83,-.16+sg*sw*.42);
+ const ownPrep=server===1&&['ready','serveTiming','toss'].includes(phase);
+ if(ownPrep){const progress=phase==='serveTiming'?ease(timingAge/.65):phase==='toss'?ease(tossAge/Math.max(.01,hitTarget-hitWidth)):0;
+  if(phase==='toss'){const approach=ease((tossAge-(hitTarget-hitWidth-.095))/.095);
+   bat.position.set(q.x+.32*(1-approach),q.y+.06+.10*progress+.03*approach,q.z+.23*(1-approach));
+   bat.position.lerp(p,approach);bat.rotation.set(-.32+.22*approach,polarAngle+.78*(1-approach),-.48+.20*approach);
+  }else{bat.position.set(q.x+.17+.16*progress,q.y+.06,q.z+.18+.14*progress);bat.rotation.set(-.30,polarAngle+.45+.38*progress,-.52)}
+ }else if(serviceFollow>0){const t=1-serviceFollow/.58,u=ease(t);bat.position.copy(serviceBatAt).add(V(.27*u,.17*Math.sin(Math.PI*u*.8),-.26*u));bat.rotation.set(-.10-.72*u,serviceBatRot.y+.92*u,serviceBatRot.z+.38*u);serviceFollow=Math.max(0,serviceFollow-dt)}
+ 
  op.position.copy(aq).add(V(ag*.08*as,0,.12*as));op.rotation.set(.12+as*.55,Math.PI-ag*as*.85,.20-ag*as*.35);
  opponent.position.set(aiX*.93,0,aiZ-.44);torso.rotation.z=-aiX*.14;setArm(op.position.x,op.position.y,op.position.z);
- if(danceAvatar){avatarClock+=dt;const speed=(aiX-previousAI)/Math.max(dt,.001),speedZ=(aiZ-previousAZ)/Math.max(dt,.001);danceAvatar.visual.position.set(aiX*.93,0,aiZ-.36);danceAvatar.update({motionX:speed,motionZ:speedZ,act:0,jump:0,tableTennis:{swing:aiSwing>0?1-aiSwing/.32:0,backhand:aiStroke==='back',serve:server===-1&&(phase==='ready'||phase==='toss')}},avatarClock);danceAvatar.grip(op.position);moving.worldToLocal(op.position);op.position.add(V(.015,.12,.025));}
+ if(danceAvatar){avatarClock+=dt;const speed=(aiX-previousAI)/Math.max(dt,.001),speedZ=(aiZ-previousAZ)/Math.max(dt,.001);danceAvatar.visual.position.set(aiX*.93,0,aiZ-.36);danceAvatar.update({motionX:speed,motionZ:speedZ,act:0,jump:0,tableTennis:{swing:aiSwing>0?1-aiSwing/.32:0,backhand:aiStroke==='back',serve:server===-1&&(phase==='ready'||phase==='toss'),serveStage:server===-1?(phase==='ready'?'ready':phase==='toss'?(tossAge<tossV/G?'rise':'fall'):aiSwing>0&&isServe?'follow':null):null,serveProgress:phase==='ready'?1-clamp(delay/.95,0,1):clamp(tossAge/Math.max(.01,tossV/G),0,2)}},avatarClock);danceAvatar.grip(op.position);moving.worldToLocal(op.position);op.position.add(V(.015,.12,.025));}
  previousAI=aiX;previousAZ=aiZ;
- const b=bodyCenter(1),h=freeHand(1);humanBody.position.set(b.x,0,b.z);humanHand.position.copy(h);const shoulder=V(b.x-.17,1.38,b.z),armDir=h.clone().sub(shoulder);humanArm.position.copy(shoulder).add(h).multiplyScalar(.5);humanArm.scale.y=armDir.length();humanArm.quaternion.setFromUnitVectors(V(0,1,0),armDir.normalize());
- // Own first-person body is hidden from the camera, but the free hand is visible.
- humanBody.visible=false;humanHand.visible=freeReach||['ready','serveTiming'].includes(phase)&&server===1;humanArm.visible=humanHand.visible;
+ const b=bodyCenter(1),h=freeHand(1);humanBody.position.set(b.x,0,b.z);humanHand.position.copy(h);humanHand.scale.set(1.05,.47,1.15);leftFingers.position.copy(h);
+ const lShoulder=V(b.x-.23,1.29,b.z+.09),lElbow=V(b.x-.38,Math.min(1.04,h.y-.09),b.z-.10);
+ limbPose(leftUpper,lShoulder,lElbow);limbPose(humanArm,lElbow,h);
+ const grip=V(0,-.123*bat.scale.y,0).applyQuaternion(bat.quaternion).add(bat.position);
+ const rShoulder=V(b.x+.25,1.32,b.z+.12),rElbow=V(b.x+.43,Math.min(1.11,grip.y-.04),b.z-.08);
+ rightPalm.position.copy(grip);rightPalm.quaternion.copy(bat.quaternion);limbPose(rightUpper,rShoulder,rElbow);limbPose(rightFore,rElbow,grip);
+ // Visible first-person arm chain follows the actual handle; the body stays behind camera.
+ humanBody.visible=false;const showLeft=freeReach||ownPrep||serviceFollow>.22;
+ humanHand.visible=humanArm.visible=leftUpper.visible=leftFingers.visible=showLeft;
+ rightPalm.visible=rightUpper.visible=rightFore.visible=ownPrep||serviceFollow>0;
  if(doubles){for(const side of [1,-1]){const partnerAvatar=passive[side],pos=passiveCenter(side);if(partnerAvatar){partnerAvatar.visual.position.set(pos.x,0,pos.z);partnerAvatar.update({motionX:0,motionZ:0,act:0,jump:0,tableTennis:{swing:0,serve:false}},avatarClock);partnerAvatar.grip(passiveRacket[side].position);moving.worldToLocal(passiveRacket[side].position);passiveRacket[side].position.y+=.12;passiveRacket[side].rotation.y=side===1?0:Math.PI;}else passiveRacket[side].visible=false}}
  endAngle+=(endTarget-endAngle)*Math.min(1,dt*5);moving.rotation.y=endAngle;
 
  
- acc+=dt;while(acc>=1/240){step(1/240);acc-=1/240}
+ acc+=dt*(phase==='toss'&&server===1?SERVICE_SLOW:1);while(acc>=1/240){step(1/240);acc-=1/240}
  timingUI();
  shadow.visible=Math.abs(p.x)<limit&&Math.abs(p.z)<half;shadow.position.set(p.x,H+.014,p.z);shadow.scale.setScalar(1+Math.max(0,p.y-H)*.9);ball.rotation.x+=omega.x*dt;ball.rotation.y+=omega.y*dt;ball.rotation.z+=omega.z*dt;
  const portrait=innerHeight>innerWidth;const pos=V(playerX*.16,portrait?2.5:2.05,(portrait?4.65:3.55)+(playerZ-1.72)*.52).applyAxisAngle(V(0,1,0),endAngle),look=V(0,H+.20,-.15).applyAxisAngle(V(0,1,0),endAngle);cameraAt(pos.x,pos.y,pos.z,look.x,look.y,look.z);
