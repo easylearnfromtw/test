@@ -91,12 +91,12 @@
   },
   "view.iris-halo": {
     "file": "assets/viewmodel/iris-halo.glb",
-    "bytes": 1337732,
-    "sha256": "c0e2a7cc912151c12355dbe733387c30f74ba5290b215e2541c573e8adb543e3",
-    "triangles": 31088,
+    "bytes": 1857088,
+    "sha256": "142316c8a9ff0aeb124d814c6013ec2b5e0224f1cf5c71ded9d3de2ee8e5ba5d",
+    "triangles": 48892,
     "source": "tools/iris.py",
     "license": "project-original",
-    "commit": "93d8ab75608c5df16a0679a428feffb150b20aff"
+    "commit": "5f374984e5ec8d2684cbc3517964a9e3ccb06bc0"
   },
   "view.iris-lily": {
     "file": "assets/viewmodel/iris-lily.glb",
