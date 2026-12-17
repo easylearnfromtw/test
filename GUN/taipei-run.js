@@ -181,11 +181,11 @@ class TaipeiRun {
     for(const e of enemies){
       if(e.dead)continue;
       const d=this.distance(e);
-      if(d>128)continue;
+      if(d>128){encounters.cancel(e);continue;}
       const dx=player.x-e.x,dz=player.z-e.z;
       const sensed=d<(riding?65+Math.abs(riding.speed)*2:elapsed-lastFire<4?79:26);
       if(sensed&&player.realm.shadowUntil<elapsed)e.alert=elapsed+7;
-      if(e.alert<elapsed||this.under||player.realm.shadowUntil>elapsed)continue;
+      if(e.alert<elapsed||this.under||player.realm.shadowUntil>elapsed){encounters.cancel(e);continue;}
       let vx=dx/(d||1),vz=dz/(d||1);
       // Choose different flanking angles, separate neighbours and follow obstacle edges.
       if(d>6){
@@ -199,7 +199,7 @@ class TaipeiRun {
       }
       const run=speed[e.type]*dt/Math.max(.5,hypot(vx,vz));
       const ox=e.x,oz=e.z;
-      if(d>1.03&&!move(e,vx*run,vz*run,.26)){
+      if(!encounters.locked(e)&&d>1.03&&!move(e,vx*run,vz*run,.26)){
         const turn=e.phase>3?1:-1;
         move(e,turn*vz*run,-turn*vx*run,.26);
       }
@@ -210,8 +210,7 @@ class TaipeiRun {
         e.hp-=Math.abs(riding.speed)*3.8;riding.speed*=.95;
         if(e.hp<=0){realmKill(e);continue}
       }
-      if(d<1.6&&elapsed>e.attack&&clearLine(e.x,e.z,player.x,player.z)){
-        e.attack=elapsed+1.6;
+      if(encounters.attack(e,1.6,1.15)){
         if(riding)riding.hp=Math.max(0,riding.hp-3);
         else hurt(e.type==='husk'?11:5,e);
         if(state==='end')return;

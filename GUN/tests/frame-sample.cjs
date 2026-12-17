@@ -40,7 +40,7 @@ const {execFileSync}=require('node:child_process');
      return {submission:b-a,total:performance.now()-a,models:sceneryVisible,err:gl.getError()};
     });
     console.log(version,j,row);
-    if(row.err||version!=='city'&&row.models!==13)throw Error('Scene diverged');
+    if(row.err||version==='work'&&row.models!==14||version==='base'&&row.models!==13)throw Error('Scene diverged');
     if(j>=4)rows.push(row);
    }
    const avg=k=>rows.reduce((s,r)=>s+r[k],0)/rows.length;

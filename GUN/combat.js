@@ -40,7 +40,7 @@ const exodusCombat = (() => {
     if(best){
       realmAct('melee');
       const boost=player.realm.gear*4+(player.realm.second && player.realm.first==='近身'?12:0);
-      deal(best,Math.round((claw?43:fist?27:38)*(heavy?1.55+power*1.45:s.chain===3?1.55:1))+boost);
+      deal(best,Math.round((claw?43:fist?27:38)*(heavy?1.55+power*1.45:s.chain===3?1.55:1))+boost,heavy||s.chain===3);
       if(claw && heavy && power>=1){
         const gain=Math.min(12,100-player.health);
         player.health+=gain;
@@ -50,9 +50,10 @@ const exodusCombat = (() => {
       }
     }
   }
-  function deal(e,value){
+  function deal(e,value,interrupt=false){
     const dealt=Math.min(value,e.hp);
     e.hp-=dealt;
+    encounters.impact(e,interrupt);
     fxHitValue=dealt;fxHitUntil=elapsed+.54;hit=.22;s.impact=elapsed;
     sound(185,.11,'triangle',.12,43);
     if(e.hp<=0)realmKill(e);

@@ -62,6 +62,8 @@ function createDistrictRenderer(gl, vertex, shader, common, mobile) {
   const light = '#version 300 es\n'+world+`
   uniform sampler2D baseMap,shadowTex,microTex,asphalt,roadNormal,arm,wallMap,paving,tiles;
   uniform float artProfile,shadowOn,shadowStep,flash;
+  uniform vec4 contact[8];
+  uniform int contactCount;
   const float viewModel=0.;
   `+common+`
   // Short-range obscurance, using metric eye-relative distances instead of raw Z.
@@ -168,6 +170,9 @@ function createDistrictRenderer(gl, vertex, shader, common, mobile) {
       color*=1.-wetness*.39-water*.19;
       vec2 bump=texture(roadNormal,road).rg*2.-1.;
       n=normalize(vec3(bump.x*(.6-.57*water),1.,-bump.y*(.6-.57*water)));
+      // Shallow water breaks up the reflection in a narrow highlight at the pool edge.
+      float rim=water*(1.-water)*4.;
+      color+=vec3(.064,.077,.081)*rim*max(0.,n.y);
       mirror=(.025+water*.84+wetness*.14)*(1.-ar.g*.19)*(.16+.84*pow(1.-max(dot(V,n),0.),3.));
       specular=water*.38;
     }else if(m==4.){
@@ -194,7 +199,15 @@ function createDistrictRenderer(gl, vertex, shader, common, mobile) {
         float id=hash(floor(grid)+floor(p.xz*.1));
         float recess=smoothstep(.17,.20,f.x)*(1.-smoothstep(.80,.83,f.x))*smoothstep(.23,.26,f.y)*(1.-smoothstep(.8,.83,f.y));
         vec3 glass=mix(vec3(.046,.082,.092),vec3(.32,.41,.42),id);
+        // Vary closed blinds and recessed window frames without extra geometry.
+        float closePane=1.-smoothstep(24.,68.,d);
+        float blind=step(.57,id)*smoothstep(.46,.48,f.y+id*.21);
+        float slat=.5+.5*sin(f.y*98.);
+        glass=mix(glass,vec3(.43,.46,.44)*(.72+.28*slat),blind*closePane);
         glass*=.65+.42*f.y;
+        glass*=1.-closePane*.42*smoothstep(.68,.8,f.y);
+        float lintel=smoothstep(.19,.21,f.y)*(1.-smoothstep(.21,.23,f.y));
+        color*=1.-.37*lintel*closePane*step(.15,f.x)*step(f.x,.85);
         color=mix(color,glass,recess*(.56+.44*step(.019,abs(f.x-.51))));
         if(id>.93&&recess>.5){color=vec3(.99,.67,.34)*(.7+.3*f.y);glow=1.;}
       }
@@ -218,8 +231,10 @@ function createDistrictRenderer(gl, vertex, shader, common, mobile) {
       specular=.79;
       if(m==32.)glow=1.4;
     }else if(m==9.){
-      specular=.35;
-      color+=sky(reflect(-V,n),4.)*.11;
+      specular=.63;
+      float fresnel=pow(1.-abs(dot(n,V)),3.);
+      color+=sky(reflect(-V,n),3.)*(.09+.24*fresnel);
+      color*=.93+.14*grain.g;
     }else if(m==6.||m==14.)color*=.69+.54*noise(st*5.);
     else if(m==15.||m==16.)color*=.63+.6*noise(st*vec2(10.,1.3));
     if(glow==0.)color*=1.+grain.r*.12;
@@ -234,13 +249,28 @@ function createDistrictRenderer(gl, vertex, shader, common, mobile) {
       if(p.x< -32.)lamp.x=-lamp.x;
       lit+=color*vec3(.83,1.,.91)*max(.12,dot(n,normalize(lamp)))*2./(1.+dot(lamp,lamp));
     }
+    if(p.y<.35 && p.y>-.05 && n.y>.72 && d<42.){
+      float shade=0.;
+      for(int i=0;i<8;i++){
+        if(i>=contactCount)break;
+        vec2 delta=p.xz-contact[i].xy;
+        vec2 axes=contact[i].zw;
+        vec2 local=vec2(dot(delta,axes),dot(delta,vec2(axes.y,-axes.x)));
+        float k=dot(local*vec2(.65,1.),local*vec2(.65,1.));
+        shade=max(shade,1.-smoothstep(.01,1.,k));
+      }
+      lit*=1.-.58*shade;
+      mirror*=1.-.68*shade;
+    }
     if(glow>0.)lit=color*glow;
     if(m==7.||m==12.||m==27.)lit=mix(lit,color,.42);
     vec3 toFire=vec3(wreck.x,1.5+burst.y,wreck.y)-p;
     float firePower=(.85+.24*noise(vec2(time*8.,2.)))*max(.08,dot(normalize(toFire),n));
     lit+=vec3(1.,.28,.047)*firePower*7./(2.+dot(toFire,toFire));
     if(burst.x>=0.)lit+=vec3(1.,.41,.12)*exp(-burst.x*2.9)*107./(4.+dot(toFire,toFire));
-    lit+=flash*vec3(.25,.13,.04)/(1.+d*.04);
+    vec3 muzzle=eye+forward*.65+right*.23-up*.17;
+    vec3 delta=muzzle-p;
+    lit+=flash*vec3(1.,.52,.13)*(.12+max(0.,dot(n,normalize(delta))))*3./(1.+dot(delta,delta));
     float mist=1.-exp(-d*(.0045+rain*.004+max(0.,1.-p.y/30.)*.002));
     mist=mix(mist,1.,smoothstep(139.,226.,d)*(1.-smoothstep(10.,68.,eye.y)));
     vec3 air=mix(vec3(.84,.787,.691),vec3(.59,.69,.74),rain)*daylight;
@@ -306,14 +336,19 @@ function createDistrictRenderer(gl, vertex, shader, common, mobile) {
   void main(){
     vec4 sample0=texture(scene,uv);
     vec3 c=softened(sample0.rgb);
-    if(sample0.a>.005)c=mix(c,reflection(depthAt(uv)),sample0.a);
+    // Avoid a full ray march for barely reflective surfaces.
+    if(sample0.a>.025)c=mix(c,reflection(depthAt(uv)),sample0.a*smoothstep(.025,.055,sample0.a));
     vec3 glow=vec3(0.);
     for(int i=0;i<8;i++){
+      if(detailLevel>1.5&&i>=4)break;
       float k=float(i)*2.4;
       vec2 offset=vec2(sin(k),cos(k))*pixel*(2.+float(i)*1.65);
       glow+=max(vec3(0.),texture(scene,uv+offset).rgb-.74);
     }
-    c+=glow*.112;
+    c+=glow*(detailLevel>1.5?.19:.099);
+    // A gentle lens roll-off keeps bright signs out of the corners.
+    vec2 edge=uv*(1.-uv);
+    c*=.89+.11*smoothstep(0.,.8,16.*edge.x*edge.y);
     result=vec4(c,1.);
   }`;
   function program(vs,fs) {
@@ -354,7 +389,7 @@ function createDistrictRenderer(gl, vertex, shader, common, mobile) {
   const stats={loaded:0,failed:0,passes:0};
   const max=gl.getParameter(gl.MAX_TEXTURE_SIZE);
   const ext=gl.getExtension('EXT_texture_filter_anisotropic');
-  const filter=ext?Math.min(8,gl.getParameter(ext.MAX_TEXTURE_MAX_ANISOTROPY_EXT)):1;
+  const filter=ext?Math.min(mobile?2:4,gl.getParameter(ext.MAX_TEXTURE_MAX_ANISOTROPY_EXT)):1;
   function upload(i,source){
     const lim=Math.min(max,mobile?1024:4096);
     if(source.width>lim){
@@ -369,7 +404,7 @@ function createDistrictRenderer(gl, vertex, shader, common, mobile) {
     gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,flip);
     gl.generateMipmap(gl.TEXTURE_2D);
     gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
-    if(ext&&i<14)gl.texParameterf(gl.TEXTURE_2D,ext.TEXTURE_MAX_ANISOTROPY_EXT,filter);
+    if(ext&&(i===8||i===11||i===12))gl.texParameterf(gl.TEXTURE_2D,ext.TEXTURE_MAX_ANISOTROPY_EXT,filter);
     gl.activeTexture(gl.TEXTURE0);
   }
   const defaults=[[86,85,83],[128,128,255],[246,180,0],[130,126,121],[150,145,137],[165,159,147],[165,184,199],[132,151,163]];
@@ -418,6 +453,23 @@ function createDistrictRenderer(gl, vertex, shader, common, mobile) {
     gl.useProgram(g.program);
     gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
   }
+  const contacts=new Float32Array(32);
+  function contactShadows(u){
+    let count=0;
+    if(renderTier<2 && /** @type {HTMLSelectElement} */($('shadows')).value==='on'){
+      const add=(v,r)=>{
+        if(count>=8||!entityVisible(v.x,.6,v.z,2,40))return;
+        const i=count++*4;
+        contacts[i]=v.x;contacts[i+1]=v.z;
+        contacts[i+2]=Math.sin(v.a||0)/r;contacts[i+3]=Math.cos(v.a||0)/r;
+      };
+      for(const e of enemies)if(!e.dead)add(e,e.type==='spider'?.92:.59);
+      for(const v of vehicles)if(v!==riding)add(v,v.type==='moto'?.62:1.48);
+      for(const v of traffic)add(v,1.45);
+    }
+    gl.uniform1i(u.contactCount,count);
+    if(count)gl.uniform4fv(u['contact[0]'],contacts);
+  }
   function resolve(setCamera){
     gl.disable(gl.DEPTH_TEST);
     gl.bindVertexArray(triangle);
@@ -427,6 +479,7 @@ function createDistrictRenderer(gl, vertex, shader, common, mobile) {
       bind(5,pass===lighting?albedo:lit);
       gl.useProgram(pass.program);
       setCamera(pass.u);
+      if(pass===lighting)contactShadows(pass.u);
       gl.uniform2f(pass.u.pixel,1/width,1/height);
       gl.drawArrays(gl.TRIANGLES,0,3);
     }
