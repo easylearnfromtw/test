@@ -240,6 +240,7 @@ function bowling(){
  function floorArrow(side){const sh=new T.Shape();sh.moveTo(0,-.115);sh.lineTo(.60,-.115);sh.lineTo(.60,-.25);sh.lineTo(1.0,0);sh.lineTo(.60,.25);sh.lineTo(.60,.115);sh.lineTo(0,.115);sh.closePath();const g=new T.Group();g.position.x=side*.42;g.rotation.x=-Math.PI/2;g.scale.x=side;const edge=new T.Mesh(new T.ShapeGeometry(sh),guideOutline);edge.scale.set(1.08,1.16,1);edge.renderOrder=4;const core=new T.Mesh(new T.ShapeGeometry(sh),aimBlue);core.position.z=.012;core.renderOrder=5;g.add(edge,core);arrows.add(g);}
  floorArrow(-1);floorArrow(1);arrows.position.y=.065;
  const avatar=new T.Group();stage.add(avatar);
+ let dancePlayer=null,characterPicking=true,characterName='',danceGhostMaterials=[],danceGhost=-1;const danceGrip=V();
  const jersey=mat(0x79a8cb,.65),skin=mat(0xe4b58d),pants=mat(0x354553),shoe=mat(0xecebea,.75);
  const upper=new T.Group();avatar.add(upper);upper.position.y=.87;
  const torso=mesh(new T.CapsuleGeometry(.235,.42,5,16),jersey,0,.30,0,upper);
@@ -254,6 +255,7 @@ function bowling(){
  function armRig(g){mesh(new T.CapsuleGeometry(.073,.19,4,12),skin,0,-.16,0,g);const elbow=new T.Group();elbow.position.y=-.33;g.add(elbow);mesh(new T.CapsuleGeometry(.059,.18,4,12),skin,0,-.15,0,elbow);const hand=sphere(.076,skin,0,-.32,0,elbow);return {g,elbow,hand};}
  const ra=armRig(right),la=armRig(left);
  function pose(swing=0,walk=0,crouch=0,carry=false,lean=0){
+  if(dancePlayer){dancePlayer.update({motionX:0,motionZ:0,act:0,jump:0,bowling:{swing,walk,crouch,carry,lean,moving:Math.abs(walk)>.001}},elapsed);avatar.updateMatrixWorld(true);dancePlayer.grip(danceGrip,-1);return danceGrip;}
   upper.rotation.x=lean;upper.position.y=.87-crouch*.10;
   ra.g.rotation.set(-swing,0,-.11);ra.elbow.rotation.x=carry?1.28:.12+Math.max(0,-swing)*.12;
   if(carry){ra.g.rotation.x=.32;ra.g.rotation.z=-.28;}
@@ -324,15 +326,15 @@ function bowling(){
  let lastDirect='',lastResult='',lastPinKey='';
  function syncDirect(){
   const setup=phase==='select'||phase==='ready',armed=phase==='armed',pull=phase==='pull';
-  const key=[phase,setupStep,zoomed,selected,Math.round(station*15),(angle*5).toFixed(1),Math.round(charge*100),finished,action.disabled].join('|');
+  const key=[phase,setupStep,zoomed,selected,Math.round(station*15),(angle*5).toFixed(1),Math.round(charge*100),finished,action.disabled,characterPicking].join('|');
   if(key!==lastDirect){lastDirect=key;
-   tools.style.display=setup||armed?'flex':'none';
+   tools.style.display=!characterPicking&&(setup||armed)?'flex':'none';
    backBtn.style.display=setup&&setupStep==='angle'?'':'none';zoomBtn.style.display=setup&&setupStep==='angle'?'':'none';
    weightBtn.style.display=phase==='select'&&setupStep==='position'?'':'none';weightBtn.textContent=choices[selected].lb+' lb';
    zoomBtn.classList.toggle('active',zoomed);
    confirmBtn.textContent=armed?'‹ 返回角度':setupStep==='position'?'下一步：角度':'✓ 確認並發球';confirmBtn.disabled=finished||action.disabled;
    directHint.textContent=setup?(setupStep==='position'?'1 / 3  ·  左右滑動人物  ·  '+Math.round(station*15)+' 板':'2 / 3  ·  左右滑動調整角度  ·  '+(angle*5).toFixed(1)+'°'):armed?'3 / 3  ·  往後拉再放開發球':pull?'3 / 3  ·  放開即投球  ·  '+Math.round(charge*100)+'%':'';
-   directHint.style.display=setup||armed||pull?'block':'none';
+   directHint.style.display=!characterPicking&&(setup||armed||pull)?'block':'none';
   }
   const pinKey=pins.map(q=>q.fallen?'0':'1').join('');if(pinKey!==lastPinKey){lastPinKey=pinKey;pinIcons.forEach((el,k)=>{el.style.opacity=pins[k].fallen?'.22':'1';});}
   if(phase==='result'){const e=$('event').textContent,k=rolls.length+'|'+e;if(k!==lastResult){lastResult=k;resultMain.textContent=e==='STRIKE!'?'全倒！':e==='SPARE!'?'補中！':e==='GUTTER'?'洗溝':knocked+' 球瓶';resultSub.textContent=e==='STRIKE!'?'PERFECT':e==='SPARE!'?'SPARE':shotSpeed+' km/h';resultPop.style.display='block';resultPop.classList.remove('bowl-celebrate');void resultPop.offsetWidth;resultPop.classList.add('bowl-celebrate');}}
@@ -370,7 +372,7 @@ function bowling(){
   hud(bowlScore(rolls),frame+'/10','ROLL',feedback);sound(160,.055);
  }
  function renderPull(g){const rect=$('game').getBoundingClientRect(),x=g.x-rect.left,y=g.y-rect.top,dy=g.distance;powerFloat.style.display='block';powerFloat.style.left=x+'px';powerFloat.style.top=Math.max(46,y-20)+'px';powerFloat.textContent=Math.round(charge*100)+'% · '+(shotVelocity(charge,lockedShot?.mass??BALL_MASS)*3.6).toFixed(1)+' km/h';anchor.style.left=x+'px';anchor.style.top=y+'px';handle.style.left=x+'px';handle.style.top=(y+dy)+'px';tether.style.left=x+'px';tether.style.top=y+'px';tether.style.width=dy+'px';tether.style.transform='rotate(90deg)';handle.style.borderColor=charge>.85?'#ffd08a':'#dcfaff';}
- canvas.addEventListener('pointerdown',e=>{if((phase==='select'||phase==='ready')&&!setupDrag&&e.isPrimary&&e.button===0){e.preventDefault();setupDrag={id:e.pointerId,x:e.clientX,station,angle};try{canvas.setPointerCapture(e.pointerId);}catch{}return;}if(phase!=='armed'||gesture||!e.isPrimary||e.button!==0)return;e.preventDefault();unlock();gesture={id:e.pointerId,x:e.clientX,y:e.clientY,distance:0,range:Math.max(65,Math.min(190,canvas.clientHeight*.25,Math.max(65,canvas.clientHeight-e.clientY+canvas.getBoundingClientRect().top-20)))};phase='pull';charge=0;pullHint.style.display='none';pullOverlay.style.display='block';action.disabled=true;try{canvas.setPointerCapture(e.pointerId);}catch{}renderPull(gesture);hud(bowlScore(rolls),frame+'/10','PULL','向後拉動，距離越長力量越大');});
+ canvas.addEventListener('pointerdown',e=>{if(characterPicking)return;if((phase==='select'||phase==='ready')&&!setupDrag&&e.isPrimary&&e.button===0){e.preventDefault();setupDrag={id:e.pointerId,x:e.clientX,station,angle};try{canvas.setPointerCapture(e.pointerId);}catch{}return;}if(phase!=='armed'||gesture||!e.isPrimary||e.button!==0)return;e.preventDefault();unlock();gesture={id:e.pointerId,x:e.clientX,y:e.clientY,distance:0,range:Math.max(65,Math.min(190,canvas.clientHeight*.25,Math.max(65,canvas.clientHeight-e.clientY+canvas.getBoundingClientRect().top-20)))};phase='pull';charge=0;pullHint.style.display='none';pullOverlay.style.display='block';action.disabled=true;try{canvas.setPointerCapture(e.pointerId);}catch{}renderPull(gesture);hud(bowlScore(rolls),frame+'/10','PULL','向後拉動，距離越長力量越大');});
  function sample(e){if(setupDrag?.id===e.pointerId){const dx=(e.clientX-setupDrag.x)/Math.max(80,canvas.clientWidth*.34);if(setupStep==='position'){station=clamp(setupDrag.station+dx,-1,1);aimEl.value=Math.round(station*100);}else{angle=clamp(setupDrag.angle+dx,-1,1);angleEl.value=Math.round(angle*100);}syncDirect();return;}if(!gesture||gesture.id!==e.pointerId)return;gesture.distance=clamp(e.clientY-gesture.y,0,gesture.range);charge=gesture.distance/gesture.range;setMeter(charge);renderPull(gesture);$('message').textContent='力量 '+Math.round(charge*100)+'% · 放手發球';}
  canvas.addEventListener('pointermove',sample);
  canvas.addEventListener('pointerup',e=>{if(setupDrag?.id===e.pointerId){sample(e);setupDrag=null;return;}if(!gesture||gesture.id!==e.pointerId)return;sample(e);if(charge<.035){resetPull();return;}throwShot(charge);});
@@ -405,9 +407,36 @@ function bowling(){
  }
  const ghostMaterials=[];avatar.traverse(o=>{if(o.isMesh){o.material=o.material.clone();o.material.transparent=true;ghostMaterials.push(o.material);}});let lastGhost=null;
  rack();ready();cameraAt(-1.3,3.65,15.15,0,1.05,4.5);
+ // Choose a real shared Music Dance character before the first frame.
+ const picker=document.createElement('section');picker.setAttribute('role','dialog');picker.setAttribute('aria-modal','true');picker.setAttribute('aria-label','選擇保齡球角色');
+ Object.assign(picker.style,{position:'absolute',inset:'0',zIndex:'25',background:'linear-gradient(145deg,#0c1e36ef,#223c51e8)',display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',padding:'max(14px,env(safe-area-inset-top)) 12px max(14px,env(safe-area-inset-bottom))',boxSizing:'border-box',color:'#fff',touchAction:'pan-y'});gameRoot.append(picker);
+ const panel=document.createElement('div');Object.assign(panel.style,{width:'min(730px,100%)',maxHeight:'100%',minHeight:'0',display:'flex',flexDirection:'column',gap:'9px',background:'#e3f1ff0b',border:'1px solid #c5e7ff35',borderRadius:'24px',padding:'14px',boxSizing:'border-box',backdropFilter:'blur(15px)'});picker.append(panel);
+ const eyebrow=document.createElement('div');eyebrow.textContent='ORCHID MUSIC DANCE × OR-SPORT';Object.assign(eyebrow.style,{fontSize:'10px',fontWeight:'800',letterSpacing:'1.8px',color:'#a8d9ed'});panel.append(eyebrow);
+ const title=document.createElement('div');title.textContent='選擇你的角色';Object.assign(title.style,{fontSize:'23px',fontWeight:'850',lineHeight:'1.15'});panel.append(title);
+ const sub=document.createElement('div');sub.textContent='載入 Music Dance 角色中…';Object.assign(sub.style,{fontSize:'12px',color:'#bbd2e2'});panel.append(sub);
+ const rosterGrid=document.createElement('div');Object.assign(rosterGrid.style,{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(76px,1fr))',gap:'7px',overflowY:'auto',minHeight:'0',overscrollBehavior:'contain',touchAction:'pan-y'});panel.append(rosterGrid);
+ const startBtn=document.createElement('button');startBtn.type='button';startBtn.textContent='開始比賽';startBtn.disabled=true;Object.assign(startBtn.style,{background:'#c2f1dd',color:'#123b38',border:'0',borderRadius:'13px',minHeight:'44px',fontWeight:'850',fontSize:'14px',flexShrink:'0'});panel.append(startBtn);
+ let chosenCharacter='',danceModule=null;const buttons=new Map();
+ function setChoice(entry){chosenCharacter=entry.id;characterName=entry.name;buttons.forEach((btn,id)=>{const active=id===entry.id;btn.setAttribute('aria-pressed',String(active));btn.style.borderColor=active?'#96f4dc':'#d6eaff26';btn.style.background=active?'#6bd4c22c':'#e6f2ff09';});sub.textContent='已選擇 · '+entry.name;startBtn.disabled=false;startBtn.textContent='以 '+entry.name+' 開始';}
+ async function loadCharacters(){try{
+  danceModule=await import('../ball/dance-avatars.js?v=bowling-rig-1');let remembered='';try{remembered=localStorage.getItem('orSportBowlingCharacter')||'';}catch{}
+  for(const entry of danceModule.danceRoster){const btn=document.createElement('button');btn.type='button';btn.setAttribute('aria-label',entry.name);Object.assign(btn.style,{display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',gap:'4px',padding:'5px',background:'#e6f2ff09',border:'1px solid #d6eaff26',borderRadius:'12px',color:'#f4faff',minWidth:'0',minHeight:'80px',touchAction:'pan-y'});const pic=document.createElement('div');Object.assign(pic.style,{height:'48px',width:'100%',display:'grid',placeItems:'center',overflow:'hidden',borderRadius:'8px',background:'#192e44'});if(entry.portrait){const img=document.createElement('img');img.src='../dance%20music/'+encodeURIComponent(entry.portrait);img.alt='';img.loading='lazy';Object.assign(img.style,{width:'100%',height:'100%',objectFit:'contain'});img.onerror=()=>{img.remove();pic.textContent=entry.name.slice(0,1);};pic.append(img);}else{pic.textContent=entry.name.slice(0,1);pic.style.fontSize='24px';pic.style.fontWeight='800';}btn.append(pic);const label=document.createElement('span');label.textContent=entry.name;Object.assign(label.style,{fontSize:'11px',fontWeight:'700',textAlign:'center',lineHeight:'1.1',overflowWrap:'anywhere'});btn.append(label);btn.onclick=()=>setChoice(entry);rosterGrid.append(btn);buttons.set(entry.id,btn);}
+  const entry=danceModule.danceRoster.find(e=>e.id===remembered)||danceModule.danceRoster[0];if(!entry)throw Error('角色名單為空');setChoice(entry);
+ }catch(err){console.warn('Bowling character library',err);sub.textContent='角色載入失敗，請檢查網路後重新開始。';startBtn.disabled=true;}}
+ startBtn.onclick=()=>{if(!danceModule||!chosenCharacter)return;startBtn.disabled=true;try{
+  const candidate=danceModule.createDanceAvatar(chosenCharacter);if(!candidate?.visual)throw Error('角色模型未建立');
+  const old=[...avatar.children];for(const node of old)node.visible=false;
+  candidate.visual.rotation.y=Math.PI;avatar.add(candidate.visual);dancePlayer=candidate;
+  const cloned=new Map();danceGhostMaterials=[];candidate.visual.traverse(o=>{if(!o.isMesh)return;const clone=m=>{if(!cloned.has(m)){const x=m.clone();cloned.set(m,x);danceGhostMaterials.push({m:x,opacity:x.opacity,transparent:x.transparent,depthWrite:x.depthWrite});}return cloned.get(m);};o.material=Array.isArray(o.material)?o.material.map(clone):clone(o.material);});
+  try{localStorage.setItem('orSportBowlingCharacter',chosenCharacter);}catch{}
+  characterPicking=false;picker.remove();playerTag.textContent=characterName+' / 01';$('gameKicker').textContent='ORCHID × OR-SPORT / '+characterName;ready();pose();syncDirect();
+ }catch(err){console.error('Bowling avatar creation failed',err);sub.textContent='此角色暫時無法載入，請選擇其他角色。';startBtn.disabled=false;}};
+ loadCharacters();
+
  let target=V(0,1.05,4.5),camPos=V();
  const smooth=x=>x*x*(3-2*x),lerp=T.MathUtils.lerp;
- return {action(){if(phase==='select'||phase==='ready'){setupDrag=null;if(setupStep==='position'){setupStep='angle';syncDirect();hud(bowlScore(rolls),frame+'/10','ANGLE','左右滑動調整出球角度');}else if(phase==='select')pick();else armSlingshot();}else if(phase==='armed'){lockedShot=null;aiming();}},update(dt){
+ return {action(){if(characterPicking)return;if(phase==='select'||phase==='ready'){setupDrag=null;if(setupStep==='position'){setupStep='angle';syncDirect();hud(bowlScore(rolls),frame+'/10','ANGLE','左右滑動調整出球角度');}else if(phase==='select')pick();else armSlingshot();}else if(phase==='armed'){lockedShot=null;aiming();}},update(dt){
+  if(characterPicking){syncDirect();return;}
   flowAge+=dt;
   if(phase==='select'){
    avatar.visible=true;avatar.position.x=lerp(avatar.position.x,station*1.24-.36,Math.min(1,dt*12));avatar.position.z=startZ;avatar.rotation.y=0;pose(0,0,0,false);guide.visible=true;
@@ -440,6 +469,7 @@ function bowling(){
   camPos.set(cx,cy,cz);camera.position.lerp(camPos,Math.min(1,dt*5));target.lerp(V(tx,ty,tz),Math.min(1,dt*5));camera.lookAt(target);
   if(phase==='roll'){traceTime+=dt;if(traceTime>=.055){traceTime=0;shotTrace.push([ball.position.x,ball.position.z]);if(shotTrace.length>160)shotTrace.shift();}}
   const ghost=(phase==='select'||phase==='ready')?(setupStep==='angle'?.27:.55):1;if(ghost!==lastGhost){lastGhost=ghost;for(const m of ghostMaterials){m.opacity=ghost;m.depthWrite=ghost===1;m.needsUpdate=true;}}
+  if(dancePlayer&&ghost!==danceGhost){danceGhost=ghost;for(const a of danceGhostMaterials){a.m.opacity=a.opacity*ghost;a.m.transparent=a.transparent||ghost<1;a.m.depthWrite=a.depthWrite&&ghost===1;a.m.needsUpdate=true;}}
   syncDirect();
   championship.update(frame+'/10',$('score').textContent,$('event').textContent,frames,pins.map(q=>!q.fallen),shotSpeed,shotTrace);
  }};
