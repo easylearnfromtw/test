@@ -721,36 +721,76 @@ function propHandFrame(axis,grip,anchor,side,reverse){
  const y=handNorm(handCross(z,x)),mirror=side<0?-1:1;
  return {basis:[...x,...y,...z],flip:[1,1,mirror],rot:(a,b,c)=>x.map((v,i)=>v*a+y[i]*b+z[i]*c*mirror)};
 }
+
+// Two rigid skeletal links in viewmodel space. Only the wrist and elbow can articulate.
+// A hidden shoulder proxy may translate if a legacy authored grip is outside the reach envelope;
+// the visible forearm and upper arm never stretch to accommodate it.
+function solveHumanArm(wrist,side,anchor){
+ const add=(a,b,s=1)=>a.map((v,i)=>v+b[i]*s);
+ const sub=(a,b)=>a.map((v,i)=>v-b[i]);
+ const upper=.315,fore=.285,limMax=upper+fore-.009,limMin=Math.sqrt(upper*upper+fore*fore+2*upper*fore*Math.cos(145*Math.PI/180));
+ let shoulder=[side*.25,-.43,.27];
+ if(anchor)shoulder[1]+=Math.min(0,anchor[1]+.64)*.65;
+ let delta=sub(wrist,shoulder),d=Math.hypot(...delta),dir=handNorm(delta,[0,0,1]);
+ const reach=clamp(d,limMin,limMax);
+ if(Math.abs(reach-d)>1e-7)shoulder=add(wrist,dir,-reach);
+ d=reach;
+ const along=(upper*upper-fore*fore+d*d)/(2*d);
+ const height=Math.sqrt(Math.max(0,upper*upper-along*along));
+ const pole=[side*.85,-.85,-.24],perp=handNorm(add(pole,dir,-handDot(pole,dir)),handNorm(handCross(dir,[0,1,0]),[side,0,0]));
+ const elbow=add(add(shoulder,dir,along),perp,height);
+ return {wrist,elbow,shoulder,fore,upper};
+}
 function humanHandPose(side,x,y,z,opts,model){
  const {open=false,bank=0,turn=0,size=1,socket=false,reverse=false,reach=[side*.13,-.26,-.39],anchor=null,axis=null}=opts;
- const b=humanHandBounds[open?'open':'grip'],scale=size*(open?.91:1.05),frame=axis&&anchor?propHandFrame(axis,[x,y,z],anchor,side,reverse):handFrame(-Math.PI/2+turn,bank,side,reverse),join=model?.handJoin||b;
- const localSocket=socket&&!open?[.062,.037,0]:[0,.046,0],offset=frame.rot(...localSocket).map(v=>v*scale);
+ const b=humanHandBounds[open?'open':'grip'],scale=size*(open?.91:1.05),join=model?.handJoin||b;
+ const localSocket=socket&&!open?[.062,.037,0]:[0,.046,0];
+ let frame=axis&&anchor?propHandFrame(axis,[x,y,z],anchor,side,reverse):handFrame(-Math.PI/2+turn,bank,side,reverse);
+ // Refit the cosmetic palm to the elbow direction, rather than aiming it at an arbitrary screen anchor.
+ if(axis&&anchor)for(let i=0;i<3;i++){
+  const local=[join.edge+.00035-localSocket[0],join.center[0]-localSocket[1],join.center[1]-localSocket[2]];
+  const w=frame.rot(...local).map((v,j)=>v*scale+[x,y,z][j]);
+  const arm=solveHumanArm(w,side,anchor);frame=propHandFrame(axis,[x,y,z],arm.elbow,side,reverse);
+ }
+ const offset=frame.rot(...localSocket).map(v=>v*scale);
  const p={x:x-offset[0],y:y-offset[1],z:z-offset[2],width:b.size[0]*scale,height:b.size[1]*scale,depth:b.size[2]*scale,turn:-Math.PI/2+turn,bank,handFlip:frame.flip,basis:frame.basis};
  const at=(a,b,c)=>frame.rot(a,b,c).map((v,i)=>v*scale+[p.x,p.y,p.z][i]);
  return {p,at,frame,join,scale,reach,anchor};
 }
+
 function drawConnectedForearm(h,side){
- const {at,frame,join,scale,reach,anchor}=h,skin=join.skin||bareHandColor;
- // Start inside the measured rear ring by 1 mm; no gap or oversized cuff.
- const root=at(join.edge+.00035,join.center[0],join.center[1]),out=handNorm(frame.rot(-1,0,0));
- const end=anchor||root.map((v,i)=>v+reach[i]),delta=end.map((v,i)=>v-root[i]),distance=Math.max(.12,Math.hypot(...delta));
- const control=root.map((v,i)=>v+out[i]*Math.min(.030,distance*.13));
- const endDir=handNorm(delta,out),steps=16,n=32;
+ const {at,frame,join,scale,anchor}=h,skin=join.skin||bareHandColor;
+ const wrist=at(join.edge+.00035,join.center[0],join.center[1]),arm=solveHumanArm(wrist,side,anchor);
+ const {elbow,shoulder}=arm,sub=(a,b)=>a.map((v,i)=>v-b[i]),mix3=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
+ const fore=handNorm(sub(elbow,wrist)),upper=handNorm(sub(shoulder,elbow)),bisector=handNorm(fore.map((v,i)=>v+upper[i]),fore);
+ const ry=join.radii[0]*scale,rz=join.radii[1]*scale,n=28;
+ const wristAxis=handNorm(frame.rot(-1,0,0));
+ // Bone centerlines remain straight. The very short wrist collar transitions only the cross section.
+ const rows=[
+  [wrist,wristAxis,ry,rz,0],
+  [mix3(wrist,elbow,.055),fore,ry*1.03,rz*1.01,.03],
+  [mix3(wrist,elbow,.24),fore,ry*1.18,rz*1.12,.12],
+  [mix3(wrist,elbow,.52),fore,ry*1.55,rz*1.29,.26],
+  [mix3(wrist,elbow,.78),fore,ry*1.62,rz*1.30,.39],
+  [mix3(wrist,elbow,.94),fore,ry*1.42,rz*1.18,.47],
+  [elbow,bisector,ry*1.36,rz*1.16,.5],
+  [mix3(elbow,shoulder,.075),upper,ry*1.40,rz*1.19,.54],
+  [mix3(elbow,shoulder,.25),upper,ry*1.65,rz*1.37,.63],
+  [mix3(elbow,shoulder,.55),upper,ry*1.82,rz*1.49,.77],
+  [shoulder,upper,ry*1.83,rz*1.50,1]
+ ];
  let up=handNorm(frame.rot(0,1,0)),previous=null;
- const rgba=skin.slice();
- for(let j=0;j<=steps;j++){
-  const t=j/steps,q=1-t;
-  const center=root.map((v,i)=>q*q*v+2*q*t*control[i]+t*t*end[i]);
-  const axis=handNorm(root.map((v,i)=>2*q*(control[i]-v)+2*t*(end[i]-control[i])),endDir);
-  // Parallel transport a transverse frame; never interpolate opposing axes through zero.
+ for(const [center,axis,h,w,t] of rows){
   up=handNorm(up.map((v,i)=>v-axis[i]*handDot(up,axis)),handNorm(handCross(axis,Math.abs(axis[1])<.85?[0,1,0]:[1,0,0])));
   const across=handNorm(handCross(axis,up));
-  const growth=t*t*(3-2*t),ry=join.radii[0]*scale*(1+.62*growth),rz=join.radii[1]*scale*(1+.34*growth);
   const ring=Array.from({length:n},(_,k)=>{
-   const a=k*2*Math.PI/n,c=Math.cos(a),s=Math.sin(a),normal=handNorm(up.map((v,i)=>v*c/ry+across[i]*s/rz));
-   const pt=center.map((v,i)=>v+up[i]*ry*c+across[i]*rz*s);
+   const a=k*2*Math.PI/n,c=Math.cos(a),s=Math.sin(a);
+   // Mild tendon contour along the forearm, and a defined elbow rather than a smooth tube.
+   const tendon=1+.025*Math.cos(2*a+.35)*Math.sin(Math.PI*clamp(t*2,0,1));
+   const normal=handNorm(up.map((v,i)=>v*c/h+across[i]*s/w));
+   const pt=center.map((v,i)=>v+(up[i]*h*c+across[i]*w*s)*tendon);
    const tone=1+.025*Math.cos(a-1.1)*Math.sin(t*Math.PI);
-   return {pt,normal,col:rgba.map(v=>v*tone),u:a*.02,v:t};
+   return {pt,normal,col:skin.map(v=>v*tone),u:a*.02,v:t};
   });
   if(previous)for(let k=0;k<n;k++){
    const l=(k+1)%n;
