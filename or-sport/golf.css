@@ -149,3 +149,20 @@ html:has(#game:not([hidden])),body:has(#game:not([hidden])){overflow:hidden;over
 .mapLoadRows{display:grid;gap:0;border-top:1px solid #f0f8e517;border-bottom:1px solid #f0f8e517;padding:4px 0}.mapLoadRows>div{display:grid;grid-template-columns:7px 1fr auto;align-items:center;gap:9px;min-height:31px;font-size:11px;color:#c6d5cc}.mapLoadRows i{width:6px;height:6px;border-radius:50%;background:#82988d55}.mapLoadRows b{font-size:10px;color:#a1b4a9;font-weight:600;font-variant-numeric:tabular-nums}.mapLoadRows [data-status=active] i{background:#d7e7b1;box-shadow:0 0 8px #c5e6a777}.mapLoadRows [data-status=done] i{background:#92d2a4}.mapLoadRows [data-status=done] b{color:#b0e0bb}.mapLoadRows [data-status=fallback] i{background:#ddba7b}.mapLoadRows [data-status=fallback] b{color:#e4c38d}.mapLoadFoot{font-size:8px;color:#94ada0;letter-spacing:.075em;margin-top:14px}
 @media(max-height:500px){.mapLoadCard{padding:14px 17px}.mapLoadVenue{margin-top:9px;font-size:20px}.mapLoadMeta{margin:4px 0 9px}.mapLoadDetail{min-height:14px;margin:6px 0}.mapLoadRows>div{min-height:23px}.mapLoadFoot{margin-top:7px}}
 @media(prefers-reduced-motion:reduce){.mapLoadFill{transition:none}}
+
+/* v1.3.3: edge-to-edge game canvas, no broadcast bars. */
+#game:not([hidden]){position:fixed;inset:0;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr);grid-template-areas:"world";width:100%;height:100dvh;max-height:100dvh;padding:0;gap:0;background:#14242d}
+#game #top,#game #broadcastBar,#game #shotHUD{display:none!important}
+#game #world{grid-area:world;position:relative;width:100%;height:100%;min-height:0;min-width:0;isolation:isolate}
+#game #world>canvas{position:absolute;inset:0;width:100%;height:100%}
+#game #shotInfo{top:calc(env(safe-area-inset-top,0px) + 9px);left:calc(env(safe-area-inset-left,0px) + 9px)}
+#game #world #courseMap{top:calc(env(safe-area-inset-top,0px) + 9px);right:calc(env(safe-area-inset-right,0px) + 9px);left:auto;width:clamp(75px,19vw,110px)}
+#game #world #miniMap{max-height:clamp(82px,22dvh,145px)}
+#game #clubPicker{bottom:calc(env(safe-area-inset-bottom,0px) + 12px);right:calc(env(safe-area-inset-right,0px) + 12px)}
+#game #pause{position:absolute;bottom:calc(env(safe-area-inset-bottom,0px) + 25px);left:calc(env(safe-area-inset-left,0px) + 10px);z-index:5;width:38px;height:38px;min-width:0;padding:0;display:grid;place-items:center;border:1px solid #f3fff34a;border-radius:14px;background:#172b32a0;color:#f0f6ee;box-shadow:0 2px 12px #10242d26;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);touch-action:manipulation}
+#game #pause svg{pointer-events:none}
+#game .osmCredit{bottom:calc(env(safe-area-inset-bottom,0px) + 4px);left:calc(env(safe-area-inset-left,0px) + 6px)}
+#game #overlay{padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
+#game #overlay .panel{max-height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px) - 24px);box-sizing:border-box}
+#game .soundSetting button{width:auto;margin:0;padding:6px 12px;font-size:12px}
+@media(orientation:landscape) and (max-height:520px){#game #world #courseMap{width:80px}#game #world #miniMap{max-height:86px}}
