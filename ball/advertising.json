@@ -1,8 +1,8 @@
 {
   "default": {
-    "image": "./assets/orchid-logo.webp",
     "label": "ORCHID",
-    "background": "#f3f0e9"
+    "animate": true,
+    "fit": "contain"
   },
   "venues": {
     "peace": {
@@ -32,5 +32,17 @@
     "indoor": {
       "slots": {}
     }
-  }
+  },
+  "themes": [
+    {
+      "image": "./assets/orchid-led-white.webp",
+      "background": "#080808",
+      "foreground": "#fafafa"
+    },
+    {
+      "image": "./assets/orchid-led-black.webp",
+      "background": "#fcfcfc",
+      "foreground": "#090909"
+    }
+  ]
 }
