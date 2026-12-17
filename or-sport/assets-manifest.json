@@ -1,5 +1,5 @@
 {
-  "version": "0.8",
+  "version": "0.9",
   "local": [
     {
       "path": "or-sport/assets/rocks/rock-face-02.glb",
@@ -164,6 +164,51 @@
       "source": "https://quaternius.itch.io/downtown-city-megakit",
       "upstream": "https://github.com/anshaneja5/skyline-run/blob/0c41526d8d4130c37c15e219c2c3737fa8cb4ad8/public/assets/models/b_small.glb",
       "license": "CC0-1.0"
+    },
+    {
+      "path": "or-sport/assets/materials/forest_color.webp",
+      "sha": "11eb5cc2ac94dca26769869eaa4f13b44d29c7db",
+      "bytes": 88250,
+      "artist": "Rob Tuytel, Rico Cilliers",
+      "source": "https://polyhaven.com/a/forest_ground_04",
+      "upstream": "https://github.com/marginsystems/the-lost-storm/blob/89ec37e9bf6f9ff70f79e72b713c59705fcacdaa/public/textures/half/forest_color.webp",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "or-sport/assets/materials/forest_normal.webp",
+      "sha": "cbc1655acab02a59d23b1366bf47fed97726b30b",
+      "bytes": 104798,
+      "artist": "Rob Tuytel, Rico Cilliers",
+      "source": "https://polyhaven.com/a/forest_ground_04",
+      "upstream": "https://github.com/marginsystems/the-lost-storm/blob/89ec37e9bf6f9ff70f79e72b713c59705fcacdaa/public/textures/half/forest_normal.webp",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "or-sport/assets/materials/grit_color.webp",
+      "sha": "ad6909466d246d82a08ebbf8a2445918fa4ec985",
+      "bytes": 58304,
+      "artist": "Amal Kumar",
+      "source": "https://polyhaven.com/a/gravel_stones",
+      "upstream": "https://github.com/marginsystems/the-lost-storm/blob/89ec37e9bf6f9ff70f79e72b713c59705fcacdaa/public/textures/half/grit_color.webp",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "or-sport/assets/materials/grit_normal.webp",
+      "sha": "47b5035779a5ee802ddb1c2249e20b52782df05f",
+      "bytes": 142776,
+      "artist": "Amal Kumar",
+      "source": "https://polyhaven.com/a/gravel_stones",
+      "upstream": "https://github.com/marginsystems/the-lost-storm/blob/89ec37e9bf6f9ff70f79e72b713c59705fcacdaa/public/textures/half/grit_normal.webp",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "or-sport/assets/materials/grit_orm.webp",
+      "sha": "764c5ffe063a9c21ab6762df5da548ec7e5cd917",
+      "bytes": 81632,
+      "artist": "Amal Kumar",
+      "source": "https://polyhaven.com/a/gravel_stones",
+      "upstream": "https://github.com/marginsystems/the-lost-storm/blob/89ec37e9bf6f9ff70f79e72b713c59705fcacdaa/public/textures/half/grit_orm.webp",
+      "license": "CC0-1.0"
     }
   ],
   "remote": [
@@ -222,6 +267,12 @@
       "path": "engine/urban.js",
       "source": "Original OR-sport urban placement and lighting; local Quaternius CC0 assets; OSM-derived backdrop",
       "status": "integrated; runtime geographic data remains optional"
+    },
+    {
+      "id": "environment-realism",
+      "path": "engine/realism.js",
+      "source": "Original atmospheric sky shader, generated grass, Poly Haven CC0 textures, PMREM and procedural Web Audio",
+      "status": "integrated; browser GPU/audio validation pending"
     }
   ]
 }
