@@ -135,3 +135,5 @@ html:has(#game:not([hidden])),body:has(#game:not([hidden])){overflow:hidden;over
 #game .panel{touch-action:pan-y;overscroll-behavior:contain}
 
 .worldLoading{position:fixed;inset:0;z-index:999;display:grid;place-items:center;background:#152b31db;color:#ebf4df;font:600 13px system-ui;letter-spacing:.08em;text-align:center;backdrop-filter:blur(12px);padding:24px}
+
+.osmCredit{position:absolute;bottom:3px;left:5px;z-index:3;font:9px system-ui;color:#fff;background:#12282c9e;padding:2px 4px;border-radius:3px;text-decoration:none;touch-action:manipulation}
