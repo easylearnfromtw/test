@@ -1,5 +1,5 @@
 {
-  "version": "0.6",
+  "version": "0.7",
   "local": [
     {
       "path": "or-sport/assets/rocks/rock-face-02.glb",
@@ -33,6 +33,56 @@
       "upstream": "https://github.com/marginsystems/the-lost-storm/blob/89ec37e9bf6f9ff70f79e72b713c59705fcacdaa/public/models/cave/boulder_large.glb",
       "license": "CC0-1.0",
       "modified": "Upstream optimized GLB; byte-for-byte copy."
+    },
+    {
+      "path": "or-sport/assets/vegetation/pine.glb",
+      "sha": "f1217a9ee5b1d8f2027d39fe6bd151d20be5ab84",
+      "bytes": 17220,
+      "artist": "Kenney",
+      "upstream": "https://github.com/syuhei176/ai-game-assets/blob/ebfd758dea8db5793c765cc72564efadb36a4ed0/models/environment/tree_pine.glb",
+      "triangles": 230,
+      "license": "CC0-1.0",
+      "source": "https://kenney.nl/assets/nature-kit"
+    },
+    {
+      "path": "or-sport/assets/vegetation/palm.glb",
+      "sha": "f9bcf4d90cfde7ef2863258442545e983740b2e4",
+      "bytes": 13616,
+      "artist": "Kenney",
+      "upstream": "https://github.com/syuhei176/ai-game-assets/blob/ebfd758dea8db5793c765cc72564efadb36a4ed0/models/environment/tree_palm.glb",
+      "triangles": 186,
+      "license": "CC0-1.0",
+      "source": "https://kenney.nl/assets/nature-kit"
+    },
+    {
+      "path": "or-sport/assets/vegetation/oak.glb",
+      "sha": "b136723ada4b5574b71f727120ab21fa579bf2fb",
+      "bytes": 14644,
+      "artist": "Kenney",
+      "upstream": "https://github.com/syuhei176/ai-game-assets/blob/ebfd758dea8db5793c765cc72564efadb36a4ed0/models/environment/tree_oak.glb",
+      "triangles": null,
+      "license": "CC0-1.0",
+      "source": "https://kenney.nl/assets/nature-kit"
+    },
+    {
+      "path": "or-sport/assets/vegetation/common-tree.glb",
+      "sha": "828786b4bdb5224a8b3672f5e5d6cebe1c65bd93",
+      "bytes": 332440,
+      "artist": "Quaternius",
+      "upstream": "https://github.com/anshaneja5/skyline-run/blob/0c41526d8d4130c37c15e219c2c3737fa8cb4ad8/public/assets/models/tree3.glb",
+      "triangles": 4065,
+      "license": "CC0-1.0",
+      "source": "https://quaternius.itch.io/stylized-nature-megakit"
+    },
+    {
+      "path": "or-sport/assets/vegetation/bush.glb",
+      "sha": "84b4153c17e988a658e56d4093b0028d1b034c3f",
+      "bytes": 108520,
+      "artist": "Quaternius",
+      "upstream": "https://github.com/anshaneja5/skyline-run/blob/0c41526d8d4130c37c15e219c2c3737fa8cb4ad8/public/assets/models/bush.glb",
+      "triangles": 900,
+      "license": "CC0-1.0",
+      "source": "https://quaternius.itch.io/stylized-nature-megakit"
     }
   ],
   "remote": [
@@ -79,6 +129,12 @@
       "dependency": "Three.js r170 Reflector (MIT)",
       "dependencyUrl": "https://github.com/mrdoob/three.js/blob/r170/examples/jsm/objects/Reflector.js",
       "status": "integrated; no additional remote texture required"
+    },
+    {
+      "id": "nature-engine",
+      "path": "engine/nature.js",
+      "source": "Original OR-sport instanced vegetation placement and GPU wind",
+      "status": "integrated; local CC0 models"
     }
   ]
 }
