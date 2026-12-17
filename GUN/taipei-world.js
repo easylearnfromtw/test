@@ -167,6 +167,26 @@ class TaipeiWorld {
     this.proposals.set(id,out);
     return out;
   }
+  // Pair each solid prop with its model before the tile is streamed.
+  frontage(b,near){
+    if(b.w<7 || Math.floor(b.seed*12)%3===0)return;
+    const items=[
+      ['utility_box_01',.62,1.25,.52],['hand_truck',.63,1.45,.74],
+      ['barrel_03',.68,.95,.68],['painted_wooden_bench',1.46,1.04,.64],
+      ['cardboard_box_01',.52,.47,.64],['plastic_crate_01',.46,.38,.56]
+    ];
+    const [file,width,height,depth]=items[Math.floor(b.seed*600)%items.length];
+    const u=b.w*.32,v=b.d*.5+.12+Number(depth)*.5;
+    const q=this.at(b,u,v),pad=.15+Math.hypot(Number(width),Number(depth))*.5;
+    const road=this.nearestRoad(q.x,q.z);
+    if(road && road.d<road.line.w*.5+pad+.72)return;
+    for(const other of near){
+      const [x,z]=this.local(other,q.x,q.z);
+      if(Math.abs(x)<other.w*.5+pad+1.65&&Math.abs(z)<other.d*.5+pad+1.65)return;
+    }
+    return {...q,u,v,y:.025,width:Number(width),height:Number(height),depth:Number(depth),
+      url:'taipei/'+file+'.glb',turn:b.a,cull:2};
+  }
   // Keep a clear swept passage through the shop wall on both sides of a tile seam.
   // Test the original proposals, including neighbours not yet rendered. The result
   // must not depend on camera direction or load order.
@@ -191,7 +211,11 @@ class TaipeiWorld {
           const du=Math.abs(s*v.c-c*v.s),dv=Math.abs(s*v.s+c*v.c);
           return Math.abs(u)<v.w/2+.68+1.6*du&&Math.abs(r)<v.d/2+.68+1.6*dv;
         });
-        if(!overlaps){out.push({...b,a,w,d,s,c});break}
+        if(!overlaps){
+          const lot={...b,a,w,d,s,c};
+          out.push({...lot,prop:this.frontage(lot,near)});
+          break;
+        }
       }
     }
     this.lots.set(id,out);
@@ -226,6 +250,8 @@ class TaipeiWorld {
     for(const b of this.close){
       if(Math.abs(b.x-x)>41+r||Math.abs(b.z-z)>41+r)continue;
       const [u,v]=this.local(b,x,z),w=b.w/2,d=b.d/2;
+      const prop=b.prop;
+      if(prop && Math.abs(u-prop.u)<prop.width*.5+r && Math.abs(v-prop.v)<prop.depth*.5+r)return true;
       if(Math.abs(u)>w+r||Math.abs(v)>d+r)continue;
       if(r>.49||Math.abs(u)>w-r-.16||v< -d+r+.16)return true;
       if(v>d-r-.16&&Math.abs(u)>1.22-r)return true;

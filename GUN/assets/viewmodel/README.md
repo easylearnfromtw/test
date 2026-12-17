@@ -7,3 +7,11 @@ side. `hands-skin.glb` uses a matte skin material; the renderer joins the
 pose-specific wrist rim to a tapered sleeve. The old glove mesh is kept for
 previous builds. Gameplay mechanics and controls are unchanged. The previous procedural hands remain as a load-error and Canvas
 fallback.
+
+## 第一人稱握持模型
+
+`hands-fitted.glb` 是遊戲既有授權素材 `hands-skin.glb` 的衍生版本，沿用原授權。請勿以 CC0 重新發行。用 Blender 4.3.2 從 GUN 目錄執行 `blender -b -t 2 -P tools/hand-bake.py`。腳本焊接接縫、重建部分四邊面、做兩級曲面細分，以每頂點 24 條半球射線計算 28 mm 內的環境遮蔽，輸出至 COLOR_0。未啟用 Draco。
+
+握持姿勢輸出 9,154 頂點、16,944 三角面，另有張手姿勢。握持點以模型底部中心為基準，利用相同的縮放、偏航與旋轉去定位掌心。握把與手同動，換彈時左手另有位移。袖口、腕帶和手錶為即時幾何。姿勢仍為烘焙網格，未提供逐指碰撞或骨架反向運動學。Canvas 路徑保留簡化手部。
+
+使用 `CHROMIUM=/usr/bin/chromium SHOTS=/tmp/hands node tests/grip-browser.cjs` 檢查七種視角。請先建立輸出目錄。近照使用中性背景和遊戲繪製程式，便於檢查手指、袖口和握把是否分離。

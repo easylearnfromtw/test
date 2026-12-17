@@ -61,3 +61,21 @@
 ## 重現
 
 在 GUN 目錄啟動靜態伺服器並安裝 Playwright。使用現有截圖目錄執行 `CHROMIUM=/usr/bin/chromium SHOTS=/tmp/field node tests/field-browser.cjs`。測試使用 Chromium 模擬觸控、固定時間步與指定位置，沒有測量實機幀率。
+
+## 第一人稱近照與模型驗收
+
+| 持槍 | 瞄準 | 換彈 |
+| --- | --- | --- |
+| ![持槍](screens/grip-sidearm.webp) | ![瞄準](screens/grip-ads.webp) | ![換彈](screens/grip-reload.webp) |
+| 爪刀 | 揮擊 | 鐵鍋 |
+| ![爪刀](screens/grip-blade.webp) | ![揮擊](screens/grip-swing.webp) | ![鐵鍋](screens/grip-pan.webp) |
+
+[球棒握持](screens/grip-club.webp) · [手部網格與重建程式](../assets/viewmodel/README.md)
+
+![九件模型驗收](screens/field-props.webp)
+
+用遊戲主著色器分九格渲染。上排是配電箱、手推車、鐵桶，中排是木椅、紙箱、塑膠籃，下排是醫療箱、彈藥箱、工具箱。本次從 Poly Haven 下載並試封裝 14 個候選，9 件新模型納入遊戲，新增 7,634,404 位元組。其餘 5 件未納入這批，原因見[製作紀錄](../pipeline/production_queue.json)。原有的消防栓是其他提交已整合的獨立版本。
+
+[資產索引](../pipeline/asset_registry.json) · [逐格渲染記錄](../pipeline/quality_control.json) · [授權](../pipeline/licenses.json) · [放置方式](../pipeline/scene_registry.json)
+
+測試時附加 `SHOTS=/tmp/field` 執行 `node tests/props-browser.cjs`。程式逐件確認材質、非背景像素與 WebGL 錯誤。街景物件未必同時在玩家視野內。抽樣入口通行測試覆蓋 16 個出生區附近的 296 個建築入口。未實測 MacBook、手機實機或長時間幀率。

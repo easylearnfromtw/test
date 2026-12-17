@@ -1,0 +1,27 @@
+{
+  "batch": "field",
+  "integrated": [
+    "ph.utility_box_01",
+    "ph.hand_truck",
+    "ph.barrel_03",
+    "ph.painted_wooden_bench",
+    "ph.cardboard_box_01",
+    "ph.plastic_crate_01",
+    "ph.medical_box",
+    "ph.ammo_box",
+    "ph.metal_toolbox",
+    "view.hands-fitted"
+  ],
+  "deferred": {
+    "ph.fire_hydrant": "已由其他提交整合",
+    "ph.garden_gloves_01": "靜態園藝手套無握持姿勢",
+    "ph.brass_pan_01": "方向與既有揮擊軸不同",
+    "ph.power_box_01": "本次選用直立配電箱",
+    "ph.small_lpg_tank": "沒有對應互動或碰撞設定"
+  },
+  "pending": [
+    "真機幀率與記憶體",
+    "逐指動態骨架",
+    "公開網站發佈驗證"
+  ]
+}

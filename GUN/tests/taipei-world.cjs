@@ -20,6 +20,7 @@ assert.equal(m.inside(0,0),true);
 assert.equal(m.wet(0,0),false);
 assert.equal(m.inside(34000,0),false);
 assert(m.spawns.length>1);
+const placed=new Set();
 let checked=0,open=0;
 for(const start of m.spawns){
   m.area(start.x,start.z);
@@ -27,6 +28,11 @@ for(const start of m.spawns){
   assert(Math.hypot(start.x,start.z)>3100);
   const homes=m.close.filter(b=>Math.hypot(b.x-start.x,b.z-start.z)<82);
   for(const b of homes){
+    if(b.prop){
+      assert(m.blocked(b.prop.x,b.prop.z,.1));
+      assert(b.prop.u-b.prop.width*.5>1.22);
+      placed.add(b.prop.url);
+    }
     checked++;
     const front=m.at(b,0,b.d/2);
     const [u,v]=m.local(b,front.x,front.z);
@@ -42,7 +48,8 @@ for(const start of m.spawns){
   assert.equal(JSON.stringify(m.close.filter(b=>Math.hypot(b.x-start.x,b.z-start.z)<82)),snapshot);
 }
 assert(checked>0);
-console.log('Verified 13 asset hashes and '+m.spawns.length+' spawn neighbourhoods. Clear pedestrian entrances '+open+'/'+checked);
+assert.equal(placed.size,6);
+console.log('Verified '+(1+glbs.length+maps.length)+' asset hashes and '+m.spawns.length+' spawn neighbourhoods. Clear pedestrian entrances '+open+'/'+checked);
 assert.equal(open,checked);
 if(process.argv.includes('--all')){
   let candidates=0,retained=0,obstructions=0;

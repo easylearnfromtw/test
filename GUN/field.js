@@ -51,7 +51,7 @@
  // Never recapture the pointer if focus left the game.
  window.addEventListener('blur',()=>{if(dialog.open)restoreLock=false});
  let mode=-1,choice=0,filter='全部',region=false,base=null,restoreLock=false;
- 
+
  function amount(i){
   return [player.ammo+' / '+player.reserve,1,1,1,'∞',player.med,'5 秒','16 秒',player.reserve][i];
  }

@@ -3,14 +3,16 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
 const root=path.resolve(__dirname,'..'),html=fs.readFileSync(path.join(root,'index.html'),'utf8');
 const a=html.indexOf('const sceneRoot='),b=html.indexOf('function city()',a);
 assert(a>0&&b>a);
-const local=html.slice(a,b);
+const local=html.slice(html.indexOf('let colliders=[]'),html.indexOf('const world=205;'))+
+  html.slice(html.indexOf('function blocked('),html.indexOf('function move(obj,'))+html.slice(a,b);
 const gl=new Proxy({},{get:()=>()=>({})});
 const sc=new Function('window','software','gl',local+`
 sceneryLandmarks();
 return {sceneryGLB,sceneryCPU,sceneryFit,sceneryMatrix,sceneryMultiply,
  all:[...scenerySites.map(o=>o.url),...houseSlots.map((_,i)=>conv+'homes/residential-'+String(i+1).padStart(3,'0')+'.glb'),...groveNames.map((n,i)=>(i===7?cc:auth)+n+'.glb'),vehicleScenery({style:'hyper',type:'car',x:0,z:0}).url]};
 `)({},false,gl);
-const urls=[...new Set(sc.all)];
+const urls=[...new Set(sc.all.filter(u=>u.endsWith('.glb')))];
+assert(sc.all.includes('cc0-starter/fire_hydrant/fire_hydrant_4k.gltf'));
 assert.equal(urls.length,33);
 let triangles=0;
 for(const u of urls){

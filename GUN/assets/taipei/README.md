@@ -22,3 +22,17 @@
 ## 模型
 
 [Poly Haven](https://polyhaven.com/license) 的街燈、垃圾袋、覆蓋防塵布的汽車及老鼠採 CC0 1.0。作者、來源與每個檔案的輸入及輸出摘要在 [models.json](models.json)。以 `python tools/pack-cc0.py /tmp/tpe-polyhaven` 下載與重封裝。保留網格、UV、法線及基礎色貼圖。未散布競品截圖、街景照片或參考圖原檔。角色與駕駛艙為本遊戲的程序模型。
+
+## 衛星高程圖
+
+[Copernicus GLO-30](https://dataspace.copernicus.eu/explore-data/data-collections/copernicus-contributing-missions/collections-description/COP-DEM) 衍生資料，使用 [AWS 開放資料鏡像](https://registry.opendata.aws/copernicus-dem/) N24E121 與 N25E121。必要標示如下。
+
+> produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved.
+
+[來源、輸入與輸出 SHA-256](relief.json)。離線使用 Python 3、NumPy、Pillow 執行 `python tools/relief.py`。按遊戲座標取樣 30 公尺格網，由坡向、高度和坡度產生陰影色階。這是數值地表模型，會受到建築物和植被影響。遊戲在讀取地圖後疊加 OSM 線段和站點，並未使用衛星真彩照片或逐棟測量資料。
+
+## 新增的 CC0 物件
+
+[模型來源和作者](models.json) · [驗收圖](../../docs/screens/field-props.webp)
+
+長程模式按建物寬度、隨機種子、鄰棟間距和路寬選擇配電箱、手推車、鐵桶、長椅、紙箱或塑膠籃。使用與物件對齊的矩形碰撞，模型未載入時仍保留碰撞。彈藥箱、醫療箱及工具箱分別對應彈藥、醫療及現金拾取區。模型採 1K 基礎色貼圖，未封裝完整的金屬度、粗糙度或法線貼圖。

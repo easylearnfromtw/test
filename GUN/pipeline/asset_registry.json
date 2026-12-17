@@ -1,0 +1,92 @@
+{
+  "ph.utility_box_01": {
+    "file": "assets/taipei/utility_box_01.glb",
+    "bytes": 702592,
+    "sha256": "4bbad577bf8f899f4baf71ae91adcb4524df9ad4ff24cd0c0b772399ce66cbda",
+    "source": "https://polyhaven.com/a/utility_box_01",
+    "triangles": 4404,
+    "license": "CC0-1.0",
+    "commit": "0e4ff51af25465b7b3d5b769d5bd92c4112177b3"
+  },
+  "ph.hand_truck": {
+    "file": "assets/taipei/hand_truck.glb",
+    "bytes": 1339412,
+    "sha256": "8a5f111751faea38fa2481f4e95dc7de21f2dd5ba2fba3a45eb963d18f51f471",
+    "source": "https://polyhaven.com/a/hand_truck",
+    "triangles": 13220,
+    "license": "CC0-1.0",
+    "commit": "0e4ff51af25465b7b3d5b769d5bd92c4112177b3"
+  },
+  "ph.barrel_03": {
+    "file": "assets/taipei/barrel_03.glb",
+    "bytes": 196176,
+    "sha256": "18c0ffc3f2528a865528158323b378c5f1e3d07ca053f9b3ae9592fe1c5a2d34",
+    "source": "https://polyhaven.com/a/barrel_03",
+    "triangles": 1473,
+    "license": "CC0-1.0",
+    "commit": "0e4ff51af25465b7b3d5b769d5bd92c4112177b3"
+  },
+  "ph.painted_wooden_bench": {
+    "file": "assets/taipei/painted_wooden_bench.glb",
+    "bytes": 572036,
+    "sha256": "31b9e7d92397d1ab0be7ffb00d129a2e8a406b419d4288b82d27823c7f39ed1c",
+    "source": "https://polyhaven.com/a/painted_wooden_bench",
+    "triangles": 630,
+    "license": "CC0-1.0",
+    "commit": "0e4ff51af25465b7b3d5b769d5bd92c4112177b3"
+  },
+  "ph.cardboard_box_01": {
+    "file": "assets/taipei/cardboard_box_01.glb",
+    "bytes": 951112,
+    "sha256": "f56b803a6581c6d0fe2b1f11f16b56da4f89a6b2f158cc0a3c8bf22b1c5a5de2",
+    "source": "https://polyhaven.com/a/cardboard_box_01",
+    "triangles": 16952,
+    "license": "CC0-1.0",
+    "commit": "0e4ff51af25465b7b3d5b769d5bd92c4112177b3"
+  },
+  "ph.plastic_crate_01": {
+    "file": "assets/taipei/plastic_crate_01.glb",
+    "bytes": 1309576,
+    "sha256": "42c3f8dbe54cacb98b62aa2ab2676bf15d4ac13bcc915d81b282e1d6b7e16dba",
+    "source": "https://polyhaven.com/a/plastic_crate_01",
+    "triangles": 18320,
+    "license": "CC0-1.0",
+    "commit": "0e4ff51af25465b7b3d5b769d5bd92c4112177b3"
+  },
+  "ph.medical_box": {
+    "file": "assets/taipei/medical_box.glb",
+    "bytes": 807292,
+    "sha256": "4e979ddc5bafea3abeefdea1926958672187d914b0db2ec40069c784423b1f21",
+    "source": "https://polyhaven.com/a/medical_box",
+    "triangles": 3718,
+    "license": "CC0-1.0",
+    "commit": "0e4ff51af25465b7b3d5b769d5bd92c4112177b3"
+  },
+  "ph.ammo_box": {
+    "file": "assets/taipei/ammo_box.glb",
+    "bytes": 619488,
+    "sha256": "3804bc2cd1eda026263a5b4c1186e0d1ec52cd8c9c66828d9eace8712012cc1e",
+    "source": "https://polyhaven.com/a/ammo_box",
+    "triangles": 4382,
+    "license": "CC0-1.0",
+    "commit": "0e4ff51af25465b7b3d5b769d5bd92c4112177b3"
+  },
+  "ph.metal_toolbox": {
+    "file": "assets/taipei/metal_toolbox.glb",
+    "bytes": 1136720,
+    "sha256": "5a657ca331dea8425ecdcb9b44120c50a7290bb55e0a403327e5df8185babad5",
+    "source": "https://polyhaven.com/a/metal_toolbox",
+    "triangles": 14228,
+    "license": "CC0-1.0",
+    "commit": "0e4ff51af25465b7b3d5b769d5bd92c4112177b3"
+  },
+  "view.hands-fitted": {
+    "file": "assets/viewmodel/hands-fitted.glb",
+    "bytes": 934324,
+    "sha256": "90402f9e3209b7ff51493f887a9b13e538f8cb791156a41db44fe87260bbeb5b",
+    "triangles": 33744,
+    "source": "assets/viewmodel/hands-skin.glb",
+    "license": "project-authorized",
+    "commit": "0e4ff51af25465b7b3d5b769d5bd92c4112177b3"
+  }
+}

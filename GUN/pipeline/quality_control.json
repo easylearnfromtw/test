@@ -1,0 +1,65 @@
+{
+  "backend": "Chromium WebGL2 / SwiftShader",
+  "macBookFPS": null,
+  "deployment": "未驗證公開網站",
+  "assets": {
+    "ph.utility_box_01": {
+      "pixelCount": 5664,
+      "evidence": "docs/screens/field-props.webp",
+      "gridIndex": 0,
+      "test": "tests/props-browser.cjs"
+    },
+    "ph.hand_truck": {
+      "pixelCount": 1519,
+      "evidence": "docs/screens/field-props.webp",
+      "gridIndex": 1,
+      "test": "tests/props-browser.cjs"
+    },
+    "ph.barrel_03": {
+      "pixelCount": 7903,
+      "evidence": "docs/screens/field-props.webp",
+      "gridIndex": 2,
+      "test": "tests/props-browser.cjs"
+    },
+    "ph.painted_wooden_bench": {
+      "pixelCount": 6658,
+      "evidence": "docs/screens/field-props.webp",
+      "gridIndex": 3,
+      "test": "tests/props-browser.cjs"
+    },
+    "ph.cardboard_box_01": {
+      "pixelCount": 8824,
+      "evidence": "docs/screens/field-props.webp",
+      "gridIndex": 4,
+      "test": "tests/props-browser.cjs"
+    },
+    "ph.plastic_crate_01": {
+      "pixelCount": 9278,
+      "evidence": "docs/screens/field-props.webp",
+      "gridIndex": 5,
+      "test": "tests/props-browser.cjs"
+    },
+    "ph.medical_box": {
+      "pixelCount": 3430,
+      "evidence": "docs/screens/field-props.webp",
+      "gridIndex": 6,
+      "test": "tests/props-browser.cjs"
+    },
+    "ph.ammo_box": {
+      "pixelCount": 5558,
+      "evidence": "docs/screens/field-props.webp",
+      "gridIndex": 7,
+      "test": "tests/props-browser.cjs"
+    },
+    "ph.metal_toolbox": {
+      "pixelCount": 8742,
+      "evidence": "docs/screens/field-props.webp",
+      "gridIndex": 8,
+      "test": "tests/props-browser.cjs"
+    },
+    "view.hands-fitted": {
+      "test": "tests/grip-browser.cjs",
+      "evidence": "docs/screens/grip-blade.webp"
+    }
+  }
+}
