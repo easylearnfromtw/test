@@ -43,3 +43,6 @@ Five-course 15-hole tour plus original 3-hole rounds. Tour leg and total scoreca
 
 ## v1.1 — Model detail pass
 Four additional local Poly Haven CC0 photogrammetry GLBs. Replace Heping polygonal rocks at original positions after asset loading; existing collision extents unchanged. Near trees use individual branch tubes and folded foliage geometry; far trees retain low-detail assets. More densely sampled original multiscale mountain ridges with slope/elevation-dependent snow and rock. Maldives villas add glass, deck, framing and roofing detail. Reuse the existing athlete skeleton with arm grip-target IK and mannequin fallback. This is an incremental art pass, not a photoreal or surveyed reconstruction. Browser rendering, grip alignment and FPS still unverified.
+
+### v1.1 hotfix
+Hide fallback shoes along with the other mannequin components; add side-facing window bays, vertical mullions, layered roof setbacks, storefront canopies and roof equipment to the original Ginza facades. Geometry is still an interpretation, not a scan of the actual buildings.
