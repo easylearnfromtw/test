@@ -90,4 +90,95 @@ function racket(kind){
  controls('左右站位',bad,!bad,false,'發球',bad?'移動到球旁，來球接近時揮拍。':pick?'簡化 rally 計分，發球和接發後需落地再回擊。':'來球在己方桌面反彈後，靠近球拍擊球。');$('scoreLabel').textContent='YOU : AI';$('roundLabel').textContent='TO';ready();cameraAt(table?3:6,table?3.8:7,table?6:12,0,Y+.4,0);
  return {action(){if(!leg){if(serving===1)hit(1,true);return}if(leg.side===-1&&canHit){hit(1);canHit=false}else if(leg.side===-1){$('message').textContent='太早或離球太遠 · 移動到落點';swing=.18}},update(dt){human.g.position.x=T.MathUtils.lerp(human.g.position.x,aim()*limit,Math.min(1,dt*12));swing=Math.max(0,swing-dt);human.paddle.rotation.x=-Math.sin(swing/.28*Math.PI)*1.8;aiSwing=Math.max(0,aiSwing-dt);ai.paddle.rotation.x=Math.sin(aiSwing/.28*Math.PI)*1.8;if(finished)return;if(!leg){if(wait>0){wait-=dt;if(wait<=0)hit(-1,true)}return}const f=leg;f.age+=dt;const u=clamp(f.age/f.dur,0,1);ball.position.copy(position(f,u));ball.rotation.x+=dt*(table?16:bad?2:8);if(f.side===1){ai.g.position.x+=clamp(f.to.x-ai.g.position.x,-dt*(table?2.5:3.5),dt*(table?2.5:3.5));if(u>=.89){if(Math.abs(ai.g.position.x-ball.position.x)<reach&&Math.random()>.12)hit(-1);else scorePoint(1)}}else{const needsBounce=table||pick&&(f.serve||rallies<=2);canHit=u>(needsBounce?.80:.68)&&Math.abs(human.g.position.x-ball.position.x)<reach;$('message').textContent=canHit?'現在揮拍！':'移動到來球 · '+rallies+' 拍';$('action').classList.toggle('ready',canHit);if(u>=1){scorePoint(-1);canHit=false}}}};
 }
-$('restart').onclick=$('again').onclick=()=>location.reload();$('action').onclick=()=>{if(!finished&&!$('action').disabled)game?.action()};addEventListener('resize',resize);addEventListener('keydown',e=>{if(finished||!game||e.target.tagName==='INPUT')return;if(e.code==='Space'){e.preventDefault();if(!e.repeat&&!$('action').disabled)game.action()}if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();$('aim').value=clamp(Number($('aim').value)+(e.key==='ArrowLeft'?-12:12),-100,100);$('aim').oninput()}});try{if(!sport||id==='volley')throw Error('unknown sport');$('gameName').textContent=sport.en;renderer=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.6));renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;$('world').append(renderer.domElement);game=id==='golf'?golf():id==='bowling'?bowling():id==='basketball'?basketball():racket(id);resize();requestAnimationFrame(loop)}catch(e){console.error(e);$('message').textContent='3D 場地無法載入，請確認瀏覽器支援 WebGL 與網路。';$('action').disabled=true}
+
+/* Original gesture-controlled table tennis. No dependencies beyond existing Three.js. */
+function tableTennisMotion(){
+ initScene(false);
+ const W=1.525,L=2.74,H=.76,N=.1525,R=.029,G=9.81,half=L/2,limit=W/2;
+ const navy=mat(0x244b72,.55),edge=mat(0x182b3b),rubber=mat(0xc73537,.79),black=mat(0x20252b,.82),ply=mat(0xcfa477,.55),skin=mat(0xe3b092);
+ box(7,.045,8.8,mat(0x647c85),0,.003,0);rect(6.7,8.5,0,0,.03);
+ box(W,.045,L,navy,0,H-.0225,0);box(W+.008,.058,L+.008,edge,0,H-.075,0);
+ rect(W-.022,L-.022,0,0,H+.009);line(0,0,.008,L,H+.011);
+ for(const z of [-.94,.94]){for(const x of [-.53,.53]){rod(V(x,.045,z),V(x,H-.09,z),.033,M.metal);box(.21,.035,.13,M.dark,x,.035,z)}rod(V(-.53,.27,z),V(.53,.27,z),.022,M.metal)}
+ for(const x of [-limit-.035,limit+.035]){rod(V(x,H-.02,0),V(x,H+N+.02,0),.014,M.metal);box(.095,.024,.12,M.dark,x,H-.019,0)}
+ const netMat=new T.MeshBasicMaterial({color:0x172c39,transparent:true,opacity:.45,side:T.DoubleSide});
+ mesh(new T.PlaneGeometry(W+.05,N),netMat,0,H+N/2,0);
+ for(let i=0;i<=72;i++){const x=-limit+i*W/72;rod(V(x,H,0),V(x,H+N,0),.0013,M.white)}
+ for(let j=0;j<=7;j++)rod(V(-limit,H+j*N/7,0),V(limit,H+j*N/7,0),.0012,M.white);
+ rod(V(-limit-.035,H+N,0),V(limit+.035,H+N,0),.007,M.white);
+ const ball=sphere(R,mat(0xfff6de,.37),0,1.12,1.55);
+ const shadow=mesh(new T.CircleGeometry(.053,24),new T.MeshBasicMaterial({color:0x101c26,transparent:true,opacity:.28,depthWrite:false}),0,H+.014,0);shadow.rotation.x=-Math.PI/2;
+ function paddle(parent){const p=new T.Group();parent.add(p);const disk=mesh(new T.CylinderGeometry(.087,.087,.012,40),ply,0,0,0,p);disk.rotation.x=Math.PI/2;disk.scale.set(1,1,1.15);for(const s of [-1,1]){const o=mesh(new T.CylinderGeometry(.084,.084,.003,40),s===1?rubber:black,0,0,s*.007,p);o.rotation.x=Math.PI/2;o.scale.set(1,1,1.15)}box(.034,.115,.027,ply,0,-.119,0,p);return p}
+ const bat=paddle(stage),op=paddle(stage);bat.scale.setScalar(1.5);op.scale.setScalar(1.5);
+ const opponent=new T.Group();stage.add(opponent);opponent.position.z=-1.97;
+ const jersey=mat(0x527d90),shorts=mat(0x25384a);
+ const torso=mesh(new T.CapsuleGeometry(.19,.30,5,12),jersey,0,1.25,0,opponent);
+ sphere(.145,skin,0,1.69,0,opponent);const hair=sphere(.147,mat(0x332d28),0,1.74,-.025,opponent);hair.scale.set(1,.72,1);
+ for(const s of [-1,1]){rod(V(s*.11,.98,0),V(s*.18,.65,.04),.087,shorts,opponent);rod(V(s*.18,.65,.04),V(s*.22,.14,.08),.058,skin,opponent);box(.16,.11,.26,M.white,s*.22,.075,.12,opponent)}
+ rod(V(-.19,1.42,0),V(-.31,1.12,.10),.055,skin,opponent);
+ const arm=rod(V(),V(0,1,0),.055,skin,opponent);
+ function setArm(x,y,z){const a=V(.19,1.42,0),b=V(x-opponent.position.x,y-.12,z-opponent.position.z),d=b.clone().sub(a);arm.position.copy(a).add(b).multiplyScalar(.5);arm.scale.y=d.length();arm.quaternion.setFromUnitVectors(V(0,1,0),d.normalize())}
+ $('controls').hidden=true;$('action').disabled=false;
+ $('gameKicker').textContent='OR-SPORT / MOTION PLAY';$('scoreLabel').textContent='YOU : AI';$('roundLabel').textContent='TO';
+ const hint=document.createElement('div');hint.textContent='滑動揮拍 · 左右控制落點 · 上滑上旋 / 下滑削球 · 空白鍵輔助';Object.assign(hint.style,{position:'absolute',bottom:'max(14px, env(safe-area-inset-bottom))',left:'50%',transform:'translateX(-50%)',maxWidth:'92%',width:'max-content',padding:'8px 12px',background:'#102032ba',border:'1px solid #ffffff25',borderRadius:'18px',color:'#e8f1ee',fontSize:'11px',textAlign:'center',pointerEvents:'none'});$('game').append(hint);
+ Object.assign($('message').style,{top:'auto',bottom:'max(48px, calc(env(safe-area-inset-bottom) + 36px))',fontSize:'12px'});
+ const canvas=renderer.domElement;canvas.style.touchAction='none';
+ let points=[0,0],server=1,phase='ready',delay=0,tossAge=0,lastHit=0,bounces=[0,0],crossed=false,isServe=false,rally=0,vel=V(),curve=0,spinRate=0,playerX=0,aiX=0,aimX=0,gesture=null,pending=null,swingAge=0,aiSwing=0,sim=0,acc=0,feedback='',audio=null;
+ const sideIndex=s=>s===1?0:1,rand=(a,b)=>a+Math.random()*(b-a);
+ function sound(freq,vol=.045){try{if(!audio||audio.state!=='running')return;const o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime;o.type='triangle';o.frequency.setValueAtTime(freq,t);o.frequency.exponentialRampToValueAtTime(freq*.55,t+.055);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+.075);o.connect(g);g.connect(audio.destination);o.start(t);o.stop(t+.08)}catch{}}
+ function unlock(){try{audio??=new (window.AudioContext||window.webkitAudioContext)();if(audio.state==='suspended')audio.resume().catch(()=>{})}catch{}}
+ function status(event,msg){hud(points.join(' : '),11,event,msg)}
+ function prep(){phase='ready';delay=server===-1?1.05:0;tossAge=0;pending=null;lastHit=0;curve=0;spinRate=0;rally=0;feedback='';ball.position.set(server===1?playerX:aiX,H+.26,server*1.55);ball.visible=true;status('SERVICE',server===1?'點一下拋球，再滑動發球':'對手發球 · 準備接球')}
+ function point(winner,why){if(phase==='point'||finished)return;points[sideIndex(winner)]++;phase='point';delay=1.1;pending=null;feedback='';status(winner===1?'POINT!':'AI POINT',why);sound(winner===1?720:180,.035);
+ if(Math.max(...points)>=11&&Math.abs(points[0]-points[1])>=2){finish(points.join(' : '),points[0]>points[1]?'桌球單打 · 勝利':'桌球單打 · 落敗',points[0]>points[1]);return}
+ const total=points[0]+points[1];server=total>=20?(total-20)%2===0?1:-1:Math.floor(total/2)%2===0?1:-1}
+ function toss(){phase='toss';tossAge=0;ball.position.set(server===1?playerX:aiX,H+.24,server*1.55);status('TOSS',server===1?'現在滑動揮拍發球':'對手拋球')}
+ function strike(side,serve,shot){
+ const p=ball.position, speed=clamp(shot.speed,.2,1),top=clamp(shot.top,-1,1);
+ let tx=clamp(shot.x,-1,1)*(limit-.075),tz=serve?side*.68:-side*(.70+.18*speed);
+ const time=serve?.24:clamp(.63-.17*speed+.045*(-top),.43,.68);
+ if(serve)tx=p.x*.40+tx*.22;
+ vel.set((tx-p.x)/time,(H+R-p.y+.5*G*time*time)/time,(tz-p.z)/time);
+ curve=shot.x*.24;spinRate=top;lastHit=side;bounces=[0,0];crossed=false;isServe=serve;phase='flight';rally++;pending=null;
+ if(side===1)swingAge=.26;else aiSwing=.26;
+ status(serve?'SERVE':top>.35?'TOPSPIN':top<-.35?'SLICE':speed>.77?'DRIVE':'RALLY',side===1?'第 '+rally+' 拍 · 看球準備下一拍':'來球 · 等球落桌後揮拍');sound(530+speed*220,.06);
+ }
+ function shotFrom(dx,dy,dt){const w=Math.max(260,canvas.clientWidth),h=Math.max(240,canvas.clientHeight);const x=dx/(w*.25),top=-dy/(h*.20);return {x:clamp(x,-1,1),top:clamp(top,-1,1),speed:clamp(Math.hypot(dx,dy)/Math.max(35,dt)/1.05,.28,1)}}
+ function request(shot){if(finished)return;if(phase==='ready'&&server===1){toss();return}if(phase==='toss'&&server===1){if(tossAge<.10){pending={shot,until:sim+.28};return}strike(1,true,shot);return}if(phase==='flight'&&lastHit===-1){pending={shot,until:sim+.21};swingAge=.23}}
+ function coord(e){const r=canvas.getBoundingClientRect();aimX=clamp((e.clientX-r.left-r.width*.5)/(r.width*.38),-1,1)*.83}
+ canvas.addEventListener('pointerdown',e=>{if(finished||gesture)return;e.preventDefault();unlock();coord(e);gesture={id:e.pointerId,x:e.clientX,y:e.clientY,t:performance.now(),used:false};try{canvas.setPointerCapture(e.pointerId)}catch{}if(phase==='ready'&&server===1)toss()});
+ canvas.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'||gesture?.id===e.pointerId)coord(e);if(!gesture||gesture.id!==e.pointerId)return;const dx=e.clientX-gesture.x,dy=e.clientY-gesture.y,dt=performance.now()-gesture.t;if(Math.hypot(dx,dy)>Math.max(17,canvas.clientWidth*.035)&&!gesture.used){gesture.used=true;request(shotFrom(dx,dy,dt))}else if(gesture.used&&dt>180){gesture.x=e.clientX;gesture.y=e.clientY;gesture.t=performance.now();gesture.used=false}});
+ function end(e){if(gesture?.id!==e.pointerId)return;gesture=null}
+ canvas.addEventListener('pointerup',end);canvas.addEventListener('pointercancel',end);canvas.addEventListener('lostpointercapture',end);
+ function canReturn(side){const p=ball.position;return lastHit===-side&&bounces[sideIndex(side)]===1&&side*p.z>.88&&side*p.z<1.92&&p.y>H-.04&&p.y<H+.67}
+ function step(dt){sim+=dt;const p=ball.position;
+ if(phase==='point'){delay-=dt;if(delay<=0)prep();return}
+ if(phase==='ready'){p.x=server===1?playerX:aiX;if(server===-1&&(delay-=dt)<=0)toss();return}
+ if(phase==='toss'){tossAge+=dt;p.y=H+.24+1.95*tossAge-.5*G*tossAge*tossAge;if(server===-1&&tossAge>=.27){strike(-1,true,{x:rand(-.8,.8),top:0,speed:.5});return}if(server===1&&pending&&sim<=pending.until&&tossAge>=.10){strike(1,true,pending.shot);return}if(tossAge>.40){point(-server,'發球失誤 · 未擊中拋球');return}return}
+ if(phase!=='flight')return;
+ const old=p.clone();vel.x+=curve*dt;vel.y-=(G+spinRate*.6)*dt;p.addScaledVector(vel,dt);
+ if(old.z*p.z<=0&&!crossed){const t=old.z/(old.z-p.z||1),y=T.MathUtils.lerp(old.y,p.y,t),x=T.MathUtils.lerp(old.x,p.x,t);if(Math.abs(x)<limit+.05&&y-R<H+N){point(-lastHit,'掛網');return}crossed=true}
+ if(old.y>=H+R&&p.y<=H+R&&vel.y<0){const t=clamp((old.y-H-R)/(old.y-p.y||1),0,1),x=T.MathUtils.lerp(old.x,p.x,t),z=T.MathUtils.lerp(old.z,p.z,t);if(Math.abs(x)<=limit&&Math.abs(z)<=half){const s=z>=0?1:-1,i=sideIndex(s);p.y=H+R+.0005;bounces[i]++;if(s===lastHit&&(!isServe||crossed||bounces[i]>1)||s!==lastHit&&isServe&&bounces[sideIndex(lastHit)]!==1){point(-lastHit,'發球／回球落點無效');return}if(s!==lastHit&&bounces[i]>1){point(lastHit,'二次落桌');return}vel.y=-vel.y*.88;vel.x*=.97;vel.z*=.97+spinRate*.045;sound(340,.035)}else if(!bounces[sideIndex(-lastHit)]){point(-lastHit,'出界');return}}
+ if(canReturn(1)){if(pending&&sim<=pending.until&&Math.abs(playerX-p.x)<.43){strike(1,false,pending.shot);return}$('message').textContent='揮拍！';}else if(lastHit===-1)$('message').textContent='來球 · 等待落桌';
+ if(canReturn(-1)&&-p.z>1.12&&Math.abs(aiX-p.x)<.32&&Math.random()<dt*15){strike(-1,false,{x:rand(-.95,.95),top:rand(-.45,.6),speed:rand(.38,.85)});return}
+ if(p.y<.12||Math.abs(p.z)>2.25||Math.abs(p.x)>1.75){point(bounces[sideIndex(-lastHit)]?lastHit:-lastHit,bounces[sideIndex(-lastHit)]?'未能回擊':'出界');return}
+ }
+ prep();
+ return {action(){unlock();request({x:aimX/.83,top:0,speed:.55})},update(dt){
+ const p=ball.position;const incoming=phase==='flight'&&lastHit===-1;
+ const predicted=clamp(p.x+vel.x*.13,-.88,.88);
+ const target=incoming?clamp(predicted*.83+aimX*.17,-.88,.88):aimX*.60;
+ playerX+=clamp(target-playerX,-dt*4.1,dt*4.1);
+ const aiTarget=phase==='flight'&&lastHit===1?clamp(p.x+vel.x*.15,-.83,.83):0;aiX+=clamp(aiTarget-aiX,-dt*2.0,dt*2.0);
+ swingAge=Math.max(0,swingAge-dt);aiSwing=Math.max(0,aiSwing-dt);
+ const sw=Math.sin(swingAge/.26*Math.PI),as=Math.sin(aiSwing/.26*Math.PI);
+ bat.position.set(playerX+.07*sw,clamp(incoming?p.y:H+.23,H+.10,H+.47),1.51-.15*sw);bat.rotation.set(-.13-sw*.65,.15+sw*.90,-.18+sw*.42);
+ op.position.set(aiX+.08,clamp(p.y,H+.16,H+.45),-1.53+.12*as);op.rotation.set(.12+as*.65,Math.PI-as*.85,.20-as*.35);
+ opponent.position.x=aiX*.93;torso.rotation.z=-aiX*.14;setArm(op.position.x,op.position.y,op.position.z);
+ acc+=dt;while(acc>=1/120){step(1/120);acc-=1/120}
+ shadow.visible=Math.abs(p.x)<limit&&Math.abs(p.z)<half;shadow.position.set(p.x,H+.014,p.z);shadow.scale.setScalar(1+Math.max(0,p.y-H)*.9);ball.rotation.x+=dt*(9+spinRate*18);
+ const portrait=innerHeight>innerWidth;cameraAt(0,portrait?2.5:2.05,portrait?4.65:3.55,0,H+.20,-.15);
+ }};
+}
+
+$('restart').onclick=$('again').onclick=()=>location.reload();$('action').onclick=()=>{if(!finished&&!$('action').disabled)game?.action()};addEventListener('resize',resize);addEventListener('keydown',e=>{if(finished||!game||e.target.tagName==='INPUT')return;if(e.code==='Space'){e.preventDefault();if(!e.repeat&&!$('action').disabled)game.action()}if(id!=='tabletennis'&&['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();$('aim').value=clamp(Number($('aim').value)+(e.key==='ArrowLeft'?-12:12),-100,100);$('aim').oninput()}});try{if(!sport||id==='volley')throw Error('unknown sport');$('gameName').textContent=sport.en;renderer=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.6));renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;$('world').append(renderer.domElement);game=id==='golf'?golf():id==='bowling'?bowling():id==='basketball'?basketball():id==='tabletennis'?tableTennisMotion():racket(id);resize();requestAnimationFrame(loop)}catch(e){console.error(e);$('message').textContent='3D 場地無法載入，請確認瀏覽器支援 WebGL 與網路。';$('action').disabled=true}
