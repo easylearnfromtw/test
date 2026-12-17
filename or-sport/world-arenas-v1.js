@@ -1,4 +1,4 @@
-import {syncArenaAds} from './arena-ads-v11.js?v=12';
+import {syncArenaAds} from './arena-ads-v13.js?v=13';
 import {previewEnabled,previewRender,previewError} from './scene-preview-v11.js?v=11';
 import * as T from 'three';
 import {MODES,createGame,press,release,step,stats} from './world-arena-logic-v1.js?v=11';
