@@ -1729,6 +1729,11 @@ function poseRig(r,p,t){const {body,head,pony,legs,arms}=r;const active=p.act>0,
  if((kind==='set'||kind==='block')&&active){upper.lerp(vec(s*.32,.87,.32),pulse);lower.lerp(vec(-s*.16,.94,.30),pulse)}
  if((kind==='spike'||kind==='return')&&active){const lift=Math.sin(Math.PI*Math.min(1,u*1.3));upper.lerp(s<0?vec(-.31,.86,.28):vec(.40,.72,-.34),lift);lower.lerp(s<0?vec(.16,.64,.69):vec(-.14,.95,.23),lift)}
  if(serve){let raise=serve==='ready'?.28:serve==='toss'?.92:1;upper.lerp(vec(s*.20,.91,.27),raise);lower.lerp(vec(-s*.15,.84,.52),raise)}
+ if(p.tableTennis){
+  const tt=p.tableTennis,sw=Math.max(0,Math.min(1,tt.swing||0)),arc=Math.sin(Math.PI*sw);
+  if(s===1){upper.set(.48-.76*arc,-.78+.48*arc,.39+.50*arc);lower.set(-.38-.25*arc,-.33+.53*arc,.86);if(tt.serve){upper.set(.42,-.56,.68);lower.set(-.24,.16,.96)}}
+  else{upper.set(-.31,-.84,.44);lower.set(.25,-.40,.88);if(tt.serve){upper.set(-.36,-.38,.84);lower.set(.12,.65,.75)}}
+ }
  if(dive){upper.set(s*.17,.30,.94);lower.set(-s*.08,.18,.98)}else if(fall){upper.set(s*.58,-.4,.66);lower.set(-s*.2,-.25,.94)}
  const elbow=shoulder.clone().addScaledVector(upper.normalize(),.547),wrist=elbow.clone().addScaledVector(lower.normalize(),.518);aim(sleeve,shoulder,elbow);aim(fore,elbow,wrist);hand.position.copy(wrist);hand.quaternion.copy(fore.quaternion)}
 }
@@ -1739,5 +1744,5 @@ export function createDanceAvatar(id){const wrapper=new T.Group(),r=makeRig(wrap
  r.root.updateMatrixWorld=function(force){if(dirty){dirty=false;return sculptUpdate.call(this,force)}return T.Object3D.prototype.updateMatrixWorld.call(this,force)};
  r.root.updateMatrixWorld(true);r.root.traverse(n=>{if(n.isMesh){n.geometry.computeBoundingBox();n.castShadow=true;n.receiveShadow=true}});
  const box=new T.Box3().setFromObject(r.root),size=box.getSize(new T.Vector3());const k=1.83/Math.max(.1,size.y);r.root.scale.setScalar(k);r.root.position.set(-(box.min.x+box.max.x)*.5*k,-box.min.y*k,-(box.min.z+box.max.z)*.5*k);
- let lastFall=false,lastAct=false;return {visual:wrapper,update(p,t){if((p.fall||p.dive)&&!lastFall)cryStart=performance.now();lastFall=!!(p.fall||p.dive);if(p.act>0&&!lastAct&&p.rallyAct==='spike')laughStart=performance.now();lastAct=p.act>0;poseRig(r,p,t);dirty=true},dispose(){r.root.userData.orchidDispose?.();wrapper.removeFromParent()}};
+ let lastFall=false,lastAct=false;return {visual:wrapper,update(p,t){if((p.fall||p.dive)&&!lastFall)cryStart=performance.now();lastFall=!!(p.fall||p.dive);if(p.act>0&&!lastAct&&p.rallyAct==='spike')laughStart=performance.now();lastAct=p.act>0;poseRig(r,p,t);dirty=true},grip(target=new T.Vector3()){const h=r.arms.find(a=>a.s===1).hand;return h.getWorldPosition(target)},dispose(){r.root.userData.orchidDispose?.();wrapper.removeFromParent()}};
 }
