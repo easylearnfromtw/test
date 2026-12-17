@@ -1451,7 +1451,8 @@ function drawNaturalProp(kind,run,motion,sleeve,hand){
  const idle=motion&&!p.active?Math.sin(elapsed*1.9)*.006:0;
  // Pan bowl opens along local +Z; the inward-facing 45-degree rest pose must have negative world Z.
  const bank=(isPan?-Math.PI/4:.72)+p.bank,turn=(isPan?-3*Math.PI/4:0)+p.yaw;
- const gx=(isPan?.32:.15)+p.x+.12*run,gy=(isPan?-.30:-.40)+p.y+idle-.72*run,gz=(isPan?.76:.96)+p.z-.10*run;
+ // Retract the complete held-prop viewmodel slightly toward the body and lower it in frame.
+ const gx=(isPan?.32:.15)+p.x+.12*run,gy=(isPan?-.30:-.40)+p.y+idle-.72*run-.055,gz=(isPan?.76:.96)+p.z-.10*run-.07;
  const start=cursor,ca=Math.cos(bank),sa=Math.sin(bank),cyaw=Math.cos(turn),syaw=Math.sin(turn);
  const rotate=(x,y,z)=>{const q=cyaw*x+syaw*z;return [ca*q-sa*y,sa*q+ca*y,cyaw*z-syaw*x];};
  const point=(x,y,z)=>rotate(x,y,z).map((v,i)=>v+[gx,gy,gz][i]);
@@ -1493,7 +1494,7 @@ function drawNaturalProp(kind,run,motion,sleeve,hand){
  // Every visible grip is attached to the same prop transform. Arms follow it, rather than staying fixed.
  const showGrip=(side,offset,size,reverse=false)=>{
   const [hx,hy,hz]=point(0,offset,0);
-  const anchor=side===1?[.41,-.64-.40*run,.58]:[-.36,-.62-.40*run,.58];
+  const anchor=side===1?[.41,-.695-.40*run,.51]:[-.36,-.675-.40*run,.51];
   const reach=anchor.map((v,i)=>v-[hx,hy,hz][i]);
   // Both arms enter from their own side of the lower screen, with separate palm frames.
   drawPlayerHand(side,hx,hy,hz,{turn:isPan?p.yaw:turn,bank:bank-Math.PI/2,size,socket:true,reach,anchor,axis:rotate(0,1,0),reverse});
