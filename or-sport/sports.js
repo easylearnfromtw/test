@@ -209,7 +209,7 @@ function tableTennisMotion(){
  const tableMap=tex(512,512,(g,w,h)=>{const im=g.createImageData(w,h);for(let i=0;i<w*h;i++){const v=(noise()-.5)*8;im.data.set([34+v,68+v,105+v,255],i*4)}g.putImageData(im,0,0)});
  const tableBump=tex(256,256,(g,w,h)=>{const im=g.createImageData(w,h);for(let i=0;i<w*h;i++){const v=105+noise()*42;im.data.set([v,v,v,255],i*4)}g.putImageData(im,0,0)},false);
  const navy=new T.MeshStandardMaterial({map:tableMap,bumpMap:tableBump,bumpScale:.0006,roughness:.72,metalness:.02});
- const floor=box(7,.045,8.8,mat(0x647c85),0,.003,0);rect(6.7,8.5,0,0,.03);
+ const floor=box(7,.045,8.8,mat(0x647c85),0,.003,0);rect(6.7,8.5,0,0,.03);const tableStart=stage.children.length;
  // Two independent tournament panels; preserve the exact collision plane.
  for(const s of [-1,1]){
   box(W,.025,L/2-.001,navy,0,H-.0125,s*L/4);
@@ -266,6 +266,7 @@ function tableTennisMotion(){
   box(.035,.009,.010,black,s*(limit-.025),H-.111,0);
   rod(V(x,H+N-.012,0),V(s*limit,H+N-.012,0),.003,ivory);
  }
+ const tableAssembly=new T.Group();const tableParts=stage.children.slice(tableStart);stage.add(tableAssembly);for(const part of tableParts)tableAssembly.add(part);
  const ball=sphere(R,mat(0xfff6de,.37),0,1.12,1.55);
  const shadow=mesh(new T.CircleGeometry(.053,24),new T.MeshBasicMaterial({color:0x101c26,transparent:true,opacity:.28,depthWrite:false}),0,H+.014,0);shadow.rotation.x=-Math.PI/2;
  const gripWood=tex(128,256,(g,w,h)=>{g.fillStyle='#bd8e58';g.fillRect(0,0,w,h);for(let i=0;i<100;i++){const x=noise()*w;g.strokeStyle=i%3?'rgba(91,50,25,.13)':'rgba(255,224,171,.22)';g.lineWidth=.5+noise()*1.6;g.beginPath();g.moveTo(x,-10);g.bezierCurveTo(x+noise()*9,70,x-5,160,x+noise()*5,h+10);g.stroke()}});
@@ -322,7 +323,7 @@ function tableTennisMotion(){
  const sideIndex=s=>s===1?0:1,rand=(a,b)=>a+Math.random()*(b-a);
  const team=i=>i<2?1:-1,partner=i=>i^1,playerLabel=i=>['A','B','X','Y'][i];
  let order=firstServer===1?[0,2,1,3]:[2,0,3,1],serveIndex=0,hitIndex=0,active={1:order.find(i=>team(i)===1),'-1':order.find(i=>team(i)===-1)},freeReach=false,coverFault=false,tableMove=0;
- function selectActive(i){const side=team(i);if(active[side]===i)return;active[side]=i;if(side===1){playerX=clamp(-playerX*.45,-.8,.8);padX=0}else aiX=clamp(-aiX*.45,-.8,.8)}
+ function selectActive(i){const side=team(i);if(active[side]===i)return;active[side]=i;if(side===1){playerX=clamp(-playerX*.45,-.8,.8);padX=0}else{aiX=clamp(-aiX*.45,-.8,.8);if(danceAvatar&&passive[-1]){const prev=danceAvatar;danceAvatar=passive[-1];passive[-1]=prev;danceAvatar.visual.rotation.y=0;passive[-1].visual.rotation.y=0}}}
  function setupOrder(){hitIndex=serveIndex;selectActive(order[serveIndex]);selectActive(order[(serveIndex+1)%4])}
  function advanceHitter(){if(!doubles)return;hitIndex=(hitIndex+1)%4;selectActive(order[hitIndex])}
  function rotateReceive(){const a=(serveIndex+1)%4,b=(serveIndex+3)%4;[order[a],order[b]]=[order[b],order[a]]}
@@ -405,7 +406,7 @@ function tableTennisMotion(){
  function end(e){if(gesture?.id===e.pointerId)gesture=null}for(const t of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(t,end);
  addEventListener('keydown',e=>{if(!['KeyW','KeyA','KeyS','KeyD','ArrowLeft','ArrowRight','ArrowUp','ArrowDown','KeyQ','KeyE','KeyF','KeyB','KeyR','KeyT','KeyG'].includes(e.code))return;e.preventDefault();keys.add(e.code);if(!e.repeat){const k={KeyF:'fore',KeyB:'back',KeyT:'top',KeyG:'slice',KeyR:'serve'}[e.code];if(k)request(makeShot(k==='serve'?'fore':k,padX*1.7))}});addEventListener('keyup',e=>keys.delete(e.code));addEventListener('blur',()=>{keys.clear();heightHold.clear();joy.x=joy.z=0;joy.id=null;knob.style.transform='none';gesture=null});
  function bodyCenter(side){return side===1?V(playerX,1.18,playerZ+.36):V(aiX,1.18,aiZ-.36)}
- function freeHand(side){if(side===1)return V(playerX-.25,freeReach?H+.025:H+.30,playerZ+(freeReach?-.36:.17));return V(aiX+.29,H+.33,aiZ-.20)}
+ function freeHand(side){if(side===1)return V(playerX-.25+(freeReach?padX*.65:0),freeReach?H+.025:H+.30,playerZ+(freeReach?-.36:.17));return V(aiX+.29,H+.33,aiZ-.20)}
  function passiveCenter(side){const x=side===1?playerX:aiX;return V(x>=0?-1.25:1.25,1.0,side*2.15)}
  function occludedServe(p,side){const eye=V(side===1?aiX:playerX,1.55,-side*1.90),d=eye.clone().sub(p);const dd=d.lengthSq();const centers=[bodyCenter(side)];if(doubles)centers.push(passiveCenter(side));return centers.some(o=>{const t=clamp(o.clone().sub(p).dot(d)/dd,0,1),q=p.clone().addScaledVector(d,t);return t>.04&&t<.96&&Math.abs(q.x-o.x)<.17&&Math.abs(q.z-o.z)<.15&&Math.abs(q.y-o.y)<.35})}
  function netContact(p,r){return Math.abs(p.z)<r+.008&&Math.abs(p.x)<limit+.04+r&&p.y+r>H&&p.y-r<H+N}
@@ -419,8 +420,8 @@ function tableTennisMotion(){
  function step(dt){sim+=dt;const p=ball.position;
  if(phase==='point'){delay-=dt;if(delay<=0){if(pointWasGame)nextGame();else prep()}return}
  if(phase==='ready'){p.x=server===1?playerX:aiX;p.z=server===1?Math.max(half+.08,playerZ-.10):Math.min(-half-.08,aiZ+.10);if(server===-1&&(delay-=dt)<=0)toss();return}
- if(phase==='toss'||phase==='flight'){gameClock+=dt;if(!expedite&&gameClock>=600&&points[0]+points[1]<18){expedite=true;receiverReturns=0;status('EXPEDITE','輪換發球制 · 每球換發，接發方合法回擊13次得分')}}
- if(phase==='toss'){tossAge+=dt;p.y=tossY+tossV*tossAge-.5*G*tossAge*tossAge;
+ if(phase==='toss'||phase==='flight'){gameClock+=dt;if(!expedite&&gameClock>=600&&points[0]+points[1]<18){expedite=true;receiverReturns=0;phase='point';delay=.9;pointWasGame=false;pending=null;status('EXPEDITE','輪換發球制 · 中斷重發，每球換發，13次合法回擊');return}}
+ if(phase==='toss'){if(equipmentFault())return;tossAge+=dt;p.y=tossY+tossV*tossAge-.5*G*tossAge*tossAge;
  if(server===1&&(freeReach||occludedServe(p,1))){coverFault=true;point(-1,'遮蔽發球 · 未移開自由手或球被身體遮擋');return}
  if(server===-1&&occludedServe(p,-1)){coverFault=true;point(1,'對手遮蔽發球');return}
  if(server===-1&&tossAge>=.32){strike(-1,true,makeShot(rand(0,1)<.5?'fore':'back',rand(-.65,.65),rand(-.25,.25),.53));return}
@@ -439,7 +440,7 @@ function tableTennisMotion(){
   const ex=Math.max(0,Math.abs(x)-limit),ez=Math.max(0,Math.abs(z)-half);
   if(Math.hypot(ex,ez)<=R*.38){const s=z>=0?1:-1,i=sideIndex(s),edgeHit=ex>0||ez>0||Math.abs(x)>limit-.006||Math.abs(z)>half-.006;p.set(x,H+R+.0002,z);bounces[i]++;
    if(s===lastHit&&bounces[sideIndex(-lastHit)]>0){point(lastHit,'旋球回跳 · 對手未能回擊');return}if(s===lastHit&&(!isServe||bounces[i]>1)||s!==lastHit&&isServe&&bounces[sideIndex(lastHit)]!==1){point(-lastHit,'發球／回球落點無效');return}
-   if(doubles&&isServe&&((s===lastHit&&s*x<-.004)||(s!==lastHit&&s*x<-.004))){point(-lastHit,'雙打發球犯規 · 必須右半區對角');return}if(s!==lastHit&&bounces[i]>1){point(lastHit,'二跳 · 二次落桌');return}
+   if(doubles&&isServe&&s*x<-.004){point(-lastHit,'雙打發球犯規 · 必須右半區對角');return}if(s!==lastHit&&bounces[i]>1){point(lastHit,'二跳 · 二次落桌');return}
    if(isServe&&s!==lastHit&&netTouch){letServe();return}
    if(expedite&&lastHit!==server&&receiverReturns>=13&&s===server){point(-server,'輪換發球制 · 13 次合法回擊');return}
    rebound(vel,omega);if(edgeHit){vel.x+=Math.sign(x)*ex/R*.7;vel.z+=Math.sign(z)*ez/R*.7;$('event').textContent='EDGE';$('message').textContent='擦上緣 · 合法球'}sound(340,.035);
@@ -462,7 +463,7 @@ function tableTennisMotion(){
  const p=ball.position, incoming=phase==='flight'&&lastHit===-1;
  const dx=joy.x+(keys.has('KeyD')||keys.has('ArrowRight')?1:0)-(keys.has('KeyA')||keys.has('ArrowLeft')?1:0);
  const dz=joy.z+(keys.has('KeyS')||keys.has('ArrowDown')?1:0)-(keys.has('KeyW')||keys.has('ArrowUp')?1:0);
- const n=Math.max(1,Math.hypot(dx,dz));playerX=clamp(playerX+dx/n*dt*2.7,-1.45,1.45);playerZ=clamp(playerZ+dz/n*dt*2.4,.72,2.62);
+ const n=Math.max(1,Math.hypot(dx,dz));playerX=clamp(playerX+dx/n*dt*2.7,-1.45,1.45);playerZ=clamp(playerZ+dz/n*dt*2.4,Math.abs(playerX)>.96?.15:.72,2.62);
  let dy=(keys.has('KeyE')?1:0)-(keys.has('KeyQ')?1:0);for(const v of heightHold.values())dy+=v;padY=clamp(padY+dy*dt*.90,H-.09,H+.85);
  const aiIncoming=phase==='flight'&&lastHit===1,ax=aiIncoming?clamp(p.x+vel.x*.12,-1.25,1.25):(doubles&&server===-1&&['ready','toss'].includes(phase)?-.34:0),az=aiIncoming?clamp(p.z+vel.z*.12-.16,-2.48,-1.04):-1.72;
  aiX+=clamp(ax-aiX,-dt*2.75,dt*2.75);aiZ+=clamp(az-aiZ,-dt*2.5,dt*2.5);aiY+=clamp((aiIncoming?clamp(p.y,H+.02,H+.77):1.03)-aiY,-dt*3.0,dt*3.0);
@@ -471,14 +472,14 @@ function tableTennisMotion(){
  bat.position.copy(q).add(V(sg*.14*sw,stroke==='top'?.13*sw:stroke==='slice'?-.11*sw:0,-.17*sw));bat.rotation.set(-.14-sw*(stroke==='slice'?-.75:.66),.12+sg*sw*1.05,-.16+sg*sw*.42);
  op.position.copy(aq).add(V(ag*.08*as,0,.12*as));op.rotation.set(.12+as*.55,Math.PI-ag*as*.85,.20-ag*as*.35);
  opponent.position.set(aiX*.93,0,aiZ-.44);torso.rotation.z=-aiX*.14;setArm(op.position.x,op.position.y,op.position.z);
- if(danceAvatar){avatarClock+=dt;const speed=(aiX-previousAI)/Math.max(dt,.001),speedZ=(aiZ-previousAZ)/Math.max(dt,.001);danceAvatar.visual.position.set(aiX*.93,0,aiZ-.36);danceAvatar.update({motionX:speed,motionZ:speedZ,act:0,jump:0,tableTennis:{swing:aiSwing>0?1-aiSwing/.32:0,backhand:aiStroke==='back',serve:server===-1&&(phase==='ready'||phase==='toss')}},avatarClock);danceAvatar.grip(op.position);op.position.add(V(.015,.12,.025));}
+ if(danceAvatar){avatarClock+=dt;const speed=(aiX-previousAI)/Math.max(dt,.001),speedZ=(aiZ-previousAZ)/Math.max(dt,.001);danceAvatar.visual.position.set(aiX*.93,0,aiZ-.36);danceAvatar.update({motionX:speed,motionZ:speedZ,act:0,jump:0,tableTennis:{swing:aiSwing>0?1-aiSwing/.32:0,backhand:aiStroke==='back',serve:server===-1&&(phase==='ready'||phase==='toss')}},avatarClock);danceAvatar.grip(op.position);moving.worldToLocal(op.position);op.position.add(V(.015,.12,.025));}
  previousAI=aiX;previousAZ=aiZ;
  const b=bodyCenter(1),h=freeHand(1);humanBody.position.set(b.x,0,b.z);humanHand.position.copy(h);const shoulder=V(b.x-.17,1.38,b.z),armDir=h.clone().sub(shoulder);humanArm.position.copy(shoulder).add(h).multiplyScalar(.5);humanArm.scale.y=armDir.length();humanArm.quaternion.setFromUnitVectors(V(0,1,0),armDir.normalize());
  // Own first-person body is hidden from the camera, but the free hand is visible.
  humanBody.visible=false;humanHand.visible=freeReach||phase==='ready'&&server===1;humanArm.visible=humanHand.visible;
- if(doubles){for(const side of [1,-1]){const partnerAvatar=passive[side],pos=passiveCenter(side);if(partnerAvatar){partnerAvatar.visual.position.set(pos.x,0,pos.z);partnerAvatar.update({motionX:0,motionZ:0,act:0,jump:0,tableTennis:{swing:0,serve:false}},avatarClock);partnerAvatar.grip(passiveRacket[side].position);passiveRacket[side].position.y+=.12;passiveRacket[side].rotation.y=side===1?0:Math.PI;}else passiveRacket[side].visible=false}}
+ if(doubles){for(const side of [1,-1]){const partnerAvatar=passive[side],pos=passiveCenter(side);if(partnerAvatar){partnerAvatar.visual.position.set(pos.x,0,pos.z);partnerAvatar.update({motionX:0,motionZ:0,act:0,jump:0,tableTennis:{swing:0,serve:false}},avatarClock);partnerAvatar.grip(passiveRacket[side].position);moving.worldToLocal(passiveRacket[side].position);passiveRacket[side].position.y+=.12;passiveRacket[side].rotation.y=side===1?0:Math.PI;}else passiveRacket[side].visible=false}}
  endAngle+=(endTarget-endAngle)*Math.min(1,dt*5);moving.rotation.y=endAngle;
- if(tableMove>0){tableMove=Math.max(0,tableMove-dt);camera.position.x+=Math.sin(tableMove*120)*tableMove*.08}
+ if(tableMove>0){tableMove=Math.max(0,tableMove-dt);tableAssembly.position.x=Math.sin(tableMove*100)*tableMove*.08}else tableAssembly.position.x=0;
  
  acc+=dt;while(acc>=1/240){step(1/240);acc-=1/240}
  serveBtn.disabled=server!==1||!['ready','toss'].includes(phase);serveBtn.textContent=phase==='toss'&&server===1?'揮拍發球':'拋球 / 發球';
