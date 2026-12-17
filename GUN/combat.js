@@ -4,7 +4,7 @@ const exodusCombat = (() => {
   const setting = id => /** @type {HTMLSelectElement} */ ($(id)).value;
   const ready = () => state === 'play' && !riding && !expedition?.trip && !inWater() && !player.realm.training;
   const fresh = () => ({
-    chain:0, next:0, charge:-1, swing:-10, heavy:false, impact:-10,
+    chain:0, next:0, charge:-1, swing:-10, heavy:false, visualCharge:0, impact:-10,
     dodge:-10, dx:0, dz:0, focus:0, spell:0, spirit:0, pulse:0, heal:-10
   });
   let s = fresh();
@@ -26,7 +26,7 @@ const exodusCombat = (() => {
     if(heavy)player.stamina-=22;
     s.chain=heavy?0:elapsed-s.swing<.86?s.chain%3+1:1;
     s.swing=lastFire=elapsed;
-    s.heavy=heavy;
+    s.heavy=heavy;s.visualCharge=heavy?power:0;
     s.next=elapsed+(heavy?.72:s.chain===3?.53:claw?.43:fist?.26:.36);
     sound(heavy?165:240,.16,'triangle',.09,38);
     let best=null, distance=claw?3.35:fist?2.05:2.8;
@@ -290,6 +290,7 @@ const exodusCombat = (() => {
   }
   return {remaining:spirit=>Math.max(0,Math.ceil((spirit?s.spirit:s.spell)-elapsed)),reset,cancel,begin,strike,dodge,cast,tick,heal,hands,draw,focused,busy,charge,
     evade:enemy=>ready() && elapsed-s.dodge<.21 && enemies.includes(enemy),
+    propPose:()=>({age:elapsed-s.swing,heavy:s.heavy,chain:s.chain,charge:charge(),releasedCharge:s.visualCharge,duration:s.heavy?.72:s.chain===3?.53:.36}),
     swing:()=>s.heavy?1.6:s.chain===2?-.75:1};
 })();
 Object.assign(window,{combat:exodusCombat});
