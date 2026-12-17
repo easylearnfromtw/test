@@ -97,6 +97,14 @@ a.visual:active{transform:scale(.985)}a.visual:focus-visible{outline:2px solid #
 .ad-live-label{font-weight:700;color:#162235}
 @keyframes ad-backdrop-in{from{opacity:0}to{opacity:1}}
 @media(prefers-reduced-motion:reduce){#modal.ad-live-morph::backdrop{animation:none}}
+
+/* AD owns its entrance permanently: never re-enable the generic dialog appear keyframe. */
+#modal{animation:none!important;transform:translate3d(0,0,0) scale(1);transform-origin:center;overscroll-behavior:contain;overflow:auto;scrollbar-gutter:stable}
+#modal.ad-live-morph{overflow:auto;will-change:transform}
+#modal.ad-live-morph::backdrop{animation:none;background:#070910b5;backdrop-filter:blur(14px)}
+#modal>.modal{opacity:1}
+#modal.ad-live-morph>.modal{opacity:1}
+#modal .ad-live-skin{will-change:opacity}
 </style></head>
 <body><main><header><div class="brand"><div class="mark">A<span style="font-weight:300">D</span></div><div>AD<div class="tag">ORCHID SYSTEMS</div></div></div><div class="wallet"><span class="coin">H</span><b id="balance">0</b></div></header>
 <section class="hero"><div class="eyebrow">ADVERTISING FRAMEWORK / 01</div><h1>Advertising.<br><em>In motion.</em></h1><p>一套共用的遊戲廣告體驗。測試獎勵、贊助流程與跨遊戲動態宣傳。所有獎勵為本機模擬，無真實廣告計費。</p></section>
@@ -141,36 +149,43 @@ function ballCover(swap=()=>{},done=()=>{}){
 function morphOpen(source,show,done){
  if(cover)return false;
  const modal=$('modal'),origin=source?.getBoundingClientRect();
- if(reduceMotion.matches||document.hidden||!origin||!origin.width||!origin.height){show();done();return true}
+ if(reduceMotion.matches||document.hidden||!origin||!origin.width||!origin.height||!modal.animate){show();done();return true}
  const ss=getComputedStyle(source),startRadius=parseFloat(ss.borderTopLeftRadius)||15,labelSize=ss.fontSize,labelColor=ss.color;
- modal.classList.add('ad-live-morph');modal.style.setProperty('--ad-content','0');
- show();if(!modal.open){modal.classList.remove('ad-live-morph');modal.style.removeProperty('--ad-content');done();return true}
- // Measure once. No per-frame DOM geometry reads, no second native dialog.
+ modal.classList.add('ad-live-morph');show();
+ if(!modal.open){modal.classList.remove('ad-live-morph');done();return true}
+ modal.scrollTop=0;
  const r=modal.getBoundingClientRect(),rw=r.width,rh=r.height,cx=r.left+rw/2,cy=r.top+rh/2,ox=origin.left+origin.width/2,oy=origin.top+origin.height/2;
- const finalRadius=parseFloat(getComputedStyle(modal).borderTopLeftRadius)||28;
- const ball=Math.min(104,Math.max(76,Math.min(rw,rh)*.23));
+ const finalRadius=parseFloat(getComputedStyle(modal).borderTopLeftRadius)||28,ball=Math.min(104,Math.max(76,Math.min(rw,rh)*.23));
  const skin=document.createElement('div');skin.className='ad-live-skin';skin.setAttribute('aria-hidden','true');
  const label=document.createElement('span');label.className='ad-live-label';label.textContent=source.textContent.trim();label.style.fontSize=labelSize;label.style.color=labelColor;
  const eyes=document.createElement('span');eyes.className='ad-live-face';eyes.innerHTML='<i></i><i></i>';skin.append(label,eyes);modal.append(skin);
- const smooth=x=>{x=clamp01(x);return x*x*(3-2*x)},mix=(a,b,t)=>a+(b-a)*t,total=1640;
- let started=null,raf=0,timer=0,finished=false;
- function finish(){if(finished)return;finished=true;cancelAnimationFrame(raf);clearTimeout(timer);document.removeEventListener('visibilitychange',visibility);window.removeEventListener('resize',finish);modal.removeEventListener('close',finish);skin.remove();modal.style.removeProperty('transform');modal.style.removeProperty('border-radius');modal.style.removeProperty('--ad-content');modal.classList.remove('ad-live-morph');source.classList.remove('ad-morph-source');if(cover===modal)cover=null;done()}
- function visibility(){if(document.hidden)finish()}
- function draw(t){
-  const shrink=smooth(t/350),travel=smooth((t-55)/430),expand=smooth((t-955)/610),content=smooth((t-1170)/400);
+ const content=modal.querySelector('.modal'),smooth=x=>{x=clamp01(x);return x*x*(3-2*x)},mix=(a,b,t)=>a+(b-a)*t,total=1640;
+ const panelFrames=[],eyeFrames=[],labelFrames=[],skinFrames=[],contentFrames=[];
+ // Precompute the entire motion. The browser runs it without JS per-frame layout/style updates.
+ for(let n=0;n<=82;n++){
+  const t=total*n/82,offset=n/82,shrink=smooth(t/350),travel=smooth((t-55)/430),expand=smooth((t-940)/700),visible=smooth((t-1080)/520);
   let w=mix(mix(origin.width,ball,shrink),rw,expand),hh=mix(mix(origin.height,ball,shrink),rh,expand);
   const x=mix(ox,cx,travel),y=mix(oy,cy,travel),radius=mix(mix(startRadius,ball/2,shrink),finalRadius,expand);
-  if(t>350&&t<955){const breath=Math.sin((t-350)/605*Math.PI)*.8;w+=breath;hh+=breath}
-  const sx=Math.max(.01,w/rw),sy=Math.max(.01,hh/rh);
-  modal.style.transform='translate3d('+(x-cx)+'px,'+(y-cy)+'px,0) scale('+sx+','+sy+')';
-  modal.style.borderRadius=(radius/sx)+'px / '+(radius/sy)+'px';
-  const left=smooth((t-480)/120),right=smooth((t-685)/155),center=smooth((t-900)/105),gx=(-13*left+26*right)*(1-center),gy=1.7*Math.sin(Math.PI*right)*(1-center);
-  label.style.transform='translate(-50%,-50%) scale('+(1/sx)+','+(1/sy)+')';label.style.opacity=String(1-smooth(t/120));
-  eyes.style.transform='translate(-50%,-50%) translate('+(gx/sx)+'px,'+(gy/sy)+'px) scale('+(1/sx)+','+(1/sy)+')';eyes.style.opacity=String(smooth((t-150)/170)*(1-smooth((t-1100)/220)));
-  skin.style.opacity=String(1-content);modal.style.setProperty('--ad-content',String(content));
+  if(t>350&&t<940){const breath=Math.sin((t-350)/590*Math.PI)*.8;w+=breath;hh+=breath}
+  const sx=Math.max(.01,w/rw),sy=Math.max(.01,hh/rh),left=smooth((t-470)/110),right=smooth((t-650)/145),center=smooth((t-855)/100),gx=(-13*left+26*right)*(1-center),gy=1.4*Math.sin(Math.PI*right)*(1-center);
+  panelFrames.push({offset,transform:'translate3d('+(x-cx)+'px,'+(y-cy)+'px,0) scale('+sx+','+sy+')',borderRadius:(radius/sx)+'px / '+(radius/sy)+'px'});
+  labelFrames.push({offset,transform:'translate(-50%,-50%) scale('+(1/sx)+','+(1/sy)+')',opacity:1-smooth(t/120)});
+  eyeFrames.push({offset,transform:'translate(-50%,-50%) translate('+(gx/sx)+'px,'+(gy/sy)+'px) scale('+(1/sx)+','+(1/sy)+')',opacity:smooth((t-150)/170)*(1-smooth((t-1060)/220))});
+  skinFrames.push({offset,opacity:1-visible});contentFrames.push({offset,opacity:visible});
  }
- function tick(t){if(finished)return;if(started===null)started=t;const elapsed=t-started;draw(Math.min(total,elapsed));if(elapsed>=total){finish();return}raf=requestAnimationFrame(tick)}
- try{cover=modal;source.classList.add('ad-morph-source');draw(0);modal.addEventListener('close',finish);document.addEventListener('visibilitychange',visibility);window.addEventListener('resize',finish,{once:true});raf=requestAnimationFrame(tick);timer=setTimeout(finish,total+500)}catch{finish()}return true
+ let timer=0,finished=false,animations=[];
+ function finish(){if(finished)return;finished=true;clearTimeout(timer);document.removeEventListener('visibilitychange',visibility);window.removeEventListener('resize',finish);modal.removeEventListener('close',finish);
+  // The final native CSS pose exactly equals the final animation frame; no generic entrance or scroll/focus jump.
+  skin.remove();modal.classList.remove('ad-live-morph');source.classList.remove('ad-morph-source');for(const animation of animations)animation.cancel();if(cover===modal)cover=null;done()
+ }
+ function visibility(){if(document.hidden)finish()}
+ try{cover=modal;source.classList.add('ad-morph-source');const opts={duration:total,fill:'both',easing:'linear'};
+  animations=[modal.animate(panelFrames,opts),label.animate(labelFrames,opts),eyes.animate(eyeFrames,opts),skin.animate(skinFrames,opts),content.animate(contentFrames,opts)];
+  // Synchronize all five tracks to the same document timeline.
+  const time=document.timeline.currentTime;if(time!==null)for(const animation of animations)animation.startTime=time;
+  modal.addEventListener('close',finish);document.addEventListener('visibilitychange',visibility);window.addEventListener('resize',finish,{once:true});
+  animations[0].onfinish=finish;timer=setTimeout(finish,total+350)
+ }catch{finish()}return true
 }
 
 const campaigns=[
@@ -212,7 +227,7 @@ function rewardFX(before,after){
 
 async function finishReward(s){if(session!==s||s.busy)return;s.busy=true;let ok=false;try{ok=await claim(s)}catch{}if(session!==s)return;s.busy=false;stage(ok?'claimed':'closed');$('action').disabled=false;$('actionText').textContent=ok?'✓ 已獲得 100 嗨幣':'返回大廳';$('status').textContent=ok?'獎勵已自動入帳':'日期或儲存異常';$('remain').textContent='完成';$('skip').textContent='返回大廳';render();if(ok){rewardFX(Math.max(0,state.balance-100),state.balance);log('reward_celebration','100')}}
 function count(){if(!session||session.phase!=='return')return;$('skip').textContent='返回大廳';stage('countdown');last=0;session.elapsed=0;$('action').disabled=true;$('status').textContent='僅計算前台可見時間';frame=requestAnimationFrame(tick)}
-function open(mode,resuming=false,source=null){load();if(cover||session||mode==='reward'&&!storageOK)return;clearRewardFX();const o=nextCampaign();session={mode,resuming,campaign:o,day:day(),duration:3000,elapsed:0,phase:'impression',busy:false};$('modalType').textContent=mode==='reward'?'獎勵廣告 / DEMO':'贊助廣告 / DEMO';$('creative').dataset.theme=o.theme;$('creative').dataset.mood='impression';$('creativeTitle').textContent=o.title;$('creativeSub').textContent=o.subtitle;$('creative').href=o.url;$('creative').setAttribute('aria-label','開啟 '+o.title+' 遊戲（新分頁）');$('modalTitle').textContent=mode==='reward'?'贊助連結 · +100 嗨幣':'贊助連結 · 繼續遊戲';$('desc').textContent='上方遊戲廣告可自由點擊，不會觸發倒數。下方為分潤連結的本機測試。';$('disclosure').textContent='測試環境 · 不產生真實分潤或商家點擊。可隨時返回大廳。';$('status').textContent='等待啟動測試';$('remain').textContent='3 秒';$('action').disabled=false;$('actionText').textContent='開啟測試分潤連結 ↗';$('skip').textContent='返回大廳';progress(0);const s=session;$('modal').classList.add('ad-under-cover');morphOpen(source||$(mode==='reward'?'reward':resuming?'resume':'force'),()=>{if(session!==s)return;try{$('modal').showModal()}catch{session=null;notify('瀏覽器不支援廣告視窗');return}stage('impression')},()=>{$('modal').classList.remove('ad-under-cover');if(session===s&&$('modal').open){$('action').focus({preventScroll:true})}})}
+function open(mode,resuming=false,source=null){load();if(cover||session||mode==='reward'&&!storageOK)return;clearRewardFX();const o=nextCampaign();session={mode,resuming,campaign:o,day:day(),duration:3000,elapsed:0,phase:'impression',busy:false};$('modalType').textContent=mode==='reward'?'獎勵廣告 / DEMO':'贊助廣告 / DEMO';$('creative').dataset.theme=o.theme;$('creative').dataset.mood='impression';$('creativeTitle').textContent=o.title;$('creativeSub').textContent=o.subtitle;$('creative').href=o.url;$('creative').setAttribute('aria-label','開啟 '+o.title+' 遊戲（新分頁）');$('modalTitle').textContent=mode==='reward'?'贊助連結 · +100 嗨幣':'贊助連結 · 繼續遊戲';$('desc').textContent='上方遊戲廣告可自由點擊，不會觸發倒數。下方為分潤連結的本機測試。';$('disclosure').textContent='測試環境 · 不產生真實分潤或商家點擊。可隨時返回大廳。';$('status').textContent='等待啟動測試';$('remain').textContent='3 秒';$('action').disabled=false;$('actionText').textContent='開啟測試分潤連結 ↗';$('skip').textContent='返回大廳';progress(0);const s=session;$('modal').classList.add('ad-under-cover');morphOpen(source||$(mode==='reward'?'reward':resuming?'resume':'force'),()=>{if(session!==s)return;try{$('modal').showModal()}catch{session=null;notify('瀏覽器不支援廣告視窗');return}stage('impression')},()=>{$('modal').classList.remove('ad-under-cover');if(session===s&&$('modal').open){/* preserve initial modal focus and scroll position */}})}
 async function claim(s){const run=()=>{load();if(state.day!==s.day||!storageOK)return false;const previous={...state};state.views++;state.balance+=100;if(!save()){state=previous;return false}return true};return navigator.locks?.request?navigator.locks.request(KEY,run):run()}
 function start(resuming=false){load();if(!resuming){state.starts++;save()}flow('continued','sponsor');log('game_start',resuming?'resume':'new');render();notify(resuming?'已繼續遊戲（模擬）':'已開始遊戲（模擬）')}
 $('action').onclick=()=>{const s=session;if(cover||!s||s.busy)return;if(s.phase==='impression'){stage('return');s.leftPage=false;$('actionText').textContent='返回後開始 3 秒倒數';$('status').textContent='請關閉測試分頁後返回';window.open(new URL('?landing=1',location.href).href,'_blank','noopener');return}if(s.phase==='return'){count();return}if(s.phase==='claimed'||s.phase==='closed'){close(s.phase);return}if(s.phase==='ready'&&s.mode==='sponsor'){stage('continued');close('continued');start(s.resuming)}};
