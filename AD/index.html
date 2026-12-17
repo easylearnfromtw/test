@@ -76,10 +76,10 @@ function ballCover(swap=()=>{},done=()=>{}){
  const layer=document.createElement('dialog'),canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');
  if(!ctx||typeof layer.showModal!=='function'){swap();done();return true}
  layer.className='ad-ball-cover';layer.setAttribute('aria-label','小球轉場');layer.setAttribute('aria-busy','true');canvas.setAttribute('aria-hidden','true');layer.append(canvas);
- const FILL=1370,HOLD=180,DROP=1490,TOTAL=FILL+HOLD+DROP,palette=['#b8a9bf','#a8b9b2','#d8b6ad','#c9c0a5','#9daec2','#c9b7c8','#e0d0bd','#aeb9a1','#b9a7a3','#bdc7ce'];
+ const FILL=1030,HOLD=90,DROP=1080,TOTAL=FILL+HOLD+DROP,palette=['#b8a9bf','#a8b9b2','#d8b6ad','#c9c0a5','#9daec2','#c9b7c8','#e0d0bd','#aeb9a1','#b9a7a3','#bdc7ce'];
  let frame=0,watchdog=0,started=null,swapped=false,finished=false,w=0,h=0,balls=[];
- function size(){const rect=layer.getBoundingClientRect();w=Math.max(1,rect.width||innerWidth);h=Math.max(1,rect.height||innerHeight);const dpr=Math.min(2,devicePixelRatio||1);canvas.width=Math.ceil(w*dpr);canvas.height=Math.ceil(h*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);let seed=2026;const rand=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};const r=Math.max(36,Math.min(118,Math.min(w,h)*.22)),step=r*1.18;balls=[];for(let row=0;row<=Math.ceil(h/step);row++)for(let col=0;col<=Math.ceil(w/step);col++){const x=col*step+(rand()-.5)*step*.12,y=row*step+(rand()-.5)*step*.12,large=rand()<.42,rad=r*(large?1.35:1);balls.push({x,y,r:rad,large,color:palette[(row*3+col+Math.floor(rand()*palette.length))%palette.length],delay:Math.max(0,1-clamp01(y/h))*445+rand()*28,drift:(rand()-.5)*rad*.85,roll:(rand()<.5?-1:1)*(1.3+rand()*1.5),tilt:(rand()-.5)*.15})}balls.sort((a,b)=>Number(b.large)-Number(a.large)||b.y-a.y)}
- function draw(t){ctx.clearRect(0,0,w,h);const drop=clamp01((t-FILL-HOLD)/DROP);for(const b of balls){const p=clamp01((t-b.delay)/890),ease=1-Math.pow(1-p,3),origin=h+b.r*1.3+30;let x=b.x,y=origin+(b.y-origin)*ease,angle=b.tilt;if(t>=FILL)y=b.y;if(drop>0){y+=Math.pow(drop,1.53)*(h+b.r*2+100);x+=b.drift*drop;angle+=b.roll*drop}if(y-b.r>h||y+b.r<0)continue;ctx.save();ctx.translate(x,y);ctx.rotate(angle);ctx.beginPath();ctx.arc(0,0,b.r,0,Math.PI*2);ctx.fillStyle=b.color;ctx.fill();ctx.beginPath();ctx.arc(0,0,b.r*.965,0,Math.PI*2);ctx.strokeStyle='rgba(255,255,255,.17)';ctx.lineWidth=1.5;ctx.stroke();ctx.fillStyle='#111';for(const side of [-1,1]){ctx.beginPath();ctx.ellipse(side*b.r*.19,-b.r*.025,Math.max(2.4,b.r*.047),Math.max(1,b.r*.105),0,0,Math.PI*2);ctx.fill()}ctx.restore()}}
+ function size(){const rect=layer.getBoundingClientRect();w=Math.max(1,rect.width||innerWidth);h=Math.max(1,rect.height||innerHeight);const dpr=Math.min(2,devicePixelRatio||1);canvas.width=Math.ceil(w*dpr);canvas.height=Math.ceil(h*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);let seed=2026;const rand=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};const r=Math.max(36,Math.min(118,Math.min(w,h)*.22)),step=r*1.18;balls=[];for(let row=0;row<=Math.ceil(h/step);row++)for(let col=0;col<=Math.ceil(w/step);col++){const x=col*step+(rand()-.5)*step*.12,y=row*step+(rand()-.5)*step*.12,large=rand()<.42,rad=r*(large?1.35:1);balls.push({x,y,r:rad,large,color:palette[(row*3+col+Math.floor(rand()*palette.length))%palette.length],delay:Math.max(0,1-clamp01(y/h))*335+rand()*20,drift:(rand()-.5)*rad*.85,roll:(rand()<.5?-1:1)*(1.3+rand()*1.5),tilt:(rand()-.5)*.15})}balls.sort((a,b)=>Number(b.large)-Number(a.large)||b.y-a.y)}
+ function draw(t){ctx.clearRect(0,0,w,h);const drop=clamp01((t-FILL-HOLD)/DROP);for(const b of balls){const p=clamp01((t-b.delay)/650),ease=1-Math.pow(1-p,3),origin=h+b.r*1.3+30;let x=b.x,y=origin+(b.y-origin)*ease,angle=b.tilt;if(t>=FILL)y=b.y;if(drop>0){y+=Math.pow(drop,1.53)*(h+b.r*2+100);x+=b.drift*drop;angle+=b.roll*drop}if(y-b.r>h||y+b.r<0)continue;ctx.save();ctx.translate(x,y);ctx.rotate(angle);ctx.beginPath();ctx.arc(0,0,b.r,0,Math.PI*2);ctx.fillStyle=b.color;ctx.fill();ctx.beginPath();ctx.arc(0,0,b.r*.965,0,Math.PI*2);ctx.strokeStyle='rgba(255,255,255,.17)';ctx.lineWidth=1.5;ctx.stroke();ctx.fillStyle='#111';for(const side of [-1,1]){ctx.beginPath();ctx.ellipse(side*b.r*.19,-b.r*.025,Math.max(2.4,b.r*.047),Math.max(1,b.r*.105),0,0,Math.PI*2);ctx.fill()}ctx.restore()}}
  function change(){if(swapped)return;swapped=true;/* Reorder the transition dialog above the newly opened native modal in the same frame. */layer.close();try{swap()}finally{if(!finished)try{layer.showModal()}catch{finish()}}}
  function finish(){if(finished)return;finished=true;cancelAnimationFrame(frame);clearTimeout(watchdog);removeEventListener('resize',size);document.removeEventListener('visibilitychange',onVisibility);try{if(!swapped){swapped=true;swap()}}finally{if(layer.open)layer.close();layer.remove();if(cover===layer)cover=null;done()}}
  function onVisibility(){if(document.hidden)finish()}
@@ -101,27 +101,27 @@ function morphOpen(source,show,done){
  const label=document.createElement('span');label.className='ad-morph-label';label.textContent=source.textContent.trim();const eyes=document.createElement('span');eyes.className='ad-morph-eyes';eyes.innerHTML='<i></i><i></i>';shell.append(label,eyes);layer.append(dim,shell);
  const sourceStyle=getComputedStyle(source),startRadius=parseFloat(sourceStyle.borderTopLeftRadius)||15;label.style.fontSize=sourceStyle.fontSize;label.style.color=sourceStyle.color;
  const target=()=>modal.getBoundingClientRect(),smooth=x=>{x=clamp01(x);return x*x*(3-2*x)},out=x=>1-Math.pow(1-clamp01(x),3),mix=(a,b,t)=>a+(b-a)*t;
- const total=2480;let started=null,raf=0,timer=0,finished=false,hiddenSource=false;
+ const total=1640;let started=null,raf=0,timer=0,finished=false,hiddenSource=false;
  function finish(){if(finished)return;finished=true;cancelAnimationFrame(raf);clearTimeout(timer);document.removeEventListener('visibilitychange',visibility);modal.classList.remove('ad-opening','ad-reveal');modal.style.removeProperty('--reveal');modal.style.removeProperty('--shade');modal.style.removeProperty('--blur');if(hiddenSource)source.classList.remove('ad-morph-source');if(layer.open)layer.close();layer.remove();if(cover===layer)cover=null;done()}
  function visibility(){if(document.hidden)finish()}
  function draw(t){const r=target(),cx=r.left+r.width/2,cy=r.top+r.height/2,ox=origin.left+origin.width/2,oy=origin.top+origin.height/2,ball=Math.min(104,Math.max(76,Math.min(r.width,r.height)*.23));
- const shrink=smooth(t/530),travel=smooth((t-85)/650),expand=smooth((t-1540)/700),reveal=smooth((t-2190)/290);
+ const shrink=smooth(t/350),travel=smooth((t-55)/430),expand=smooth((t-1010)/460),reveal=smooth((t-1445)/195);
  let w=mix(mix(origin.width,ball,shrink),r.width,expand),hh=mix(mix(origin.height,ball,shrink),r.height,expand);
  let x=mix(ox,cx,travel),y=mix(oy,cy,travel);
  const radius=mix(mix(startRadius,ball/2,shrink),28,expand);
- if(t>530&&t<1540){const breath=Math.sin((t-530)/1010*Math.PI)*1.15;w+=breath;hh+=breath}
+ if(t>350&&t<1010){const breath=Math.sin((t-350)/660*Math.PI)*1.15;w+=breath;hh+=breath}
  shell.style.width=w+'px';shell.style.height=hh+'px';shell.style.transform='translate3d('+(x-w/2)+'px,'+(y-hh/2)+'px,0)';shell.style.borderRadius=radius+'px';
  // The actual button face becomes soft white ceramic, then becomes the live panel material.
  const warm=[248,249,252],edge=[220,228,243],light=[255,255,255],soft=[224,219,229],darkA=[39,47,64],darkB=[23,28,41];
  const rgb=(a,b,p)=>a.map((v,i)=>Math.round(mix(v,b[i],p))),a=rgb(rgb(warm,light,shrink),darkA,expand),b=rgb(rgb(edge,soft,shrink),darkB,expand);
  shell.style.background='radial-gradient(ellipse at 32% 24%,rgb('+a.join(',')+') 0%,rgb('+b.join(',')+') 100%)';
  shell.style.border='1px solid rgba(255,255,255,'+mix(.72,.22,expand)+')';
- label.style.opacity=1-smooth(t/185);
- const left=smooth((t-735)/180),right=smooth((t-1045)/240),center=smooth((t-1370)/160);
+ label.style.opacity=1-smooth(t/120);
+ const left=smooth((t-480)/120),right=smooth((t-685)/155),center=smooth((t-900)/105);
  let gx=(-13*left+26*right)*(1-center);const gy=1.7*Math.sin(Math.PI*right)*(1-center);
- eyes.style.transform='translate(calc(-50% + '+gx+'px),calc(-50% + '+gy+'px))';eyes.style.opacity=smooth((t-230)/260)*(1-smooth((t-1730)/230));eyes.style.gap=mix(12,15,shrink)+'px';
+ eyes.style.transform='translate(calc(-50% + '+gx+'px),calc(-50% + '+gy+'px))';eyes.style.opacity=smooth((t-150)/170)*(1-smooth((t-1140)/150));eyes.style.gap=mix(12,15,shrink)+'px';
  // Cross-fade only after the expanding shell aligns with the real dialog.
- dim.style.opacity=String(.70*smooth(t/700)*(1-reveal));shell.style.opacity=String(1-reveal);
+ dim.style.opacity=String(.70*smooth(t/460)*(1-reveal));shell.style.opacity=String(1-reveal);
  if(reveal>0){modal.classList.add('ad-reveal');modal.style.setProperty('--reveal',String(reveal));modal.style.setProperty('--shade',String(.70*reveal));modal.style.setProperty('--blur',(14*reveal)+'px')}
  }
  function tick(t){if(finished)return;if(started===null)started=t;const elapsed=t-started;draw(Math.min(total,elapsed));if(elapsed>=total){finish();return}raf=requestAnimationFrame(tick)}
