@@ -234,7 +234,7 @@ function buildBowlingChampionshipArena(){
  }
  function rebuildArt(){for(let n=0;n<3;n++)paintMaster(n);artworkDirty=false;}
  for(let n=0;n<2;n++){const c=document.createElement('canvas');c.width=W;c.height=H;const ctx=c.getContext('2d'),tex=new T.CanvasTexture(c);tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy());campaigns.push({c,ctx,tex,n,m:new T.MeshBasicMaterial({map:tex,toneMapped:false})});}
- function paintCampaign(e,time){const {ctx,tex,n}=e;const p=reduced?n:(time+n*6)/13,idx=Math.floor(p)%3,f=p-Math.floor(p),blend=reduced?0:Math.max(0,Math.min(1,(f-.90)/.10));ctx.globalAlpha=1;ctx.drawImage(masters[idx],0,0);if(blend>0){ctx.globalAlpha=blend*blend*(3-2*blend);ctx.drawImage(masters[(idx+1)%3],0,0);ctx.globalAlpha=1;}tex.needsUpdate=true;}
+ function paintCampaign(e,time){const {ctx,tex,n}=e;const p=reduced?n:(time+n*6)/13,idx=Math.floor(p)%3,f=p-Math.floor(p),blend=reduced?0:Math.max(0,Math.min(1,(f-.90)/.10));const key=idx+'|'+blend.toFixed(3);if(e.lastKey===key)return;e.lastKey=key;ctx.globalAlpha=1;ctx.drawImage(masters[idx],0,0);if(blend>0){ctx.globalAlpha=blend*blend*(3-2*blend);ctx.drawImage(masters[(idx+1)%3],0,0);ctx.globalAlpha=1;}tex.needsUpdate=true;}
  for(let n=0;n<2;n++){const side=n===0?-1:1,m=campaigns[n].m;
   const rear=wallPanel('ORCHID / SIGNATURE LED',side*8.15,4.65,-14.6,5.1,2.87,-side*Math.PI*.12,m);
   const wall=wallPanel('ORCHID / ARCHITECTURAL LED',side*13.42,5.85,1.4,7.1,3.99,-side*Math.PI/2,m);
@@ -246,7 +246,7 @@ function buildBowlingChampionshipArena(){
  batched(new T.BoxGeometry(1,1,1),ribMat,wallRibs);batched(new T.BoxGeometry(1,1,1),wallSkin,wallInlays);batched(new T.BoxGeometry(1,1,1),glow,wallLights);
  rebuildArt();campaigns.forEach(e=>paintCampaign(e,0));
  let lastAd=-1,lastCampaign=-1,assetCount=-1;const campaignStart=performance.now()/1000;
- function updateMedia(){if(document.hidden)return;const t=performance.now()/1000-campaignStart;const count=adMats.filter(e=>e.img).length;if(count!==assetCount){assetCount=count;artworkDirty=true;}if(artworkDirty){rebuildArt();lastCampaign=-1;}if(!reduced&&t-lastAd>.125){lastAd=t;for(const e of adTextures)paintAd(e,t);}if(t-lastCampaign>(reduced?3:.125)){lastCampaign=t;for(const e of campaigns)paintCampaign(e,t);}}
+ function updateMedia(){if(document.hidden)return;const t=performance.now()/1000-campaignStart;const count=adMats.filter(e=>e.img).length;if(count!==assetCount){assetCount=count;artworkDirty=true;}if(artworkDirty){rebuildArt();lastCampaign=-1;for(const e of campaigns)e.lastKey='';}if(!reduced&&t-lastAd>.125){lastAd=t;for(const e of adTextures)paintAd(e,t);}if(t-lastCampaign>(reduced?3:.125)){lastCampaign=t;for(const e of campaigns)paintCampaign(e,t);}}
  // Abstract international-team pennants; no external images or logos.
  const flagColors=['#315b9a','#b84a54','#dfb86b','#3b897e','#7774ae','#e1e7ef'];
  for(let i=0;i<10;i++){const x=-10.8+i*2.4,z=-17.45;block(.035,1.45,.035,metal,x,9.72,z);sign(.86,1.48,x,8.26,z,(ctx,w,h)=>{ctx.fillStyle=flagColors[i%6];ctx.fillRect(0,0,w,h);ctx.fillStyle='rgba(255,255,255,.7)';ctx.fillRect(0,h*.70,w,h*.10);ctx.fillRect(0,h*.84,w,h*.035);label(ctx,String(i+1).padStart(2,'0'),w/2,h*.38,h*.22,'#f5f7ff');});}
