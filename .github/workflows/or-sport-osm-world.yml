@@ -1,0 +1,28 @@
+name: OR SPORT OSM world data
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'or-sport/tools/fetch_world_osm.py'
+permissions:
+  contents: write
+concurrency:
+  group: or-sport-osm-world
+  cancel-in-progress: false
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 or-sport/tools/fetch_world_osm.py
+      - name: Commit source packs
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add or-sport/assets/world-osm
+          if git diff --cached --quiet; then echo "No new source data"; exit 0; fi
+          git commit -m "Update OR-SPORT OpenStreetMap source packs"
+          git pull --rebase origin main
+          git push origin HEAD:main
