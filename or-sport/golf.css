@@ -71,3 +71,37 @@
  #controlRail{padding:2px 5px}#arcMeter{height:82px}#courseMap{height:82px}
  #top{min-height:32px}#broadcastBar{min-height:33px}#shotHUD .smallrow button{padding:4px 1px}
 }
+
+/* 1.2.4 — glass HUD, large viewport, context-only swing meter */
+#game{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) auto;grid-template-areas:"top" "score" "world" "controls";background:linear-gradient(145deg,#c2d0cb,#6b8e83 50%,#23433f);gap:0}
+#top{background:#203d3ed9;min-height:34px}
+#broadcastBar{min-height:33px;flex-wrap:nowrap}
+#world{min-height:0;isolation:isolate;position:relative;overflow:hidden}
+#world>canvas{position:absolute;inset:0;z-index:0;width:100%;height:100%}
+#shotInfo{position:absolute;top:7px;left:7px;z-index:3;display:flex;align-items:center;gap:5px;padding:3px 5px;border:1px solid #ffffff47;border-radius:10px;background:#192d37a6;-webkit-backdrop-filter:blur(12px) saturate(1.15);backdrop-filter:blur(12px) saturate(1.15);pointer-events:none}
+#shotInfo #aimHud{position:static;display:flex;flex-direction:column;align-items:flex-start;gap:0;width:auto;padding:0 3px;white-space:nowrap;font-size:8px;color:#e9f4ee;text-shadow:0 1px 3px #0008}
+#shotInfo #angle{font-size:10px;font-variant-numeric:tabular-nums}
+#shotInfo #weather{position:static;flex:0 0 auto;background:none;border:0;padding:0;gap:4px;pointer-events:none}
+#shotInfo #weather>div:last-of-type{display:grid;gap:0}
+#shotInfo #windCompass{width:22px;height:22px}#shotInfo #windArrow{font-size:15px}
+#shotInfo #wind{font-size:11px;white-space:nowrap}#shotInfo #condition{font-size:7px;max-width:100px}
+#shotInfo #weatherNext{pointer-events:auto;padding:2px 5px;font-size:10px;align-self:center;background:#ffffff16}
+#world #courseMap{position:absolute;inset:7px 7px auto auto;z-index:3;transform:none;display:grid;grid-template-columns:1fr;align-content:center;justify-items:center;gap:2px;width:clamp(56px,15vw,91px);height:auto;min-height:0;max-width:none;padding:4px;background:#20353ba6;border:1px solid #ffffff42;border-radius:11px;-webkit-backdrop-filter:blur(12px) saturate(1.2);backdrop-filter:blur(12px) saturate(1.2);overflow:hidden;pointer-events:auto}
+#world #miniMap{position:static;display:block;inset:auto;width:100%;height:auto;max-width:100%;max-height:clamp(60px,20dvh,112px);object-fit:contain;border-radius:5px;cursor:pointer;touch-action:manipulation}
+#world #courseMap small{font-size:6.5px;letter-spacing:0;display:block;white-space:nowrap}
+#world #mapMode{font-size:9px;line-height:1.1;padding:4px 2px;width:100%;background:#ffffff16;border-radius:5px}
+#world #mapMode[aria-pressed=true]{color:#dcfca8;border-color:#dcfca877}
+#world #arcControl{position:absolute;z-index:4;display:block;margin:0;padding:0;pointer-events:none;filter:drop-shadow(0 1px 3px #11242c99)}
+#world #arcMeter{width:100%;height:100%;max-width:none;display:block;pointer-events:none}
+#world #arcControl[hidden]{display:none!important}
+#shotHUD{grid-area:controls;position:relative;inset:auto;transform:none;width:auto;margin:4px 7px 5px;padding:6px 8px;gap:3px;border-radius:16px;background:linear-gradient(135deg,rgba(234,248,244,.28),rgba(40,65,72,.68));border:1px solid rgba(255,255,255,.37);-webkit-backdrop-filter:blur(22px) saturate(1.25);backdrop-filter:blur(22px) saturate(1.25);box-shadow:0 4px 18px #10282d25,inset 0 1px 0 #ffffff35}
+#shotHUD #quickControls{display:grid;grid-template-columns:minmax(0,1fr);gap:4px}
+#shotHUD #clubbar{display:flex;align-items:center;justify-content:space-between;gap:5px}
+#shotHUD #lie{position:static;width:auto;max-width:84px;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;background:none;border:0;padding:0;font-size:9px;color:#f0f9f1}
+#shotHUD #clubbar select{flex:1;max-width:none;min-width:65px;font-size:11px;padding:5px;background:#152b3655;border-color:#ffffff35}
+#shotHUD #speed{font-size:8px}
+#shotHUD #meterAction{width:auto;flex-shrink:0;min-height:36px;padding:5px 10px;font-size:11px;background:linear-gradient(135deg,#ecf8e7c9,#b7d8bcb5);color:#18342c;border:1px solid #ffffff9c;border-radius:11px;touch-action:none;user-select:none;-webkit-user-select:none}
+#shotHUD .smallrow button{background:#e5f3ef19;border-color:#ffffff33;font-size:10px;padding:5px 2px;border-radius:8px;white-space:nowrap}
+#shotStatus{min-height:12px;color:#fff}#shotStatus #shotReport{max-width:48%}#holeCard{left:50%}
+@media(orientation:landscape){#game{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) auto}#shotHUD #quickControls{grid-template-columns:minmax(200px,.8fr) minmax(240px,1fr);align-items:center}#world #courseMap{width:65px}#world #miniMap{max-height:80px}#shotHUD{margin:3px 7px;padding:4px 7px}#top{min-height:28px}}
+@media(max-width:350px){#shotHUD #lie{display:none}#shotHUD .smallrow button{font-size:9px}#shotInfo #condition{display:none}}
