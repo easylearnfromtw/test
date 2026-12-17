@@ -1,3 +1,4 @@
+import {expandCourse} from './engine/large-world.js?v=128';
 export const COURSES=[
   {
     "id": "maldives",
@@ -447,4 +448,4 @@ export const COURSES=[
       ]
     ]
   }
-];
+].map(expandCourse);

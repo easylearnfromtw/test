@@ -133,3 +133,5 @@ html:has(#game:not([hidden])),body:has(#game:not([hidden])){overflow:hidden;over
 #game,#game #world,#game #world *{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-user-drag:none;-webkit-tap-highlight-color:transparent}
 #game #world,#game #world canvas,#game #clubPicker button,#game #courseMap button,#game #miniMap{touch-action:none;overscroll-behavior:none}
 #game .panel{touch-action:pan-y;overscroll-behavior:contain}
+
+.worldLoading{position:fixed;inset:0;z-index:999;display:grid;place-items:center;background:#152b31db;color:#ebf4df;font:600 13px system-ui;letter-spacing:.08em;text-align:center;backdrop-filter:blur(12px);padding:24px}
