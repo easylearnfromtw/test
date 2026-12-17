@@ -127,29 +127,29 @@
   },
   "view.iris-aegis": {
     "file": "assets/viewmodel/iris-aegis.glb",
-    "bytes": 683700,
-    "sha256": "72a772dfba5ff9bb51ff7fe81d134c30f684841a6effec0df52a23b0eb68a06e",
-    "triangles": 15836,
+    "bytes": 1275904,
+    "sha256": "c8bdeef07af1b36190ef4cad07983279e3a27f4c062417dacfa5876f1205b55b",
+    "triangles": 37656,
     "source": "tools/iris.py",
     "license": "project-original",
-    "commit": "49ee044bc90a7eead21fad39d8ac8146a40ea72b"
+    "commit": "116c5d914f65caed4c07dd5747cc116db293015a"
   },
   "view.iris-servo": {
     "file": "assets/viewmodel/iris-servo.glb",
-    "bytes": 199676,
-    "sha256": "b7b96201e5f169d380b1dc96179b2bce19f5e4e7b393e125bff0a3fe5589ae82",
-    "triangles": 4584,
+    "bytes": 493572,
+    "sha256": "143b221c289af3c8e272cf799b03f0faa3b60521be4f5f7eb39acb7c7b746559",
+    "triangles": 14768,
     "source": "tools/iris.py",
     "license": "project-original",
-    "commit": "49ee044bc90a7eead21fad39d8ac8146a40ea72b"
+    "commit": "116c5d914f65caed4c07dd5747cc116db293015a"
   },
   "view.iris-talon": {
     "file": "assets/viewmodel/iris-talon.glb",
-    "bytes": 83176,
-    "sha256": "60225e5e782867e1a6a9ff844756da1f33fd987634057d2a44f78ef902c05515",
-    "triangles": 1896,
+    "bytes": 103152,
+    "sha256": "68d2782bc50f76de5ff4751ff31565a12ea6c7456682cddc6eb7b361c27429a0",
+    "triangles": 2764,
     "source": "tools/iris.py",
     "license": "project-original",
-    "commit": "49ee044bc90a7eead21fad39d8ac8146a40ea72b"
+    "commit": "116c5d914f65caed4c07dd5747cc116db293015a"
   }
 }
