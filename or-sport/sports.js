@@ -501,7 +501,7 @@ function tableTennisMotion(){
  let points=[0,0],games=[0,0],gameNo=1,firstServer=Math.random()<.5?1:-1,server=firstServer,phase='loading',delay=0,tossAge=0,tossY=0,tossV=0,lastHit=0,bounces=[0,0],isServe=false,netTouch=false,rally=0,vel=V(),omega=V(),playerX=0,playerZ=1.72,padX=0,padY=1.03,aiX=0,aiZ=-1.72,aiY=1.03,gesture=null,pending=null,swingAge=0,aiSwing=0,sim=0,acc=0,audio=null,stroke='fore',aiStroke='fore',gameClock=0,expedite=false,receiverReturns=0,endChanged=false,pointWasGame=false;
  const sideIndex=s=>s===1?0:1,rand=(a,b)=>a+Math.random()*(b-a);
  const team=i=>i<2?1:-1,partner=i=>i^1,playerLabel=i=>['A','B','X','Y'][i];
- let order=firstServer===1?[0,2,1,3]:[2,0,3,1],serveIndex=0,hitIndex=0,active={1:order.find(i=>team(i)===1),'-1':order.find(i=>team(i)===-1)},freeReach=false,coverFault=false,tableMove=0;
+ let order=firstServer===1?[0,2,1,3]:[2,0,3,1],serveIndex=0,hitIndex=0,active={1:order.find(i=>team(i)===1),'-1':order.find(i=>team(i)===-1)},freeReach=false,coverFault=false;
  function selectActive(i){const side=team(i);if(active[side]===i)return;active[side]=i;if(side===1){playerX=clamp(-playerX*.45,-.8,.8);padX=0;syncPolar();if(reserveHuman&&passive[1]){const prev=passive[1];passive[1]=reserveHuman;reserveHuman=prev;reserveHuman.visual.visible=false;passive[1].visual.visible=true}}else{aiX=clamp(-aiX*.45,-.8,.8);if(danceAvatar&&passive[-1]){const prev=danceAvatar;danceAvatar=passive[-1];passive[-1]=prev;danceAvatar.visual.rotation.y=0;passive[-1].visual.rotation.y=0}}}
  function setupOrder(){hitIndex=serveIndex;selectActive(order[serveIndex]);selectActive(order[(serveIndex+1)%4])}
  function advanceHitter(){if(!doubles)return;hitIndex=(hitIndex+1)%4;selectActive(order[hitIndex])}
@@ -590,7 +590,7 @@ function tableTennisMotion(){
  function equipmentFault(){for(const side of [1,-1]){const hand=freeHand(side),b=bodyCenter(side),q=contact(side);
  if(Math.abs(hand.x)<limit&&Math.abs(hand.z)<half&&Math.abs(hand.y-H)<.047){point(-side,'空手觸及桌面');return true}
  if(netContact(hand,.05)||netContact(q,.13)||netContact(b,.17)){point(-side,'身體／球拍觸網');return true}
- if(Math.abs(b.x)<limit+.16&&Math.abs(b.z)<half+.14){tableMove=.12;point(-side,'碰撞造成球桌移動');return true}
+ // Body/table overlap is intentionally not a scoring fault in arcade mode.
  }return false}
  function bodyBallFault(p){for(const side of [1,-1]){if(side===lastHit)continue;const b=bodyCenter(side),h=freeHand(side);const touch=(Math.abs(p.x-b.x)<.18&&Math.abs(p.z-b.z)<.13&&Math.abs(p.y-b.y)<.38)||p.distanceTo(h)<.07||(doubles&&p.distanceTo(passiveCenter(side))<.22);if(!touch)continue;if(!bounces[sideIndex(side)]&&(Math.abs(p.z)>half||Math.abs(p.x)>limit)&&side*vel.z>0)continue;if(isServe&&netTouch&&!bounces[sideIndex(side)])letServe();else point(-side,'球碰身體／非持拍手或搭檔');return true}return false}
  function faultForExit(){point(bounces[sideIndex(-lastHit)]?lastHit:-lastHit,bounces[sideIndex(-lastHit)]?'未能回擊':'出界／未落對方桌面')}
@@ -656,7 +656,7 @@ function tableTennisMotion(){
  humanBody.visible=false;humanHand.visible=freeReach||['ready','serveTiming'].includes(phase)&&server===1;humanArm.visible=humanHand.visible;
  if(doubles){for(const side of [1,-1]){const partnerAvatar=passive[side],pos=passiveCenter(side);if(partnerAvatar){partnerAvatar.visual.position.set(pos.x,0,pos.z);partnerAvatar.update({motionX:0,motionZ:0,act:0,jump:0,tableTennis:{swing:0,serve:false}},avatarClock);partnerAvatar.grip(passiveRacket[side].position);moving.worldToLocal(passiveRacket[side].position);passiveRacket[side].position.y+=.12;passiveRacket[side].rotation.y=side===1?0:Math.PI;}else passiveRacket[side].visible=false}}
  endAngle+=(endTarget-endAngle)*Math.min(1,dt*5);moving.rotation.y=endAngle;
- if(tableMove>0){tableMove=Math.max(0,tableMove-dt);tableAssembly.position.x=Math.sin(tableMove*100)*tableMove*.08}else tableAssembly.position.x=0;
+
  
  acc+=dt;while(acc>=1/240){step(1/240);acc-=1/240}
  timingUI();
