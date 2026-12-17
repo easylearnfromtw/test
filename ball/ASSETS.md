@@ -18,3 +18,11 @@ Offline 1v1/2v2/3v3 with AI, simplified rally rules; no online multiplayer. Full
 - The existing licensed Quaternius rig remains unchanged. Added original fitted knee pads and wrist wraps attached to its leg and arm bones using inherited scale. These are mesh attachments, not new face scans or full-body models.
 - Original modular facade details, window frames, cornices, rooftop equipment, landmark-specific architectural trim, indoor wall vents and structural braces, broadcast camera tripods, hydration carts and perimeter railings. Repeated architectural components use per-venue material-batched instanced geometry. No new third-party model or texture files introduced.
 - The nine venue layouts are stylized interpretations rather than surveyed architectural replicas. Visual/device profiling and attachment-fit QA remain outstanding.
+
+## v0.28 — component-by-component model refinement
+- Net post: bevelled pad geometry, edge stitching/straps, base fasteners, crank/tension hardware. Court and net physics unchanged.
+- Officials' stand: cross-bracing, ladder rails, anti-slip steps and foot plates. Seating: rounded molded seat/backrest, braces, foot caps and fastener details, instanced per component.
+- LED sponsor board: bevelled housing, rear cooling fins, screws, cable connector and base anchors; existing 45-degree display and ad config retained.
+- Lighting: mast anchor bolts, access ladder, maintenance hatch, heat-sink fins, rounded floodlight housings, streetlamp bases and indoor hanging rods.
+- Athlete equipment: more rounded knee pads, corrected circular edge trim and double wristband edge seams. Ball: curved panel seam bump texture matching original artwork. All additions original procedural meshes; no third-party asset files added.
+- Static syntax and integration checks completed; fit, clipping, visual QA and device FPS not verified.
