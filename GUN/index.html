@@ -426,16 +426,40 @@ function sceneryLandmarks(){
   colliders.push({x,z,w:.65,d:.65});
  }
  window.exodusHydrants=hydrants;
- p(-14,.02,-181,3.1,2.1,5.4,conv+'mclaren-preview.glb',.54,{cull:4});
- p(13,.02,-180,3.2,2.0,5.1,cc+'race-future.glb',-.62,{cull:4});
- p(-15,.28,-133,2.8,1.7,4.8,cc+'sedan-sports.glb',.25,{cull:4});
- p(116,.28,174,12,5,13,auth+'e45_aircraft_game.glb',-.48,{cull:10});
- p(174,.28,173,10.5,6.0,9.0,conv+'transport-shuttle-preview.glb',.92,{cull:11});
- p(182,.28,191,5.2,10.8,5.2,auth+'wooden_watchtower.glb',0,{cull:8});
- p(-195,.17,-128,2.4,2.1,2.6,conv+'wolf-rigged.glb',Math.PI*.6,{cull:3});
- p(-137,.28,-119,4.1,4.7,4.2,conv+'neck-mech-static-preview.glb',.6,{cull:6});
- p(-140,.28,-132,6.3,5.5,10.5,conv+'five-wheeler-preview.glb',.11,{cull:11});
- p(-136,.28,-103,2.9,2.9,4.6,conv+'futuristic-trike-preview.glb',1,{cull:5});
+ // Category-specific randomized static scenery; one layout per world build.
+ const placements=[];
+ const nearRoad=(x,z)=>Math.min(...roads.map(r=>Math.min(Math.abs(x-r),Math.abs(z-r))));
+ function place(kind,url,w,h,d,count,accept,y=.28){
+  const radius=Math.hypot(w,d)/2;
+  for(let n=0;n<count;n++){
+   let chosen=null;
+   for(let attempt=0;attempt<320;attempt++){
+    const x=-190+hr()*380,z=-190+hr()*380;
+    if(!accept(x,z,radius)||blocked(x,z,radius+1)||placements.some(q=>Math.hypot(x-q.x,z-q.z)<radius+q.radius+2))continue;
+    if(Math.hypot(x-160,z-160)<18||Math.hypot(x,z)<22)continue;
+    chosen={x,z,radius};break;
+   }
+   if(!chosen)continue;
+   const {x,z}=chosen;
+   const turn=kind==='car'?(Math.min(...roads.map(r=>Math.abs(x-r)))<Math.min(...roads.map(r=>Math.abs(z-r)))?0:Math.PI/2)+(hr()<.5?0:Math.PI):hr()*Math.PI*2;
+   p(x,y,z,w,h,d,url,turn,{cull:Math.max(w,h,d)+2});
+   placements.push({...chosen,kind,url,turn});
+   colliders.push({x,z,w:radius*2,d:radius*2});
+  }
+ }
+ const curb=(x,z,r)=>nearRoad(x,z)>8+r&&nearRoad(x,z)<18+r&&roads.every(q=>Math.abs(x-q)>15||Math.abs(z-q)>15);
+ const open=(x,z,r)=>nearRoad(x,z)>10+r;
+ place('car',conv+'mclaren-preview.glb',3.1,2.1,5.4,2,curb);
+ place('car',cc+'race-future.glb',3.2,2,5.1,2,curb);
+ place('car',cc+'sedan-sports.glb',2.8,1.7,4.8,3,curb);
+ place('aircraft',auth+'e45_aircraft_game.glb',12,5,13,1,(x,z,r)=>x>100&&z>100&&open(x,z,r));
+ place('shuttle',conv+'transport-shuttle-preview.glb',10.5,6,9,1,(x,z,r)=>x>100&&z>100&&open(x,z,r));
+ place('tower',auth+'wooden_watchtower.glb',5.2,10.8,5.2,2,(x,z,r)=>Math.max(Math.abs(x),Math.abs(z))>135&&open(x,z,r));
+ place('wolf',conv+'wolf-rigged.glb',2.4,2.1,2.6,3,(x,z,r)=>Math.max(Math.abs(x),Math.abs(z))>145&&open(x,z,r));
+ place('mech',conv+'neck-mech-static-preview.glb',4.1,4.7,4.2,2,(x,z,r)=>x< -90&&z< -90&&open(x,z,r));
+ place('heavy',conv+'five-wheeler-preview.glb',6.3,5.5,10.5,1,(x,z,r)=>x< -90&&z< -90&&open(x,z,r));
+ place('trike',conv+'futuristic-trike-preview.glb',2.9,2.9,4.6,2,curb);
+ window.exodusRandomScenery=placements;
  p(-138,.30,-144,7.7,2.0,7.7,conv+'city-geometry-preview.glb',0,{cull:7});
  p(-141,.85,-112,3.6,.85,2.2,conv+'visual-props-preview.glb',Math.PI,{cull:4});
  p(-132,.95,-111,1.6,1.5,1.6,conv+'first-person-hand-preview.glb',.54,{cull:2});
