@@ -72,9 +72,22 @@ function buildBowlingChampionshipArena(){
  block(28,13,.40,navy,0,6.5,18);
  for(const side of [-1,1]){block(.4,13,38,navy,side*14,6.5,-1);block(.12,.08,27,cyan,side*13.73,5.5,-2);}
  block(28,.25,38,black,0,12.75,-1);
+ // Procedural maple veneer, full-length grain and soft baked ceiling highlights.
+ const grain=document.createElement('canvas');grain.width=512;grain.height=1024;const gc=grain.getContext('2d');
+ let seed=27193;const rand=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
+ for(let p=0;p<39;p++){const x=p*512/39,w=512/39;const c=171+rand()*41;gc.fillStyle='rgb('+Math.round(c+22)+','+Math.round(c-2)+','+Math.round(c-35)+')';gc.fillRect(x,0,w+1,1024);gc.fillStyle='rgba(82,47,22,.26)';gc.fillRect(x,0,.7,1024);for(let f=0;f<13;f++){gc.strokeStyle='rgba(95,55,28,'+(.025+rand()*.10)+')';gc.lineWidth=.4+rand()*.55;const xx=x+rand()*w;gc.beginPath();gc.moveTo(xx,0);for(let yy=32;yy<=1024;yy+=32)gc.lineTo(xx+Math.sin(yy*.009+f)*1.2,yy);gc.stroke();}for(let yy=100+rand()*170;yy<1024;yy+=180+rand()*210){gc.fillStyle='rgba(104,65,35,.22)';gc.fillRect(x,yy,w,.65);}}
+ const tex=new T.CanvasTexture(grain);tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());
+ const polished=new T.MeshPhysicalMaterial({map:tex,roughness:.31,metalness:0,clearcoat:.9,clearcoatRoughness:.19});
+ const shine=document.createElement('canvas');shine.width=256;shine.height=768;const sh=shine.getContext('2d');
+ for(let n=0;n<12;n++){const y=40+n*61;sh.lineCap='round';sh.lineJoin='round';for(const [wid,alpha] of [[18,.025],[8,.075],[2,.21]]){sh.strokeStyle='rgba(230,245,255,'+alpha+')';sh.lineWidth=wid;sh.beginPath();sh.moveTo(11,y);sh.lineTo(128,y+13);sh.lineTo(245,y);sh.stroke();}}
+ const sheen=new T.CanvasTexture(shine);sheen.colorSpace=T.SRGBColorSpace;const reflection=new T.MeshBasicMaterial({map:sheen,transparent:true,depthWrite:false,opacity:.70,toneMapped:false});
+ function laneSurface(x){const base=block(3.3,.10,24,maple,x,0,-3);const surf=new T.Mesh(new T.PlaneGeometry(3.3,24),polished);surf.rotation.x=-Math.PI/2;surf.position.set(x,.051,-3);surf.receiveShadow=true;arena.add(surf);const shineMesh=new T.Mesh(new T.PlaneGeometry(3.3,24),reflection);shineMesh.rotation.x=-Math.PI/2;shineMesh.position.set(x,.053,-3);arena.add(shineMesh);}
+ laneSurface(0);
+ // Continuous polished approach floor extends behind the foul line.
+ block(13.3,.10,6.4,maple,0,0,12.05);const approach=new T.Mesh(new T.PlaneGeometry(13.3,6.4),polished);approach.rotation.x=-Math.PI/2;approach.position.set(0,.051,12.05);approach.receiveShadow=true;arena.add(approach);
  // Two exhibition lanes beside the playable center lane, separated by gutters.
  for(const side of [-1,1]){
-  const x=side*4.55;block(3.3,.10,24,maple,x,0,-3);
+  const x=side*4.55;laneSurface(x);
   for(const k of [-1,1]){block(.40,.08,24,black,x+k*1.85,-.035,-3);block(.055,.04,24,metal,x+k*1.65,.065,-3);}
   for(let i=-3;i<=3;i++){block(.035,.012,.34,black,x+i*.37,.063,1);}
   block(3.7,1.6,.22,black,x,.82,-13.85);block(3.9,.26,1.5,navy,x,1.95,-13.1);
@@ -116,6 +129,20 @@ function buildBowlingChampionshipArena(){
   for(const side of [-1,1]){block(.22,.22,4.7,metal,side*5.7,10.8,z-2.35);lights.push([side*3.0,10.53,z,2.5,.12,.36,0]);lights.push([side*9.0,10.53,z,2.7,.12,.36,0]);}
  }
  batched(new T.BoxGeometry(1,1,1),glow,lights);
+ // Low floating acoustic fins and chevron LED strips above each lane.
+ const fins=[],strips=[],blueStrips=[];
+ function diagonal(items,x1,z1,x2,z2,y,w,h){const dx=x2-x1,dz=z2-z1;items.push([(x1+x2)/2,y,(z1+z2)/2,Math.hypot(dx,dz),h,w,-Math.atan2(dz,dx)]);}
+ for(const x of [-4.55,0,4.55]){
+  block(.22,.30,27,black,x-2.04,6.36,-1.0);
+  for(let n=0;n<16;n++){const z=11.4-n*1.58;
+   diagonal(fins,x-1.92,z,x,z-.48,6.20,.33,.18);diagonal(fins,x,z-.48,x+1.92,z,6.20,.33,.18);
+   diagonal(n%4===0?blueStrips:strips,x-1.88,z,x,z-.48,6.075,.07,.045);diagonal(n%4===0?blueStrips:strips,x,z-.48,x+1.88,z,6.075,.07,.045);
+  }
+ }
+ batched(new T.BoxGeometry(1,1,1),black,fins);batched(new T.BoxGeometry(1,1,1),glow,strips);batched(new T.BoxGeometry(1,1,1),cyan,blueStrips);
+ // Blue gutter accent rails outside playable collision boundaries.
+ for(const x of [-4.55,0,4.55])for(const side of [-1,1])block(.025,.025,23.8,cyan,x+side*2.04,.094,-3);
+
  const fill=new T.HemisphereLight(0xd9eaff,0x74675b,.75);scene.add(fill);
  for(const side of [-1,1]){const key=new T.SpotLight(0xe4edff,95,33,.64,.7,1.4);key.position.set(side*4.2,9.4,-4.8);key.target.position.set(0,.15,-9);scene.add(key,key.target);}
  // GPU-friendly signage: original identity, not official Olympic insignia.
@@ -140,7 +167,28 @@ function buildBowlingChampionshipArena(){
  // Abstract international-team pennants; no external images or logos.
  const flagColors=['#315b9a','#b84a54','#dfb86b','#3b897e','#7774ae','#e1e7ef'];
  for(let i=0;i<10;i++){const x=-10.8+i*2.4,z=-17.45;block(.035,1.45,.035,metal,x,9.72,z);sign(.86,1.48,x,8.26,z,(ctx,w,h)=>{ctx.fillStyle=flagColors[i%6];ctx.fillRect(0,0,w,h);ctx.fillStyle='rgba(255,255,255,.7)';ctx.fillRect(0,h*.70,w,h*.10);ctx.fillRect(0,h*.84,w,h*.035);label(ctx,String(i+1).padStart(2,'0'),w/2,h*.38,h*.22,'#f5f7ff');});}
- let prev='';return {update(frame,score,event){const key=frame+'|'+score+'|'+event;if(key!==prev){prev=key;board({frame,score,event});}}};
+ // Suspended pair of real score monitors, independently updated from gameplay.
+ function monitor(x,y,z,w,h,draw){block(w+.13,h+.13,.18,black,x,y,z);block(.045,2.15,.045,metal,x-w*.33,y+h/2+1.05,z);block(.045,2.15,.045,metal,x+w*.33,y+h/2+1.05,z);return sign(w,h,x,y,z+.096,draw,0,1024);}
+ function frameTotals(fr){let total=0;const out=[];for(let f=0;f<10;f++){const a=fr[f]||[],rest=fr.slice(f+1).flat();if(f===9){if(a.length>=2&&(a[0]!==10&&a[0]+a[1]<10||a.length===3))total+=a.reduce((n,v)=>n+v,0);else{out.push('');break;}}else if(a[0]===10){if(rest.length<2){out.push('');break;}total+=10+rest[0]+rest[1];}else if(a.length<2){out.push('');break;}else if(a[0]+a[1]===10){if(!rest.length){out.push('');break;}total+=10+rest[0];}else total+=a[0]+a[1];out.push(total);}return out;}
+ const scoreMonitor=monitor(-1.53,4.35,4.55,2.90,1.62,(ctx,w,h,d)=>{
+  ctx.fillStyle='#09172a';ctx.fillRect(0,0,w,h);ctx.fillStyle='#143d68';ctx.fillRect(0,0,w,h*.18);label(ctx,'OR-SPORT   |   LANE 01',w*.5,h*.09,h*.105);
+  const fr=d.frames||[],totals=frameTotals(fr),left=w*.13,right=w*.91,cw=(right-left)/10;
+  label(ctx,'PLAYER',w*.065,h*.245,h*.055);label(ctx,'TOTAL',w*.955,h*.245,h*.05);
+  for(let n=0;n<10;n++){const x=left+n*cw,f=fr[n]||[];ctx.fillStyle=n===Number(String(d.frame||'1').split('/')[0])-1?'#187ba4':'#23415f';ctx.fillRect(x+1,h*.19,cw-2,h*.11);label(ctx,String(n+1),x+cw/2,h*.245,h*.06);
+   ctx.strokeStyle='#718fa5';ctx.lineWidth=2;ctx.strokeRect(x+1,h*.31,cw-2,h*.42);ctx.beginPath();ctx.moveTo(x+cw/2,h*.31);ctx.lineTo(x+cw/2,h*.47);ctx.moveTo(x+1,h*.47);ctx.lineTo(x+cw-1,h*.47);ctx.stroke();
+   const marks=f.map((v,k)=>k>0&&f[k-1]!==10&&f[k-1]+v===10&&(k===1||f[0]===10)?'/':v===10?'X':v===0?'–':String(v));
+   marks.forEach((v,k)=>label(ctx,v,x+cw*(k+.5)/(n===9?3:2),h*.39,h*.083,v==='X'?'#ffda86':'#eaf9ff'));label(ctx,String(totals[n]??''),x+cw/2,h*.60,h*.11);}
+  ctx.fillStyle='#126e79';ctx.fillRect(0,h*.78,w,h*.22);label(ctx,'YOU',w*.065,h*.53,h*.08);label(ctx,String(d.score??0),w*.955,h*.54,h*.10);label(ctx,d.event??'READY',w*.27,h*.89,h*.095);label(ctx,(d.speed||'0.0')+' km/h',w*.79,h*.89,h*.095);
+ });
+ const pinMonitor=monitor(1.53,4.35,4.55,2.90,1.62,(ctx,w,h,d)=>{
+  ctx.fillStyle='#0a1e34';ctx.fillRect(0,0,w,h);label(ctx,'PIN DECK  /  LANE 01',w*.5,h*.11,h*.10);
+  const pts=d.pins||Array(10).fill(true);let ix=0;for(let row=0;row<4;row++)for(let col=0;col<=row;col++){const x=w*.30+(col-row/2)*w*.095,y=h*.29+row*h*.13;ctx.beginPath();ctx.arc(x,y,h*.048,0,Math.PI*2);ctx.fillStyle=pts[ix]?'#e5f7ff':'#29425a';ctx.fill();ctx.strokeStyle='#7192ab';ctx.stroke();label(ctx,String(++ix),x,y,h*.053,pts[ix-1]?'#17324e':'#7891a3');}
+  const x0=w*.68,x1=w*.92;ctx.fillStyle='#ac8159';ctx.fillRect(x0,h*.22,x1-x0,h*.60);ctx.strokeStyle='#274d69';ctx.lineWidth=5;ctx.strokeRect(x0,h*.22,x1-x0,h*.60);
+  const path=d.trace||[];if(path.length){ctx.beginPath();path.forEach((p,n)=>{const x=x0+(p[0]+1.65)/3.3*(x1-x0),y=h*.82-clamp((6.82-p[1])/20,0,1)*h*.60;n?ctx.lineTo(x,y):ctx.moveTo(x,y);});ctx.strokeStyle='#6cf3ff';ctx.lineWidth=5;ctx.stroke();}
+  label(ctx,'BALL PATH',w*.80,h*.90,h*.07,'#91cde8');label(ctx,pts.filter(Boolean).length+' STANDING',w*.30,h*.90,h*.08);
+ });
+ for(const side of [-1,1])monitor(side*4.55,4.35,4.55,2.6,1.47,(ctx,w,h)=>{ctx.fillStyle='#102e50';ctx.fillRect(0,0,w,h);for(let k=0;k<7;k++){ctx.strokeStyle='rgba(65,169,235,.25)';ctx.lineWidth=8;ctx.beginPath();ctx.moveTo(0,h*(k/7));ctx.lineTo(w,h*(k/7)-h*.45);ctx.stroke();}label(ctx,'OR-SPORT',w*.5,h*.37,h*.17);label(ctx,'LANE 0'+(side<0?2:3),w*.5,h*.66,h*.13,'#8bd5ff');});
+ let prev='',lastTick=0;return {update(frame,score,event,frames,pins,speed,trace){const key=frame+'|'+score+'|'+event+'|'+JSON.stringify(frames);const now=performance.now();if(key!==prev||now-lastTick>150){if(key!==prev)board({frame,score,event});prev=key;lastTick=now;scoreMonitor({frame,score,event,frames,speed});pinMonitor({pins,trace});}}};
 }
 function bowling(){
  initScene(false);
@@ -151,7 +199,7 @@ function bowling(){
  function impactSpeed(closing,m1,m2,e){return Math.max(0,closing)*(1+e)/(1/m1+1/m2);}
  const wood=[0xc39a62,0xd1ad76,0xd8b781,0xc9a370,0xe0bd87].map(c=>mat(c,.39));
  const lacquer=mat(0xf2d9a6,.24),gutter=mat(0x29323d,.31,.35),trim=mat(0x71818b,.36,.55),back=mat(0x283746,.48);
- for(let k=0;k<39;k++){const x=(k-19)*3.3/39;const o=box(3.3/39-.001,.10,24,wood[k%5],x,0,-3);o.castShadow=false;}
+ // Central polished lane is rendered by the arena; physics coordinates stay unchanged.
  for(const s of [-1,1]){
   box(.40,.08,24,gutter,s*1.85,-.035,-3);box(.09,.13,24,trim,s*2.10,.02,-3);
   box(.09,.04,24,lacquer,s*1.65,.065,-3);
@@ -165,10 +213,14 @@ function bowling(){
  const choices=[{kg:5.44,lb:12,color:0x42a49b,spin:1.12},{kg:6.35,lb:14,color:0x3655a6,spin:1},{kg:7.26,lb:16,color:0xa35472,spin:.86}];
  let selected=1;
  const returnStand=new T.Group();stage.add(returnStand);returnStand.position.set(2.77,0,9.1);
- const rackShell=mat(0x263e56,.34,.30),rackRubber=mat(0x151e2a,.85);
- box(.67,.75,2.0,rackShell,0,.38,0,returnStand);box(.82,.12,2.1,M.metal,0,.78,0,returnStand);
- for(const x of [-.30,.30])box(.075,.12,1.92,rackRubber,x,.88,0,returnStand);
- box(.72,.39,.35,rackShell,0,.93,-1.02,returnStand);
+ const rackShell=new T.MeshPhysicalMaterial({color:0x8b2039,roughness:.23,clearcoat:1,clearcoatRoughness:.15,metalness:.19}),rackRubber=mat(0x121b26,.82);
+ // Rounded moulded return hood with actual open tunnel and raised twin rails.
+ const hood=new T.Shape();hood.moveTo(-.46,0);hood.lineTo(-.46,.85);hood.quadraticCurveTo(-.43,1.36,0,1.42);hood.quadraticCurveTo(.43,1.36,.46,.85);hood.lineTo(.46,0);hood.lineTo(.34,0);hood.lineTo(.34,.76);hood.quadraticCurveTo(.34,1.19,0,1.19);hood.quadraticCurveTo(-.34,1.19,-.34,.76);hood.lineTo(-.34,0);hood.closePath();
+ const casing=mesh(new T.ExtrudeGeometry(hood,{depth:.65,bevelEnabled:true,bevelThickness:.045,bevelSize:.04,bevelSegments:3,curveSegments:16,steps:1}),rackShell,0,0,-1.53,returnStand);
+ box(.82,.12,.83,M.dark,0,.09,-1.17,returnStand);box(.72,.07,2.05,rackRubber,0,.78,.14,returnStand);
+ for(const sx of [-.30,.30]){rod(V(sx,.88,-.87),V(sx,.88,1.12),.055,M.metal,returnStand);rod(V(sx,.91,-.85),V(sx,.91,1.10),.035,rackRubber,returnStand);}
+ box(.22,.68,.30,M.dark,0,.37,.75,returnStand);box(.49,.10,.55,M.metal,0,.05,.75,returnStand);
+ box(.76,.14,.13,rackShell,0,.86,1.15,returnStand);for(const sx of [-.31,.31])sphere(.064,M.metal,sx,.93,1.09,returnStand);
  const rackBalls=choices.map((q,k)=>{const o=sphere(R,mat(q.color,.24,.14),0,1.06,-.60+k*.60,returnStand);return o;});
  const startZ=10.45,releaseZ=6.82;
  const stripe=mesh(new T.TorusGeometry(R-.006,.006,6,40),mat(0x8cb1ff,.3),0,0,0,ball);stripe.rotation.y=.6;
@@ -206,6 +258,7 @@ function bowling(){
  }
  function carryBall(){const p=pose(0,0,0,true);ball.position.copy(p);ball.position.z-=.10;ball.position.y+=.01;}
  let rolls=[],frames=Array.from({length:10},()=>[]),frame=1,inFrame=[],phase='ready',gesture=null,station=0,angle=0,vx=0,vz=0,hook=0,age=0,acc=0,guttered=false,knocked=0,follow=0,releaseHeight=0,vertical=0,feedback='',audio=null;
+ let shotTrace=[],shotSpeed='0.0',traceTime=0;
  let flowAge=0,charge=0,chargeDir=1,chosenShot=null,pickupOrigin=V(),buttonHeld=false,skipClick=false;
  const canvas=renderer.domElement;canvas.style.touchAction='none';
  const ui=$('controls'),action=$('action'),aimEl=$('aim'),powerEl=$('power'),spinEl=$('spin');
@@ -253,7 +306,7 @@ function bowling(){
   strength=clamp(strength,.10,1);hook=clamp(spinValue,-1,1)*choices[selected].spin;releaseHeight=clamp(release,0,.8);
   ball.position.set(station*1.24,R+.055+releaseHeight,6.82);ball.visible=true;ball.rotation.set(0,0,0);
   const heading=angle*.0873+clamp(drift,-1,1)*.045;const speed=(6.8+strength*11.6)*Math.sqrt(6.35/BALL_MASS);
-  vx=Math.sin(heading)*speed;vz=-Math.cos(heading)*speed;vertical=releaseHeight>0?.35:0;
+  shotTrace=[[station*1.24,6.82]];traceTime=0;shotSpeed=(speed*18.29/18.02*3.6).toFixed(1);vx=Math.sin(heading)*speed;vz=-Math.cos(heading)*speed;vertical=releaseHeight>0?.35:0;
   phase='roll';age=0;guttered=false;knocked=0;follow=.65;lock(true);guide.visible=false;
   feedback=(strength*100|0)+'% · '+(hook>.18?'右旋':hook<-.18?'左旋':'直球')+(releaseHeight>.25?' · 放手偏早':'');
   hud(bowlScore(rolls),frame+'/10','ROLL',feedback);sound(160,.055);
@@ -332,7 +385,8 @@ function bowling(){
   else if(phase==='roll'){cx=ball.position.x*.40-.42;cy=portrait?3.25:2.35;cz=clamp(ball.position.z+5.8,-5.7,13.4);tx=ball.position.x*.5;ty=.77;tz=Math.max(-13.0,ball.position.z-4.0);}
   else{cx=1.7;cy=portrait?3.9:3.2;cz=-5.9;tx=0;ty=.65;tz=-12;}
   camPos.set(cx,cy,cz);camera.position.lerp(camPos,Math.min(1,dt*5));target.lerp(V(tx,ty,tz),Math.min(1,dt*5));camera.lookAt(target);
-  championship.update(frame+'/10',$('score').textContent,$('event').textContent);
+  if(phase==='roll'){traceTime+=dt;if(traceTime>=.055){traceTime=0;shotTrace.push([ball.position.x,ball.position.z]);if(shotTrace.length>160)shotTrace.shift();}}
+  championship.update(frame+'/10',$('score').textContent,$('event').textContent,frames,pins.map(q=>!q.fallen),shotSpeed,shotTrace);
  }};
 }
 function basketball(){
