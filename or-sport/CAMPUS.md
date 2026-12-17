@@ -1,2 +1,2 @@
-# Sports City V7
-Continuous 2.4 km terrain, river corridor, loop road, bridges, urban blocks, docks, street furniture, tree belts. Ten game entry URLs and V5 quality modes retained. Procedural fictional surroundings, no real-world GIS. Static batches and cached shadows. Runtime visual testing pending.
+# Sports City V8
+18 game venues. Eight new arcade sports with native 3D environments, separate game mechanics and local score history. North and south sports wings, expanded ring road, relocated outer city blocks. Existing games retained. Hunting is a non-graphic virtual target challenge. Browser and device rendering not yet validated.
