@@ -88,5 +88,41 @@
     "source": "assets/viewmodel/hands-skin.glb",
     "license": "project-authorized",
     "commit": "0e4ff51af25465b7b3d5b769d5bd92c4112177b3"
+  },
+  "view.iris-halo": {
+    "file": "assets/viewmodel/iris-halo.glb",
+    "bytes": 1337732,
+    "sha256": "c0e2a7cc912151c12355dbe733387c30f74ba5290b215e2541c573e8adb543e3",
+    "triangles": 31088,
+    "source": "tools/iris.py",
+    "license": "project-original",
+    "commit": "93d8ab75608c5df16a0679a428feffb150b20aff"
+  },
+  "view.iris-lily": {
+    "file": "assets/viewmodel/iris-lily.glb",
+    "bytes": 185772,
+    "sha256": "e7c41410f186a98a3d1b226fd7bdd47c8cd5307e80a4904bc921a2fe3ebdef86",
+    "triangles": 4332,
+    "source": "tools/iris.py",
+    "license": "project-original",
+    "commit": "93d8ab75608c5df16a0679a428feffb150b20aff"
+  },
+  "view.iris-reed": {
+    "file": "assets/viewmodel/iris-reed.glb",
+    "bytes": 277040,
+    "sha256": "5aaa6fe733a3e70b60ffb5f8c94c7b86c51253da2bb1deb1569b1a2b81b09c57",
+    "triangles": 6416,
+    "source": "tools/iris.py",
+    "license": "project-original",
+    "commit": "93d8ab75608c5df16a0679a428feffb150b20aff"
+  },
+  "ph.brass_pan_01": {
+    "file": "assets/taipei/brass_pan_01.glb",
+    "bytes": 705736,
+    "sha256": "d3094941a86aa28cc3f0425dab91b65d34191489508e41c0765a01deb367fec9",
+    "triangles": 4340,
+    "source": "https://polyhaven.com/a/brass_pan_01",
+    "license": "CC0-1.0",
+    "commit": "93d8ab75608c5df16a0679a428feffb150b20aff"
   }
 }

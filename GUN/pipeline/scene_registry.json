@@ -48,5 +48,25 @@
     "module": "index.html / drawPlayerHand",
     "placement": "camera",
     "collision": "viewmodel only"
+  },
+  "view.iris-halo": {
+    "module": "index.html / viewModel",
+    "placement": "camera",
+    "collision": "viewmodel only"
+  },
+  "view.iris-lily": {
+    "module": "index.html / drawKarambit",
+    "placement": "camera",
+    "collision": "viewmodel only"
+  },
+  "view.iris-reed": {
+    "module": "index.html / viewModel",
+    "placement": "camera",
+    "collision": "viewmodel only"
+  },
+  "ph.brass_pan_01": {
+    "module": "index.html / viewModel",
+    "placement": "camera",
+    "collision": "viewmodel only"
   }
 }

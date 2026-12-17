@@ -60,6 +60,22 @@
     "view.hands-fitted": {
       "test": "tests/grip-browser.cjs",
       "evidence": "docs/screens/grip-blade.webp"
+    },
+    "view.iris-halo": {
+      "test": "tests/grip-browser.cjs",
+      "evidence": "docs/screens/iris-inspect.webp"
+    },
+    "view.iris-lily": {
+      "test": "tests/grip-browser.cjs",
+      "evidence": "docs/screens/iris-blade.webp"
+    },
+    "view.iris-reed": {
+      "test": "tests/grip-browser.cjs",
+      "evidence": "docs/screens/iris-club.webp"
+    },
+    "ph.brass_pan_01": {
+      "test": "tests/grip-browser.cjs",
+      "evidence": "docs/screens/iris-pan.webp"
     }
   }
 }

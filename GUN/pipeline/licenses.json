@@ -75,5 +75,28 @@
     "license": "project-authorized",
     "evidence": "assets/viewmodel/README.md",
     "source": "assets/viewmodel/hands-skin.glb"
+  },
+  "view.iris-halo": {
+    "license": "project-original",
+    "evidence": "assets/viewmodel/README.md",
+    "source": "tools/iris.py"
+  },
+  "view.iris-lily": {
+    "license": "project-original",
+    "evidence": "assets/viewmodel/README.md",
+    "source": "tools/iris.py"
+  },
+  "view.iris-reed": {
+    "license": "project-original",
+    "evidence": "assets/viewmodel/README.md",
+    "source": "tools/iris.py"
+  },
+  "ph.brass_pan_01": {
+    "license": "CC0-1.0",
+    "evidence": "https://polyhaven.com/license",
+    "source": "https://polyhaven.com/a/brass_pan_01",
+    "authors": {
+      "Rico Cilliers": "All"
+    }
   }
 }

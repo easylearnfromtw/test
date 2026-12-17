@@ -10,12 +10,15 @@
     "ph.medical_box",
     "ph.ammo_box",
     "ph.metal_toolbox",
-    "view.hands-fitted"
+    "view.hands-fitted",
+    "view.iris-halo",
+    "view.iris-lily",
+    "view.iris-reed",
+    "ph.brass_pan_01"
   ],
   "deferred": {
     "ph.fire_hydrant": "已由其他提交整合",
     "ph.garden_gloves_01": "靜態園藝手套無握持姿勢",
-    "ph.brass_pan_01": "方向與既有揮擊軸不同",
     "ph.power_box_01": "本次選用直立配電箱",
     "ph.small_lpg_tank": "沒有對應互動或碰撞設定"
   },
