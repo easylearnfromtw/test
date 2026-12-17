@@ -1,5 +1,5 @@
 {
-  "version": "0.9",
+  "version": "1.0",
   "local": [
     {
       "path": "or-sport/assets/rocks/rock-face-02.glb",
@@ -273,6 +273,12 @@
       "path": "engine/realism.js",
       "source": "Original atmospheric sky shader, generated grass, Poly Haven CC0 textures, PMREM and procedural Web Audio",
       "status": "integrated; browser GPU/audio validation pending"
+    },
+    {
+      "id": "world-tour",
+      "path": "engine/world-tour.js",
+      "source": "Original tour scoring, swing timeline, shot trail and impact feedback",
+      "status": "integrated; pure tests passed, browser QA pending"
     }
   ]
 }
