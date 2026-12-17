@@ -356,8 +356,8 @@ function tableTennisMotion(){
  if(serve){
   // Search a physically valid two-bounce serve by varying time to first
   // bounce and its depth, optimizing the second landing without teleportation.
-  for(let t=.20;t<=.39;t+=.025)for(let z=.38;z<=1.10;z+=.10){
-   const firstZ=side*z,firstX=doubles?side*(.16+.25*(1+x)/2):p.x*.45+targetX*.36;let v=V((firstX-p.x)/t,(H+R-p.y+.5*G*t*t)/t,(firstZ-p.z)/t);
+  for(let t=.20;t<=.39;t+=.025)for(let z=.38;z<=1.10;z+=.10)for(const fx of doubles?[.025,.07,.12,.19,.26]:[0]){
+   const firstZ=side*z,firstX=doubles?side*fx:p.x*.45+targetX*.36;let v=V((firstX-p.x)/t,(H+R-p.y+.5*G*t*t)/t,(firstZ-p.z)/t);
    for(let j=0;j<2;j++){const h=predict(p,v,w,1).hits[0];if(!h)break;v.x+=(firstX-h.x)/t*.85;v.z+=(firstZ-h.z)/t*.85}
    const q=predict(p,v,w,2),a=q.hits[0],b=q.hits[1];if(!a||!b)continue;
    const bad=Math.max(0,Math.abs(a.x)-limit+.015)+Math.max(0,side*a.z-half+.02)+Math.max(0,.03-side*a.z)+Math.max(0,Math.abs(b.x)-limit+.015)+Math.max(0,-side*b.z-half+.02)+Math.max(0,.03+side*b.z)+Math.max(0,H+N+R+.015-q.net)*4;
