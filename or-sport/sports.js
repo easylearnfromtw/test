@@ -123,7 +123,7 @@ function tableTennisMotion(){
  const hint=document.createElement('div');hint.textContent='滑動揮拍 · 左右控制落點 · 上滑上旋 / 下滑削球 · 空白鍵輔助';Object.assign(hint.style,{position:'absolute',bottom:'max(14px, env(safe-area-inset-bottom))',left:'50%',transform:'translateX(-50%)',maxWidth:'92%',width:'max-content',padding:'8px 12px',background:'#102032ba',border:'1px solid #ffffff25',borderRadius:'18px',color:'#e8f1ee',fontSize:'11px',textAlign:'center',pointerEvents:'none'});$('game').append(hint);
  Object.assign($('message').style,{top:'auto',bottom:'max(48px, calc(env(safe-area-inset-bottom) + 36px))',fontSize:'12px'});
  const canvas=renderer.domElement;canvas.style.touchAction='none';
- let points=[0,0],server=1,phase='ready',delay=0,tossAge=0,lastHit=0,bounces=[0,0],crossed=false,isServe=false,rally=0,vel=V(),curve=0,spinRate=0,playerX=0,aiX=0,aimX=0,gesture=null,pending=null,swingAge=0,aiSwing=0,sim=0,acc=0,feedback='',audio=null;
+ let points=[0,0],server=1,phase='loading',delay=0,tossAge=0,lastHit=0,bounces=[0,0],crossed=false,isServe=false,rally=0,vel=V(),curve=0,spinRate=0,playerX=0,aiX=0,aimX=0,gesture=null,pending=null,swingAge=0,aiSwing=0,sim=0,acc=0,feedback='',audio=null;
  const sideIndex=s=>s===1?0:1,rand=(a,b)=>a+Math.random()*(b-a);
  function sound(freq,vol=.045){try{if(!audio||audio.state!=='running')return;const o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime;o.type='triangle';o.frequency.setValueAtTime(freq,t);o.frequency.exponentialRampToValueAtTime(freq*.55,t+.055);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+.075);o.connect(g);g.connect(audio.destination);o.start(t);o.stop(t+.08)}catch{}}
  function unlock(){try{audio??=new (window.AudioContext||window.webkitAudioContext)();if(audio.state==='suspended')audio.resume().catch(()=>{})}catch{}}
@@ -163,7 +163,10 @@ function tableTennisMotion(){
  if(canReturn(-1)&&-p.z>1.12&&Math.abs(aiX-p.x)<.32&&Math.random()<dt*15){strike(-1,false,{x:rand(-.95,.95),top:rand(-.45,.6),speed:rand(.38,.85)});return}
  if(p.y<.12||Math.abs(p.z)>2.25||Math.abs(p.x)>1.75){point(bounces[sideIndex(-lastHit)]?lastHit:-lastHit,bounces[sideIndex(-lastHit)]?'未能回擊':'出界');return}
  }
- prep();
+ let danceAvatar=null,avatarName='',previousAI=0,avatarClock=0;
+ status('MATCH UP','正在抽選 ORCHID 舞者…');
+ async function loadOpponent(){try{const mod=await import('../ball/dance-avatars.js?v=tt-grip1');let prior='';try{prior=localStorage.getItem('orSportTTLastOpponent')||''}catch{}const options=mod.danceRoster.filter(x=>x.id!==prior);const pool=options.length?options:mod.danceRoster;const shuffled=[...pool];for(let i=shuffled.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[shuffled[i],shuffled[j]]=[shuffled[j],shuffled[i]]}for(const entry of shuffled){try{const candidate=mod.createDanceAvatar(entry.id);danceAvatar=candidate;avatarName=entry.name;stage.add(candidate.visual);candidate.visual.position.set(0,0,-2.03);opponent.visible=false;try{localStorage.setItem('orSportTTLastOpponent',entry.id)}catch{}break}catch(err){console.warn('Dance opponent unavailable',entry.id,err)}}if(!danceAvatar)throw Error('No dance opponent could be constructed');$('gameKicker').textContent='ORCHID × OR-SPORT / VS '+avatarName;}catch(e){console.warn('Dance crossover unavailable',e);$('gameKicker').textContent='OR-SPORT / AI OPPONENT';}finally{prep()}}
+ loadOpponent();
  return {action(){unlock();request({x:aimX/.83,top:0,speed:.55})},update(dt){
  const p=ball.position;const incoming=phase==='flight'&&lastHit===-1;
  const predicted=clamp(p.x+vel.x*.13,-.88,.88);
@@ -175,6 +178,8 @@ function tableTennisMotion(){
  bat.position.set(playerX+.07*sw,clamp(incoming?p.y:H+.23,H+.10,H+.47),1.51-.15*sw);bat.rotation.set(-.13-sw*.65,.15+sw*.90,-.18+sw*.42);
  op.position.set(aiX+.08,clamp(p.y,H+.16,H+.45),-1.53+.12*as);op.rotation.set(.12+as*.65,Math.PI-as*.85,.20-as*.35);
  opponent.position.x=aiX*.93;torso.rotation.z=-aiX*.14;setArm(op.position.x,op.position.y,op.position.z);
+ if(danceAvatar){avatarClock+=dt;const speed=(aiX-previousAI)/Math.max(dt,.001);danceAvatar.visual.position.x=aiX*.93;danceAvatar.update({motionX:speed,motionZ:0,act:0,jump:0,tableTennis:{swing:aiSwing>0?1-aiSwing/.26:0,serve:server===-1&&(phase==='ready'||phase==='toss')}},avatarClock);danceAvatar.grip(op.position);op.position.add(V(.015,.12,.025));op.rotation.set(.10+as*.48,Math.PI-as*.85,.20-as*.35);}
+ previousAI=aiX;
  acc+=dt;while(acc>=1/120){step(1/120);acc-=1/120}
  shadow.visible=Math.abs(p.x)<limit&&Math.abs(p.z)<half;shadow.position.set(p.x,H+.014,p.z);shadow.scale.setScalar(1+Math.max(0,p.y-H)*.9);ball.rotation.x+=dt*(9+spinRate*18);
  const portrait=innerHeight>innerWidth;cameraAt(0,portrait?2.5:2.05,portrait?4.65:3.55,0,H+.20,-.15);
