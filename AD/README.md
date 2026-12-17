@@ -1,25 +1,20 @@
 # AD — ORCHID Advertising System
 
-Standalone frontend sandbox. Open index.html through a static web server or GitHub Pages. No build step or dependencies.
+Static frontend sandbox. No real affiliate billing, click verification or remote reward service.
 
-## Standard flows
-- Rewarded: impression → foreground-only 15s countdown → ready → explicit claim → +100 demo coins. Daily cap 2, Asia/Taipei midnight; closing before claim grants nothing.
-- Sponsor: impression → optional local sponsor preview → return detection (manual fallback) → foreground-only 3s countdown → explicit continue. Close always returns to lobby; no reward or real affiliate charge depends on outbound clicks. After 5 game starts, the demo presents this flow before each new start. Resume test also opens it.
-- Banner: rotating animated house promotion, explicit click opens the existing game page; no synthetic clicks.
+## Two independent areas
+- Upper animated house promotion: selected once before the opening morph, fixed throughout the dialog. Random draw without replacement across enabled games; avoids repeating the last game at the cycle boundary. Click opens that game in a new tab and never starts the countdown.
+- Lower sponsor simulation: opens a same-origin mock landing page, detects return (manual fallback), then counts 3 seconds of foreground time. Reward mode automatically credits 100 demo coins at completion (daily cap 2, Taipei time). Start/resume mode enables the explicit continue button. Close before completion grants nothing.
+- Real affiliate URLs are not used in this sandbox. Real merchant click attribution is not established by local UI state; production integration requires applicable partner approval and server verification.
 
-## Frontend contract
-`window.OrchidAD.showReward()`, `showSponsor(resume = false)`, `getState()`. Listen for `orchid:ad` CustomEvent with detail {type, detail, at}. Events are local diagnostics, not advertiser verification. The sandbox does not modify any existing game.
+## Campaigns
+BALL, TAIPEI EXODUS and ORトウオン point to existing repository routes. THE GENERAL points to the previously supplied external preview URL (current availability not verified). Western chess remains configured but disabled until its URL is known.
 
-Storage key: `orchid.ad.demo.v1`. State: day, balance, views, starts, cursor. Reward claim uses Web Locks when available. Without server validation, local storage can be edited or reset and cross-tab guarantees are limited.
+## Motion
+1.64s button → mascot → left/right gaze → dialog. 2.20s closing mascot swarm. Reduced-motion supported.
+
+## API
+`window.OrchidAD.showReward()`, `showSponsor(resume)`, `getState()`, `campaigns()`. Events: `orchid:ad`. Local storage: `orchid.ad.demo.v1`; no production anti-fraud guarantees.
 
 ## Manual QA
-1. Open reward then close before 15s: balance unchanged.
-2. Hide tab during countdown: elapsed time stops; returning resumes.
-3. Complete and claim twice: balance +200; third claim unavailable.
-4. Start five simulated games; sixth opens sponsor. Close or cancel: no start counted.
-5. Open sponsor preview, return: 3s countdown, then explicitly continue. Alternatively skip external preview.
-6. Click banner: corresponding game page opens. Reload: demo counters persist.
-7. Reset local demo data and retest.
-
-## Production boundary
-Replace demo reward accounting with server-authoritative idempotent transactions; verify ad-provider completion through official callbacks. Use real affiliate destinations only under the applicable merchant agreement, with clear disclosure and independent voluntary outbound clicks; do not equate local click attempts with conversions. No real affiliate link, SDK, payment, personal data collection or remote event upload is enabled in this version.
+Verify all enabled campaigns appear once per cycle, no immediate repeat at the boundary, the top link never starts the timer, closing before the timer finishes grants nothing, returning after mock landing starts the countdown, rewards are credited only once and survive reload, and the daily cap is respected. Browser testing remains required.
