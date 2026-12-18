@@ -187,11 +187,10 @@ export function applyNulijie(rig){
  // Reuse the exact classic dancer ('default') hairstyle already constructed in makeRig:
  // keep head's original dark hair cap, side locks, sweeping fringe, and pony object.
  // Only remove classic facial/ear meshes, then install Nuli Jie's own detailed face.
- const classicHair=head.children.filter(o=>{
-  const materialColor=o.material?.color?.getHex?.();
-  // This data flag is attached to each shared classic hair mesh during rig construction.
-  return !!o.userData.orSportClassicHair;
- });
+ const classicHair=head.children.filter(o=>o.userData.orSportClassicHair);
+ // Do not rebuild, clone or replace the source geometry: these are the original
+ // exact hair meshes used by the default "經典舞者" rig.
+ if(classicHair.length<4)console.warn('Nuli Jie: missing classic dancer hair mesh tags');
  // The main hair objects are explicitly tagged by the avatar factory.
  for(const child of [...head.children])if(!child.userData.orSportClassicHair)head.remove(child);
  for(const p of [torso,...arms.flatMap(a=>[a.sleeve,a.fore,a.hand]),...legs.flatMap(l=>[l.thigh,l.calf,l.shoe])])p.clear();
