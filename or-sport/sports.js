@@ -95,10 +95,11 @@ function buildBowlingChampionshipArena(){
   block(3.7,1.6,.22,black,x,.82,-13.85);block(3.9,.26,1.5,navy,x,1.95,-13.1);
  }
  // Tiered grandstands, aisles, seat backs and spectators in batched geometry.
- const seats=[],backs=[],heads=[],bodies=[],rails=[],stairs=[],lights=[];
+ const seats=[],backs=[],heads=[],bodies=[],rails=[],stairs=[],lights=[],people=[],chairLegs=[],chairArms=[],aisleLights=[];let detailedCrowd=null,pendingCheer=0;
  const palette=[0x37495f,0x6386ac,0x986a51,0x7f8b96,0xb2a181,0x466c70,0x546278,0x8795b0];
  const skins=[0xd5a17d,0x9c6a4b,0xe7bda0,0x704a38];
- function person(x,y,z,i,rot){const c=palette[(i*7+3)%palette.length],skin=skins[(i*3+1)%skins.length];bodies.push([x,y+.31,z,.27,.45,.24,rot,c]);heads.push([x,y+.60,z,.15,.18,.15,rot,skin]);}
+ function person(x,y,z,i,rot,row,team){const c=palette[(i*7+3)%palette.length],skin=skins[(i*3+1)%skins.length];bodies.push([x,y+.56,z,.27,.45,.24,rot,c]);heads.push([x,y+.85,z,.15,.18,.15,rot,skin]);people.push({x,y,z,yaw:rot,row,team,scale:.92+(i%7)*.015});}
+ function chair(x,y,z,yaw,team){const c=team<0?0x365783:0x75505b,fx=Math.sin(yaw),fz=Math.cos(yaw),rx=Math.cos(yaw),rz=-Math.sin(yaw);seats.push([x,y+.30,z,.48,.095,.46,yaw,c]);backs.push([x-fx*.24,y+.50,z-fz*.24,.49,.37,.075,yaw,c]);for(const k of [-1,1]){chairLegs.push([x+rx*k*.18,y+.14,z+rz*k*.18,.045,.28,.045,yaw]);chairArms.push([x+rx*k*.265,y+.45,z+rz*k*.265,.035,.035,.38,yaw]);}}
  for(const side of [-1,1]){
   for(let row=0;row<6;row++){
    const x=side*(7.05+row*.94),y=.33+row*.56;
@@ -106,10 +107,10 @@ function buildBowlingChampionshipArena(){
    block(.94,.045,28,blue,x,y+.015,-1.7);
    for(let col=0;col<39;col++){
     if(col%13===0)continue;const z=11.5-col*.70;
-    seats.push([x,y+.16,z,.45,.10,.50,0,0x38597d]);backs.push([x+side*.21,y+.38,z,.09,.42,.50,0,0x294664]);
-    const i=row*39+col+(side>0?117:0);if((i*17+row*3)%11<8)person(x-side*.04,y+.19,z,i,side*Math.PI/2);
+    chair(x,y,z,-side*Math.PI/2,side);
+    const i=row*39+col+(side>0?117:0);if((i*17+row*3)%11<8)person(x,y,z,i,-side*Math.PI/2,row,side);
    }
-   for(const z of [11.5,2.4,-6.7,-15.1])stairs.push([x,y+.045,z,.93,.07,.56,0]);
+   for(const z of [11.5,2.4,-6.7,-15.1]){stairs.push([x,y+.045,z,.93,.07,.56,0]);aisleLights.push([x-side*.40,y+.085,z,.045,.023,.41,0]);}
   }
   for(let j=0;j<14;j++)rails.push([side*6.50,.56,11-j*2,.045,1,.045,0]);
   block(.075,.075,27,metal,side*6.50,1.05,-2);
@@ -119,9 +120,10 @@ function buildBowlingChampionshipArena(){
  for(let row=0;row<4;row++)for(const side of [-1,1]){
   const z=-16.45-row*.81,y=.42+row*.50,x=side*8.6;
   block(6.6,.45,.82,concrete,x,y-.21,z);
-  for(let col=0;col<10;col++){const px=side*(5.55+col*.63);seats.push([px,y+.13,z,.49,.10,.44,0,0x38597d]);backs.push([px,y+.32,z-.20,.49,.38,.08,0,0x294664]);if((col+row)%4!==0)person(px,y+.15,z,row*11+col,0);}
+  for(let col=0;col<10;col++){const px=side*(5.55+col*.63);chair(px,y,z,0,side);if((col+row)%4!==0)person(px,y,z,row*11+col,0,row,side);}
  }
  batched(new T.BoxGeometry(1,1,1),mat(0xffffff,.8),seats.concat(backs));
+ batched(new T.BoxGeometry(1,1,1),metal,chairLegs.concat(chairArms));batched(new T.BoxGeometry(1,1,1),glow,aisleLights);
  const crowdBodies=batched(new T.BoxGeometry(1,1,1),mat(0xffffff,.87),bodies);
  const crowdHeads=batched(new T.SphereGeometry(1,8,6),mat(0xffffff,.82),heads);
  // All spectators share three instanced meshes, including waving arms.
@@ -129,13 +131,14 @@ function buildBowlingChampionshipArena(){
  const crowdDummy=new T.Object3D(),up=V(0,1,0),armFrom=V(),armTo=V(),armDir=V();
  for(let n=0;n<bodies.length;n++)for(let side=0;side<2;side++)crowdArms.setColorAt(n*2+side,new T.Color(heads[n][7]));crowdArms.instanceColor.needsUpdate=true;
  let crowdLast=-1,crowdLevel=0,crowdTarget=0,crowdSettled=false;
- function cheerCrowd(level){crowdTarget=Math.max(crowdTarget,level);}
- function updateCrowd(dt,active=false){crowdTarget=Math.max(0,crowdTarget-dt*(active?.10:.40));crowdLevel+=(crowdTarget-crowdLevel)*Math.min(1,dt*6);const t=performance.now()/1000;if(t-crowdLast<.066)return;crowdLast=t;if(crowdLevel<.005&&crowdTarget===0){crowdLevel=0;if(crowdSettled)return;crowdSettled=true;}else crowdSettled=false;
+ function cheerCrowd(level){crowdTarget=Math.max(crowdTarget,level);pendingCheer=Math.max(pendingCheer,level);detailedCrowd?.cheer(level);}
+ function updateCrowd(dt,active=false){if(detailedCrowd){detailedCrowd.update(dt,active);return;}pendingCheer=Math.max(0,pendingCheer-dt*.25);crowdTarget=Math.max(0,crowdTarget-dt*(active?.10:.40));crowdLevel+=(crowdTarget-crowdLevel)*Math.min(1,dt*6);const t=performance.now()/1000;if(t-crowdLast<.066)return;crowdLast=t;if(crowdLevel<.005&&crowdTarget===0){crowdLevel=0;if(crowdSettled)return;crowdSettled=true;}else crowdSettled=false;
   for(let n=0;n<bodies.length;n++){const p=bodies[n],h=heads[n],a=(n*1.618)%6.28,amp=crowdLevel*(.55+.45*Math.sin(a+2)**2),jump=amp*(.18+.15*Math.max(0,Math.sin(t*8+a))),yaw=p[6]||0;crowdDummy.rotation.set(0,yaw,0);crowdDummy.position.set(p[0],p[1]+jump,p[2]);crowdDummy.scale.set(p[3],p[4]*(1+amp*.12),p[5]);crowdDummy.updateMatrix();crowdBodies.setMatrixAt(n,crowdDummy.matrix);crowdDummy.position.set(h[0],h[1]+jump+amp*.06,h[2]);crowdDummy.scale.set(h[3],h[4],h[5]);crowdDummy.updateMatrix();crowdHeads.setMatrixAt(n,crowdDummy.matrix);
    for(let side=0;side<2;side++){const sign=side?1:-1,ox=Math.cos(yaw)*sign*.17,oz=-Math.sin(yaw)*sign*.17;armFrom.set(p[0]+ox,p[1]+jump+.12,p[2]+oz);const raise=amp*(.75+.25*Math.sin(t*9+a+side));armTo.set(armFrom.x+ox*(.35+raise*.62),armFrom.y-.21+raise*.62,armFrom.z+oz*(.35+raise*.62));armDir.copy(armTo).sub(armFrom);crowdDummy.position.copy(armFrom).lerp(armTo,.5);const armLength=armDir.length();crowdDummy.quaternion.setFromUnitVectors(up,armDir.normalize());crowdDummy.scale.set(.065,armLength*.53,.065);crowdDummy.updateMatrix();crowdArms.setMatrixAt(n*2+side,crowdDummy.matrix);}
   }crowdBodies.instanceMatrix.needsUpdate=true;crowdHeads.instanceMatrix.needsUpdate=true;crowdArms.instanceMatrix.needsUpdate=true;
  }
  updateCrowd(0);
+ import('./bowling-audience.js?v=20').then(m=>m.buildBowlingAudience(arena,people)).then(result=>{detailedCrowd=result;crowdBodies.visible=crowdHeads.visible=crowdArms.visible=false;if(pendingCheer>.1)result.cheer(pendingCheer);}).catch(err=>console.warn('Bowling detailed audience fallback',err));
  batched(new T.BoxGeometry(1,1,1),metal,rails);
  batched(new T.BoxGeometry(1,1,1),gold,stairs);
  // Roof steelwork and continuous broadcast luminaires, all instanced.
