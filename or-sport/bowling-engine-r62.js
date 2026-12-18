@@ -643,11 +643,11 @@ function bowling(){
  function shuffle(dt){const dx=stanceX()-avatar.position.x,step=Math.sign(dx)*Math.min(Math.abs(dx),dt*1.65);avatar.position.x+=step;avatar.position.z=startZ;const moving=Math.abs(step)>.0002;if(moving){shuffleDir=Math.sign(step);shufflePhase+=Math.abs(step)*Math.PI*2/.24;}shuffleBlend=lerp(shuffleBlend,moving?1:0,Math.min(1,dt*18));return shuffleBlend;}
  function pose(swing=0,walk=0,crouch=0,carry=false,lean=0,reach=0,lateral=0){
   if(dancePlayer){dancePlayer.update({motionX:lateral*shuffleDir,motionZ:0,act:0,jump:0,bowling:{swing,walk,crouch,carry,lean,reach,moving:Math.abs(walk)>.001||lateral>.02}},elapsed);avatar.updateMatrixWorld(true);dancePlayer.grip(danceGrip,-1);return danceGrip;}
-  upper.rotation.x=lean;upper.position.y=.87-crouch*.10;
+  upper.rotation.x=lean;upper.position.y=.87-crouch*.24;
   ra.g.rotation.set(-swing,0,-.11);ra.elbow.rotation.x=carry?1.28:.12+Math.max(0,-swing)*.12;
   if(carry){ra.g.rotation.x=.32;ra.g.rotation.z=-.28;}
   la.g.rotation.set(carry?.58:-swing*.43,0,carry?.40:.25+Math.abs(swing)*.20);la.elbow.rotation.x=carry?1.05:.28;
-  for(const q of legs){const p=Math.sin(walk+q.side*Math.PI*.5),lift=Math.max(0,p);q.hip.rotation.x=lateral>0?lift*.12*lateral: p*.39+crouch*.23;q.hip.rotation.z=lateral*shuffleDir*(.06+.13*p);q.knee.rotation.x=lateral>0?-lift*.24*lateral:-Math.abs(p)*.38-crouch*.30;}
+  for(const q of legs){const p=Math.sin(walk+q.side*Math.PI*.5),lift=Math.max(0,p);q.hip.rotation.x=lateral>0?lift*.12*lateral: p*.39+crouch*.58;q.hip.rotation.z=lateral*shuffleDir*(.06+.13*p);q.knee.rotation.x=lateral>0?-lift*.24*lateral:-Math.abs(p)*.38-crouch*.92;}
   avatar.updateMatrixWorld(true);return ra.hand.getWorldPosition(V());
  }
  function carryBall(){const p=pose(0,0,0,true);ball.position.copy(heldCenter(p,true));}
@@ -941,7 +941,7 @@ function bowling(){
  let chosenCharacter='',danceModule=null;const buttons=new Map();
  function setChoice(entry){chosenCharacter=entry.id;characterName=entry.name;buttons.forEach((btn,id)=>{const active=id===entry.id;btn.setAttribute('aria-pressed',String(active));btn.style.borderColor=active?'#96f4dc':'#d6eaff26';btn.style.background=active?'#6bd4c22c':'#e6f2ff09';});sub.textContent='已選擇 · '+entry.name;startBtn.disabled=false;startBtn.textContent='以 '+entry.name+' 開始';}
  async function loadCharacters(){try{
-  danceModule=await import('../ball/dance-avatars.js?v=orsport2');let remembered='';try{remembered=getSelected()||'';}catch{}
+  danceModule=await import('../ball/dance-avatars.js?v=bowling-knee-3');let remembered='';try{remembered=getSelected()||'';}catch{}
   for(const entry of danceModule.danceRoster){const btn=document.createElement('button');btn.type='button';btn.setAttribute('aria-label',entry.name);Object.assign(btn.style,{display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',gap:'4px',padding:'5px',background:'#e6f2ff09',border:'1px solid #d6eaff26',borderRadius:'12px',color:'#f4faff',minWidth:'0',minHeight:'80px',touchAction:'pan-y'});const pic=document.createElement('div');Object.assign(pic.style,{height:'48px',width:'100%',display:'grid',placeItems:'center',overflow:'hidden',borderRadius:'8px',background:'#192e44'});if(entry.portrait||entry.id==='xuweini'){const img=document.createElement('img');img.src=sharedPortrait(entry.id);img.alt='';img.loading='lazy';Object.assign(img.style,{width:'100%',height:'100%',objectFit:'contain'});img.onerror=()=>{img.remove();pic.textContent=entry.name.slice(0,1);};pic.append(img);}else{pic.textContent=entry.name.slice(0,1);pic.style.fontSize='24px';pic.style.fontWeight='800';}btn.append(pic);const label=document.createElement('span');label.textContent=entry.name;Object.assign(label.style,{fontSize:'11px',fontWeight:'700',textAlign:'center',lineHeight:'1.1',overflowWrap:'anywhere'});btn.append(label);btn.onclick=()=>setChoice(entry);rosterGrid.append(btn);buttons.set(entry.id,btn);}
   const entry=danceModule.danceRoster.find(e=>e.id===remembered)||danceModule.danceRoster[0];if(!entry)throw Error('角色名單為空');setChoice(entry);
  }catch(err){console.warn('Bowling character library',err);sub.textContent='角色載入失敗，請檢查網路後重新開始。';startBtn.disabled=true;}}
@@ -977,10 +977,10 @@ function bowling(){
   }else if(phase==='approach'){
    const strength=chosenShot.strength,duration=lerp(1.1,.65,strength),f=clamp(flowAge/duration,0,1),travel=smooth(f);avatar.visible=true;avatar.rotation.y=0;avatar.position.set(stanceX(),0,lerp(startZ,7.16,travel));
    const swing=f<.36?lerp(strength*1.35,Math.max(.35,strength*1.35),f/.36):lerp(Math.max(.35,strength*1.35),-.42,(f-.36)/.64);
-   const hand=pose(swing,f*Math.PI*4,Math.pow(f,3)*(.45+strength*.55),false,Math.pow(f,3)*(.12+strength*.17));ball.position.copy(heldCenter(hand,false));if(f>.78){const releaseT=smooth(clamp((f-.78)/.22,0,1));const targetBall=V(station*1.24,R+.055,releaseZ);ball.position.lerp(targetBall,releaseT);if(ball.position.z>avatar.position.z-bodyHalfDepth-R-.03){ball.position.x=Math.max(ball.position.x,avatar.position.x+bodyHalfWidth+R+.035);}}
+   const hand=pose(swing,f*Math.PI*4,smooth(clamp((f-.28)/.60,0,1))*(.82+strength*.18),false,Math.pow(f,3)*(.12+strength*.17));ball.position.copy(heldCenter(hand,false));if(f>.78){const releaseT=smooth(clamp((f-.78)/.22,0,1));const targetBall=V(station*1.24,R+.055,releaseZ);ball.position.lerp(targetBall,releaseT);if(ball.position.z>avatar.position.z-bodyHalfDepth-R-.03){ball.position.x=Math.max(ball.position.x,avatar.position.x+bodyHalfWidth+R+.035);}}
    if(f>=1){const shot=chosenShot;launch(shot.strength,shot.spinValue,shot.release,shot.drift);}
   }else{
-   follow=Math.max(0,follow-dt);avatar.visible=follow>0;pose(lerp(-.50,-1.60,1-follow/.65),0,.75,false,.24);guide.visible=false;acc+=dt;
+   follow=Math.max(0,follow-dt);avatar.visible=follow>0;pose(lerp(-.50,-1.60,1-follow/.65),0,.94,false,.30);guide.visible=false;acc+=dt;
    while(acc>=STEP){if(phase==='roll'||phase==='settle'){if(phase==='roll')updateObstacles(STEP);replayTime+=STEP;step(STEP);recordReplay(phase==='result');}else if(phase==='result'){age+=STEP;if(age>.45&&!replayPlayed&&knocked>0&&beginReplay()){acc=0;break;}if(age>4.1){for(const q of pins)if(q.fallen){q.removed=true;q.p.visible=false;}advance();}}acc-=STEP;}if(phase==='replay'){updateReplay(0);return;}
   }
   const positioning=hasBall&&phase==='ready'&&setupStep==='position';guide.visible=hasBall&&['ready','armed','pull'].includes(phase)&&!positioning;
