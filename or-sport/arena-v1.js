@@ -1,5 +1,5 @@
-import {getSelected,opponents} from './character-registry.js?v=refined-all-1';
-import {createDanceAvatar} from '../ball/dance-avatars.js?v=refined-all-1';
+import {getSelected,opponents} from './character-registry.js?v=pedestrian-1';
+import {createDanceAvatar} from '../ball/dance-avatars.js?v=pedestrian-1';
 import {syncArenaAds} from './arena-ads-v13.js?v=13';
 import {previewEnabled,previewRender,previewError} from './scene-preview-v11.js?v=11';
 import * as T from 'three';
