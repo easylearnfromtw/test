@@ -13,7 +13,7 @@ export function buildPickleballVenue(scene,renderer,{W,L,K,N}){
  const sp=(m,x,y,z,w,h,d)=>add(sphereGeo,m,x,y,z,w,h,d,0,0,0,false);
  function rod(m,a,bb,r=.035){const p=new T.Vector3(...a),q=new T.Vector3(...bb),v=q.clone().sub(p);const key=cylGeo.uuid+m.uuid+'true';if(!batches.has(key))batches.set(key,{geo:cylGeo,mat:m,shadow:true,m:[]});dummy.position.copy(p).add(q).multiplyScalar(.5);dummy.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),v.clone().normalize());dummy.scale.set(r,v.length(),r);dummy.updateMatrix();batches.get(key).m.push(dummy.matrix.clone())}
  function plane(m,w,h,x,y,z,ry=0,rx=0){const o=new T.Mesh(new T.PlaneGeometry(w,h),m);o.position.set(x,y,z);o.rotation.set(rx,ry,0);root.add(o);return o}
- b(ground,0,-.20,0,54,.32,58);b(concrete,0,-.085,0,27,.15,32);b(runoff,0,-.015,0,10.6,.03,19.2,0,false);
+ b(ground,0,-.20,0,54,.32,58);b(concrete,0,-.12,0,27,.15,32);b(runoff,0,-.021,0,10.6,.03,19.2,0,false);
  // All playable surfaces finish at y=0; Kitchen is a separate inset rather than an overlapping layer.
  for(const s of [-1,1]){b(blueCourt,0,-.009,s*(K+L)/2,W*2,.018,L-K,0,false);b(kitchen,0,-.009,s*K/2,W*2,.018,K,0,false)}
  function paint(x,z,w,d){b(ivory,x,.0025,z,w,.005,d,0,false)}
