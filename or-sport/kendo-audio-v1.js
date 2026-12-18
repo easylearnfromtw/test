@@ -87,6 +87,14 @@ export function createKendoAudio(report=()=>{}){
  case 'replayHit':bamboo(p*.92);break;
  case 'point':bamboo(p);crowd(true);duck();break;
  case 'lost':bamboo(p*.88);crowd(false);duck();break;
+ case 'whistle':{
+   // Referee whistle: narrow high pitched air jet, short attack and flutter.
+   const t=ctx.currentTime,o=ctx.createOscillator(),harm=ctx.createOscillator(),g=ctx.createGain(),lfo=ctx.createOscillator(),mod=ctx.createGain(),hg=ctx.createGain();
+   o.type='sine';o.frequency.setValueAtTime(2360,t);o.frequency.linearRampToValueAtTime(2580,t+.035);o.frequency.linearRampToValueAtTime(2380,t+.39);
+   harm.type='sine';harm.frequency.value=4780;hg.gain.value=.17;lfo.frequency.value=23;mod.gain.value=29;lfo.connect(mod);mod.connect(o.frequency);
+   g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(.19,t+.025);g.gain.setValueAtTime(.17,t+.29);g.gain.exponentialRampToValueAtTime(.0001,t+.42);
+   o.connect(g);harm.connect(hg);hg.connect(g);g.connect(sfx);o.start(t);harm.start(t);lfo.start(t);o.stop(t+.43);harm.stop(t+.43);lfo.stop(t+.43);burst(.32,.035,1900,5000);duck();break;
+ }
  case 'ready':tone(440,440,.32,.075,0,'triangle');tone(660,660,.24,.05,.14,'triangle');break;
  case 'windup':burst(.14,.055,100,850);break;
  case 'step':burst(.09,.046,80,650);tone(86,47,.085,.025);break;
