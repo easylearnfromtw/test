@@ -49,20 +49,34 @@ const fragmentShader=`
    float e=dot(p,normalize(wd*.76-side*.65))*20.1-t*7.1;
    float gustBand=.78+.22*sin(dot(p,wd)*.29-t*.67+sin(dot(p,side)*.17));
    vec2 grad=waveAmplitude*gustBand*(d1*cos(a)*.74+d2*cos(b)*.49+d3*cos(c)*.30+normalize(wd*.87+side*.49)*cos(d)*.20+normalize(wd*.76-side*.65)*cos(e)*.075);
+   // Suppress subpixel wave highlights at glancing angles and high altitudes.
+   float detail=1.-smoothstep(.18,2.6,length(fwidth(p)));
+   grad*=detail;
    vec3 N=normalize(vec3(-grad.x,1.,-grad.y));
    vec3 V=normalize(cameraPosition-vWorld);
    float fresnel=.025+.975*pow(1.-clamp(dot(N,V),0.,1.),5.);
    vec2 uv=(p-shoreBounds.xy)/shoreBounds.zw;
    vec4 shore=vec4(1.,1.,1.,1.);
    if(uv.x>=0.&&uv.x<=1.&&uv.y>=0.&&uv.y<=1.)shore=texture2D(shoreMap,uv);
+   #if !defined(COASTAL) && !defined(VALLEY)
    if(shore.g<.42)discard;
+   #endif
    float depth=smoothstep(0.,.92,shore.r);
    vec3 base=mix(shallowColor,deepColor,depth);
+   #ifdef ATOLL
+     float rad=length(p),bearing=atan(p.y,p.x);
+     float reefs=sin(.062*p.x+sin(.03*p.y)*3.)*.4+sin(.107*p.y+p.x*.044)*.31+sin(dot(p,vec2(.148,.081)))*.24;
+     float shelf=smoothstep(480.,690.,rad+33.*sin(bearing*5.)+55.*reefs);
+     float turquoise=smoothstep(-.6,.75,reefs+.4*sin(p.x*.017-p.y*.023));
+     base=mix(vec3(.012,.38,.52),vec3(.045,.77,.67),turquoise);
+     base=mix(base,vec3(.009,.095,.26),shelf);
+     base=mix(vec3(.43,.89,.76),base,smoothstep(0.,.86,shore.r));
+   #endif
    float caustic=pow(max(0.,1.-abs(sin(dot(p,d2)*2.1+sin(dot(p,d3)*2.4-t*.7)+t*.2))),7.);
    caustic*=pow(max(0.,1.-abs(sin(dot(p,d3)*2.9+sin(dot(p,d1)*1.8+t*.4)))),4.);
-   base+=vec3(.10,.20,.16)*caustic*(1.-depth)*mix(.32,1.,lagoon);
+   base+=vec3(.10,.20,.16)*caustic*detail*(1.-depth)*mix(.32,1.,lagoon);
    float ripple=sin(a)*.38+sin(b)*.23+sin(c)*.15+sin(d)*.17+sin(e)*.07;
-   base*=1.+ripple*clamp(waveAmplitude*1.1,.025,.22)*gustBand;
+   base*=1.+ripple*detail*clamp(waveAmplitude*1.1,.025,.22)*gustBand;
    vec2 refUV=vProj.xy/max(.001,vProj.w);
    vec3 reflection=skyColor;
    if(reflectStrength>.001&&vProj.w>0.){
@@ -71,30 +85,47 @@ const fragmentShader=`
      vec3 refl=texture2D(tDiffuse,clamp(edge+distort,vec2(.002),vec2(.998))).rgb;
      reflection=mix(skyColor,refl,reflectStrength);
    }
+   #ifdef COASTAL
+   vec3 col=mix(base,reflection,clamp(fresnel*.60+.065,0.,.94));
+   #else
    vec3 col=mix(base,reflection,clamp(fresnel*.90+.13,0.,.94));
+   #endif
    vec3 H=normalize(V+normalize(sunDir));
    float spec=pow(max(dot(N,H),0.),mix(110.,36.,clamp(waveAmplitude*2.5,0.,1.)));
-   col+=sunColor*spec*sunStrength*.35;
+   col+=sunColor*spec*sunStrength*.30;
    float shoreDist=shore.r*16.;
    float crest=sin(shoreDist*3.1-t*2.25+sin(dot(p,side)*.8)*.95+sin(dot(p,d3)*1.6)*.36);
    float shoreFoam=(1.-smoothstep(.15,1.7+foamStrength*1.2,shoreDist))*smoothstep(.16,.81,crest);
    float lip=(1.-smoothstep(.05,.70,shoreDist))*.47;
-   float whitecap=smoothstep(.84,.99,sin(a)*.52+sin(b)*.31+sin(c)*.17)*foamStrength*.32;
+   float whitecap=smoothstep(.84,.99,sin(a)*.52+sin(b)*.31+sin(c)*.17)*foamStrength*.32*detail;
    float foam=clamp((shoreFoam+lip)*mix(.90,.20,lake)*(.4+foamStrength*.65)+whitecap,0.,.92);
    col=mix(col,vec3(.82,.92,.88),foam);
    float distanceToCamera=length(cameraPosition-vWorld);
+   #ifdef COASTAL
+   float fog=1.-exp(-pow(fogDensity*distanceToCamera*.65,2.));
+   #else
    float fog=1.-exp(-fogDensity*fogDensity*distanceToCamera*distanceToCamera);
+   #endif
    col=mix(col,skyColor,clamp(fog,0.,.98));
    gl_FragColor=vec4(max(col,vec3(0.)),1.);
    #include <tonemapping_fragment>
    #include <colorspace_fragment>
  }`;
-function createWaterShader(course,texture){const mode=course.id,lagoon=mode==='maldives',lake=mode==='alps';return{name:'OR Ocean v0.7 wind',uniforms:{color:{value:new T.Color(course.water)},tDiffuse:{value:texture},textureMatrix:{value:new T.Matrix4()},shoreMap:{value:texture},shallowColor:{value:new T.Color(lagoon?0x56d8ca:lake?0x6399a0:0x5695a0)},deepColor:{value:new T.Color(lagoon?0x126c91:lake?0x315f78:0x254f65)},skyColor:{value:new T.Color(course.sky)},sunColor:{value:new T.Color(0xffecd0)},sunDir:{value:new T.Vector3(-.4,.8,.4)},windDir:{value:new T.Vector2(1,0)},shoreBounds:{value:new T.Vector4(WATER_BOUNDS.left,WATER_BOUNDS.top,WATER_BOUNDS.right-WATER_BOUNDS.left,WATER_BOUNDS.bottom-WATER_BOUNDS.top)},time:{value:0},waveAmplitude:{value:.15},waveSpeed:{value:1},foamStrength:{value:.5},reflectStrength:{value:0},lake:{value:lake?1:0},lagoon:{value:lagoon?1:0},fogDensity:{value:.004},sunStrength:{value:1}},vertexShader,fragmentShader}}
+function createWaterShader(course,texture){const mode=course.id,lagoon=mode==='maldives',lake=mode==='alps'||course.mountain;return{name:'OR Ocean v0.7 wind',uniforms:{color:{value:new T.Color(course.water)},tDiffuse:{value:texture},textureMatrix:{value:new T.Matrix4()},shoreMap:{value:texture},shallowColor:{value:new T.Color(lagoon?0x56d8ca:lake?0x6399a0:0x5695a0)},deepColor:{value:new T.Color(lagoon?0x126c91:lake?0x315f78:0x254f65)},skyColor:{value:new T.Color(course.sky)},sunColor:{value:new T.Color(0xffecd0)},sunDir:{value:new T.Vector3(-.4,.8,.4)},windDir:{value:new T.Vector2(1,0)},shoreBounds:{value:new T.Vector4(WATER_BOUNDS.left,WATER_BOUNDS.top,WATER_BOUNDS.right-WATER_BOUNDS.left,WATER_BOUNDS.bottom-WATER_BOUNDS.top)},time:{value:0},waveAmplitude:{value:.15},waveSpeed:{value:1},foamStrength:{value:.5},reflectStrength:{value:0},lake:{value:lake?1:0},lagoon:{value:lagoon?1:0},fogDensity:{value:.004},sunStrength:{value:1}},vertexShader,fragmentShader}}
 export function createOcean({scene,stage,renderer,course,mobile,surface}){if(!course.water)return null;
- const isLake=course.id==='alps',canReflect=!!renderer.extensions.has('EXT_color_buffer_float'),profile=waterProfile(course.id,mobile,canReflect),n=course.world?(mobile?320:512):(mobile?144:224),wb=course.world?{left:course.bounds.x0,right:course.bounds.x1,top:course.bounds.z0,bottom:course.bounds.z1,world:true}:WATER_BOUNDS,field=shoreField(surface,n,wb),mask=new T.DataTexture(field.rgba,n,n,T.RGBAFormat);mask.minFilter=T.LinearFilter;mask.magFilter=T.LinearFilter;mask.generateMipmaps=false;mask.needsUpdate=true;
+ const isLake=course.id==='alps'||course.mountain,canReflect=!!renderer.extensions.has('EXT_color_buffer_float'),profile=waterProfile(isLake?'alps':course.id,mobile,canReflect),n=course.world?(mobile?320:512):(mobile?144:224),wb=course.world?{left:course.bounds.x0,right:course.bounds.x1,top:course.bounds.z0,bottom:course.bounds.z1,world:true}:WATER_BOUNDS,field=shoreField(surface,n,wb),mask=new T.DataTexture(field.rgba,n,n,T.RGBAFormat);mask.minFilter=T.LinearFilter;mask.magFilter=T.LinearFilter;mask.generateMipmaps=false;mask.needsUpdate=true;
  const group=new T.Group();group.name='OR Ocean Engine v0.6';stage.add(group);
- const areas=course.waterAreas||[];const bounds=isLake&&areas.length?{x0:Math.min(...areas.map(q=>q[0]-q[2]))-1,x1:Math.max(...areas.map(q=>q[0]+q[2]))+1,z0:Math.min(...areas.map(q=>q[1]-q[3]))-1,z1:Math.max(...areas.map(q=>q[1]+q[3]))+1}:null;const geometry=bounds?new T.PlaneGeometry(bounds.x1-bounds.x0,bounds.z1-bounds.z0,mobile?48:80,mobile?64:100):new T.PlaneGeometry(course.world?course.width*1.8:700,course.world?course.depth*1.8:700,mobile?80:128,mobile?80:128);
- const shader=createWaterShader(course,mask);let water,reflection=false;
+ const areas=course.waterAreas||[];const bounds=isLake&&areas.length?{x0:Math.min(...areas.map(q=>q[0]-q[2]))-1,x1:Math.max(...areas.map(q=>q[0]+q[2]))+1,z0:Math.min(...areas.map(q=>q[1]-q[3]))-1,z1:Math.max(...areas.map(q=>q[1]+q[3]))+1}:null;const geometry=bounds?new T.PlaneGeometry(bounds.x1-bounds.x0,bounds.z1-bounds.z0,mobile?48:80,mobile?64:100):new T.PlaneGeometry(course.designed?11000:course.world?course.width*1.8:700,course.designed?11000:course.world?course.depth*1.8:700,mobile?80:128,mobile?80:128);
+ const shader=createWaterShader(course,mask);
+ if(course.designed)shader.fragmentShader='#define COASTAL\n'+
+   (course.id==='maldives'?'#define ATOLL\n':'')+fragmentShader;
+ // A mountain stream can be narrower than one shore texel. The heightfield
+ // itself clips the water at its exact bank; the mask only shades shallows.
+ if(course.mountain){
+   shader.fragmentShader='#define VALLEY\n'+fragmentShader;
+   profile.interval=mobile?5:2;
+ }
+ let water,reflection=false;
  try{if(profile.reflect){water=new Reflector(geometry,{shader,textureWidth:profile.size,textureHeight:profile.size,clipBias:.002,multisample:0,color:course.water});reflection=true}}catch(e){console.warn('Planar reflection unavailable',e)}
  if(!water){water=new T.Mesh(geometry,new T.ShaderMaterial(shader));water.material.uniforms.reflectStrength.value=0}
  water.name=isLake?'ALPINE LAKE':'COASTAL WATER';water.rotation.x=-Math.PI/2;water.position.set(0,course.waterLevel??-.49,course.world?0:-15);

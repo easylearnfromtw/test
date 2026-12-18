@@ -83,7 +83,8 @@ export function createGolferRig({golfer,clubRig,bodyFallback,armFallback,onStatu
    model=(await new GLTFLoader().parseAsync(await r.arrayBuffer(),new URL('.',url).href)).scene;if(dead){release(model);return}
    const box=rigBounds(model),s=1.78/(box.max.y-box.min.y);if(!Number.isFinite(s)||s<=0)throw Error('Invalid athlete height');
    model.scale.multiplyScalar(s);const fit=rigBounds(model);model.position.sub(V((fit.min.x+fit.max.x)/2,fit.min.y,(fit.min.z+fit.max.z)/2));const nodes=new Map();
-   model.traverse(o=>{nodes.set(o.name,o);if(o.isMesh){o.castShadow=true;o.receiveShadow=true;o.frustumCulled=false;for(const mat of Array.isArray(o.material)?o.material:[o.material]){const palette={Shirt:0xd9ded2,Shirt2:0x5d7267,Pants:0x333e48,Socks:0xdce1da,Shoes:0x343b40,Skin:0xd4a786,Hair:0x2a2726,Hair2:0x2a2726};if(palette[mat.name]!==undefined&&mat.color)mat.color.setHex(palette[mat.name]);mat.roughness=.76;mat.metalness=0}}});
+   // GLTFLoader removes punctuation from Object3D.name but keeps the original node name.
+   model.traverse(o=>{nodes.set(o.userData.name||o.name,o);if(o.isMesh){o.castShadow=true;o.receiveShadow=true;o.frustumCulled=false;for(const mat of Array.isArray(o.material)?o.material:[o.material]){const palette={Shirt:0xd9ded2,Shirt2:0x5d7267,Pants:0x333e48,Socks:0xdce1da,Shoes:0x343b40,Skin:0xd4a786,Hair:0x2a2726,Hair2:0x2a2726};if(palette[mat.name]!==undefined&&mat.color)mat.color.setHex(palette[mat.name]);mat.roughness=.76;mat.metalness=0}}});
    bones=['L','R'].map(side=>{const upper=nodes.get('UpperArm.'+side),lower=nodes.get('LowerArm.'+side),palm=nodes.get('Palm.'+side);if(!upper||!lower||!palm)throw Error('Missing arm chain');return {upper,lower,palm,u:upper.quaternion.clone(),l:lower.quaternion.clone(),side:side==='L'?1:-1}});
    root=model;golfer.add(root);onStatus?.('骨架角色已載入');
   }catch(e){if(model&&!root)release(model);if(!dead)console.warn('Golfer fallback',e)}
