@@ -337,7 +337,7 @@ function triggerFlee(victim){
   if(a!==victim&&(a.type!==victim.type||dx*dx+dz*dz>FLEE_RADIUS*FLEE_RADIUS))continue;
   // Face away from the shot and retain 20 seconds of alertness, including flockmates.
   const awayX=a.g.position.x-player.x,awayZ=a.g.position.z-player.z;
-  const jitter=(a.phase%1-.5)*.7;
+  const jitter=0;
   a.fleeHeading=Math.atan2(awayX,awayZ)+jitter;
   a.fleeUntil=Math.max(a.fleeUntil,clock+FLEE_SECONDS);
   a.healthUntil=Math.max(a.healthUntil,clock+4);
@@ -427,15 +427,17 @@ function updateAnimals(dt){
   const fleeing=clock<a.fleeUntil,cx=a.g.position.x,cz=a.g.position.z;
   let nx=cx,nz=cz;
   if(fleeing){
-   a.fleeTurn+=dt;
-   if(a.fleeTurn>.55){
-    a.fleeTurn=0;
-    const ax=cx+Math.sin(a.fleeHeading)*5,az=cz+Math.cos(a.fleeHeading)*5;
-    if(!a.flying&&!animalWalkable(cx,cz,ax,az))a.fleeHeading+=(a.i%2?1:-1)*(.55+rand()*.55);
-    else a.fleeHeading+=clamp(wrapAngle(Math.atan2(cx-player.x,cz-player.z)-a.fleeHeading),-.17,.17)
-   }
    const speed=a.flying?(a.type==='swallow'?15:11):a.type==='cow'?6:a.type==='boar'?8.6:a.type==='chicken'?5.5:7.8;
-   nx+=Math.sin(a.fleeHeading)*speed*dt;nz+=Math.cos(a.fleeHeading)*speed*dt;
+   const away=Math.atan2(cx-player.x,cz-player.z),step=speed*dt;
+   // Recompute escape direction every frame; only accept steps away from player.
+   const offsets=[0,.28,-.28,.58,-.58,.95,-.95,1.35,-1.35];
+   for(const offset of offsets){
+    const h=away+offset,tx=cx+Math.sin(h)*step,tz=cz+Math.cos(h)*step;
+    if(Math.abs(tx)>HALF-10||Math.abs(tz)>HALF-10)continue;
+    if(Math.hypot(tx-player.x,tz-player.z)<=Math.hypot(cx-player.x,cz-player.z))continue;
+    if(!a.flying&&!animalWalkable(cx,cz,tx,tz))continue;
+    a.fleeHeading=h;nx=tx;nz=tz;break;
+   }
   }else{
    const drift=a.flying?14:5;
    const tx=a.x+Math.sin(clock*(a.flying?.33:.37)+a.phase)*drift;
@@ -451,6 +453,7 @@ function updateAnimals(dt){
    const pz=animalWalkable(px,cz,px,nz)?nz:cz;
    if(fleeing&&Math.abs(px-cx)+Math.abs(pz-cz)<.005)a.fleeHeading+=(a.i%2?1:-1)*dt*3;
    nx=px;nz=pz;
+   if(fleeing&&Math.hypot(nx-player.x,nz-player.z)<Math.hypot(cx-player.x,cz-player.z)){nx=cx;nz=cz;}
   }
   const dx=nx-cx,dz=nz-cz;
   if(Math.hypot(dx,dz)>.0005)a.g.rotation.y=mixAngle(a.g.rotation.y,Math.atan2(-dx,-dz),Math.min(1,dt*(fleeing?10:4)));
