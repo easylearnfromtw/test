@@ -141,7 +141,7 @@ function hairstyle(head){
   const m=new T.Mesh(g,new T.MeshStandardMaterial({color,roughness:.47,metalness:0,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:1}));
   m.name=name;m.castShadow=true;head.add(m);
  }
- batch(ribbons,HAIR,'AUTHOR premium groom 225 polygon hair ribbons');
+ batch(ribbons,HAIR,'AUTHOR premium groom 187 layered polygon hair ribbons');
  batch(highlight,HAIR_EDGE,'AUTHOR subtle hair highlight ribbons');
  // A few short anti-uniform flyaways, less mechanical symmetry.
  for(let i=0;i<13;i++){
