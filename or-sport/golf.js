@@ -2,7 +2,7 @@ import {roster as sharedRoster,getSelected,setSelected} from './character-regist
 import * as T from 'three';
 import {mountAtlas} from './engine/tokyo-atlas.js?v=140';
 import {tokyoField} from './engine/tokyo-field.js?v=140';
-import {createTokyo,drawTokyo} from './engine/tokyo-scene.js?v=156';
+import {createTokyo,drawTokyo} from './engine/tokyo-scene.js?v=157';
 let tokyoScene=null,followAngle=0,singleHole=null;
 const GSI_URL='https://maps.gsi.go.jp/development/vt.html';
 import {syncArenaAds} from './arena-ads-v13.js?v=13';
