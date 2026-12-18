@@ -19,7 +19,7 @@ let lastTap=0;document.addEventListener('touchend',e=>{if(menu(e)||e.target.clos
 import * as T from 'three';
 import {buildPickleballVenue} from './pickleball-venue-v2.js?v=3';
 import {roster,getSelected,setSelected,opponents} from './character-registry.js?v=pedestrian-1';
-import {createDanceAvatar} from '../ball/dance-avatars.js?v=pickle-shuffle-1';
+import {createDanceAvatar} from '../ball/dance-avatars.js?v=pickle-shuffle-2';
 import {previewEnabled,previewRender,previewError} from './scene-preview-v14.js?v=14';
 const $=id=>document.getElementById(id),cl=(v,a,b)=>Math.max(a,Math.min(b,v)),V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),W=3.048,L=6.7056,K=2.1336,R=.037,N=.864,G=9.81,H=1/240,drag=.045,bounce=.68;
 const scene=new T.Scene();scene.background=new T.Color(0xa9cbd7);scene.fog=new T.Fog(0xa9cbd7,30,80);
@@ -97,7 +97,7 @@ pending=Math.max(0,pending-dt);aiDelay-=dt;const r=-lastHit;
 if(r===-1){const q=marker.position;move(-1,landings?ball.position.x+vel.x*.1:q.x,landings?ball.position.z+vel.z*.1:q.z-1.05,dt,[3.4,4.7,5.8][difficulty])}else move(-1,0,-3.8,dt,3);
 moveStick(dt);acc+=dt;while(acc>=H&&phase==='flight'){step();acc-=H}if(phase!=='flight'){acc=0;return}
 ballVisual.rotation.x+=dt*vel.z*2;ballVisual.rotation.z+=dt*vel.x*2;const ok=canStrike(1);$('strikeZone').classList.toggle('ready',ok&&!(landings===0&&Math.abs(players[1].g.position.z)<K+.35));if(ok)$('hint').textContent=landings===0&&Math.abs(players[1].g.position.z)<K+.35?'Kitchen：請等落地':'現在擊球！';captureFrame()}
-function animate(dt){for(const s of [1,-1]){const o=players[s];o.swing=Math.max(0,o.swing-dt);o.paddle.rotation.x=-s*Math.sin(o.swing/.3*Math.PI)*1.6;const speed=Math.hypot(o.mx,o.mz),strength=cl(speed/1.6,0,1),dx=speed>0?-s*o.mx/speed:0,dz=speed>0?-s*o.mz/speed:0;o.stepPhase=(o.stepPhase+speed*dt*Math.PI/.26)%(2*Math.PI);o.avatar?.update({motionX:cl(o.mx/4,-1,1),motionZ:cl(o.mz/4,-1,1),act:o.swing,rallyAct:'return',jump:0,pickleShuffle:{phase:o.stepPhase,strength,x:dx,z:dz}},time);o.mx=o.mz=0}}
+function animate(dt){for(const s of [1,-1]){const o=players[s];o.swing=Math.max(0,o.swing-dt);o.paddle.rotation.x=-s*Math.sin(o.swing/.3*Math.PI)*1.6;const speed=Math.hypot(o.mx,o.mz),strength=speed>.015?cl(.42+speed/.95,0,1):0,dx=speed>0?-s*o.mx/speed:0,dz=speed>0?-s*o.mz/speed:0;const cadence=cl(speed/.22,0,9);o.stepPhase=(o.stepPhase+cadence*dt*Math.PI)%(2*Math.PI);o.avatar?.update({motionX:cl(o.mx/4,-1,1),motionZ:cl(o.mz/4,-1,1),act:o.swing,rallyAct:'return',jump:0,pickleShuffle:{phase:o.stepPhase,strength,x:dx,z:dz,stride:.22}},time);o.mx=o.mz=0}}
 function loop(t){const dt=Math.min(.05,last?(t-last)/1000:1/60);last=t;if(previewEnabled){previewRender(renderer,scene,camera,'pickleball')}else{update(dt);const active=phase==='flight'||(phase==='ready'&&server===-1);$('playControls').hidden=!active;if(!active&&stickId!==null)resetStick();if(phase!=='flight')$('strikeZone').classList.remove('ready');animate(dt);renderer.render(scene,camera)}requestAnimationFrame(loop)}
 $('start').onclick=begin;$('swing').onclick=action;$('skip').onclick=endReplay;$('again').onclick=$('restart').onclick=()=>{phase='setup';cancelControls();$('playControls').hidden=true;$('setup').hidden=false;$('end').hidden=true;$('skip').hidden=true;$('dock').hidden=true;normalCamera()};
 const stick=$('joystick'),knob=$('stickKnob'),strikeZone=$('strikeZone');let stickId=null,stickX=0,stickZ=0;const keys=new Set();
