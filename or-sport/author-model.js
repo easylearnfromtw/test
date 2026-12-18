@@ -85,67 +85,104 @@ export function countAuthorTriangles(root){
  });return total;
 }
 function hairstyle(head){
- // V7: layered loose medium-length cut; soft forehead curtain, natural side silhouette.
- // An elliptical cap seats close to the cranium instead of becoming a top-heavy helmet.
- const base=egg(head,HAIR,0,.207,-.078,.237,.145,.210);base.rotation.z=-.047;
- const nape=egg(head,HAIR,0,-.101,-.184,.209,.185,.108);
- const mass=[],gloss=[];
- function lock(points,width=.012,highlight=false){
-  const curve=new T.CatmullRomCurve3(points.map(p=>V(...p))),pos=[],indices=[],N=22;
-  for(let j=0;j<=N;j++){
-   const t=j/N,p=curve.getPoint(t),dir=curve.getTangent(Math.max(.001,Math.min(.999,t)));
-   let across=new T.Vector3().crossVectors(dir,V(0,0,1));
-   if(across.lengthSq()<.001)across.set(1,0,0);
-   across.normalize();const arch=new T.Vector3().crossVectors(across,dir).normalize();
-   const w=width*Math.pow(1-t,.72);
-   for(const k of [-1,0,1]){const q=p.clone().addScaledVector(across,k*w).addScaledVector(arch,w*.16*(1-k*k));pos.push(q.x,q.y,q.z)}
-   if(j){const i=j*3;indices.push(i-3,i,i-2,i-2,i,i+1,i-2,i+1,i-1,i-1,i+1,i+2)}
+ // V8: full 360-degree redesign. Natural, moderately long layered waves inspired
+ // by the Author reference sheet, with sweeping asymmetrical fringe and soft nape.
+ // Smooth underlying scalp gives continuous volume without a bulbous helmet silhouette.
+ const crown=egg(head,HAIR,0,.199,-.080,.224,.154,.192);
+ crown.rotation.z=-.043;crown.rotation.x=-.045;
+ const occipital=egg(head,HAIR,0,.070,-.155,.214,.205,.146);
+ const hairMeshes=[],shineMeshes=[],edgeMeshes=[];
+ const clamp=(a,l,h)=>Math.max(l,Math.min(h,a));
+ function ribbon(pts,width=.010,kind=0){
+  const curve=new T.CatmullRomCurve3(pts.map(p=>V(...p)),false,'centripetal');
+  const N=26,vs=[],idx=[],uv=[];
+  for(let i=0;i<=N;i++){
+   const u=i/N,p=curve.getPoint(u),tangent=curve.getTangent(clamp(u,.001,.999));
+   let side=new T.Vector3().crossVectors(tangent,V(0,0,1));
+   if(side.lengthSq()<.00001)side.set(1,0,0);side.normalize();
+   const bend=new T.Vector3().crossVectors(side,tangent).normalize();
+   const span=width*(.82+.18*Math.sin(Math.PI*u))*Math.pow(1-u,.62);
+   for(let k=0;k<3;k++){
+    const v=k-1,q=p.clone().addScaledVector(side,span*v).addScaledVector(bend,span*.14*(1-v*v));
+    vs.push(q.x,q.y,q.z);uv.push(k*.5,u);
+   }
+   if(i){const n=3*i;idx.push(n-3,n-2,n,n-2,n+1,n,n-2,n-1,n+1,n-1,n+2,n+1)}
   }
-  (highlight?gloss:mass).push({pos,indices});
+  [hairMeshes,shineMeshes,edgeMeshes][kind].push({vs,idx,uv});
  }
- // Top hair is swept sideways from a mildly off-center part; gaps show fine separation.
- for(let j=0;j<70;j++){
-  const u=j/69,side=j%2===0?-1:1,fan=((j*19)%71)/70;
-  const x=side*(.014+fan*.175),endX=x+side*(.04+.029*Math.sin(j*.47));
-  lock([[x*.65,.338,-.040],[x,.292,.052],[x+side*.022,.216,.145],
-    [endX,.113+.017*Math.sin(j*.71),.164-Math.abs(endX)*.10]],
-    .008+(j%5)*.0015,j%10===0);
+ // Crown flow: off-centre hair part, flowing from the vertex into the frontal bangs.
+ for(let i=0;i<82;i++){
+  const side=i%2?1:-1,u=((i*37)%83)/82,x=side*(.014+.186*u);
+  ribbon([[x*.72,.340,-.096],[x,.330,-.020],[x+side*.014,.283,.079],
+   [x+side*(.014+.014*Math.sin(i*.77)),.179,.166],
+   [x+side*.020,.101+.023*Math.sin(i*.38),.172-.045*u]],
+  .0066+(i%5)*.0012,i%13===0?1:0);
  }
- // Falling cinematic fringe: irregular non-parallel strands reaching the brow and eye.
- for(let j=0;j<43;j++){
-  const u=j/42,x=(u-.5)*.39,fall=j%5===0||j%8===0||j%11===0;
-  const endY=fall?-.030-(j%4)*.031:.045+(j%6)*.014;
-  lock([[x*.48,.332,-.025],[x*.74,.266,.080],[x+.023*Math.sin(j*.91),.148,.195],
-    [x+.031*Math.sin(j*.47)+.012,endY,fall?.222:.198]],
-    .0055+(j%4)*.0021,j%11===0);
+ // Front silhouette: overlapping soft curtains, not evenly combed spikes.
+ // Unequal layers fall across the eyebrows and partially cover the outer eye.
+ for(let i=0;i<78;i++){
+  const u=i/77,x=(u-.5)*.403,off=.027*Math.sin(i*1.31),long=i%6===0||i%9===0;
+  const y=long?-.075-(i%5)*.021:.046+(i%7)*.011;
+  ribbon([[x*.60,.335,-.036],[x*.83+.012,.283,.066],
+   [x+off*.45,.183,.173],[x+off*.85+.017,.066,.210],
+   [x+off+.016,y,long?.231:.202]],
+  .006+(i%5)*.0013,i%11===0?1:0);
  }
- // Sideburns are curved back at cheek level; tips turn outward at neck.
- for(const side of [-1,1])for(let j=0;j<45;j++){
-  const u=j/44,wave=Math.sin(j*.64);
-  lock([[side*(.111+.095*u),.302-.035*u,-.057],
-    [side*(.210+.018*u),.141-.048*u,.010],
-    [side*(.220+.025*wave),-.020-.060*u,-.075],
-    [side*(.208+.025*Math.sin(j*.38)),-.178-.053*u,-.103],
-    [side*(.183+.039*wave),-.294-(j%7)*.019,-.132]],
-    .008+(j%4)*.002,j%9===0);
+ // Temporal hair: scalloped side layers hug the temples and flow around the ears.
+ // Strands begin on scalp, then cascade beyond the earlobes into the neck.
+ for(const sign of [-1,1]){
+  for(let i=0;i<66;i++){
+   const u=i/65,wave=Math.sin(i*.61+sign);
+   ribbon([[sign*(.120+.095*u),.302-.019*u,-.079],
+    [sign*(.204+.018*u),.189-.044*u,.023],
+    [sign*(.235+.011*wave),.047-.083*u,-.044],
+    [sign*(.234+.018*Math.sin(i*.37)),-.097-.070*u,-.083],
+    [sign*(.214+.033*wave),-.239-.063*u,-.117],
+    [sign*(.185+.047*Math.sin(i*.83)),-.303-.021*(i%7),-.116-.028*u]],
+   .007+(i%4)*.002,i%10===0?1:i%9===0?2:0);
+  }
+  // Short sculpted wisps at temples soften the face and separate the bangs.
+  for(let i=0;i<13;i++){
+   const u=i/12;
+   ribbon([[sign*(.190+.026*u),.170,-.025],
+    [sign*(.218+.012*u),.051,.022],[sign*(.205+.024*u),-.109-.052*u,.025],
+    [sign*(.194+.033*u),-.165-.064*u,-.021]],
+   .005+(i%3)*.001,i%5===0?2:0);
+  }
  }
- for(let j=0;j<82;j++){
-  const u=j/81,x=(u-.5)*.410,wave=Math.sin(j*.65);
-  lock([[x*.75,.325,-.176],[x,.140,-.240],
-    [x+.011*wave,-.068,-.257],
-    [x+.035*Math.sin(j*.47),-.219,-.234],
-    [x+.060*wave,-.338-(j%9)*.017,-.211]],
-    .009+(j%5)*.0016,j%12===0);
+ // Back view: overlapping nested layers originate across the entire crown.
+ // A longer center layer sweeps onto the nape, with shorter outside underlayers.
+ for(let i=0;i<126;i++){
+  const u=i/125,x=(u-.5)*.428,abs=Math.abs(x)/.214;
+  const wave=Math.sin(i*.43),length=.130*(1-.46*abs)+.028*(i%9)/9;
+  ribbon([[x*.73,.339,-.180],[x,.203,-.254],
+   [x+.010*wave,.020,-.276-.012*(1-abs)],
+   [x+.019*Math.sin(i*.67),-.148,-.271],
+   [x+.032*Math.sin(i*.77),-.271-length*.35,-.235],
+   [x+.046*wave,-.328-length,-.207]],
+  .0075+(i%5)*.0015,i%15===0?1:i%11===0?2:0);
  }
- function batch(items,color,name){
-  const vertices=[],indices=[];
-  for(const item of items){const offset=vertices.length/3;vertices.push(...item.pos);for(const i of item.indices)indices.push(offset+i)}
-  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(vertices,3));g.setIndex(indices);g.computeVertexNormals();
-  const meshObj=new T.Mesh(g,new T.MeshStandardMaterial({color,roughness:.52,metalness:0,side:T.DoubleSide}));
-  meshObj.name=name;meshObj.castShadow=true;head.add(meshObj);
+ // Nape underlayer: makes the neck transition continuous from side and back.
+ for(let i=0;i<56;i++){
+  const u=i/55,x=(u-.5)*.335,side=Math.sign(x)||1;
+  ribbon([[x,.020,-.253],[x+side*.014,-.110,-.273],
+   [x+side*.021,-.248,-.226],
+   [x+side*.033*Math.sin(i*.37),-.387-(i%6)*.018,-.183]],
+   .006+(i%4)*.001,i%12===0?1:0);
  }
- batch(mass,HAIR,'Author V7 natural layered hair');
- batch(gloss,HAIR_EDGE,'Author V7 hair fiber highlights');
+ function build(items,color,name){
+  if(!items.length)return;
+  const vs=[],ix=[],uv=[];
+  for(const item of items){const offset=vs.length/3;vs.push(...item.vs);uv.push(...item.uv);for(const x of item.idx)ix.push(offset+x)}
+  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(vs,3));
+  g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(ix);g.computeVertexNormals();
+  const m=new T.Mesh(g,new T.MeshStandardMaterial({color,roughness:.68,metalness:0,
+   side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1}));
+  m.name=name;m.castShadow=true;m.receiveShadow=true;head.add(m);
+ }
+ build(hairMeshes,HAIR,'Author V8 natural hair main layers');
+ build(shineMeshes,HAIR_EDGE,'Author V8 subtle strand reflection');
+ build(edgeMeshes,0x2b2529,'Author V8 side and back transition');
 }
 function suit(torso){lathe(torso,KNIT,[[.62,.275],[.79,.236],[.94,.112]],.89);
  lathe(torso,JACKET,[[-.22,.284],[-.16,.302],[.18,.304],[.48,.314],[.70,.335],[.77,.347],[.82,.305],[.89,.174],[.93,.120]],.84);
