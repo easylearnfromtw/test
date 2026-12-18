@@ -419,7 +419,7 @@ function bowling(){
    v===4?.10*(.5+.5*Math.sin(z*2.3+s*.3))+.055*Math.exp(-((z+2.5)*(z+2.5))/1.2):
    .064*(1+Math.sin(z*1.65+s*.31))*.5+.095*Math.pow(Math.abs(u),1.3);
   const crossFade=clamp((1.65-Math.abs(x))/.16,0,1);
-  return Math.max(0,h)*e*crossFade*(.83+Math.min(frame,10)*.021);
+  return Math.max(0,h)*e*crossFade*[0,0,.22,.32,.48,.60,.75,.88,1.0,1.15,1.32][Math.max(1,Math.min(10,frame))];
  }
  function updateTerrain(){
   const active=courseMode==='challenge';terrainMesh.visible=active;championship.setCentralLaneVisible(!active);
@@ -538,16 +538,16 @@ function bowling(){
  function paintObstacleSignal(q){const live=q.amp||['rotor','pendulum','doors'].includes(q.type),color=q.flash>0?0xff5757:live?0x79dff5:0xffc76a;if(color!==q.lastSignal){q.signal.color.setHex(color);q.lastSignal=color;}}
  function setupCourse(){
   const active=courseMode==='challenge';obstacles.visible=active;obstacleClock=0;
-  terrainVariant=(frame+Math.floor(frame/3)+(challengeRunSeed%6))%terrainNames.length;terrainSeed=frame*91+17+(challengeRunSeed%901);terrainName=terrainNames[terrainVariant];
+  terrainVariant=[0,0,0,0,1,3,2,0,4,5,5][Math.max(1,Math.min(10,frame))];terrainSeed=frame*91+17+(challengeRunSeed%901);terrainName=terrainNames[terrainVariant];
   let seed=(Math.imul(frame+11,2654435761)^challengeRunSeed)>>>0;
   function rand(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;}
-  const pool=[gateB,gateC,glass,rotor,columns,pendulum,doors];
-  for(let i=pool.length-1;i>0;i--){const j=Math.floor(rand()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]];}
-  obstacleCount=Math.min(8,4+Math.floor((frame-1)*4/9));
-  const chosen=new Set([gateA,...pool.slice(0,obstacleCount-1)]),side=frame%2===0?-1:1;
+  const level=Math.max(1,Math.min(10,frame));
+  const layouts=[[gateA],[gateA,glass],[gateA,glass,gateB],[gateA,glass,gateB,gateC],[gateA,glass,gateB,rotor],[gateA,gateB,rotor,columns,glass],[gateA,gateB,rotor,columns,glass,pendulum],[gateA,gateB,rotor,columns,pendulum,doors],[gateA,gateB,gateC,rotor,columns,pendulum,doors],[gateA,gateB,gateC,glass,rotor,columns,pendulum,doors]];
+  const chosen=new Set(layouts[level-1]),side=(frame+(challengeRunSeed&1))%2===0?-1:1;
+  obstacleCount=chosen.size;
   for(const q of obstacleList){
-   q.g.visible=active&&chosen.has(q);q.flash=0;q.velocity=0;q.offset=rand()*Math.PI*2;q.rate=1+frame*.045+rand()*.5;q.amp=0;q.base=0;q.angular=0;
-   if(q.type==='led'){q.base=q===gateB?0:(q===gateA?side*.86:-side*.94);q.amp=q===gateB?.65+Math.min(.27,frame*.022):0;}
+   q.g.visible=active&&chosen.has(q);q.flash=0;q.velocity=0;q.offset=rand()*Math.PI*2;q.rate=.48+frame*.135+rand()*.16;q.amp=0;q.base=0;q.angular=0;
+   if(q.type==='led'){q.base=q===gateB?0:(q===gateA?side*.86:-side*.94);q.amp=q===gateB?.35+Math.min(.56,frame*.056):0;}
    else if(q.type==='glass')q.base=-side*.76;
    else if(q.type==='columns'){q.base=side*.10;q.amp=frame>=5?.09:0;}
    q.g.position.x=q.base+(q.amp?Math.sin(q.offset)*q.amp:0);q.lastX=q.g.position.x;q.g.position.y=.055+laneHeightAt(q.g.position.x,q.z);
@@ -558,7 +558,7 @@ function bowling(){
    if(q.left){q.left.position.x=-.88;q.right.position.x=.88;}
    paintObstacleSignal(q);
   }
-  updateTerrain();pathKey='';obstacleTag.style.display=active?'block':'none';obstacleTag.textContent='R6 / '+terrainName+' · '+obstacleCount+' OBSTACLES · F'+frame+'/10';
+  updateTerrain();pathKey='';obstacleTag.style.display=active?'block':'none';obstacleTag.textContent='LEVEL '+frame+'/10 · '+(frame===1?'FLAT':terrainName)+' · '+obstacleCount+' OBSTACLES';
  }
  function updateObstacles(dt){
   if(courseMode!=='challenge')return;obstacleClock+=dt;
@@ -567,8 +567,8 @@ function bowling(){
    q.g.position.x=x;q.lastX=x;q.g.position.y=.055+laneHeightAt(x,q.z);
    const t=obstacleClock*q.rate+q.offset;
    if(q.rotor){q.rotor.rotation.y=t*.82;q.angular=q.rate*.82;}
-   if(q.swing)q.swing.rotation.z=Math.sin(t)*.52;
-   if(q.left){const gap=.82+.24*(.5+.5*Math.sin(t));q.left.position.x=-gap;q.right.position.x=gap;}
+   if(q.swing)q.swing.rotation.z=Math.sin(t)*(.25+frame*.027);
+   if(q.left){const gap=1.02-frame*.025+.24*(.5+.5*Math.sin(t));q.left.position.x=-gap;q.right.position.x=gap;}
    q.flash=Math.max(0,q.flash-dt);paintObstacleSignal(q);
   }
  }
