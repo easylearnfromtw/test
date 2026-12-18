@@ -33,8 +33,8 @@ const golfAudio=createGolfAudio(previewEnabled);
 let clubModels=null;
 import {COURSES as venues} from './golf-courses.js?v=140';
 import {dressCourse} from './engine/destination-terrain.js?v=140';
-import {mountainCourse, makeMountainSurface} from './engine/mountain-terrain.js?v=135';
-import {makeMountainGround, dressMountainMaterial, buildMountainScenery} from './engine/mountain-scene.js?v=140';
+import {mountainCourse, makeMountainSurface} from './engine/mountain-terrain.js?v=167';
+import {makeMountainGround, dressMountainMaterial, buildMountainScenery} from './engine/mountain-scene.js?v=167';
 
 const COURSES=venues.map(c=>['central','alps'].includes(c.id)?mountainCourse(c):dressCourse(c));
 const tourHoles=COURSES.reduce((sum,c)=>sum+c.holes.length,0);
