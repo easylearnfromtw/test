@@ -16,7 +16,7 @@ function box(p,c,x,y,z,w,h,d){return mesh(p,geo('box'+[w,h,d],()=>new T.BoxGeome
 function facePoint(x,y,z){const low=Math.max(0,-y-.12),a=x*.250*(1+.12*low),b=y*.243-.016;let d=z*.208-.020;if(z>0){const g=(cx,cy,sx,sy)=>Math.exp(-(((x-cx)/sx)**2+((y-cy)/sy)**2));d+=z*(.019*g(-.53,-.31,.30,.31)+.019*g(.53,-.31,.30,.31)+.018*g(0,-.71,.52,.29)-.009*g(0,.10,.43,.16))}return V(a,b,d)}
 function face(head){const fg=geo('nulijie-face-v1',()=>{const g=new T.SphereGeometry(1,84,56),p=g.attributes.position;for(let i=0;i<p.count;i++){const q=facePoint(p.getX(i),p.getY(i),p.getZ(i));p.setXYZ(i,q.x,q.y,q.z)}g.computeVertexNormals();return g});mesh(head,fg,SKIN);
  for(const s of [-1,1]){egg(head,SKIN,s*.245,-.040,-.004,.043,.078,.037);egg(head,SHADOW,s*.262,-.044,.021,.018,.043,.012);
- egg(head,0xf5e7dc,s*.099,.011,.195,.052,.021,.014);egg(head,0x483128,s*.100,.012,.207,.020,.018,.007);egg(head,0x1e1c1c,s*.100,.013,.214,.012,.012,.004);egg(head,0xfff9ef,s*.090,.022,.218,.0035,.004,.002);
+ egg(head,0xf5e7dc,s*.099,.011,.195,.049,.018,.012);egg(head,0x483128,s*.100,.012,.206,.017,.014,.006);egg(head,0x1e1c1c,s*.100,.013,.212,.010,.009,.004);egg(head,0xfff9ef,s*.090,.022,.218,.0035,.004,.002);
  tube(head,0x83584d,[[s*.048,.029,.197],[s*.091,.044,.213],[s*.145,.033,.193]],.004);
  tube(head,SHADOW,[[s*.047,-.009,.196],[s*.100,-.022,.214],[s*.149,-.012,.182]],.003);
  tube(head,0x574344,[[s*.041,.072,.188],[s*.099,.090,.210],[s*.148,.073,.188]],.007);
@@ -26,9 +26,11 @@ function face(head){const fg=geo('nulijie-face-v1',()=>{const g=new T.SphereGeom
  egg(head,SKIN,0,-.029,.201,.037,.060,.027);egg(head,SKIN,0,-.074,.224,.048,.026,.031);
  for(const s of [-1,1])egg(head,SKIN,s*.032,-.086,.212,.026,.020,.025);
  // Expressive open smile as shown on the reference, with visible teeth and cheeks.
- egg(head,0x743c42,0,-.155,.191,.081,.042,.019);egg(head,0xf4e2ce,0,-.140,.209,.067,.014,.010);
+ egg(head,0x743c42,0,-.154,.192,.078,.034,.015);egg(head,0xf4e2ce,0,-.140,.208,.064,.011,.008);
  tube(head,0xb57570,[[-.081,-.129,.192],[-.040,-.125,.209],[0,-.132,.219],[.040,-.125,.209],[.081,-.129,.192]],.006);
  tube(head,0xb9837a,[[-.077,-.174,.186],[0,-.185,.205],[.077,-.174,.186]],.007);
+ // Reference skin texture: scattered fine pores and beauty marks, unobtrusive at mobile size.
+ for(let side of [-1,1])for(let i=0;i<10;i++){const x=side*(.172+(i%4)*.012),y=-.018-Math.floor(i/4)*.036,z=.144-(i%3)*.004;egg(head,i%3===0?0xa8756b:0xbb8b7a,x,y,z,.0016,.0024,.0013)}
  // Subtle round dark glasses, individual nose pads, ear temples.
  for(const s of [-1,1]){const x=s*.105,y=.018,z=.233;const rim=[];for(let j=0;j<=40;j++){let a=j/40*Math.PI*2;rim.push([x+.083*Math.cos(a),y+.075*Math.sin(a),z-.006*Math.abs(Math.cos(a))]);}tube(head,GLASSES,rim,.007);
  tube(head,GLASSES,[[s*.188,.061,.230],[s*.246,.055,.132],[s*.263,.019,-.021]],.006);
@@ -80,7 +82,7 @@ function hair(head){
    [x*.57,.059,-.274+Math.sin(theta)*.016],
    [x,-.072,-.314+Math.sin(theta)*.037],
    [x+.015*Math.sin(i*.9),-.257,-.332+Math.sin(theta)*.036],
-   [x+.022*Math.sin(i*.6),-.425-(i%5)*.012,-.317+Math.sin(theta)*.039]
+   [x+.022*Math.sin(i*.6),-.477-(i%5)*.013,-.317+Math.sin(theta)*.039]
   ],.0063+(i%4)*.0015);
  }
 }
@@ -94,7 +96,7 @@ function jacket(torso){
    for(let j=0;j<=steps;j++){const angle=j/steps*Math.PI*2,x=Math.sin(angle)*r,z=Math.cos(angle)*r*.99;
     // Front gray panel with blue flanks; light gray upper back shoulder yoke.
     const frontal=Math.cos(angle)>.18&&Math.abs(Math.sin(angle))<.83;
-    const backYoke=y>.68&&Math.cos(angle)<-.10;
+    const backYoke=y>.55&&Math.cos(angle)<-.10;
     const isLight=frontal||backYoke;
     vertices.push(x,y,z);
     const c=isLight?light:blue;colors.push(c.r,c.g,c.b);
@@ -139,7 +141,7 @@ function softTube(root,name,color,radii,pattern=null){
  g.setAttribute('color',new T.BufferAttribute(vertexColors,3));g.setIndex(ix);
  const material=pattern?new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:.88}):mat(color);
  const m=new T.Mesh(g,material);root.add(m);m.name=name;m.castShadow=true;m.frustumCulled=false;
- return{g,update(points){const path=new T.CatmullRomCurve3(points,false,'centripetal'),attr=g.attributes.position;
+ return{g,material:pattern?material:null,update(points){const path=new T.CatmullRomCurve3(points,false,'centripetal'),attr=g.attributes.position;
   for(let j=0;j<=segs;j++){const u=j/segs,center=path.getPoint(u),axis=path.getTangent(Math.max(.001,Math.min(.999,u)));
    let n=V(0,0,1).addScaledVector(axis,-axis.z);if(n.lengthSq()<.01)n=V(1,0,0).addScaledVector(axis,-axis.x);n.normalize();
    const tangent=new T.Vector3().crossVectors(axis,n).normalize(),h=Math.min(radii.length-2,Math.floor(u*(radii.length-1))),mix=u*(radii.length-1)-h,r=T.MathUtils.lerp(radii[h],radii[h+1],mix);
