@@ -176,20 +176,20 @@ function makeMaldivesBillboard(){
  if(course.id!=='maldives')return;
  const h=course.holes[0],dx=h.cup[0]-h.tee[0],dz=h.cup[1]-h.tee[1],len=Math.hypot(dx,dz),fx=dx/len,fz=dz/len;
  let x,z;
- for(const [ahead,left] of [[32,15],[28,16],[36,18],[24,14],[20,15],[18,12]]){
+ for(const [ahead,left] of [[24,7],[28,8],[32,9],[20,7],[18,6]]){
   x=h.tee[0]+fx*ahead+fz*left;z=h.tee[1]+fz*ahead-fx*left;
   if(['rough','deepRough','jungle','fairway'].includes(surface(x,z)))break;
  }
  const g=new T.Group();g.name='Maldives opening LED billboard';stage.add(g);g.position.set(x,height(x,z),z);g.rotation.y=Math.atan2(h.tee[0]-x,h.tee[1]-z);
  const metal=new T.MeshStandardMaterial({color:0x20282b,roughness:.55,metalness:.65});
  function part(w,h,d,x,y,z){const m=new T.Mesh(new T.BoxGeometry(w,h,d),metal);m.position.set(x,y,z);g.add(m);return m}
- const w=6.8,hh=w*447/588;
+ const w=7.8,hh=w*447/588;
  for(const s of [-1,1]){part(.25,2.4,.32,s*2.25,1.2,0);part(.8,.18,.8,s*2.25,.09,0)}
  part(w+.25,hh+.25,.28,0,2.2+hh/2,0);
  const urls=['https://cdn.openart.ai/openart-uploads/production/attachment-transfers/6fd08168c23fe053f9dc6d72cef92ff4b740199c87e0ebecd171ce63434dd9a2.png','https://cdn.openart.ai/openart-uploads/production/attachment-transfers/fa3b048b8ad5aa47b5e2fa48cc297a872f386ee4c2a9241eb919c8b14d275fb3.png'];
- const canvas=document.createElement('canvas');canvas.width=588;canvas.height=447;const ctx=canvas.getContext('2d');ctx.fillStyle='#101418';ctx.fillRect(0,0,588,447);
+ const canvas=document.createElement('canvas');canvas.width=588;canvas.height=447;const ctx=canvas.getContext('2d');ctx.fillStyle='#101418';ctx.fillRect(0,0,588,447);ctx.fillStyle='#fff';ctx.textAlign='center';ctx.font='bold 76px sans-serif';ctx.fillText('廣告置入',294,210);ctx.font='bold 36px sans-serif';ctx.fillText('IG: dennylin_0510',294,280);
  const texture=new T.CanvasTexture(canvas);texture.colorSpace=T.SRGBColorSpace;
- const mat=new T.MeshBasicMaterial({map:texture,toneMapped:false});const screen=new T.Mesh(new T.PlaneGeometry(w,hh),mat);screen.position.set(0,2.2+hh/2,.15);g.add(screen);
+ const mat=new T.MeshBasicMaterial({map:texture,toneMapped:false,side:T.DoubleSide});const screen=new T.Mesh(new T.PlaneGeometry(w,hh),mat);screen.position.set(0,2.2+hh/2,.15);g.add(screen);
  const images=urls.map(url=>{const im=new Image();im.crossOrigin='anonymous';im.src=url;return im});
  let previous=-1;maldivesBillboard={update(t){g.visible=hole===0;if(!g.visible)return;const i=Math.floor(t/2000)%2,im=images[i];if(i===previous||!im.complete||!im.naturalWidth)return;ctx.drawImage(im,0,0,588,447);texture.needsUpdate=true;previous=i}};
 }
