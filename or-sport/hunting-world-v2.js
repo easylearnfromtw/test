@@ -230,7 +230,7 @@ function chooseWildlifeAnimation(a,fleeing){
  if(!a.actions)return;
  const actions=a.actions;
  const names=Object.keys(actions);
- const wanted=fleeing?names.find(k=>/run|sprint|fly|flight|fast/i.test(k)):names.find(k=>/idle|graze|walk|flying|flap/i.test(k));
+ const wanted=a.flying?names.find(k=>/fly|flight|flap/i.test(k)):fleeing?(names.find(k=>/run|sprint|gallop|trot|fast/i.test(k))||names.find(k=>/walk/i.test(k))):names.find(k=>/walk|trot/i.test(k));
  const selected=wanted||names.find(k=>/walk|run|idle|fly/i.test(k))||names[0];
  if(!selected||selected===a.currentAction)return;
  const prev=a.currentAction&&actions[a.currentAction],next=actions[selected];
@@ -243,6 +243,8 @@ function installWildlifeAsset(type,gltf){
  let installed=0;
  for(const a of list){
   try{
+   const locomotion=(gltf.animations||[]).some(c=>a.flying?/fly|flight|flap/i.test(c.name):/walk|run|sprint|gallop|trot/i.test(c.name));
+   if(!locomotion)continue; // Keep articulated procedural model instead of sliding a static GLB.
    const model=cloneSkinned(gltf.scene);
    model.updateMatrixWorld(true);
    const box=new T.Box3().setFromObject(model),size=box.getSize(V()),center=box.getCenter(V());
@@ -444,7 +446,8 @@ function updateAnimals(dt){
    const distance=Math.hypot(nx-player.x,nz-player.z);
    if(a.mixer&&distance<135){
     chooseWildlifeAnimation(a,fleeing);
-    a.mixer.timeScale=fleeing?1.35:.85;
+    const speed=Math.hypot(dx,dz)/Math.max(dt,.001);
+    a.mixer.timeScale=speed<.05?0:clamp(speed/(a.flying?5:fleeing?3.5:1.1),.5,3.2);
     a.mixer.update(dt);
    }
    // Only bob static imported meshes; animated GLBs own their limb movement.
@@ -460,8 +463,11 @@ function updateAnimals(dt){
   else if(a.flying){const flap=a.type==='swallow'?13:9;
    for(let j=0;j<a.wings.length;j++)a.wings[j].rotation.z=(j===0?-1:1)*(.20+Math.sin(clock*flap+a.phase)*(fleeing?.74:.47));
    a.g.rotation.z=Math.sin(clock*.65+a.phase)*.08;
-  }else {const gait=fleeing?11:a.type==='chicken'?7:4;
-   a.legs.forEach((leg,j)=>leg.rotation.x=Math.sin(clock*gait+a.phase+(j%2?Math.PI:0))*(fleeing?.58:.22))}
+  }else {const speed=Math.hypot(dx,dz)/Math.max(dt,.001),stride=a.type==='chicken'?.30:fleeing?1.15:.65;
+   a.gaitPhase=(a.gaitPhase??a.phase)+Math.hypot(dx,dz)/stride*Math.PI*2;
+   a.legs.forEach((leg,j)=>{const diagonal=a.legs.length===4?(j===0||j===3?0:Math.PI):j*Math.PI;const p=a.gaitPhase+diagonal;leg.rotation.x=speed>.05?Math.sin(p)*(fleeing?.85:.35):0;});
+   a.g.position.y+=speed>.05?Math.abs(Math.sin(a.gaitPhase))*(fleeing?.07:.025):0;
+  }
  }
 }
 function wrapAngle(a){return Math.atan2(Math.sin(a),Math.cos(a))}
