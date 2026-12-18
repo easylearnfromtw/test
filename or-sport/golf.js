@@ -1,8 +1,13 @@
 import * as T from 'three';
+import {mountAtlas} from './engine/tokyo-atlas.js?v=140';
+import {tokyoField} from './engine/tokyo-field.js?v=140';
+import {createTokyo,drawTokyo} from './engine/tokyo-scene.js?v=140';
+let tokyoScene=null,followAngle=0,singleHole=null;
+const GSI_URL='https://maps.gsi.go.jp/development/vt.html';
 import {syncArenaAds} from './arena-ads-v13.js?v=13';
 import {previewEnabled,previewRender,previewError} from './scene-preview-v11.js?v=11';
 import {createMapLoader,paintStage} from './engine/map-loader.js?v=132';
-import {prepareWorld,makeWorldSurface,buildWorldScenery} from './engine/large-world.js?v=136';
+import {prepareWorld,makeWorldSurface,buildWorldScenery} from './engine/large-world.js?v=140';
 import {createEnvironment} from './engine/asset-loader.js?v=11';
 import {createOcean} from './engine/ocean.js?v=135';
 import {createNature} from './engine/nature.js?v=135';
@@ -14,22 +19,23 @@ import {meterPlacement,contours} from './engine/glass-hud.js?v=124';
 import {playableHeight,undulation} from './engine/rolling-terrain.js?v=125';
 let meterMode='idle',meterCursor=0,meterLocked=0,meterDir=1,arcPointer=null,lastMeterLimit=1,mapContour=false;
 let golferDetail=null,coastRockPlacements=[];
-import {createRealism} from './engine/realism.js?v=135';
+import {createRealism} from './engine/realism.js?v=140';
 import {createTreeField,terrainWind} from './engine/golf-environment.js?v=136';
 import {createImpacts} from './engine/golf-impacts.js?v=136';
-import {createGolfAudio} from './engine/golf-audio.js?v=136';
+import {createGolfAudio} from './engine/golf-audio.js?v=140';
 import {SWING_DURATION,swingPose,scoreName,scoreDelta,makeTour,addLeg,tourTotals,shotStats,makeShotFX} from './engine/world-tour.js?v=10';
 let tour=null,shotFX=null,lastShot=null,cameraMode='cinematic',roundSaved=false,renderFailed=false;try{cameraMode=localStorage.getItem('orGolfCamera')==='classic'?'classic':'cinematic'}catch{}
 let realism=null,qualityMode='auto',treeField=null,impacts=null,discOpen=false;
 try{qualityMode=localStorage.getItem('orGolfQuality')||'auto'}catch{}
 const golfAudio=createGolfAudio(previewEnabled);
 let clubModels=null;
-import {COURSES as venues} from './golf-courses.js?v=135';
-import {dressCourse} from './engine/destination-terrain.js?v=135';
+import {COURSES as venues} from './golf-courses.js?v=140';
+import {dressCourse} from './engine/destination-terrain.js?v=140';
 import {mountainCourse, makeMountainSurface} from './engine/mountain-terrain.js?v=135';
-import {makeMountainGround, dressMountainMaterial, buildMountainScenery} from './engine/mountain-scene.js?v=136';
+import {makeMountainGround, dressMountainMaterial, buildMountainScenery} from './engine/mountain-scene.js?v=140';
 
 const COURSES=venues.map(c=>['central','alps'].includes(c.id)?mountainCourse(c):dressCourse(c));
+const tourHoles=COURSES.reduce((sum,c)=>sum+c.holes.length,0);
 function cameraPose(aspect,charge=0){
   const pose=addressCamera(aspect,charge);
   if(course?.mountain){
@@ -48,7 +54,7 @@ function cameraPose(aspect,charge=0){
   }
   return pose;
 }
-import {CLUBS,SURFACES,startShot,stepBall,gesture,powerLimit,swingQuality,grassDepth} from './golf-physics.js?v=136';
+import {CUP_RADIUS,CUP_DEPTH,CLUBS,SURFACES,startShot,stepBall,gesture,powerLimit,swingQuality,grassDepth} from './golf-physics.js?v=140';
 const $=id=>document.getElementById(id),V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),mix=T.MathUtils.lerp;
 const mobile=matchMedia('(any-pointer:coarse)').matches,reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const COLORS={jungle:0x345b39,deepRough:0x53763c,tee:0x83b26c,fairway:0x8db36d,green:0x9dc77c,rough:0x60884c,sand:0xd7bf8f,rock:0xa5a598,street:0x777f85,water:0x3f8391};
@@ -76,6 +82,14 @@ function height(x,z){if(course.world&&worldSurface){const v=villaResort?.surface
 function out(x,z){if(course.world){const b=course.bounds;return x<b.x0||x>b.x1||z<b.z0||z>b.z1}return Math.abs(x)>58||z>70||z< -100}
 function obstacle(x,z,w,d,h){const y=height(x,z);obstacles.push({minX:x-w/2,maxX:x+w/2,minZ:z-d/2,maxZ:z+d/2,base:y,top:y+h})}
 function makeGround(){worldGrid=null;
+ if(course.tokyo){
+   const g=new T.PlaneGeometry(course.width,course.depth,88,80);
+   g.rotateX(-Math.PI/2);
+   const rgb=new Float32Array(g.attributes.position.count*3).fill(1);
+   g.setAttribute('color',new T.BufferAttribute(rgb,3));
+   terrain=mesh(g,new T.MeshStandardMaterial({vertexColors:true,roughness:.84}));
+   terrain.castShadow=false;waterMesh=null;return;
+ }
  if(course.mountain){terrain=makeMountainGround(course,worldSurface,stage);waterMesh=null;return}
  const segments=course.id==='ginza'?(mobile?180:240):(mobile?300:420);
  const g=course.world?new T.PlaneGeometry(course.width,course.depth,segments,segments):new T.PlaneGeometry(126,178,mobile?126:180,mobile?178:254);g.rotateX(-Math.PI/2);if(!course.world)g.translate(0,0,-15);const p=g.attributes.position,cs=[],c=new T.Color();for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i),s=surface(x,z);p.setY(i,course.world?worldSurface.ground(x,z):height(x,z));c.setHex(COLORS[s]);const relief=!course.world&&(s==='fairway'||s==='rough')?undulation(course,x,z):0;const variation=clamp(.94+.049*Math.sin(x*.64+z*.53)+.021*Math.cos(x*4.4-z*3.8)+relief*.055,.78,1.12);c.multiplyScalar(variation*(s==='fairway'&&Math.floor(z/4)%2===0?1.065:1));cs.push(c.r,c.g,c.b)}g.setAttribute('color',new T.Float32BufferAttribute(cs,3));g.computeVertexNormals();if(course.world){const nx=g.parameters.widthSegments,nz=g.parameters.heightSegments,x0=-course.width/2,z0=-course.depth/2,dx=course.width/nx,dz=course.depth/nz;worldGrid=(x,z)=>{const u=(x-x0)/dx,v=(z-z0)/dz;if(u<0||u>nx||v<0||v>nz)return worldSurface.ground(x,z);const ix=Math.min(nx-1,Math.floor(u)),iz=Math.min(nz-1,Math.floor(v)),fx=u-ix,fz=v-iz,a=iz*(nx+1)+ix,b=a+nx+1,d=a+1,cc=b+1;return fx+fz<=1?p.getY(a)*(1-fx-fz)+p.getY(b)*fz+p.getY(d)*fx:p.getY(cc)*(fx+fz-1)+p.getY(b)*(1-fx)+p.getY(d)*(1-fz)}}terrain=mesh(g,new T.MeshStandardMaterial({vertexColors:true,roughness:.94}),0,0,0);terrain.castShadow=false;
@@ -97,11 +111,22 @@ function city(){const rnd=seedRand(259),stone=material(0xc0b8a9),glass=material(
  const g=new T.Group();stage.add(g);g.position.set(-30,0,-115);box(16,17,12,stone,0,8.5,0,g);box(8,6,8,stone,0,20,0,g);const f=mesh(new T.CircleGeometry(1.9,36),material(0xeee5cc),0,20,4.03,g);rod(V(0,20,4.10),V(0,21.2,4.10),.06,black,g);rod(V(0,20,4.10),V(.93,19.65,4.10),.06,black,g)}
 function makeGolfer(){golfer=new T.Group();stage.add(golfer);const bodyFallback=new T.Group();golfer.add(bodyFallback);$('modelSource').textContent='細節建模 · 角色載入中';const skin=material(0xd8b192),shirt=material(0xe1e7d5),pants=material(0x42515a),shoe=material(0x283139),metal=material(0xb8c3c5,.29,.65);mesh(new T.SphereGeometry(.16,18,14),skin,0,1.64,0,bodyFallback);mesh(new T.SphereGeometry(.18,18,12),shirt,0,1.72,0,bodyFallback).scale.set(1,.5,1);box(.42,.58,.25,shirt,0,1.19,0,bodyFallback);for(const s of [-1,1]){rod(V(s*.12,.91,0),V(s*.20,.13,.10),.085,pants,bodyFallback);box(.18,.12,.31,shoe,s*.2,.07,.17,bodyFallback)}
  clubRig=new T.Group();clubRig.position.set(.02,1.37,.12);golfer.add(clubRig);const armFallback=new T.Group();clubRig.add(armFallback);rod(V(-.19,0,0),V(.06,-.46,.24),.068,skin,armFallback);rod(V(.19,0,0),V(.06,-.46,.24),.068,skin,armFallback);clubModels=createClubModels(clubRig,msg=>{$('clubAssetStatus').textContent=msg});$('clubAssetStatus').textContent='8 組原創球桿';golferDetail=createGolferRig({golfer,clubRig,bodyFallback,armFallback,onStatus:msg=>{$('modelSource').textContent=msg}});return golfer}
-function makeFlag(){flag=new T.Group();stage.add(flag);const pole=material(0xe8e8de),red=material(0xd0644c);rod(V(),V(0,2.3,0),.024,pole,flag);const g=new T.PlaneGeometry(.90,.48,8,4);const f=mesh(g,new T.MeshStandardMaterial({color:0xd0644c,side:T.DoubleSide,roughness:.76}),.45,2.01,0,flag);flag.userData.cloth=f;const cup=mesh(new T.CircleGeometry(.30,36),new T.MeshBasicMaterial({color:0x15282a}),0,.012,0,flag);cup.rotation.x=-Math.PI/2;cup.castShadow=false;cup.receiveShadow=false}
+function makeFlag(){flag=new T.Group();stage.add(flag);const pole=material(0xe8e8de),red=material(0xd0644c);rod(V(),V(0,2.3,0),.024,pole,flag);const g=new T.PlaneGeometry(.90,.48,8,4);const f=mesh(g,new T.MeshStandardMaterial({color:0xd0644c,side:T.DoubleSide,roughness:.76}),.45,2.01,0,flag);flag.userData.cloth=f;
+ // The terrain shader removes the turf at the live pin. This open drum
+ // extends below it, including the cut soil and a recessed cup liner.
+ rod(V(0,-CUP_DEPTH,0),V(),.024,pole,flag);
+ for(const [a,b,color] of [[.008,-.065,0x53412a],[-.065,-.11,0xd5d6bb],[-.11,-CUP_DEPTH,0x344448]]){
+   const wall=mesh(new T.CylinderGeometry(CUP_RADIUS,CUP_RADIUS,a-b,64,1,true),
+     new T.MeshStandardMaterial({color,side:T.BackSide}),0,(a+b)*.5,0,flag);
+   wall.castShadow=false;
+ }
+ const floor=mesh(new T.CircleGeometry(CUP_RADIUS,64),new T.MeshBasicMaterial({color:0x101b22}),0,-CUP_DEPTH,0,flag);
+ floor.rotation.x=-Math.PI/2;floor.castShadow=false;
+}
 function makeBall(){const tex=document.createElement('canvas');tex.width=tex.height=128;const ctx=tex.getContext('2d');ctx.fillStyle='#c3c3c3';ctx.fillRect(0,0,128,128);for(let y=0;y<128;y+=9)for(let x=0;x<128;x+=9){ctx.fillStyle='#898989';ctx.beginPath();ctx.arc(x+(y%18?4:0),y,2.6,0,7);ctx.fill()}const t=new T.CanvasTexture(tex);ball=mesh(new T.SphereGeometry(radius,32,24),new T.MeshStandardMaterial({color:0xf6f5e9,roughness:.34,bumpMap:t,bumpScale:.004}),0,0,0);const marker=mesh(new T.SphereGeometry(.022,8,6),material(0x29526b),0,0,radius,ball);const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(new Float32Array(161*3),3).setUsage(T.DynamicDrawUsage));g.setDrawRange(0,0);aimLine=new T.Line(g,new T.LineDashedMaterial({color:0xb7e6ff,dashSize:1.1,gapSize:.35,transparent:true,opacity:.94}));scene.add(aimLine);aimLine.frustumCulled=false;ghost=mesh(new T.RingGeometry(.6,.75,40),new T.MeshBasicMaterial({color:0xffefbb,transparent:true,opacity:.7,side:T.DoubleSide}),0,0,0);ghost.rotation.x=-Math.PI/2;ghost.castShadow=false;ghost.visible=false}
 function makePrecip(){const n=mobile?160:340,arr=new Float32Array(n*3),rnd=seedRand(908);for(let i=0;i<n;i++){arr[i*3]=(rnd()-.5)*74;arr[i*3+1]=rnd()*35;arr[i*3+2]=60-rnd()*160}const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(arr,3));precip=new T.Points(g,new T.PointsMaterial({color:0xcce5e8,size:.12,transparent:true,opacity:.54,depthWrite:false}));scene.add(precip);precip.visible=false}
 let worldDetail=null,villaResort=null;
-function dispose(){closeSurvey();villaResort=null;worldDetail?.dispose();worldDetail=null;golferDetail?.dispose();golferDetail=null;coastRockPlacements=[];shotFX?.dispose();shotFX=null;realism?.dispose();realism=null;impacts?.dispose();impacts=null;treeField=null;clubModels?.dispose();clubModels=null;urbanEnvironment?.dispose();urbanEnvironment=null;natureEnvironment?.dispose();natureEnvironment=null;natureFallback=null;natureTrees=[];oceanEnvironment?.dispose();oceanEnvironment=null;terrainEnvironment?.cancel();terrainEnvironment=null;terrainFallback=[];if(!scene)return;const geos=new Set(),mats=new Set(),textures=new Set();scene.traverse(o=>{if(o.geometry)geos.add(o.geometry);if(o.material)for(const m of Array.isArray(o.material)?o.material:[o.material])mats.add(m)});for(const g of geos)g.dispose();for(const m of mats){for(const v of Object.values(m))if(v?.isTexture)textures.add(v);m.dispose()}for(const t of textures)t.dispose();scene=null}
+function dispose(){closeSurvey();tokyoScene?.dispose();tokyoScene=null;villaResort=null;worldDetail?.dispose();worldDetail=null;golferDetail?.dispose();golferDetail=null;coastRockPlacements=[];shotFX?.dispose();shotFX=null;realism?.dispose();realism=null;impacts?.dispose();impacts=null;treeField=null;clubModels?.dispose();clubModels=null;urbanEnvironment?.dispose();urbanEnvironment=null;natureEnvironment?.dispose();natureEnvironment=null;natureFallback=null;natureTrees=[];oceanEnvironment?.dispose();oceanEnvironment=null;terrainEnvironment?.cancel();terrainEnvironment=null;terrainFallback=[];if(!scene)return;const geos=new Set(),mats=new Set(),textures=new Set();scene.traverse(o=>{if(o.geometry)geos.add(o.geometry);if(o.material)for(const m of Array.isArray(o.material)?o.material:[o.material])mats.add(m)});for(const g of geos)g.dispose();for(const m of mats){for(const v of Object.values(m))if(v?.isTexture)textures.add(v);m.dispose()}for(const t of textures)t.dispose();scene=null}
 /* Static parts use batched GPU draws. Keep each group's original world matrix
    and dimensions so the visual geometry continues to match collision bounds. */
 function batchStatic(root){root.updateMatrixWorld(true);const inverse=root.matrixWorld.clone().invert(),buckets=new Map();
@@ -111,6 +136,9 @@ function batchStatic(root){root.updateMatrixWorld(true);const inverse=root.matri
 async function setupScene(){dispose();treeField=createTreeField();greenGrid=null;mapBase=null;mapHole=-1;scene=new T.Scene();stage=new T.Group();scene.add(stage);camera=new T.PerspectiveCamera(54,innerWidth/innerHeight,.08,course.world?12000:750);sun=new T.DirectionalLight(0xffeed8,2.7);sun.position.set(-35,65,24);sun.castShadow=true;sun.shadow.mapSize.set(mobile?1536:3072,mobile?1536:3072);Object.assign(sun.shadow.camera,{left:-55,right:55,top:55,bottom:-55,near:1,far:190});sun.shadow.bias=-.00025;sun.shadow.normalBias=.018;sun.target.position.set(0,0,-12);scene.add(sun,sun.target);hemi=new T.HemisphereLight(0xe7f2ff,0x657c58,2.0);scene.add(hemi);scene.fog=new T.FogExp2(course.sky,.004);scene.background=new T.Color(course.sky);obstacles=[];mapLoader?.row('scene','地形生成','active');await loadPhase(52,'生成地形','建立地表、球道、果嶺及沙坑');makeGround();await loadPhase(66,'建立 3D 場景',course.mountain?'塑造山脊、林帶與水系':course.id==='maldives'?'生成水上 Villa、棧道與島嶼地物':'生成建築、道路與地形地物');if(course.mountain){
   terrainFallback=[];natureFallback=null;natureTrees=[];
   worldDetail=buildMountainScenery(course,stage,worldSurface,mobile,seedRand(4187),treeField);
+}else if(course.tokyo){
+  tokyoScene=createTokyo(stage,course,worldSurface,terrain,mobile,treeField);
+  terrainFallback=[];natureFallback=null;natureTrees=[];
 }else if(course.world){const q=buildWorldScenery({c:course,stage,data:worldData?.geo,ground:groundWorld,surface,mobile,obstacles,trees:treeField});const current=course;
  current.worldScenery=q;
  worldDetail={update:q.detail.update,dispose(){q.detail.dispose();q.design?.dispose();current.worldScenery=null}};
@@ -118,7 +146,9 @@ async function setupScene(){dispose();treeField=createTreeField();greenGrid=null
 realism.setQuality(qualityMode)}catch(e){console.warn('Realism fallback',e)}resize();mapLoader?.row('scene','完成','done')}
 function resize(){if(!renderer||!camera)return;const w=$('world').clientWidth,h=$('world').clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}
 addEventListener('resize',resize);if(typeof ResizeObserver!=='undefined')new ResizeObserver(resize).observe($('world'));
-function chooseWeather(i){weatherIndex=(i+course.weather.length)%course.weather.length;weather=WEATHER[course.weather[weatherIndex]];const r=seedRand((hole+1)*813+weatherIndex*109+course.id.length*37);windBase=mix(course.wind[0],course.wind[1],r());if(course.weather[weatherIndex]==='wind')windBase=course.wind[1];windAngle=r()*Math.PI*2;scene.background.setHex(weather.color);scene.fog.color.setHex(weather.color);scene.fog.density=1.12/(weather.fog*(course.world?4.5:1));sun.intensity=weather.light;sun.color.setHex(course.weather[weatherIndex]==='sunset'?0xffbf83:0xffeed8);hemi.intensity=course.weather[weatherIndex]==='night'?1.25:1.95;terrain.material.roughness=.94-weather.wet*.29;precip.visible=['rain','snow'].includes(course.weather[weatherIndex]);precip.material.size=course.weather[weatherIndex]==='snow'?.16:.075;realism?.weather(course.weather[weatherIndex],weather);if(course.mountain){
+function chooseWeather(i){weatherIndex=(i+course.weather.length)%course.weather.length;weather=WEATHER[course.weather[weatherIndex]];const r=seedRand((hole+1)*813+weatherIndex*109+course.id.length*37);windBase=mix(course.wind[0],course.wind[1],r());if(course.weather[weatherIndex]==='wind')windBase=course.wind[1];windAngle=r()*Math.PI*2;scene.background.setHex(weather.color);scene.fog.color.setHex(weather.color);scene.fog.density=1.12/(weather.fog*(course.world?4.5:1));sun.intensity=weather.light;sun.color.setHex(course.weather[weatherIndex]==='sunset'?0xffbf83:0xffeed8);hemi.intensity=course.weather[weatherIndex]==='night'?1.25:1.95;terrain.material.roughness=.94-weather.wet*.29;precip.visible=['rain','snow'].includes(course.weather[weatherIndex]);precip.material.size=course.weather[weatherIndex]==='snow'?.16:.075;realism?.weather(course.weather[weatherIndex],weather);
+if(course.tokyo)scene.fog.density=course.weather[weatherIndex]==='rain'?.0028:.0015;
+if(course.mountain){
   scene.fog.density=({mist:.00064,rain:.00052,snow:.00042})[course.weather[weatherIndex]]||.00031;
   scene.fog.color.setHex(course.weather[weatherIndex]==='sunset'?0xffc7ad:0x96bcdf);
 }
@@ -137,7 +167,7 @@ function environment(origin=previous||ball.position,t=clock){
   const altitude=course.alt+origin.y-height(...h.tee)-radius;
   // Re-sample the air every four physics ticks, independent of display FPS.
   let bucket=-1,air;
-  return {height,surface:playSurface,out,obstacles,trees:treeField,wet:weather.wet,
+  return {height,surface:playSurface,out,obstacles,trees:treeField,city:course.tokyo?worldSurface:null,wet:weather.wet,
     wind:prevailingWind(t),precipitation:key==='rain'?.072:key==='snow'?.042:0,
     sampleWind(x,y,z,age){
       const tick=Math.floor(age*30);
@@ -165,10 +195,10 @@ function showLie(kind){
   hint.textContent=name+buried+' · 力量上限 '+limit+'%';
 }
 function shotNotice(text,secs=2){$('notice').textContent=text;noticeUntil=clock+secs}
-function updateHUD(){if(!course||!ball||!weather)return;const h=course.holes[hole],w=windAt(),s=playSurface(ball.position.x,ball.position.z);showLie(s);$('hole').textContent=(hole+1)+' / '+course.holes.length+' · P'+h.par;$('hole').title=h.name||'';const playedPar=course.holes.slice(0,hole).reduce((s,h)=>s+h.par,0),playedStrokes=scores.slice(0,hole).reduce((a,b)=>a+b,0);$('broadcastScore').textContent=scoreRelative(playedStrokes,playedPar);$('toPlay').textContent=String(tour?(tour.ids.length-tour.index)*course.holes.length-hole:course.holes.length-hole);$('strokes').textContent=strokes;$('total').textContent=total;$('distance').textContent=Math.hypot(ball.position.x-h.cup[0],ball.position.z-h.cup[1]).toFixed(1)+' m';$('wind').textContent=w.mag.toFixed(1)+' m/s';$('gust').textContent='陣風 '+Math.max(0,w.mag-windBase).toFixed(1)+' m/s';$('condition').textContent=weather.label+' · '+course.temp+'°C · '+course.alt+'m';$('windArrow').style.transform='rotate('+((w.a-heading)*180/Math.PI)+'deg)';$('lie').textContent=({tee:'開球台',fairway:'球道',green:'果嶺',rough:'長草',deepRough:'深草',jungle:'密林',sand:'沙坑',rock:'岩地',street:'鋪面',deck:'木棧道',roof:'Villa 屋頂',water:'水域'}[s]||s)+' · '+CLUBS[$('club').value].name;$('angle').textContent=Math.round(((heading*180/Math.PI)%360+540)%360-180)+'°';$('shotShape').textContent=Math.abs(curveInput)>.12?(curveInput>0?'FADE':'DRAW'):'STRAIGHT';$('powerLimit').style.width=(1-powerLimit(s,$('club').value))*100+'%';$('speed').textContent=shot&&shot.status==='live'?Math.round(Math.hypot(shot.vx,shot.vy,shot.vz)*3.6)+' km/h':'0 km/h';syncClubPicker()}
+function updateHUD(){if(!course||!ball||!weather)return;const h=course.holes[hole],w=windAt(),s=playSurface(ball.position.x,ball.position.z);showLie(s);$('hole').textContent=(hole+1)+' / '+course.holes.length+' · P'+h.par;$('hole').title=h.name||'';const playedPar=singleHole!==null?0:course.holes.slice(0,hole).reduce((s,h)=>s+h.par,0),playedStrokes=scores.slice(0,hole).reduce((a,b)=>a+b,0);$('broadcastScore').textContent=scoreRelative(playedStrokes,playedPar);$('toPlay').textContent=String(tour?tourHoles-tourTotals(tour).holes-hole:singleHole!==null?1:course.holes.length-hole);$('strokes').textContent=strokes;$('total').textContent=total;$('distance').textContent=Math.hypot(ball.position.x-h.cup[0],ball.position.z-h.cup[1]).toFixed(1)+' m';$('wind').textContent=w.mag.toFixed(1)+' m/s';$('gust').textContent='陣風 '+Math.max(0,w.mag-windBase).toFixed(1)+' m/s';$('condition').textContent=weather.label+' · '+course.temp+'°C · '+course.alt+'m';$('windArrow').style.transform='rotate('+((w.a-heading)*180/Math.PI)+'deg)';$('lie').textContent=({tee:'開球台',fairway:'球道',green:'果嶺',rough:'長草',deepRough:'深草',jungle:'密林',sand:'沙坑',rock:'岩地',street:'鋪面',deck:'木棧道',roof:'Villa 屋頂',water:'水域'}[s]||s)+' · '+CLUBS[$('club').value].name;$('angle').textContent=Math.round(((heading*180/Math.PI)%360+540)%360-180)+'°';$('shotShape').textContent=Math.abs(curveInput)>.12?(curveInput>0?'FADE':'DRAW'):'STRAIGHT';$('powerLimit').style.width=(1-powerLimit(s,$('club').value))*100+'%';$('speed').textContent=shot&&shot.status==='live'?Math.round(Math.hypot(shot.vx,shot.vy,shot.vz)*3.6)+' km/h':'0 km/h';syncClubPicker()}
 function autoClub(){const h=course.holes[hole],d=Math.hypot(ball.position.x-h.cup[0],ball.position.z-h.cup[1]),s=playSurface(ball.position.x,ball.position.z);$('club').disabled=false;$('club').value=s==='green'&&d<25?'putter':s==='sand'||s==='jungle'||s==='deepRough'||d<40?'wedge':d<80?'iron9':d<120?'iron':d<155?'iron5':d<190?'iron3':d<225?'wood':'driver';previewKey=''}
 function faceCup(){if(!ball)return;const h=course.holes[hole];heading=Math.atan2(h.cup[0]-ball.position.x,ball.position.z-h.cup[1]);previewKey=''}
-function resetHole(){$('surveyStart').hidden=!course.world;closeClubPicker();resetMapGesture();holeWindow=null;mapContour=false;$('mapMode').textContent='球道圖';$('mapMode').setAttribute('aria-pressed','false');resetMeter();impacts?.reset();shotFX?.reset();lastShot=null;$('shotReport').hidden=true;$('holeCard').hidden=true;practice=false;overview=false;showGrid=false;mapHole=-1;previewSamples=[];curveInput=0;lastSwingPower=0;$('practice').setAttribute('aria-pressed','false');$('practice').textContent='試揮 OFF';$('viewToggle').setAttribute('aria-pressed','false');$('gridToggle').setAttribute('aria-pressed','false');if(greenGrid){greenGrid.removeFromParent();greenGrid.geometry.dispose();greenGrid.material.dispose();greenGrid=null} $('swingFeedback').textContent='READY';const h=course.holes[hole];strokes=0;shot=null;previous=null;swing=null;charging=0;between=0;ball.position.set(h.tee[0],height(...h.tee)+radius,h.tee[1]);ball.rotation.set(0,0,0);flag.position.set(h.cup[0],height(...h.cup),h.cup[1]);autoClub();faceCup();chooseWeather(hole%course.weather.length);const a=cameraPose(camera.aspect);camera.position.copy(ball.position).add(V(-Math.sin(heading)*a.behind+Math.cos(heading)*a.side,a.elevation,Math.cos(heading)*a.behind+Math.sin(heading)*a.side));smoothLook.copy(ball.position).add(V(Math.sin(heading)*a.lookAhead,a.lookHeight,-Math.cos(heading)*a.lookAhead));camera.lookAt(smoothLook);setPower(0);shotNotice('第 '+(hole+1)+' 洞 · '+(h.name||('PAR '+h.par))+' · 左右滑動瞄準',3)}
+function resetHole(){$('surveyStart').hidden=!course.world;closeClubPicker();resetMapGesture();holeWindow=null;mapContour=false;$('mapMode').textContent='球道圖';$('mapMode').setAttribute('aria-pressed','false');resetMeter();impacts?.reset();shotFX?.reset();lastShot=null;$('shotReport').hidden=true;$('holeCard').hidden=true;practice=false;overview=false;showGrid=false;mapHole=-1;previewSamples=[];curveInput=0;lastSwingPower=0;$('practice').setAttribute('aria-pressed','false');$('practice').textContent='試揮 OFF';$('viewToggle').setAttribute('aria-pressed','false');$('gridToggle').setAttribute('aria-pressed','false');if(greenGrid){greenGrid.removeFromParent();greenGrid.geometry.dispose();greenGrid.material.dispose();greenGrid=null} $('swingFeedback').textContent='READY';const h=course.holes[hole];terrain.userData.setPin?.(h);strokes=0;shot=null;previous=null;swing=null;charging=0;between=0;ball.position.set(h.tee[0],height(...h.tee)+radius,h.tee[1]);ball.rotation.set(0,0,0);flag.position.set(h.cup[0],height(...h.cup),h.cup[1]);autoClub();faceCup();followAngle=heading;chooseWeather(hole%course.weather.length);const a=cameraPose(camera.aspect);camera.position.copy(ball.position).add(V(-Math.sin(heading)*a.behind+Math.cos(heading)*a.side,a.elevation,Math.cos(heading)*a.behind+Math.sin(heading)*a.side));smoothLook.copy(ball.position).add(V(Math.sin(heading)*a.lookAhead,a.lookHeight,-Math.cos(heading)*a.lookAhead));camera.lookAt(smoothLook);setPower(0);shotNotice('第 '+(hole+1)+' 洞 · '+(h.name||('PAR '+h.par))+' · 左右滑動瞄準',3)}
 $('musicDisc').onclick=()=>{
   if(!canSwing()||gestureState||keyHold!==null)return;
   cancelGesture();closeClubPicker();
@@ -186,7 +216,7 @@ function launch(){
   if(s.practice){swing=null;setPower(0);previewKey='';return}
   const kind=playSurface(previous.x,previous.z);
   shot=startShot(previous,s.heading,s.power,s.club,kind,s.curve);
-  shot.origin=previous.clone();shot.club=s.club;shot.peak=0;
+  followAngle=s.heading;shot.origin=previous.clone();shot.club=s.club;shot.peak=0;
   shot.env=environment(shot.origin,clock-(s.age-SWING_DURATION));
   shot.env.impact=onImpact;
   shotFX?.reset();shotFX?.sample(previous,0);shotFX?.impact(previous);
@@ -197,19 +227,26 @@ function launch(){
   shotNotice(s.over?'OVER SWING':s.club==='putter'?'PUTT':'NICE SHOT',.8);
   aimLine.visible=false;ghost.visible=false;updateHUD();
 }
-function resolveShot(){const s=shot;if(!s)return;lastShot=shotStats(s);showShotReport(lastShot);ball.position.set(s.x,s.y,s.z);if(s.status==='water'||s.status==='ob'){if(s.status==='water')oceanEnvironment?.splash(s.x,s.z);total++;strokes++;ball.position.copy(previous);shotNotice((s.status==='water'?'水障礙':'界外 OB')+' · 罰一桿，回前一球位',3);golfAudio.impact(s.status,14)}else if(s.status==='hole'){scores.push(strokes);shotFX?.impact(ball.position,'hole');golfAudio.impact('hole',10);showHoleCard(strokes,course.holes[hole].par);shotNotice(scoreName(strokes,course.holes[hole].par),3);between=2.6}else{shotNotice('停止 · 飛行 '+s.carry.toFixed(1)+' m · '+s.bounces+' 次反彈',2)}shot=null;if(!between){autoClub();faceCup()}updateHUD();previewKey=''}
+function resolveShot(){const s=shot;if(!s)return;lastShot=shotStats(s);showShotReport(lastShot);ball.position.set(s.x,s.y,s.z);if(s.status==='water'||s.status==='ob'){if(s.status==='water')oceanEnvironment?.splash(s.x,s.z);total++;strokes++;ball.position.copy(previous);shotNotice((s.status==='water'?'水障礙':'界外 OB')+' · 罰一桿，回前一球位',3);golfAudio.impact(s.status,14)}else if(s.status==='hole'){scores.push(strokes);shotFX?.impact(flag.position,'hole');golfAudio.impact('hole',10);showHoleCard(strokes,course.holes[hole].par);shotNotice(scoreName(strokes,course.holes[hole].par),3);between=2.6}else{shotNotice('停止 · 飛行 '+s.carry.toFixed(1)+' m · '+s.bounces+' 次反彈',2)}shot=null;if(!between){autoClub();faceCup()}updateHUD();previewKey=''}
 function showShotReport(s){$('shotReport').hidden=false;$('shotReport').textContent=CLUBS[s.club]?.name+' · '+(s.status==='water'?'水障礙':s.status==='ob'?'OB':('飛行 '+s.carry.toFixed(1)+'m · 總距離 '+s.distance.toFixed(1)+'m · 高度 '+s.peak.toFixed(1)+'m'))}
 function showHoleCard(strokes,par){$('holeCard').hidden=false;$('holeCardTitle').textContent=scoreName(strokes,par);$('holeCardText').textContent='HOLE '+(hole+1)+' · '+strokes+' 桿 / PAR '+par+' · '+scoreDelta(strokes-par);$('holeCard').classList.remove('pop');void $('holeCard').offsetWidth;$('holeCard').classList.add('pop')}
 function recordRound(name,note,strokes){if(previewEnabled)return;try{const a=JSON.parse(localStorage.getItem('orSportHistoryV1')||'[]');localStorage.setItem('orSportHistoryV1',JSON.stringify([{name,score:strokes+' 桿',note,date:new Date().toLocaleDateString('zh-TW')},...(Array.isArray(a)?a:[])].slice(0,100)))}catch{}}
-function renderScorecard(){const card=$('scoreCard');card.replaceChildren();const table=document.createElement('table'),header=document.createElement('tr');for(const s of ['球洞','PAR','桿數','+/-']){const th=document.createElement('th');th.textContent=s;header.append(th)}table.append(header);course.holes.forEach((p,i)=>{const row=document.createElement('tr'),n=scores[i],a=[i+1,p.par,n??'—',n==null?'—':scoreDelta(n-p.par)];for(const s of a){const td=document.createElement('td');td.textContent=s;row.append(td)}table.append(row)});card.append(table);if(tour){const overall=tourTotals(tour),list=document.createElement('div');list.className='tourSummary';list.textContent='巡迴賽 '+overall.holes+'/15 洞 · '+overall.strokes+' 桿 · '+scoreDelta(overall.strokes-overall.par);card.append(list);for(const leg of tour.cards){const r=document.createElement('div');r.className='tourLeg';r.textContent=leg.name+' · '+leg.strokes+' 桿 ('+scoreDelta(leg.strokes-leg.par)+')';card.append(r)}}card.hidden=false}
-function finish(){if(roundSaved)return;roundSaved=true;finished=true;paused=true;$('holeCard').hidden=true;$('overlay').hidden=false;$('resume').hidden=true;const par=course.holes.reduce((n,h)=>n+h.par,0),diff=total-par;if(tour)addLeg(tour,course,scores);const done=!!tour&&tour.cards.length===tour.ids.length;const overall=tour?tourTotals(tour):null;$('resultTitle').textContent=done?'TOUR COMPLETE':tour?'STAGE COMPLETE':'ROUND COMPLETE';$('resultScore').textContent=(done?overall.strokes:total)+' 桿';$('resultNote').textContent=done?'15 洞 · PAR '+overall.par+' · '+scoreDelta(overall.strokes-overall.par):course.name+' · '+scoreDelta(diff);$('nextVenue').hidden=!tour||done;renderScorecard();if(!tour)recordRound('高爾夫球',course.name+' · '+scoreDelta(diff),total);else if(done&&!tour.saved){tour.saved=true;recordRound('高爾夫球 · World Tour','15 洞 · '+scoreDelta(overall.strokes-overall.par),overall.strokes)}$('resultRestartLabel').textContent=done?'重新巡迴賽':tour?'重打本場':'重新開始'}
+function renderScorecard(){const card=$('scoreCard');card.replaceChildren();const table=document.createElement('table'),header=document.createElement('tr');for(const s of ['球洞','PAR','桿數','+/-']){const th=document.createElement('th');th.textContent=s;header.append(th)}table.append(header);course.holes.forEach((p,i)=>{if(singleHole!==null&&i!==singleHole)return;const row=document.createElement('tr'),n=scores[singleHole===null?i:0],a=[i+1,p.par,n??'—',n==null?'—':scoreDelta(n-p.par)];for(const s of a){const td=document.createElement('td');td.textContent=s;row.append(td)}table.append(row)});card.append(table);if(tour){const overall=tourTotals(tour),list=document.createElement('div');list.className='tourSummary';list.textContent='巡迴賽 '+overall.holes+'/'+tourHoles+' 洞 · '+overall.strokes+' 桿 · '+scoreDelta(overall.strokes-overall.par);card.append(list);for(const leg of tour.cards){const r=document.createElement('div');r.className='tourLeg';r.textContent=leg.name+' · '+leg.strokes+' 桿 ('+scoreDelta(leg.strokes-leg.par)+')';card.append(r)}}card.hidden=false}
+function finish(){if(roundSaved)return;roundSaved=true;finished=true;paused=true;$('holeCard').hidden=true;$('overlay').hidden=false;$('resume').hidden=true;const par=singleHole===null?course.holes.reduce((n,h)=>n+h.par,0):course.holes[hole].par,diff=total-par;if(tour)addLeg(tour,course,scores);const done=!!tour&&tour.cards.length===tour.ids.length;const overall=tour?tourTotals(tour):null;$('resultTitle').textContent=done?'TOUR COMPLETE':tour?'STAGE COMPLETE':'ROUND COMPLETE';$('resultScore').textContent=(done?overall.strokes:total)+' 桿';$('resultNote').textContent=done?tourHoles+' 洞 · PAR '+overall.par+' · '+scoreDelta(overall.strokes-overall.par):(singleHole===null?course.name:course.holes[hole].name)+' · '+scoreDelta(diff);$('nextVenue').hidden=!tour||done;renderScorecard();if(!tour)recordRound('高爾夫球',(singleHole===null?course.name:course.holes[hole].name)+' · '+scoreDelta(diff),total);else if(done&&!tour.saved){tour.saved=true;recordRound('高爾夫球 · World Tour',tourHoles+' 洞 · '+scoreDelta(overall.strokes-overall.par),overall.strokes)}$('resultRestartLabel').textContent=done?'重新巡迴賽':tour?'重打本場':'重新開始'}
 function aimPreview(){const key=[ball.position.x.toFixed(2),ball.position.z.toFixed(2),heading.toFixed(3),$('club').value,rawCharge.toFixed(2),curveInput.toFixed(2),weatherIndex].join('/');if(clock-previewAt<(mobile?.085:.045)&&previewKey)return;if(key===previewKey&&clock-previewAt<.35)return;previewKey=key;previewAt=clock;const club=$('club').value,lie=playSurface(ball.position.x,ball.position.z),q=swingQuality(rawCharge||.55,lie,club,curveInput),s=startShot(ball.position,heading,q.power,club,lie,q.bend),env=environment(ball.position,clock+SWING_DURATION),p=aimLine.geometry.attributes.position;let n=0;previewSamples=[];for(let i=0;i<160;i++){p.setXYZ(n++,s.x,s.y+(s.sink||0)+.06,s.z);previewSamples.push({x:s.x,z:s.z});for(let k=0;k<12&&s.status==='live';k++)stepBall(s,1/120,env);if(s.status!=='live'||i>25&&s.phase==='roll'&&Math.hypot(s.vx,s.vz)<.4)break}aimLine.geometry.setDrawRange(0,n);p.needsUpdate=true;aimLine.computeLineDistances();aimLine.visible=true;ghost.position.set(s.x,height(s.x,s.z)+.028,s.z);ghost.visible=!out(s.x,s.z)&&playSurface(s.x,s.z)!=='water';$('mapRange').textContent=(club==='putter'?'ROLL ':'CARRY ')+(club==='putter'?Math.hypot(s.x-ball.position.x,s.z-ball.position.z):s.carry||Math.hypot(s.x-ball.position.x,s.z-ball.position.z)).toFixed(1)+'m';drawCourseMap()}
-function updateGolfer(dt){if(!golfer)return;clubModels?.select(swing?.club||shot?.club||$('club').value);const v=previous&&(swing||shot)?previous:ball.position;if(swing){const pose=swingPose(swing.age);clubRig.rotation.z=pose.z;clubRig.rotation.x=pose.x}else if(shot){const t=clamp(shot.age/.5,0,1);clubRig.rotation.z=1.18*Math.sin(t*Math.PI/2);clubRig.rotation.x=.16*Math.sin(t*Math.PI)}else{clubRig.rotation.z=mix(clubRig.rotation.z,-charging*1.5,Math.min(1,dt*12));clubRig.rotation.x=0}const yaw=Math.PI/2-heading;golfer.rotation.y=yaw;const contact=clubModels?.contact()||V(.45,-1.23,.24);const offset=contact.add(clubRig.position).applyAxisAngle(V(0,1,0),yaw);golfer.position.set(v.x-offset.x,height(v.x-offset.x,v.z-offset.z),v.z-offset.z);golfer.visible=!between;golferDetail?.update()}
+function updateGolfer(dt){if(!golfer)return;clubModels?.select(swing?.club||shot?.club||$('club').value);const v=previous&&(swing||shot)?previous:ball.position;if(swing){const pose=swingPose(swing.age);clubRig.rotation.z=pose.z;clubRig.rotation.x=pose.x}else if(shot){const t=clamp(shot.age/.5,0,1);clubRig.rotation.z=1.18*Math.sin(t*Math.PI/2);clubRig.rotation.x=.16*Math.sin(t*Math.PI)}else{clubRig.rotation.z=mix(clubRig.rotation.z,-charging*1.5,Math.min(1,dt*12));clubRig.rotation.x=0}const yaw=Math.PI/2-heading;golfer.rotation.y=yaw;const contact=clubModels?.contact()||V(.45,-1.23,.24);const offset=contact.add(clubRig.position).applyAxisAngle(V(0,1,0),yaw);golfer.position.set(v.x-offset.x,course.tokyo?height(v.x,v.z):height(v.x-offset.x,v.z-offset.z),v.z-offset.z);golfer.visible=!between;golferDetail?.update()}
 
 // Check the actual projected player envelope and ball against the visible
 // viewport, rather than assuming a fixed screen aspect. No mesh readback.
 const screenProbe=new T.Vector3(),framePoints=Array.from({length:10},()=>new T.Vector3()),frameCenter=new T.Vector3(),viewDir=new T.Vector3();
-function keepGolferInFrame(){
+// Fit the ideal pose, never feed discrete correction steps back into the
+// interpolating follow camera. Reproject only the stationary address pose.
+const fitCamera=new T.PerspectiveCamera();
+function keepGolferInFrame(viewportAspect){
+ const camera=fitCamera;
+ camera.position.copy(cameraTarget);camera.aspect=viewportAspect;
+ camera.fov=cameraPose(camera.aspect,charging).fov;
+ camera.updateProjectionMatrix();camera.lookAt(look);
  if(!golfer||!golfer.visible||!ball)return;
  const p=golfer.position;
  for(let i=0;i<8;i++)framePoints[i].set(p.x+((i&1)?.66:-.66),p.y+((i&2)?1.95:.03),p.z+((i&4)?.66:-.66));
@@ -218,10 +255,53 @@ function keepGolferInFrame(){
   camera.updateMatrixWorld(true);let minX=Infinity,maxX=-Infinity,minY=Infinity,maxY=-Infinity;
   for(const q of framePoints){screenProbe.copy(q).project(camera);minX=Math.min(minX,screenProbe.x);maxX=Math.max(maxX,screenProbe.x);minY=Math.min(minY,screenProbe.y);maxY=Math.max(maxY,screenProbe.y)}
   if(minX>=-.87&&maxX<=.87&&minY>=-.85&&maxY<=.85)break;
-  if(maxX-minX>1.65||maxY-minY>1.60){camera.getWorldDirection(viewDir);camera.position.addScaledVector(viewDir,-.8);camera.updateMatrixWorld(true);continue}
+  if(maxX-minX>1.65||maxY-minY>1.60){camera.getWorldDirection(viewDir);camera.position.addScaledVector(viewDir,-.8);cameraTarget.copy(camera.position);camera.updateMatrixWorld(true);continue}
   frameCenter.copy(golfer.position).add(ball.position).multiplyScalar(.5);frameCenter.y=golfer.position.y+.95;
-  const goal=smoothLook.clone().lerp(frameCenter,.32*(i+1));camera.lookAt(goal);camera.updateMatrixWorld(true);
+  const goal=look.clone().lerp(frameCenter,.32*(i+1));look.copy(goal);camera.lookAt(goal);camera.updateMatrixWorld(true);
  }
+}
+
+function updateView(dt){
+  const live=!!shot,pose=cameraPose(camera.aspect,charging),p=ball.position;
+  const velocity=live?Math.hypot(shot.vx,shot.vz):0;
+  if(live&&cameraMode==='cinematic'&&!reduce&&velocity>2.2){
+    const delta=Math.atan2(shot.vx,-shot.vz)-followAngle;
+    const turn=Math.atan2(Math.sin(delta),Math.cos(delta));
+    followAngle+=clamp(turn*(1-Math.exp(-5*dt)),-2.6*dt,2.6*dt);
+  }
+  const a=live?followAngle:heading,s=Math.sin(a),c=Math.cos(a);
+  const targetFov=live?54:pose.fov-(reduce?0:pose.zoom);
+  const close=between||shot?.phase==='cup'||(live&&shot.phase==='roll'&&p.distanceTo(flag.position)<5);
+  const follow=close?2.15:live?Math.min(27,velocity*.36+9):pose.behind;
+  const side=close?.85:live?2.8:pose.side,ahead=close?0:live?9:pose.lookAhead;
+  const elevation=close?1.68:live?Math.min(10,6+Math.max(0,shot.vy)*.11):pose.elevation;
+  const focus=close?flag.position:p;
+  cameraTarget.set(focus.x-s*follow+c*side,focus.y+elevation,focus.z+c*follow+s*side);
+  look.set(focus.x+s*ahead,focus.y+(close?0:live?1.1:pose.lookHeight),focus.z-c*ahead);
+  if(overview&&!live&&!swing&&!between){
+    const {cup:[x,z]}=course.holes[hole],mx=(x+p.x)/2,mz=(z+p.z)/2;
+    cameraTarget.set(mx,Math.max(18,Math.hypot(x-p.x,z-p.z)*.94)+height(mx,mz),mz+4);
+    look.set(mx,0,mz);
+  }else{
+    // A roof is not the local terrain under the chase camera. Stop in
+    // front of a wall instead of teleporting to its roof and back.
+    if(!course.tokyo)cameraTarget.y=Math.max(cameraTarget.y,height(cameraTarget.x,cameraTarget.z)+(close?.65:live?3:1.9));
+    if(!live&&!close)keepGolferInFrame(camera.aspect);
+    if(course.tokyo&&!close){
+      const anchor=frameCenter.copy(p);anchor.y+=.68;
+      const k=worldSurface.cameraLimit(anchor,cameraTarget);
+      if(k<1){
+        cameraTarget.x=mix(p.x,cameraTarget.x,k);cameraTarget.z=mix(p.z,cameraTarget.z,k);
+        look.lerp(anchor,1-k);
+      }
+    }
+  }
+  const amount=1-Math.exp(-dt*(close?6:live?3.5:6));
+  camera.position.lerp(cameraTarget,amount);
+  smoothLook.lerp(look,1-Math.exp(-dt*7));
+  camera.lookAt(smoothLook);
+  camera.fov=mix(camera.fov,close?47:targetFov,1-Math.exp(-dt*7));camera.updateProjectionMatrix();
+  shotFX?.update(dt,live);$('game').classList.toggle('in-flight',live);positionPullMeter();
 }
 
 // The sports campus embeds a read-only view with its own orbit controls.
@@ -236,24 +316,28 @@ function renderCampusPreview({cup}){
     close:[x-nx*11-nz*5,y+7,z-nz*11+nx*5],fov:56,arc:.18
   }});
 }
-function frame(t){if(!course)return;const rawMs=last?t-last:16,dt=Math.min(.06,rawMs/1000);last=t;if(!paused&&!discOpen&&!finished&&$('photoPanel').hidden){clock+=dt;tickMeter(dt);if(swing){
+function frame(t){if(!course)return;const rawMs=last?Math.max(0,t-last):16,dt=Math.min(.06,rawMs/1000);last=t;if(!paused&&!discOpen&&!finished&&$('photoPanel').hidden){clock+=dt;tickMeter(dt);if(swing){
    swing.age+=dt;
    if(!swing.heard&&swing.age>=SWING_DURATION-.15){
      swing.heard=true;
      if(swing.club!=='putter')golfAudio.swing(swing.power);
    }
    if(swing.age>=SWING_DURATION)launch()
- }if(shot){debt=Math.min(.09,debt+dt);while(debt>=1/120&&shot){const status=stepBall(shot,1/120,shot.env);debt-=1/120;ball.position.set(shot.x,shot.y,shot.z);shot.peak=Math.max(shot.peak,shot.y-shot.origin.y);shotFX?.sample(ball.position,shot.age);ball.rotation.x+=Math.hypot(shot.vx,shot.vz)/radius/120;if(status!=='live'){resolveShot();debt=0;break}}}else debt=0;if(between){between=Math.max(0,between-dt);if(!between){if(hole===course.holes.length-1)finish();else{hole++;resetHole()}}}
+ }if(shot){debt=Math.min(.09,debt+dt);while(debt>=1/120&&shot){const status=stepBall(shot,1/120,shot.env);debt-=1/120;ball.position.set(shot.x,shot.y,shot.z);shot.peak=Math.max(shot.peak,shot.y-shot.origin.y);shotFX?.sample(ball.position,shot.age);ball.rotation.x+=Math.hypot(shot.vx,shot.vz)/radius/120;if(status!=='live'){resolveShot();debt=0;break}}}else debt=0;if(between){between=Math.max(0,between-dt);if(!between){if(singleHole!==null||hole===course.holes.length-1)finish();else{hole++;resetHole()}}}
  impacts?.update(dt);
  if(!previewEnabled&&!surveyCamera&&!shot&&!swing&&!between&&!finished)aimPreview();else{aimLine.visible=false;ghost.visible=false}updateGolfer(dt);
  const w=windAt();
  golfAudio.update({id:course.id,weather:course.weather[weatherIndex],wind:w.mag,clock},
     shot,shot?.phase==='roll'?playSurface(shot.x,shot.z):null);
  if(course.world){const offset=sun.position.clone().sub(sun.target.position);sun.target.position.copy(ball.position);sun.position.copy(sun.target.position).add(offset);sun.target.updateMatrixWorld()}realism?.update(dt,w,clock,rawMs);const f=flag.userData.cloth;if(f){const a=f.geometry.attributes.position;for(let i=0;i<a.count;i++)a.setZ(i,Math.sin(a.getX(i)*6-clock*4)*(.025+w.mag*.013));a.needsUpdate=true}if(precip.visible){precip.position.copy((surveyCamera||camera).position);const a=precip.geometry.attributes.position;for(let i=0;i<a.count;i++){let x=a.getX(i)+w.x*dt*.3,y=a.getY(i)-dt*(course.weather[weatherIndex]==='snow'?2:12),z=a.getZ(i)+w.z*dt*.3;if(y< -6)y=30;if(x>48)x=-48;if(x<-48)x=48;if(z<-105)z=64;if(z>64)z=-105;a.setXYZ(i,x,y,z)}a.needsUpdate=true}
- urbanEnvironment?.update(clock,weather);natureEnvironment?.update(dt,w,clock,camera);if(oceanEnvironment)oceanEnvironment.update(dt,w,weather,clock,sun);else if(waterMesh){waterMesh.material.roughness=.24+.065*Math.sin(clock*.7)}const live=shot&&shot.status==='live',cinematic=live&&cameraMode==='cinematic'&&!reduce,address=cameraPose(camera.aspect,charging),follow=live?Math.min(27,Math.hypot(shot.vx,shot.vz)*.36+9):address.behind,camDir=cinematic?Math.atan2(shot.vx,-shot.vz):heading,side=live?2.8:address.side,ahead=live?9:address.lookAhead;shotFX?.update(dt,!!live);cameraTarget.copy(ball.position).add(V(-Math.sin(camDir)*follow+Math.cos(camDir)*side,live?Math.min(10,6+Math.max(0,shot.vy)*.11):address.elevation,Math.cos(camDir)*follow+Math.sin(camDir)*side));look.copy(ball.position).add(V(Math.sin(camDir)*ahead,live?1.1:address.lookHeight,-Math.cos(camDir)*ahead));cameraTarget.y=Math.max(cameraTarget.y,height(cameraTarget.x,cameraTarget.z)+(live?3:1.9));camera.position.lerp(cameraTarget,Math.min(1,dt*(live?3.5:6)));smoothLook.lerp(look,Math.min(1,dt*7));camera.lookAt(smoothLook);camera.fov=mix(camera.fov,live?54:address.fov-(reduce?0:address.zoom),Math.min(1,dt*7));camera.updateProjectionMatrix();if(!live&&!overview&&!between)keepGolferInFrame();$('game').classList.toggle('in-flight',!!live);positionPullMeter();if(overview&&!live&&!swing&&!between){const q=course.holes[hole],mx=(ball.position.x+q.cup[0])/2,mz=(ball.position.z+q.cup[1])/2,dist=Math.hypot(ball.position.x-q.cup[0],ball.position.z-q.cup[1]);camera.position.lerp(V(mx,Math.max(18,dist*.94)+height(mx,mz),mz+4),Math.min(1,dt*8));camera.lookAt(mx,0,mz)}if(clock-lastHud>.12){lastHud=clock;updateHUD();drawCourseMap();updateGreenGrid()}if(noticeUntil&&clock>noticeUntil){$('notice').textContent='';noticeUntil=0}}
+ urbanEnvironment?.update(clock,weather);natureEnvironment?.update(dt,w,clock,camera);if(oceanEnvironment)oceanEnvironment.update(dt,w,weather,clock,sun);else if(waterMesh){waterMesh.material.roughness=.24+.065*Math.sin(clock*.7)}updateView(dt);if(clock-lastHud>.12){lastHud=clock;updateHUD();drawCourseMap();updateGreenGrid()}if(noticeUntil&&clock>noticeUntil){$('notice').textContent='';noticeUntil=0}}
  golfAudio.setActive(!paused&&!finished&&$('photoPanel').hidden&&!previewEnabled);
  try{const activeCamera=surveyCamera||camera;
  if(surveyCamera)positionSurvey();
+ if(tokyoScene){
+   const focus=course.holes[surveyCamera?surveyHole:hole];
+   tokyoScene.focus(focus,ball.position.x,ball.position.z,!!surveyCamera||overview,course.weather[weatherIndex]);
+ }
  worldDetail?.update(activeCamera,qualityMode,course.mountain&&!reduce?clock:0);
  course.worldScenery?.design?.update(clock,course.weather[weatherIndex],activeCamera);
  const currentHole=course.holes[hole];
@@ -264,12 +348,17 @@ function frame(t){if(!course)return;const rawMs=last?t-last:16,dt=Math.min(.06,r
 // A separate camera lets players inspect all valleys without changing the
 // active hole, swing direction, ball, tour state or the follow camera.
 let surveyCamera=null, surveyHole=0, orbit=0, altitude=0, pan=null;
+const atlas=mountAtlas($('tokyoAtlas'),$('atlasToggle'),surveySelect);
 function surveySelect(i){
   surveyHole=(i+course.holes.length)%course.holes.length;
   const h=course.holes[surveyHole];
+  $('districtPicker').hidden=!course.tokyo;
+  if(course.tokyo){atlas.show(course,worldData,surveyHole);terrain.userData.setPin?.(h)}
+  $('district').value=String(surveyHole);
+  $('playDistrict').hidden=!!tour||total>0;
   orbit=course.mountain?h.side*.22:Math.atan2(h.tee[0]-h.cup[0],h.tee[1]-h.cup[1])+.32;
-  altitude=course.mountain?h.top+132:course.id==='ginza'?158:course.id==='maldives'?168:185;
-  $('surveyVenue').textContent=course.name+' · 0'+(surveyHole+1);
+  altitude=course.tokyo?Math.max(220,Math.hypot(h.cup[0]-h.tee[0],h.cup[1]-h.tee[1])*.4):course.mountain?h.top+132:course.id==='ginza'?158:course.id==='maldives'?168:185;
+  $('surveyVenue').textContent=course.name+' · '+String(surveyHole+1).padStart(2,'0');
   $('surveyName').textContent=h.name.split(' → ').pop();
   positionSurvey();
 }
@@ -295,12 +384,24 @@ $('surveyStart').onclick=()=>{
 };
 function closeSurvey(){
   if(!surveyCamera)return;
+  atlas.close();
+  if(course?.tokyo)terrain.userData.setPin?.(course.holes[hole]);
   surveyCamera=null;pan=null;
   $('world').classList.remove('surveying');
   $('surveyPanel').hidden=true;
   $('surveyStart').focus({preventScroll:true});
 }
 $('surveyClose').onclick=closeSurvey;
+COURSES.find(c=>c.tokyo).holes.forEach((h,i)=>{
+  const length=Math.round(Math.hypot(h.cup[0]-h.tee[0],h.cup[1]-h.tee[1]));
+  $('district').add(new Option(String(i+1).padStart(2,'0')+'　'+h.name+' · '+length+' m',String(i)));
+});
+$('district').onchange=()=>surveySelect(Number($('district').value));
+$('playDistrict').onclick=()=>{
+  if(!surveyCamera||!course.tokyo||tour||total)return;
+  singleHole=surveyHole;closeSurvey();hole=singleHole;resetHole();
+  history.replaceState(null,'','?course=tokyo&hole='+(hole+1)+'&v=140');
+};
 $('surveyPrev').onclick=()=>surveySelect(surveyHole-1);
 $('surveyNext').onclick=()=>surveySelect(surveyHole+1);
 addEventListener('keydown',e=>{
@@ -391,11 +492,14 @@ function drawCourseMap(){if(!course||!ball)return;const canvas=$('miniMap'),scal
   const b=holeWindow,p=ball.position;
   if(p.x<b.x0+20||p.x>b.x1-20||p.z<b.z0+20||p.z>b.z1-20)mapBase=null;
  }
- if(mapHole!==hole||!mapBase){mapBase=document.createElement('canvas');mapBase.width=180*scale;mapBase.height=240*scale;const bg=mapBase.getContext('2d');bg.setTransform(scale,0,0,scale,0,0);bg.fillStyle='#183038';bg.fillRect(0,0,180,240);const col={jungle:'#2e5033',deepRough:'#526d3c',tee:'#a9be85',fairway:'#799f60',green:'#b5d08a',rough:'#456947',sand:'#d6bc86',rock:'#99988e',street:'#78828a',water:'#427e94'};const bb=mapBounds(),step=course.world?(bb.z1-bb.z0)/(mapExpanded?384:216):2;for(let z=bb.z0;z<=bb.z1;z+=step)for(let x=bb.x0;x<=bb.x1;x+=step){const s=surface(x,z);
+ if(mapHole!==hole||!mapBase){mapBase=document.createElement('canvas');mapBase.width=180*scale;mapBase.height=240*scale;const bg=mapBase.getContext('2d');bg.setTransform(scale,0,0,scale,0,0);bg.fillStyle='#183038';bg.fillRect(0,0,180,240);const col={jungle:'#2e5033',deepRough:'#526d3c',tee:'#a9be85',fairway:'#799f60',green:'#b5d08a',rough:'#456947',sand:'#d6bc86',rock:'#99988e',street:'#78828a',water:'#427e94'};const bb=mapBounds(),step=course.world?(bb.z1-bb.z0)/(mapExpanded?384:216):2;if(course.tokyo){
+  bg.save();bg.scale(bb.s,bb.s);bg.translate(-bb.x0,-bb.z0);
+  drawTokyo(bg,course,worldSurface,bb.x0,bb.z0,bb.x1,bb.z1,true);bg.restore();
+ }else for(let z=bb.z0;z<=bb.z1;z+=step)for(let x=bb.x0;x<=bb.x1;x+=step){const s=surface(x,z);
  bg.fillStyle=course.mountain&&s==='rock'&&x>1280&&course.id==='central'?'#ba704d':col[s]||'#456947';const a=mapXY(x,z),d=mapXY(x+step,z+step);bg.fillRect(a[0],a[1],d[0]-a[0]+.6,d[1]-a[1]+.6)}if(course.world&&worldData?.geo){bg.strokeStyle='#b8bebc';bg.lineWidth=.55;for(const e of worldData.geo.elements||[]){if(!e.tags?.highway||!e.geometry?.length)continue;bg.beginPath();e.geometry.forEach((p,i)=>{const q=geoPoint(course,p.lat,p.lon),a=mapXY(q.x,q.z);i?bg.lineTo(...a):bg.moveTo(...a)});bg.stroke()}}if(villaResort){bg.strokeStyle='#d9c4a1';bg.lineWidth=1;for(const q of villaResort.plan.paths){bg.beginPath();bg.moveTo(...mapXY(...q.a));bg.lineTo(...mapXY(...q.b));bg.stroke()}bg.fillStyle='#eee0c5';for(const v of villaResort.plan.villas){const a=mapXY(v.x,v.z);bg.fillRect(a[0]-1,a[1]-1,2,2)}}if(mapContour){bg.fillStyle='#122b29b5';bg.fillRect(0,0,180,240);const interval=course.mountain?20:course.designed?(course.id==='maldives'?1:5):course.world?(course.id==='alps'||course.id==='central'?50:10):(course.id==='alps'||course.id==='central'?1:.5);const levels=contours((x,z)=>surface(x,z)==='water'?NaN:height(x,z),bb,course.mountain?10:course.designed?(bb.z1-bb.z0)/96:course.world?Math.max(course.width,course.depth)/70:2.5,interval);for(const l of levels){bg.strokeStyle=l.major?'#e2e9bd':'#a7c6a1';bg.lineWidth=l.major?1.05:.55;bg.beginPath();for(const [a,b] of l.segments){const p=mapXY(...a),q=mapXY(...b);bg.moveTo(...p);bg.lineTo(...q)}bg.stroke()}bg.fillStyle='#e1efdf';bg.font='9px system-ui';bg.fillText('Δh '+interval+'m',5,234)}if(course.world){
   bg.fillStyle='#102126cb';bg.fillRect(0,0,180,16);
   bg.fillStyle='#fff9dc';bg.font='bold 10px system-ui';
-  bg.fillText('0'+(hole+1)+'   '+(course.holes[hole].name.split(' → ').pop())+'   ·   PAR '+course.holes[hole].par,8,11.5);
+  bg.fillText(String(hole+1).padStart(2,'0')+'   '+(course.holes[hole].name.split(' → ').pop())+'   ·   PAR '+course.holes[hole].par,8,11.5);
  }
  mapHole=hole}g.clearRect(0,0,180,240);g.drawImage(mapBase,0,0,180,240);const q=course.holes[hole],cup=mapXY(...q.cup),b=mapXY(ball.position.x,ball.position.z);g.strokeStyle='#fff1ba';g.lineWidth=1.8;g.setLineDash([3,3]);g.beginPath();g.moveTo(b[0],b[1]);for(const a of previewSamples){const k=mapXY(a.x,a.z);g.lineTo(k[0],k[1])}if(!shot&&!swing)g.stroke();g.setLineDash([]);if(!shot&&!swing&&previewSamples.length){for(const u of [.25,.5,.75,1]){const a=previewSamples[Math.min(previewSamples.length-1,Math.round((previewSamples.length-1)*u))],k=mapXY(a.x,a.z);g.fillStyle='#fff1ba';g.beginPath();g.arc(k[0],k[1],u===1?3:1.8,0,7);g.fill()}}g.fillStyle='#fa765b';g.beginPath();g.arc(cup[0],cup[1],4,0,7);g.fill();g.strokeStyle='#fff';g.beginPath();g.moveTo(cup[0],cup[1]);g.lineTo(cup[0],cup[1]-9);g.stroke();g.fillStyle='#fff';g.beginPath();g.arc(b[0],b[1],3.2,0,7);g.fill()}
 function updateGreenGrid(){if(!course||!ball)return;if(!showGrid||shot||swing||between){if(greenGrid)greenGrid.visible=false;return}if(!greenGrid){const q=course.holes[hole],x=q.cup[0],z=q.cup[1],arr=[],colors=[],a=new T.Color();function seg(x1,z1,x2,z2){const h1=height(x1,z1),h2=height(x2,z2);a.setHex(Math.abs(h2-h1)>.035?0xf4d1a0:0xd9f2c1);arr.push(x1,h1+.035,z1,x2,h2+.035,z2);colors.push(a.r,a.g,a.b,a.r,a.g,a.b)}for(let i=-6;i<=6;i++)for(let k=-6;k<6;k++){seg(x+i,z+k,x+i,z+k+1);seg(x+k,z+i,x+k+1,z+i)}const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(arr,3));g.setAttribute('color',new T.Float32BufferAttribute(colors,3));greenGrid=new T.LineSegments(g,new T.LineBasicMaterial({vertexColors:true,transparent:true,opacity:.68,depthWrite:false}));scene.add(greenGrid)}greenGrid.visible=true}
@@ -420,24 +524,44 @@ function geoMessage(msg){geoStatus=msg;$('sourceStatus').textContent=msg}
 function geoPoint(c,lat,lon){if(c.world)return{x:(lon-c.lon)*111320*Math.cos(c.lat*Math.PI/180),z:-(lat-c.lat)*110540};return{x:(lon-c.lon)*111320*Math.cos(c.lat*Math.PI/180)*.65,z:-(lat-c.lat)*110540*.65-252}}
 function drawGeo(data,c){const rnd=seedRand(355),buildMat=material(0x83959a,.53,.12),roadMat=material(0x7c8587),coastMat=material(0x8fa877);let count=0;for(const el of data.elements||[]){if(el.type!=='way'||!Array.isArray(el.geometry)||el.geometry.length<2||count>280)continue;const pts=el.geometry.map(p=>geoPoint(c,p.lat,p.lon));if(pts.some(p=>!Number.isFinite(p.x+p.z)||Math.abs(p.x)>220||p.z>-105||p.z< -430))continue;const tag=el.tags||{},closed=pts.length>3&&Math.hypot(pts[0].x-pts.at(-1).x,pts[0].z-pts.at(-1).z)<.5;if((tag.building||tag.natural==='coastline'||tag.leisure==='golf_course')&&closed){const shape=new T.Shape();pts.forEach((p,i)=>i?shape.lineTo(p.x,-p.z):shape.moveTo(p.x,-p.z));shape.closePath();let o;if(tag.building){const h=buildingHeight(tag);o=mesh(new T.ExtrudeGeometry(shape,{depth:h,bevelEnabled:false}),buildMat,0,-.4,0,geoLayer)}else{o=mesh(new T.ShapeGeometry(shape),coastMat,0,-.3,0,geoLayer)}o.rotation.x=-Math.PI/2;o.castShadow=false;o.receiveShadow=false;count++}else if(tag.highway||tag.natural==='coastline'){const m=tag.highway?roadMat:coastMat;for(let i=1;i<pts.length;i++){const a=pts[i-1],b=pts[i],d=Math.hypot(b.x-a.x,b.z-a.z);if(d<.1)continue;const o=box(tag.highway?roadWidth(tag):.6,.06,d,m,(a.x+b.x)/2,-.12,(a.z+b.z)/2,geoLayer);o.rotation.y=Math.atan2(b.x-a.x,b.z-a.z);o.castShadow=false}count++}}if(count===0)throw Error('No usable map features');batchStatic(geoLayer);return count}
 async function loadGeo(){if(course?.world){geoMessage('世界地圖 · '+(worldData?.dem?'DEM':'模擬地形')+' · '+(worldData?.geo?'OSM 地物':'地物備援'));return}if(!course||course.type!=='geo'||geoBusy||geoLayer.children.length)return;const c=course,token=geoToken;geoBusy=true;$('mapLoad').disabled=true;geoMessage('讀取公開地圖…');try{const key='orGolfOSM3:'+c.id;let data=null;try{const cache=JSON.parse(localStorage.getItem(key)||'null');if(cache&&Date.now()-cache.time<7*864e5)data=cache.data}catch{}if(!data){const d=.0020,b=[c.lat-d,c.lon-d,c.lat+d,c.lon+d].map(x=>x.toFixed(6)).join(','),query='[out:json][timeout:12];(way["building"]('+b+');way["highway"]('+b+');way["natural"="coastline"]('+b+');way["leisure"="golf_course"]('+b+'););out tags geom 300;';const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),15000);try{const response=await fetch('https://overpass-api.de/api/interpreter?data='+encodeURIComponent(query),{signal:ctrl.signal});if(!response.ok)throw Error('HTTP '+response.status);data=await response.json();try{localStorage.setItem(key,JSON.stringify({time:Date.now(),data}))}catch{}}finally{clearTimeout(timer)}}if(token!==geoToken||course!==c)return;const n=drawGeo(data,c);geoMessage('真實地圖重建 '+n+' 地物 · 球道原創');$('sourceLink').hidden=false;$('mapLoad').hidden=true}catch(e){if(token===geoToken){console.warn('Map data unavailable',e);geoMessage('原創場景備援 · 地圖未載入');$('mapLoad').hidden=false}}finally{if(token===geoToken){geoBusy=false;$('mapLoad').disabled=false}}}
-async function start(c,keepTour=false){if(worldLoading)return;golfAudio.begin(c.id);const token=++worldStartToken;worldLoading=true;const old=$('tourStart').disabled;$('tourStart').disabled=true;const loader=createMapLoader(c,()=>{if(mapLoader===loader){mapLoader=null;worldLoading=false;$('tourStart').disabled=old}});mapLoader=loader;let prepared=null;try{loader.set(2,'準備地圖','初始化地理資料');await paintStage();if(c.world&&!c.mountain){try{prepared=await prepareWorld(c,mobile,s=>{if(mapLoader===loader)loader.data(s)})}catch(e){console.warn('World data fallback',e)}loader.row('osm',prepared?.geo?'完成':'備援',prepared?.geo?'done':'fallback');loader.row('dem',prepared?.dem?'完成':'備援',prepared?.dem?'done':'fallback')}else{loader.row('osm','不適用','done');loader.row('dem','原創地形','done')}if(token!==worldStartToken){loader.close();return}worldData=prepared;await loadPhase(48,'解析世界資料',c.mountain?'建立三座山谷與球道高程':prepared?.geo?'解析真實建築與道路':'使用程序化地物備援');worldSurface=c.mountain?makeMountainSurface(c,mobile):c.world?makeWorldSurface(c,prepared):null;const ok=await startRound(c,keepTour);if(!ok)loader.close()}catch(e){console.error('Map startup failed',e);golfAudio.end();previewError('無法載入球場');loader.close();$('notice').textContent='無法載入地圖，請重試。';$('lobby').hidden=false;$('game').hidden=true}}
-async function startRound(c,keepTour=false){if(!keepTour)tour=null;roundSaved=false;renderFailed=false;try{cancelAnimationFrame(raf);geoToken++;geoBusy=false;course=c;activeCourse=c;document.querySelector('.osmCredit').hidden=!!c.mountain;hole=0;total=0;strokes=0;scores=[];clock=0;last=0;lastHud=0;debt=0;previewKey='';paused=false;finished=false;between=0;shot=null;swing=null;gestureState=null;$('lobby').hidden=true;$('game').hidden=false;$('overlay').hidden=true;$('photoPanel').hidden=true;$('resume').hidden=false;$('nextVenue').hidden=true;$('scoreCard').hidden=true;$('tourStatus').hidden=!tour;$('tourStatus').textContent=tour?'WORLD TOUR · '+(tour.index+1)+' / '+tour.ids.length:'';$('venueEn').textContent=c.en;$('venueName').textContent=c.name;await setupScene();$('sourceLink').hidden=true;$('mapLoad').hidden=c.type!=='geo';$('mapLoad').disabled=false;$('photoToggle').hidden=!c.photo;geoMessage(c.type==='geo'?'真實地點參考 · 原創球道':'原創模擬場景');if(c.photo){$('realPhoto').src=c.photo.url;$('photoCredit').href=c.photo.page;$('photoCredit').textContent=c.photo.credit;$('photoLicense').href=c.photo.license;$('photoNote').textContent=c.photo.note}await loadPhase(94,'配置球場','初始化開球位置與植被引擎');resetHole();$('urbanSource').hidden=!['ginza','heping'].includes(c.id);$('urbanSource').textContent='街景資產載入中';urbanEnvironment=c.world?null:createUrban({stage,course:c,mobile,height,surface,onStatus:s=>{$('urbanSource').textContent=s.loaded?'CC0 街景 · '+s.instances+' 組':s.ready?'原創街景備援':'街景資產載入中'}});$('natureSource').hidden=c.id==='ginza';$('natureSource').textContent='植被載入中';natureEnvironment=createNature({stage,course:c,mobile,base:natureTrees,fallback:natureFallback,height,surface,terrain,onStatus:s=>{$('natureSource').textContent=c.designed?'原創植被群落':c.mountain?'原創山林與高山草甸':s.ready?'CC0 植被 · '+s.trees+' 棵候選樹木':'原創植被備援'}});$('waterSource').hidden=!c.water;$('waterSource').textContent=oceanEnvironment?(oceanEnvironment.reflection?'動態水面 · 即時倒影':'動態水面 · 天空反射'):'基本水面';$('terrainSource').textContent='環境資產載入中';terrainEnvironment=c.world?null:createEnvironment({stage,renderer,course:c,mobile,fallback:terrainFallback,coastRockPlacements,height,surface,onStatus:s=>{const parts=[];if(s.dem)parts.push('真實 DEM');if(s.peak)parts.push('CC0 山體');if(s.rocks)parts.push('CC0 岩石 '+s.rocks);$('terrainSource').textContent=parts.length?parts.join(' · '):s.complete?'原創地形備援':'環境資產載入中'}});if(!previewEnabled)history.replaceState(null,'','?course='+c.id+(tour?'&tour=1':'')+'&v=136');mapLoader?.row('render','首次渲染','active');await loadPhase(97,'準備首次渲染','建立可遊玩的畫面 · 高解析素材可逐步載入');if(mapLoader)mapLoader.readyToRender=true;raf=requestAnimationFrame(frame);if(c.mountain){
+async function start(c,keepTour=false){if(worldLoading)return;golfAudio.begin(c.id);const token=++worldStartToken;worldLoading=true;const old=$('tourStart').disabled;$('tourStart').disabled=true;const loader=createMapLoader(c,()=>{if(mapLoader===loader){mapLoader=null;worldLoading=false;$('tourStart').disabled=old}});mapLoader=loader;let prepared=null;try{loader.set(2,'準備地圖','初始化地理資料');await paintStage();if(c.tokyo){
+    loader.set(18,'載入東京','讀取日本國土地理院道路與建築輪廓');
+    try{
+      const response=await fetch(new URL('./assets/tokyo/streets.json?v=140',import.meta.url));
+      if(!response.ok)throw Error('HTTP '+response.status);
+      prepared=await response.json();
+    }catch(error){
+      console.warn('Tokyo street data unavailable',error);
+      prepared={blocks:[],roads:[],water:[]};
+    }
+    loader.row('osm',prepared.blocks.length?'地理院':'備援');
+    loader.row('dem','平面街道');
+  }else if(c.world&&!c.mountain){try{prepared=await prepareWorld(c,mobile,s=>{if(mapLoader===loader)loader.data(s)})}catch(e){console.warn('World data fallback',e)}loader.row('osm',prepared?.geo?'完成':'備援',prepared?.geo?'done':'fallback');loader.row('dem',prepared?.dem?'完成':'備援',prepared?.dem?'done':'fallback')}else{loader.row('osm','不適用','done');loader.row('dem','原創地形','done')}if(token!==worldStartToken){loader.close();return}worldData=prepared;await loadPhase(48,'解析世界資料',c.tokyo?'建立東京 18 洞、街廓與碰撞網格':c.mountain?'建立三座山谷與球道高程':prepared?.geo?'解析真實建築與道路':'使用程序化地物備援');worldSurface=c.tokyo?tokyoField(c,prepared):c.mountain?makeMountainSurface(c,mobile):c.world?makeWorldSurface(c,prepared):null;const ok=await startRound(c,keepTour);if(!ok)loader.close()}catch(e){console.error('Map startup failed',e);golfAudio.end();previewError('無法載入球場');loader.close();$('notice').textContent='無法載入地圖，請重試。';$('lobby').hidden=false;$('game').hidden=true}}
+async function startRound(c,keepTour=false){if(!keepTour)tour=null;roundSaved=false;renderFailed=false;try{cancelAnimationFrame(raf);geoToken++;geoBusy=false;course=c;activeCourse=c;const credit=document.querySelector('.osmCredit');
+  credit.hidden=!!c.mountain;
+  credit.href=c.tokyo?GSI_URL:$('sourceLink').href;
+  credit.textContent=c.tokyo?'地圖資料 © 日本國土地理院（加工）':'© OpenStreetMap contributors';
+  hole=singleHole??0;total=0;strokes=0;scores=[];clock=0;last=0;lastHud=0;debt=0;previewKey='';paused=false;finished=false;between=0;shot=null;swing=null;gestureState=null;$('lobby').hidden=true;$('game').hidden=false;$('overlay').hidden=true;$('photoPanel').hidden=true;$('resume').hidden=false;$('nextVenue').hidden=true;$('scoreCard').hidden=true;$('tourStatus').hidden=!tour;$('tourStatus').textContent=tour?'WORLD TOUR · '+(tour.index+1)+' / '+tour.ids.length:'';$('venueEn').textContent=c.en;$('venueName').textContent=c.name;await setupScene();$('sourceLink').hidden=true;$('mapLoad').hidden=c.type!=='geo';$('mapLoad').disabled=false;$('photoToggle').hidden=!c.photo;geoMessage(c.type==='geo'?'真實地點參考 · 原創球道':'原創模擬場景');if(c.photo){$('realPhoto').src=c.photo.url;$('photoCredit').href=c.photo.page;$('photoCredit').textContent=c.photo.credit;$('photoLicense').href=c.photo.license;$('photoNote').textContent=c.photo.note}await loadPhase(94,'配置球場','初始化開球位置與植被引擎');resetHole();$('urbanSource').hidden=!['ginza','heping'].includes(c.id);$('urbanSource').textContent='街景資產載入中';urbanEnvironment=c.world?null:createUrban({stage,course:c,mobile,height,surface,onStatus:s=>{$('urbanSource').textContent=s.loaded?'CC0 街景 · '+s.instances+' 組':s.ready?'原創街景備援':'街景資產載入中'}});$('natureSource').hidden=c.id==='ginza';$('natureSource').textContent='植被載入中';natureEnvironment=createNature({stage,course:c,mobile,base:natureTrees,fallback:natureFallback,height,surface,terrain,onStatus:s=>{$('natureSource').textContent=c.designed?'原創植被群落':c.mountain?'原創山林與高山草甸':s.ready?'CC0 植被 · '+s.trees+' 棵候選樹木':'原創植被備援'}});$('waterSource').hidden=!c.water;$('waterSource').textContent=oceanEnvironment?(oceanEnvironment.reflection?'動態水面 · 即時倒影':'動態水面 · 天空反射'):'基本水面';$('terrainSource').textContent='環境資產載入中';terrainEnvironment=c.world?null:createEnvironment({stage,renderer,course:c,mobile,fallback:terrainFallback,coastRockPlacements,height,surface,onStatus:s=>{const parts=[];if(s.dem)parts.push('真實 DEM');if(s.peak)parts.push('CC0 山體');if(s.rocks)parts.push('CC0 岩石 '+s.rocks);$('terrainSource').textContent=parts.length?parts.join(' · '):s.complete?'原創地形備援':'環境資產載入中'}});if(!previewEnabled)history.replaceState(null,'','?course='+(c.tokyo?'tokyo':c.id)+(singleHole!==null?'&hole='+(singleHole+1):'')+(tour?'&tour=1':'')+'&v=140');mapLoader?.row('render','首次渲染','active');await loadPhase(97,'準備首次渲染','建立可遊玩的畫面 · 高解析素材可逐步載入');if(mapLoader)mapLoader.readyToRender=true;raf=requestAnimationFrame(frame);if(c.mountain){
   geoMessage('原創山地球場 · '+c.description);
   $('terrainSource').textContent='原創地形 · '+(c.width*c.depth/1e6).toFixed(1)+' km²';
+}else if(c.tokyo){
+  $('mapLoad').hidden=true;$('terrainSource').textContent='東京 44 × 40 km · 平面街道';
+  $('urbanSource').textContent=worldData.blocks.length?'日本國土地理院 · 道路與建築輪廓加工':'街區備援';
+  geoMessage($('urbanSource').textContent);
 }else if(c.world){const s=c.worldScenery;geoMessage((worldData?.dem?'DEM 高程':'模擬地形')+' · '+(s?.count||0)+' OSM 建築 · '+(s?.roads||0)+' 道路');$('sourceLink').hidden=!worldData?.geo;$('mapLoad').hidden=true;$('terrainSource').textContent=worldData?.dem?'地理 DEM 高程':'原創地形備援';$('urbanSource').textContent=s?.count?'OSM '+s.count+' 棟':'地物備援'}else if(c.type==='geo')loadGeo();return true}catch(e){golfAudio.end();previewError('無法建立球場');console.error(e);$('notice').textContent='無法建立 3D 場館，請返回球場大廳重試。';$('lobby').hidden=false;$('game').hidden=true;return false}}
-function back(){golfAudio.end();resetMapGesture();worldStartToken++;mapLoader?.close();tour=null;greenGrid=null;mapBase=null;cancelAnimationFrame(raf);geoToken++;geoBusy=false;cancelGesture();course=null;dispose();worldSurface=worldGrid=worldData=null;$('lobby').hidden=false;$('game').hidden=true;$('overlay').hidden=true;$('photoPanel').hidden=true;history.replaceState(null,'',location.pathname+'?v=136')}
-$('qualitySelect').value=['auto','eco','high'].includes(qualityMode)?qualityMode:'auto';$('qualitySelect').onchange=()=>{qualityMode=$('qualitySelect').value;try{localStorage.setItem('orGolfQuality',qualityMode)}catch{}realism?.setQuality(qualityMode)};$('back').onclick=back;$('return').onclick=back;$('restart').onclick=()=>{if(!activeCourse)return;if(tour&&tour.cards.length===tour.ids.length){tour=makeTour(COURSES);start(COURSES[0],true)}else if(tour){if(tour.cards.length>tour.index)tour.cards.pop();start(activeCourse,true)}else start(activeCourse)};$('nextVenue').onclick=()=>{if(!tour||!finished||tour.cards.length!==tour.index+1||tour.index+1>=tour.ids.length)return;tour.index++;start(COURSES.find(c=>c.id===tour.ids[tour.index]),true)};$('tourStart').onclick=()=>{tour=makeTour(COURSES);start(COURSES[0],true)};$('cameraSelect').value=cameraMode;$('cameraSelect').onchange=()=>{cameraMode=$('cameraSelect').value;try{localStorage.setItem('orGolfCamera',cameraMode)}catch{}};$('pause').onclick=()=>{if(!course||finished||worldLoading)return;cancelMapTap();cancelGesture();paused=true;golfAudio.setActive(false);$('nextVenue').hidden=true;$('scoreCard').hidden=true;$('resultRestartLabel').textContent=tour?'重打本場':'重新開始';$('resultTitle').textContent='PAUSED';$('resultScore').textContent=total+' 桿';$('resultNote').textContent=course.name+' · 第 '+(hole+1)+' / '+course.holes.length+' 洞 · 本洞 '+strokes+' 桿 · 距旗 '+Math.hypot(ball.position.x-course.holes[hole].cup[0],ball.position.z-course.holes[hole].cup[1]).toFixed(1)+' m';$('resume').hidden=false;$('overlay').hidden=false};$('resume').onclick=()=>{paused=false;golfAudio.setActive(true);golfAudio.unlock();$('overlay').hidden=true;resize()};$('mapLoad').onclick=loadGeo;$('photoToggle').onclick=()=>{cancelGesture();$('photoPanel').hidden=false};$('photoClose').onclick=()=>{$('photoPanel').hidden=true};
+function back(){singleHole=null;golfAudio.end();resetMapGesture();worldStartToken++;mapLoader?.close();tour=null;greenGrid=null;mapBase=null;cancelAnimationFrame(raf);geoToken++;geoBusy=false;cancelGesture();course=null;dispose();worldSurface=worldGrid=worldData=null;$('lobby').hidden=false;$('game').hidden=true;$('overlay').hidden=true;$('photoPanel').hidden=true;history.replaceState(null,'',location.pathname+'?v=140')}
+$('qualitySelect').value=['auto','eco','high'].includes(qualityMode)?qualityMode:'auto';$('qualitySelect').onchange=()=>{qualityMode=$('qualitySelect').value;try{localStorage.setItem('orGolfQuality',qualityMode)}catch{}realism?.setQuality(qualityMode)};$('back').onclick=back;$('return').onclick=back;$('restart').onclick=()=>{if(!activeCourse)return;if(tour&&tour.cards.length===tour.ids.length){tour=makeTour(COURSES);start(COURSES[0],true)}else if(tour){if(tour.cards.length>tour.index)tour.cards.pop();start(activeCourse,true)}else start(activeCourse)};$('nextVenue').onclick=()=>{if(!tour||!finished||tour.cards.length!==tour.index+1||tour.index+1>=tour.ids.length)return;tour.index++;start(COURSES.find(c=>c.id===tour.ids[tour.index]),true)};$('tourStart').onclick=()=>{singleHole=null;tour=makeTour(COURSES);start(COURSES[0],true)};$('cameraSelect').value=cameraMode;$('cameraSelect').onchange=()=>{cameraMode=$('cameraSelect').value;try{localStorage.setItem('orGolfCamera',cameraMode)}catch{}};$('pause').onclick=()=>{if(!course||finished||worldLoading)return;cancelMapTap();cancelGesture();paused=true;golfAudio.setActive(false);$('nextVenue').hidden=true;$('scoreCard').hidden=true;$('resultRestartLabel').textContent=tour?'重打本場':'重新開始';$('resultTitle').textContent='PAUSED';$('resultScore').textContent=total+' 桿';$('resultNote').textContent=course.name+' · 第 '+(hole+1)+' / '+course.holes.length+' 洞 · 本洞 '+strokes+' 桿 · 距旗 '+Math.hypot(ball.position.x-course.holes[hole].cup[0],ball.position.z-course.holes[hole].cup[1]).toFixed(1)+' m';$('resume').hidden=false;$('overlay').hidden=false};$('resume').onclick=()=>{paused=false;golfAudio.setActive(true);golfAudio.unlock();$('overlay').hidden=true;resize()};$('mapLoad').onclick=loadGeo;$('photoToggle').onclick=()=>{cancelGesture();$('photoPanel').hidden=false};$('photoClose').onclick=()=>{$('photoPanel').hidden=true};
 for(const c of COURSES){
   const button=document.createElement('button');
   button.className='course';
   button.style.setProperty('--tone','#'+c.color.toString(16).padStart(6,'0'));
   const image=new Image();
-  image.src='./assets/course-views/'+c.id+'.jpg';
+  image.src='./assets/course-views/'+(c.tokyo?'tokyo':c.id)+'.jpg';
   image.alt='';
   image.onerror=()=>image.remove();
   const tag=document.createElement('span');
   tag.className='tag';
-  tag.textContent=c.mountain?'原創山區 · '+(c.width*c.depth/1e6).toFixed(1)+' km²':'地理參考 · 原創景觀';
+  tag.textContent=c.tokyo?'東京 18 洞 · 44 × 40 km':c.mountain?'原創山區 · '+(c.width*c.depth/1e6).toFixed(1)+' km²':'地理參考 · 原創景觀';
   const en=document.createElement('small');
   en.textContent=c.en;
   const name=document.createElement('strong');
@@ -445,7 +569,7 @@ for(const c of COURSES){
   const desc=document.createElement('p');
   desc.textContent=c.description;
   button.append(image,tag,en,name,desc);
-  button.onclick=()=>start(c);
+  button.onclick=()=>{singleHole=null;start(c)};
   $('courses').append(button);
 }
 
@@ -486,4 +610,8 @@ function installNativeGestureGuard(){
 }
 installNativeGestureGuard();
 
-const chosen=COURSES.find(c=>c.id===new URLSearchParams(location.search).get('course'));if(chosen||previewEnabled)start(chosen||COURSES[0]);
+const requested=new URLSearchParams(location.search).get('course');
+const chosen=COURSES.find(c=>c.id===(requested==='tokyo'?'ginza':requested));
+const requestHole=Number(new URLSearchParams(location.search).get('hole'));
+if(chosen?.tokyo&&Number.isInteger(requestHole)&&requestHole>=1&&requestHole<=chosen.holes.length)singleHole=requestHole-1;
+if(chosen||previewEnabled)start(chosen||COURSES[0]);

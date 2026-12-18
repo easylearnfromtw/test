@@ -19,7 +19,7 @@ function simulate(c,world,h,x,z,club,power){
 }
 
 function verifyRoute(c,world){
-  assert.equal(c.holes.length,3);
+  assert.equal(c.holes.length,c.tokyo?18:3);
   for(const h of c.holes){
     const [x,z]=h.tee,[u,v]=h.cup;
     // Some tees start at the preceding green.

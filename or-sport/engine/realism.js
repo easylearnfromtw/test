@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {groundEdges} from './ground-edges.js?v=140';
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),mix=(a,b,t)=>a+(b-a)*t;
 export const SKY_PROFILES={
  sun:{top:0x458fce,horizon:0xd4e8e9,cloud:0xf4f5ef,cover:.22,elevation:56,azimuth:225,exposure:1.12,ambient:1.75,stars:0},
@@ -19,7 +20,7 @@ function textureFromData(data,n,color=false){const t=new T.DataTexture(data,n,n,
 function grassMaps(n=256){const rand=random(713),h=new Float32Array(n*n),color=new Uint8Array(n*n*4),normal=new Uint8Array(n*n*4);for(let i=0;i<h.length;i++)h[i]=.42+rand()*.14;const idx=(x,y)=>((y+n)%n)*n+(x+n)%n;for(let k=0;k<n*n*.40;k++){const x=Math.floor(rand()*n),y=Math.floor(rand()*n),a=rand()*6.283185,len=2+Math.floor(rand()*6),dx=Math.cos(a),dy=Math.sin(a),val=.13+rand()*.32;for(let i=0;i<len;i++){const j=idx(Math.round(x+dx*i),Math.round(y+dy*i));h[j]=Math.max(h[j],.48+val*Math.sin(Math.PI*(i+.5)/len));}}for(let y=0;y<n;y++)for(let x=0;x<n;x++){const i=y*n+x,v=h[i],k=Math.round(clamp(212+44*v,0,255)),a=(h[idx(x-1,y)]-h[idx(x+1,y)])*.9,b=(h[idx(x,y-1)]-h[idx(x,y+1)])*.9,l=Math.hypot(a,b,1);color.set([k,k,k,255],i*4);normal.set([Math.round(127.5+127.5*a/l),Math.round(127.5+127.5*b/l),Math.round(127.5+127.5/l),255],i*4)}return[textureFromData(color,n,true),textureFromData(normal,n)]}
 const vert=`
  varying vec3 vWorld;
- void main(){vWorld=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}
+ void main(){vWorld=cameraPosition+position;gl_Position=projectionMatrix*viewMatrix*vec4(vWorld,1.);}
 `;
 const frag=`
  varying vec3 vWorld;
@@ -47,45 +48,51 @@ const frag=`
 function makeSky(scene,wide){const u={topColor:{value:new T.Color(0x458fce)},horizonColor:{value:new T.Color(0xd4e8e9)},cloudColor:{value:new T.Color(0xf4f5ef)},sunDir:{value:new T.Vector3(-.4,.8,-.4)},time:{value:0},cover:{value:.3},stars:{value:0},windDir:{value:new T.Vector2(1,0)},cloudSpeed:{value:1}};const mesh=new T.Mesh(new T.SphereGeometry(11000,32,20),new T.ShaderMaterial({uniforms:u,vertexShader:vert,fragmentShader:frag,defines:wide?{WIDE_VIEW:1}:{},side:T.BackSide,depthWrite:false,depthTest:false,fog:false}));mesh.frustumCulled=false;mesh.renderOrder=-100;mesh.name='OR atmospheric sky';scene.add(mesh);return{mesh,u}}
 function setSunDirection(u,p,course){const az=(p.azimuth+(course.mountain?75:course.id==='maldives'?15:course.id==='ginza'?-12:0))*Math.PI/180,e=p.elevation*Math.PI/180;u.sunDir.value.set(Math.sin(az)*Math.cos(e),Math.sin(e),Math.cos(az)*Math.cos(e));return u.sunDir.value}
 function makeEnvironmentTexture(p,dir){const w=256,h=128,a=new Uint8Array(w*h*4),top=new T.Color(p.top),hor=new T.Color(p.horizon),col=new T.Color();for(let y=0;y<h;y++)for(let x=0;x<w;x++){const theta=(x+.5)/w*Math.PI*2,phi=(y+.5)/h*Math.PI,vy=Math.cos(phi),sx=-Math.cos(theta)*Math.sin(phi),sz=Math.sin(theta)*Math.sin(phi),solar=Math.max(0,sx*dir.x+vy*dir.y+sz*dir.z);col.copy(hor).lerp(top,Math.pow(Math.max(vy,0),.47));if(vy<0)col.lerp(new T.Color(0x535947),Math.min(1,-vy*1.8));const k=(y*w+x)*4,light=Math.pow(solar,90)*(1-p.stars)*.28;a[k]=Math.round(clamp(col.r+light,0,1)*255);a[k+1]=Math.round(clamp(col.g+light*.85,0,1)*255);a[k+2]=Math.round(clamp(col.b+light*.6,0,1)*255);a[k+3]=255}const tex=new T.DataTexture(a,w,h);tex.mapping=T.EquirectangularReflectionMapping;tex.minFilter=tex.magFilter=T.LinearFilter;tex.needsUpdate=true;return tex}
-function groundDetail(terrain,surface,renderer){const g=terrain.geometry;for(const mesh of [terrain,...(terrain.userData.detailMeshes||[])]){const geo=mesh.geometry,pos=geo.attributes.position,weights=[],grassMask=[];for(let i=0;i<pos.count;i++){const s=surface(pos.getX(i),pos.getZ(i));weights.push(...surfaceWeights(s));grassMask.push(s==='jungle'||s==='deepRough'||s==='rough'?1:s==='fairway'?.78:s==='tee'?.52:s==='green'?.32:0)}geo.setAttribute('orSurface',new T.Float32BufferAttribute(weights,3));geo.setAttribute('orGrassMask',new T.Float32BufferAttribute(grassMask,1));}const [grass,normal]=grassMaps();grass.repeat.set((g.parameters.width||126)/1.4,(g.parameters.height||178)/1.4);normal.repeat.copy(grass.repeat);const mat=terrain.material;mat.map=grass;mat.normalMap=normal;mat.normalScale.set(.70,.70);const u={orForest:{value:grass},orForestN:{value:normal},orGrit:{value:grass},orGritN:{value:normal},orGritORM:{value:grass},orWet:{value:0},orDetail:{value:1},orGrassWind:{value:new T.Vector2(1,0)},orGrassPhase:{value:0},orGrassStrength:{value:0}};let disposed=false;const owned=[grass,normal];let loaded=0;
+function groundDetail(terrain,surface,renderer,course){
+ const edges=groundEdges(course,terrain);
+ const g=terrain.geometry;for(const mesh of [terrain,...(terrain.userData.detailMeshes||[])]){const geo=mesh.geometry,pos=geo.attributes.position,weights=[],grassMask=[];for(let i=0;i<pos.count;i++){const s=surface(pos.getX(i),pos.getZ(i));weights.push(...surfaceWeights(s));grassMask.push(s==='jungle'||s==='deepRough'||s==='rough'?1:s==='fairway'?.78:s==='tee'?.52:s==='green'?.32:0)}geo.setAttribute('orSurface',new T.Float32BufferAttribute(weights,3));geo.setAttribute('orGrassMask',new T.Float32BufferAttribute(grassMask,1));}const [grass,normal]=grassMaps();grass.repeat.set((g.parameters.width||126)/1.4,(g.parameters.height||178)/1.4);normal.repeat.copy(grass.repeat);const mat=terrain.material;mat.map=grass;mat.normalMap=normal;mat.normalScale.set(.70,.70);const u={orForest:{value:grass},orForestN:{value:normal},orGrit:{value:grass},orGritN:{value:normal},orGritORM:{value:grass},orWet:{value:0},orDetail:{value:1},orGrassWind:{value:new T.Vector2(1,0)},orGrassPhase:{value:0},orGrassStrength:{value:0}};let disposed=false;const owned=[grass,normal];let loaded=0;
  const mappings=[['forest_color.webp','orForest',true],['forest_normal.webp','orForestN',false],['grit_color.webp','orGrit',true],['grit_normal.webp','orGritN',false],['grit_orm.webp','orGritORM',false]];
  const loader=new T.TextureLoader();for(const [name,key,color] of mappings)loader.load(new URL('../assets/materials/'+name,import.meta.url).href,t=>{if(disposed){t.dispose();return}t.wrapS=t.wrapT=T.RepeatWrapping;t.colorSpace=color?T.SRGBColorSpace:T.NoColorSpace;t.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy());t.needsUpdate=true;owned.push(t);u[key].value=t;loaded++},undefined,()=>{});
- mat.onBeforeCompile=s=>{Object.assign(s.uniforms,u);s.vertexShader='attribute vec3 orSurface;attribute float orGrassMask;varying vec3 vOrSurface;varying float vOrGrassMask;varying vec2 vOrGrassPos;\n'+s.vertexShader;s.vertexShader=s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvOrSurface=orSurface;vOrGrassMask=orGrassMask;vOrGrassPos=(modelMatrix*vec4(position,1.)).xz;');s.fragmentShader='varying vec3 vOrSurface;varying float vOrGrassMask;varying vec2 vOrGrassPos;uniform vec2 orGrassWind;uniform float orGrassPhase,orGrassStrength;uniform sampler2D orForest,orForestN,orGrit,orGritN,orGritORM;uniform float orWet,orDetail;\n'+s.fragmentShader;
+ mat.onBeforeCompile=s=>{Object.assign(s.uniforms,u,edges.uniforms);s.vertexShader='varying float orElevation;attribute vec3 orSurface;attribute float orGrassMask;varying vec3 vOrSurface;varying float vOrGrassMask;varying vec2 vOrGrassPos;\n'+s.vertexShader;s.vertexShader=s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\norElevation=position.y;vOrSurface=orSurface;vOrGrassMask=orGrassMask;vOrGrassPos=(modelMatrix*vec4(position,1.)).xz;');s.fragmentShader=edges.head+'varying vec3 vOrSurface;varying float vOrGrassMask;varying vec2 vOrGrassPos;uniform vec2 orGrassWind;uniform float orGrassPhase,orGrassStrength;uniform sampler2D orForest,orForestN,orGrit,orGritN,orGritORM;uniform float orWet,orDetail;\n'+s.fragmentShader;
  s.fragmentShader=s.fragmentShader.replace('#include <map_fragment>',`
  #ifdef USE_MAP
  vec3 orBase=texture2D(map,vMapUv).rgb;
  vec2 gw=normalize(orGrassWind+vec2(.00001));vec2 gs=vec2(-gw.y,gw.x);
  float gp=dot(vOrGrassPos,gw)*.62-orGrassPhase;
  float gustWave=.56*sin(gp+sin(dot(vOrGrassPos,gs)*.24)*1.25)+.27*sin(gp*2.17+dot(vOrGrassPos,gs)*.69)+.17*sin(gp*4.1);
- float grassMotion=vOrGrassMask*orGrassStrength;
- orBase*=1.+gustWave*grassMotion*.13;
+
+
  vec3 forest=texture2D(orForest,vMapUv*.58).rgb;
  vec3 grit=texture2D(orGrit,vMapUv*.73).rgb;
- float f=clamp(vOrSurface.x,0.,1.),r=clamp(vOrSurface.y,0.,1.);
+
  float forestLum=dot(forest,vec3(.299,.587,.114)),gritLum=dot(grit,vec3(.299,.587,.114));
+ ${edges.paint}
+ float f=clamp(orWeights.x,0.,1.),r=clamp(orWeights.y,0.,1.);
+ float grassMotion=orWindMask*orGrassStrength;
+ orBase*=1.+gustWave*grassMotion*.13;
  vec3 detail=mix(orBase,vec3(.65+forestLum*.66),f*.34);detail=mix(detail,vec3(.64+gritLum*.68),r*.85);
- float macro=.94+.035*sin(vOrGrassPos.x*.11+vOrGrassPos.y*.16)+.025*cos(vOrGrassPos.x*.37-vOrGrassPos.y*.29);diffuseColor.rgb*=mix(vec3(1.),detail,orDetail)*mix(1.,macro,vOrGrassMask)*(1.-orWet*(.09+.14*vOrSurface.z))*(1.+gustWave*grassMotion*.065);
+ float macro=.94+.035*sin(vOrGrassPos.x*.11+vOrGrassPos.y*.16)+.025*cos(vOrGrassPos.x*.37-vOrGrassPos.y*.29);diffuseColor.rgb*=mix(vec3(1.),detail,orDetail)*mix(1.,macro,orWindMask)*(1.-orWet*(.09+.14*orWeights.z))*(1.+gustWave*grassMotion*.065);
  #endif`);
  s.fragmentShader=s.fragmentShader.replace('#include <roughnessmap_fragment>',`
  float roughnessFactor=roughness;
  float orStoneRough=texture2D(orGritORM,vMapUv*.73).g;
- roughnessFactor=mix(roughnessFactor,clamp(orStoneRough,.42,.97),clamp(vOrSurface.y,0.,1.)*.46*orDetail);
- roughnessFactor=mix(roughnessFactor,.17,orWet*clamp(vOrSurface.z,0.,1.)*.92);
+ roughnessFactor=mix(roughnessFactor,clamp(orStoneRough,.42,.97),clamp(orWeights.y,0.,1.)*.46*orDetail);
+ roughnessFactor=mix(roughnessFactor,.17,orWet*clamp(orWeights.z,0.,1.)*.92);
  `);
  s.fragmentShader=s.fragmentShader.replace('#include <normal_fragment_maps>',`
  #ifdef USE_NORMALMAP_TANGENTSPACE
  vec3 mapN=texture2D(normalMap,vNormalMapUv).xyz*2.-1.;
  vec3 fN=texture2D(orForestN,vNormalMapUv*.58).xyz*2.-1.;
  vec3 rN=texture2D(orGritN,vNormalMapUv*.73).xyz*2.-1.;
- mapN=mix(mapN,fN,clamp(vOrSurface.x,0.,1.)*.38);mapN=mix(mapN,rN,clamp(vOrSurface.y,0.,1.));mapN.xy*=normalScale*orDetail;
+ mapN=mix(mapN,fN,clamp(orWeights.x,0.,1.)*.38);mapN=mix(mapN,rN,clamp(orWeights.y,0.,1.));mapN.xy*=normalScale*orDetail;
  vec2 gdir=normalize(orGrassWind+vec2(.00001));
  float gphase=dot(vOrGrassPos,gdir)*.62-orGrassPhase;
  float lean=.25+.75*sin(gphase+sin(dot(vOrGrassPos,vec2(-gdir.y,gdir.x))*.24)*1.25);
- mapN.xy+=vec2(gdir.x,-gdir.y)*lean*vOrGrassMask*orGrassStrength*.28;
+ mapN.xy+=vec2(gdir.x,-gdir.y)*lean*orWindMask*orGrassStrength*.28;
  normal=normalize(tbn*mapN);
- #endif`);};mat.customProgramCacheKey=()=> 'or-ground-turf-v11';mat.needsUpdate=true;
+ #endif`);};mat.customProgramCacheKey=()=> 'or-ground-140-'+course.id;mat.needsUpdate=true;
  return{u,count:()=>loaded,dispose(){disposed=true;mat.map=null;mat.normalMap=null;for(const t of owned)t.dispose()}}}
-export function createRealism({scene,renderer,course,terrain,surface,sun,hemi,mobile,onQuality,onAssets}){const sky=makeSky(scene,course.mountain||course.designed),ground=groundDetail(terrain,surface,renderer);let mode='auto',scale=qualityBounds(mode,mobile,devicePixelRatio||1).max,pmrem=null,env=null,lastWeather='',frames=0,sum=0,lastSample=0,disposed=false,pendingPMREM=false,reportedAssets=-1;
+export function createRealism({scene,renderer,course,terrain,surface,sun,hemi,mobile,onQuality,onAssets}){const sky=makeSky(scene,course.mountain||course.designed),ground=groundDetail(terrain,surface,renderer,course);let mode='auto',scale=qualityBounds(mode,mobile,devicePixelRatio||1).max,pmrem=null,env=null,lastWeather='',frames=0,sum=0,lastSample=0,disposed=false,pendingPMREM=false,reportedAssets=-1;
  function setScale(v){scale=v;renderer.setPixelRatio(scale);onQuality?.(mode,scale)}
  function setQuality(m){mode=['auto','eco','high'].includes(m)?m:'auto';const b=qualityBounds(mode,mobile,devicePixelRatio||1);setScale(b.max);ground.u.orDetail.value=mode==='eco'?.65:1;sum=frames=0}
  function weather(key,w){if(disposed)return;const p=SKY_PROFILES[key]||SKY_PROFILES.sun,u=sky.u;u.topColor.value.setHex(p.top);u.horizonColor.value.setHex(p.horizon);u.cloudColor.value.setHex(p.cloud);u.cover.value=p.cover;

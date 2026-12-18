@@ -16,12 +16,14 @@ function tint(c,s,x,y,z,n) {
     const stripe=s==='fairway'?sin(z*.58+x*.15)*.065:s==='green'?sin(z*1.75)*.052:0;
     return paint.multiplyScalar(.91+.05*fleck+stripe+cloud*.17);
   }
-  const alpine=c.id==='alps',red=!alpine&&x>1280;
+  const alpine=c.id==='alps';
+  const canyon=alpine?0:smooth(865,1580,x+cloud*132+fleck*22);
   const patch=noise(x/61,z/63)+.39*noise(z/21,x/14)+.14*fleck;
   const slope=1-n.y;
-  if(red){
+  if(canyon>0){
     const band=sin(y*.143+x*.006+z*.012+cloud);
     paint.copy(rust).lerp(sandstone,.43+.26*band+.13*patch).lerp(ochre,.76*smooth(.76,1,n.y));
+    paint.lerp(n.y<.74?granite:fern,1-canyon);
   }else{
     const stone=smooth(.21,.43,slope+.055*patch)+smooth(alpine?229:401,alpine?369:721,y+patch*70);
     paint.copy(fern).lerp(moss,smooth(-.65,.45,patch+cloud*.34));
@@ -41,7 +43,7 @@ function tint(c,s,x,y,z,n) {
 // long-range colour variation in metres (the close-up textures mip out).
 export function dressMountainMaterial(material,course) {
   const base=material.onBeforeCompile;
-  material.customProgramCacheKey=()=> 'or-mountain-135-'+course.id;
+  material.customProgramCacheKey=()=> 'or-mountain-140-'+course.id;
   material.onBeforeCompile=function(shader,renderer){
     base.call(this,shader,renderer);
     shader.vertexShader='varying vec3 vRangePos;\n'+shader.vertexShader.replace(
@@ -57,7 +59,7 @@ export function dressMountainMaterial(material,course) {
       float layers = sin(rockUv.y*.63 + .8*sin(pR.z*.09)+gritR*4.);
       float stripes = smoothstep(.48,.95,layers) * .085 - smoothstep(.78,1.,-layers)*.09;
       float ridge = smoothstep(30.,165.,distR);
-      float gravel = clamp(vOrSurface.y,0.,1.);
+      float gravel = clamp(orWeights.y,0.,1.);
       diffuseColor.rgb *= 1.+ridge*clamp((field-.14)*.78+(gritR-.26)*.96,-.28,.38);
       float mountainRock=texture2D(orGrit,rockUv/vec2(124.,340.)).r;
       float stoneMask=ridge*gravel;

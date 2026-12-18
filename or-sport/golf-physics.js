@@ -22,6 +22,7 @@ export function startShot(pos,heading,power,club,surface='fairway',curve=0){
     phase:club==='putter'?'roll':'flight',age:0,rollAge:0,carry:0,bounces:0,landed:false,status:'live'};
 }
 export function groundGrade(env,x,z){
+ if(env.city)return {x:0,z:0};
  const h=env.height(x,z),at=(a,b)=>env.surface(a,b)==='water'?h:env.height(a,b),r=.30;
  return {x:clamp((at(x+r,z)-at(x-r,z))/(2*r),-.55,.55),z:clamp((at(x,z+r)-at(x,z-r))/(2*r),-.55,.55)}
 }
@@ -35,8 +36,20 @@ export function slopeBounce(vx,vy,vz,grade,surf,wet){
  const slide=surf.slide*(1-(soft?.18:.035)*wet);
  return {vx:tx*slide+imp*nx,vy:ty*slide+imp*ny,vz:tz*slide+imp*nz,hit:true,normalSpeed:imp,incidentSpeed:-dot}
 }
+export const CUP_RADIUS=.30,CUP_DEPTH=.49;
 export function stepBall(s,dt,env){
  if(s.status!=='live')return s.status;
+ if(s.phase==='cup'){
+   s.age+=dt;s.drop+=dt;
+   const t=s.drop,k=1-(1-clamp(t/.21,0,1))**2;
+   // Leave room for the flagstick. Roll over the lip, then fall to the liner.
+   const {x,z}=env.cup,dx=s.lip.x-x,dz=s.lip.z-z,d=hypot(dx,dz);
+   s.x=s.lip.x+(x+.151*(d?dx/d:1)-s.lip.x)*k;
+   s.z=s.lip.z+(z+.151*(d?dz/d:0)-s.lip.z)*k;
+   s.y=Math.max(env.height(x,z)-CUP_DEPTH+R,s.lip.y-4.905*t*t);
+   if(t>=.36)s.status='hole';
+   return s.status;
+ }
  // A club extracts a buried ball before the first flight step.
  if(!s.age&&s.phase==='flight')s.y=Math.max(s.y,env.height(s.x,s.z)+R);
  const old={x:s.x,y:s.y,z:s.z},wet=env.wet||0;
@@ -67,6 +80,7 @@ export function stepBall(s,dt,env){
    if(s.phase==='roll'&&(hypot(s.vx,s.vz)<.15&&hypot(gx,gz)*6.8<resistance||s.rollAge>13))s.status='rest';
  }
  if(env.out(s.x,s.z)||s.age>45){s.status='ob';return s.status}
+ env.city?.collide(s,old,R,env.impact);
  env.trees?.collide(s,old,R,env.impact);
  for(const box of env.obstacles||[]){if(box.oriented){const ca=Math.cos(box.a),sa=Math.sin(box.a),local=(x,z)=>[(x-box.x)*ca-(z-box.z)*sa,(x-box.x)*sa+(z-box.z)*ca],a=local(old.x,old.z),b=local(s.x,s.z),wx=box.halfW+R,wz=box.halfD+R,inside=(q)=>Math.abs(q[0])<wx&&Math.abs(q[1])<wz,hitY=s.phase==='roll'?old.y:s.y;if(!inside(a)&&inside(b)&&hitY-R<box.top&&hitY+R>box.base){let u=s.vx*ca-s.vz*sa,v=s.vx*sa+s.vz*ca;if(Math.abs(a[0])>=wx)u*=-.48;else v*=-.48;s.vx=u*ca+v*sa;s.vz=-u*sa+v*ca;s.vy*=.65;s.x=old.x;s.z=old.z;env.impact?.(s,'wall',hypot(s.vx,s.vz));s.y=old.y;break}continue}if(s.x>box.minX-R&&s.x<box.maxX+R&&s.z>box.minZ-R&&s.z<box.maxZ+R&&s.y-R<box.top&&s.y+R>box.base){const xhit=old.x<=box.minX-R||old.x>=box.maxX+R,zhit=old.z<=box.minZ-R||old.z>=box.maxZ+R;if(xhit&&!zhit)s.vx*=-.48;else if(zhit&&!xhit)s.vz*=-.48;else{if(Math.abs(s.vx)>Math.abs(s.vz))s.vx*=-.48;else s.vz*=-.48}s.vy*=.68;s.x=old.x;s.z=old.z;env.impact?.(s,'wall',hypot(s.vx,s.vz));s.y=Math.max(old.y,env.height(s.x,s.z)+R);break}}
  const ground=env.height(s.x,s.z)+R,surfName=env.surface(s.x,s.z),surf=SURFACES[surfName]||SURFACES.rough;
@@ -88,7 +102,13 @@ export function stepBall(s,dt,env){
    s.sink=grassDepth(surfName,s.status==='rest'?0:hypot(s.vx,s.vz),wet);
    s.y=ground-s.sink;
  }
- const cup=env.cup,dx=s.x-old.x,dz=s.z-old.z,t=clamp(((cup.x-old.x)*dx+(cup.z-old.z)*dz)/Math.max(.0000001,dx*dx+dz*dz),0,1),near=hypot(old.x+dx*t-cup.x,old.z+dz*t-cup.z);if(near<.30&&s.y<env.height(cup.x,cup.z)+.34&&hypot(s.vx,s.vz)<2.5){s.x=cup.x;s.z=cup.z;s.y=env.height(cup.x,cup.z)-.025;s.status='hole'}
+ const cup=env.cup,dx=s.x-old.x,dz=s.z-old.z;
+ const t=clamp(((cup.x-old.x)*dx+(cup.z-old.z)*dz)/Math.max(1e-7,dx*dx+dz*dz),0,1);
+ const near=hypot(old.x+dx*t-cup.x,old.z+dz*t-cup.z);
+ if(near<CUP_RADIUS&&s.y<=env.height(cup.x,cup.z)+R+.026&&hypot(s.vx,s.vz)<2.5&&s.vy<=.55){
+   s.phase='cup';s.status='live';s.drop=0;s.lip={x:s.x,y:s.y,z:s.z};
+   s.vx=s.vy=s.vz=0;
+ }
  if(!Number.isFinite(s.x+s.y+s.z+s.vx+s.vy+s.vz))s.status='ob';return s.status;
 }
 export function gesture(dx,dy,height,baseHeading){return{heading:baseHeading+dx*.0055,power:clamp(dy/Math.max(85,Math.min(235,height*.32)),0,1.25),commit:dy>=16}}

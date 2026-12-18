@@ -266,3 +266,15 @@ html:has(#game:not([hidden])),body:has(#game:not([hidden])){overflow:hidden;over
 #musicLevel {width:36px;text-align:right;font-size:12px;font-variant-numeric:tabular-nums}
 @media(max-width:370px){#game #musicDisc{width:38px;padding:0}#musicDisc span{display:none}}
 @media(prefers-reduced-motion:reduce){#musicDisc.playing svg{animation:none}}
+#districtPicker{position:absolute;z-index:9;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 15px);display:flex;align-items:center;gap:6px;border-radius:16px;padding:6px;background:#10272eea;max-width:96vw}
+#districtPicker[hidden],#playDistrict[hidden]{display:none}
+#districtPicker select{font:600 13px system-ui;min-width:0;border:0;padding:9px;background:#25444b;color:#f2f6ed;border-radius:10px}
+#tokyoAtlas{position:absolute;z-index:8;inset:0;width:100%;height:100%;touch-action:manipulation}
+#districtPicker #atlasToggle{background:#335562;color:white}
+#districtPicker{width:min(96vw,423px)}
+#districtPicker select{flex:1}
+#tokyoAtlas:not([hidden])~span{display:none}
+@media(max-width:420px){#districtPicker button{padding:10px 7px;font-size:12px}#districtPicker select{font-size:12px;padding:8px 3px}}
+#districtPicker button{flex:none;padding:10px;border:0;border-radius:10px;background:#d6ecab;color:#132d26;font:600 13px system-ui}
+.surveyBar strong{display:block;max-width:calc(100vw - 213px);text-overflow:ellipsis;overflow:hidden}
+#scoreCard:not([hidden]){overflow:auto;max-height:30vh;touch-action:pan-y}

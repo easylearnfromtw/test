@@ -1,4 +1,4 @@
-import {expandCourse} from './engine/world-sites.js?v=135';
+import {expandCourse} from './engine/world-sites.js?v=140';
 export const COURSES=[
   {
     "id": "maldives",
@@ -363,11 +363,11 @@ export const COURSES=[
   },
   {
     "id": "ginza",
-    "name": "日本銀座",
-    "en": "TOKYO · GINZA 4-CHOME",
+    "name": "日本東京",
+    "en": "TOKYO · METROPOLITAN TOUR",
     "type": "geo",
     "tag": "都市／街道",
-    "description": "銀座四丁目地理參考・街谷風、鋪面、建築碰撞",
+    "description": "銀座・澀谷・池袋・新宿・上野・台場等 18 洞",
     "color": 9149571,
     "sky": 11914198,
     "alt": 6,

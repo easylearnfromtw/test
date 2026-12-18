@@ -9,7 +9,7 @@ const inOval=(x,z,[a,b,w,d])=>hypot((x-a)/w,(z-b)/d)<1;
 const settings={
   maldives:{description:'珊瑚淺灘 · 白沙環礁 · 水上別墅',weather:['sun','wind','sunset','cloud','rain']},
   heping:{description:'海蝕石林 · 岬角燈塔 · 彩色漁港',weather:['sun','wind','sunset','cloud','mist','rain']},
-  ginza:{description:'屋頂花園 · 鐘樓大道 · 霓虹夜景',weather:['sunset','sun','night','rain']}
+  ginza:{description:'銀座・澀谷・池袋・新宿・台場等 18 洞',weather:['sunset','sun','night','rain']}
 };
 
 export function dressCourse(c){
@@ -54,16 +54,17 @@ export function destinationSurface(c,regions,sample){
   const pads=c.holes.flatMap(h=>[{p:h.tee,r:8},{p:h.cup,r:city?13:18,green:true}]);
   function altitude(x,z){
     const measured=sample?.(x,z);
+    if(c.tokyo)return 0;
     if(city)return Number.isFinite(measured)?measured:.3*sin(x*.009+z*.012);
     const d=routeDistance(c,x,z),land=shore(x,z,d);
-    if(land<=0)return c.waterLevel-2;
+    if(land<=0)return c.waterLevel-2*smooth(0,6,-land);
     const ripple=sin(x*.039+z*.02)*cos(z*.056-x*.015);
     let y;
     if(tropical){
       const dune=exp(-((x+50)**2+(z-140)**2)/1280);
       y=1.9+1.05*ripple+5.9*dune+.63*sin(x*.07)+.55*cos(z*.079);
       if(Number.isFinite(measured))y+=min(2,max(0,measured))*.33;
-      y=mix(.35,max(.9,y),smooth(0,22,land));
+      y=mix(mix(c.waterLevel,.35,smooth(0,5,land)),max(.9,y),smooth(0,22,land));
     }else{
       const bluff=exp(-(((x-8)/265)**2+((z+332)/143)**2));
       const hills=exp(-(((x-119)/243)**2+((z-40)/190)**2));
@@ -74,7 +75,7 @@ export function destinationSurface(c,regions,sample){
       // The two starts share high ground with the return from the harbour.
       const route=9+54*smooth(174,-405,z)+10*exp(-(((z-249)/84)**2))+ripple*1.25;
       y=mix(route,y,smooth(15,94,d));
-      y=mix(1.6,max(2,y),smooth(0,18,land));
+      y=mix(mix(c.waterLevel,1.6,smooth(0,5,land)),max(2,y),smooth(0,18,land));
     }
     return y;
   }

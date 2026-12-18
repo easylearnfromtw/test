@@ -1,0 +1,126 @@
+import * as T from 'three';
+import {CUP_RADIUS} from '../golf-physics.js?v=140';
+
+// Evaluate the course shapes in metres per pixel. A coarse terrain triangle
+// can span a whole bunker on mobile, so interpolation alone loses its edge.
+export function groundEdges(course,terrain){
+  const street=terrain.userData.street;
+  const cup=new T.Vector2(1e6,1e6);
+  const target=new T.Vector4();
+  terrain.userData.setPin=(h)=>{
+    cup.set(...h.cup);
+    target.set(...h.tee,...h.cup);
+    if(street)h.traps.forEach((q,i)=>uniforms.orTraps.value[i].set(...q));
+  };
+  const uniforms={orPin:{value:cup},orLine:{value:target}};
+  if(street){
+    uniforms.orTraps={value:Array.from({length:5},()=>new T.Vector4())};
+    uniforms.orPavement={value:street.road};
+    uniforms.orWindow={value:street.window};
+  }else{
+    uniforms.orGreen={value:course.greens.map(q=>new T.Vector4(...q))};
+    uniforms.orBunker={value:course.sand.map(q=>new T.Vector4(...q))};
+    uniforms.orLane={value:course.holes.map(h=>new T.Vector4(...h.tee,...h.cup))};
+    uniforms.orBend={value:new T.Vector3(...course.holes.map(h=>h.bend||0))};
+  }
+  const head=`
+    varying float orElevation;
+    uniform vec2 orPin;
+    uniform vec4 orLine;
+    ${street?'uniform sampler2D orPavement; uniform vec4 orWindow,orTraps[5];':
+      'uniform vec4 orGreen[3],orLane[3],orBunker['+course.sand.length+']; uniform vec3 orBend;'}
+    float ovalMargin(vec2 p,vec4 q){
+      return (length((p-q.xy)/q.zw)-1.)*min(q.z,q.w);
+    }
+    float routeMargin(vec2 p,vec4 l){
+      vec2 a=p-l.xy, u=l.zw-l.xy;
+      return length(a-u*clamp(dot(a,u)/dot(u,u),0.,1.));
+    }
+    float edgeCover(float d,float w){return 1.-smoothstep(-w,w,d);}
+  `;
+  const layout=street?`
+    vec2 roadUV=(gpw-orWindow.xy)/orWindow.zw;
+    vec3 asphalt=texture2D(orPavement,vec2(roadUV.x,1.-roadUV.y)).rgb;
+    float outside=max(abs(roadUV.x-.5),abs(roadUV.y-.5));
+    groundColor=mix(asphalt,vec3(.21,.235,.25),smoothstep(.46,.5,outside));
+    orWeights=vec3(0.,1.,1.);
+    orWindMask=0.;
+    greenD=ovalMargin(gpw,vec4(orLine.zw,12.,10.));
+    teeD=length(gpw-orLine.xy)-6.;
+    laneD=routeMargin(gpw,orLine)-12.;
+    for(int i=0;i<5;i++)sandD=min(sandD,ovalMargin(gpw,orTraps[i]));
+  `:`
+    for(int i=0;i<3;i++){
+      vec4 l=orLane[i];
+      greenD=min(greenD,ovalMargin(gpw,orGreen[i]));
+      teeD=min(teeD,length(gpw-l.xy)-${course.mountain?'7.':'6.'});
+      ${course.mountain?`
+        float travel=l.y-gpw.y, extent=l.y-l.w;
+        float t=clamp(travel/extent,0.,1.);
+        float axis=mix(l.x,l.z,t)+orBend[i]*sin(6.283185*t)*sin(3.141593*t);
+        float width=21.+3.*sin(travel*.036)+3.*cos(travel*.013);
+        laneD=min(laneD,max(abs(gpw.x-axis)-width,max(-6.-travel,travel-extent)));
+      `:`laneD=min(laneD,routeMargin(gpw,l)-15.-2.5*sin(gpw.y*.057+gpw.x*.044));`}
+    }
+    for(int i=0;i<${course.sand.length};i++)sandD=min(sandD,ovalMargin(gpw,orBunker[i]));
+    float above=orElevation-(${course.waterLevel.toFixed(3)});
+    float shore=1.-smoothstep(.04,${course.mountain?'1.6':'1.14'},above+.16*fibre);
+    groundColor*=mix(vec3(1.),vec3(.56,.67,.72),shore);
+    float dryLand=smoothstep(-.02,.08,above);
+    sandD=max(sandD,-above);
+    laneD=max(laneD,-above);
+  `;
+  const paint=`
+    vec2 gpw=vOrGrassPos;
+    vec2 toPin=gpw-orPin;
+    if(dot(toPin,toPin)<${CUP_RADIUS*CUP_RADIUS})discard;
+    float pixel=clamp(.52*length(fwidth(gpw)),.018,2.4);
+    float fibre=clamp((forestLum-.16)*2.5+(gritLum-.28)*1.8,-1.,1.);
+    float laneD=90000.,greenD=90000.,teeD=90000.,sandD=90000.;
+    vec3 groundColor=vColor.rgb;
+    vec3 orWeights=vOrSurface;
+    float orWindMask=vOrGrassMask;
+    ${layout}
+    float shade=.96+.04*sin(gpw.x*.19+gpw.y*.13)+.045*fibre;
+    float lane=edgeCover(laneD+fibre*.12,pixel+.42);
+    float cut=edgeCover(laneD-1.8+fibre*.24,pixel+.72);
+    float stripe=.052*sin(gpw.y*.58+gpw.x*.15)*(1.-smoothstep(.5,2.,pixel));
+    ${street?`
+      float along=dot(gpw-orLine.xy,normalize(orLine.zw-orLine.xy));
+      float lengthT=length(orLine.zw-orLine.xy);
+      float crossT=mod(along-54.,113.);
+      float crossing=step(54.,along)*step(along-crossT,lengthT-38.)*step(crossT,5.);
+      float across=abs(dot(gpw-orLine.xy,normalize(vec2(orLine.y-orLine.w,orLine.z-orLine.x))));
+      float curb=edgeCover(abs(laneD-1.72)-1.68,pixel+.05);
+      float paintLine=edgeCover(abs(laneD-.35)-.105,pixel+.015);
+      float dash=edgeCover(abs(laneD-2.47)-.12,pixel)*smoothstep(.0,.18,sin(along*.7));
+      groundColor=mix(groundColor,vec3(.075,.087,.104),curb);
+      groundColor+=vec3(.6,.54,.35)*(paintLine+dash);
+      groundColor=mix(groundColor,vec3(.158,.269,.102)*(shade+stripe),lane*.78);
+      float white=edgeCover(abs(fract(across*.47)-.5)-.24,pixel*.47);
+      groundColor=mix(groundColor,mix(vec3(.082,.093,.114),vec3(.69,.70,.66),white),crossing*lane);
+      lane*=1.-crossing;
+    `:`
+      groundColor=mix(groundColor,vec3(.116,.223,.047)*shade,cut*.78*dryLand);
+      groundColor=mix(groundColor,vec3(.187,.338,.060)*(shade+stripe),lane*dryLand);
+    `}
+    float lip=edgeCover(sandD+fibre*.09,pixel+.13);
+    float bank=edgeCover(sandD-.36+fibre*.16,pixel+.28);
+    groundColor=mix(groundColor,vec3(.14,.125,.045)*shade,bank*.82);
+    vec3 sand=mix(vec3(.57,.361,.158),vec3(.91,.712,.407),smoothstep(0.,1.3,-sandD));
+    groundColor=mix(groundColor,sand*(shade+.105*fibre),lip);
+    float tee=edgeCover(teeD,pixel+.21);
+    groundColor=mix(groundColor,vec3(.198,.37,.103)*(shade+.044*sin(gpw.x*2.)),tee);
+    float apron=edgeCover(greenD-1.18+fibre*.07,pixel+.28);
+    float green=edgeCover(greenD,pixel+.105);
+    groundColor=mix(groundColor,vec3(.114,.268,.063)*shade,apron*.95);
+    float mow=sin(gpw.y*1.75+gpw.x*.52)*(1.-smoothstep(.25,.95,pixel));
+    groundColor=mix(groundColor,vec3(.337,.558,.161)*(.976+.053*mow+.021*fibre),green);
+    float turf=max(lane,max(apron,tee));
+    orWeights=mix(orWeights,vec3(0.),turf);
+    orWeights=mix(orWeights,vec3(0.,.94,0.),lip*(1.-green));
+    orWindMask=mix(orWindMask,.75,turf)*(1.-lip)*(1.-.68*green);
+    diffuseColor.rgb*=groundColor/max(vColor.rgb,vec3(.00001));
+  `;
+  return {head,paint,uniforms};
+}

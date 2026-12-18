@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {destinationSurface, routeDistance} from './destination-terrain.js?v=135';
+import {destinationSurface, routeDistance} from './destination-terrain.js?v=140';
 import {buildDestination} from './destination-scene.js?v=136';
 import {makeWorldDetail} from './world-detail.js?v=130';
 import {buildMaldivesVillas} from './maldives-villas.js?v=131';
@@ -10,8 +10,8 @@ const smooth=(a,b,v)=>{const t=clamp((v-a)/(b-a),0,1);return t*t*(3-2*t)};
 const dist=(x,z,a,b)=>{const dx=b[0]-a[0],dz=b[1]-a[1],t=clamp(((x-a[0])*dx+(z-a[1])*dz)/(dx*dx+dz*dz||1),0,1);return Math.hypot(x-a[0]-dx*t,z-a[1]-dz*t)};
 const ell=(x,z,q)=>Math.hypot((x-q[0])/q[2],(z-q[1])/q[3]);
 const rnd=(x,z,k=0)=>{const v=Math.sin(x*127.1+z*311.7+k*73.9)*43758.5453;return v-Math.floor(v)};
-import {project,unproject} from './world-sites.js?v=135';
-export {project,unproject,expandCourse,WORLD_SITES} from './world-sites.js?v=135';
+import {project,unproject} from './world-sites.js?v=140';
+export {project,unproject,expandCourse,WORLD_SITES} from './world-sites.js?v=140';
 function island(c,x,z){if(c.id==='maldives')return Math.hypot((x+10)/215,(z+12)/245)<1+.06*Math.sin(z*.035)+.045*Math.cos(x*.052);if(c.id==='heping'){const a=Math.hypot((x-20)/420,(z+75)/480),b=Math.hypot((x+130)/245,(z-275)/285),main=z>440&&x<190+z*.23;return a<1+.085*Math.sin(z*.018)+.075*Math.cos(x*.029)||b<1||main||Math.abs(x+90)<35&&z>260&&z<520}return true}
 function fallback(c,x,z){const f=(a,b)=>Math.sin(x*a+z*b);if(c.id==='ginza')return .3*f(.009,.012);if(c.id==='maldives')return 1.5+ .75*f(.021,.016)+.35*Math.cos(z*.039-x*.018);if(c.id==='heping')return 2+63*Math.exp(-(((x-20)/230)**2+((z+275)/230)**2))+16*Math.exp(-(((x-130)/170)**2+((z+20)/250)**2))+3*f(.024,.029);const m=c.id==='central',p=m?370:560;return (m?240:400)+p*.45*f(.0012,.0006)+p*.33*Math.cos(z*.0019-x*.0007)+p*.15*f(.0037,.0028)+p*.085*Math.cos(x*.008-z*.005)}
 const OSM_SELECT=["way[\"building\"]","way[\"building:part\"]","way[\"highway\"]","way[\"natural\"~\"^(coastline|water|wood|scrub|sand|beach|bare_rock|scree|grassland)$\"]","way[\"landuse\"~\"^(forest|grass|orchard|residential|commercial|retail|reservoir)$\"]","way[\"golf\"]","way[\"leisure\"~\"^(golf_course|park|garden)$\"]","way[\"waterway\"]","way[\"amenity\"=\"parking\"]","node[\"natural\"=\"tree\"]","relation[\"natural\"~\"^(water|wood|scrub)$\"]","relation[\"landuse\"~\"^(forest|grass|reservoir)$\"]"];
