@@ -1,10 +1,10 @@
-import {applyAuthor} from '../or-sport/author-model.js?v=11';
-import {applyNulijie} from '../or-sport/nulijie-model.js?v=9';
-import {applyZhangjiahao} from '../or-sport/zhangjiahao-model.js?v=2';
-import {applyCaijiaming} from '../or-sport/caijiaming-model.js?v=2';
-import {applyZhangshufen} from '../or-sport/zhangshufen-model.js?v=1';
-import {applyHanyueliang} from '../or-sport/hanyueliang-model.js?v=5';
-import {applyCaiyisu} from '../or-sport/caiyisu-model.js?v=8';
+import {applyAuthor} from '../or-sport/author-model.js?v=14';
+import {applyNulijie} from '../or-sport/nulijie-model.js?v=12';
+import {applyZhangjiahao} from '../or-sport/zhangjiahao-model.js?v=5';
+import {applyCaijiaming} from '../or-sport/caijiaming-model.js?v=5';
+import {applyZhangshufen} from '../or-sport/zhangshufen-model.js?v=4';
+import {applyHanyueliang} from '../or-sport/hanyueliang-model.js?v=8';
+import {applyCaiyisu} from '../or-sport/caiyisu-model.js?v=11';
 // BALL crossover: extracted original geometry from dance music/wardrobe.js
 // and base rig from dance music/src/stage.js. No dance gameplay or economy imported.
 import * as T from 'three';
@@ -161,7 +161,7 @@ function milkfrog({torso,head,legs,arms,actorSide=0},egg,theme=null){
    // Fuse only the upper shoulder. Beyond it, leave a real air gap
    // between the padded sleeve and the torso throughout the dance.
    const envelope=Math.max(radiusY(y-thick),r,radiusY(y+thick));
-   const gap=.10+.045*smooth((t-.38)/.62);
+   const gap=.075+.07*smooth((t-.40)/.60);
    const outer=envelope+(thick+gap)/depth;
    const rr=mix(r*.55,outer,smooth(t/.48));
    points.push(v(s*rr*Math.cos(ang),y,depth*rr*Math.sin(ang)+.025));
@@ -202,11 +202,11 @@ function milkfrog({torso,head,legs,arms,actorSide=0},egg,theme=null){
  function union(a,b,k){const h=Math.max(k-Math.abs(a-b),0)/k;return Math.min(a,b)-h*h*k*.25}
  function field(x,y,z){
   let d=torsoD(x,y,z);
-  for(let k=0;k<rest.length;k++){const hit=nearPath(x,y,z,rest[k],specs[k].kind);d=union(d,hit.d,specs[k].kind==='arm'?mix(.25,.025,smooth((hit.t-.18)/.30)):.30)}
+  for(let k=0;k<rest.length;k++){const hit=nearPath(x,y,z,rest[k],specs[k].kind);d=union(d,hit.d,specs[k].kind==='arm'?mix(.33,.03,smooth((hit.t-.22)/.36)):.40)}
   return d;
  }
  function build(){
-  const step=.095,nx=41,ny=44,nz=29,x0=-1.90,y0=-2.10,z0=-1.14,plane=nx*ny,total=plane*nz;
+  const step=.07,nx=56,ny=60,nz=39,x0=-1.90,y0=-2.10,z0=-1.14,plane=nx*ny,total=plane*nz;
   const samples=new Float32Array(total);
   const xyz=id=>{const iz=Math.floor(id/plane),r=id-iz*plane,iy=Math.floor(r/nx),ix=r-iy*nx;return [x0+ix*step,y0+iy*step,z0+iz*step]};
   for(let z=0;z<nz;z++)for(let y=0;y<ny;y++)for(let x=0;x<nx;x++)samples[x+nx*y+plane*z]=field(x0+x*step,y0+y*step,z0+z*step);
@@ -246,6 +246,9 @@ function milkfrog({torso,head,legs,arms,actorSide=0},egg,theme=null){
     else{const a=vertex(ins[0],outs[0]),b=vertex(ins[0],outs[1]),c=vertex(ins[1],outs[0]),d=vertex(ins[1],outs[1]);tri(a,b,c,dir);tri(b,d,c,dir)}
    }
   }
+  {const n=verts.length/3,nb=Array.from({length:n},()=>new Set());for(let i=0;i<indices.length;i+=3){const a=indices[i],b=indices[i+1],c=indices[i+2];nb[a].add(b).add(c);nb[b].add(a).add(c);nb[c].add(a).add(b)}
+   const lists=nb.map(x=>[...x]),tmp=new Float64Array(verts.length);
+   for(const lam of [.55,-.58,.55,-.58,.55,-.58]){for(let i=0;i<n;i++){const L=lists[i];if(!L.length){tmp[3*i]=verts[3*i];tmp[3*i+1]=verts[3*i+1];tmp[3*i+2]=verts[3*i+2];continue}let x=0,y=0,z=0;for(const j of L){x+=verts[3*j];y+=verts[3*j+1];z+=verts[3*j+2]}x/=L.length;y/=L.length;z/=L.length;tmp[3*i]=verts[3*i]+lam*(x-verts[3*i]);tmp[3*i+1]=verts[3*i+1]+lam*(y-verts[3*i+1]);tmp[3*i+2]=verts[3*i+2]+lam*(z-verts[3*i+2])}for(let i=0;i<verts.length;i++)verts[i]=tmp[i]}}
   return {verts:new Float32Array(verts),colors:new Float32Array(colors),colorMix:new Float32Array(colorMix),indices,weights:new Float32Array(weights),which:new Uint8Array(which),segments:new Uint8Array(segments),fractions:new Float32Array(fractions)};
  }
  const mesh=milkfrogTemplate||(milkfrogTemplate=build()),geometry=new Sphere(1,3,2);
@@ -1713,7 +1716,7 @@ function makeRig(scene,side){
 
  return {root,body,head,torso,legs,arms,pony,makeTexture:image=>{const t=new T.Texture(image);t.colorSpace=T.SRGBColorSpace;t.needsUpdate=true;return t}};
 }
-export {roster as danceRoster} from '../or-sport/character-registry.js?v=8';
+export {roster as danceRoster} from '../or-sport/character-registry.js?v=refined-all-1';
 function poseRig(r,p,t){if(p.bowling){poseBowling(r,p.bowling);return;}const {body,head,pony,legs,arms}=r;const active=p.act>0,kind=p.rallyAct,run=Math.min(1,Math.hypot(p.motionX||0,p.motionZ||0)/4.6),step=Math.sin(t*13),u=active?Math.max(0,Math.min(1,1-p.act/.42)):0,pulse=active?Math.sin(Math.PI*u):0,serve=p.serveStage,fall=!!p.fall,dive=!!p.dive,air=p.jump>.04;const crouch=fall?.30:dive?.28:kind==='receive'&&active?.32*pulse:0;
  body.position.set(.045*step*run,1.70-.035*run*Math.cos(t*26)-crouch,0);
  body.rotation.set(.05+.16*run+.18*crouch,0,.05*step*run);head.rotation.set(-.03-.10*pulse,0,-.04*step*run);pony.rotation.set(.12+.12*run,0,.12*step*run);
@@ -1744,13 +1747,12 @@ function poseBowling(r,b){
   const elbow=shoulder.clone().addScaledVector(upper.normalize(),.547),wrist=elbow.clone().addScaledVector(lower.normalize(),.518);aim(sleeve,shoulder,elbow);aim(fore,elbow,wrist);hand.position.copy(wrist);hand.quaternion.copy(fore.quaternion);
  }
 }
-// One model dispatcher for standard gameplay, custom sport poses and the character center.
+// Single shared model factory for the character center and every sports adapter.
 export function createSharedSportRig(scene,id){
  const r=makeRig(scene,0),rig={...r,actorSide:0};
  const neutral={motionX:0,motionZ:0,act:0,jump:0};poseRig(r,neutral,0);
- 
- if(id==='author')applyAuthor(rig);else if(id==='nulijie')applyNulijie(rig);else if(id==='zhangjiahao')applyZhangjiahao(rig);else if(id==='caijiaming')applyCaijiaming(rig);else if(id==='zhangshufen')applyZhangshufen(rig);else if(id==='hanyueliang')applyHanyueliang(rig);else if(id==='caiyisu')applyCaiyisu(rig);else if(id==='milkfrog')milkfrog(rig,egg);else if(themes[id])milkfrog(rig,egg,{...themes[id],kind:id});else if(id==='banana')bananaCat(rig,egg);else if(id==='xuweini')xuWeiniSculpt(rig,egg);else if(id==='duduman')duduMan(rig,egg);else if(['ace','dailuwei','lebronbron'].includes(id))tailoredDancer(rig,egg,id);
 
+ if(id==='author')applyAuthor(rig);else if(id==='nulijie')applyNulijie(rig);else if(id==='zhangjiahao')applyZhangjiahao(rig);else if(id==='caijiaming')applyCaijiaming(rig);else if(id==='zhangshufen')applyZhangshufen(rig);else if(id==='hanyueliang')applyHanyueliang(rig);else if(id==='caiyisu')applyCaiyisu(rig);else if(id==='milkfrog')milkfrog(rig,egg);else if(themes[id])milkfrog(rig,egg,{...themes[id],kind:id});else if(id==='banana')bananaCat(rig,egg);else if(id==='xuweini')xuWeiniSculpt(rig,egg);else if(id==='duduman')duduMan(rig,egg);else if(['ace','dailuwei','lebronbron'].includes(id))tailoredDancer(rig,egg,id);
  r.root.userData.caiyisuSync?.(neutral,0);
  r.root.updateMatrixWorld(true);
  r.root.traverse(n=>{if(n.isMesh){n.castShadow=true;n.receiveShadow=true}});
