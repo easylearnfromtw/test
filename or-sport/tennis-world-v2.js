@@ -76,7 +76,7 @@ function setupCurling(){field(14,46,ice);actor=person(blue);actor.position.set(-
 const setups={hunting:setupHunting,football:setupFootball,baseball:setupBaseball,fishing:setupFishing,skating:setupSkating,tennis:setupTennis,judo:setupJudo,curling:setupCurling};
 function renderState(){if(mode==='hunting'){animal.position.x=Math.sin(s.t*1.65)*5.5+Math.sin(s.t*.8)*.8;animal.rotation.y=Math.cos(s.t*1.65)>0?0:Math.PI;reticle.position.x=s.aim}else if(mode==='football'){goalie.position.set(Math.sin(s.t*1.8)*3.1,0,-7.7);ballObj.position.set(s.ball.x,s.ball.y,s.ball.z);reticle.position.x=s.aim/6*5.3}else if(mode==='baseball'){const k=Math.min(1,s.age/1.05);ballObj.position.set(s.phase==='result'&&s.hit>0?Math.sin(s.aim)*s.age*5:0,s.phase==='result'&&s.hit>0?1+Math.sin(Math.min(1,s.age)*Math.PI)*5:1.1,s.phase==='pitch'?-5+13*k:s.phase==='result'&&s.hit>0?8-s.age*18:-5);bat.rotation.z=s.hit>.1?-1.4:0}else if(mode==='fishing'){float.position.y=s.phase==='bite'?.03+Math.sin(s.t*15)*.09:.13;float.position.z=s.phase==='reel'?-1+s.progress*8:-1;fishObj.visible=s.phase==='reel';fishObj.position.set(.5,.27,float.position.z)}else if(mode==='skating'){actor.position.set(s.x,0,-s.z);actor.rotation.z=((held.left?1:0)-(held.right?1:0))*.18;camera.position.set(s.x*.45,6,10-s.z);camera.lookAt(s.x*.25,0,-s.z-8)}else if(mode==='tennis'){actor.position.set(s.x,0,s.z);enemy.position.set(s.ex,0,s.ez);ballObj.position.set(s.ball.x,s.ball.y,s.ball.z);ballShadow.position.set(s.ball.x,.052,s.ball.z);ballShadow.scale.setScalar(1+Math.min(1,s.ball.y*.12));landingMark.visible=!!s.land&&(s.phase==='incoming'||s.phase==='ready'||s.phase==='serveToss');if(s.land)landingMark.position.set(s.land.x,.065,s.land.z);playerRing.position.set(s.x,.055,s.z);enemyRing.position.set(s.ex,.055,s.ez);const swing=v=>v>0?Math.sin((1-v/.32)*Math.PI)*1.65:0;playerRacket.rotation.set(-swing(s.swing),swing(s.swing),-.24);aiRacket.rotation.set(swing(s.aiSwing),-swing(s.aiSwing),.24);if(s.contactCount!==lastContact){if(s.contactCount>lastContact&&s.swing>0&&navigator.vibrate)navigator.vibrate(18);lastContact=s.contactCount}}else if(mode==='judo'){actor.position.set(s.x,0,1.2);enemy.position.set(s.target,0,-.25);actor.rotation.y=Math.PI;enemy.rotation.x=s.phase==='reset'&&s.hit>.2?.85:0}else if(mode==='curling'){ballObj.position.set(s.ball.x,0,s.ball.z);reticle.position.x=s.aim;stones.forEach((o,i)=>{o.visible=i<s.stones.length;if(o.visible)o.position.set(s.stones[i].x,0,s.stones[i].z)})}}
 function resize(){renderer.setSize(innerWidth,innerHeight,false);camera.aspect=innerWidth/Math.max(1,innerHeight);camera.fov=Math.max(49,Math.min(96,2*Math.atan(Math.tan(49*Math.PI/360)/Math.max(.38,camera.aspect))*180/Math.PI));camera.updateProjectionMatrix()}
-function clear(){resetJoystick();gesture=null;actionPointer=null;nearSector=null;s.charging=false;s.chargeTime=0;s.power=0;s.sector=null;held={};for(const b of $('controls').children)b.classList.remove('active')}
+function clear(){resetJoystick();gesture=null;actionPointer=null;nearSector=null;removeCue();s.charging=false;s.chargeTime=0;s.power=0;s.sector=null;held={};for(const b of $('controls').children)b.classList.remove('active')}
 function input(key){if(!running)return;held[key]=true;press(s,key)}
 function up(key){if(running)release(s,key);held[key]=false}
 const controls=$('controls');controls.style.flexWrap='wrap';controls.style.gap='6px';controls.classList.add('tennisActions');
@@ -99,22 +99,29 @@ joy.addEventListener('pointermove',e=>{if(e.pointerId===joyId){e.preventDefault(
 for(const type of ['pointerup','pointercancel','lostpointercapture'])joy.addEventListener(type,e=>{if(e.pointerId===joyId)resetJoystick()});
 // Bind to the pre-rendered tennis page controls; retain compatibility with the shared preview route.
 const wheel=$('tennisWheel'),action=$('tennisSwing');
-const zones=['top','flat','slice','drop','lob'];
-const parts=Object.fromEntries(zones.map(id=>[id,wheel.querySelector('.tennisZoneLabel[data-shot="'+id+'"]')]));
-const wedges=Object.fromEntries(zones.map(id=>[id,wheel.querySelector('path[data-shot="'+id+'"]')]));
+const zones=[['top','上旋','高反彈','#a0e5bc'],['flat','平擊','快速球','#a5d6ff'],['slice','切球','低反彈','#ffe0a0'],['drop','短球','近網','#ffc1c8'],['lob','高吊','高弧線','#dccbff']];
 controls.hidden=true;controls.style.display='none';
-let uiKey='',actionPointer=null,nearSector=null;
+// Remove all legacy outer artwork, including cached markup from earlier pages.
+for(const node of wheel.children){if(node!==action)node.remove()}
+wheel.replaceChildren(action);
+let uiKey='',actionPointer=null,nearSector=null,cue=null;
+function removeCue(){cue?.remove();cue=null}
+function showCue(id,selected){
+ if(!id){removeCue();return}
+ const idx=zones.findIndex(z=>z[0]===id);if(idx<0){removeCue();return}
+ if(cue?.dataset.shot!==id){removeCue();const [key,name,effect,color]=zones[idx],a=(-90+idx*72)*Math.PI/180;cue=document.createElement('div');cue.dataset.shot=key;cue.style.cssText='position:absolute;z-index:2;pointer-events:none;left:'+(50+36*Math.cos(a))+'%;top:'+(50+36*Math.sin(a))+'%;transform:translate(-50%,-50%);padding:6px 8px;border-radius:10px;background:'+color+';color:#122b38;white-space:nowrap;text-align:center;font:800 14px system-ui;box-shadow:0 3px 12px #0006';cue.innerHTML='<b>'+name+'</b><span style="display:block;font-size:10px">'+effect+'</span>';wheel.append(cue)}
+ cue.style.opacity=selected?'1':'.58';cue.style.outline=selected?'2px solid white':'none';
+}
 function updateButtons(){
  const serve=s.server===1&&(s.phase==='ready'||s.phase==='serveToss'||s.phase==='fault'),wait=s.phase==='point'||s.phase==='fault'||s.server===1&&s.phase==='serveToss',q=chargeShot(s.chargeTime||0,s.sector,serve);
  const label=serve?(s.phase==='ready'?'發球':s.phase==='fault'?'第二發':'發球中'):'揮拍',sub=s.charging?q.label:wait?'請準備':'按住・滑動',near=!wait&&s.charging&&actionPointer!==null?nearSector:null,key=[label,sub,wait,s.charging,s.sector,near].join('/');
- if(uiKey===key)return;uiKey=key;action.innerHTML='<b>'+label+'</b><small>'+sub+'</small>';action.disabled=wait;action.classList.toggle('active',!!s.charging);
- for(const id of zones){const visible=near===id,selected=visible&&s.sector===id;for(const el of [parts[id],wedges[id]]){el?.classList.toggle('near',visible);el?.classList.toggle('selected',selected)}}
+ if(uiKey===key)return;uiKey=key;action.innerHTML='<b>'+label+'</b><small>'+sub+'</small>';action.disabled=wait;action.classList.toggle('active',!!s.charging);showCue(near,near===s.sector)
 }
 function chooseSector(e){const r=wheel.getBoundingClientRect(),x=(e.clientX-r.left-r.width/2)/(r.width/2),y=(e.clientY-r.top-r.height/2)/(r.height/2),d=Math.hypot(x,y);nearSector=d>=.30?shotSector(x*2,y*2):null;s.sector=shotSector(x,y);updateButtons()}
 action.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(!running||actionPointer!==null||action.disabled)return;actionPointer=e.pointerId;nearSector=null;action.setPointerCapture(e.pointerId);input('action');chooseSector(e)});
 action.addEventListener('pointermove',e=>{if(e.pointerId!==actionPointer)return;e.preventDefault();chooseSector(e)});
-action.addEventListener('pointerup',e=>{if(actionPointer!==e.pointerId)return;chooseSector(e);actionPointer=null;nearSector=null;up('action');updateButtons()});
-function cancelAction(e){if(actionPointer!==e.pointerId)return;actionPointer=null;nearSector=null;held.action=false;s.charging=false;s.chargeTime=0;s.power=0;s.sector=null;updateButtons()}
+action.addEventListener('pointerup',e=>{if(actionPointer!==e.pointerId)return;chooseSector(e);actionPointer=null;nearSector=null;up('action');removeCue();updateButtons()});
+function cancelAction(e){if(actionPointer!==e.pointerId)return;actionPointer=null;nearSector=null;held.action=false;s.charging=false;s.chargeTime=0;s.power=0;s.sector=null;removeCue();updateButtons()}
 action.addEventListener('pointercancel',cancelAction);action.addEventListener('lostpointercapture',cancelAction);
 const world=$('world');let gesture=null;function courtPoint(e){const rc=new T.Raycaster(),p=new T.Vector2(e.clientX/innerWidth*2-1,1-e.clientY/innerHeight*2);rc.setFromCamera(p,camera);const out=new T.Vector3();return rc.ray.intersectPlane(new T.Plane(new T.Vector3(0,1,0),0),out)?out:null}
 world.addEventListener('pointerdown',e=>{if(!running||s.phase==='ready'||s.phase==='serveToss'||s.phase==='fault'||e.target!==renderer.domElement||gesture)return;e.preventDefault();gesture={id:e.pointerId,x:e.clientX,y:e.clientY,t:performance.now()};world.setPointerCapture(e.pointerId)});
