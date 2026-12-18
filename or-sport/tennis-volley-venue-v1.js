@@ -16,8 +16,7 @@ for(let side of [-1,1]){box(.42,6.6,36,side*13.15,3.3,0,wall);box(.46,1.35,36,si
 for(let i=-2;i<=2;i++){box(4.3,2.1,.05,i*4.7,4.65,-17.02,windowMat,false);for(let j=-1;j<=1;j++)box(.06,2.1,.065,i*4.7+j*1.4,4.65,-16.97,steel,false);box(4.3,.055,.06,i*4.7,4.65,-16.97,steel,false)}
 function gymSign(text,sub,x,z,color){let c=document.createElement('canvas');c.width=512;c.height=128;let g=c.getContext('2d');g.fillStyle=color;g.fillRect(0,0,512,128);g.strokeStyle='#f5e7d0';g.lineWidth=5;g.strokeRect(7,7,498,114);g.fillStyle='#fff0d6';g.font='bold 46px sans-serif';g.textAlign='center';g.fillText(text,256,60);g.font='bold 18px sans-serif';g.fillText(sub,256,94);let t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;const o=new THREE.Mesh(new THREE.PlaneGeometry(4.9,1.225),new THREE.MeshBasicMaterial({map:t}));o.position.set(x,2.6,z);gymRoot.add(o)}
 gymSign('藍隊','BLUE TEAM TENNIS',-5,-16.98,'#233e64');gymSign('紅隊','RED TEAM TENNIS',5,-16.98,'#a54138');
-const ceilingMaterial=new THREE.MeshBasicMaterial({color:0xe7eff6});
-for(let z=-14;z<=14;z+=7){box(25,.17,.22,0,7.5,z,mat(0x687989));for(let x of [-8,0,8])box(3.1,.12,.58,x,7.33,z,ceilingMaterial,false)}
+// Open camera sightline: no overhead beams or suspended light fixtures.
 const loader=new GLTFLoader(),venue='indoor';let running=false,paused=false,rallyHits=0,ballGroup={position:V()},lastRound=0;
 const venueSeed=()=>{let n=94317;return()=>{n=(Math.imul(n,1664525)+1013904223)>>>0;return n/4294967296}};
 const netMetal=new THREE.MeshStandardMaterial({color:0x8e9ca6,metalness:.72,roughness:.32}),netPadding=mat(0x294b74);
