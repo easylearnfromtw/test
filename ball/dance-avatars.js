@@ -1,4 +1,4 @@
-import {applyCaiyisu} from '../or-sport/caiyisu-model.js?v=7';
+import {applyCaiyisu} from '../or-sport/caiyisu-model.js?v=8';
 // BALL crossover: extracted original geometry from dance music/wardrobe.js
 // and base rig from dance music/src/stage.js. No dance gameplay or economy imported.
 import * as T from 'three';
