@@ -1,6 +1,5 @@
 import * as T from 'three';
 import {getSelected,roster,opponents} from './character-registry.js?v=pedestrian-1';
-import {createDanceAvatar} from '../ball/dance-avatars.js?v=pedestrian-2';
 import {previewEnabled,previewRender,previewError} from './scene-preview-v11.js?v=11';
 const $=id=>document.getElementById(id),clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
 const L=52.5,W=34,G=3.66,R=.32,HALF=150,teams=[0x1678d9,0xd83d44],scene=new T.Scene(),camera=new T.PerspectiveCamera(50,1,.1,350);
@@ -27,7 +26,6 @@ const adCanvas=document.createElement('canvas');adCanvas.width=1024;adCanvas.hei
 const crowdGeo=new T.SphereGeometry(.23,6,4),dummy=new T.Object3D();for(let s of [-1,1])for(let c=0;c<3;c++){const crowd=new T.InstancedMesh(crowdGeo,stands[c],350);for(let i=0;i<350;i++){let row=i%7;dummy.position.set(-59+((i*17+c*5)%119),.95+row*.54,s*(38+row*1.6));dummy.scale.set(1,1.4,1);dummy.updateMatrix();crowd.setMatrixAt(i,dummy.matrix)}scene.add(crowd)}
 const selectedId=getSelected(),ids=opponents(selectedId),formation=[[-49,0],[-31,-23],[-34,-8],[-34,8],[-31,23],[-13,-22],[-16,0],[-13,22],[7,-21],[12,0],[7,21]],players=[];
 function person(team,i,id){const root=new T.Group();scene.add(root);const body=box(root,kits[team],0,1.28,0,.62,.68,.36,true);const head=mesh(sphereGeo,skin[i%3],root,0,1.86,0,.245,.28,.245,true);mesh(sphereGeo,black,root,0,2,0,.25,.16,.25);box(root,shorts[team],0,.87,0,.55,.3,.35,true);let legs=[],arms=[];for(const s of [-1,1]){let leg=new T.Group();leg.position.set(s*.16,.77,0);root.add(leg);box(leg,skin[i%3],0,-.21,0,.21,.45,.22,true);box(leg,kits[team],0,-.49,0,.22,.22,.23);box(leg,shoe,0,-.65,.065,.23,.12,.37);legs.push(leg);let arm=new T.Group();arm.position.set(s*.4,1.51,0);root.add(arm);box(arm,kits[team],0,-.1,0,.22,.27,.24);box(arm,skin[i%3],0,-.34,0,.17,.32,.19);arms.push(arm)}let avatar=null;
-if(team===0&&i===9){try{avatar=createDanceAvatar(id);if(avatar?.visual){root.add(avatar.visual);avatar.visual.visible=false}}catch{}}
 const marker=new T.Mesh(new T.TorusGeometry(.53,.055,6,24),new T.MeshBasicMaterial({color:team?0xff7070:0x64baff}));marker.rotation.x=-Math.PI/2;marker.position.y=.05;root.add(marker);
 const p={team,i,id,root,legs,arms,avatar,x:0,z:0,vx:0,vz:0,facing:team? -Math.PI/2:Math.PI/2,phase:i*.7,kick:0};players.push(p);return p}
 for(let team=0;team<2;team++)for(let i=0;i<11;i++)person(team,i,team===0&&i===9?selectedId:ids[(team*11+i)%ids.length]);
@@ -39,8 +37,8 @@ function home(p){const [x,z]=formation[p.i],s=attack(p.team);return {x:x*s,z:z*s
 function notify(s,t=2){message=s;messageTime=t}
 function resetPositions(){for(const p of players){const h=home(p);p.x=h.x;p.z=h.z;p.vx=p.vz=0;p.facing=attack(p.team)*Math.PI/2}}
 function take(p){ball.owner=p;ball.lastTeam=p.team;ball.vx=ball.vz=ball.vy=0;ball.y=R;if(p.team===0)active=p}
-function kickoff(t){resetPositions();const p=own(t)[9];p.x=-attack(t)*.7;p.z=0;const q=own(1-t)[9];q.x=attack(t)*9.6;q.z=0;ball.x=ball.z=0;ball.y=R;ball.lock=0;take(p);phase='play';if(t===1)active=near(0,ball);notify('開球')}
-function setRestart(t,x,z,kind){ball.owner=null;ball.vx=ball.vz=ball.vy=0;ball.x=x;ball.z=z;ball.y=R;restart={t,x,z,kind};phase='restart';wait=1.3;notify(kind+' · '+(t===0?'藍隊':'紅隊'),2);const p=kind==='球門球'?own(t)[0]:near(t,ball);p.x=x-attack(t)*.7;p.z=z;take(p);if(t===1)active=near(0,ball);for(const q of players){if(q.team!==t&&dist(q,ball)<4){q.x=clamp(q.x-attack(t)*5,-L+.5,L-.5)}}}
+function kickoff(t){resetPositions();for(const q of players)q.x=attack(q.team)*Math.min(q.x*attack(q.team),-1);const p=own(t)[9];p.x=-attack(t)*.7;p.z=0;const q=own(1-t)[9];q.x=attack(t)*9.6;q.z=0;ball.x=ball.z=0;ball.y=R;ball.lock=0;take(p);phase='play';if(t===1)active=near(0,ball);notify('開球')}
+function setRestart(t,x,z,kind){ball.owner=null;ball.vx=ball.vz=ball.vy=0;ball.x=x;ball.z=z;ball.y=R;restart={t,x,z,kind};phase='restart';wait=1.3;notify(kind+' · '+(t===0?'藍隊':'紅隊'),2);const p=kind==='球門球'?own(t)[0]:near(t,ball);p.x=clamp(x-attack(t)*.7,-L+.4,L-.4);p.z=clamp(z,-W+.4,W-.4);p.facing=Math.atan2(-Math.sign(x)*.4,-Math.sign(z)||.01);if(kind==='球門球')p.facing=attack(t)*Math.PI/2;take(p);if(t===1)active=near(0,ball);for(const q of players){if(q.team!==t&&dist(q,ball)<4){q.x=clamp(q.x-attack(t)*5,-L+.5,L-.5)}}}
 function kick(p,target,speed,lift=0){if(ball.owner!==p)return false;const dx=target.x-ball.x,dz=target.z-ball.z,d=Math.hypot(dx,dz)||1;ball.owner=null;ball.lastTeam=p.team;ball.vx=dx/d*speed;ball.vz=dz/d*speed;ball.vy=lift;ball.lock=.23;p.kick=.28;p.facing=Math.atan2(dx,dz);return true}
 function passTarget(p){const len=Math.hypot(joy.x,joy.z);let dx=len>.2?joy.x:attack(p.team),dz=len>.2?joy.z:0;return own(p.team).filter(q=>q!==p&&q.i!==0).sort((a,b)=>{const rank=q=>{let d=dist(p,q);return ((q.x-p.x)*dx+(q.z-p.z)*dz)/Math.max(1,d)*11-Math.abs(d-13)*.22};return rank(b)-rank(a)})[0]}
 function pass(through=false){if(state!=='play'||phase!=='play'||ball.owner!==active)return;const p=active,q=passTarget(p);if(!q)return;let target={x:q.x+(through?attack(0)*5:q.vx*.3),z:q.z+q.vz*.3};kick(p,target,clamp(dist(p,target)*1.5,12,25),through?2:0);active=q;notify(through?'直塞':'傳球',.8);buzz(12)}
@@ -55,7 +53,8 @@ if(elapsed>=HALF){if(half===0){state='half';showOverlay('上半場結束','雙�
 let o=ball.owner;if(o?.team===0)active=o;const len=Math.hypot(joy.x,joy.z);if(len>.06)move(active,active.x+joy.x*10,active.z+joy.z*10,(sprint?8.6:5.8)*(shotStart!==null?.55:1)*Math.min(1,len),dt);else if(pressing&&o?.team===1)move(active,o.x,o.z,7.3,dt);else{active.vx=active.vz=0}
 let chasers=[near(0,ball,active),near(1,ball)];aiTime+=dt;let decide=aiTime>.38;if(decide)aiTime=0;
 for(const p of players){p.kick=Math.max(0,p.kick-dt);if(p===active)continue;const s=attack(p.team),h=home(p),has=o?.team===p.team;let tx=h.x+clamp(ball.x*s*.28,-12,12)*s,tz=h.z+ball.z*.23,spd=4.9;
-if(p.i===0){tx=-s*(L-1.7);tz=clamp(ball.z*.65,-G+.3,G-.3);if(!o&&Math.abs(ball.x-tx)<7&&Math.abs(ball.z)<11){tx=ball.x;tz=ball.z;spd=7}}
+if(p.i===0&&p===o){if(decide){const q=own(p.team).filter(q=>q.i!==0).sort((a,b)=>dist(p,a)-dist(p,b))[0];kick(p,q,22,2);continue}tx=p.x;tz=p.z;spd=0}
+else if(p.i===0){tx=-s*(L-1.7);tz=clamp(ball.z*.65,-G+.3,G-.3);if(!o&&Math.abs(ball.x-tx)<7&&Math.abs(ball.z)<11){tx=ball.x;tz=ball.z;spd=7}}
 else if(p===o){tx=clamp(p.x+s*13,-L+1,L-1);tz=p.z*.87;spd=5.3;if(decide){const gd=L-p.x*s,opp=near(1-p.team,p,null,true);if(gd<24&&Math.abs(p.z)<19){kick(p,{x:s*(L+2),z:(Math.random()-.5)*G*1.7},26+Math.random()*6,2.2+Math.random()*1.8);continue}else if(dist(p,opp)<3.2||Math.random()<.2){const q=own(p.team).filter(q=>q!==p&&q.i!==0).sort((a,b)=>((b.x-p.x)*s-dist(p,b)*.55)-((a.x-p.x)*s-dist(p,a)*.55))[0];if(q){kick(p,q,clamp(dist(p,q)*1.6,13,25),0);continue}}}}
 else if(!has&&p===chasers[p.team]){tx=ball.x;tz=ball.z;spd=7.1}
 else if(has){tx+=s*4;if(p.i>=8)tx+=s*4;}
