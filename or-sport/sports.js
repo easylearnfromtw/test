@@ -736,7 +736,7 @@ function bowling(){
   age+=dt;
   if(phase==='roll'){
    const p=ball.position,dist=Math.max(0,6.82-p.z);
-   if(!inPit&&p.z<=PIT_ENTRY&&vz<0){inPit=true;pitAge=0;vertical=Math.min(0,vertical);hook=0;}
+   if(!inPit&&p.z<=PIT_ENTRY&&vz<0){inPit=true;pitAge=0;vertical=Math.min(0,vertical);vz=-Math.min(5.2,Math.max(2.1,Math.abs(vz)));hook=0;}
    if(inPit){
     pitAge+=dt;vx*=Math.exp(-4*dt);vz=-Math.max(2.1,Math.abs(vz)*Math.exp(-.38*dt));
     p.x=clamp(p.x+vx*dt,-1.80,1.80);p.z+=vz*dt;
@@ -755,7 +755,7 @@ function bowling(){
     const nx=dx/d,nz=dz/d,approach=(vx-q.vx)*nx+(vz-q.vz)*nz;if(approach<=0)continue;
     const impulse=impactSpeed(approach,BALL_MASS,PIN_MASS,.27),dv=impulse/PIN_MASS;q.vx+=nx*dv;q.vz+=nz*dv;vx-=nx*impulse/BALL_MASS;vz-=nz*impulse/BALL_MASS;const correction=Math.max(0,min-d-.002)*.85;p.x-=nx*correction*PIN_MASS/(BALL_MASS+PIN_MASS);p.z-=nz*correction*PIN_MASS/(BALL_MASS+PIN_MASS);q.p.position.x+=nx*correction*BALL_MASS/(BALL_MASS+PIN_MASS);q.p.position.z+=nz*correction*BALL_MASS/(BALL_MASS+PIN_MASS);if(dv>.58)topple(q,nx,nz);
    }
-   if(!inPit&&p.z<=PIT_ENTRY&&vz<0){inPit=true;pitAge=0;vertical=Math.min(0,vertical);hook=0;}
+   if(!inPit&&p.z<=PIT_ENTRY&&vz<0){inPit=true;pitAge=0;vertical=Math.min(0,vertical);vz=-Math.min(5.2,Math.max(2.1,Math.abs(vz)));hook=0;}
    if((inPit&&p.z<=PIT_EXIT)||(!inPit&&(p.z>7.15||age>25||Math.hypot(vx,vz)<.12))){if(p.z>DECK+.6&&!guttered)feedback=obstacleHits?'BLOCKED · 障礙阻擋':'SHORT · 力量不足，球未抵達球瓶';phase='settle';age=0;if(inPit)ball.visible=false;}
   }
   if(phase!=='roll'&&phase!=='settle')return;
