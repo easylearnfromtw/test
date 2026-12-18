@@ -134,10 +134,16 @@ function attack(){
  // Nearest intersection wins. A torso must not override a head hit.
  const colliders=animals.filter(a=>a.hp>0&&!a.hit&&!a.respawn&&a.g.visible)
    .flatMap(a=>[a.headTarget,a.target]);
- const hit=ray.intersectObjects(colliders,false)[0];
- if(hit&&clearTerrain(hit.distance)){
-  const a=animals.find(a=>a.headTarget===hit.object||a.target===hit.object);
-  if(a)markHit(a,hit.object===a.headTarget);
+ const impacts=ray.intersectObjects(colliders,false);
+ const first=impacts[0];
+ if(first&&clearTerrain(first.distance)){
+  const a=animals.find(a=>a.headTarget===first.object||a.target===first.object);
+  if(a){
+   // The body's coarse collision box extends into the neck.
+   // Prefer that same animal's actual head collider when it is virtually coincident.
+   const head=impacts.find(h=>h.object===a.headTarget&&h.distance<=first.distance+.36);
+   markHit(a,!!head);
+  }
  }
 }
 // Game-only occlusion: terrain and scenery should interrupt a virtual hit.
@@ -205,7 +211,7 @@ function updateAnimals(dt){
   if(Math.hypot(dx,dz)>.0005)a.g.rotation.y=mixAngle(a.g.rotation.y,Math.atan2(-dx,-dz),Math.min(1,dt*(fleeing?10:4)));
   a.g.position.set(nx,ground(nx,nz),nz);
   a.g.visible=Math.hypot(nx-player.x,nz-player.z)<220;
-  a.healthGroup.visible=clock<a.healthUntil&&a.hp>0;
+  a.healthGroup.visible=a.hp>0&&(clock<a.healthUntil||Math.hypot(nx-player.x,nz-player.z)<35);
   if(a.healthGroup.visible){
    a.healthGroup.quaternion.copy(camera.quaternion);
    const fraction=a.hp/a.maxHp;
