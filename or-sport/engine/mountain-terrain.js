@@ -217,3 +217,7 @@ export function makeMountainSurface(c,mobile=false) {
   }
   return {ground,surface,tiles};
 }
+
+// Lightweight shared sampling of the same sculpted golf mountain field.
+// Consumers that render only a backdrop need not allocate the entire golf tile grid.
+export function sampleMountainHeight(course,x,z){return carve(course,x,z);}
