@@ -21,13 +21,28 @@ const boxGeo=new T.BoxGeometry(1,1,1), sphereGeo=new T.SphereGeometry(1,18,12), 
 function mesh(g,m,p,x,y,z,sx=1,sy=1,sz=1){const o=new T.Mesh(g,m);o.position.set(x,y,z);o.scale.set(sx,sy,sz);p.add(o);return o}
 const box=(p,m,x,y,z,w,h,d)=>mesh(boxGeo,m,p,x,y,z,w,h,d), ball=(p,m,x,y,z,w,h,d)=>mesh(sphereGeo,m,p,x,y,z,w,h,d), cyl=(p,m,x,y,z,r,h,r2=r)=>mesh(cylGeo,m,p,x,y,z,r,h,r2);
 function group(p,x=0,y=0,z=0){const g=new T.Group();g.position.set(x,y,z);p.add(g);return g}
-const floor=box(scene,wood,0,-.12,0,24,.24,22);
+function detailTexture(w,h,draw,rx=1,ry=1){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const tex=new T.CanvasTexture(c);tex.colorSpace=T.SRGBColorSpace;tex.wrapS=tex.wrapT=T.RepeatWrapping;tex.repeat.set(rx,ry);tex.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy());return tex}
+let grainSeed=57;function grainRand(){grainSeed=(Math.imul(grainSeed,1664525)+1013904223)>>>0;return grainSeed/4294967296}
+const floorTex=detailTexture(1024,1024,(c,w,h)=>{c.fillStyle='#be9765';c.fillRect(0,0,w,h);for(let col=0;col<16;col++){const x=col*64;c.fillStyle=['#bb905a','#c5a06d','#c19a63','#b78c58'][col%4];c.fillRect(x,0,63,h);c.fillStyle='#74523670';c.fillRect(x,0,1,h);for(let i=0;i<45;i++){let xx=x+2+grainRand()*58,yy=grainRand()*h;c.strokeStyle=i%2?'#6e4d3022':'#f8e1ae25';c.lineWidth=.4+grainRand();c.beginPath();c.moveTo(xx,yy);c.bezierCurveTo(xx+3,yy+63,xx-2,yy+122,xx+1,yy+280);c.stroke()}for(let y=col%3*155;y<h;y+=490){c.fillStyle='#795c3c70';c.fillRect(x+1,y,62,1)}}},3,2);
+const floor=box(scene,wood,0,-.12,0,24,.24,22);const floorFinish=mat(0xffffff,.48);floorFinish.map=floorTex;const floorSurface=mesh(new T.PlaneGeometry(24,22),floorFinish,scene,0,.016,0);floorSurface.rotation.x=-PI/2;
+const clothTex=detailTexture(128,128,(c,w,h)=>{c.fillStyle='#eee9df';c.fillRect(0,0,w,h);for(let i=0;i<128;i+=3){c.fillStyle='#5f585229';c.fillRect(i,0,1,h);c.fillRect(0,i,w,1)}},3,3);
+const gripLeather=mat(0xcfc0a4,.86);gripLeather.map=clothTex;const tsubaMat=mat(0x715139,.52),grooveMat=mat(0xa77c49,.74),cordMat=mat(0xe5dbc5,.86);
+
 const planks=[0xc8a06a,0xbd945f,0xd0ab76,0xb68e5d].map(c=>mat(c));
-for(let i=0;i<48;i++)box(scene,planks[i%4],-11.75+i*.5,.007,0,.495,.014,22);
+// The continuous floor map replaces individual planks and eliminates coplanar flicker.
 const line=mat(0xe7e2cf);for(const x of [-2.8,2.8])box(scene,line,x,.027,0,.045,.008,7.4);for(const z of [-3.7,3.7])box(scene,line,0,.027,z,5.65,.008,.045);box(scene,line,0,.027,0,1.4,.008,.035);
 for(const x of [-10,10]){box(scene,dark,x,2.2,0,.3,4.4,21);for(let z=-9;z<=9;z+=3){box(scene,wood,x,3,z,.5,6,.4);box(scene,white,x*.987,4.75,z,.08,.8,2.5)}}
 for(const z of [-10,10]){box(scene,dark,0,2.3,z,20,4.6,.25);for(let x=-9;x<=9;x+=3)box(scene,wood,x,3,z,.32,6,.5)}
 for(let z=-9;z<=9;z+=3){box(scene,wood,0,6,z,20,.22,.32);box(scene,white,0,5.84,z,3,.08,.34)}
+// Instanced wood lattice and window panels keep detail inexpensive.
+function batchBoxes(material,items){const im=new T.InstancedMesh(boxGeo,material,items.length),o=new T.Object3D();items.forEach((a,i)=>{o.position.set(a[0],a[1],a[2]);o.scale.set(a[3],a[4],a[5]);o.updateMatrix();im.setMatrixAt(i,o.matrix)});im.instanceMatrix.needsUpdate=true;scene.add(im)}
+const lattice=mat(0x705039,.72),paper=mat(0xeadfc7,.81);paper.emissive.setHex(0xe6c48a);paper.emissiveIntensity=.13;const railList=[],paperList=[];
+for(const side of [-1,1]){for(let z=-7.5;z<=7.5;z+=3){paperList.push([side*9.77,3.38,z,.09,2.0,2.57]);for(let k=0;k<5;k++){railList.push([side*9.68,3.38,z-1.25+k*.625,.055,2.04,.037]);railList.push([side*9.68,2.38+k*.5,z,.055,.037,2.55])}}}
+for(let x=-7.5;x<=7.5;x+=3){if(Math.abs(x)<2)continue;paperList.push([x,3.25,-9.79,2.45,2.2,.09]);for(let k=0;k<5;k++){railList.push([x-1.2+k*.6,3.25,-9.69,.037,2.2,.06]);railList.push([x,2.15+k*.55,-9.69,2.45,.037,.06])}}
+batchBoxes(paper,paperList);batchBoxes(lattice,railList);
+const banner=detailTexture(512,768,(c,w,h)=>{c.fillStyle='#e6d7b6';c.fillRect(0,0,w,h);c.strokeStyle='#a28a64';c.lineWidth=9;c.strokeRect(20,20,w-40,h-40);c.fillStyle='#292b28';c.textAlign='center';c.font='bold 164px serif';c.fillText('剣',w/2,225);c.fillText('道',w/2,430);c.font='30px serif';c.fillText('礼 に 始 ま り',w/2,555);c.fillText('礼 に 終 わ る',w/2,600);c.fillStyle='#a33b30';c.fillRect(382,654,47,47)});
+const bannerMat=mat(0xffffff,.88);bannerMat.map=banner;box(scene,lattice,0,3.35,-9.58,2.64,3.64,.12);box(scene,bannerMat,0,3.35,-9.48,2.42,3.42,.035);
+const lampMat=new T.MeshBasicMaterial({color:0xffe8c5});const fixtures=[];for(let z=-8;z<=8;z+=4)for(const x of [-5,0,5])fixtures.push([x,5.66,z,2.3,.035,.21]);batchBoxes(lampMat,fixtures);
 const shadowMat=new T.MeshBasicMaterial({color:0x30251c,transparent:true,opacity:.23,depthWrite:false});function shadow(x,z,w,d){const o=mesh(new T.CircleGeometry(1,32),shadowMat,scene,x,.035,z,w,d,1);o.rotation.x=-PI/2;return o}
 const rivalShadow=shadow(0,-1.5,.62,.45);
 const RING_END=3.7,START_Z=1.5;
@@ -43,7 +58,14 @@ const pulse=k.age<.35?smooth01(k.age/.35):1-smooth01((k.age-.35)/.72),dip=k.out?
 fallPlayer=pHit?dip:0;fallRival=pHit?0:dip;edgeHud();
 if(k.age>=k.duration){playerZ=k.toP;rivalZ=k.toR;fallenPlayer=k.out==='p'?1:0;fallenRival=k.out==='e'?1:0;fallPlayer=fallenPlayer;fallRival=fallenRival;impact=null;resetDelay=0;if(k.decided){finishMatch(k.decided,k.out?'出界判負':'五分制')}else{phase='idle';timer=.85;label('交鋒')}edgeHud()}}
 
-function shinai(p,scale=1){const g=group(p);g.scale.setScalar(scale);cyl(g,binding,0,.04,0,.055,.31);cyl(g,wood,0,.225,0,.123,.035);cyl(g,bamboo,0,.83,0,.046,1.18);for(const x of [-.025,.025])box(g,pale,x,.82,.039,.009,1.12,.008);for(const y of [.27,1.09,1.39])cyl(g,white,0,y,0,.049,.045);ball(g,pale,0,1.425,0,.048,.05,.048);return g}
+const bladeGeo=new T.CylinderGeometry(.037,.048,1.16,24),ringGeo=new T.TorusGeometry(1,.055,8,32);
+function shinai(p,scale=1){const g=group(p);g.scale.setScalar(scale);
+cyl(g,gripLeather,0,.025,0,.056,.32);for(let i=0;i<12;i++){const y=-.125+i*.026;const stitch=mesh(ringGeo,cordMat,g,0,y,0,.056,.056,.056);stitch.rotation.x=PI/2}
+cyl(g,tsubaMat,0,.226,0,.122,.036);for(const y of [.205,.247])cyl(g,grooveMat,0,y,0,.079,.012);
+mesh(bladeGeo,bamboo,g,0,.82,0);
+for(let i=0;i<4;i++){const a=i*PI/2;const seam=box(g,grooveMat,Math.sin(a)*.042,.82,Math.cos(a)*.042,.0035,1.10,.0035);seam.rotation.y=a}
+for(const y of [.285,1.085,1.375]){cyl(g,gripLeather,0,y,0,y>1.3?.041:.051,y>1.3?.075:.052);for(const off of [-.018,.018]){const band=mesh(ringGeo,cordMat,g,0,y+off,0,.05,.05,.05);band.rotation.x=PI/2}}
+box(g,cordMat,0,.82,-.046,.006,1.12,.006);ball(g,pale,0,1.425,0,.039,.036,.039);return g}
 const rival=group(scene,0,0,0);
 const body=group(rival,0,1.05,0);ball(body,cloth,0,.12,0,.37,.49,.23);box(body,armor,0,.11,.17,.58,.54,.17);for(let i=0;i<6;i++)box(body,steel,0,-.09+i*.073,.267,.52,.009,.016);box(body,red,0,.12,.275,.12,.2,.013);
 for(const x of [-.29,.29]){const flap=box(body,armor,x,-.37,.08,.26,.42,.29);flap.rotation.z=x>0?.12:-.12}
@@ -51,10 +73,10 @@ const legs=[];for(const side of [-1,1]){const hip=group(rival,side*.19,.91,side*
 const head=group(rival,0,1.75,0);ball(head,armor,0,.04,0,.285,.31,.26);box(head,binding,0,.025,.202,.39,.43,.13);for(let i=0;i<10;i++)box(head,steel,0,-.15+i*.039,.285,.385,.014,.02);for(const x of [-.18,.18])box(head,steel,x,.025,.289,.016,.36,.021);box(head,red,0,-.26,.19,.27,.047,.07);for(const x of [-.29,.29])box(head,cloth,x,-.14,0,.13,.41,.34);
 const enemyWeapon=group(rival,0,1.15,.43);const es=shinai(enemyWeapon,1.08);
 const arms=[];for(const side of [-1,1]){const upper=group(rival,side*.36,1.39,.02);const u=ball(upper,cloth,0,0,0,.13,.13,.13);const fore=group(rival);const part=ball(fore,armor,0,0,0,.12,.12,.12);const glove=ball(rival,armor,0,0,0,.115,.13,.11);arms.push({side,upper,u,fore,part,glove})}
-const playerHandMat=skin.clone(),playerGloveMat=blue.clone(),playerSleeveMat=cloth.clone();
+const playerHandMat=skin.clone(),playerGloveMat=blue.clone(),playerSleeveMat=cloth.clone();playerGloveMat.map=clothTex;playerSleeveMat.map=clothTex;
 const playerRig=group(camera,.30,-.52,-.83);const playerSword=shinai(playerRig,.93);
 for(const y of [-.08,.11]){const glove=group(playerRig,0,y,.022);ball(glove,playerGloveMat,.015,0,0,.106,.105,.10);for(let i=0;i<4;i++)ball(glove,playerHandMat,-.042+i*.027,.012,.076,.024,.05,.026);ball(glove,playerHandMat,.08,-.008,.03,.031,.056,.029)}
-const sleeves=[];for(const x of [-.2,.2]){const o=ball(camera,playerSleeveMat,x,-.72,-.65,.115,.115,.115);sleeves.push(o)}
+const sleeves=[];for(const x of [-.2,.2]){const o=ball(camera,playerSleeveMat,x,-.72,-.65,.115,.115,.115);sleeves.push(o)}const cuffs=[];for(let i=0;i<2;i++){const cuff=cyl(camera,playerGloveMat,0,0,-1,.112,.085);cuffs.push(cuff)}
 function segment(o,a,b,r){const d=new T.Vector3().subVectors(b,a);o.position.copy(a).addScaledVector(d,.5);o.scale.set(r,d.length()*.5,r);o.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),d.normalize())}
 const trailGeo=new T.BufferGeometry(), trailArray=new Float32Array(18);trailGeo.setAttribute('position',new T.BufferAttribute(trailArray,3));const ribbon=new T.Mesh(trailGeo,new T.MeshBasicMaterial({color:0xe2f5ff,transparent:true,opacity:0,side:T.DoubleSide,depthWrite:false}));ribbon.frustumCulled=false;camera.add(ribbon);
 let active=false,finished=false,p=0,e=0,phase='idle',timer=1,attackAngle=0,enemyGuard=0,guardAngle=0,aimX=0,aimY=0,swing=null,held=null,touches=new Map(),resetDelay=0,callTime=0,flash=0,shake=0,last=performance.now(),trailLast=null,audio=null,navStart=null;
@@ -93,7 +115,7 @@ scene.updateMatrixWorld(true);for(const a of arms){const shoulder=new T.Vector3(
 if(rivalFighter){rivalFighter.pose({lean:fallRival>.01?-fallRival*.8:stagger?-.6:atk?.28:0,step:fallRival>.01?-fallRival:atk?1:0,angle:enemyWeapon.rotation.z,grip:[rival.worldToLocal(enemyWeapon.localToWorld(new T.Vector3(0,.13,0))),rival.worldToLocal(enemyWeapon.localToWorld(new T.Vector3(0,-.045,0)))],clock:t});}
 let pa=guardAngle,px=.30+aimX,py=-.54+aimY,pz=-.88,rx=-.22;if(guard()){px*=.65;py=-.40+aimY;pz=-.99;rx=-.12;if(phase==='idle')label('防禦姿勢')}else if(phase==='idle'&&!swing&&active)label('交鋒');if(swing){const q=clamp(swing.t/swing.d,0,1),ease=q*q*(3-2*q);pa=swing.a+lerp(-1.27,1.27,ease);px=.20+Math.sin(pa)*.43;py=-.48+Math.cos(pa)*.15;pz=-.95-Math.sin(q*PI)*.26;rx=-.2-Math.sin(q*PI)*.46}
 if(fallPlayer>0){py-=fallPlayer*.27;px+=fallPlayer*.17;pa+=fallPlayer*.65;rx+=fallPlayer*.36}playerRig.rotation.z=angleMix(playerRig.rotation.z,pa,Math.min(1,dt*(swing?29:13)));playerRig.rotation.x=lerp(playerRig.rotation.x,rx,dt*16);playerRig.position.lerp(new T.Vector3(px,py,pz),Math.min(1,dt*18));playerRig.updateMatrixWorld(true);
-for(let i=0;i<sleeves.length;i++){const hand=camera.worldToLocal(playerRig.localToWorld(new T.Vector3(0,i===0?-.08:.11,0)));segment(sleeves[i],new T.Vector3(i===0?-.32:.38,-.89,-.19),hand,.105)}
+for(let i=0;i<sleeves.length;i++){const hand=camera.worldToLocal(playerRig.localToWorld(new T.Vector3(0,i===0?-.08:.11,0)));const anchor=new T.Vector3(i===0?-.32:.38,-1.14,.15);segment(sleeves[i],anchor,hand,.105);const axis=hand.clone().sub(anchor).normalize();cuffs[i].position.copy(hand).addScaledVector(axis,-.09);cuffs[i].quaternion.setFromUnitVectors(new T.Vector3(0,1,0),axis)}
 if(swing){const tip=camera.worldToLocal(playerRig.localToWorld(new T.Vector3(0,1.30,0))),mid=camera.worldToLocal(playerRig.localToWorld(new T.Vector3(0,.48,0)));if(trailLast){const [a,b]=trailLast;trailArray.set([...a.toArray(),...b.toArray(),...tip.toArray(),...b.toArray(),...mid.toArray(),...tip.toArray()]);trailGeo.attributes.position.needsUpdate=true;ribbon.material.opacity=.21}trailLast=[tip,mid]}else{trailLast=null;ribbon.material.opacity=0}
 camera.position.x=Math.sin(t*1.3)*.015+fallPlayer*.14+(shake?Math.sin(t*100)*shake*.15:0);camera.position.y=1.72+Math.sin(t*1.7)*.017-fallPlayer*(fallenPlayer||impact?.out==='p'?.96:.43);camera.position.z=playerZ+(shake?shake*.20:0);camera.rotation.set(-.045+fallPlayer*.15,0,fallPlayer*.18+(shake?Math.sin(t*65)*shake*.04:0));renderer.render(scene,camera);if(!$('intro').hidden&&previewFighter&&previewRenderer){previewFighter.root.rotation.y=Math.sin(t*.8)*.25;previewRenderer.render(previewScene,previewCamera)}}
 function resize(){camera.aspect=innerWidth/innerHeight;camera.fov=camera.aspect<.8?78:64;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)}window.addEventListener('resize',()=>{resize();sizePreview()});
