@@ -1,4 +1,4 @@
-import {applyAuthor} from '../or-sport/author-model.js?v=8';
+import {applyAuthor} from '../or-sport/author-model.js?v=9';
 import {applyNulijie} from '../or-sport/nulijie-model.js?v=8';
 import {applyZhangjiahao} from '../or-sport/zhangjiahao-model.js?v=2';
 import {applyCaijiaming} from '../or-sport/caijiaming-model.js?v=2';
