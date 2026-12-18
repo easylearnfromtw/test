@@ -4,7 +4,7 @@ import {WORLD_SHAPES} from './golf-world-shapes.js?v=2';
 const NS='http://www.w3.org/2000/svg';
 
 const regions=[
- {id:'TWN',name:'台灣',en:'TAIWAN',lon:120.95,lat:23.7,ids:['central','heping'],planned:[['台北','西門－台北車站']]},
+ {id:'TWN',name:'台灣',en:'TAIWAN',lon:120.95,lat:23.7,ids:['central','heping'],planned:[['台北','台北車站－龍山寺'],['花蓮','場地細節待定']]},
  {id:'JPN',name:'日本',en:'JAPAN',lon:138,lat:36,ids:['ginza'],planned:[['京都・大阪','京都－大阪']]},
  {id:'CHE',name:'瑞士',en:'SWITZERLAND',lon:8.1,lat:46.8,ids:['alps']},
  {id:'MDV',name:'馬爾地夫',en:'MALDIVES',lon:73.2,lat:5.8,ids:['maldives']},
