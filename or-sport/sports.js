@@ -512,7 +512,7 @@ function bowling(){
    p(1.42,.025,.19,effectGlow,0,.104,0,q.rotor);p(.19,.025,1.42,effectGlow,0,.104,0,q.rotor);
    machineCyl(g,.20,.65,effectBlack,0,.34,0);machineCyl(g,.15,.08,effectAmber,0,.72,0);
   }else if(type==='columns'){
-   q.positions=[-1.02,0,1.02];
+   q.positions=[-1.18,0,1.18];
    for(const x of q.positions){machineCyl(g,.22,.67,effectMetal,x,.36,0);machineCyl(g,.25,.05,effectBlack,x,.055,0);machineCyl(g,.16,.035,effectAmber,x,.71,0);p(.33,.032,.07,effectGlow,x,.4,-.19);}
    for(const side of [-1,1])p(.045,.025,.58,effectGlow,side*1.41,.08,0);
   }else if(type==='pendulum'){
@@ -533,13 +533,13 @@ function bowling(){
  const gateA=makeBarrier(.76,.35),gateB=makeBarrier(.68,-5.0,true),gateC=makeBarrier(.52,-8.2);
  for(const q of [gateA,gateB,gateC])q.type='led';
  const glass=machine('glass',2.25),rotor=machine('rotor',-1.5),columns=machine('columns',-3.25),pendulum=machine('pendulum',-6.65),doors=machine('doors',-9.90);
- let obstacleCount=4;
+ let obstacleCount=4;const challengeRunSeed=(Math.random()*0xFFFFFFFF)>>>0;
  const obstacleTag=document.createElement('div');obstacleTag.setAttribute('aria-live','polite');Object.assign(obstacleTag.style,{position:'absolute',zIndex:3,right:'max(12px,env(safe-area-inset-right))',top:'max(132px,calc(env(safe-area-inset-top) + 103px))',background:'#0b2337d9',color:'#ddf7ff',border:'1px solid #76dff377',borderRadius:'9px',padding:'5px 9px',font:'800 10px system-ui',letterSpacing:'.04em',pointerEvents:'none',display:'none'});$('game').append(obstacleTag);
  function paintObstacleSignal(q){const live=q.amp||['rotor','pendulum','doors'].includes(q.type),color=q.flash>0?0xff5757:live?0x79dff5:0xffc76a;if(color!==q.lastSignal){q.signal.color.setHex(color);q.lastSignal=color;}}
  function setupCourse(){
   const active=courseMode==='challenge';obstacles.visible=active;obstacleClock=0;
-  terrainVariant=(frame+Math.floor(frame/3))%terrainNames.length;terrainSeed=frame*91+17;terrainName=terrainNames[terrainVariant];
-  let seed=(Math.imul(frame+11,2654435761)^0x51a34bd7)>>>0;
+  terrainVariant=(frame+Math.floor(frame/3)+(challengeRunSeed%6))%terrainNames.length;terrainSeed=frame*91+17+(challengeRunSeed%901);terrainName=terrainNames[terrainVariant];
+  let seed=(Math.imul(frame+11,2654435761)^challengeRunSeed)>>>0;
   function rand(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;}
   const pool=[gateB,gateC,glass,rotor,columns,pendulum,doors];
   for(let i=pool.length-1;i>0;i--){const j=Math.floor(rand()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]];}
@@ -589,7 +589,8 @@ function bowling(){
   if(closing>=0)return false;vx-=1.30*closing*nx;vz-=1.30*closing*nz;vx*=.87;vz*=.87;return true;
  }
  function collideObstacle(p,q){
-  if(!q.g.visible||Math.abs(p.z-q.z)>1.03||p.y>q.g.position.y+R+1.35)return;
+  if(!q.g.visible||Math.abs(p.z-q.z)>1.03)return;
+  if(q.type!=='pendulum'&&p.y-R>q.g.position.y+({led:.59,glass:.76,rotor:.48,columns:.77,doors:.86}[q.type]??.7))return;
   const x=q.g.position.x,z=q.z,y=q.g.position.y;let hit=false;
   if(q.type==='led')hit=collideRect(p,q,x,z,q.w/2+.02,q.d/2+.02);
   else if(q.type==='glass')hit=collideRect(p,q,x,z,.44,.12,.22);
