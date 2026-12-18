@@ -1207,14 +1207,29 @@ function tableTennisMotion(){
  w.addScaledVector(V().crossVectors(arm,jt),1/PHYS.inertia);
  }
  function sound(freq,vol=.045){try{if(!audio||audio.state!=='running')return;const o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime;o.type='triangle';o.frequency.setValueAtTime(freq,t);o.frequency.exponentialRampToValueAtTime(freq*.55,t+.055);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+.075);o.connect(g);g.connect(audio.destination);o.start(t);o.stop(t+.08)}catch{}}
+ // Citymus: share the verified local sport/rock playlist with the bowling arena.
+ const ttTracks=[33,34,36,38,40,44,48,51,57,59,66,75];for(let i=ttTracks.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[ttTracks[i],ttTracks[j]]=[ttTracks[j],ttTracks[i]]}
+ const ttMusic=new Audio();ttMusic.preload='none';ttMusic.loop=false;ttMusic.volume=.18;let ttMusicIndex=0,ttMusicErrors=0,ttMusicEnabled=!previewEnabled,ttMusicNode=null,ttMusicGain=null,ttMusicLoaded=false,ttMusicPending=false;
+ try{if(localStorage.getItem('orSportTTMusic')==='off')ttMusicEnabled=false}catch{}
+ const ttMusicButton=document.createElement('button');ttMusicButton.type='button';ttMusicButton.setAttribute('aria-label','切換背景音樂');ttMusicButton.style.cssText='position:absolute;left:max(12px,env(safe-area-inset-left));top:calc(max(10px,env(safe-area-inset-top)) + 56px);z-index:6;pointer-events:auto;touch-action:manipulation;background:#142633e8;color:#eef5fa;border:1px solid #ffffff46;border-radius:12px;padding:8px 10px;font:700 12px system-ui';ttMusicButton.hidden=previewEnabled;$('game').append(ttMusicButton);
+ function ttMusicUI(){ttMusicButton.textContent=ttMusicEnabled?'♫ 音樂':'♪ 靜音';ttMusicButton.setAttribute('aria-pressed',String(ttMusicEnabled))}
+ function startTTMusic(){if(!ttMusicEnabled||document.hidden||previewEnabled)return;if(audio&&!ttMusicNode){try{ttMusicGain=audio.createGain();ttMusicGain.gain.value=.18;ttMusicNode=audio.createMediaElementSource(ttMusic);ttMusicNode.connect(ttMusicGain);ttMusicGain.connect(audio.destination);ttMusic.volume=1}catch{}}if(!ttMusicLoaded){ttMusicLoaded=true;ttMusic.src=new URL('../dance%20music/'+ttTracks[ttMusicIndex]+'.mp3',import.meta.url).href}if(ttMusic.paused&&!ttMusicPending){ttMusicPending=true;try{Promise.resolve(ttMusic.play()).catch(()=>{}).finally(()=>{ttMusicPending=false;if(!ttMusicEnabled||document.hidden)ttMusic.pause()})}catch{ttMusicPending=false}}}
+ function nextTTMusic(){ttMusic.pause();ttMusicIndex=(ttMusicIndex+1)%ttTracks.length;ttMusicLoaded=false;ttMusicPending=false;if(ttMusicEnabled)startTTMusic()}
+ ttMusic.addEventListener('ended',()=>{ttMusicErrors=0;nextTTMusic()});ttMusic.addEventListener('playing',()=>{ttMusicErrors=0});ttMusic.addEventListener('error',()=>{if(!ttMusicEnabled)return;if(++ttMusicErrors<ttTracks.length)nextTTMusic();else{ttMusicEnabled=false;ttMusicUI()}});
+ ttMusicButton.addEventListener('click',e=>{e.stopPropagation();ttMusicEnabled=!ttMusicEnabled;try{localStorage.setItem('orSportTTMusic',ttMusicEnabled?'on':'off')}catch{}if(ttMusicEnabled){ttMusicErrors=0;unlock();startTTMusic()}else ttMusic.pause();ttMusicUI()});ttMusicUI();
+ // Layer a short noise transient with a resonant tone: distinct rubber, wood and net sounds.
+ let ttNoise=null;
+ function ttImpactSound(kind,force=.5){try{if(!audio||audio.state!=='running'||document.hidden||previewEnabled)return;const f=clamp(force,0,1),t=audio.currentTime,cfg=kind==='paddle'?[1350,2300,.055,.13]:kind==='table'?[950,1500,.045,.105]:kind==='net'?[210,620,.075,.055]:[420,820,.095,.055];if(!ttNoise){ttNoise=audio.createBuffer(1,Math.ceil(audio.sampleRate*.12),audio.sampleRate);const d=ttNoise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}const n=audio.createBufferSource(),filter=audio.createBiquadFilter(),g=audio.createGain(),o=audio.createOscillator(),og=audio.createGain();n.buffer=ttNoise;filter.type='bandpass';filter.frequency.value=cfg[1];filter.Q.value=.85;g.gain.setValueAtTime(cfg[3]*(.45+.55*f),t);g.gain.exponentialRampToValueAtTime(.0001,t+cfg[2]);n.connect(filter);filter.connect(g);g.connect(audio.destination);n.start(t);n.stop(t+cfg[2]);o.type='sine';o.frequency.setValueAtTime(cfg[0]*(.85+.3*f),t);o.frequency.exponentialRampToValueAtTime(cfg[0]*.58,t+cfg[2]);og.gain.setValueAtTime(cfg[3]*.42*(.5+.5*f),t);og.gain.exponentialRampToValueAtTime(.0001,t+cfg[2]);o.connect(og);og.connect(audio.destination);o.start(t);o.stop(t+cfg[2])}catch{}}
+ let ttLastHaptic=-Infinity,ttImpactFlash=null;
+ function ttPlayerContact(force=.5){if(previewEnabled||document.hidden)return;const now=performance.now();if(now-ttLastHaptic<65)return;ttLastHaptic=now;let vibrated=false;try{if(typeof navigator.vibrate==='function')vibrated=navigator.vibrate(Math.round(16+clamp(force,0,1)*18))===true}catch{}if(!vibrated&&!window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches){if(!ttImpactFlash){ttImpactFlash=document.createElement('div');ttImpactFlash.style.cssText='position:absolute;inset:0;pointer-events:none;z-index:5;box-shadow:inset 0 0 24px 3px #e7f6ff66;opacity:0';$('game').append(ttImpactFlash)}ttImpactFlash.getAnimations?.().forEach(a=>a.cancel());ttImpactFlash.animate?.([{opacity:.65},{opacity:0}],{duration:105,easing:'ease-out'})}}
  // Audio activation is independent of match phase and service ownership.
  let ambient=null,ambientGain=null,audioReady=false,audioResuming=false;
  function beginAmbience(){if(!audio||audio.state!=='running'||document.hidden)return;if(!ambient){const seconds=4,n=audio.sampleRate*seconds,buffer=audio.createBuffer(1,n,audio.sampleRate),samples=buffer.getChannelData(0);let slow=0;for(let i=0;i<n;i++){slow=.985*slow+.015*(Math.random()*2-1);const fade=Math.min(1,i/1200,(n-1-i)/1200);samples[i]=slow*fade;}const src=audio.createBufferSource(),filter=audio.createBiquadFilter();ambientGain=audio.createGain();src.buffer=buffer;src.loop=true;filter.type='bandpass';filter.frequency.value=420;filter.Q.value=.55;ambientGain.gain.value=0;src.connect(filter);filter.connect(ambientGain);ambientGain.connect(audio.destination);src.start();ambient=src}ambientGain.gain.setTargetAtTime(.105,audio.currentTime,.25);if(!audioReady){audioReady=true;sound(460,.018)}}
- function unlock(){try{if(document.hidden)return;const AudioCtor=window.AudioContext||window.webkitAudioContext;if(!AudioCtor)return;audio??=new AudioCtor();if(audio.state==='running'){beginAmbience();return}if(audioResuming)return;audioResuming=true;const resume=audio.resume();Promise.resolve(resume).then(()=>{audioResuming=false;beginAmbience()}).catch(()=>{audioResuming=false})}catch{audioResuming=false}}
- function activateAudio(){unlock();if(audio?.state==='running'){document.removeEventListener('pointerdown',activateAudio,true);document.removeEventListener('touchend',activateAudio,true);document.removeEventListener('keydown',activateAudio,true);document.removeEventListener('click',activateAudio,true)}}
+ function unlock(){try{if(document.hidden)return;const AudioCtor=window.AudioContext||window.webkitAudioContext;if(!AudioCtor){startTTMusic();return}audio??=new AudioCtor();startTTMusic();if(audio.state==='running'){beginAmbience();return}if(audioResuming)return;audioResuming=true;const resume=audio.resume();Promise.resolve(resume).then(()=>{audioResuming=false;beginAmbience()}).catch(()=>{audioResuming=false})}catch{audioResuming=false}}
+ function activateAudio(){if(!audio||audio.state!=='running'||ttMusicEnabled&&ttMusic.paused)unlock()}
  for(const e of ['pointerdown','touchend','keydown','click'])document.addEventListener(e,activateAudio,{capture:true,passive:true});
- document.addEventListener('visibilitychange',()=>{if(document.hidden){if(audio&&ambientGain)ambientGain.gain.setTargetAtTime(0,audio.currentTime,.08)}else unlock()});
- window.addEventListener('pagehide',()=>{if(audio&&ambientGain)ambientGain.gain.setTargetAtTime(0,audio.currentTime,.08)});
+ document.addEventListener('visibilitychange',()=>{if(document.hidden){ttMusic.pause();if(audio&&ambientGain)ambientGain.gain.setTargetAtTime(0,audio.currentTime,.08)}else unlock()});
+ window.addEventListener('pagehide',()=>{ttMusic.pause();if(audio&&ambientGain)ambientGain.gain.setTargetAtTime(0,audio.currentTime,.08)});
  window.addEventListener('pageshow',()=>unlock());
  // Attempt autoplay immediately; Safari may defer it until any user gesture.
  unlock();
@@ -1293,12 +1308,12 @@ function tableTennisMotion(){
  }
  function strike(side,serve,shot){const p=ball.position;
  if(doubles&&team(order[hitIndex])!==side){point(-side,'雙打擊球順序錯誤');return}if(serve&&coverFault){point(-side,'發球遮蔽 · 球或自由手遮擋視線');return}if(serve&&(tossAge<tossV/G||side*p.z<=half||p.y<H||tossV*tossV/(2*G)<.16)){point(-side,'發球犯規 · 未在下降時於端線後擊球');return}
- const incomingV=vel.clone();const impulse=launch(side,serve,shot);if(!impulse){point(-side,'擊球失誤');return}
+ if(serve){ttImpactSound('paddle',shot.speed??.5);if(side===1)ttPlayerContact(shot.speed??.5)}const incomingV=vel.clone();const impulse=launch(side,serve,shot);if(!impulse){point(-side,'擊球失誤');return}
  // Service power is incorporated before trajectory validation; never rescale a validated serve.
  const hitImpulse=impulse.impulse??impulse.v.clone().sub(incomingV).length()*PHYS.mass;vel.copy(impulse.v);omega.copy(impulse.w);lastHit=side;bounces=[0,0];isServe=serve;netTouch=false;phase='flight';rally++;pending=null;advanceHitter();
  if(side===1){stroke=shot.kind||'fore';swingAge=.32;if(serve){serviceFollow=.58;serviceBatAt.copy(p);serviceBatRot.set(-.10,polarAngle,-.28)}}else{aiStroke=shot.kind||'fore';aiSwing=.32}
  if(expedite&&side!==server&&!serve)receiverReturns++;
- status(serve?'SERVE':shot.kind==='back'?'BACKHAND':shot.kind==='slice'?'SLICE':shot.kind==='top'?'TOPSPIN':'FOREHAND','第 '+rally+' 拍 · '+(vel.length()*3.6).toFixed(0)+' km/h · '+Math.round(omega.length()*60/(2*Math.PI))+' rpm');sound(340+Math.min(680,hitImpulse*26000),.025+Math.min(.075,hitImpulse*2.1));
+ status(serve?'SERVE':shot.kind==='back'?'BACKHAND':shot.kind==='slice'?'SLICE':shot.kind==='top'?'TOPSPIN':'FOREHAND','第 '+rally+' 拍 · '+(vel.length()*3.6).toFixed(0)+' km/h · '+Math.round(omega.length()*60/(2*Math.PI))+' rpm');if(!serve&&side===-1)ttImpactSound('paddle',clamp(hitImpulse*28,.25,1));
  }
  function makeShot(kind,x=0,top=null,speed=.58){return {kind,x:clamp(x,-1,1),top:top??(kind==='top'?.82:kind==='slice'?-.78:kind==='back'?.10:.24),speed,sidespin:kind==='back'?-.2:.12}}
  function request(shot){if(finished||phase==='loading'||phase==='point')return;unlock();
@@ -1344,6 +1359,7 @@ function tableTennisMotion(){
   return first
  }
  function paddleImpact(side,old,p,dt,tableT,netT){const exact=paddleSweep(side,old,p),activeSwing=side===1&&pending&&sim<=pending.until&&bounces[0]===1;const t=exact??(activeSwing?paddleSweep(side,old,p,.075):side===-1&&bounces[1]===1?paddleSweep(side,old,p,.10):null);if(t===null||t>Math.min(tableT,netT)||lastHit===side)return false;if(side===-1&&!bounces[1])return false;
+  if(side===1){const force=clamp(vel.length()/9,.25,1);ttImpactSound('paddle',force);ttPlayerContact(force)}
   p.copy(old.clone().lerp(p,t));const pose=poseAt(side,frameFrom+(frameFraction-frameFrom)*t),normal=V(0,0,side).applyQuaternion(pose.q);if(normal.z*side<0)normal.multiplyScalar(-1);
   // Move the sphere out of the blade at the impact instant; avoid repeat overlap.
   const rel=p.clone().sub(pose.p).applyQuaternion(pose.q.clone().invert());const faceNormal=V(0,0,rel.z>=0?1:-1).applyQuaternion(pose.q);const faceClear=.009*pose.s.z+R+.003;if(Math.abs(rel.z)<faceClear)p.addScaledVector(faceNormal,faceClear-Math.abs(rel.z));
@@ -1399,7 +1415,7 @@ function tableTennisMotion(){
  if(paddleImpact(-lastHit,old,p,dt,tableT,netT))return;
  if(!Number.isFinite(tableT)&&!Number.isFinite(netT)&&lastHit===1&&bounces[1]===1&&p.z<-.45&&p.z>-2.8&&p.y>H+.065&&p.y<H+.95&&p.distanceTo(op.position)<.34&&vel.z<0){strike(-1,false,makeShot('fore',clamp(playerX*.48+rand(-.22,.22),-.65,.65),rand(-.12,.24),rand(.36,.55)));return}
  // Net plane collision: low hits rebound; grazing the tape can continue.
- if(Number.isFinite(netT)){const t=netT,y=T.MathUtils.lerp(old.y,p.y,t),x=T.MathUtils.lerp(old.x,p.x,t);if(Math.abs(x)<=limit+.035+R&&y-R<H+N&&y+R>H){p.copy(old.clone().lerp(p,t));netTouch=true;sound(150,.026);
+ if(Number.isFinite(netT)){const t=netT,y=T.MathUtils.lerp(old.y,p.y,t),x=T.MathUtils.lerp(old.x,p.x,t);if(Math.abs(x)<=limit+.035+R&&y-R<H+N&&y+R>H){p.copy(old.clone().lerp(p,t));netTouch=true;ttImpactSound('net',clamp(vel.length()/8,.25,1));
   if(y>=H+N-R*.70){vel.z*=.63;vel.y=Math.max(.15,vel.y*.38+.30);p.y=Math.max(p.y,H+N+R+.001);p.z=Math.sign(vel.z)*(R+.004)}
   else{vel.z*=-.22;vel.y*=.50;p.z=Math.sign(old.z||1)*(R+.004)}
  return;
@@ -1408,12 +1424,12 @@ function tableTennisMotion(){
  // of the tabletop is not a legal bounce.
  if(old.y>=H+R&&p.y<=H+R&&vel.y<0){const t=clamp((old.y-H-R)/(old.y-p.y||1),0,1),x=T.MathUtils.lerp(old.x,p.x,t),z=T.MathUtils.lerp(old.z,p.z,t);
   const ex=Math.max(0,Math.abs(x)-limit),ez=Math.max(0,Math.abs(z)-half);
-  if(Math.hypot(ex,ez)<=R*.70){const s=z>=0?1:-1,i=sideIndex(s),edgeHit=ex>0||ez>0||Math.abs(x)>limit-.006||Math.abs(z)>half-.006;p.set(x,H+R+.0002,z);bounces[i]++;
+  if(Math.hypot(ex,ez)<=R*.70){const s=z>=0?1:-1,i=sideIndex(s),edgeHit=ex>0||ez>0||Math.abs(x)>limit-.006||Math.abs(z)>half-.006;p.set(x,H+R+.0002,z);bounces[i]++;ttImpactSound('table',clamp(Math.abs(vel.y)/5,.2,1));
    if(s===lastHit&&bounces[sideIndex(-lastHit)]>0){point(lastHit,'旋球回跳 · 對手未能回擊');return}if(s===lastHit&&(!isServe||bounces[i]>1)||s!==lastHit&&isServe&&bounces[sideIndex(lastHit)]!==1){point(-lastHit,'發球／回球落點無效');return}
    if(doubles&&isServe&&s*x<-.004){point(-lastHit,'雙打發球犯規 · 必須右半區對角');return}if(s!==lastHit&&bounces[i]>1){point(lastHit,'二跳 · 二次落桌');return}
    if(isServe&&s!==lastHit&&netTouch){letServe();return}
    if(expedite&&lastHit!==server&&receiverReturns>=13&&s===server){point(-server,'輪換發球制 · 13 次合法回擊');return}
-   rebound(vel,omega);if(edgeHit){vel.x+=Math.sign(x)*ex/R*.7;vel.z+=Math.sign(z)*ez/R*.7;$('event').textContent='EDGE';$('message').textContent='擦上緣 · 合法球'}sound(340,.035);
+   rebound(vel,omega);if(edgeHit){vel.x+=Math.sign(x)*ex/R*.7;vel.z+=Math.sign(z)*ez/R*.7;$('event').textContent='EDGE';$('message').textContent='擦上緣 · 合法球'}
   }else if(!bounces[sideIndex(-lastHit)]){point(-lastHit,'出界');return}
  }
  // Resolve a side-wall strike before the ball can enter the solid tabletop.
@@ -1423,7 +1439,7 @@ function tableTennisMotion(){
  // Inform the player of legal contact; actual returns are handled by swept blade collision.
  if(lastHit===-1)$('message').textContent=bounces[0]?'滑動揮拍 · '+(autoKind()==='fore'?'正手':'反手'):'等待落桌';
  if(p.y<H-.012&&p.y>H-.065&&Math.abs(p.x)<limit+R&&Math.abs(p.z)<half+R&&!bounces[sideIndex(-lastHit)]){point(-lastHit,'側邊球 · 未觸及有效桌面');return}
- if(!bounces[sideIndex(-lastHit)]&&-lastHit*p.z>half+R&&-lastHit*vel.z>0){point(-lastHit,'出界 · 未觸及對方桌面即越過端線');return}if(p.y<R||Math.abs(p.z)>3.6||Math.abs(p.x)>2.75){if(p.y<R)p.y=R;faultForExit();return}
+ if(!bounces[sideIndex(-lastHit)]&&-lastHit*p.z>half+R&&-lastHit*vel.z>0){point(-lastHit,'出界 · 未觸及對方桌面即越過端線');return}if(p.y<R||Math.abs(p.z)>3.6||Math.abs(p.x)>2.75){if(p.y<R){p.y=R;ttImpactSound('floor',.5)}faultForExit();return}
  }
  let danceAvatar=null,avatarName='',previousAI=0,previousAZ=-1.72,avatarClock=0,lastAvatarPose=null,playerName='經典舞者',playerPose=null,previousPlayerX=0,previousPlayerZ=1.72;
  // Record the actual simulation, never generate a fictitious highlight.
