@@ -105,41 +105,96 @@ function beautifyFace(head,face,shadow,black){
  egg(head,0xb77a71,0,-.149,.174,.049,.013,.014);
  strand(head,0x87564e,[[-.053,-.138,.183],[-.018,-.142,.195],[.017,-.142,.196],[.054,-.136,.179]],.0025);
 }
+/* Continuous joint-deforming garments, instead of spheres fitted over separated limbs.
+ * Each sleeve/trouser leg is ONE watertight tubular surface with rings reprojected
+ * along a curved 4-point skeleton on every pose. The first rings sit INSIDE
+ * the torso, avoiding shoulder and hip floating gaps without a rigid shoulder cap.
+ */
+function continuousCloth(root,name,sections=48,sides=24){
+ const vertices=new Float32Array((sections+1)*(sides+1)*3);
+ const indices=[];
+ for(let j=0;j<sections;j++)for(let i=0;i<sides;i++){
+  const k=j*(sides+1)+i,n=k+sides+1;
+  indices.push(k,n,k+1,n,n+1,k+1);
+ }
+ // Close only the sleeve/leg tips: their torso ends are intentionally hidden.
+ const geo=new T.BufferGeometry();
+ geo.setAttribute('position',new T.BufferAttribute(vertices,3).setUsage(T.DynamicDrawUsage));
+ geo.setIndex(indices);
+ const colors=new Float32Array(vertices.length);
+ const main=new T.Color(0xf4f2ee),crease=new T.Color(0xe7e4dd);
+ for(let j=0;j<=sections;j++)for(let i=0;i<=sides;i++){
+  const t=j/sections;
+  const fold=Math.exp(-Math.pow((t-.66)/.11,2));
+  const shade=.10*fold*Math.pow(Math.sin((i/sides)*Math.PI*2+1),2);
+  const c=main.clone().lerp(crease,Math.min(1,shade*3+.07));
+  const k=(j*(sides+1)+i)*3;
+  colors[k]=c.r;colors[k+1]=c.g;colors[k+2]=c.b;
+ }
+ geo.setAttribute('color',new T.BufferAttribute(colors,3));
+ const mat=new T.MeshStandardMaterial({vertexColors:true,roughness:.91,metalness:0,side:T.DoubleSide});
+ const surface=new T.Mesh(geo,mat);
+ surface.name=name;surface.castShadow=true;surface.receiveShadow=true;surface.frustumCulled=false;root.add(surface);
+ const ref=new T.Vector3(0,0,1),binormal=new T.Vector3(),normal=new T.Vector3(),tangent=new T.Vector3(),p=new T.Vector3();
+ const curve=new T.CatmullRomCurve3([new T.Vector3(),new T.Vector3(),new T.Vector3(),new T.Vector3()],false,'centripetal');
+ function update(points,radii,depth=1){
+  for(let k=0;k<4;k++)curve.points[k].copy(points[k]);
+  const attribute=geo.attributes.position;
+  for(let j=0;j<=sections;j++){
+   const t=j/sections;
+   curve.getPoint(t,p);curve.getTangent(Math.min(.99999,Math.max(.00001,t)),tangent);
+   normal.copy(ref).addScaledVector(tangent,-ref.dot(tangent));
+   if(normal.lengthSq()<.0001)normal.set(1,0,0).addScaledVector(tangent,-tangent.x);
+   normal.normalize();binormal.crossVectors(tangent,normal).normalize();
+   const part=Math.min(2,Math.floor(t*3)),f=t*3-part;
+   const smooth=f*f*(3-2*f);
+   let radius=T.MathUtils.lerp(radii[part],radii[part+1],smooth);
+   const elbow=Math.exp(-Math.pow((t-.6667)/.11,2));
+   for(let i=0;i<=sides;i++){
+    const a=i/sides*Math.PI*2;
+    const fold=1+.022*elbow*Math.sin(a*3+4*t*10)-.013*elbow;
+    const r=radius*fold;
+    const idx=j*(sides+1)+i;
+    const cx=p.x+normal.x*Math.cos(a)*r*depth+binormal.x*Math.sin(a)*r;
+    const cy=p.y+normal.y*Math.cos(a)*r*depth+binormal.y*Math.sin(a)*r;
+    const cz=p.z+normal.z*Math.cos(a)*r*depth+binormal.z*Math.sin(a)*r;
+    attribute.setXYZ(idx,cx,cy,cz);
+   }
+  }
+  attribute.needsUpdate=true;geo.computeVertexNormals();
+ }
+ return {surface,update,dispose(){geo.dispose();mat.dispose()}};
+}
 function attachJoints(root,body,arms,legs,coatSkirt,coatColor,pantsColor){
- const armJoints=arms.map(a=>({
-  arm:a,
-  shoulder:egg(body,coatColor,a.s*.34,.806,0,.183,.175,.172),
-  elbow:egg(root,coatColor,0,0,0,.135,.137,.132),
-  cuff:egg(root,coatColor,0,0,0,.102,.105,.102)
- }));
- const legJoints=legs.map(l=>({
-  leg:l,
-  hip:egg(root,pantsColor,0,0,0,.178,.185,.166),
-  knee:egg(root,pantsColor,0,0,0,.166,.181,.162),
-  ankle:egg(root,pantsColor,0,0,0,.122,.104,.128)
- }));
- const axis=new T.Vector3(0,1,0);
- const endpoint=(seg,out)=>out.copy(axis).multiplyScalar(seg.scale.y||0).applyQuaternion(seg.quaternion).add(seg.position);
- // This uses the same animated endpoints as the game skeleton.
- // Geometry overlaps under the cuffs instead of leaving exposed joint gaps.
+ const armSurfaces=arms.map(arm=>({arm,cloth:continuousCloth(root,'Seamless tailored sleeve '+arm.s)}));
+ const pantSurfaces=legs.map(leg=>({leg,cloth:continuousCloth(root,'Seamless tailored trouser leg '+leg.s)}));
+ const alongY=new T.Vector3(0,1,0);
+ const armPos=new T.Vector3(),legPos=new T.Vector3();
+ const shoulderSocket=new T.Vector3(),hipSocket=new T.Vector3();
+ const endpoint=(segment,out)=>out.copy(alongY).multiplyScalar(segment.scale.y||0).applyQuaternion(segment.quaternion).add(segment.position);
+ const all=[...armSurfaces.map(x=>x.cloth),...pantSurfaces.map(x=>x.cloth)];
+ const previousDispose=root.userData.orchidDispose;
+ root.userData.orchidDispose=()=>{for(const g of all)g.dispose();previousDispose?.()};
  root.userData.caiyisuSync=(pose={},time=0)=>{
   const motion=Math.min(1,Math.hypot(pose.motionX||0,pose.motionZ||0)/3.8);
   const phase=Number.isFinite(time)?time:0;
   const fall=pose.fall||pose.dive;
-  coatSkirt.rotation.set(fall?-.16:.02+motion*.075*Math.sin(phase*10),0,
-   (fall?-.12:.022*Math.sin(phase*3))+motion*.060*Math.sin(phase*10+1));
-  for(const {arm,elbow,cuff} of armJoints){
-   endpoint(arm.sleeve,elbow.position);
-   endpoint(arm.fore,cuff.position);
-   elbow.quaternion.copy(arm.sleeve.quaternion);
-   cuff.quaternion.copy(arm.fore.quaternion);
+  coatSkirt.rotation.set(fall?-.13:.01+motion*.06*Math.sin(phase*9),0,
+   (fall?-.1:.018*Math.sin(phase*3))+motion*.045*Math.sin(phase*10+1));
+  for(const {arm,cloth} of armSurfaces){
+   const side=arm.s;
+   // Start at the INNER deltoid, not outside the white coat's shoulder seam.
+   shoulderSocket.set(side*.225,.795,0).applyQuaternion(body.quaternion).add(body.position);
+   endpoint(arm.fore,armPos);
+   cloth.update([shoulderSocket,arm.sleeve.position,arm.fore.position,armPos],
+    [.125,.153,.127,.094],.96);
   }
-  for(const {leg,hip,knee,ankle} of legJoints){
-   hip.position.copy(leg.thigh.position);
-   endpoint(leg.thigh,knee.position);
-   endpoint(leg.calf,ankle.position);
-   knee.quaternion.copy(leg.calf.quaternion);
-   ankle.quaternion.copy(leg.calf.quaternion);
+  for(const {leg,cloth} of pantSurfaces){
+   const side=leg.s;
+   hipSocket.set(side*.165,.10,0).applyQuaternion(body.quaternion).add(body.position);
+   endpoint(leg.calf,legPos);
+   cloth.update([hipSocket,leg.thigh.position,leg.calf.position,legPos],
+    [.18,.184,.147,.116],.93);
   }
  };
  root.userData.caiyisuSync({},0);
@@ -204,6 +259,10 @@ export function applyCaiyisu(rig){
  const thumb=egg(a.hand,face,-(a.s||1)*.061,.067,.013,.019,.047,.023);thumb.rotation.z=(a.s||1)*.48;
  }
  beautifyFace(head,face,shadow,black);
+ // The new geometry is a single deforming sleeve/leg per limb; remove the
+ // previous overlapping lathe segments responsible for rigid elbow/knee seams.
+ for(const a of arms){a.sleeve.clear();a.fore.clear()}
+ for(const l of legs){l.thigh.clear();l.calf.clear()}
  attachJoints(root,torso.parent,arms,legs,tails,white,beige);
  root.userData.orchidOutfit='caiyisu';root.userData.coatSkirt=tails;
 }
