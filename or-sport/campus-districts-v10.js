@@ -17,6 +17,7 @@ export const DISTRICT_INFO={
  skating:{title:"ICE RINK",tag:"12 GATES",meta:"十二道門・計時挑戰",h:10},
  tennis:{title:"TENNIS COURT",tag:"FIRST TO 5",meta:"五分制・AI 回擊",h:13},
  judo:{title:"TATAMI DOJO",tag:"FIRST TO 3",meta:"三分制・AI 防守對戰",h:9},
+ skiing:{title:'ALPINE RESORT',tag:'14 GATES',meta:'800 公尺高山下坡 · 計時賽',h:20},
  curling:{title:"CURLING HOUSE",tag:"4 STONES",meta:"四壺挑戰・蓄力與掃冰",h:10}
 };
 export function buildDistrict(v,K){
@@ -113,7 +114,14 @@ function sky(){E(0,.2,0,15,15,M.white,.65);E(0,.64,0,13.9,13.9,M.dark,.24);for(l
  function judo(){slab(x,y,z,44,37,.65,M.wood,3);B(0,.77,0,22,.18,22,accent);B(0,.89,0,18,.07,18,M.sand);for(let i=-8;i<=8;i+=2){B(i,.95,0,.025,.02,18,M.wood);B(0,.952,i,18,.02,.025,M.wood)}for(const side of [-1,1]){B(side*18,3.7,0,.35,6.5,32,M.wood);for(let i=0;i<7;i++)B(side*17.76,3.8,-13+i*4.4,.1,5.2,3.8,M.clear)}B(0,7,-10,36,.8,13,roof(M.dark));B(0,7.5,-10,38,.35,14,roof(M.white));/* athletes animated by venue life */plaque(5.5,18.1,27);return 9}
  function curling(){slab(x,y,z,44,37,.65,M.white,3);B(0,.85,0,34,.045,29,M.ice);for(let i=0;i<3;i++){const a=-10+i*10;courtLines(x+a,z,y+.90,8,27);for(const [i,r,ma] of [[0,2.7,accent],[1,1.8,M.white],[2,.85,M.red]])E(a,.92+i*.035,-8,r,r,ma,.025);for(let j=0;j<3;j++){E(a-2+j*2,.95,5-j*2,.35,.35,M.dark,.25);B(a-2+j*2,1.10,5-j*2,.35,.1,.12,M.red)}}for(const side of [-1,1]){B(side*19,3,0,1,5,30,M.wall);for(let i=0;i<5;i++)B(side*19,5.7,-12+i*6,3,.35,4.5,accent)}plaque(5.3,18.5,29);return 10}
 
- const builders={volley,golf,bowling,badminton,pickleball,tabletennis,basketball,fencing,rowing,sky,hunting,football,baseball,fishing,skating,tennis,judo,curling};const H=builders[id]();
+ function skiing(){
+ const snow=mat('ski-snow',0xf3faff,.95,0,{side:T.DoubleSide,noEdge:true}),pine=mat('ski-pine',0x355a59),rock=mat('ski-rock',0x82939e);snow.userData.noEdge=true;
+ slab(x,y,z,w,d,.65,M.white,3);const H=(a,c)=>.8+(c+d/2)*.38+Math.max(0,Math.abs(a)-9)*.24;
+ const g=new T.PlaneGeometry(w-2,d-2,20,20);g.rotateX(-Math.PI/2);const q=g.attributes.position;for(let i=0;i<q.count;i++)q.setY(i,H(q.getX(i),q.getZ(i)));g.computeVertexNormals();geometry(g,snow,x,y,z);g.dispose();
+ for(const side of [-1,1]){for(let j=0;j<7;j++){const a=side*(w*.40),c=-d*.40+j*d*.12,h=H(a,c);for(let k=0;k<3;k++){const cone=new T.ConeGeometry(1.3-k*.28,2.2,8);geometry(cone,pine,x+a,y+h+1.1+k*.65,z+c);geometry(cone,snow,x+a,y+h+1.35+k*.65,z+c,.74,.78,.74);cone.dispose()}}for(let j=0;j<5;j++){const c=-d*.39+j*d*.17,a=side*7+Math.sin(j*1.8)*2,h=H(a,c);pole(a,h,c,1.5,j%2?accent:M.red);B(a-side*.35,h+1.2,c,.7,.45,.06,j%2?accent:M.red)}}
+ for(const a of [-6,6]){const c=d*.39;pole(a,H(a,c),c,2.3,accent)}B(0,H(0,d*.39)+2.15,d*.39,12,.5,.4,accent);plaque(3,-d*.50-1,27);return 20;
+ }
+ const builders={volley,golf,bowling,badminton,pickleball,tabletennis,basketball,fencing,rowing,sky,hunting,football,baseball,fishing,skating,tennis,judo,curling,skiing};const H=builders[id]();
  // Bespoke streetscape details per venue. Static, shared geometry.
  if(id==='volley'){for(const side of [-1,1])for(let i=0;i<8;i++){const t=i/7*Math.PI,a=side*(19+Math.sin(t)*2),zz=-11+i*3;B(a,.91,zz,1.15,.13,.75,M.wood);pole(a,.95,zz,.8,M.steel)}for(let i=0;i<7;i++){const a=-9+i*3;B(a,1.28,14,.13,.85,.13,M.steel);B(a,2.0,14,.75,.55,.07,i%2?M.white:accent)}}
  if(id==='golf'){for(let i=0;i<8;i++){const a=-16+i*4,zz=15;B(a,.99,zz,.1,.85,.1,M.steel);B(a,1.43,zz,.55,.28,.06,accent)}for(const a of [-16,16]){B(a,1.05,0,.9,.12,4.5,M.wood);B(a,1.2,0,.09,.24,4.5,M.white)}}
