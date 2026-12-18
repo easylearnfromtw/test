@@ -197,7 +197,6 @@ function attachJoints(root,body,arms,legs,coatSkirt,coatColor,pantsColor){
     [.18,.184,.147,.116],.93);
   }
  };
- root.userData.caiyisuSync({},0);
 }
 
 export function applyCaiyisu(rig){
