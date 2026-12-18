@@ -16,12 +16,13 @@ export const roster=Object.freeze([
  {id:'lebronbron',name:'Le-BronBron',portrait:'lebronbron-portrait.webp'},
  {id:'duduman',name:'嘟嘟Man',portrait:'duduman-portrait.webp'},
  {id:'caiyisu',name:'菜醫酥',portrait:'caiyisu-portrait.svg',isNew:true},
- {id:'hanyueliang',name:'韓月亮',portrait:'hanyueliang-portrait.svg',isNew:true}
+ {id:'hanyueliang',name:'韓月亮',portrait:'hanyueliang-portrait.svg',isNew:true},
+ {id:'zhangshufen',name:'張淑芬',portrait:'zhangshufen-portrait.svg',isNew:true}
 ].map(Object.freeze));
 const ids=new Set(roster.map(x=>x.id));
 const legacy=['orSportKendoCharacter','orSportBasketballCharacter','orGolfCharacter','orSportBowlingCharacter','orSportTTPlayer','ballAvatarV1'];
 let memory='default';
 export function getSelected(){try{const id=localStorage.getItem(KEY);if(ids.has(id))return memory=id;for(const key of legacy){const old=localStorage.getItem(key);if(ids.has(old))return memory=old}}catch{}return memory}
 export function setSelected(id){if(!ids.has(id))return false;memory=id;try{localStorage.setItem(KEY,id)}catch{}window.dispatchEvent(new CustomEvent('orsport-character',{detail:id}));return true}
-export function portrait(id){if(id==='caiyisu'||id==='hanyueliang')return new URL('./'+id+'-portrait.svg',import.meta.url).href;const item=roster.find(x=>x.id===id);if(!item)return '';return new URL('../ball/portraits/'+id+(['banana','xuweini'].includes(id)?'.svg':'.webp'),import.meta.url).href}
+export function portrait(id){if(id==='caiyisu'||id==='hanyueliang'||id==='zhangshufen')return new URL('./'+id+'-portrait.svg',import.meta.url).href;const item=roster.find(x=>x.id===id);if(!item)return '';return new URL('../ball/portraits/'+id+(['banana','xuweini'].includes(id)?'.svg':'.webp'),import.meta.url).href}
 export function opponents(exclude=getSelected()){const pool=roster.filter(x=>x.id!==exclude).map(x=>x.id);for(let i=pool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]]}return pool}
