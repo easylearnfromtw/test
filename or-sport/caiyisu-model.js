@@ -25,14 +25,43 @@ function strand(p,c,points,r){
 }
 
 
-function shell(p,c,rings,opening,depth=1,thickness=.025){
+function softFabricMaterial(color=0xf5f5f5){
+ return new T.MeshStandardMaterial({color,roughness:.985,metalness:0,side:T.DoubleSide,transparent:false});
+}
+function shell(p,c,rings,opening,depth=1,thickness=.019){
+ // Open-front coat mesh with genuinely separate outside/inside layers.
  const key=JSON.stringify([rings,opening,depth,thickness]);
- const geo=cachedGeometry('cloth'+key,()=>{const pos=[],idx=[],N=40,L=rings.length;
- for(let layer=0;layer<2;layer++)for(let j=0;j<L;j++){const [y,rx,rz]=rings[j],gap=opening[j];for(let i=0;i<=N;i++){const a=gap+(Math.PI*2-2*gap)*i/N;const fold=1+.025*Math.cos(a*7+j*.7);pos.push(Math.sin(a)*(rx-layer*thickness)*fold,y,Math.cos(a)*(rz-layer*thickness)*depth*fold)}}
- const stride=N+1,off=L*stride;for(let l=0;l<2;l++)for(let j=0;j<L-1;j++)for(let i=0;i<N;i++){const a=l*off+j*stride+i,b=a+stride;idx.push(a,b,a+1,a+1,b,b+1)}
- for(let j=0;j<L-1;j++)for(const i of [0,N]){const a=j*stride+i,b=a+stride;idx.push(a,a+off,b,b,a+off,b+off)}
- for(const j of [0,L-1])for(let i=0;i<N;i++){const a=j*stride+i;idx.push(a,a+1,a+off,a+1,a+off+1,a+off)}
- const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setIndex(idx);g.computeVertexNormals();return g});return mesh(p,geo,c)
+ const geo=cachedGeometry('softcloth-v5'+key,()=>{
+  const pos=[],uv=[],idx=[],N=56,L=rings.length,stride=N+1,off=L*stride;
+  for(let layer=0;layer<2;layer++)for(let j=0;j<L;j++){
+   const [y,rx,rz]=rings[j],gap=opening[j];
+   for(let i=0;i<=N;i++){
+    const a=gap+(Math.PI*2-2*gap)*i/N;
+    const taper=Math.sin(Math.PI*(i/N)),seam=.007*Math.sin(5*a+j*.7)*taper;
+    const fold=.009*Math.sin(3*a+1.9*j)+.008*Math.sin(7*a-.35*j);
+    const r=1+fold;
+    const radiusX=(rx-layer*thickness)*r+seam;
+    const radiusZ=(rz-layer*thickness)*r;
+    pos.push(Math.sin(a)*radiusX,y,Math.cos(a)*radiusZ*depth);
+    uv.push(i/N,j/(L-1));
+   }
+  }
+  for(let layer=0;layer<2;layer++)for(let j=0;j<L-1;j++)for(let i=0;i<N;i++){
+   const k=layer*off+j*stride+i,l=k+stride;
+   if(layer===0)idx.push(k,l,k+1,k+1,l,l+1);else idx.push(k,k+1,l,k+1,l+1,l);
+  }
+  for(let j=0;j<L-1;j++)for(const i of [0,N]){
+   const k=j*stride+i,l=k+stride;
+   idx.push(k,k+off,l,l,k+off,l+off);
+  }
+  for(const j of [0,L-1])for(let i=0;i<N;i++){
+   const k=j*stride+i;idx.push(k,k+1,k+off,k+1,k+1+off,k+off);
+  }
+  const g=new T.BufferGeometry();
+  g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();
+  return g;
+ });
+ const m=new T.Mesh(geo,softFabricMaterial(c));m.castShadow=true;m.receiveShadow=true;p.add(m);return m;
 }
 
 /* Reference-driven facial proportions: asymmetric cheeks, orbital hollows, jowls and jaw.
@@ -104,60 +133,48 @@ function beautifyFace(head,face,shadow,black){
  * along a curved 4-point skeleton on every pose. The first rings sit INSIDE
  * the torso, avoiding shoulder and hip floating gaps without a rigid shoulder cap.
  */
-function continuousCloth(root,name,sections=48,sides=24){
- const vertices=new Float32Array((sections+1)*(sides+1)*3);
- const indices=[];
- for(let j=0;j<sections;j++)for(let i=0;i<sides;i++){
-  const k=j*(sides+1)+i,n=k+sides+1;
-  indices.push(k,n,k+1,n,n+1,k+1);
+function continuousCloth(root,name,sections=42,sides=24){
+ const positions=new Float32Array((sections+1)*(sides+1)*3),colors=new Float32Array(positions.length);
+ const idx=[];for(let j=0;j<sections;j++)for(let i=0;i<sides;i++){
+  const k=j*(sides+1)+i,n=k+sides+1;idx.push(k,n,k+1,n,n+1,k+1);
  }
- // Close only the sleeve/leg tips: their torso ends are intentionally hidden.
- const geo=new T.BufferGeometry();
- geo.setAttribute('position',new T.BufferAttribute(vertices,3).setUsage(T.DynamicDrawUsage));
- geo.setIndex(indices);
- const colors=new Float32Array(vertices.length);
- const main=new T.Color(0xf4f2ee),crease=new T.Color(0xe7e4dd);
  for(let j=0;j<=sections;j++)for(let i=0;i<=sides;i++){
-  const t=j/sections;
-  const fold=Math.exp(-Math.pow((t-.66)/.11,2));
-  const shade=.10*fold*Math.pow(Math.sin((i/sides)*Math.PI*2+1),2);
-  const c=main.clone().lerp(crease,Math.min(1,shade*3+.07));
-  const k=(j*(sides+1)+i)*3;
-  colors[k]=c.r;colors[k+1]=c.g;colors[k+2]=c.b;
+  const t=j/sections,shade=.04+.11*Math.exp(-Math.pow((t-.65)/.14,2))*Math.pow(Math.sin(i/sides*Math.PI*3),2);
+  const k=(j*(sides+1)+i)*3;colors[k]=1-shade*.85;colors[k+1]=1-shade*.90;colors[k+2]=1-shade;
  }
- geo.setAttribute('color',new T.BufferAttribute(colors,3));
- const mat=new T.MeshStandardMaterial({vertexColors:true,roughness:.91,metalness:0,side:T.DoubleSide});
- const surface=new T.Mesh(geo,mat);
- surface.name=name;surface.castShadow=true;surface.receiveShadow=true;surface.frustumCulled=false;root.add(surface);
- const ref=new T.Vector3(0,0,1),binormal=new T.Vector3(),normal=new T.Vector3(),tangent=new T.Vector3(),p=new T.Vector3();
- const curve=new T.CatmullRomCurve3([new T.Vector3(),new T.Vector3(),new T.Vector3(),new T.Vector3()],false,'centripetal');
- function update(points,radii,depth=1){
-  for(let k=0;k<4;k++)curve.points[k].copy(points[k]);
-  const attribute=geo.attributes.position;
+ const geometry=new T.BufferGeometry();
+ geometry.setAttribute('position',new T.BufferAttribute(positions,3).setUsage(T.DynamicDrawUsage));
+ geometry.setAttribute('color',new T.BufferAttribute(colors,3));geometry.setIndex(idx);
+ const material=new T.MeshStandardMaterial({vertexColors:true,roughness:.98,metalness:0,side:T.DoubleSide});
+ const surface=new T.Mesh(geometry,material);surface.name=name;surface.frustumCulled=false;surface.castShadow=true;surface.receiveShadow=true;root.add(surface);
+ // Segment interpolation avoids Catmull-Rom overshoot through the torso and knees.
+ const axis=new T.Vector3(),a=new T.Vector3(),b=new T.Vector3(),center=new T.Vector3(),
+   normal=new T.Vector3(),binormal=new T.Vector3(),reference=new T.Vector3(0,0,1);
+ function update(points,radii,depth=1,phase=0){
+  const pos=geometry.attributes.position;
   for(let j=0;j<=sections;j++){
-   const t=j/sections;
-   curve.getPoint(t,p);curve.getTangent(Math.min(.99999,Math.max(.00001,t)),tangent);
-   normal.copy(ref).addScaledVector(tangent,-ref.dot(tangent));
-   if(normal.lengthSq()<.0001)normal.set(1,0,0).addScaledVector(tangent,-tangent.x);
-   normal.normalize();binormal.crossVectors(tangent,normal).normalize();
-   const part=Math.min(2,Math.floor(t*3)),f=t*3-part;
-   const smooth=f*f*(3-2*f);
-   let radius=T.MathUtils.lerp(radii[part],radii[part+1],smooth);
-   const elbow=Math.exp(-Math.pow((t-.6667)/.11,2));
+   const t=j/sections,part=Math.min(2,Math.floor(t*3)),f=t*3-part;
+   a.copy(points[part]);b.copy(points[part+1]);center.lerpVectors(a,b,f);
+   axis.subVectors(b,a).normalize();
+   if(axis.lengthSq()<.0001)axis.set(0,-1,0);
+   normal.copy(reference).addScaledVector(axis,-reference.dot(axis));
+   if(normal.lengthSq()<.0001)normal.set(1,0,0).addScaledVector(axis,-axis.x);
+   normal.normalize();binormal.crossVectors(axis,normal).normalize();
+   const blend=f*f*(3-2*f);const radius=T.MathUtils.lerp(radii[part],radii[part+1],blend);
+   const elbow=Math.exp(-Math.pow((t-.666)/.11,2)),cuff=Math.pow(t,5);
    for(let i=0;i<=sides;i++){
-    const a=i/sides*Math.PI*2;
-    const fold=1+.022*elbow*Math.sin(a*3+4*t*10)-.013*elbow;
-    const r=radius*fold;
-    const idx=j*(sides+1)+i;
-    const cx=p.x+normal.x*Math.cos(a)*r*depth+binormal.x*Math.sin(a)*r;
-    const cy=p.y+normal.y*Math.cos(a)*r*depth+binormal.y*Math.sin(a)*r;
-    const cz=p.z+normal.z*Math.cos(a)*r*depth+binormal.z*Math.sin(a)*r;
-    attribute.setXYZ(idx,cx,cy,cz);
+    const theta=i/sides*Math.PI*2;
+    // Fine wrinkles around the bend; no large volume popping or hard tube rims.
+    const wrinkle=1+.012*elbow*Math.sin(theta*5+phase*1.5)-.012*elbow;
+    const taper=1-.012*cuff;
+    const r=radius*wrinkle*taper;
+    const p=center.clone().addScaledVector(normal,r*Math.cos(theta)*depth).addScaledVector(binormal,r*Math.sin(theta));
+    pos.setXYZ(j*(sides+1)+i,p.x,p.y,p.z);
    }
   }
-  attribute.needsUpdate=true;geo.computeVertexNormals();
+  pos.needsUpdate=true;geometry.computeVertexNormals();
  }
- return {surface,update,dispose(){geo.dispose();mat.dispose()}};
+ return {surface,update,dispose(){geometry.dispose();material.dispose()}};
 }
 
 /* Reference-matched coiffure: one natural, swept-back hair mass and overlapping
@@ -281,36 +298,33 @@ function createCaiyisuHair(head){
  }
  return hairRoot;
 }
-function attachJoints(root,body,arms,legs,coatSkirt,coatColor,pantsColor){
- const armSurfaces=arms.map(arm=>({arm,cloth:continuousCloth(root,'Seamless tailored sleeve '+arm.s)}));
- const pantSurfaces=legs.map(leg=>({leg,cloth:continuousCloth(root,'Seamless tailored trouser leg '+leg.s)}));
- const alongY=new T.Vector3(0,1,0);
- const armPos=new T.Vector3(),legPos=new T.Vector3();
- const shoulderSocket=new T.Vector3(),hipSocket=new T.Vector3();
- const endpoint=(segment,out)=>out.copy(alongY).multiplyScalar(segment.scale.y||0).applyQuaternion(segment.quaternion).add(segment.position);
- const all=[...armSurfaces.map(x=>x.cloth),...pantSurfaces.map(x=>x.cloth)];
+function attachJoints(root,body,torso,arms,legs,coatSkirt,coat,coatColor,pantsColor){
+ const armSurfaces=arms.map(arm=>({arm,cloth:continuousCloth(root,'Soft sleeve '+arm.s)}));
+ const pantSurfaces=legs.map(leg=>({leg,cloth:continuousCloth(root,'Soft trouser '+leg.s)}));
+ const axis=new T.Vector3(0,1,0),tip=new T.Vector3(),shoulder=new T.Vector3(),hip=new T.Vector3();
+ const endpoint=(part,out)=>out.copy(axis).multiplyScalar(part.scale.y||0).applyQuaternion(part.quaternion).add(part.position);
  const previousDispose=root.userData.orchidDispose;
- root.userData.orchidDispose=()=>{for(const g of all)g.dispose();previousDispose?.()};
+ const all=[...armSurfaces.map(x=>x.cloth),...pantSurfaces.map(x=>x.cloth)];
+ root.userData.orchidDispose=()=>{all.forEach(x=>x.dispose());previousDispose?.()};
+ // Soft cloth silhouette: delayed shoulder volume and breathing-driven waist folds.
+ const coatBase=coat.scale.clone(),coatSkirtBase=coatSkirt.scale.clone();
  root.userData.caiyisuSync=(pose={},time=0)=>{
   const motion=Math.min(1,Math.hypot(pose.motionX||0,pose.motionZ||0)/3.8);
-  const phase=Number.isFinite(time)?time:0;
-  const fall=pose.fall||pose.dive;
-  coatSkirt.rotation.set(fall?-.13:.01+motion*.06*Math.sin(phase*9),0,
-   (fall?-.1:.018*Math.sin(phase*3))+motion*.045*Math.sin(phase*10+1));
+  const p=Number.isFinite(time)?time:0,fall=!!(pose.fall||pose.dive),breath=Math.sin(p*2.3);
+  coat.scale.set(coatBase.x*(1+.005*breath),coatBase.y,coatBase.z*(1+.008*breath));
+  coatSkirt.scale.set(coatSkirtBase.x*(1+.012*motion*Math.sin(p*8)),coatSkirtBase.y,coatSkirtBase.z*(1+.011*breath));
+  coatSkirt.rotation.set((fall?-.09:0)+.017*Math.sin(p*2)+.045*motion*Math.sin(p*10),0,(fall?-.07:0)+motion*.036*Math.sin(p*9+1));
   for(const {arm,cloth} of armSurfaces){
    const side=arm.s;
-   // Start at the INNER deltoid, not outside the white coat's shoulder seam.
-   shoulderSocket.set(side*.225,.795,0).applyQuaternion(body.quaternion).add(body.position);
-   endpoint(arm.fore,armPos);
-   cloth.update([shoulderSocket,arm.sleeve.position,arm.fore.position,armPos],
-    [.125,.153,.127,.094],.96);
+   shoulder.set(side*.255,.79,0).applyQuaternion(body.quaternion).add(body.position);
+   endpoint(arm.fore,tip);
+   cloth.update([shoulder,arm.sleeve.position,arm.fore.position,tip],[.090,.133,.118,.084],.95,p);
   }
   for(const {leg,cloth} of pantSurfaces){
    const side=leg.s;
-   hipSocket.set(side*.165,.10,0).applyQuaternion(body.quaternion).add(body.position);
-   endpoint(leg.calf,legPos);
-   cloth.update([hipSocket,leg.thigh.position,leg.calf.position,legPos],
-    [.18,.184,.147,.116],.93);
+   hip.set(side*.178,.08,0).applyQuaternion(body.quaternion).add(body.position);
+   endpoint(leg.calf,tip);
+   cloth.update([hip,leg.thigh.position,leg.calf.position,tip],[.157,.178,.142,.110],.94,p);
   }
  };
 }
@@ -324,8 +338,8 @@ export function applyCaiyisu(rig){
  form(torso,blue,[[-.12,.26],[.18,.31],[.47,.30],[.72,.32],[.87,.30],[.96,.13]],.77);
  for(let j=-5;j<=5;j++)strand(torso,white,[[j*.043,.35,.24],[j*.043,.65,.25],[j*.025,.91,.19]],.006);
  const coat=group(torso);coat.name='Independent double-wall lab coat';
- shell(coat,white,[[-.08,.365,.29],[.13,.35,.285],[.40,.345,.28],[.68,.385,.29],[.84,.36,.26],[.96,.145,.14]],[.08,.07,.09,.36,.57,.58]);
- const tails=group(torso,0,.02,0);tails.name='Independent coat skirt';shell(tails,white,[[-.62,.41,.33],[-.43,.39,.31],[-.20,.365,.30],[.02,.355,.29]],[.23,.19,.12,.08]);
+ shell(coat,white,[[-.08,.375,.309],[.13,.368,.307],[.40,.362,.306],[.68,.393,.312],[.84,.364,.282],[.96,.156,.15]],[.11,.10,.11,.34,.57,.58]);
+ const tails=group(torso,0,.02,0);tails.name='Independent coat skirt';shell(tails,white,[[-.62,.425,.355],[-.43,.416,.346],[-.20,.393,.332],[.02,.377,.316]],[.26,.22,.17,.12]);
  for(const k of [-1,1]){
  const lap=box(coat,white,k*.155,.73,.275,.13,.40,.045);lap.rotation.z=k*.40;
  const collar=box(torso,white,k*.076,.91,.225,.12,.13,.025);collar.rotation.z=k*.42;
@@ -376,6 +390,6 @@ export function applyCaiyisu(rig){
  // previous overlapping lathe segments responsible for rigid elbow/knee seams.
  for(const a of arms){a.sleeve.clear();a.fore.clear()}
  for(const l of legs){l.thigh.clear();l.calf.clear()}
- attachJoints(root,torso.parent,arms,legs,tails,white,beige);
+ attachJoints(root,torso.parent,torso,arms,legs,tails,coat,white,beige);
  root.userData.orchidOutfit='caiyisu';root.userData.coatSkirt=tails;
 }
