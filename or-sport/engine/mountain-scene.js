@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {noise, smooth} from './mountain-terrain.js?v=135';
+import {noise, smooth} from './mountain-terrain.js?v=167';
 
 const {sin,cos,abs,min,max,PI} = Math;
 const color = hex => new T.Color(hex);
