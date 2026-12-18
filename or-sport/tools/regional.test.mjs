@@ -1,0 +1,88 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {COURSES} from '../golf-courses.js';
+import {unproject,project} from '../engine/world-sites.js';
+import {makeRegionalTerrain} from '../engine/regional-terrain.js';
+import {findRelief} from '../engine/relief.js';
+import {startShot,stepBall} from '../golf-physics.js';
+
+const regions=COURSES.filter(c=>c.regional);
+const count={ginza:18,heping:6,taipei:4,taroko:34,penghu:26,hongkong:26};
+
+for(const c of regions)test(c.name+' · real scale, routed holes, colliders and greens',()=>{
+  const dir=new URL('../assets/'+(c.tokyo?'tokyo/':'regions/'+c.id+'/'),import.meta.url);
+  const data=JSON.parse(readFileSync(new URL(c.tokyo?'streets.json':'street.json',dir)));
+  const raster=readFileSync(new URL('elevation.bin',dir));
+  data.heights=new Int16Array(raster.buffer,raster.byteOffset,raster.length/2);
+  assert.equal(data.heights.length,(data.nx+1)*(data.nz+1));
+  assert.ok(data.blocks.length>100&&data.roads.length>500);
+  assert.equal(c.holes.length,count[c.id]);
+  const field=makeRegionalTerrain(c,data);
+  let total=0;
+  for(const [i,h] of c.holes.entries()){
+    const [x,z]=h.tee,[a,b]=h.cup;
+    if(i)assert.deepEqual(h.tee,c.holes[i-1].cup);
+    for(const [k,p] of [h.tee,h.cup].entries()){
+      const [lat,lon]=unproject(c,...p);
+      assert.ok(Math.abs(lat-c.route[i][k][0])<1e-6);
+      assert.ok(Math.abs(lon-c.route[i][k][1])<1e-6);
+      assert.ok(Math.abs(p[0])<c.width/2&&Math.abs(p[1])<c.depth/2);
+    }
+    assert.ok(h.path.length>=3&&h.path.length<=9);
+    assert.ok(h.length>Math.hypot(x-a,z-b));
+    assert.equal(field.lie(a,b),'green',h.name);
+    assert.ok(['tee','green'].includes(field.lie(x,z)),h.name);
+    if(c.tokyo)assert.ok(field.blocks.range(x-500,z-500,x+500,z+500).size>0);
+    for(let j=0;j<=125;j++){
+      const [u,v]=h.at(h.length*j/125);
+      assert.ok(!field.outside(i,u,v));
+      assert.ok(Number.isFinite(field.ground(u,v)));
+      assert.notEqual(field.surface(u,v),'water',h.name);
+      if(j>20)assert.notEqual(field.lie(u,v),'roof',h.name);
+    }
+    total+=h.length;
+    const origin={x:a,y:field.solidHeight(a,b+1)+.115,z:b+1};
+    const env={origin,cup:{x:a,z:b},city:field,height:field.solidHeight,support:field.support,surface:field.lie,
+      out:(x,z)=>field.outside(i,x,z),wind:{x:0,z:0},density:1};
+    const putt=startShot(origin,0,.19,'putter','green');
+    while(putt.status==='live')stepBall(putt,1/120,env);
+    assert.equal(putt.status,'hole',h.name);
+    const from={x,y:field.solidHeight(x,z)+.115,z},[tx,tz]=h.at(200);
+    const drive=startShot(from,Math.atan2(tx-x,z-tz),1,'driver');
+    env.origin=from;
+    while(drive.status==='live')stepBall(drive,1/120,env);
+    assert.ok(Number.isFinite(drive.x+drive.y+drive.z));
+    assert.ok(Math.hypot(drive.x-x,drive.z-z)>8,h.name);
+  }
+  if(c.tokyo){
+    assert.ok(total>18000);
+    const [x,z]=project(c,35.6595,139.7005),[u,v]=project(c,35.7295,139.7109);
+    assert.ok(Math.hypot(x-u,z-v)>7700&&Math.hypot(x-u,z-v)<7900);
+  }
+  const [x,z]=c.holes[0].tee;
+  const rise=field.solidHeight(x,z)-field.ground(x,z);
+  if(c.id==='taipei')assert.ok(rise>368&&rise<371);
+  if(c.id==='hongkong')assert.ok(rise>14&&rise<18);
+  for(const {x0,z0,n,values,step,stepZ} of field.tiles){
+    for(let j=0;j<=n;j++){
+      for(const [a,b] of [[0,j],[n,j],[j,0],[j,n]]){
+        const y=field.ground(x0+a*step,z0+b*stepZ);
+        assert.ok(Math.abs(values[b*(n+1)+a]-y)<.0004,'seam at '+[x0,z0,a,b]);
+      }
+    }
+  }
+});
+
+test('OB records the crossing. Relief is legal, no closer and never on a roof',()=>{
+  const origin={x:-.21,y:2,z:0};
+  const env={origin,cup:{x:120,z:0},height:()=>0,surface:(x,z)=>x>-3?'roof':'fairway',
+    wind:{x:0,z:0},density:1,out:(x,z)=>x>0};
+  const s=startShot(origin,Math.PI/2,1,'driver');
+  assert.equal(stepBall(s,1/120,env),'ob');
+  assert.ok(Math.abs(s.crossing.x)<.001);
+  const drop=findRelief(env,s.crossing);
+  assert.ok(drop.x<=-3&&drop.penalty===2&&drop.distance>=120);
+  assert.equal(findRelief(env,s.crossing,true).penalty,1);
+  assert.equal(findRelief({...env,surface:()=> 'water'},s.crossing),null);
+});

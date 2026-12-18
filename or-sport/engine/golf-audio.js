@@ -1,5 +1,5 @@
 import {mountBowlingDisc as mountDisc} from '../bowling-disc.js?v=19';
-import {createAmbience} from './realism.js?v=140';
+import {createAmbience} from './realism.js?v=180';
 
 // Existing Citymus recordings. Credits and CC0 sources in dance music/sources.json.
 const tracks=[
@@ -14,7 +14,7 @@ const tracks=[
   [99,'soirée.','oji','Crooner',101.33],
   [57,'Make Funk','HoliznaCC0','Sport',99.38]
 ].map(([id,title,artist,genre,bpm])=>({id,title,artist,genre,bpm}));
-const opening={maldives:70,central:61,alps:98,heping:44,ginza:99};
+const opening={maldives:70,central:61,alps:98,heping:44,ginza:99,taipei:57,taroko:74,penghu:42,hongkong:66};
 const get=(key,defaultValue)=>{try{return localStorage.getItem(key)??defaultValue}catch{return defaultValue}};
 const save=(key,value)=>{try{localStorage.setItem(key,String(value))}catch{}};
 const byId=id=>document.getElementById(id);

@@ -294,7 +294,16 @@ html:has(#game:not([hidden])),body:has(#game:not([hidden])){overflow:hidden;over
 #lobby .tourStart strong{font-size:clamp(22px,4vw,32px);letter-spacing:-.035em}
 #lobby #courses{counter-reset:dest;grid-template-columns:repeat(6,minmax(0,1fr));gap:13px}
 #lobby .course{counter-increment:dest;position:relative;grid-column:span 2;min-height:245px;padding:21px 52px 21px 20px;border-radius:20px;box-shadow:0 8px 24px #0003;border:1px solid #cddcd337;background:linear-gradient(145deg,var(--tone),#142b30);transition:transform .22s ease,border-color .22s ease,box-shadow .22s ease;text-align:left}
-#lobby .course:nth-child(-n+2){grid-column:span 3;min-height:300px}
+@media(min-width:681px) and (min-height:501px){
+  #lobby .course{grid-column:span 2;min-height:clamp(250px,26vw,320px)}
+  #lobby .course:nth-child(n){grid-column:span 2}
+}
+@media(min-width:681px) and (max-width:860px) and (min-height:501px){
+  #lobby .course:nth-child(n){grid-column:span 3}
+  #lobby .course:last-child{grid-column:span 6;min-height:285px}
+  #lobby .course:last-child img{object-position:center 22%}
+  #lobby .course:last-child p{max-width:32ch}
+}
 #lobby .course img{object-position:50% 45%;transition:transform .55s cubic-bezier(.2,.7,.2,1);opacity:1}
 #lobby .course:after{background:linear-gradient(0deg,#081e23f5 0%,#0b2429ac 30%,#0e292936 63%,#061d2945 100%)}
 #lobby .course:before{content:"↗";position:absolute;right:15px;bottom:19px;width:33px;height:33px;border-radius:50%;display:grid;place-items:center;border:1px solid #f1f7e87d;background:#122c326b;color:#f4f7e6;font-size:18px;z-index:1;transition:background .2s,color .2s}
@@ -338,3 +347,10 @@ html:has(#game:not([hidden])),body:has(#game:not([hidden])){overflow:hidden;over
 @media(orientation:landscape) and (max-height:540px){.golfDestinationLoading{align-items:center;justify-content:flex-end;padding:42px max(18px,env(safe-area-inset-right)) 12px max(18px,env(safe-area-inset-left))}.golfDestinationLoading .mapLoadCard{width:min(53%,490px);padding:14px 18px;border-radius:17px}.golfLoadBackdrop img{object-position:35% center}.golfLoadBackdrop:after{background:linear-gradient(90deg,#1028300a,#0b222b90 46%,#081b20ea),linear-gradient(0deg,#081b207d,transparent 70%)}.golfDestinationLoading .mapLoadVenue{font-size:clamp(26px,5vw,38px)}.golfDestinationLoading .mapLoadMeta{font-size:9px;margin:4px 0 6px}.golfLoadFacts{margin-bottom:9px}.golfLoadFacts span{padding:3px 6px;font-size:9px}.golfDestinationLoading .mapLoadPercent{font-size:23px}.golfDestinationLoading .mapLoadRows{gap:0 9px}.golfDestinationLoading .mapLoadRows>div{min-height:21px;font-size:9px;gap:4px}.golfDestinationLoading .mapLoadRows b{font-size:9px}.golfDestinationLoading .mapLoadDetail{font-size:10px;min-height:14px;margin:6px 0}.golfDestinationLoading .mapLoadFoot{margin-top:5px;font-size:8px}.golfLoadEyebrow{font-size:9px;margin-bottom:4px}}
 @media(orientation:landscape) and (max-height:350px){.golfDestinationLoading{align-items:flex-start}.golfDestinationLoading .mapLoadCard{width:min(62%,500px)}}
 @media(prefers-reduced-motion:reduce){#lobby .course,#lobby .course img,#lobby .course:before,.golfLoadBackdrop img,.golfDestinationLoading .mapLoadCard{transition:none;animation:none}}
+
+#relief {width:min(340px,90vw);padding:24px;border:1px solid #acc8bb47;border-radius:20px;background:#12292b;color:#eef8f0;box-shadow:0 18px 80px #03191ccc}
+#relief::backdrop {background:#00171f80;backdrop-filter:blur(5px)}
+#relief h2 {margin:0;font-size:22px}
+#relief p {line-height:1.75;color:#c3d6cf}
+#relief button {width:100%;padding:13px;margin-top:8px;font-weight:700;background:#294349;color:#eaf2eb;border-radius:12px}
+#relief #reliefReplay {background:#d6efac;color:#142e24}

@@ -1,15 +1,15 @@
 
-import {COURSES} from './golf-courses.js?v=132';
+import {COURSES} from './golf-courses.js?v=180';
 import {WORLD_SHAPES} from './golf-world-shapes.js?v=2';
 const NS='http://www.w3.org/2000/svg';
 
 const regions=[
- {id:'TWN',name:'台灣',en:'TAIWAN',lon:120.95,lat:23.7,ids:['central','heping'],planned:[['台北','台北車站－龍山寺'],['花蓮','場地細節待定']]},
+ {id:'TWN',name:'台灣',en:'TAIWAN',lon:120.95,lat:23.7,ids:['central','heping','taipei','taroko','penghu'],planned:[]},
  {id:'JPN',name:'日本',en:'JAPAN',lon:138,lat:36,ids:['ginza'],planned:[['京都・大阪','京都－大阪']]},
  {id:'CHE',name:'瑞士',en:'SWITZERLAND',lon:8.1,lat:46.8,ids:['alps']},
  {id:'MDV',name:'馬爾地夫',en:'MALDIVES',lon:73.2,lat:5.8,ids:['maldives']},
  {id:'CHN',name:'中國',en:'CHINA',lon:104,lat:35,ids:[],planned:[['北京','萬里長城、北京故宮'],['南京','總統府'],['上海','中環－靜安寺']]},
- {id:'HKG',name:'香港',en:'HONG KONG',lon:114.16,lat:22.32,ids:[]},
+ {id:'HKG',name:'香港',en:'HONG KONG',lon:114.16,lat:22.32,ids:['hongkong']},
  {id:'FRA',name:'法國',en:'FRANCE',lon:2.35,lat:48.86,ids:[],planned:[['巴黎','羅浮宮、凱旋門']]},
  {id:'ITA',name:'義大利',en:'ITALY',lon:12.49,lat:41.89,ids:[],planned:[['羅馬','羅馬競技場']]},
  {id:'GBR',name:'英國',en:'UNITED KINGDOM',lon:-0.12,lat:51.5,ids:[],planned:[['倫敦','英國大笨鐘']]},
@@ -75,8 +75,8 @@ function mount(){
  function select(id){
   if(id&&id!=='OTHER'&&state(id)==='closed')return;
   chosen=id;globe?.select(id);const r=byId.get(id),n=id==='OTHER'?other.length:counts.get(id)||0;
-  root.hidden=!id||!n;root.classList.toggle('gm-single',n===1);
-  for(const c of cards)c.hidden=c.dataset.golfRegion!==id;
+  root.hidden=!!id&&!n;root.classList.toggle('gm-single',n===1);
+  for(const c of cards)c.hidden=!!id&&c.dataset.golfRegion!==id;
   for(const [key,b] of buttons)b.setAttribute('aria-pressed',String(key===id));
   for(const node of clickable)node.setAttribute('aria-pressed',String(node.dataset.region===id));
   const plans=r?.planned||[];name.textContent=id?(r?.name||'其他地區')+' · '+(r?regionText(r):n+' 座球場'):'請選擇地區';

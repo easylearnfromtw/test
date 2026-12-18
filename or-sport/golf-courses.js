@@ -1,4 +1,4 @@
-import {expandCourse} from './engine/world-sites.js?v=140';
+import {expandCourse} from './engine/world-sites.js?v=180';
 export const COURSES=[
   {
     "id": "maldives",
@@ -447,5 +447,9 @@ export const COURSES=[
         6
       ]
     ]
-  }
+  },
+  {id:'taipei',color:0x5b969e,tag:'都市／高樓',temp:26,wind:[2,7],weather:['sun','cloud','sunset','night']},
+  {id:'taroko',color:0x66856c,tag:'高山／峽谷',temp:15,wind:[3,11],weather:['sun','mist','cloud','wind','sunset']},
+  {id:'penghu',color:0x228eb2,tag:'島嶼／跨海橋',temp:27,wind:[5,13],weather:['sun','wind','cloud','sunset']},
+  {id:'hongkong',color:0x408080,tag:'山海／都會',temp:25,wind:[3,9],weather:['sun','cloud','wind','sunset','night']}
 ].map(expandCourse);

@@ -55,7 +55,7 @@ function checkSeams({tiles,ground}){
   }
 }
 
-for(const original of COURSES){
+for(const original of COURSES.filter(c=>!c.regional)){
   if(['central','alps'].includes(original.id)){
     for(const mobile of [false,true])test(original.id+(mobile?' mobile':' desktop'),()=>{
       const course=mountainCourse(original),world=makeMountainSurface(course,mobile);

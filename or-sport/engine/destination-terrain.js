@@ -8,11 +8,14 @@ const inOval=(x,z,[a,b,w,d])=>hypot((x-a)/w,(z-b)/d)<1;
 
 const settings={
   maldives:{description:'珊瑚淺灘 · 白沙環礁 · 水上別墅',weather:['sun','wind','sunset','cloud','rain']},
-  heping:{description:'海蝕石林 · 岬角燈塔 · 彩色漁港',weather:['sun','wind','sunset','cloud','mist','rain']},
-  ginza:{description:'銀座・澀谷・池袋・新宿・台場等 18 洞',weather:['sunset','sun','night','rain']}
 };
 
 export function dressCourse(c){
+  if(c.regional){
+    const water={heping:0x27798a,taipei:0x529493,taroko:0x387e94,penghu:0x1ca6a9,hongkong:0x277986,ginza:0x46788a};
+    return {...c,designed:true,water:water[c.id],waterLevel:0,sky:0x99cbe4,
+      weather:c.tokyo?['sun','sunset','night','cloud']:c.weather};
+  }
   const settingsForCourse=settings[c.id];
   if(!settingsForCourse)return c;
   return {...c,...settingsForCourse,designed:true};

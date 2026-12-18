@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {surfaceWeights} from './realism.js?v=180';
 import {noise, smooth} from './mountain-terrain.js?v=167';
 
 const {sin,cos,abs,min,max,PI} = Math;
@@ -20,6 +21,23 @@ function tint(c,s,x,y,z,n) {
     paint.setHex(turf[s]);
     const stripe=0;
     return paint.multiplyScalar(.91+.05*fleck+stripe+cloud*.17);
+  }
+  if(c.regional){
+    if(c.id==='taroko'){
+      const patch=noise(x/53,z/46)+.52*noise(x/15,z/25)+.21*fleck;
+      const face=smooth(.11,.38,1-n.y+patch*.091);
+      const crest=smooth(2470,3100,y+patch*192);
+      const strata=sin(y*.21+z*.071+x*.035+patch*.65);
+      paint.copy(fir).lerp(fern,.32+.25*patch+(s==='rough'?.29:0)).lerp(moss,crest);
+      paint.lerp(granite,face).lerp(shale,face*(.43+.31*strata));
+      paint.lerp(ice,.107*face*smooth(.13,.95,strata));
+      return paint.multiplyScalar((.93+.26*cloud+.13*patch+.11*fleck)*(.76+.24*n.y));
+    }
+    const urban=c.tokyo||c.id==='taipei';
+    const base=s==='rock'?0x96918a:s==='deck'||s==='street'?0x777b80:
+      urban?0x858f79:s==='jungle'?0x315f45:s==='deepRough'?0x51733f:
+      c.id==='penghu'?0x9da553:y>2700?0x96a257:0x719349;
+    return paint.setHex(base).multiplyScalar(.92+.26*cloud+.1*fleck);
   }
   const alpine=c.id==='alps';
   const canyon=alpine?0:smooth(865,1580,x+cloud*132+fleck*22);
@@ -48,9 +66,14 @@ function tint(c,s,x,y,z,n) {
 // long-range colour variation in metres (the close-up textures mip out).
 export function dressMountainMaterial(material,course) {
   const base=material.onBeforeCompile;
-  material.customProgramCacheKey=()=> 'or-mountain-140-'+course.id;
+  material.customProgramCacheKey=()=> 'or-mountain-180-'+course.id;
   material.onBeforeCompile=function(shader,renderer){
     base.call(this,shader,renderer);
+    if(course.id==='taroko'){
+      shader.vertexShader='attribute float orBank; varying float vBank;\n'+shader.vertexShader.replace(
+        '#include <begin_vertex>', '#include <begin_vertex>\nvBank=orBank;');
+      shader.fragmentShader='varying float vBank;\n'+shader.fragmentShader;
+    }
     shader.vertexShader='varying vec3 vRangePos;\n'+shader.vertexShader.replace(
       '#include <begin_vertex>', '#include <begin_vertex>\nvRangePos=position;');
     shader.fragmentShader='varying vec3 vRangePos;\n'+shader.fragmentShader.replace('#include <color_fragment>',`
@@ -71,6 +94,21 @@ export function dressMountainMaterial(material,course) {
       float detailR=(mountainRock-.25)*1.65+(gritR-.25)*.78+(field-.12)*.95;
       diffuseColor.rgb*=1.+stoneMask*clamp(detailR,-.39,.42);
       diffuseColor.rgb *= 1.+gravel*(.14+redCliff)*stripes*ridge;
+      ${course.id==='taroko'?`
+        // Marble bars, pale rapids and the deeper jade channel. vBank=0
+        // is the same interpolated boundary used by the water rule.
+        if(vBank> -9.){
+          float widthR=max(.12,.48*fwidth(vBank));
+          float shoreR=smoothstep(-9.,-1.,vBank+2.*gritR);
+          float wetR=smoothstep(-widthR,widthR,vBank);
+          float phaseR=pR.x*.88+pR.z*.25+2.2*sin(pR.z*.97)-orGrassPhase;
+          float flowR=sin(phaseR+gritR*8.)*.23+sin(phaseR*.27+field*6.)*.27;
+          vec3 channelR=mix(vec3(.088,.39,.337),vec3(.013,.147,.164),smoothstep(.3,11.,vBank));
+          channelR+=vec3(.23,.36,.31)*max(0.,flowR+.3)*(1.-smoothstep(0.,15.,vBank));
+          diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.38,.36,.315)*(.74+gritR),shoreR);
+          diffuseColor.rgb=mix(diffuseColor.rgb,channelR,wetR);
+        }
+      `:''}
     `);
   };
 }
@@ -88,16 +126,22 @@ export function makeMountainGround(c,world,stage) {
   const meshes=[];
   for(const tiles of batches.values()){
     const nv=tiles.reduce((sum,t)=>sum+(t.n+1)**2,0),ni=tiles.reduce((sum,t)=>sum+6*t.n*t.n,0);
+    const orSurface=new Float32Array(nv*3),orGrassMask=new Float32Array(nv);
+    const bank=c.id==='taroko'?new Float32Array(nv):null;
     const pos=new Float32Array(nv*3),norm=new Float32Array(nv*3),rgb=new Float32Array(nv*3),
       uv=new Float32Array(nv*2),idx=nv>65535?new Uint32Array(ni):new Uint16Array(ni);
     let v=0,k=0;
-    for(const {n,x0,z0,step,values} of tiles){
+    for(const {n,x0,z0,step,stepZ=step,values,banks} of tiles){
       for(let j=0;j<=n;j++)for(let i=0;i<=n;i++,v++){
-        const x=x0+i*step,z=z0+j*step,m=j*(n+1)+i,y=values[m];
+        const x=x0+i*step,z=z0+j*stepZ,m=j*(n+1)+i,y=values[m];
         const dx=i>0&&i<n?values[m-1]-values[m+1]:world.ground(x-step,z)-world.ground(x+step,z);
-        const dz=j>0&&j<n?values[m-n-1]-values[m+n+1]:world.ground(x,z-step)-world.ground(x,z+step);
-        normal.set(dx,2*step,dz).normalize().toArray(norm,3*v);
-        tint(c,world.surface(x,z,y),x,y,z,normal).toArray(rgb,3*v);
+        const dz=j>0&&j<n?values[m-n-1]-values[m+n+1]:world.ground(x,z-stepZ)-world.ground(x,z+stepZ);
+        normal.set(dx,2*step,dz*step/stepZ).normalize().toArray(norm,3*v);
+        if(bank)bank[v]=banks[m];
+        const lie=world.surface(x,z,y);
+        orSurface.set(surfaceWeights(lie),3*v);
+        orGrassMask[v]=({jungle:1,deepRough:1,rough:1,fairway:.78,tee:.52,green:.32})[lie]??0;
+        tint(c,lie,x,y,z,normal).toArray(rgb,3*v);
         pos[3*v]=x;pos[3*v+1]=y;pos[3*v+2]=z;
         uv[2*v]=x/c.width;uv[2*v+1]=-z/c.depth;
         if(i<n&&j<n){
@@ -109,6 +153,9 @@ export function makeMountainGround(c,world,stage) {
     const g=new T.BufferGeometry();
     for(const [name,buf] of Object.entries({position:pos,normal:norm,color:rgb,uv}))
       g.setAttribute(name,new T.BufferAttribute(buf,buf===uv?2:3));
+    if(bank)g.setAttribute('orBank',new T.BufferAttribute(bank,1));
+    g.setAttribute('orSurface',new T.BufferAttribute(orSurface,3));
+    g.setAttribute('orGrassMask',new T.BufferAttribute(orGrassMask,1));
     g.setIndex(new T.BufferAttribute(idx,1));
     g.parameters={width:c.width,height:c.depth};
     const mesh=new T.Mesh(g,material);

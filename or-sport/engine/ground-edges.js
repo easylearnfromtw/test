@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {CUP_RADIUS} from '../golf-physics.js?v=140';
+import {CUP_RADIUS} from '../golf-physics.js?v=180';
 
 // Evaluate the course shapes in metres per pixel. A coarse terrain triangle
 // can span a whole bunker on mobile, so interpolation alone loses its edge.
@@ -10,13 +10,22 @@ export function groundEdges(course,terrain){
   terrain.userData.setPin=(h)=>{
     cup.set(...h.cup);
     target.set(...h.tee,...h.cup);
-    if(street)h.traps.forEach((q,i)=>uniforms.orTraps.value[i].set(...q));
+    if(street){
+      uniforms.orWidth.value=h.width;
+      uniforms.orBridge.value=Number(h.bridge);
+      for(let i=0;i<8;i++)uniforms.orLegs.value[i].set(...(h.path[i]||h.cup),...(h.path[i+1]||h.cup));
+      for(let i=0;i<5;i++)uniforms.orTraps.value[i].set(...(h.traps[i]||[1e5,1e5,1,1]));
+    }
   };
   const uniforms={orPin:{value:cup},orLine:{value:target}};
   if(street){
+    uniforms.orWidth={value:14};uniforms.orBridge={value:0};
+    uniforms.orLegs={value:Array.from({length:8},()=>new T.Vector4())};
     uniforms.orTraps={value:Array.from({length:5},()=>new T.Vector4())};
     uniforms.orPavement={value:street.road};
     uniforms.orWindow={value:street.window};
+    uniforms.orCloseRoad={value:street.detail};
+    uniforms.orCloseBounds={value:street.near};
   }else{
     uniforms.orGreen={value:course.greens.map(q=>new T.Vector4(...q))};
     uniforms.orBunker={value:course.sand.map(q=>new T.Vector4(...q))};
@@ -27,27 +36,36 @@ export function groundEdges(course,terrain){
     varying float orElevation;
     uniform vec2 orPin;
     uniform vec4 orLine;
-    ${street?'uniform sampler2D orPavement; uniform vec4 orWindow,orTraps[5];':
+    ${street?'uniform sampler2D orPavement,orCloseRoad; uniform vec4 orCloseBounds,orWindow,orTraps[5],orLegs[8]; uniform float orWidth,orBridge;':
       'uniform vec4 orGreen[3],orLane[3],orBunker['+course.sand.length+']; uniform vec3 orBend;'}
     float ovalMargin(vec2 p,vec4 q){
       return (length((p-q.xy)/q.zw)-1.)*min(q.z,q.w);
     }
     float routeMargin(vec2 p,vec4 l){
       vec2 a=p-l.xy, u=l.zw-l.xy;
-      return length(a-u*clamp(dot(a,u)/dot(u,u),0.,1.));
+      return length(a-u*clamp(dot(a,u)/max(.001,dot(u,u)),0.,1.));
     }
     float edgeCover(float d,float w){return 1.-smoothstep(-w,w,d);}
   `;
   const layout=street?`
     vec2 roadUV=(gpw-orWindow.xy)/orWindow.zw;
-    vec3 asphalt=texture2D(orPavement,vec2(roadUV.x,1.-roadUV.y)).rgb;
+    vec4 asphalt=texture2D(orPavement,vec2(roadUV.x,1.-roadUV.y));
+    vec2 localUV=(gpw-orCloseBounds.xy)/orCloseBounds.zw;
+    float nearMask=1.-smoothstep(.37,.48,max(abs(localUV.x-.5),abs(localUV.y-.5)));
+    vec4 closeRoad=texture2D(orCloseRoad,vec2(localUV.x,1.-localUV.y));
+    asphalt=mix(asphalt,closeRoad,nearMask);
+    asphalt.rgb*=1.+.12*fibre;
     float outside=max(abs(roadUV.x-.5),abs(roadUV.y-.5));
-    groundColor=mix(asphalt,vec3(.21,.235,.25),smoothstep(.46,.5,outside));
-    orWeights=vec3(0.,1.,1.);
-    orWindMask=0.;
-    greenD=ovalMargin(gpw,vec4(orLine.zw,12.,10.));
-    teeD=length(gpw-orLine.xy)-6.;
-    laneD=routeMargin(gpw,orLine)-12.;
+    float pavement=asphalt.a*(1.-smoothstep(.46,.5,outside));
+    pavement*=smoothstep(.6,1.8,orElevation);
+    float bankWet=1.-smoothstep(.07,1.65,orElevation+.22*fibre);
+    groundColor=mix(groundColor,groundColor*vec3(.51,.65,.69),bankWet);
+    groundColor=mix(groundColor,asphalt.rgb,pavement);
+    orWeights=mix(orWeights,vec3(0.,1.,1.),pavement);
+    orWindMask*=1.-pavement;
+    greenD=length(gpw-orLine.zw)-13.;
+    teeD=length(gpw-orLine.xy)-7.;
+    for(int i=0;i<8;i++)laneD=min(laneD,routeMargin(gpw,orLegs[i])-orWidth);
     for(int i=0;i<5;i++)sandD=min(sandD,ovalMargin(gpw,orTraps[i]));
   `:`
     for(int i=0;i<3;i++){
@@ -81,25 +99,19 @@ export function groundEdges(course,terrain){
     vec3 orWeights=vOrSurface;
     float orWindMask=vOrGrassMask;
     ${layout}
-    float shade=.96+.04*sin(gpw.x*.19+gpw.y*.13)+.045*fibre;
+    float shade=.935+.04*sin(gpw.x*.19+gpw.y*.13)+.085*fibre;
     float lane=edgeCover(laneD+fibre*.12,pixel+.42);
     float cut=edgeCover(laneD-1.8+fibre*.24,pixel+.72);
     float stripe=.052*sin(gpw.y*.58+gpw.x*.15)*(1.-smoothstep(.5,2.,pixel));
     ${street?`
-      float along=dot(gpw-orLine.xy,normalize(orLine.zw-orLine.xy));
-      float lengthT=length(orLine.zw-orLine.xy);
-      float crossT=mod(along-54.,113.);
-      float crossing=step(54.,along)*step(along-crossT,lengthT-38.)*step(crossT,5.);
-      float across=abs(dot(gpw-orLine.xy,normalize(vec2(orLine.y-orLine.w,orLine.z-orLine.x))));
-      float curb=edgeCover(abs(laneD-1.72)-1.68,pixel+.05);
-      float paintLine=edgeCover(abs(laneD-.35)-.105,pixel+.015);
-      float dash=edgeCover(abs(laneD-2.47)-.12,pixel)*smoothstep(.0,.18,sin(along*.7));
-      groundColor=mix(groundColor,vec3(.075,.087,.104),curb);
-      groundColor+=vec3(.6,.54,.35)*(paintLine+dash);
-      groundColor=mix(groundColor,vec3(.158,.269,.102)*(shade+stripe),lane*.78);
-      float white=edgeCover(abs(fract(across*.47)-.5)-.24,pixel*.47);
-      groundColor=mix(groundColor,mix(vec3(.082,.093,.114),vec3(.69,.70,.66),white),crossing*lane);
-      lane*=1.-crossing;
+      ${course.tokyo?`
+        float plaza=1.-smoothstep(22.5,23.,length(gpw-vec2(${course.holes[0].tee.join(',')})));
+        lane*=1.-plaza;cut*=1.-plaza;
+      `:''}
+      vec3 cutGrass=vec3(.145,.306,.062)*(shade+stripe);
+      vec3 deck=vec3(.13,.14,.156)+vec3(.55,.45,.25)*edgeCover(abs(laneD+1.)-.14,pixel);
+      groundColor=mix(groundColor,vec3(.102,.204,.057)*shade,cut*(1.-orBridge)*.73);
+      groundColor=mix(groundColor,mix(cutGrass,deck,orBridge),lane);
     `:`
       groundColor=mix(groundColor,vec3(.116,.223,.047)*shade,cut*.78*dryLand);
       groundColor=mix(groundColor,vec3(.187,.338,.060)*(shade+stripe),lane*dryLand);
@@ -110,6 +122,7 @@ export function groundEdges(course,terrain){
     vec3 sand=mix(vec3(.57,.361,.158),vec3(.91,.712,.407),smoothstep(0.,1.3,-sandD));
     groundColor=mix(groundColor,sand*(shade+.105*fibre),lip);
     float tee=edgeCover(teeD,pixel+.21);
+    ${course.tokyo?`tee*=1.-plaza*(1.-edgeCover(teeD+1.,pixel+.11));`:''}
     groundColor=mix(groundColor,vec3(.198,.37,.103)*(shade+.044*sin(gpw.x*2.)),tee);
     float apron=edgeCover(greenD-1.18+fibre*.07,pixel+.28);
     float green=edgeCover(greenD,pixel+.105);

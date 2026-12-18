@@ -1,0 +1,450 @@
+import {coastSampler,riverSampler} from './hydrography.js?v=180';
+import {bridgeRise,makeBridge} from './bridge.js?v=180';
+import {makeBuddha} from './buddha.js?v=180';
+import {sculptCollider} from './sculpt-collision.js?v=180';
+import {addLandmarks} from './regional-landmarks.js?v=180';
+import {noise, smooth} from './mountain-terrain.js?v=167';
+import {spatialGrid, polygonBounds, segmentDistance, traceWalls, inside, hash} from './tokyo-field.js?v=180';
+
+const {abs, floor, round, min, max, hypot} = Math;
+const mix = (a,b,t) => a+(b-a)*t;
+const clamp = (x,lo,hi) => min(hi,max(lo,x));
+const sea = 0;
+const tileSize = 500;
+const ellipse = (x,z,q) => hypot((x-q[0])/q[2],(z-q[1])/q[3]);
+
+export async function loadRegion(id) {
+  const folder = new URL(id==='ginza'?'../assets/tokyo/':'../assets/regions/'+id+'/',import.meta.url);
+  const [geometry,dem] = await Promise.all([id==='ginza'?'streets.json':'street.json','elevation.bin'].map(async file => {
+    const response = await fetch(new URL(file+'?v=180',folder));
+    if(!response.ok)throw new Error(file+' HTTP '+response.status);
+    return file.endsWith('.json')?response.json():response.arrayBuffer();
+  }));
+  const heights = new Int16Array(dem);
+  if(heights.length !== (geometry.nx+1)*(geometry.nz+1))throw new Error('Unexpected elevation raster size');
+  return {...geometry,heights};
+}
+
+export function makeRegionalTerrain(course,data) {
+  const {width,depth,holes,id}=course, {heights,nx,nz}=data;
+  const left=-width/2, top=-depth/2;
+  const [harbourX,harbourZ]=holes.at(-1)?.cup||[];
+  const mountain=id==='taroko';
+  const city=course.tokyo||id==='taipei';
+  const coast=!city;
+  const shoreline=data.coast?coastSampler(data.coast):null;
+  const channel=data.river?riverSampler(data.river):null;
+  const parks=spatialGrid(150),roadIndex=spatialGrid(128), playing=spatialGrid(250), water=spatialGrid(150), blocks=spatialGrid(48);
+
+  function elevation(x,z){
+    const sx=clamp((x-left)/width,0,1)*nx, sz=clamp((z-top)/depth,0,1)*nz;
+    const i=min(nx-1,floor(sx)),j=min(nz-1,floor(sz)),k=j*(nx+1)+i;
+    const raw=mix(mix(heights[k],heights[k+1],sx-i),mix(heights[k+nx+1],heights[k+nx+2],sx-i),sz-j)*.25;
+    // Correct the 45 m raster near seawalls. Urban DEMs include roof returns
+    // where the promenade is only a few metres above high tide.
+    if(id==='hongkong'){
+      const d=x-harbourX,shore=z-harbourZ-27+.053*d+4*Math.sin(d/128);
+      const blend=(1-smooth(470,760,abs(d)))*smooth(-165,-30,shore)*(1-smooth(500,680,shore));
+      if(blend>0)return mix(raw,mix(4,-1.5,smooth(-6,5,shore)),blend);
+    }
+    return raw;
+  }
+  for(const p of data.parks||[])parks.add({...polygonBounds(p),p});
+  for(const p of data.water)water.add({...polygonBounds(p),p});
+  for(const p of data.roads){
+    const b=polygonBounds(p,1),pad=p[0]/2+3;
+    roadIndex.add({p,x0:b.x0-pad,z0:b.z0-pad,x1:b.x1+pad,z1:b.z1+pad});
+  }
+  function roadDistance(x,z){
+    let d=Infinity;
+    for(const {p} of roadIndex.near(x,z))for(let i=1;i<p.length-2;i+=2)
+      d=min(d,segmentDistance(x,z,p[i],p[i+1],p[i+2],p[i+3])-p[0]*.5);
+    return d;
+  }
+  // Route legs follow mapped streets where possible. On a mountain or a
+  // headland the designer's control points instead skirt the ridge or shore.
+  const lanes=[];
+  const padIndex=spatialGrid(64);
+  for(const [i,h] of holes.entries()){
+    const [a,b]=h.tee,[x,z]=h.cup,dx=x-a,dz=z-b,L=hypot(dx,dz);
+    const bridge=!!course.route[i][4],side=(i%2?1:-1);
+    const edge=(u,k)=>[a+dx*u+dz/L*k,b+dz*u-dx/L*k];
+    let bends=data.bends?.[i]||[];
+    if(!bends.length){
+      const reach=min(104,L*(mountain?.14:.104))*side;
+      const turns=bridge?[[.55,reach*.19]]:i%3===0?[[.3,.91*reach],[.66,-reach*.64]]:
+        i%3===1?[[.4,reach],[.65,reach*.82]]:[[.22,-reach*.58],[.69,reach]];
+      bends=turns.map(q=>edge(...q));
+    }
+    h.path=[h.tee,...bends,h.cup];
+    h.bridge=bridge;
+    h.width=bridge?9:city?10+i%4:mountain?18+i%5:14+i%5;
+    const legs=[];
+    let length=0;
+    for(let j=1;j<h.path.length;j++){
+      const [a,b]=h.path[j-1],[x,z]=h.path[j],dx=x-a,dz=z-b,L=hypot(dx,dz);
+      if(L<.1)continue;
+      const leg={h,i,a,b,x,z,dx,dz,L,offset:length,bridge,
+        x0:min(a,x)-106,x1:max(a,x)+106,z0:min(b,z)-106,z1:max(b,z)+106};
+      playing.add(leg);lanes.push(leg);legs.push(leg);length+=L;
+    }
+    h.length=length;
+    h.at=(d,offset=0)=>{
+      const l=legs.find(l=>l.offset+l.L>=d)||legs.at(-1);
+      const t=clamp((d-l.offset)/l.L,0,1);
+      return [l.a+l.dx*t+l.dz/l.L*offset,l.b+l.dz*t-l.dx/l.L*offset];
+    };
+    h.traps=[];
+    if(!bridge){
+      for(let n=0;n<(city?1:2+i%3);n++){
+        const t=(.85-.215*n+.036*Math.sin(i+n))*length;
+        const p=h.at(t,side*(n%2?1:-1)*(h.width-2));
+        h.traps.push([...p,5+(n+i)%5,4+n]);
+      }
+    }
+    // Start with the measured end elevations. A flat 18 m green at each
+    // end and two 34 m easing ramps consume 70 m of the effective run.
+    const count=Math.ceil(length/56),grades=[],run=length-70;
+    const ends=[max(4,elevation(a,b)),max(4,elevation(x,z))];
+    for(let n=0;n<=count;n++){
+      const t=n/count,raw=elevation(...h.at(length*t));
+      const deck=mix(ends[0],ends[1],t)+Math.sin(Math.PI*t)*(bridge?bridgeRise(h):0);
+      grades.push(bridge?deck:max(1.6,raw));
+    }
+    grades[0]=ends[0];grades[count]=ends[1];
+    for(let iter=0;iter<4;iter++){
+      const copy=grades.slice();
+      for(let n=1;n<count;n++)grades[n]=copy[n]*.48+(copy[n-1]+copy[n+1])*.26;
+    }
+    // Keep a descent playable at a pass or a cliff while preserving the
+    // elevations of both ends and the relief away from the landing strip.
+    const start=grades[0],end=grades[count];
+    const limit=max(mountain?.23:city?.104:.165,abs(end-start)/run+.023)*run/count;
+    for(let n=1;n<count;n++){
+      const reach=(count-n)*limit;
+      grades[n]=clamp(grades[n],max(end-reach,grades[n-1]-limit),min(end+reach,grades[n-1]+limit));
+    }
+    // Ease high-frequency changes in grade without moving the endpoints.
+    for(let j=0;j<2;j++){
+      const sample=grades.slice();
+      for(let n=1;n<count;n++)grades[n]=.56*sample[n]+.22*(sample[n-1]+sample[n+1]);
+    }
+    h.grades=grades;
+    h.grade=d=>{
+      const t=min(d,length-d);
+      const along=t<18?0:t<52?(t-18)**2/68:t-35;
+      const f=(d<length*.5?along/run:1-along/run)*count,k=min(count-1,floor(f));
+      return mix(grades[k],grades[k+1],f-k);
+    };
+    h.boundary=bridge?110:mountain?290:city?185:225;
+    for(const [x,z] of [h.cup,h.tee]){
+      const y=max(4,elevation(x,z));
+      padIndex.add({x,z,y,pin:x===h.cup[0]&&z===h.cup[1],x0:x-43,x1:x+43,z0:z-43,z1:z+43});
+    }
+  }
+  function laneAt(x,z,index){
+    let q,d=Infinity;
+    for(const l of playing.near(x,z)){
+      if(index!=null&&index!==l.i)continue;
+      const t=clamp(((x-l.a)*l.dx+(z-l.b)*l.dz)/(l.L*l.L),0,1);
+      const e=hypot(x-l.a-l.dx*t,z-l.b-l.dz*t);
+      if(e<d){q={l,u:(l.offset+t*l.L)/l.h.length,d:e};d=e}
+    }
+    return q;
+  }
+  function profile(x,z,flow){
+    let raw=elevation(x,z);
+    const nearPier=id==='hongkong'&&abs(x-harbourX)<490&&z-harbourZ>-18&&z-harbourZ<530;
+    if(shoreline&&!nearPier)raw=shoreline(x,z,raw);
+    const wet=raw<=.2||raw<6&&water.near(x,z).some(q=>inside(q.p,x,z));
+    const grain=noise(x/37,z/41)*.9+noise(x/11,z/10)*.28;
+    let y=wet?-1.2:raw+grain*(mountain?2.45:.7);
+    const q=laneAt(x,z);
+    if(id==='penghu'){
+      const [a,b]=holes[0].tee;
+      const shore=z-b-30-9*Math.sin((x-a)/55);
+      if(shore>-32&&abs(x-a)<350)y=mix(y,max(-1.4,1.8-shore*.135),smooth(-32,1,shore)*(1-smooth(230,350,abs(x-a))));
+    }
+    if(channel){
+      const carved=channel(x,z,flow,y);
+      if(q){
+        const margin=q.d-q.l.h.width;
+        flow.bank=min(flow.bank,margin-5);
+        y=mix(y,carved,smooth(0,8,margin));
+      }else y=carved;
+    }
+    if(!q)return y;
+    if(q.l.bridge&&q.l.h.name.endsWith('澎湖跨海大橋')){
+      const along=min(q.u,1-q.u)*q.l.h.length;
+      y=mix(y,-2,smooth(95,270,along)*(1-smooth(120,315,q.d)));
+    }
+    if(q.d>100)return y;
+    const {l,u,d}=q;
+    const {length}=l.h;
+    const t=min(u,1-u)*length;
+    const grade=l.h.grade(u*length);
+    // Keep the actual bank below a suspended deck. Only the abutments
+    // rise to meet it. Boats and shots can pass below a bridge.
+    if(l.bridge&&t>20){
+      const base=mix(min(y,grade-3.2),y,smooth(19,46,d));
+      if(t>44)return base;
+      y=base;
+    }
+    const gentle=l.bridge?0:smooth(24,76,t);
+    const shaped=grade+gentle*(.3*grain+sinusoidal(u));
+    // Use short fairway embankments on tidal flats and the bridge alignment.
+    const width=l.bridge?22:wet?32:city?41:87;
+    const bank=channel?1-smooth(-30,0,flow.bank):1;
+    const transition=smooth(l.h.width+2,mix(l.h.width+4,width,bank),d);
+    y=mix(shaped,y,l.bridge?max(transition,smooth(19,44,t)):transition);
+    for(const trap of l.h.traps){
+      if(abs(x-trap[0])<trap[2]+2&&abs(z-trap[1])<trap[3]+2)y-=.48*(1-smooth(.3,1.15,ellipse(x,z,trap)));
+    }
+    for(const pad of padIndex.near(x,z)){
+      y=mix(pad.y,y,smooth(17,28,hypot(x-pad.x,z-pad.z)));
+    }
+    return y;
+  }
+  function sinusoidal(u){return .45*Math.sin(u*18)}
+
+  const countX=Math.ceil(width/tileSize),countZ=Math.ceil(depth/tileSize);
+  const spanX=width/countX, spanZ=depth/countZ, tiles=[];
+  for(let j=0;j<countZ;j++)for(let i=0;i<countX;i++){
+    const x0=left+i*spanX,z0=top+j*spanZ,cx=x0+spanX/2,cz=z0+spanZ/2;
+    let n=mountain?6:3;
+    for(const l of lanes){
+      const d=segmentDistance(cx,cz,l.a,l.b,l.x,l.z);
+      if(d<900)n=max(n,16);
+      if(d<395)n=max(n,48);
+      if(min(hypot(cx-l.h.tee[0],cz-l.h.tee[1]),hypot(cx-l.h.cup[0],cz-l.h.cup[1]))<370)n=96;
+    }
+    // Every shared edge is sampled at the coarser tile's spacing.
+    if(n===16)n=24;
+    const step=spanX/n,stepZ=spanZ/n,values=new Float32Array((n+1)**2);
+    const banks=channel?new Float32Array(values.length):null,flow={};
+    for(let z=0;z<=n;z++)for(let x=0;x<=n;x++){
+      const k=z*(n+1)+x;
+      values[k]=profile(x0+x*step,z0+z*stepZ,flow);
+      if(banks)banks[k]=flow.bank;
+    }
+    tiles.push({i,j,x0,z0,n,step,stepZ,values,banks});
+  }
+  function stitch(tile,other,start,stride){
+    if(!other||other.n>=tile.n)return;
+    const ratio=tile.n/other.n,v=tile.values;
+    for(let k=0;k<tile.n;k+=ratio){
+      const a=start+k*stride,b=a+ratio*stride;
+      for(let m=1;m<ratio;m++){
+        v[a+m*stride]=mix(v[a],v[b],m/ratio);
+        if(tile.banks)tile.banks[a+m*stride]=mix(tile.banks[a],tile.banks[b],m/ratio);
+      }
+    }
+  }
+  for(const tile of tiles){
+    const {i,j,n}=tile,k=j*countX+i;
+    stitch(tile,i>0&&tiles[k-1],0,n+1);
+    stitch(tile,i<countX-1&&tiles[k+1],n,n+1);
+    stitch(tile,j>0&&tiles[k-countX],0,1);
+    stitch(tile,j<countZ-1&&tiles[k+countX],n*(n+1),1);
+  }
+  function readTile(x,z,bank=false){
+    const i=clamp(floor((x-left)/spanX),0,countX-1),j=clamp(floor((z-top)/spanZ),0,countZ-1);
+    const {n,values,banks,x0,z0}=tiles[j*countX+i],v=bank?banks:values;
+    const s=clamp((x-x0)/spanX,0,1)*n,t=clamp((z-z0)/spanZ,0,1)*n;
+    const a=min(n-1,floor(s)),b=min(n-1,floor(t)),u=s-a,w=t-b,k=b*(n+1)+a;
+    return u+w<=1?v[k]*(1-u-w)+v[k+1]*u+v[k+n+1]*w:
+      v[k+n+2]*(u+w-1)+v[k+n+1]*(1-u)+v[k+1]*(1-w);
+  }
+  const ground=(x,z)=>readTile(x,z);
+  function surface(x,z,y){
+    const onTerrain=y!=null;
+    y??=ground(x,z);
+    if(padIndex.near(x,z).some(p=>p.pin&&hypot(p.x-x,p.z-z)<13))return 'green';
+    const q=laneAt(x,z);
+    if(q){
+      const {l,d}=q;
+      if(course.tokyo&&!l.i&&hypot(x-l.a,z-l.b)<23&&l.offset===0&&hypot(x-l.a,z-l.b)>6)return 'street';
+      if(hypot(x-l.h.cup[0],z-l.h.cup[1])<13)return 'green';
+      if(hypot(x-l.h.tee[0],z-l.h.tee[1])<7)return 'tee';
+      if(y>sea&&l.h.traps.some(trap=>ellipse(x,z,trap)<1))return 'sand';
+      if(!onTerrain&&l.bridge&&d<l.h.width)return 'deck';
+      if(y>sea&&d<l.h.width&&(!l.bridge||min(q.u,1-q.u)*l.h.length<25))return l.bridge?'deck':'fairway';
+    }
+    if(y<=sea||channel&&readTile(x,z,true)>0)return 'water';
+    if(id==='penghu'&&hypot(x-holes[0].tee[0],z-holes[0].tee[1])<130)return 'sand';
+    if(roadDistance(x,z)<0)return 'street';
+    if(parks.near(x,z).some(p=>inside(p.p,x,z)))return 'deepRough';
+    const patch=noise(x/77,z/59)+.22*noise(x/16,z/18);
+    if(city)return 'rough';
+    if(!mountain&&coast&&y<1.9)return id==='heping'?'rock':'sand';
+    const grade=abs(ground(x+4,z)-ground(x-4,z))+abs(ground(x,z+4)-ground(x,z-4));
+    if(grade>10+patch*4)return 'rock';
+    if(y>2900)return patch>.31?'rock':'rough';
+    return patch>.08?'jungle':patch>-.27?'deepRough':'rough';
+  }
+
+  function rectangle(x,z,w,d){return [x-w/2,z-d/2,x+w/2,z-d/2,x+w/2,z+d/2,x-w/2,z+d/2]}
+  const reserves=holes.length?addLandmarks(course,ground,blocks,rectangle):[];
+  for(const item of data.blocks){
+    const p=course.tokyo?item:item.slice(1),height=course.tokyo?0:item[0];
+    const b=polygonBounds(p),x=(b.x0+b.x1)*.5,z=(b.z0+b.z1)*.5,q=laneAt(x,z);
+    const radius=hypot(b.x1-b.x0,b.z1-b.z0)*.5;
+    if(q&&q.d<radius+max(15,q.l.h.width+1))continue;
+    if(reserves.some(r=>hypot(r.x-x,r.z-z)<r.radius+radius))continue;
+    let lo=Infinity,hi=-Infinity;
+    for(let i=0;i<p.length;i+=2){
+      const y=ground(p[i],p[i+1]);lo=min(lo,y);hi=max(hi,y);
+    }
+    if(lo<.1||hi-lo>19||channel&&readTile(x,z,true)>-15)continue;
+    const k=hash(round(x*13),round(z*13));
+    const rural=id==='hongkong'&&x<-12000||mountain||id==='penghu';
+    const floors=rural?2+2*k:city?clamp(4+radius*(.2+k*.5),3,44):id==='hongkong'?3+min(42,k*radius*.9):2+min(9,radius*k*.27);
+    const top=hi+(height>3?height:floors*3.25);
+    const roofColor=[0xf5f5ec,0xafd2d1,0xbfc1b7,0xa9b2b8,0xe1c1a1][floor(hash(round(z*31),round(x*37))*5)];
+    blocks.add({...b,p,base:lo-1,top,style:floor(k*8),roofColor});
+    if((city||id==='hongkong')&&radius>11&&q&&k>.29&&top>hi+12){
+      // Setback rooftop equipment has its own contact surface.
+      const vent=rectangle(x,z,6,4);
+      if(inside(p,x-3,z-2)&&inside(p,x+3,z-2)&&inside(p,x-3,z+2)&&inside(p,x+3,z+2)){
+        blocks.add({...polygonBounds(vent),p:vent,base:top,top:top+1.23+k,color:0x728589});
+        for(const sign of [-1,1]){
+          const stack=rectangle(x+sign*1.4,z,1.73,1.7);
+          blocks.add({...polygonBounds(stack),p:stack,base:top+1.23+k,top:top+1.58+k,color:0x37495a});
+        }
+      }
+    }
+  }
+  // Fill sparse roadside frontages in town with small, setback lots.
+  // Reject footprints that overlap the mapped objects or any playing area.
+  if(!course.tokyo)for(const {p} of roadIndex.range(left,top,-left,-top)){
+    if(p[0]<5||p[0]>16)continue;
+    for(let i=3;i<p.length;i+=2){
+      const dx=p[i]-p[i-2],dz=p[i+1]-p[i-1],len=hypot(dx,dz);
+      const ux=dx/len,uz=dz/len;
+      for(let j=12;j<len;j+=26){
+        const seed=hash(round(p[i]*81+j),round(p[i+1]*76));
+        if(seed>(mountain?.11:id==='penghu'?.28:.68))continue;
+        const off=(p[0]/2+12)*(seed>.32?1:-1);
+        const x=p[i-2]+ux*j-uz*off,z=p[i-1]+uz*j+ux*off;
+        const q=laneAt(x,z);
+        const infill=(id==='taipei'||id==='heping')&&seed<.44&&p[0]>=6&&abs(x-holes[0].tee[0])<1900&&abs(z-holes[0].tee[1])<2200;
+        if((!q&&!infill)||(q&&(q.d<q.l.h.width+18||q.d>165&&!infill||q.l.bridge))||roadDistance(x,z)<8)continue;
+        if(blocks.range(x-12,z-12,x+12,z+12).size||parks.near(x,z).some(t=>inside(t.p,x,z)))continue;
+        const poly=[];
+        let lo=Infinity,hi=-Infinity;
+        for(const [u,v] of [[-7,-7],[7,-7],[7,7],[-7,7]]){
+          const a=x+u*ux-v*uz,b=z+u*uz+v*ux,y=ground(a,b);
+          if(roadDistance(a,b)<1){lo=-Infinity;break}
+          lo=min(lo,y);hi=max(hi,y);poly.push(a,b);
+        }
+        if(lo<1||hi-lo>3||hi>150)continue;
+        const stories=city?4+floor(seed*12):2+floor(seed*3);
+        blocks.add({...polygonBounds(poly),p:poly,base:lo-1,top:hi+stories*3.1,style:floor(seed*11)%8});
+      }
+    }
+  }
+  const structures=[];
+  for(const h of holes)if(h.bridge){
+    const mesh=makeBridge(h);
+    structures.push(sculptCollider(mesh,h.tee[0],0,h.tee[1],12));
+  }
+  if(id==='hongkong'){
+    const x=holes[0].tee[0]+5.15,z=holes[0].tee[1]+4.65;
+    structures.push(sculptCollider(makeBuddha(),x,ground(x,z),z));
+  }
+  function solidHeight(x,z,y=ground(x,z),ceiling=Infinity){
+    // Route queries (e.g. relief) refer to the road under a crossbeam.
+    // For a moving ball the previous centre supplies an explicit ceiling.
+    if(ceiling===Infinity&&structures.length){
+      const q=laneAt(x,z);
+      if(q?.l.bridge&&q.d<9)ceiling=q.l.h.grade(q.u*q.l.h.length)+1;
+    }
+    for(const q of blocks.near(x,z))if(q.top>y&&q.base<=ceiling&&inside(q.p,x,z))y=q.top;
+    for(const sculpture of structures)y=sculpture.height(x,z,y,ceiling);
+    return y;
+  }
+  function lie(x,z,ceiling=Infinity){
+    const y=ground(x,z),roof=solidHeight(x,z,y,ceiling);
+    const q=laneAt(x,z);
+    if(q?.l.bridge&&q.d<9.08&&min(q.u,1-q.u)*q.l.h.length>19.1&&
+       abs(q.l.h.grade(q.u*q.l.h.length)-roof)<.17)return 'deck';
+    if(roof>y+.00001){
+      if((course.tower||id==='hongkong')&&hypot(x-holes[0].tee[0],z-holes[0].tee[1])<1.4)return 'tee';
+      return 'roof';
+    }
+    return surface(x,z,y);
+  }
+  function collide(s,old,r,impact){
+    let contact,sculpture;
+    for(const item of structures){
+      const hit=item.sweep(old,s,r);
+      if(hit&&(!contact||hit.t<contact.t)){contact=hit;sculpture=item}
+    }
+    if(contact){
+        const {t,nx,ny,nz,push}=contact;
+        // Let the normal floor integrator land the ball on an upward face.
+        // Sliding over neighbouring triangles must not bounce on their seams.
+        if(ny>.52&&s.vy<=0){
+          if(s.phase==='flight'){
+            s.x=mix(old.x,s.x,t);s.z=mix(old.z,s.z,t);
+            s.y=min(s.y,sculpture.height(s.x,s.z,ground(s.x,s.z),old.y+r)+r);
+          }
+        }else if(s.phase!=='roll'||ny<.35){
+          const dot=s.vx*nx+s.vy*ny+s.vz*nz;
+          s.x=mix(old.x,s.x,t)+nx*(push+.001);
+          s.y=mix(old.y,s.y,t)+ny*(push+.001);
+          s.z=mix(old.z,s.z,t)+nz*(push+.001);
+          s.vx=s.vx*.8-dot*nx*1.25;
+          s.vy=s.vy*.8-dot*ny*1.25;
+          s.vz=s.vz*.8-dot*nz*1.25;
+          impact?.(s,'wall',abs(dot));
+          return;
+        }
+    }
+    const nearby=abs(s.x-old.x)+abs(s.z-old.z)+r<=2?blocks.near(old.x,old.z):
+      blocks.range(min(s.x,old.x)-r,min(s.z,old.z)-r,max(s.x,old.x)+r,max(s.z,old.z)+r);
+    if(s.phase==='flight'&&s.y>old.y){
+      let underside=Infinity;
+      for(const q of nearby){
+        if(q.base>=underside||q.base<old.y+r||q.base>s.y+r)continue;
+        const t=(q.base-old.y-r)/(s.y-old.y);
+        if(inside(q.p,mix(old.x,s.x,t),mix(old.z,s.z,t)))underside=q.base;
+      }
+      if(Number.isFinite(underside)){
+        s.y=underside-r-.001;s.vy=-.36*s.vy;
+        impact?.(s,'wall',abs(s.vy));
+      }
+    }
+    const hit=traceWalls(nearby,old,s.phase==='roll'?{x:s.x,y:old.y,z:s.z}:s,r);
+    if(!hit)return;
+    const {t,nx,nz,push}=hit,dot=s.vx*nx+s.vz*nz;
+    s.x=mix(old.x,s.x,t)+nx*(push+.003);
+    s.z=mix(old.z,s.z,t)+nz*(push+.003);
+    if(s.phase==='roll')s.y=old.y;
+    s.vx=.83*s.vx-1.27*dot*nx;
+    s.vz=.83*s.vz-1.27*dot*nz;
+    s.vy*=.82;
+    impact?.(s,'wall',abs(dot));
+  }
+  function cameraLimit(p,q){
+    const candidates=blocks.range(min(p.x,q.x)-.3,min(p.z,q.z)-.3,max(p.x,q.x)+.3,max(p.z,q.z)+.3);
+    const hit=traceWalls(candidates,p,q,.3);
+    let limit=hit?hit.t-.02:1;
+    if(q.y!==p.y)for(const item of candidates){
+      const t=((q.y>p.y?item.base-.3:item.top+.3)-p.y)/(q.y-p.y);
+      if(t>=0&&t<limit&&inside(item.p,mix(p.x,q.x,t),mix(p.z,q.z,t)))limit=t-.018;
+    }
+    for(const item of structures){
+      const carved=item.sweep(p,q,.23);
+      if(carved)limit=min(limit,carved.t-.012);
+    }
+    return max(0,limit);
+  }
+  function outside(index,x,z){
+    const h=holes[index];
+    for(let i=1;i<h.path.length;i++)if(segmentDistance(x,z,...h.path[i-1],...h.path[i])<=h.boundary)return false;
+    return true;
+  }
+  const support=(x,z,ceiling)=>solidHeight(x,z,ground(x,z),ceiling);
+  return {support,structures,outside,ground,surface,solidHeight,lie,tiles,blocks,roads:roadIndex,water,lanes,laneAt,collide,cameraLimit,followTerrain:true};
+}

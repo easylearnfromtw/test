@@ -50,3 +50,9 @@ Additional Poly Haven CC0 photogrammetry assets from [pinned source credits](htt
 - or-sport/assets/rocks/rock-moss-set-02.glb — Kless Gyzen; 149440 bytes; 78cf6cea444be94c929e6db534c87684a0f6d797; [original](https://polyhaven.com/a/rock_moss_set_02), [binary](https://github.com/marginsystems/the-lost-storm/blob/89ec37e9bf6f9ff70f79e72b713c59705fcacdaa/public/models/cave/scree_shards.glb).
 - or-sport/assets/rocks/root-cluster-01.glb — Jenelle van Heerden, Rico Cilliers; 210084 bytes; ff0c76aaaf1bc19d7f8c2d0571d25f3616a81021; [original](https://polyhaven.com/a/root_cluster_01), [binary](https://github.com/marginsystems/the-lost-storm/blob/89ec37e9bf6f9ff70f79e72b713c59705fcacdaa/public/models/cave/earth_roots_a.glb).
 Existing Quaternius athlete reused from ../ball/assets/athlete-quaternius.glb; original foliage, mountain and villa geometry. Not scanned terrain or buildings.
+
+## Golf V1.8.0 地形與街道
+
+- 基隆、台北、花蓮太魯閣、澎湖、香港為 © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright)，衍生資料庫以 ODbL 1.0 提供，詳見[可下載圖資和授權](assets/regions/README.md)。
+- 東京採用[日本國土地理院向量圖資加工](assets/tokyo/README.md)。
+- 區域球場高程由 [Mapzen Terrain Tiles](https://registry.opendata.aws/terrain-tiles/) 重採樣。[原始資料來源與授權](https://github.com/tilezen/joerd/blob/master/docs/attribution.md)

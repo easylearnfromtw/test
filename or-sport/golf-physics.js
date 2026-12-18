@@ -21,9 +21,17 @@ export function startShot(pos,heading,power,club,surface='fairway',curve=0){
     vz:-Math.cos(heading)*v*Math.cos(theta),spin:c.spin*power,sideSpin:clamp(curve,-1,1)*power,
     phase:club==='putter'?'roll':'flight',age:0,rollAge:0,carry:0,bounces:0,landed:false,status:'live'};
 }
-export function groundGrade(env,x,z){
- if(env.city)return {x:0,z:0};
- const h=env.height(x,z),at=(a,b)=>env.surface(a,b)==='water'?h:env.height(a,b),r=.30;
+export function groundGrade(env,x,z,ceiling=Infinity){
+ if(env.city&&!env.city.followTerrain)return {x:0,z:0};
+ const h=env.support?env.support(x,z,ceiling):env.height(x,z),r=.30;
+ const elevated=env.city&&h>env.city.ground(x,z)+.01;
+ if(elevated&&env.surface(x,z,ceiling)!=='deck')return {x:0,z:0};
+ const terrain=env.city?.ground||env.height;
+ const at=(a,b)=>{
+   if(env.surface(a,b,ceiling)==='water')return h;
+   const y=elevated?env.support(a,b,h+.17):terrain(a,b);
+   return elevated&&Math.abs(y-h)>.2?h:y;
+ };
  return {x:clamp((at(x+r,z)-at(x-r,z))/(2*r),-.55,.55),z:clamp((at(x,z+r)-at(x,z-r))/(2*r),-.55,.55)}
 }
 export function slopeBounce(vx,vy,vz,grade,surf,wet){
@@ -51,7 +59,8 @@ export function stepBall(s,dt,env){
    return s.status;
  }
  // A club extracts a buried ball before the first flight step.
- if(!s.age&&s.phase==='flight')s.y=Math.max(s.y,env.height(s.x,s.z)+R);
+ if(!s.age&&s.phase==='flight')s.y=Math.max(s.y,(env.support?env.support(s.x,s.z,s.y+R):env.height(s.x,s.z))+R);
+ const floor=env.support||((x,z)=>env.height(x,z));
  const old={x:s.x,y:s.y,z:s.z},wet=env.wet||0;
  s.age+=dt;
  if(s.phase==='flight'){
@@ -66,28 +75,37 @@ export function stepBall(s,dt,env){
    s.spin*=Math.exp(-dt*.65);s.sideSpin*=Math.exp(-dt*.48);
    s.x+=s.vx*dt;s.y+=s.vy*dt;s.z+=s.vz*dt;
  }else{
-   const {x:gx,z:gz}=groundGrade(env,s.x,s.z),kind=env.surface(s.x,s.z);
+   const {x:gx,z:gz}=groundGrade(env,s.x,s.z,s.y+R),kind=env.surface(s.x,s.z,s.y+R);
    const surf=SURFACES[kind]||SURFACES.rough;
    const speed=hypot(s.vx,s.vz),depth=grassDepth(kind,speed,wet);
    const resistance=surf.friction*(1+wet*.58+depth*5);
    const factor=speed?Math.max(0,1-resistance*dt/speed):0;
    s.vx=s.vx*factor-gx*6.8*dt;s.vz=s.vz*factor-gz*6.8*dt;
    s.x+=s.vx*dt;s.z+=s.vz*dt;
-   const nextGround=env.height(s.x,s.z)+R;
+   const nextGround=floor(s.x,s.z,old.y+R)+R;
    if(old.y-nextGround>.65){s.phase='flight';s.vy=0;s.y=old.y}
    else s.y=nextGround;
    s.rollAge+=dt;
    if(s.phase==='roll'&&(hypot(s.vx,s.vz)<.15&&hypot(gx,gz)*6.8<resistance||s.rollAge>13))s.status='rest';
  }
- if(env.out(s.x,s.z)||s.age>45){s.status='ob';return s.status}
+ if(env.out(s.x,s.z)||s.age>45){
+   let lo=0,hi=1;
+   for(let i=0;i<12;i++){
+     const t=(lo+hi)/2;
+     if(env.out(old.x+t*(s.x-old.x),old.z+t*(s.z-old.z)))hi=t;else lo=t;
+   }
+   s.crossing={x:old.x+lo*(s.x-old.x),z:old.z+lo*(s.z-old.z)};
+   s.status='ob';return s.status;
+ }
  env.city?.collide(s,old,R,env.impact);
  env.trees?.collide(s,old,R,env.impact);
  for(const box of env.obstacles||[]){if(box.oriented){const ca=Math.cos(box.a),sa=Math.sin(box.a),local=(x,z)=>[(x-box.x)*ca-(z-box.z)*sa,(x-box.x)*sa+(z-box.z)*ca],a=local(old.x,old.z),b=local(s.x,s.z),wx=box.halfW+R,wz=box.halfD+R,inside=(q)=>Math.abs(q[0])<wx&&Math.abs(q[1])<wz,hitY=s.phase==='roll'?old.y:s.y;if(!inside(a)&&inside(b)&&hitY-R<box.top&&hitY+R>box.base){let u=s.vx*ca-s.vz*sa,v=s.vx*sa+s.vz*ca;if(Math.abs(a[0])>=wx)u*=-.48;else v*=-.48;s.vx=u*ca+v*sa;s.vz=-u*sa+v*ca;s.vy*=.65;s.x=old.x;s.z=old.z;env.impact?.(s,'wall',hypot(s.vx,s.vz));s.y=old.y;break}continue}if(s.x>box.minX-R&&s.x<box.maxX+R&&s.z>box.minZ-R&&s.z<box.maxZ+R&&s.y-R<box.top&&s.y+R>box.base){const xhit=old.x<=box.minX-R||old.x>=box.maxX+R,zhit=old.z<=box.minZ-R||old.z>=box.maxZ+R;if(xhit&&!zhit)s.vx*=-.48;else if(zhit&&!xhit)s.vz*=-.48;else{if(Math.abs(s.vx)>Math.abs(s.vz))s.vx*=-.48;else s.vz*=-.48}s.vy*=.68;s.x=old.x;s.z=old.z;env.impact?.(s,'wall',hypot(s.vx,s.vz));s.y=Math.max(old.y,env.height(s.x,s.z)+R);break}}
- const ground=env.height(s.x,s.z)+R,surfName=env.surface(s.x,s.z),surf=SURFACES[surfName]||SURFACES.rough;
- if(surfName==='water'&&s.y<=Math.max((env.waterLevel??0)+R,ground)){s.status='water';return s.status}
+ const ceiling=Math.max(old.y,s.y)+R,ground=floor(s.x,s.z,ceiling)+R,surfName=env.surface(s.x,s.z,ceiling),surf=SURFACES[surfName]||SURFACES.rough;
+ if(surfName!=='water')s.lastDry={x:s.x,z:s.z};
+ if(surfName==='water'&&s.y<=Math.max((env.waterLevel??0)+R,ground)){s.crossing=s.lastDry||env.origin;s.status='water';return s.status}
  if(s.phase==='flight'&&s.y<=ground){
    s.y=ground;
-   const r=slopeBounce(s.vx,s.vy,s.vz,groundGrade(env,s.x,s.z),surf,wet);
+   const r=slopeBounce(s.vx,s.vy,s.vz,groundGrade(env,s.x,s.z,ceiling),surf,wet);
    if(r.hit){
      if(!s.landed){s.landed=true;s.carry=hypot(s.x-env.origin.x,s.z-env.origin.z)}
      s.bounces++;
