@@ -1,4 +1,4 @@
-import {applyCaiyisu} from '../or-sport/caiyisu-model.js?v=1';
+import {applyCaiyisu} from '../or-sport/caiyisu-model.js?v=2';
 // BALL crossover: extracted original geometry from dance music/wardrobe.js
 // and base rig from dance music/src/stage.js. No dance gameplay or economy imported.
 import * as T from 'three';
@@ -1741,7 +1741,7 @@ export function createDanceAvatar(id){const wrapper=new T.Group(),r=makeRig(wrap
  // Original models use custom per-matrix CPU skinning hooks. Evaluate once per rendered frame.
  const sculptUpdate=r.root.updateMatrixWorld;let dirty=true;
  r.root.updateMatrixWorld=function(force){if(dirty){dirty=false;return sculptUpdate.call(this,force)}return T.Object3D.prototype.updateMatrixWorld.call(this,force)};
- r.root.updateMatrixWorld(true);r.root.traverse(n=>{if(n.isMesh){n.geometry.computeBoundingBox();n.castShadow=true;n.receiveShadow=true}});
+ r.root.userData.caiyisuSync?.(neutral,0);r.root.updateMatrixWorld(true);r.root.traverse(n=>{if(n.isMesh){n.geometry.computeBoundingBox();n.castShadow=true;n.receiveShadow=true}});
  const box=new T.Box3().setFromObject(r.root),size=box.getSize(new T.Vector3());const k=1.83/Math.max(.1,size.y);r.root.scale.setScalar(k);r.root.position.set(-(box.min.x+box.max.x)*.5*k,-box.min.y*k,-(box.min.z+box.max.z)*.5*k);
- let lastFall=false,lastAct=false;return {visual:wrapper,update(p,t){if((p.fall||p.dive)&&!lastFall)cryStart=performance.now();lastFall=!!(p.fall||p.dive);if(p.act>0&&!lastAct&&p.rallyAct==='spike')laughStart=performance.now();lastAct=p.act>0;poseRig(r,p,t);dirty=true},grip(target=new T.Vector3(),side=1){const h=r.arms.find(a=>a.s===side).hand;return h.getWorldPosition(target)},dispose(){r.root.userData.orchidDispose?.();wrapper.removeFromParent()}};
+ let lastFall=false,lastAct=false;return {visual:wrapper,update(p,t){if((p.fall||p.dive)&&!lastFall)cryStart=performance.now();lastFall=!!(p.fall||p.dive);if(p.act>0&&!lastAct&&p.rallyAct==='spike')laughStart=performance.now();lastAct=p.act>0;poseRig(r,p,t);r.root.userData.caiyisuSync?.(p,t);dirty=true},grip(target=new T.Vector3(),side=1){const h=r.arms.find(a=>a.s===side).hand;return h.getWorldPosition(target)},dispose(){r.root.userData.orchidDispose?.();wrapper.removeFromParent()}};
 }
