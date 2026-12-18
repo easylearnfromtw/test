@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {garmentShell,garmentPatch,garmentLimb} from './garment-mesh.js?v=1';
 // 努力姐 / Nuli Jie: photo-reference-derived micro-Q sport character for OR SPORT shared rig.
 // Repainted blue-gray-white track suit, round spectacles, inherited classic dancer ponytail.
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z);
@@ -119,95 +120,67 @@ function hair(head){
  }
 }
 function jacket(torso){
- // V8 repaint: precise garment-space color blocking, no floating planes for colored
- // fabric. Front and back yoke are painted directly into one curved jacket surface.
- const rings=[[-.225,.340],[-.186,.370],[-.08,.395],[.10,.421],[.29,.426],[.47,.414],[.63,.393],[.74,.355],[.82,.283],[.91,.157]];
- const g=geo('nuli-track-jacket-repaint-v8',()=>{
-  const vertices=[],colors=[],ix=[],steps=128;
-  const navy=new T.Color(BLUE),light=new T.Color(LIGHT),sideTint=new T.Color(DEEP),
-        trim=new T.Color(PIPING),shade=new T.Color(PANEL_SHADE);
-  for(let k=0;k<rings.length;k++){
-   const [y,r]=rings[k];
-   for(let j=0;j<=steps;j++){
-    const angle=j/steps*Math.PI*2,sn=Math.sin(angle),cs=Math.cos(angle);
-    const w=1+.009*Math.sin(y*17+angle*2),x=sn*r*w,z=cs*r*.94*w;
-    vertices.push(x,y,z);
-    // Broad light-gray chest from collar to hem, narrowing naturally at the waist.
-    const front=cs>.24&&Math.abs(sn)<(.76-.06*Math.max(0,y));
-    const shoulderBack=cs<-.20&&y>.60;
-    const deepSide=Math.abs(sn)>.90&&y>.56;
-    let col=(front||shoulderBack)?light:deepSide?sideTint:navy;
-    // Narrow sewn-in white piping exactly at the blue/gray fabric boundary.
-    const boundary=.76-.06*Math.max(0,y);
-    if(cs>.24&&Math.abs(Math.abs(sn)-boundary)<.018)col=trim;
-    // Satin-like, extremely subtle shading under the arms (not a different panel).
-    else if(front&&y<.02&&Math.abs(sn)>.60)col=shade;
-    colors.push(col.r,col.g,col.b);
-    if(k&&j){const n=k*(steps+1)+j;ix.push(n,n-1,n-steps-1,n-1,n-steps-2,n-steps-1)}
-   }
-  }
-  const geom=new T.BufferGeometry();
-  geom.setAttribute('position',new T.Float32BufferAttribute(vertices,3));
-  geom.setAttribute('color',new T.Float32BufferAttribute(colors,3));
-  geom.setIndex(ix);geom.computeVertexNormals();return geom;
- });
- const coat=new T.Mesh(g,new T.MeshStandardMaterial({vertexColors:true,roughness:.93,metalness:0,side:T.DoubleSide}));
- coat.name='Nuli Jie V8 repainted blue gray jacket';coat.castShadow=true;coat.receiveShadow=true;torso.add(coat);
- lathe(torso,CUFF,[[-.243,.327],[-.215,.360],[-.184,.370]],.95);
- // Dark navy standing collar, folded edge and center zipper.
- lathe(torso,DEEP,[[.768,.234],[.811,.212],[.862,.184],[.923,.133]],.87);
- tube(torso,SEAM,[[-.15,.843,.214],[-.082,.822,.266],[0,.778,.306],[.082,.822,.266],[.15,.843,.214]],.003);
+ // V9 tracksuit: independent lined garment, with a slightly fuller chest and
+ // soft gathered hem, rather than a body-colored rigid solid.
+ const coat=garmentShell(torso,'Nuli Jie lined loose blue-gray track jacket',[
+  [-.25,.365,.335,0],[-.20,.386,.354,0],[-.09,.427,.390,0],
+  [.12,.449,.416,0],[.31,.451,.420,0],[.48,.444,.409,0],
+  [.63,.426,.385,0],[.75,.392,.352,0],[.83,.304,.270,0],[.92,.169,.148,0]
+ ],(y,a)=>{
+  const sn=Math.sin(a),cs=Math.cos(a),boundary=.76-.06*Math.max(0,y);
+  if(cs>.24&&Math.abs(Math.abs(sn)-boundary)<.019)return PIPING;
+  if((cs>.24&&Math.abs(sn)<boundary)||(y>.61&&cs<-.20))return LIGHT;
+  return Math.abs(sn)>.90&&y>.56?DEEP:BLUE;
+ },{thickness:.015,rows:62,cols:112,fold:.009});
+ const P=(y,a,o=.003)=>coat.point(y,a,o).toArray();
+ // Ribbed elastic band and double-layer stand collar with visible rolled edges.
+ garmentShell(torso,'Nuli Jie ribbed elastic waistband',[
+  [-.263,.349,.320,0],[-.25,.371,.341,0],[-.207,.389,.356,0],[-.186,.392,.360,0]
+ ],(y,a)=>Math.cos(a*70)>.35?0x234887:CUFF,{thickness:.013,rows:16,cols:100,fold:.002});
+ garmentShell(torso,'Nuli Jie thick standing collar',[
+  [.815,.221,.196,0],[.864,.192,.170,0],[.91,.158,.139,0],[.94,.142,.124,0]
+ ],()=>DEEP,{thickness:.014,rows:20,cols:72,fold:.002});
  for(const side of [-1,1]){
-  panel(torso,DEEP,[[side*.035,.901],[side*.143,.866],[side*.105,.746],[side*.031,.786]],.307);
-  tube(torso,PIPING,[[side*.008,.771,.369],[side*.008,.50,.426],[side*.008,.21,.421],[side*.008,-.19,.354]],.0025);
+  // White piping and sewn side seams follow the actual curved garment.
+  const ys=[-.18,.03,.24,.46,.64,.76];
+  const piping=ys.map(y=>P(y,side*Math.asin(.76-.06*Math.max(0,y)),.004));
+  tube(torso,PIPING,piping,.0028);
+  tube(torso,0x1b3971,[P(-.18,side*1.50),P(.10,side*1.52),P(.43,side*1.55),P(.68,side*1.48)],.0028);
+  // Angled pocket welt on the front, with a raised fabric lip and seam.
+  const pocket=[P(.23,side*.76,.009),P(.135,side*1.17,.009),P(.096,side*1.13,.009),P(.191,side*.72,.009)];
+  garmentPatch(torso,'Nuli Jie slanted pocket welt',pocket,BLUE,.012);
+  tube(torso,DEEP,[P(.216,side*.77,.014),P(.176,side*.94,.014),P(.121,side*1.13,.014)],.0034);
+  // Shoulder sewing detail on both front and rear.
+  tube(torso,SEAM,[P(.79,side*.82),P(.76,side*1.33),P(.72,side*1.88),P(.69,side*2.35)],.0026);
  }
- tube(torso,ZIPPER,[[0,.758,.373],[0,.51,.430],[0,.25,.426],[0,-.170,.359]],.0035);
- const pull=box(torso,ZIPPER,.010,.57,.409,.014,.043,.012);pull.rotation.z=-.14;
- // Very shallow textile folds: avoid strong dark scribbles over the new flat colors.
- for(const side of [-1,1])for(let k=0;k<3;k++){
-  const y=.12-k*.102,z=.392-k*.007;
-  tube(torso,PANEL_SHADE,[[side*.14,y,z],[side*.22,y-.008,z-.015],[side*.295,y+.009,z-.044]],.0012);
- }
+ // Zipper follows the outer jacket rather than a flat plane in space.
+ const zipperYs=Array.from({length:21},(_,i)=>-.18+i*.052);
+ tube(torso,0x78869e,zipperYs.map(y=>P(y,0,.008)),.006);
+ tube(torso,ZIPPER,zipperYs.map(y=>P(y,0,.015)),.0026);
+ // Individual zipper teeth use a single instanced mesh.
+ const zg=new T.BoxGeometry(.012,.004,.004),zm=new T.MeshStandardMaterial({color:ZIPPER,roughness:.48,metalness:.15});
+ const teeth=new T.InstancedMesh(zg,zm,66),dummy=new T.Object3D();
+ for(let i=0;i<66;i++){const y=-.16+i*.0145,q=P(y,0,.017);dummy.position.set(...q);dummy.position.x+=(i%2?1:-1)*.002;dummy.updateMatrix();teeth.setMatrixAt(i,dummy.matrix);}
+ teeth.name='Nuli Jie individual zipper teeth';teeth.castShadow=true;teeth.instanceMatrix.needsUpdate=true;torso.add(teeth);
+ const pull=P(.66,0,.024);const tab=box(torso,ZIPPER,pull[0],pull[1],pull[2],.018,.045,.012);tab.rotation.z=-.12;
+ const loop=mesh(torso,new T.TorusGeometry(.009,.0025,8,18),DEEP,pull[0],pull[1]-.019,pull[2]+.008);loop.scale.y=1.35;
 }
 function softTube(root,name,color,radii,pattern=null){
- const sides=48,segs=48,p=new Float32Array((segs+1)*(sides+1)*3),ix=[],g=new T.BufferGeometry();
- const vertexColors=new Float32Array(p.length),base=new T.Color(color),light=new T.Color(LIGHT),stripe=new T.Color(PIPING),deep=new T.Color(DEEP),seam=new T.Color(SEAM);
- for(let j=0;j<=segs;j++)for(let i=0;i<=sides;i++){
-  const u=j/segs,a=i/sides*Math.PI*2,col=base.clone();
+ return garmentLimb(root,name,radii,(u,a)=>{
   if(pattern==='jogger'){
-   // Two thin white outer-leg seams, painted into the deforming trousers.
-   const outer=Math.abs(Math.sin(a))>.955&&Math.cos(a)>.12;
-   const inseam=Math.abs(Math.sin(a))>.90&&Math.cos(a)<-.35;
-   if(outer)col.copy(stripe);
-   else if(inseam)col.copy(deep);
+   if(u>.935)return CUFF;
+   if(Math.abs(Math.sin(a))>.958&&Math.cos(a)>.10)return PIPING;
+   if(Math.abs(Math.sin(a))>.9&&Math.cos(a)<-.35)return DEEP;
   }
   if(pattern==='track-sleeve'){
-   // Reference blue long sleeve: gray upper shoulder area and white angled mid-biceps chevron.
-   // The colors follow the dynamic sleeve geometry as the arms move.
-   const front=Math.cos(a)>.1;
-   if(u<.26&&front)col.copy(light);
-   if(u<.07&&front)col.copy(seam);
-   // White diagonal band across the upper sleeve; clean edges on both sides.
+   if(u>.935)return CUFF;
    const diagonal=.35+.087*Math.sin(a);
-   if(Math.abs(u-diagonal)<.049)col.copy(stripe);
-   else if(Math.abs(u-diagonal)<.066)col.copy(deep);
-   // Narrow white cuff edging at the wrist without recoloring the whole arm.
-   if(u>.966)col.copy(stripe);
+   if(Math.abs(u-diagonal)<.049)return PIPING;
+   if(Math.abs(u-diagonal)<.066)return DEEP;
+   if(u<.26&&Math.cos(a)>.10)return LIGHT;
   }
-  const index=(j*(sides+1)+i)*3;vertexColors[index]=col.r;vertexColors[index+1]=col.g;vertexColors[index+2]=col.b;
-  if(j&&i){const k=j*(sides+1)+i;ix.push(k,k-1,k-sides-1,k-1,k-sides-2,k-sides-1)}
- }
- g.setAttribute('position',new T.BufferAttribute(p,3).setUsage(T.DynamicDrawUsage));
- g.setAttribute('color',new T.BufferAttribute(vertexColors,3));g.setIndex(ix);
- const material=pattern?new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:.88}):mat(color);
- const m=new T.Mesh(g,material);root.add(m);m.name=name;m.castShadow=true;m.frustumCulled=false;
- return{g,material:pattern?material:null,update(points){const path=new T.CatmullRomCurve3(points,false,'centripetal'),attr=g.attributes.position;
-  for(let j=0;j<=segs;j++){const u=j/segs,center=path.getPoint(u),axis=path.getTangent(Math.max(.001,Math.min(.999,u)));
-   let n=V(0,0,1).addScaledVector(axis,-axis.z);if(n.lengthSq()<.01)n=V(1,0,0).addScaledVector(axis,-axis.x);n.normalize();
-   const tangent=new T.Vector3().crossVectors(axis,n).normalize(),h=Math.min(radii.length-2,Math.floor(u*(radii.length-1))),mix=u*(radii.length-1)-h,r=T.MathUtils.lerp(radii[h],radii[h+1],mix);
-   for(let i=0;i<=sides;i++){const a=i/sides*Math.PI*2,w=1+.013*Math.sin(a*6+u*24),q=center.clone().addScaledVector(n,r*.90*w*Math.cos(a)).addScaledVector(tangent,r*w*Math.sin(a));attr.setXYZ(j*(sides+1)+i,q.x,q.y,q.z)}
-  }attr.needsUpdate=true;g.computeVertexNormals()}
- }
+  return color;
+ },{thickness:.011,rows:42,cols:40,fold:pattern==='jogger'?.014:.011,cuff:true});
 }
 export function applyNulijie(rig){
  const {root,body,torso,head,arms,legs,pony}=rig;
@@ -235,18 +208,18 @@ export function applyNulijie(rig){
  face(head);jacket(torso);
  lathe(torso,SKIN,[[.744,.199],[.82,.164],[.90,.145],[1.00,.136],[1.092,.142]],.92);
  const cloth=[];
- for(const a of arms){const sleeve=softTube(root,'Nuli Jie blue-white track sleeve '+a.s,BLUE,[.145,.183,.169,.139,.100],'track-sleeve');cloth.push({a,sleeve});
+ for(const a of arms){const sleeve=softTube(root,'Nuli Jie blue-white track sleeve '+a.s,BLUE,[.175,.197,.187,.155,.112],'track-sleeve');cloth.push({a,sleeve});
  egg(a.hand,SKIN,0,.041,0,.068,.084,.046);for(let j=0;j<4;j++){let x=(j-1.5)*.029,h=[.071,.087,.079,.068][j];egg(a.hand,SKIN,x,.101+h*.22,.006,.016,h*.55,.023)}egg(a.hand,SKIN,-a.s*.061,.070,.018,.021,.046,.029).rotation.z=a.s*.4;
- lathe(a.fore,CUFF,[[.88,.111],[.94,.106]],1);
+ // Ribbed cuff and sewn thickness are integral to the independent sleeve.
  // Gray shoulder yoke and white diagonal stripes now painted directly into the deformable sleeve.
  }
- for(const l of legs){const pants=softTube(root,'Nuli Jie navy joggers '+l.s,PANTS,[.185,.211,.190,.163,.119],'jogger');cloth.push({l,sleeve:pants});
- egg(l.shoe,SHOES,0,.015,.107,.145,.100,.251);egg(l.shoe,SOLE,0,-.063,.11,.158,.040,.255);egg(l.shoe,0xe7e7e7,0,.042,.207,.129,.071,.122);
+ for(const l of legs){const pants=softTube(root,'Nuli Jie navy joggers '+l.s,PANTS,[.212,.232,.212,.182,.134],'jogger');cloth.push({l,sleeve:pants});
+ egg(l.shoe,SHOES,0,.015,.107,.145,.100,.251);egg(l.shoe,SOLE,0,-.063,.11,.158,.040,.255);egg(l.shoe,0x9ca7ae,0,-.092,.11,.158,.015,.250);tube(l.shoe,0xbac4cc,[[-.12,.021,.065],[-.102,.056,.19],[0,.064,.247],[.102,.056,.19],[.12,.021,.065]],.003);egg(l.shoe,0xe7e7e7,0,.042,.207,.129,.071,.122);
  // Contrasting seam is part of the deforming jogger mesh; no floating limb stripes.
  for(let j=0;j<4;j++)tube(l.shoe,0xd2d6d9,[[-.055,.101,.07+j*.034],[0,.110,.075+j*.034],[.055,.101,.07+j*.034]],.005);
  }
  const oldDispose=root.userData.orchidDispose;
- root.userData.orchidDispose=()=>{cloth.forEach(q=>{q.sleeve.g.dispose();q.sleeve.material?.dispose?.()});oldDispose?.()};
- root.userData.caiyisuSync=()=>{for(const o of cloth){if(o.a){const a=o.a,shoulder=V(a.s*.288,.78,0).applyQuaternion(body.quaternion).add(body.position),blend=a.sleeve.position.clone().lerp(shoulder,.34);o.sleeve.update([shoulder,blend,a.fore.position,a.hand.position])}else{const l=o.l,hip=V(l.s*.176,.03,0).applyQuaternion(body.quaternion).add(body.position);o.sleeve.update([hip,l.thigh.position,l.calf.position,l.shoe.position])}}};
+ root.userData.orchidDispose=()=>{cloth.forEach(q=>q.sleeve.dispose());oldDispose?.()};
+ root.userData.caiyisuSync=()=>{for(const o of cloth){if(o.a){const a=o.a,shoulder=V(a.s*.330,.78,0).applyQuaternion(body.quaternion).add(body.position),blend=a.sleeve.position.clone().lerp(shoulder,.34);o.sleeve.update([shoulder,blend,a.fore.position,a.hand.position])}else{const l=o.l,hip=V(l.s*.176,.03,0).applyQuaternion(body.quaternion).add(body.position);o.sleeve.update([hip,l.thigh.position,l.calf.position,l.shoe.position])}}};
  root.userData.orchidOutfit='nulijie';root.userData.caiyisuSync();
 }
