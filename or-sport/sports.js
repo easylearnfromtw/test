@@ -920,7 +920,7 @@ function tableTennisMotion(){
  function status(event,msg){hud(points.join(' : '),gameNo,event,msg);arena.updateScore(points.join(' : '),gameNo,event);$('ttMatch').textContent='局數 '+games.join(' : ')+' · '+(server===1?'YOU SERVE':'AI SERVE')+(expedite?' · EXPEDITE':'')+(endChanged?' · 已換邊':'')+(doubles?' · '+playerLabel(order[serveIndex])+' 發 / '+playerLabel(order[(serveIndex+1)%4])+' 接 · '+playerLabel(active[1])+' 操作':'')}
  function chooseServer(){const total=points[0]+points[1];if(doubles){if(expedite||total>=20||total%2===0)serveIndex=(serveIndex+1)%4;server=team(order[serveIndex]);setupOrder()}else server=expedite?-server:firstServer*((total>=20?total-20:Math.floor(total/2))%2===0?1:-1)}
  function prep(){replayFrames.length=0;replayTime=0;sound(390,.018);serviceFollow=0;serviceHand=0;paddleHistory[1]=paddleHistory[-1]=null;paddleFrames[1]=paddleFrames[-1]=null;if(doubles){setupOrder();if(server===1){playerX=.34;playerZ=1.72;padX=0;padY=1.03}else{aiX=-.34;aiZ=-1.72}}coverFault=false;phase='ready';delay=server===-1?.95:0;tossAge=0;pending=null;lastHit=0;rally=0;netTouch=false;receiverReturns=0;vel.set(0,0,0);omega.set(0,0,0);ball.position.set(server===1?playerX:aiX,H+.24,server===1?Math.max(half+.08,playerZ-.10):Math.min(-half-.08,aiZ+.10));ball.visible=true;syncPolar();timingAge=0;status('SERVICE',server===1?'開始發球 · 兩階段時機':'對手發球 · 滑動接球')}
- function point(winner,why){if(phase==='point'||finished)return;if(winner===1&&phase==='flight'&&rally>0&&replayFrames.length>2)replayQueued=true;points[sideIndex(winner)]++;phase='point';delay=1.05;pending=null;pointWasGame=false;sound(winner===1?720:180,.035);
+ function point(winner,why){if(phase==='point'||finished)return;replayQueued=true;replayOutcome={winner,why};points[sideIndex(winner)]++;phase='point';delay=1.05;pending=null;pointWasGame=false;sound(winner===1?720:180,.035);
  const switchNow=gameNo===3&&!endChanged&&Math.max(...points)>=5;if(switchNow){endChanged=true;changeEnds();why+=' · 決勝局換邊'}
  if(Math.max(...points)>=11&&Math.abs(points[0]-points[1])>=2){games[sideIndex(winner)]++;status(winner===1?'GAME WON':'GAME LOST',why+' · '+points.join(' : '));if(games[sideIndex(winner)]>=2){const resultArgs=[games.join(' : '),'三局兩勝 · 最後一局 '+points.join(' : ')+' · '+(winner===1?'勝利':'落敗'),winner===1];if(replayQueued)deferredFinish=resultArgs;else finish(...resultArgs);return}pointWasGame=true;delay=1.9;return}
  chooseServer();if(switchNow&&doubles){rotateReceive();setupOrder()}status(winner===1?'POINT!':'AI POINT',why)}
@@ -1126,9 +1126,9 @@ function tableTennisMotion(){
  }
  let danceAvatar=null,avatarName='',previousAI=0,previousAZ=-1.72,avatarClock=0,lastAvatarPose=null;
  // Record the actual simulation, never generate a fictitious highlight.
- const replayFrames=[];let replayTime=0,replayQueued=false,replay=null,deferredFinish=null;
+ const replayFrames=[];let replayTime=0,replayQueued=false,replay=null,deferredFinish=null,replayOutcome=null;
  const replayUI=document.createElement('div');replayUI.hidden=true;replayUI.style.cssText='position:absolute;inset:0;z-index:8;pointer-events:none;color:#f3f6f8;font-family:system-ui';
- replayUI.innerHTML='<div style="position:absolute;top:max(105px,calc(env(safe-area-inset-top) + 95px));left:50%;transform:translateX(-50%);white-space:nowrap;background:#132a3de8;border:1px solid #ffffff36;border-radius:5px;padding:8px 15px;font-size:12px;font-weight:800;letter-spacing:1.6px">● INSTANT REPLAY <span style="color:#a7cce0;font-size:10px"> / SIDE CAM</span></div><div style="position:absolute;bottom:max(23px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:min(72%,350px);padding:10px 14px;border-radius:12px;background:#102333d9;border:1px solid #ffffff36;text-align:center"><div style="font-size:10px;letter-spacing:2px;margin-bottom:7px">精彩回顧 · 0.65×</div><div style="height:3px;background:#ffffff36;border-radius:5px"><div id="ttReplayProgress" style="height:100%;background:#e5f0f5;width:0;border-radius:5px"></div></div></div>';
+ replayUI.innerHTML='<div style="position:absolute;top:max(105px,calc(env(safe-area-inset-top) + 95px));left:50%;transform:translateX(-50%);white-space:nowrap;background:#132a3de8;border:1px solid #ffffff36;border-radius:5px;padding:8px 15px;font-size:12px;font-weight:800;letter-spacing:1.6px"><span id="ttReplayOutcome">● BULLET TIME</span> <span style="color:#a7cce0;font-size:10px"> / SIDE CAM</span></div><div style="position:absolute;bottom:max(23px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:min(72%,350px);padding:10px 14px;border-radius:12px;background:#102333d9;border:1px solid #ffffff36;text-align:center"><div style="font-size:10px;letter-spacing:2px;margin-bottom:7px"><span id="ttReplaySpeed">子彈時間 · 0.18×</span><div id="ttReplayReason" style="font-size:10px;color:#cbdbe5;letter-spacing:0;margin-top:4px;white-space:normal"></div></div><div style="height:3px;background:#ffffff36;border-radius:5px"><div id="ttReplayProgress" style="height:100%;background:#e5f0f5;width:0;border-radius:5px"></div></div></div>';
  $('game').append(replayUI);
  function snapshot(){return {t:replayTime,ball:ball.position.clone(),ballQ:ball.quaternion.clone(),bat:bat.position.clone(),batQ:bat.quaternion.clone(),op:op.position.clone(),opQ:op.quaternion.clone(),angle:endAngle,px:playerX,pz:playerZ,ax:aiX,az:aiZ,avatar:danceAvatar,avatarPosition:danceAvatar?.visual.position.clone(),avatarRotation:danceAvatar?.visual.quaternion.clone(),avatarPose:lastAvatarPose,avatarTime:avatarClock,opponentPos:opponent.position.clone(),swing:gesture?1.6:0}}
  function recordFrame(dt){replayTime+=dt;replayFrames.push(snapshot());while(replayFrames.length>2&&replayFrames[1].t<replayTime-2.7)replayFrames.shift();while(replayFrames.length>220)replayFrames.shift()}
@@ -1139,15 +1139,25 @@ function tableTennisMotion(){
   moving.updateMatrixWorld(true);const player=moving.localToWorld(V(T.MathUtils.lerp(a.px,b.px,t),0,T.MathUtils.lerp(a.pz,b.pz,t)+.35));const grip=moving.localToWorld(V(0,-.123*bat.scale.y,0).applyQuaternion(bat.quaternion).add(bat.position));
   return {player,grip,yaw:Math.PI+moving.rotation.y,time:T.MathUtils.lerp(a.t,b.t,t),playerSpeed:f.swing}
  }
- function startReplay(){replayQueued=false;if(replayFrames.length<3){if(deferredFinish){const args=deferredFinish;deferredFinish=null;finish(...args)}return}
-  const frames=replayFrames.slice(),start=frames[0].t,end=frames[frames.length-1].t;
-  replay={frames,start,end,age:0,cursor:0,restore:snapshot(),fov:camera.fov,angle:endAngle};replayUI.hidden=false;serveDock.hidden=true;hint.hidden=true;polarGuide.visible=false;camera.layers.enable(2);camera.fov=innerHeight>innerWidth?86:46;camera.updateProjectionMatrix();sound(680,.03)
+ function startReplay(){replayQueued=false;
+  if(!replayFrames.length)recordFrame(1/60);
+  if(replayFrames.length===1)recordFrame(1/60);
+  const frames=replayFrames.slice(),end=frames[frames.length-1].t,start=Math.max(frames[0].t,end-2.05),slowStart=Math.max(start,end-.40),lead=(slowStart-start)/.92,slow=(end-slowStart)/.18;
+  replay={frames,start,end,slowStart,lead,slow,hold:.68,age:0,cursor:0,restore:snapshot(),fov:camera.fov,angle:endAngle};
+  replayUI.hidden=false;serveDock.hidden=true;hint.hidden=true;polarGuide.visible=false;camera.layers.enable(2);camera.fov=innerHeight>innerWidth?86:46;camera.updateProjectionMatrix();
+  const won=replayOutcome?.winner===1;const title=$('ttReplayOutcome');title.textContent=won?'● POINT / BULLET TIME':'● LOST POINT / BULLET TIME';title.style.color=won?'#b7e9d1':'#ffb9ae';$('ttReplayReason').textContent=replayOutcome?.why||'';sound(won?680:240,.03)
  }
- function finishReplay(){if(!replay)return;const saved=replay.restore,oldFov=replay.fov;applyFrame(saved,saved,0);moving.rotation.y=endAngle;arena.setReplayActor?.(null);camera.layers.disable(2);camera.fov=oldFov;camera.updateProjectionMatrix();replay=null;replayUI.hidden=true;replayFrames.length=0;replayTime=0;delay=Math.min(delay,.30);if(deferredFinish){const args=deferredFinish;deferredFinish=null;finish(...args)}}
- function updateReplay(dt){const r=replay;r.age+=dt;const duration=Math.max(.1,r.end-r.start),playTime=Math.min(r.end,r.start+r.age*.65);while(r.cursor<r.frames.length-2&&r.frames[r.cursor+1].t<playTime)r.cursor++;const a=r.frames[r.cursor],b=r.frames[Math.min(r.cursor+1,r.frames.length-1)],mix=clamp((playTime-a.t)/Math.max(.0001,b.t-a.t),0,1),state=applyFrame(a,b,mix);
-  arena.setReplayActor?.(state);const portrait=innerHeight>innerWidth;const progress=clamp((playTime-r.start)/duration,0,1);$('ttReplayProgress').style.width=progress*100+'%';
-  const dist=portrait?4.40:4.35;cameraAt(dist,2.37,.22-.44*progress,0,1.01,0);
-  if(r.age>duration/.65+.36)finishReplay()
+ function finishReplay(){if(!replay)return;const saved=replay.restore,oldFov=replay.fov;applyFrame(saved,saved,0);moving.rotation.y=endAngle;arena.setReplayActor?.(null);camera.layers.disable(2);camera.fov=oldFov;camera.updateProjectionMatrix();replay=null;replayOutcome=null;replayUI.hidden=true;replayFrames.length=0;replayTime=0;delay=Math.min(delay,.30);if(deferredFinish){const args=deferredFinish;deferredFinish=null;finish(...args)}}
+ function updateReplay(dt){const r=replay;r.age+=dt;
+  const slowAge=Math.max(0,r.age-r.lead),holdAge=Math.max(0,slowAge-r.slow),playTime=r.age<r.lead?r.start+r.age*.92:Math.min(r.end,r.slowStart+slowAge*.18);
+  while(r.cursor<r.frames.length-2&&r.frames[r.cursor+1].t<playTime)r.cursor++;const a=r.frames[r.cursor],b=r.frames[Math.min(r.cursor+1,r.frames.length-1)],mix=clamp((playTime-a.t)/Math.max(.0001,b.t-a.t),0,1),state=applyFrame(a,b,mix);
+  arena.setReplayActor?.(state);const portrait=innerHeight>innerWidth,progress=clamp((playTime-r.start)/Math.max(.001,r.end-r.start),0,1),orbit=clamp((slowAge+holdAge*.3)/Math.max(.001,r.slow+r.hold*.3),0,1),smooth=orbit*orbit*(3-2*orbit);
+  $('ttReplayProgress').style.width=progress*100+'%';$('ttReplaySpeed').textContent=holdAge>0?'定格 · FREEZE FRAME':r.age>=r.lead?'子彈時間 · 0.18×':'精彩回顧 · 0.92×';
+  // Sweep an arc around the actual ball at the point-ending instant, without moving the table or simulating a second rally.
+  const worldBall=moving.localToWorld(ball.position.clone()),dist=(portrait?4.40:4.35)-smooth*.30,az=.34-.72*smooth;
+  const lookZ=clamp(worldBall.z*.30,-.95,.95),lookY=clamp(.94+worldBall.y*.09,.95,1.18);
+  cameraAt(Math.cos(az)*dist,2.42-.30*smooth,Math.sin(az)*dist+lookZ*.28,0,lookY,lookZ);
+  if(r.age>=r.lead+r.slow+r.hold)finishReplay()
  }
 
  status('MATCH UP','正在抽選 ORCHID 舞者…');
@@ -1198,11 +1208,11 @@ function tableTennisMotion(){
  endAngle+=(endTarget-endAngle)*Math.min(1,dt*5);moving.rotation.y=endAngle;
 
  
- const frameSim=dt*(phase==='toss'&&server===1?SERVICE_SLOW:1);acc+=frameSim;const nSteps=Math.floor(acc*240);for(let k=0;k<nSteps;k++){frameFrom=k/Math.max(1,nSteps);frameFraction=(k+1)/Math.max(1,nSteps);step(1/240);acc-=1/240}
+ const frameSim=dt*(phase==='toss'&&server===1?SERVICE_SLOW:1);acc+=frameSim;const nSteps=Math.floor(acc*240);for(let k=0;k<nSteps;k++){frameFrom=k/Math.max(1,nSteps);frameFraction=(k+1)/Math.max(1,nSteps);step(1/240);acc-=1/240;if(replayQueued){acc=0;break}}
  timingUI();
  if(arena.updateLive){moving.updateMatrixWorld(true);const worldBall=moving.localToWorld(p.clone()),worldPlayer=moving.localToWorld(V(playerX,0,playerZ+.35)),worldGrip=moving.localToWorld(V(0,-.123*bat.scale.y,0).applyQuaternion(bat.quaternion).add(bat.position));arena.updateLive(dt,{ball:worldBall,phase,player:worldPlayer,grip:worldGrip,yaw:Math.PI+endAngle,playerSpeed:gesture?1.6:0})}
  shadow.visible=Math.abs(p.x)<limit&&Math.abs(p.z)<half;shadow.position.set(p.x,H+.014,p.z);shadow.scale.setScalar(1+Math.max(0,p.y-H)*.9);ball.rotation.x+=omega.x*dt;ball.rotation.y+=omega.y*dt;ball.rotation.z+=omega.z*dt;
- if(phase==='flight'||replayQueued)recordFrame(dt);if(replayQueued){startReplay();if(replay){updateReplay(0);return}}
+ if(['ready','serveTiming','toss','flight'].includes(phase)||replayQueued)recordFrame(dt);if(replayQueued){startReplay();if(replay){updateReplay(0);return}}
  const portrait=innerHeight>innerWidth;const pos=V(playerX*.16,portrait?2.5:2.05,(portrait?4.65:3.55)+(playerZ-1.72)*.52).applyAxisAngle(V(0,1,0),endAngle),look=V(0,H+.20,-.15).applyAxisAngle(V(0,1,0),endAngle);cameraAt(pos.x,pos.y,pos.z,look.x,look.y,look.z);
  }};
 }
