@@ -13,7 +13,10 @@ const regions=[
  {id:'FRA',name:'法國',en:'FRANCE',lon:2.35,lat:48.86,ids:[],planned:[['巴黎','羅浮宮、凱旋門']]},
  {id:'ITA',name:'義大利',en:'ITALY',lon:12.49,lat:41.89,ids:[],planned:[['羅馬','羅馬競技場']]},
  {id:'GBR',name:'英國',en:'UNITED KINGDOM',lon:-0.12,lat:51.5,ids:[],planned:[['倫敦','英國大笨鐘']]},
- {id:'ISL',name:'冰島',en:'ICELAND',lon:-19,lat:65,ids:[],planned:[['冰島','場地細節待定']]}
+ {id:'ISL',name:'冰島',en:'ICELAND',lon:-19,lat:65,ids:[],planned:[['冰島','場地細節待定']]},
+ {id:'USA',name:'美國',en:'UNITED STATES',lon:-87,lat:40,ids:[],planned:[['紐約','時代廣場'],['底特律','場地細節待定']]},
+ {id:'EGY',name:'埃及',en:'EGYPT',lon:31.13,lat:29.98,ids:[],planned:[['吉薩','古夫金字塔']]},
+ {id:'THA',name:'泰國',en:'THAILAND',lon:100.5,lat:13.75,ids:[],planned:[['曼谷','場地細節待定']]}
 ];
 const byId=new Map(regions.map(r=>[r.id,r]));
 const regionOf=c=>regions.find(r=>r.ids.includes(c.id));
