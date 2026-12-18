@@ -376,12 +376,10 @@ export function trainingLane(venue,lane,inactive=false){
   const axis=lane.segments;
   const palette=axis?.[0]?.ux<-.2?0xbd3d53:axis?.[0]?.ux>.2?0xdec34e:0x78bdbc;
   const border=M(venue==='louvre'?0x8baab0:venue==='arc'?palette:0xd8c79a,{side:T.DoubleSide});
-  if(venue==='arc'){
-    tileStrip(group,lane,border,lane.stage.width+.27);
-  }
-  tileStrip(group,lane,border,lane.stage.width+.15);
+  tileStrip(group,lane,border,lane.stage.width+(venue==='arc'?.27:.15),!inactive);
+  if(inactive)group.position.y=-.047;
   // The inlay shares the playable mesh. Lift it by only a few millimetres.
-  const playing=new T.Group();tileStrip(playing,lane,texture,lane.stage.width);
+  const playing=new T.Group();tileStrip(playing,lane,texture,lane.stage.width,!inactive);
   playing.position.y=.012;group.add(playing);
   const edge=blocks(group);
   const sample=Math.ceil(lane.length/.62);
