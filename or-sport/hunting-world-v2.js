@@ -560,7 +560,8 @@ function walk(dt){
  if(keys.has('ArrowUp'))player.pitch=clamp(player.pitch+dt,-1.12,1.12);if(keys.has('ArrowDown'))player.pitch=clamp(player.pitch-dt,-1.12,1.12);
  const input=Math.max(1,Math.hypot(x,z));x/=input;z/=input;
  const requested=Math.min(1,Math.hypot(x,z));
- const speed=(keys.has('ShiftLeft')?11:6.8)*(aim?.64:1);
+ // Pistol is lighter to carry: quicker movement than the sniper rifle.
+ const speed=(keys.has('ShiftLeft')?(weapon==='gun'?13.6:10.2):(weapon==='gun'?8.6:6.4))*(aim?.64:1);
  const targetX=(x*Math.cos(player.yaw)+z*Math.sin(player.yaw))*speed;
  const targetZ=(-x*Math.sin(player.yaw)+z*Math.cos(player.yaw))*speed;
  const k=1-Math.exp(-(requested>0.02?8.5:6.8)*dt);
