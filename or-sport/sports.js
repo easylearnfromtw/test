@@ -651,7 +651,7 @@ function bowling(){
  function updateReplay(dt){replayAge+=dt;const d0=REPLAY_DUR[0],d1=REPLAY_DUR[1],d2=REPLAY_DUR[2],hit=Math.max(0,impactTime),end=replayFrames[replayFrames.length-1].t;
   const part=replayAge<d0?0:replayAge<d0+d1?1:2;if(replayAge>=d0+d1+d2){endReplay();return;}
   const local=replayAge-(part===0?0:part===1?d0:d0+d1),u=clamp(local/REPLAY_DUR[part],0,1);
-  if(part!==replayPart){replayPart=part;replayHUD.textContent=['REPLAY  01 / 03  ·  SIDE VIEW','REPLAY  02 / 03  ·  PIN DECK','REPLAY  03 / 03  ·  CROWD'][part];if(part===2)crowdCheer(knocked===10?1:.45+knocked*.045,2.1);}
+  if(part!==replayPart){replayPart=part;replayHUD.textContent='REPLAY';if(part===2)crowdCheer(knocked===10?1:.45+knocked*.045,2.1);}
   if(part===0){const from=Math.max(0,hit-3.2),to=Math.min(end,hit+.22);playbackAt(from+(to-from)*u);const p=ball.position;camera.position.set(3.05,1.85,clamp(p.z+1.05,-12,8));camera.lookAt(p.x,.35,p.z-.45);}
   else if(part===1){const from=Math.max(0,hit-.36),to=Math.min(end,hit+1.8);playbackAt(from+(to-from)*u);camera.position.set(2.6,1.75,-8.65-.55*u);camera.lookAt(0,.40,-11.75);}
   else{if(replayFinal)applySnapshot(replayFinal,replayFinal,0);camera.position.set(5.2+.30*u,2.45,-4.5+1.1*u);camera.lookAt(10.0,2.30,-4.1+1.1*u);}
