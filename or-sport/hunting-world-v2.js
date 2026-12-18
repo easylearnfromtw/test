@@ -315,6 +315,72 @@ function fitModel(root,nodeName,parent,dims,rotation,centerOffset=V()){root.upda
 if(!gunVisual)loader.load(GUN+'viewmodel/hands-fitted.glb',g=>{try{for(const h of [right,left,knifeHand]){fitModel(g.scene,'HandGrip',h.socket,[.17,.11,.15],[0,-Math.PI/2,Math.PI/2]);if(h===left)h.socket.scale.x=-1;h.palm.visible=false;for(const child of h.g.children)if(child!==h.socket&&child!==h.arm&&child!==h.palm)child.visible=false}assets.hand=1}catch(e){console.warn(e)}},undefined,e=>console.warn('hand fallback',e));
 if(!gunVisual)loader.load(GUN+'author-authorized-converted/visual-props-preview.glb',g=>{try{fitModel(g.scene,'Cube.011',gunSlot,[.31,.21,.13],[0,Math.PI/2,0]);fakeGun.visible=false;assets.sidearm=1}catch(e){console.warn(e)}},undefined,e=>console.warn('sidearm fallback',e));
 if(!gunVisual)loader.load(GUN+'author-authorized/karambit_game.glb',g=>{try{fitModel(g.scene,null,knifeSlot,[.26,.30,.11],[0,0,Math.PI],V(0,.06,0));fakeBlade.visible=false;assets.blade=1}catch(e){console.warn(e)}},undefined,e=>console.warn('blade fallback',e));
+
+// Dedicated Three.js sniper visual. GUN currently exposes a sidearm but no sniper asset.
+const sniperRoot=new T.Group();viewScene.add(sniperRoot);
+const sniperMat={carbon:M(0x1b262c,.86,.20),steel:M(0x47555a,.36,.75),black:M(0x101b22,.35,.60),rubber:M(0x242d30,.93,.03),brass:M(0x9d8460,.40,.64),glass:new T.MeshPhysicalMaterial({color:0x253f4d,metalness:.23,roughness:.14,clearcoat:1,clearcoatRoughness:.07})};
+function rifleTube(parent,r1,r2,length,z,x,y,material,segments=20){
+ const m=new T.Mesh(new T.CylinderGeometry(r1,r2,length,segments),material);
+ m.rotation.x=Math.PI/2;m.position.set(x,y,z);parent.add(m);return m
+}
+const sniperWeapon=new T.Group();sniperRoot.add(sniperWeapon);
+box(sniperWeapon,.04,-.015,-.62,.20,.19,.59,sniperMat.carbon);
+ell(sniperWeapon,.045,-.025,-.34,.16,.115,.24,sniperMat.carbon);
+box(sniperWeapon,.055,-.065,-.17,.14,.115,.34,sniperMat.rubber);
+ell(sniperWeapon,.055,-.083,.085,.17,.13,.21,sniperMat.rubber);
+box(sniperWeapon,.055,-.12,.22,.27,.15,.09,sniperMat.carbon);
+box(sniperWeapon,.06,-.185,-.46,.10,.20,.12,sniperMat.rubber);
+const magazine=box(sniperWeapon,.06,-.19,-.68,.105,.19,.145,sniperMat.black);magazine.rotation.x=.15;
+box(sniperWeapon,.04,.10,-.67,.235,.085,.55,sniperMat.steel);
+for(let j=0;j<17;j++)box(sniperWeapon,.04,.155,-.92+j*.028,.23,.016,.011,sniperMat.black);
+rifleTube(sniperWeapon,.046,.046,1.13,-1.37,.04,.015,sniperMat.steel);
+rifleTube(sniperWeapon,.060,.055,.51,-1.10,.04,.015,sniperMat.carbon);
+for(let j=0;j<6;j++)rifleTube(sniperWeapon,.055,.055,.010,-.87-j*.065,.04,.015,sniperMat.black);
+rifleTube(sniperWeapon,.075,.066,.15,-1.99,.04,.015,sniperMat.black);
+rifleTube(sniperWeapon,.034,.034,.025,-2.075,.04,.015,sniperMat.steel);
+for(let j=0;j<4;j++){const p=j*Math.PI/2;const slot=box(sniperWeapon,.04+Math.cos(p)*.073,.015+Math.sin(p)*.073,-1.975,.025,.014,.09,sniperMat.steel);slot.rotation.z=p}
+box(sniperWeapon,.045,.165,-.68,.06,.045,.22,sniperMat.black);
+for(const z of [-.47,-.79]){box(sniperWeapon,.045,.205,z,.15,.11,.055,sniperMat.steel)}
+rifleTube(sniperWeapon,.104,.095,.43,-.64,.045,.282,sniperMat.black);
+rifleTube(sniperWeapon,.108,.109,.12,-.88,.045,.282,sniperMat.steel);
+rifleTube(sniperWeapon,.093,.093,.09,-.395,.045,.282,sniperMat.steel);
+rifleTube(sniperWeapon,.087,.087,.014,-.964,.045,.282,sniperMat.glass);
+rifleTube(sniperWeapon,.10,.10,.014,-.325,.045,.282,sniperMat.glass);
+for(const z of [-.86,-.75,-.46])rifleTube(sniperWeapon,.106,.106,.012,z,.045,.282,sniperMat.brass);
+for(let j=0;j<18;j++){const p=j*Math.PI*2/18;box(sniperWeapon,.045+Math.cos(p)*.108,.282+Math.sin(p)*.108,-.875,.012,.013,.06,sniperMat.rubber)}
+rifleTube(sniperWeapon,.052,.052,.058,-.57,.159,.307,sniperMat.steel);
+rifleTube(sniperWeapon,.075,.075,.019,-.57,.19,.307,sniperMat.black);
+rifleTube(sniperWeapon,.040,.040,.10,-.48,.163,.098,sniperMat.steel);
+ell(sniperWeapon,.17,.098,-.48,.061,.046,.055,sniperMat.black);
+const sRight=arm(sniperRoot,.13,-.19,.04,1,-.21),sLeft=arm(sniperRoot,-.14,-.20,-.82,-1,.30);
+sRight.g.rotation.x=.13;sLeft.g.rotation.x=-.15;
+const scopeOverlay=document.createElement('div');scopeOverlay.id='huntScopeOverlay';
+scopeOverlay.innerHTML='<svg viewBox="0 0 400 400" aria-hidden="true"><circle cx="200" cy="200" r="193" fill="none" stroke="#51616b" stroke-width="7"/><circle cx="200" cy="200" r="187" fill="none" stroke="#000" stroke-width="6"/><path d="M200 33V177M200 223V367M33 200H177M223 200H367" stroke="#0d1a22" stroke-width="1.7"/><path d="M200 104v69m0 54v69M104 200h69m54 0h69" stroke="#ffffff" stroke-opacity=".8" stroke-width=".8"/><circle cx="200" cy="200" r="4" fill="none" stroke="#ffffff" stroke-width="1.5"/><path d="M195 200h10m-5-5v10" stroke="#ffffff" stroke-width="1"/><path d="M185 245h30M189 274h22M193 305h14" stroke="#fff" stroke-opacity=".7" stroke-width="1.2"/></svg>';
+$('world').append(scopeOverlay);
+const huntWeaponStyle=document.createElement('style');
+huntWeaponStyle.textContent='#huntScopeOverlay{position:fixed;inset:0;z-index:4;pointer-events:none;opacity:0;visibility:hidden;transition:opacity .12s;background:radial-gradient(circle 34vmin at center,transparent 0 31.7vmin,#01070bf0 32.5vmin);display:flex;align-items:center;justify-content:center}#huntScopeOverlay svg{width:68vmin;height:68vmin;filter:drop-shadow(0 0 5px #020609)}#huntWeaponSelect{display:flex;gap:9px;justify-content:center;align-items:stretch;margin:12px auto;max-width:400px}#huntWeaponSelect button{min-width:112px;flex:1;padding:11px 9px;border-radius:12px;border:1px solid #ffffff5c;background:#142d38;color:#edf6f5;font-weight:750;font-size:14px;touch-action:manipulation}#huntWeaponSelect button[aria-pressed=true]{border-color:#bdeaca;background:#2e5d54;box-shadow:0 0 0 2px #bdeaca50}#huntWeaponSelect small{display:block;font-size:10px;font-weight:400;opacity:.78;margin-top:3px}#controls #huntWeaponToggle{min-width:68px;font-size:11px;padding:5px 8px}#controls #huntWeaponToggle.active{background:#bfddda;color:#173c3c}';
+document.head.append(huntWeaponStyle);
+let selectedWeapon='gun',gunRounds={gun:12,sniper:0},reloadDuration=1.05;
+const clipCapacity={gun:12,sniper:5};
+const choosePanel=document.createElement('div');choosePanel.id='huntWeaponSelect';
+const weaponSelectButtons={};
+for(const [id,name,description] of [['gun','手槍','12 發彈匣 · 快速射擊'],['sniper','狙擊槍','5 發彈匣 · 高倍率瞄準']]){
+ const btn=document.createElement('button');btn.type='button';btn.innerHTML=name+'<small>'+description+'</small>';
+ btn.addEventListener('click',()=>{if(playing||paused)return;selectedWeapon=id;weapon=id;updateWeaponSelection()});
+ choosePanel.append(btn);weaponSelectButtons[id]=btn;
+}
+$('start').parentElement.insertBefore(choosePanel,$('start'));
+function updateWeaponSelection(){
+ for(const [id,b] of Object.entries(weaponSelectButtons))b.setAttribute('aria-pressed',String(selectedWeapon===id));
+}
+updateWeaponSelection();
+function selectInGameWeapon(target){
+ if(!playing||target===weapon)return;
+ gunRounds[weapon]=ammo;
+ weapon=target;ammo=gunRounds[target]||0;
+ if(ammo===0&&reserve>0){const n=Math.min(clipCapacity[target],reserve);ammo=n;reserve-=n;}
+ gunRounds[target]=ammo;aim=false;focus=0;reloadAge=0;
+}
 let audio=null;function cue(kind){try{audio??=new (window.AudioContext||window.webkitAudioContext)();if(audio.state==='suspended')audio.resume().catch(()=>{});const o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime;o.type=kind==='gun'?'triangle':'sine';o.frequency.setValueAtTime(kind==='gun'?130:320,t);o.frequency.exponentialRampToValueAtTime(kind==='gun'?44:85,t+.12);g.gain.setValueAtTime(.10,t);g.gain.exponentialRampToValueAtTime(.001,t+.15);o.connect(g);g.connect(audio.destination);o.start(t);o.stop(t+.17)}catch{}}
 let player={x:0,z:spawnZ,yaw:0,pitch:0},playing=false,paused=false,ended=false,weapon='gun',aim=false,focus=0,ammo=12,reserve=13,silver=0,lootNotice='',lootUntil=0,score=0,shots=0,hits=0,clock=0,timeLeft=180,last=0,attackAge=9,reloadAge=0,move=0,hitFlash=0;
 const keys=new Set(),ray=new T.Raycaster(),direction=V(),joy={x:0,y:0,id:null},look={id:null,x:0,y:0};
@@ -326,8 +392,8 @@ const mapctx=mini.getContext('2d'),mapbase=document.createElement('canvas');mapb
 function drawMap(){mapctx.drawImage(mapbase,0,0);const x=(player.x/SIZE+.5)*128,z=(player.z/SIZE+.5)*128;mapctx.save();mapctx.translate(x,z);mapctx.rotate(player.yaw);mapctx.fillStyle='#fff';mapctx.beginPath();mapctx.moveTo(0,-6);mapctx.lineTo(4,4);mapctx.lineTo(-4,4);mapctx.fill();mapctx.restore()}
 const buttons={};function button(id,label,action){const b=document.createElement('button');b.textContent=label;b.onpointerdown=e=>{e.preventDefault();e.stopPropagation();if(playing)action()};$('controls').append(b);buttons[id]=b;return b}
 // Hunting is a rifle-only mode. The GUN source remains unchanged.
-const aimButton=button('aim','瞄準',()=>{aim=!aim});aimButton.id='huntAim';aimButton.setAttribute('aria-label','切換瞄準');aimButton.innerHTML='<svg viewBox="0 0 48 48" width="30" height="30" fill="none" aria-hidden="true"><circle cx="24" cy="24" r="14" stroke="currentColor" stroke-width="1.5"/><path d="M24 4v11m0 18v11M4 24h11m18 0h11" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="24" cy="24" r="2" fill="currentColor"/></svg><span>瞄準</span>';button('reload','裝填',reload);button('attack','射擊',attack);
-function reload(){if(ammo<12&&reserve>0&&reloadAge===0){reloadAge=1.05;aim=false}}
+const aimButton=button('aim','瞄準',()=>{aim=!aim});aimButton.id='huntAim';aimButton.setAttribute('aria-label','切換瞄準');aimButton.innerHTML='<svg viewBox="0 0 48 48" width="30" height="30" fill="none" aria-hidden="true"><circle cx="24" cy="24" r="14" stroke="currentColor" stroke-width="1.5"/><path d="M24 4v11m0 18v11M4 24h11m18 0h11" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="24" cy="24" r="2" fill="currentColor"/></svg><span>瞄準</span>';button('reload','裝填',reload);button('attack','射擊',attack);const weaponToggle=button('weaponToggle','狙擊槍',()=>selectInGameWeapon(weapon==='gun'?'sniper':'gun'));weaponToggle.id='huntWeaponToggle';
+function reload(){if(ammo<clipCapacity[weapon]&&reserve>0&&reloadAge===0){reloadDuration=weapon==='sniper'?1.8:1.05;reloadAge=reloadDuration;aim=false}}
 const FLEE_RADIUS=10,FLEE_SECONDS=20,BODY_DAMAGE=38;
 function triggerFlee(victim){
  const cx=victim.g.position.x,cz=victim.g.position.z;
@@ -367,17 +433,17 @@ function clearLoot(){for(const l of loot)stage.remove(l.g);loot.length=0}
 function markHit(a,isHead){
  hits++;hitFlash=.3;
  if(isHead){a.hp=0;dropLoot(a);score+=150;a.hit=.001;a.fleeUntil=0;a.healthUntil=0;return}
- a.hp=Math.max(0,a.hp-BODY_DAMAGE);
+ a.hp=Math.max(0,a.hp-(weapon==='sniper'?125:BODY_DAMAGE));
  a.healthUntil=clock+4;
  if(a.hp<=0){dropLoot(a);score+=100;a.hit=.001;a.fleeUntil=0;return}
  score+=25;triggerFlee(a);
 }
 function attack(){
- if(!playing||reloadAge>0||attackAge<.30)return;
+ if(!playing||reloadAge>0||attackAge<(weapon==='sniper'?1.15:.30))return;
  if(ammo<=0){reload();return}
  attackAge=0;shots++;cue('gun');ammo--;
  scene.updateMatrixWorld(true);camera.updateMatrixWorld(true);
- ray.setFromCamera({x:0,y:0},camera);ray.far=75;
+ ray.setFromCamera({x:0,y:0},camera);ray.far=weapon==='sniper'?260:75;
  // Nearest intersection wins. A torso must not override a head hit.
  const colliders=animals.filter(a=>a.hp>0&&!a.hit&&!a.respawn&&a.g.visible)
    .flatMap(a=>[a.headTarget,a.target]);
@@ -397,10 +463,10 @@ function attack(){
 function clearTerrain(d){const r=ray.ray,p=V();for(let t=.5;t<d;t+=.75){r.at(t,p);const h=ground(p.x,p.z);if(p.y<h+.08||trunks.some(q=>(q.x-p.x)**2+(q.z-p.z)**2<q.r*q.r&&p.y<h+4))return false}return true}
 function stickUpdate(e){const r=stick.getBoundingClientRect(),x=(e.clientX-r.left-r.width/2)/(r.width*.34),y=(e.clientY-r.top-r.height/2)/(r.height*.34),m=Math.max(1,Math.hypot(x,y));joy.x=x/m;joy.y=y/m;knob.style.transform='translate('+joy.x*r.width*.30+'px,'+joy.y*r.height*.30+'px)'}
 stick.onpointerdown=e=>{if(!playing)return;e.preventDefault();stick.setPointerCapture(e.pointerId);joy.id=e.pointerId;stickUpdate(e)};stick.onpointermove=e=>{if(e.pointerId===joy.id)stickUpdate(e)};function endJoy(){joy.id=null;joy.x=joy.y=0;knob.style.transform=''}stick.onpointerup=stick.onpointercancel=stick.onlostpointercapture=endJoy;
-const canvas=renderer.domElement;canvas.onpointerdown=e=>{if(!playing||look.id!==null)return;e.preventDefault();canvas.setPointerCapture(e.pointerId);look.id=e.pointerId;look.x=e.clientX;look.y=e.clientY};canvas.onpointermove=e=>{if(e.pointerId!==look.id)return;const k=aim?.0022:.004;player.yaw-=(e.clientX-look.x)*k;player.pitch=clamp(player.pitch-(e.clientY-look.y)*k,-1.12,1.12);look.x=e.clientX;look.y=e.clientY};canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=()=>{look.id=null};canvas.oncontextmenu=e=>e.preventDefault();
-addEventListener('keydown',e=>{if(!playing)return;if(['Space','ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.code))e.preventDefault();keys.add(e.code);if(e.repeat)return;if(e.code==='Space')attack();if(e.code==='KeyR')reload();if(e.code==='KeyQ'&&weapon==='gun')aim=!aim});addEventListener('keyup',e=>keys.delete(e.code));
+const canvas=renderer.domElement;canvas.onpointerdown=e=>{if(!playing||look.id!==null)return;e.preventDefault();canvas.setPointerCapture(e.pointerId);look.id=e.pointerId;look.x=e.clientX;look.y=e.clientY};canvas.onpointermove=e=>{if(e.pointerId!==look.id)return;const k=aim?(weapon==='sniper'?.00075:.0022):.004;player.yaw-=(e.clientX-look.x)*k;player.pitch=clamp(player.pitch-(e.clientY-look.y)*k,-1.12,1.12);look.x=e.clientX;look.y=e.clientY};canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=()=>{look.id=null};canvas.oncontextmenu=e=>e.preventDefault();
+addEventListener('keydown',e=>{if(!playing)return;if(['Space','ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.code))e.preventDefault();keys.add(e.code);if(e.repeat)return;if(e.code==='Space')attack();if(e.code==='KeyR')reload();if(e.code==='KeyQ')aim=!aim;if(e.code==='Digit1')selectInGameWeapon('gun');if(e.code==='Digit2')selectInGameWeapon('sniper')});addEventListener('keyup',e=>keys.delete(e.code));
 function clearInput(){keys.clear();endJoy();look.id=null}
-function pose(){camera.rotation.order='YXZ';camera.rotation.set(player.pitch,player.yaw,0);camera.position.set(player.x,ground(player.x,player.z)+1.7+Math.sin(clock*8)*move*.025,player.z);camera.fov=mix(68,47,focus);camera.updateProjectionMatrix()}
+function pose(){camera.rotation.order='YXZ';camera.rotation.set(player.pitch,player.yaw,0);camera.position.set(player.x,ground(player.x,player.z)+1.7+Math.sin(clock*8)*move*.025,player.z);camera.fov=mix(68,weapon==='sniper'?12:47,focus);camera.updateProjectionMatrix()}
 function walk(dt){let x=joy.x+(keys.has('KeyD')?1:0)-(keys.has('KeyA')?1:0),z=joy.y+(keys.has('KeyS')?1:0)-(keys.has('KeyW')?1:0);if(keys.has('ArrowLeft'))player.yaw+=dt*1.5;if(keys.has('ArrowRight'))player.yaw-=dt*1.5;if(keys.has('ArrowUp'))player.pitch=clamp(player.pitch+dt,-1.12,1.12);if(keys.has('ArrowDown'))player.pitch=clamp(player.pitch-dt,-1.12,1.12);const m=Math.max(1,Math.hypot(x,z));x/=m;z/=m;move=mix(move,Math.min(1,Math.hypot(x,z)),dt*7);const speed=(keys.has('ShiftLeft')?11:6.8)*(aim?.64:1),dx=(x*Math.cos(player.yaw)+z*Math.sin(player.yaw))*speed*dt,dz=(-x*Math.sin(player.yaw)+z*Math.cos(player.yaw))*speed*dt;
  function allowed(a,b){return Math.abs(a)<HALF-8&&Math.abs(b)<HALF-8&&ground(a,b)>.12&&Math.abs(ground(a,b)-ground(player.x,player.z))<1.2&&!trunks.some(q=>(q.x-a)**2+(q.z-b)**2<q.r*q.r)}
  if(allowed(player.x+dx,player.z))player.x+=dx;if(allowed(player.x,player.z+dz))player.z+=dz;
@@ -458,7 +524,7 @@ function updateAnimals(dt){
   const dx=nx-cx,dz=nz-cz;
   if(Math.hypot(dx,dz)>.0005)a.g.rotation.y=mixAngle(a.g.rotation.y,Math.atan2(-dx,-dz),Math.min(1,dt*(fleeing?10:4)));
   a.g.position.set(nx,ground(nx,nz)+(a.flying?a.flightY+Math.sin(clock*(a.type==='swallow'?4.7:2.8)+a.phase)*(fleeing?.7:.4):0),nz);
-  a.g.visible=Math.hypot(nx-player.x,nz-player.z)<240;
+  a.g.visible=Math.hypot(nx-player.x,nz-player.z)<(weapon==='sniper'?270:240);
   if(a.importedPivot){
    const distance=Math.hypot(nx-player.x,nz-player.z);
    if(a.mixer&&distance<135){
@@ -497,7 +563,7 @@ function animalWalkable(x,z,nx,nz){
  if(y<.38||Math.abs(y-ground(x,z))>1.7)return false;
  return !trunks.some(q=>(q.x-nx)**2+(q.z-nz)**2<(q.r+.38)**2);
 }
-function updateView(dt){focus=mix(focus,aim?1:0,Math.min(1,dt*12));gunRoot.visible=true;knifeRoot.visible=false;const sway=Math.sin(clock*7)*move*.012,kick=attackAge<.20?Math.sin(Math.PI*attackAge/.20)*.055:0,lower=reloadAge?Math.sin(Math.PI*reloadAge/1.05)*.27:0;gunRoot.position.set(mix(.15,-.065,focus)+sway,mix(-.095,.025,focus)-lower+kick*.5,sway+kick);gunRoot.rotation.x=kick*1.5;const swing=attackAge<.55?Math.sin(Math.PI*attackAge/.55):0;knifeRoot.position.set(.12-swing*.24,-.10+swing*.07+sway,.06-swing*.14);knifeRoot.rotation.z=-swing*1.35;knifeRoot.rotation.y=swing*.45}
+function updateView(dt){focus=mix(focus,aim?1:0,Math.min(1,dt*12));gunRoot.visible=weapon==='gun';knifeRoot.visible=false;sniperRoot.visible=weapon==='sniper'&&focus<.70;sniperRoot.position.set(.21+Math.sin(clock*7)*move*.015,-.21-(reloadAge?Math.sin((1-reloadAge/reloadDuration)*Math.PI)*.19:0),-.36+(attackAge<.30?Math.sin(Math.PI*attackAge/.30)*.1:0));sniperRoot.rotation.x=attackAge<.32?Math.sin(Math.PI*attackAge/.32)*.07:0;const scoped=weapon==='sniper'&&focus>.72;scopeOverlay.style.visibility=scoped?'visible':'hidden';scopeOverlay.style.opacity=scoped?String(clamp((focus-.72)*4,0,1)):'0';cross.style.visibility=scoped?'hidden':'visible';const sway=Math.sin(clock*7)*move*.012,kick=attackAge<.20?Math.sin(Math.PI*attackAge/.20)*.055:0,lower=reloadAge?Math.sin(Math.PI*reloadAge/1.05)*.27:0;gunRoot.position.set(mix(.15,-.065,focus)+sway,mix(-.095,.025,focus)-lower+kick*.5,sway+kick);gunRoot.rotation.x=kick*1.5;const swing=attackAge<.55?Math.sin(Math.PI*attackAge/.55):0;knifeRoot.position.set(.12-swing*.24,-.10+swing*.07+sway,.06-swing*.14);knifeRoot.rotation.z=-swing*1.35;knifeRoot.rotation.y=swing*.45}
 // Local AI competition; fictional display names, existing character portraits.
 const competitionNames=Object.freeze(["林冠宇","林怡君","林柏翰","林雅婷","林承恩","林佳穎","林子翔","林詩涵","林俊傑","林品妤","陳冠宇","陳怡君","陳柏翰","陳雅婷","陳承恩","陳佳穎","陳子翔","陳詩涵","陳俊傑","陳品妤","黃冠宇","黃怡君","黃柏翰","黃雅婷","黃承恩","黃佳穎","黃子翔","黃詩涵","黃俊傑","黃品妤","張冠宇","張怡君","張柏翰","張雅婷","張承恩","張佳穎","張子翔","張詩涵","張俊傑","張品妤","李冠宇","李怡君","李柏翰","李雅婷","李承恩","李佳穎","李子翔","李詩涵","李俊傑","李品妤","王冠宇","王怡君","王柏翰","王雅婷","王承恩","王佳穎","王子翔","王詩涵","王俊傑","王品妤","吳冠宇","吳怡君","吳柏翰","吳雅婷","吳承恩","吳佳穎","吳子翔","吳詩涵","吳俊傑","吳品妤","劉冠宇","劉怡君","劉柏翰","劉雅婷","劉承恩","劉佳穎","劉子翔","劉詩涵","劉俊傑","劉品妤","蔡冠宇","蔡怡君","蔡柏翰","蔡雅婷","蔡承恩","蔡佳穎","蔡子翔","蔡詩涵","蔡俊傑","蔡品妤","楊冠宇","楊怡君","楊柏翰","楊雅婷","楊承恩","楊佳穎","楊子翔","楊詩涵","楊俊傑","楊品妤","許冠宇","許怡君","許柏翰","許雅婷","許承恩","許佳穎","許子翔","許詩涵","許俊傑","許品妤","鄭冠宇","鄭怡君","鄭柏翰","鄭雅婷","鄭承恩","鄭佳穎","鄭子翔","鄭詩涵","鄭俊傑","鄭品妤","謝冠宇","謝怡君","謝柏翰","謝雅婷","謝承恩","謝佳穎","謝子翔","謝詩涵","謝俊傑","謝品妤","郭冠宇","郭怡君","郭柏翰","郭雅婷","郭承恩","郭佳穎","郭子翔","郭詩涵","郭俊傑","郭品妤","洪冠宇","洪怡君","洪柏翰","洪雅婷","洪承恩","洪佳穎","洪子翔","洪詩涵","洪俊傑","洪品妤","曾冠宇","曾怡君","曾柏翰","曾雅婷","曾承恩","曾佳穎","曾子翔","曾詩涵","曾俊傑","曾品妤","邱冠宇","邱怡君","邱柏翰","邱雅婷","邱承恩","邱佳穎","邱子翔","邱詩涵","邱俊傑","邱品妤","廖冠宇","廖怡君","廖柏翰","廖雅婷","廖承恩","廖佳穎","廖子翔","廖詩涵","廖俊傑","廖品妤","徐冠宇","徐怡君","徐柏翰","徐雅婷","徐承恩","徐佳穎","徐子翔","徐詩涵","徐俊傑","徐品妤","周冠宇","周怡君","周柏翰","周雅婷","周承恩","周佳穎","周子翔","周詩涵","周俊傑","周品妤"]);
 let rivals=[],matching=false;
@@ -517,12 +583,12 @@ function renderRace(){
 }
 function updateRace(){for(const r of rivals){if(clock>=r.next){const rules=Object.values(lootRules);const v=rules[Math.floor(Math.random()*rules.length)];r.silver+=v[0]+Math.floor(Math.random()*(v[1]-v[0]+1));r.next=clock+(8+Math.random()*15)/r.pace}}}
 const matchButton=$('start');matchButton.textContent='匹配 · AI 競賽';
-function hud(){ $('stats').textContent='SCORE '+score+'  ·  '+Math.ceil(timeLeft)+'s  ·  銀 '+silver+'  ·  彈 '+ammo+' / '+reserve;$('prompt').textContent=clock<lootUntil?lootNotice:reloadAge?'裝填中':ammo+reserve===0?'彈藥耗盡 · 尋找掉落物':hitFlash>0?'目標命中 · +分':'拖曳視角 · 自由探索';zone.textContent=player.z>150?'MALDIVES / 環礁海岸':player.x>90?'ALPS / 冰雪山谷':'CENTRAL RANGE / 中央山脈';cross.classList.toggle('hit',hitFlash>0);buttons.aim.classList.toggle('active',aim);buttons.aim.setAttribute('aria-pressed',String(aim));buttons.attack.textContent='射擊';drawMap();renderRace()}
-function pause(){if(!playing)return;playing=false;paused=true;clearInput();$('title').textContent='暫停';$('description').textContent=help;$('start').textContent='繼續';$('overlay').hidden=false}
+function hud(){ $('stats').textContent='SCORE '+score+'  ·  '+Math.ceil(timeLeft)+'s  ·  銀 '+silver+'  ·  彈 '+ammo+' / '+reserve;$('prompt').textContent=clock<lootUntil?lootNotice:reloadAge?'裝填中':ammo+reserve===0?'彈藥耗盡 · 尋找掉落物':hitFlash>0?'目標命中 · +分':'拖曳視角 · 自由探索';zone.textContent=player.z>150?'MALDIVES / 環礁海岸':player.x>90?'ALPS / 冰雪山谷':'CENTRAL RANGE / 中央山脈';cross.classList.toggle('hit',hitFlash>0);buttons.aim.classList.toggle('active',aim);buttons.aim.setAttribute('aria-pressed',String(aim));buttons.attack.textContent='射擊';buttons.weaponToggle.textContent=weapon==='gun'?'切換狙擊槍':'切換手槍';buttons.weaponToggle.classList.toggle('active',weapon==='sniper');drawMap();renderRace()}
+function pause(){if(!playing)return;playing=false;paused=true;choosePanel.hidden=true;clearInput();$('title').textContent='暫停';$('description').textContent=help;$('start').textContent='繼續';$('overlay').hidden=false}
 $('pause').onclick=pause;addEventListener('blur',pause);
-$('start').onclick=()=>{if(previewEnabled||matching)return;if(!paused&&!rivals.length){matching=true;$('title').textContent='AI 競賽配對中';matchButton.disabled=true;setTimeout(()=>{beginRace();matching=false;matchButton.disabled=false;matchButton.click()},1400);return}if(!paused){player={x:0,z:spawnZ,yaw:0,pitch:0};for(const a of animals){if(a.smoke){for(const p of a.smoke.children)p.material.dispose();stage.remove(a.smoke);a.smoke=null}a.deathFx=false;a.g.rotation.z=0;}score=shots=hits=clock=0;timeLeft=180;ammo=12;reserve=13;silver=0;lootNotice='';lootUntil=0;clearLoot();weapon='gun';aim=false;focus=0;attackAge=9;reloadAge=0;hitFlash=0;for(const a of animals){a.hit=a.respawn=a.fleeUntil=a.fleeTurn=a.healthUntil=0;a.hp=a.maxHp;a.g.visible=true;a.g.scale.setScalar(1);a.g.position.set(a.origin.x,ground(a.origin.x,a.origin.z)+a.flightY,a.origin.z)}}paused=false;ended=false;playing=true;clearInput();$('overlay').hidden=true};
-function finish(){const rank=1+rivals.filter(r=>r.silver>silver).length;playing=false;ended=true;clearInput();$('title').textContent='RESERVE COMPLETE';$('description').textContent='排名 '+rank+'/5 · 得分 '+score+' · 銀錢 '+silver+' · 剩餘子彈 '+(ammo+reserve)+' · 命中 '+hits+' / '+shots;rivals=[];$('start').textContent='重新匹配 · AI 競賽';$('overlay').hidden=false;try{const r=JSON.parse(localStorage.getItem('orSportHistoryV1')||'[]');r.unshift({name:'狩獵',score:String(score),note:'命中 '+hits+'/'+shots,date:new Date().toLocaleDateString('zh-TW')});localStorage.setItem('orSportHistoryV1',JSON.stringify(r.slice(0,100)))}catch{}}
+$('start').onclick=()=>{if(previewEnabled||matching)return;if(!paused&&!rivals.length){matching=true;$('title').textContent='AI 競賽配對中';matchButton.disabled=true;setTimeout(()=>{beginRace();matching=false;matchButton.disabled=false;matchButton.click()},1400);return}if(!paused){choosePanel.hidden=false;player={x:0,z:spawnZ,yaw:0,pitch:0};for(const a of animals){if(a.smoke){for(const p of a.smoke.children)p.material.dispose();stage.remove(a.smoke);a.smoke=null}a.deathFx=false;a.g.rotation.z=0;}score=shots=hits=clock=0;timeLeft=180;weapon=selectedWeapon;gunRounds={gun:0,sniper:0};ammo=clipCapacity[weapon];gunRounds[weapon]=ammo;reserve=25-ammo;silver=0;lootNotice='';lootUntil=0;clearLoot();aim=false;focus=0;attackAge=9;reloadAge=0;hitFlash=0;for(const a of animals){a.hit=a.respawn=a.fleeUntil=a.fleeTurn=a.healthUntil=0;a.hp=a.maxHp;a.g.visible=true;a.g.scale.setScalar(1);a.g.position.set(a.origin.x,ground(a.origin.x,a.origin.z)+a.flightY,a.origin.z)}}paused=false;ended=false;playing=true;choosePanel.hidden=true;clearInput();$('overlay').hidden=true};
+function finish(){const rank=1+rivals.filter(r=>r.silver>silver).length;playing=false;ended=true;clearInput();$('title').textContent='RESERVE COMPLETE';$('description').textContent='排名 '+rank+'/5 · 得分 '+score+' · 銀錢 '+silver+' · 剩餘子彈 '+(ammo+reserve)+' · 命中 '+hits+' / '+shots;rivals=[];$('start').textContent='重新匹配 · AI 競賽';choosePanel.hidden=false;$('overlay').hidden=false;try{const r=JSON.parse(localStorage.getItem('orSportHistoryV1')||'[]');r.unshift({name:'狩獵',score:String(score),note:'命中 '+hits+'/'+shots,date:new Date().toLocaleDateString('zh-TW')});localStorage.setItem('orSportHistoryV1',JSON.stringify(r.slice(0,100)))}catch{}}
 function resize(){const w=innerWidth,h=Math.max(1,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio||1,mobile?1.5:2,Math.sqrt(2600000/(w*h))));renderer.setSize(w,h,false);camera.aspect=viewCamera.aspect=w/h;camera.updateProjectionMatrix();viewCamera.updateProjectionMatrix()}addEventListener('resize',resize);resize();
-let lastHud=-1000;function frame(now){const dt=last?Math.min(.05,(now-last)/1000):0;last=now;water.material.uniforms.time.value=now*.001;if(previewEnabled){renderer.clear();previewRender(renderer,scene,camera,'hunting',{layout:{target:[0,8,0],wide:[-115,90,160],close:[-20,16,45],fov:58},ground});requestAnimationFrame(frame);return}if(playing){clock+=dt;timeLeft=Math.max(0,timeLeft-dt);attackAge+=dt;hitFlash=Math.max(0,hitFlash-dt);if(reloadAge){reloadAge=Math.max(0,reloadAge-dt);if(!reloadAge){const n=Math.min(12-ammo,reserve);ammo+=n;reserve-=n}}walk(dt);updateAnimals(dt);updateLoot();updateRace();if(!timeLeft)finish()}updateView(dt);pose();if(now-lastHud>80){hud();lastHud=now}renderer.clear();renderer.render(scene,camera);if(!gunVisual?.draw({clock,attackAge,ammo,focus,reloadAge,move,weapon,hidden:false})){if(!nativeGunFrame||nativeGunFailed){renderer.clearDepth();renderer.render(viewScene,viewCamera)}}requestAnimationFrame(frame)}
+let lastHud=-1000;function frame(now){const dt=last?Math.min(.05,(now-last)/1000):0;last=now;water.material.uniforms.time.value=now*.001;if(previewEnabled){renderer.clear();previewRender(renderer,scene,camera,'hunting',{layout:{target:[0,8,0],wide:[-115,90,160],close:[-20,16,45],fov:58},ground});requestAnimationFrame(frame);return}if(playing){clock+=dt;timeLeft=Math.max(0,timeLeft-dt);attackAge+=dt;hitFlash=Math.max(0,hitFlash-dt);if(reloadAge){reloadAge=Math.max(0,reloadAge-dt);if(!reloadAge){const n=Math.min(clipCapacity[weapon]-ammo,reserve);ammo+=n;reserve-=n;gunRounds[weapon]=ammo}}walk(dt);updateAnimals(dt);updateLoot();updateRace();if(!timeLeft)finish()}updateView(dt);pose();if(now-lastHud>80){hud();lastHud=now}renderer.clear();renderer.render(scene,camera);if(weapon==='sniper'){if(nativeGunFrame)nativeGunFrame.style.visibility='hidden';if(gunVisual?.fallback?.canvas)gunVisual.fallback.canvas.style.visibility='hidden';const nativeCanvas=document.getElementById('huntGunView');if(nativeCanvas)nativeCanvas.style.visibility='hidden';renderer.clearDepth();renderer.render(viewScene,viewCamera)}else{const nativeCanvas=document.getElementById('huntGunView');if(nativeCanvas)nativeCanvas.style.visibility='visible';if(!gunVisual?.draw({clock,attackAge,ammo,focus,reloadAge,move,weapon,hidden:false})){if(!nativeGunFrame||nativeGunFailed){renderer.clearDepth();renderer.render(viewScene,viewCamera)}}}requestAnimationFrame(frame)}
 canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();playing=false;$('title').textContent='圖形載入中斷';$('description').textContent='請重新整理。';$('start').disabled=true;$('overlay').hidden=false;previewError('WebGL context lost')});
-$('start').disabled=false;$('start').textContent='開始探索';window.huntDebug={get wildlifeAssetStatus(){return wildlifeAssetStatus},get wildlife(){return wildlifeSpec.map(s=>({type:s.type,count:animals.filter(a=>a.type===s.type).length}))},get assets(){return gunVisual?.assets||assets},get originalGunRenderer(){return nativeGunReady},get rendererMode(){return nativeGunReady?'GUN native page':nativeGunFailed?'compatibility':'loading GUN page'},ground,treePos,animals,player:()=>player};requestAnimationFrame(frame);
+$('start').disabled=false;$('start').textContent='開始探索';window.huntDebug={get wildlifeAssetStatus(){return wildlifeAssetStatus},get wildlife(){return wildlifeSpec.map(s=>({type:s.type,count:animals.filter(a=>a.type===s.type).length}))},get assets(){return gunVisual?.assets||assets},get originalGunRenderer(){return nativeGunReady},get rendererMode(){return weapon==='sniper'?'Three.js sniper':nativeGunReady?'GUN native page':nativeGunFailed?'compatibility':'loading GUN page'},get selectedWeapon(){return weapon},ground,treePos,animals,player:()=>player};requestAnimationFrame(frame);
