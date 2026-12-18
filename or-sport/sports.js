@@ -642,7 +642,7 @@ function bowling(){
  let shufflePhase=0,shuffleBlend=0,shuffleDir=1;
  function shuffle(dt){const dx=stanceX()-avatar.position.x,step=Math.sign(dx)*Math.min(Math.abs(dx),dt*1.65);avatar.position.x+=step;avatar.position.z=startZ;const moving=Math.abs(step)>.0002;if(moving){shuffleDir=Math.sign(step);shufflePhase+=Math.abs(step)*Math.PI*2/.24;}shuffleBlend=lerp(shuffleBlend,moving?1:0,Math.min(1,dt*18));return shuffleBlend;}
  function pose(swing=0,walk=0,crouch=0,carry=false,lean=0,reach=0,lateral=0){
-  if(dancePlayer){dancePlayer.update({motionX:lateral*shuffleDir,motionZ:0,act:0,jump:0,bowling:{swing,walk,crouch,carry,lean,reach,moving:Math.abs(walk)>.001||lateral>.02}},elapsed);avatar.updateMatrixWorld(true);dancePlayer.grip(danceGrip,-1);return danceGrip;}
+  if(dancePlayer){dancePlayer.update({motionX:lateral*shuffleDir,motionZ:0,act:0,jump:0,bowling:{swing,walk,crouch,carry,lean,reach,lateral,lateralDir:shuffleDir,moving:Math.abs(walk)>.001||lateral>.02}},elapsed);avatar.updateMatrixWorld(true);dancePlayer.grip(danceGrip,-1);return danceGrip;}
   upper.rotation.x=lean;upper.position.y=.87-crouch*.24;
   ra.g.rotation.set(-swing,0,-.11);ra.elbow.rotation.x=carry?1.28:.12+Math.max(0,-swing)*.12;
   if(carry){ra.g.rotation.x=.32;ra.g.rotation.z=-.28;}
