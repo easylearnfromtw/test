@@ -356,9 +356,9 @@ function attachJoints(root,body,torso,arms,legs,coatSkirt,coat,coatColor,pantsCo
   coatSkirt.rotation.set((fall?-.09:0)+.017*Math.sin(p*2)+.045*motion*Math.sin(p*10),0,(fall?-.07:0)+motion*.036*Math.sin(p*9+1));
   for(const {arm,cloth} of armSurfaces){
    const side=arm.s;
-   shoulder.set(side*.255,.79,0).applyQuaternion(body.quaternion).add(body.position);
+   shoulder.set(side*.260,.785,-.005).applyQuaternion(body.quaternion).add(body.position);
    endpoint(arm.fore,tip);
-   cloth.update([shoulder,arm.sleeve.position,arm.fore.position,tip],[.090,.133,.118,.084],.95,p);
+   cloth.update([shoulder,arm.sleeve.position,arm.fore.position,tip],[.067,.105,.111,.080],.97,p);
   }
   for(const {leg,cloth} of pantSurfaces){
    const side=leg.s;
@@ -378,20 +378,39 @@ export function applyCaiyisu(rig){
  form(torso,blue,[[-.12,.26],[.18,.31],[.47,.30],[.72,.32],[.87,.30],[.96,.13]],.77);
  for(let j=-5;j<=5;j++)strand(torso,white,[[j*.043,.35,.24],[j*.043,.65,.25],[j*.025,.91,.19]],.006);
  const coat=group(torso);coat.name='Independent double-wall lab coat';
- shell(coat,white,[[-.08,.375,.309],[.13,.368,.307],[.40,.362,.306],[.68,.393,.312],[.84,.364,.282],[.96,.156,.15]],[.11,.10,.11,.34,.57,.58]);
- const tails=group(torso,0,.02,0);tails.name='Independent coat skirt';shell(tails,white,[[-.62,.425,.355],[-.43,.416,.346],[-.20,.393,.332],[.02,.377,.316]],[.26,.22,.17,.12]);
- for(const k of [-1,1]){
- const lap=box(coat,white,k*.155,.73,.275,.13,.40,.045);lap.rotation.z=k*.40;
- const collar=box(torso,white,k*.076,.91,.225,.12,.13,.025);collar.rotation.z=k*.42;
- box(coat,lining,k*.235,.12,.253,.19,.17,.023);box(coat,white,k*.235,.13,.27,.18,.15,.025);
- strand(coat,lining,[[k*.29,.20,.28],[k*.29,.06,.28],[k*.16,.06,.28]],.004);
- strand(tails,lining,[[k*.34,-.60,.13],[k*.32,-.32,.15],[k*.30,-.02,.15]],.004);
+ shell(coat,white,[[-.08,.375,.308],[.13,.369,.307],[.40,.362,.301],[.68,.378,.287],[.84,.302,.227],[.96,.140,.122]],[.32,.32,.33,.37,.43,.46]);
+ const tails=group(torso,0,.02,0);tails.name='Independent coat skirt';shell(tails,white,[[-.62,.416,.337],[-.43,.402,.323],[-.20,.388,.312],[.02,.375,.305]],[.31,.31,.32,.32]);
+ // Tailored coat: lapels are tapered polygons following the chest surface,
+ // not floating intersecting rectangular slabs over the necktie.
+ function coatPanel(points,name,color=white){
+  const shape=new T.Shape();
+  shape.moveTo(points[0][0],points[0][1]);
+  for(let i=1;i<points.length;i++)shape.lineTo(points[i][0],points[i][1]);
+  shape.closePath();
+  const g=new T.ShapeGeometry(shape,16);
+  const m=mesh(coat,g,color);m.name=name;m.position.z=.305;
+  return m;
  }
- box(coat,white,-.22,.58,.26,.15,.10,.025);box(coat,blue,-.23,.64,.277,.08,.012,.005);
- box(coat,white,0,.08,-.293,.43,.075,.035);
- for(const k of [-1,1])egg(coat,lining,k*.16,.08,-.315,.019,.019,.009);
- const tie=group(torso,0,.83,.275);egg(tie,red,0,0,0,.052,.047,.026);const blade=box(tie,red,0,-.19,.012,.076,.31,.025);blade.rotation.z=.025;const tip=box(tie,red,0,-.35,.012,.053,.053,.024);tip.rotation.z=Math.PI/4;
- for(let j=0;j<4;j++)egg(coat,0xd2d0cb,.032,.42-j*.145,.30,.018,.018,.009);
+ for(const sign of [-1,1]){
+  coatPanel([[sign*.100,.865],[sign*.305,.715],[sign*.248,.535],[sign*.117,.620]],'Folded peaked lapel '+sign);
+  const notch=box(coat,lining,sign*.238,.741,.314,.062,.012,.006);notch.rotation.z=-sign*.37;
+  const collar=box(torso,white,sign*.080,.922,.196,.105,.075,.013);collar.rotation.z=sign*.44;
+  // Thin pocket welt sits against the coat rather than protruding.
+  box(coat,lining,sign*.231,.158,.305,.140,.010,.006);
+  strand(tails,lining,[[sign*.342,-.59,.127],[sign*.324,-.32,.144],[sign*.30,-.02,.145]],.002);
+ }
+ // Narrow front opening keeps the shirt and the tie visible.
+ strand(coat,0xd1d0ce,[[.111,.620,.307],[.115,.39,.309],[.125,.13,.314]],.0026);
+ strand(coat,0xd1d0ce,[[-.112,.620,.307],[-.114,.39,.309],[-.123,.13,.314]],.0026);
+ // Tailored waist strap on the back, flush against fabric.
+ box(coat,white,0,.08,-.306,.38,.045,.012);
+ for(const sign of [-1,1])egg(coat,lining,sign*.158,.08,-.317,.011,.011,.004);
+ // Reduced collar bulk, slim tie and tucked-in point prevent front intersections.
+ const tie=group(torso,0,.824,.275);
+ egg(tie,red,0,.026,0,.033,.030,.012);
+ const blade=box(tie,red,0,-.156,.006,.055,.262,.012);
+ const tip=box(tie,red,0,-.298,.006,.040,.040,.011);tip.rotation.z=Math.PI/4;
+ for(let j=0;j<3;j++)egg(coat,0xd4d1ca,.085,.39-j*.123,.324,.010,.010,.005);
  sculptFace(head,face);
  egg(head,face,0,-.191,.130,.066,.029,.047);
  createCaiyisuHair(head);
