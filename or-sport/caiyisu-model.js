@@ -67,34 +67,39 @@ function shell(p,c,rings,opening,depth=1,thickness=.019){
 /* Reference-driven facial proportions: asymmetric cheeks, orbital hollows, jowls and jaw.
  * Separate eye / mouth / spectacles remain expressive meshes, not texture decals. */
 function sculptFace(p,color){
- const g=cachedGeometry('caiyisu-face-v3',()=>{
-  const geo=new T.SphereGeometry(1,64,48);
+ const g=cachedGeometry('caiyisu-face-v5',()=>{
+  const geo=new T.SphereGeometry(1,96,72);
   const a=geo.attributes.position;
   const gauss=(x,y,cx,cy,sx,sy)=>Math.exp(-((x-cx)**2/(sx*sx)+(y-cy)**2/(sy*sy))*1.5);
   for(let i=0;i<a.count;i++){
-   let u=a.getX(i),v=a.getY(i),w=a.getZ(i);
-   const shrink=1-.18*Math.max(0,-v-.34)-.025*Math.max(0,v-.5);
-   const x=u*.184*shrink*(1+.022*Math.sin(6*v+3*u));
-   const y=v*.242-.004;
-   let z=w*.179;
+   const u=a.getX(i),v=a.getY(i),w=a.getZ(i);
+   // Age-appropriate square lower cheeks and softer jaw taper; slightly asymmetric.
+   const lower=Math.max(0,-v-.22);
+   const width=1-.12*lower+.05*gauss(u,v,-.84,-.40,.43,.33);
+   const x=u*.183*width*(1+.010*Math.sin(7*v+2*u));
+   const y=v*.248-.005;
+   let z=w*.176;
    if(w>0){
-    const front=w;
-    z+=front*(.019*gauss(x,y,-.109,-.080,.059,.067)
-              +.016*gauss(x,y,.112,-.075,.059,.063)
-              +.012*gauss(x,y,-.125,-.158,.061,.058)
-              +.014*gauss(x,y,.120,-.154,.064,.054)
-              +.009*gauss(x,y,0,-.178,.083,.042)
-              +.012*gauss(x,y,0,.084,.146,.043)
-              -.012*gauss(x,y,-.085,.016,.044,.029)
-              -.011*gauss(x,y,.085,.016,.044,.029));
+    z+=w*(.016*gauss(x,y,-.115,-.075,.067,.078)
+         +.015*gauss(x,y,.111,-.079,.063,.073)
+         +.014*gauss(x,y,-.125,-.148,.055,.061)
+         +.016*gauss(x,y,.119,-.151,.065,.056)
+         +.014*gauss(x,y,0,-.181,.094,.055)
+         +.018*gauss(x,y,0,.087,.126,.068)
+         +.012*gauss(x,y,0,-.038,.032,.078)
+         -.012*gauss(x,y,-.078,.018,.045,.034)
+         -.012*gauss(x,y,.078,.017,.045,.031)
+         -.009*gauss(x,y,-.085,-.05,.060,.028)
+         -.010*gauss(x,y,.087,-.048,.06,.028)
+         -.010*gauss(x,y,-.039,-.15,.034,.09)
+         -.010*gauss(x,y,.042,-.148,.034,.091)
+         +.008*gauss(x,y,-.11,.105,.050,.033));
    }
    a.setXYZ(i,x,y,z);
   }
   a.needsUpdate=true;geo.computeVertexNormals();return geo;
  });
- const m=mesh(p,g,color);
- m.name='Anatomical head / 64x48 sculpted surface';
- return m;
+ const m=mesh(p,g,color);m.name='Anatomical head / high resolution sculpted surface';return m;
 }
 function facialPores(){
  const n=256,a=new Uint8Array(n*n*4);
@@ -112,7 +117,7 @@ function facialPores(){
  map.magFilter=T.LinearFilter;map.needsUpdate=true;return map;
 }
 function beautifyFace(head,face,shadow,black){
- const sculpt=head.children.find(m=>m.name==='Anatomical head / 64x48 sculpted surface');
+ const sculpt=head.children.find(m=>m.name==='Anatomical head / high resolution sculpted surface');
  if(sculpt){const m=sculpt.material.clone();m.map=facialPores();m.roughness=.91;m.metalness=0;sculpt.material=m;}
  for(const side of [-1,1]){
   // Heavy upper lids, low-set orbital creases and lower-eye bags from the photo.
@@ -133,6 +138,41 @@ function beautifyFace(head,face,shadow,black){
  * along a curved 4-point skeleton on every pose. The first rings sit INSIDE
  * the torso, avoiding shoulder and hip floating gaps without a rigid shoulder cap.
  */
+function detailedFacialFeatures(head){
+ const f=0xe0b49f,shadow=0xb78472;
+ const glasses=0x222328,eyelid=0x9b705f;
+ // Rounded temples with shaded infraorbital pads and layered eyelids.
+ for(const side of [-1,1]){
+  const s=side;
+  egg(head,f,s*.097,-.055,.162,.063,.034,.020);
+  strand(head,eyelid,[[s*.042,.025,.195],[s*.077,.038,.205],[s*.114,.032,.188],[s*.129,.011,.174]],.0045);
+  strand(head,shadow,[[s*.038,-.017,.197],[s*.076,-.027,.204],[s*.111,-.017,.190]],.0022);
+  strand(head,0xc39380,[[s*.044,-.046,.193],[s*.072,-.066,.201],[s*.12,-.067,.179]],.0034);
+  strand(head,0xa87b6b,[[s*.065,-.084,.185],[s*.104,-.108,.165],[s*.124,-.144,.137]],.003);
+  // Eyebrows are short gently curved strands, not painted rectangles.
+  for(let j=0;j<5;j++){
+   const dy=(j-2)*.002;
+   strand(head,j%2?0x393432:0x282527,[[s*.040,.076+dy,.173],[s*.079,.087+dy,.187],[s*.118,.080+dy,.169]],.0018);
+  }
+  // The glasses bridge is a continuous curved tube with a thin frame.
+  strand(head,glasses,[[s*.021,.041,.220],[s*.037,.050,.220],[s*.053,.052,.214]],.0053);
+  // Tiny aging folds near the outer eye corners.
+  for(let j=0;j<3;j++)strand(head,0xb98d7e,[[s*.130,.006-j*.011,.166],[s*.146,-.003-j*.012,.142],[s*.154,-.010-j*.013,.119]],.0017);
+ }
+ // Nasal bridge, rounded tip and philtrum.
+ egg(head,f,0,-.011,.181,.032,.067,.038);
+ egg(head,f,0,-.069,.215,.041,.024,.026);
+ for(const s of [-1,1]){
+  egg(head,f,s*.031,-.066,.192,.025,.020,.024);
+  egg(head,0x8c6056,s*.026,-.079,.218,.011,.0045,.006);
+  strand(head,shadow,[[s*.025,-.087,.201],[s*.045,-.10,.191],[s*.059,-.124,.177]],.0028);
+ }
+ strand(head,0xab7f70,[[-.009,-.102,.206],[0,-.108,.212],[.010,-.102,.206]],.002);
+ // Subtle lower-lip contour and chin dimple.
+ strand(head,0x9d6b61,[[-.047,-.145,.191],[0,-.151,.207],[.047,-.145,.189]],.002);
+ egg(head,0xd3a08c,0,-.184,.156,.029,.009,.010);
+}
+
 function continuousCloth(root,name,sections=42,sides=24){
  const positions=new Float32Array((sections+1)*(sides+1)*3),colors=new Float32Array(positions.length);
  const idx=[];for(let j=0;j<sections;j++)for(let i=0;i<sides;i++){
@@ -386,6 +426,7 @@ export function applyCaiyisu(rig){
  const thumb=egg(a.hand,face,-(a.s||1)*.061,.067,.013,.019,.047,.023);thumb.rotation.z=(a.s||1)*.48;
  }
  beautifyFace(head,face,shadow,black);
+ detailedFacialFeatures(head);
  // The new geometry is a single deforming sleeve/leg per limb; remove the
  // previous overlapping lathe segments responsible for rigid elbow/knee seams.
  for(const a of arms){a.sleeve.clear();a.fore.clear()}
