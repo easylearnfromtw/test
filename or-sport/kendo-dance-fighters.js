@@ -98,7 +98,7 @@ export function createDanceFighter(scene,id,side=0){
  window.orchidWardrobe.applyModelById(id,rig,egg,side);
 
  const scale=.66; root.scale.setScalar(scale);
- function pose({lean=0,step=0,angle=0,grip=null,clock=0}={}){
+ function pose({lean=0,step=0,angle=0,grip=null,gripRotation=null,clock=0}={}){
   body.position.set(0,1.635-.10*Math.abs(lean),0);
   body.rotation.set(-step*.09,0,lean*.32);head.rotation.set(-.04,0,-lean*.12);
   const v=vec;
@@ -110,7 +110,7 @@ export function createDanceFighter(scene,id,side=0){
    const shoulder=v(s*.36,.81).applyQuaternion(body.quaternion).add(body.position);
    const wrist=grip?grip[s<0?0:1].clone().multiplyScalar(1/scale):v(s*.13,2.0,.67);
    const elbow=shoulder.clone().lerp(wrist,.47).add(v(s*.24,-.20,.12));
-   aim(sleeve,shoulder,elbow);aim(fore,elbow,wrist);hand.position.copy(wrist);hand.quaternion.copy(fore.quaternion);hand.rotateZ(s*.16)
+   aim(sleeve,shoulder,elbow);aim(fore,elbow,wrist);hand.position.copy(wrist);if(gripRotation){hand.quaternion.copy(gripRotation);hand.rotateY(s*Math.PI/2);hand.position.add(new T.Vector3(0,-.065,0).applyQuaternion(hand.quaternion));}else{hand.quaternion.copy(fore.quaternion);hand.rotateZ(s*.16)}
   }
   root.updateMatrixWorld(true);
  }
