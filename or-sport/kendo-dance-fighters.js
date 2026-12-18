@@ -1,3 +1,9 @@
+import {applyHanyueliang} from './hanyueliang-model.js?v=20261218';
+import {applyZhangshufen} from './zhangshufen-model.js?v=20261218';
+import {applyCaijiaming} from './caijiaming-model.js?v=20261218';
+import {applyZhangjiahao} from './zhangjiahao-model.js?v=20261218';
+import {applyNulijie} from './nulijie-model.js?v=20261218';
+import {applyAuthor} from './author-model.js?v=20261218';
 import {applyCaiyisu} from './caiyisu-model.js?v=8';
 import * as T from 'three'
 const V=(...args)=>new T.Vector3(...args),up=V(0,1,0)
@@ -96,7 +102,7 @@ export function createDanceFighter(scene,id,side=0){
   arms.push({s,sleeve,fore,hand})
  }
  const rig={torso,head,legs,arms,makeTexture:image=>new T.Texture(image)};
- if(id==='caiyisu'){applyCaiyisu({...rig,root}); }else window.orchidWardrobe.applyModelById(id,rig,egg,side);
+ const custom={caiyisu:applyCaiyisu,hanyueliang:applyHanyueliang,zhangshufen:applyZhangshufen,caijiaming:applyCaijiaming,zhangjiahao:applyZhangjiahao,nulijie:applyNulijie,author:applyAuthor};if(Object.hasOwn(custom,id)){custom[id]({...rig,root,body});}else window.orchidWardrobe.applyModelById(id,rig,egg,side);
 
  const scale=.66; root.scale.setScalar(scale);
  function pose({lean=0,step=0,angle=0,grip=null,gripRotation=null,clock=0}={}){
