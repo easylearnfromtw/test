@@ -1,6 +1,7 @@
 import * as T from 'three';
 import {createGunViewmodel} from './hunting-gun-viewmodel-v3.js?v=3';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {clone as cloneSkinned} from 'three/addons/utils/SkeletonUtils.js';
 import {COURSES} from './golf-courses.js?v=140';
 import {mountainCourse,makeMountainSurface,noise,smooth} from './engine/mountain-terrain.js?v=135';
 import {dressCourse,destinationSurface} from './engine/destination-terrain.js?v=140';
@@ -187,7 +188,7 @@ function animal(x,z,i,type='deer'){
  hbBack.renderOrder=19;hbFill.renderOrder=20;hbFill.position.z=.004;healthGroup.add(hbBack,hbFill);healthGroup.visible=false;
  const origin=V(x,0,z),heading=rand()*Math.PI*2;
  g.position.set(x,ground(x,z)+flightY,z);
- animals.push({g,legs,target,headTarget,healthGroup,hbFill,x,z,origin,i,type,flying,flightY,wings,phase:rand()*6.28,hp:100,maxHp:100,hit:0,respawn:0,fleeUntil:0,fleeHeading:heading,fleeTurn:0,heading,healthUntil:0});
+ animals.push({g,legs,target,headTarget,healthGroup,hbFill,bodySize:body,x,z,origin,i,type,flying,flightY,wings,importedPivot:null,mixer:null,actions:null,currentAction:null,modelSource:'procedural',phase:rand()*6.28,hp:100,maxHp:100,hit:0,respawn:0,fleeUntil:0,fleeHeading:heading,fleeTurn:0,heading,healthUntil:0});
 }
 const wildlifeSpec=[{type:'deer',count:26,region:'central',groups:5},{type:'boar',count:18,region:'central',groups:4},{type:'cow',count:14,region:'central',groups:3},{type:'sheep',count:22,region:'alps',groups:4},{type:'chicken',count:20,region:'central',groups:4},{type:'bird',count:22,region:'central',groups:5},{type:'swallow',count:26,region:'coast',groups:5}];
 let animalIndex=0;
@@ -212,6 +213,70 @@ for(const [i,s] of wildlifeSpec.entries()){
  }
 }
 function animalWalkableInitial(x,z){return Math.abs(x)<HALF-8&&Math.abs(z)<HALF-8&&ground(x,z)>.7&&Math.abs(ground(x+1,z)-ground(x,z))<1.7&&Math.abs(ground(x,z+1)-ground(x,z))<1.7}
+// Verified CC0 asset registry: local binaries are checked into this repository.
+// Remote CDN models are used only for exact species not available in the local kit;
+// existing procedural meshes remain intact until each GLB has loaded successfully.
+const cc0Wildlife={
+ deer:{url:'./assets/wildlife-cc0/deer.glb',origin:'Quaternius / Ultimate Animated Animal Pack',size:2.02},
+ cow:{url:'./assets/wildlife-cc0/cow.glb',origin:'Quaternius / Ultimate Animated Animal Pack',size:3.04},
+ sheep:{url:'./assets/wildlife-cc0/sheep.glb',origin:'OpenGameArt / Sheep',size:1.93},
+ chicken:{url:'./assets/wildlife-cc0/chicken.glb',origin:'OpenGameArt / Chicken animated',size:1.1},
+ bird:{url:'./assets/wildlife-cc0/bird.glb',origin:'OpenGameArt / Yellow-billed Shrike',size:1.02},
+ boar:{url:'https://cdn.mint.gg/owned-artifacts/b5649c47975ba42e257e5c17b38a1631e60ce3f12bbac99d652b9b39314e8f1c',origin:'Mint / Wild Boar (CC0)',size:1.98},
+ swallow:{url:'https://cdn.mint.gg/owned-artifacts/38ac642ea44851e91f237a3d038ae975c1ab73e16d7f6b2320d34432a4fa3ca2',origin:'Mint / Barn Swallow (CC0)',size:.95}
+};
+const wildlifeAssetStatus={};
+function chooseWildlifeAnimation(a,fleeing){
+ if(!a.actions)return;
+ const actions=a.actions;
+ const names=Object.keys(actions);
+ const wanted=fleeing?names.find(k=>/run|sprint|fly|flight|fast/i.test(k)):names.find(k=>/idle|graze|walk|flying|flap/i.test(k));
+ const selected=wanted||names.find(k=>/walk|run|idle|fly/i.test(k))||names[0];
+ if(!selected||selected===a.currentAction)return;
+ const prev=a.currentAction&&actions[a.currentAction],next=actions[selected];
+ if(prev)prev.fadeOut(.24);
+ next.reset().fadeIn(.24).play();
+ a.currentAction=selected;
+}
+function installWildlifeAsset(type,gltf){
+ const list=animals.filter(a=>a.type===type);
+ let installed=0;
+ for(const a of list){
+  try{
+   const model=cloneSkinned(gltf.scene);
+   model.updateMatrixWorld(true);
+   const box=new T.Box3().setFromObject(model),size=box.getSize(V()),center=box.getCenter(V());
+   const longest=Math.max(size.x,size.y,size.z);
+   if(!Number.isFinite(longest)||longest<.0001)continue;
+   const scale=clamp(cc0Wildlife[type].size/longest,.001,200);
+   const normalize=new T.Group();normalize.scale.setScalar(scale);
+   // Keep ground animals standing on the terrain and birds centered on their flight path.
+   normalize.position.set(-center.x*scale,a.flying?-center.y*scale:-box.min.y*scale,-center.z*scale);
+   const pivot=new T.Group();pivot.add(normalize);normalize.add(model);
+   // Preserve the original invisible body/head colliders and HP indicator.
+   a.g.add(pivot);
+   const oldVisuals=a.g.children.filter(o=>o!==pivot&&o!==a.target&&o!==a.headTarget&&o!==a.healthGroup);
+   for(const o of oldVisuals)a.g.remove(o);
+   model.traverse(o=>{if(o.isMesh){o.castShadow=false;o.receiveShadow=true;o.frustumCulled=true}});
+   a.importedPivot=pivot;a.modelSource=cc0Wildlife[type].origin;
+   if(gltf.animations?.length){
+    const mixer=new T.AnimationMixer(model),actions={};
+    for(const clip of gltf.animations)if(clip.name&&!actions[clip.name])actions[clip.name]=mixer.clipAction(clip);
+    a.mixer=mixer;a.actions=actions;chooseWildlifeAnimation(a,false);
+   }
+   installed++;
+  }catch(err){console.warn('CC0 wildlife instance fallback',type,err)}
+ }
+ wildlifeAssetStatus[type]={status:'ready',instances:installed,clips:gltf.animations?.map(c=>c.name)||[],source:cc0Wildlife[type].origin};
+}
+for(const [type,config] of Object.entries(cc0Wildlife)){
+ wildlifeAssetStatus[type]={status:'loading',instances:0,source:config.origin};
+ loader.load(config.url,gltf=>installWildlifeAsset(type,gltf),undefined,e=>{
+  wildlifeAssetStatus[type]={status:'fallback',instances:0,source:config.origin,error:String(e)};
+  console.warn('CC0 model unavailable, using procedural fallback',type,e);
+ });
+}
+
 // Use the actual GUN game URL and its native rendering functions as a transparent layer.
 let gunVisual=null,nativeGunFrame=null,nativeGunReady=false,nativeGunFailed=false,nativeGunAssets={};
 if(!previewEnabled){
@@ -354,13 +419,24 @@ function updateAnimals(dt){
   if(Math.hypot(dx,dz)>.0005)a.g.rotation.y=mixAngle(a.g.rotation.y,Math.atan2(-dx,-dz),Math.min(1,dt*(fleeing?10:4)));
   a.g.position.set(nx,ground(nx,nz)+(a.flying?a.flightY+Math.sin(clock*(a.type==='swallow'?4.7:2.8)+a.phase)*(fleeing?.7:.4):0),nz);
   a.g.visible=Math.hypot(nx-player.x,nz-player.z)<240;
+  if(a.importedPivot){
+   const distance=Math.hypot(nx-player.x,nz-player.z);
+   if(a.mixer&&distance<135){
+    chooseWildlifeAnimation(a,fleeing);
+    a.mixer.timeScale=fleeing?1.35:.85;
+    a.mixer.update(dt);
+   }
+   // Only bob static imported meshes; animated GLBs own their limb movement.
+   a.importedPivot.position.y=!a.mixer&&!a.flying?Math.abs(Math.sin(clock*(fleeing?11:3)+a.phase))*(fleeing?.065:.018):0;
+  }
   a.healthGroup.visible=a.hp>0&&a.g.visible&&(clock<a.healthUntil||Math.hypot(nx-player.x,nz-player.z)<35);
   if(a.healthGroup.visible){
    a.healthGroup.quaternion.copy(camera.quaternion);const fraction=a.hp/a.maxHp;
    a.hbFill.scale.x=Math.max(.001,fraction);a.hbFill.position.x=-(1-fraction)*.445;
    a.hbFill.material.color.setHex(fraction>.55?0x58e29d:fraction>.25?0xffc76a:0xff6666);
   }
-  if(a.flying){const flap=a.type==='swallow'?13:9;
+  if(a.importedPivot){/* Existing procedural limbs are detached after GLB substitution. */}
+  else if(a.flying){const flap=a.type==='swallow'?13:9;
    for(let j=0;j<a.wings.length;j++)a.wings[j].rotation.z=(j===0?-1:1)*(.20+Math.sin(clock*flap+a.phase)*(fleeing?.74:.47));
    a.g.rotation.z=Math.sin(clock*.65+a.phase)*.08;
   }else {const gait=fleeing?11:a.type==='chicken'?7:4;
@@ -384,4 +460,4 @@ function finish(){playing=false;ended=true;clearInput();$('title').textContent='
 function resize(){const w=innerWidth,h=Math.max(1,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio||1,mobile?1.5:2,Math.sqrt(2600000/(w*h))));renderer.setSize(w,h,false);camera.aspect=viewCamera.aspect=w/h;camera.updateProjectionMatrix();viewCamera.updateProjectionMatrix()}addEventListener('resize',resize);resize();
 let lastHud=-1000;function frame(now){const dt=last?Math.min(.05,(now-last)/1000):0;last=now;water.material.uniforms.time.value=now*.001;if(previewEnabled){renderer.clear();previewRender(renderer,scene,camera,'hunting',{layout:{target:[0,8,0],wide:[-115,90,160],close:[-20,16,45],fov:58},ground});requestAnimationFrame(frame);return}if(playing){clock+=dt;timeLeft=Math.max(0,timeLeft-dt);attackAge+=dt;hitFlash=Math.max(0,hitFlash-dt);if(reloadAge){reloadAge=Math.max(0,reloadAge-dt);if(!reloadAge){const n=Math.min(12-ammo,reserve);ammo+=n;reserve-=n}}walk(dt);updateAnimals(dt);if(!timeLeft)finish()}updateView(dt);pose();if(now-lastHud>80){hud();lastHud=now}renderer.clear();renderer.render(scene,camera);if(!gunVisual?.draw({clock,attackAge,ammo,focus,reloadAge,move,weapon,hidden:false})){if(!nativeGunFrame||nativeGunFailed){renderer.clearDepth();renderer.render(viewScene,viewCamera)}}requestAnimationFrame(frame)}
 canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();playing=false;$('title').textContent='圖形載入中斷';$('description').textContent='請重新整理。';$('start').disabled=true;$('overlay').hidden=false;previewError('WebGL context lost')});
-$('start').disabled=false;$('start').textContent='開始探索';window.huntDebug={get wildlife(){return wildlifeSpec.map(s=>({type:s.type,count:animals.filter(a=>a.type===s.type).length}))},get assets(){return gunVisual?.assets||assets},get originalGunRenderer(){return nativeGunReady},get rendererMode(){return nativeGunReady?'GUN native page':nativeGunFailed?'compatibility':'loading GUN page'},ground,treePos,animals,player:()=>player};requestAnimationFrame(frame);
+$('start').disabled=false;$('start').textContent='開始探索';window.huntDebug={get wildlifeAssetStatus(){return wildlifeAssetStatus},get wildlife(){return wildlifeSpec.map(s=>({type:s.type,count:animals.filter(a=>a.type===s.type).length}))},get assets(){return gunVisual?.assets||assets},get originalGunRenderer(){return nativeGunReady},get rendererMode(){return nativeGunReady?'GUN native page':nativeGunFailed?'compatibility':'loading GUN page'},ground,treePos,animals,player:()=>player};requestAnimationFrame(frame);
