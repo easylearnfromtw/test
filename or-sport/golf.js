@@ -12,7 +12,8 @@ import {createEnvironment} from './engine/asset-loader.js?v=11';
 import {createOcean} from './engine/ocean.js?v=135';
 import {createNature} from './engine/nature.js?v=135';
 import {createUrban,roadWidth,buildingHeight} from './engine/urban.js?v=8';
-import {createClubModels} from './engine/clubs.js?v=81';
+import {createClubModels} from './engine/clubs.js?v=142';
+import {createDanceFighter} from './kendo-dance-fighters.js?v=2';
 import {buildRidge,createGolferRig} from './engine/model-detail.js?v=135';
 import {arcPoint,arcPower,timingResult,scoreRelative,addressCamera,MAX_POWER} from './engine/broadcast.js?v=124';
 import {meterPlacement,contours} from './engine/glass-hud.js?v=124';
@@ -109,8 +110,44 @@ function city(){const rnd=seedRand(259),stone=material(0xc0b8a9),glass=material(
  for(let z=-90;z<=60;z+=15){for(const x of [-19,19]){const y=height(x,z);rod(V(x,y,z),V(x,y+4.2,z),.075,black);box(.65,.13,.36,trim,x,y+4.23,z)}if(z%30===0)for(let k=-7;k<=7;k++)box(.54,.012,2.2,crosswalk,k*1.9,height(k*1.9,z)+.014,z)}
  // Original clock-tower interpretation, not a surveyed replica.
  const g=new T.Group();stage.add(g);g.position.set(-30,0,-115);box(16,17,12,stone,0,8.5,0,g);box(8,6,8,stone,0,20,0,g);const f=mesh(new T.CircleGeometry(1.9,36),material(0xeee5cc),0,20,4.03,g);rod(V(0,20,4.10),V(0,21.2,4.10),.06,black,g);rod(V(0,20,4.10),V(.93,19.65,4.10),.06,black,g)}
+
+function createGolfDancer(opts){
+ const {golfer,clubRig,bodyFallback,armFallback,onStatus}=opts;
+ let fighter=null;
+ try{
+  const roster=window.orchidWardrobe?.items()||[];
+  const id=$('golfCharacter')?.value||'default';
+  const chosen=roster.find(o=>o.id===id)||roster[0];
+  if(!chosen)throw Error('Dance roster unavailable');
+  fighter=createDanceFighter(golfer,chosen.id,0);
+  fighter.root.userData.golfGrip=true;
+  const mount=clubModels.gripMount;
+  const gripA=V(),gripB=V(),q=new T.Quaternion(),parentQ=new T.Quaternion();
+  function update(){
+   golfer.updateWorldMatrix(true,false);
+   mount.updateWorldMatrix(true,false);
+   // The two hands follow actual points on the rubber grip, not the club head.
+   gripA.copy(mount.localToWorld(V(0,.085,0)));golfer.worldToLocal(gripA);
+   gripB.copy(mount.localToWorld(V(0,-.035,0)));golfer.worldToLocal(gripB);
+   mount.getWorldQuaternion(q);golfer.getWorldQuaternion(parentQ);q.premultiply(parentQ.invert());
+   fighter.pose({grip:[gripA,gripB],gripRotation:q,lean:clubRig.rotation.z*.32,step:0});
+  }
+  update();bodyFallback.visible=false;armFallback.visible=false;
+  onStatus?.('舞蹈角色 · '+chosen.name+' · 雙手握桿');
+  return {update,dispose(){fighter.dispose()}};
+ }catch(e){console.warn('Dance golfer fallback',e);fighter?.dispose();return createGolferRig(opts)}
+}
+const golfCharacter=$('golfCharacter');
+if(golfCharacter){
+ const roster=window.orchidWardrobe?.items()||[];
+ for(const item of roster){const o=document.createElement('option');o.value=item.id;o.textContent=item.name;golfCharacter.append(o)}
+ let saved='default';try{saved=localStorage.getItem('orGolfCharacter')||window.orchidWardrobe?.selected(0)||'default'}catch{}
+ golfCharacter.value=roster.some(o=>o.id===saved)?saved:'default';
+ golfCharacter.onchange=()=>{try{localStorage.setItem('orGolfCharacter',golfCharacter.value)}catch{}};
+}
+
 function makeGolfer(){golfer=new T.Group();stage.add(golfer);const bodyFallback=new T.Group();golfer.add(bodyFallback);$('modelSource').textContent='細節建模 · 角色載入中';const skin=material(0xd8b192),shirt=material(0xe1e7d5),pants=material(0x42515a),shoe=material(0x283139),metal=material(0xb8c3c5,.29,.65);mesh(new T.SphereGeometry(.16,18,14),skin,0,1.64,0,bodyFallback);mesh(new T.SphereGeometry(.18,18,12),shirt,0,1.72,0,bodyFallback).scale.set(1,.5,1);box(.42,.58,.25,shirt,0,1.19,0,bodyFallback);for(const s of [-1,1]){rod(V(s*.12,.91,0),V(s*.20,.13,.10),.085,pants,bodyFallback);box(.18,.12,.31,shoe,s*.2,.07,.17,bodyFallback)}
- clubRig=new T.Group();clubRig.position.set(.02,1.37,.12);golfer.add(clubRig);const armFallback=new T.Group();clubRig.add(armFallback);rod(V(-.19,0,0),V(.06,-.46,.24),.068,skin,armFallback);rod(V(.19,0,0),V(.06,-.46,.24),.068,skin,armFallback);clubModels=createClubModels(clubRig,msg=>{$('clubAssetStatus').textContent=msg});$('clubAssetStatus').textContent='8 組原創球桿';golferDetail=createGolferRig({golfer,clubRig,bodyFallback,armFallback,onStatus:msg=>{$('modelSource').textContent=msg}});return golfer}
+ clubRig=new T.Group();clubRig.position.set(.02,1.37,.12);golfer.add(clubRig);const armFallback=new T.Group();clubRig.add(armFallback);rod(V(-.19,0,0),V(.06,-.46,.24),.068,skin,armFallback);rod(V(.19,0,0),V(.06,-.46,.24),.068,skin,armFallback);clubModels=createClubModels(clubRig,msg=>{$('clubAssetStatus').textContent=msg});$('clubAssetStatus').textContent='8 組原創球桿';golferDetail=createGolfDancer({golfer,clubRig,bodyFallback,armFallback,onStatus:msg=>{$('modelSource').textContent=msg}});return golfer}
 function makeFlag(){flag=new T.Group();stage.add(flag);const pole=material(0xe8e8de),red=material(0xd0644c);rod(V(),V(0,2.3,0),.024,pole,flag);const g=new T.PlaneGeometry(.90,.48,8,4);const f=mesh(g,new T.MeshStandardMaterial({color:0xd0644c,side:T.DoubleSide,roughness:.76}),.45,2.01,0,flag);flag.userData.cloth=f;
  // The terrain shader removes the turf at the live pin. This open drum
  // extends below it, including the cut soil and a recessed cup liner.
