@@ -88,8 +88,8 @@ function buildBowlingChampionshipArena(){
  const shine=document.createElement('canvas');shine.width=256;shine.height=768;const sh=shine.getContext('2d');
  for(let n=0;n<12;n++){const y=40+n*61;sh.lineCap='round';sh.lineJoin='round';for(const [wid,alpha] of [[18,.025],[8,.075],[2,.21]]){sh.strokeStyle='rgba(230,245,255,'+alpha+')';sh.lineWidth=wid;sh.beginPath();sh.moveTo(11,y);sh.lineTo(128,y+13);sh.lineTo(245,y);sh.stroke();}}
  const sheen=new T.CanvasTexture(shine);sheen.colorSpace=T.SRGBColorSpace;const reflection=new T.MeshBasicMaterial({map:sheen,transparent:true,depthWrite:false,opacity:.70,toneMapped:false});
- function laneSurface(x,backZ=-15){const frontZ=9,length=frontZ-backZ,centerZ=(frontZ+backZ)/2;block(3.3,.10,length,maple,x,0,centerZ);const surf=new T.Mesh(new T.PlaneGeometry(3.3,length),polished);surf.rotation.x=-Math.PI/2;surf.position.set(x,.051,centerZ);surf.receiveShadow=true;arena.add(surf);const shineMesh=new T.Mesh(new T.PlaneGeometry(3.3,length),reflection);shineMesh.rotation.x=-Math.PI/2;shineMesh.position.set(x,.053,centerZ);arena.add(shineMesh);}
- laneSurface(0,-13.65);
+ function laneSurface(x,backZ=-15){const frontZ=9,length=frontZ-backZ,centerZ=(frontZ+backZ)/2;block(3.3,.10,length,maple,x,0,centerZ);const surf=new T.Mesh(new T.PlaneGeometry(3.3,length),polished);surf.rotation.x=-Math.PI/2;surf.position.set(x,.051,centerZ);surf.receiveShadow=true;arena.add(surf);const shineMesh=new T.Mesh(new T.PlaneGeometry(3.3,length),reflection);shineMesh.rotation.x=-Math.PI/2;shineMesh.position.set(x,.053,centerZ);arena.add(shineMesh);return {base,surf,shineMesh};}
+ const centralLane=laneSurface(0,-13.65);
  // Continuous polished approach floor extends behind the foul line.
  block(13.3,.10,6.4,maple,0,0,12.05);const approach=new T.Mesh(new T.PlaneGeometry(13.3,6.4),polished);approach.rotation.x=-Math.PI/2;approach.position.set(0,.051,12.05);approach.receiveShadow=true;arena.add(approach);
  // Two exhibition lanes beside the playable center lane, separated by gutters.
@@ -365,7 +365,7 @@ function buildBowlingChampionshipArena(){
   label(ctx,'BALL PATH',w*.80,h*.90,h*.07,'#91cde8');label(ctx,pts.filter(Boolean).length+' STANDING',w*.30,h*.90,h*.08);
  });
  for(const side of [-1,1])monitor(side*4.55,4.35,4.55,2.6,1.47,(ctx,w,h)=>{ctx.fillStyle='#102e50';ctx.fillRect(0,0,w,h);for(let k=0;k<7;k++){ctx.strokeStyle='rgba(65,169,235,.25)';ctx.lineWidth=8;ctx.beginPath();ctx.moveTo(0,h*(k/7));ctx.lineTo(w,h*(k/7)-h*.45);ctx.stroke();}label(ctx,'OR-SPORT',w*.5,h*.37,h*.17);label(ctx,'LANE 0'+(side<0?2:3),w*.5,h*.66,h*.13,'#8bd5ff');});
- let prev='',lastTick=0;return {updateMedia,cheerCrowd,updateCrowd,update(frame,score,event,frames,pins,speed,trace){const key=frame+'|'+score+'|'+event+'|'+JSON.stringify(frames);const now=performance.now();if(key!==prev||now-lastTick>150){if(key!==prev){board({frame,score,event});deckScore({frame,score,event,frames});deckFrame({frame,score,event,frames});}prev=key;lastTick=now;scoreMonitor({frame,score,event,frames,speed});pinMonitor({pins,trace});}}};
+ let prev='',lastTick=0;return {laneMaterial:polished,setCentralLaneVisible(visible){centralLane.base.visible=centralLane.surf.visible=centralLane.shineMesh.visible=visible;},updateMedia,cheerCrowd,updateCrowd,update(frame,score,event,frames,pins,speed,trace){const key=frame+'|'+score+'|'+event+'|'+JSON.stringify(frames);const now=performance.now();if(key!==prev||now-lastTick>150){if(key!==prev){board({frame,score,event});deckScore({frame,score,event,frames});deckFrame({frame,score,event,frames});}prev=key;lastTick=now;scoreMonitor({frame,score,event,frames,speed});pinMonitor({pins,trace});}}};
 }
 function bowling(){
  initScene(false);
@@ -401,6 +401,38 @@ function bowling(){
  const rackBalls=choices.map((q,k)=>{const o=sphere(R,mat(q.color,.24,.14),0,1.06,-.60+k*.60,returnStand);return o;});
  const startZ=10.45,releaseZ=6.82;
  let courseMode='challenge',obstacleClock=0,obstacleHits=0;
+ // R6 / TERRAIN: deform the actual lane mesh and use the same height field for ball physics.
+ const terrainGeo=new T.PlaneGeometry(3.3,22.65,32,176),terrainPos=terrainGeo.attributes.position;
+ const terrainMesh=new T.Mesh(terrainGeo,championship.laneMaterial);terrainMesh.rotation.x=-Math.PI/2;terrainMesh.position.set(0,.051,-2.325);terrainMesh.name='R6 physical 3D challenge lane';terrainMesh.receiveShadow=true;stage.add(terrainMesh);
+ const terrainSideMat=mat(0x243f53,.46,.43),terrainCyan=new T.MeshBasicMaterial({color:0x57bbeb,toneMapped:false});
+ const terrainEdge=[];for(const sx of [-1,1]){const edge=new T.Group();edge.name='R6 contoured lane edge';stage.add(edge);for(let j=0;j<44;j++){const z=8.74-j*.515,seg=box(.047,.035,.52,terrainCyan,sx*1.635,.084,z,edge);terrainEdge.push({seg,z,sx});}}
+ let terrainVariant=0,terrainSeed=1,terrainName='FLAT',terrainPeak=0;
+ const terrainNames=['WAVE','CAMBER','VALLEY','RIDGE','DUNES','COMPOUND'];
+ function terrainEnvelope(z){const lead=clamp((4.4-z)/1.3,0,1),tail=clamp((z+10.0)/1.5,0,1);return lead*lead*(3-2*lead)*tail*tail*(3-2*tail);}
+ function laneHeightAt(x,z){
+  if(courseMode!=='challenge'||z>5.5||z<-10.8)return 0;
+  const e=terrainEnvelope(z),u=clamp(x/1.65,-1,1),s=terrainSeed,v=terrainVariant;
+  const h=v===0?.085*(1+Math.cos((z+s*.17)*1.75))*.5:
+   v===1?.14*(u+1)*.5:
+   v===2?.17*Math.pow(Math.abs(u),1.35):
+   v===3?.14*Math.exp(-(u*u)*8):
+   v===4?.10*(.5+.5*Math.sin(z*2.3+s*.3))+.055*Math.exp(-((z+2.5)*(z+2.5))/1.2):
+   .064*(1+Math.sin(z*1.65+s*.31))*.5+.095*Math.pow(Math.abs(u),1.3);
+  const crossFade=clamp((1.65-Math.abs(x))/.16,0,1);
+  return Math.max(0,h)*e*crossFade*(.83+Math.min(frame,10)*.021);
+ }
+ function updateTerrain(){
+  const active=courseMode==='challenge';terrainMesh.visible=active;championship.setCentralLaneVisible(!active);
+  for(const {seg} of terrainEdge)seg.visible=active;
+  if(!active)return;
+  terrainPeak=0;for(let i=0;i<terrainPos.count;i++){
+   const x=terrainPos.getX(i),z=-2.325-terrainPos.getY(i),h=laneHeightAt(x,z);terrainPos.setZ(i,h);terrainPeak=Math.max(terrainPeak,h);
+  }
+  terrainPos.needsUpdate=true;terrainGeo.computeVertexNormals();terrainGeo.computeBoundingSphere();
+  for(const item of terrainEdge)item.seg.position.y=.079+laneHeightAt(item.sx*1.60,item.z);
+ }
+ function terrainForces(x,z){if(courseMode!=='challenge')return [0,0];const e=.07;return [(laneHeightAt(x+e,z)-laneHeightAt(x-e,z))/(2*e),(laneHeightAt(x,z+e)-laneHeightAt(x,z-e))/(2*e)];}
+
  const obstacles=new T.Group();obstacles.name='Challenge lane / physical obstacles';stage.add(obstacles);
  const obstacleShell=new T.MeshPhysicalMaterial({color:0x183e70,roughness:.28,metalness:.38,clearcoat:.65,clearcoatRoughness:.22});
  const obstacleTrim=new T.MeshStandardMaterial({color:0x8ab5d4,roughness:.34,metalness:.55});
@@ -464,7 +496,7 @@ function bowling(){
  function setupCourse(){obstacles.visible=courseMode==='challenge';obstacleClock=0;const side=frame%2===0?-1:1;
   gateA.base=side*.89;gateA.amp=0;gateA.g.position.x=gateA.base;
   gateB.base=0;gateB.amp=frame>=3?.86:0;gateB.rate=1.15+frame*.055;gateB.offset=frame*.82;gateB.g.position.x=gateB.amp?Math.sin(gateB.offset)*gateB.amp:-side*.85;gateB.g.visible=frame>=2;gateB.track.visible=frame>=3;gateB.carriage.visible=frame>=3;
-  gateC.base=side*.97;gateC.amp=0;gateC.g.position.x=gateC.base;gateC.g.visible=frame>=6;for(const q of obstacleList){q.lastX=q.g.position.x;q.velocity=0;q.flash=0;paintObstacleSignal(q);}
+  gateC.base=side*.97;gateC.amp=0;gateC.g.position.x=gateC.base;gateC.g.visible=frame>=6;for(const q of obstacleList){q.lastX=q.g.position.x;q.velocity=0;q.flash=0;paintObstacleSignal(q);}updateTerrain();pathKey='';
  }
  function updateObstacles(dt){if(courseMode!=='challenge')return;obstacleClock+=dt;for(const q of obstacleList){if(!q.g.visible)continue;const x=q.amp?q.base+Math.sin(obstacleClock*q.rate+q.offset)*q.amp:q.g.position.x;q.velocity=(x-q.lastX)/Math.max(dt,.0001);q.g.position.x=x;q.lastX=x;q.flash=Math.max(0,q.flash-dt);paintObstacleSignal(q);}}
  // Circle-versus-box contact, with restitution and moving-wall relative velocity.
@@ -533,9 +565,9 @@ function bowling(){
  const spinLabel=v=>Math.abs(v)<.04?'直球':(v<0?'左旋 ':'右旋 ')+Math.round(Math.abs(v)*100)+'%';
  // Oil-to-dry transition: rotate the velocity vector without adding kinetic energy.
  function hookTurn(spin,dist,v,dt){const u=clamp((dist-5.5)/10.5,0,1),dry=u*u*(3-2*u);return spin*(.0006+.039*dry)*v*dt;}
- function laneMotion(vx,vz,dist,spin,dt){const v=Math.hypot(vx,vz),a=hookTurn(spin,dist,v,dt),c=Math.cos(a),s=Math.sin(a),decel=.34+.15*clamp((dist-10)/8,0,1)+.035*v,drag=v>.0001?Math.max(0,1-decel*dt/v):0;return [(vx*c-vz*s)*drag,(vx*s+vz*c)*drag];}
+ function laneMotion(vx,vz,dist,spin,dt,x=0,z=0){const v=Math.hypot(vx,vz),a=hookTurn(spin,dist,v,dt),c=Math.cos(a),s=Math.sin(a),decel=.34+.15*clamp((dist-10)/8,0,1)+.035*v,drag=v>.0001?Math.max(0,1-decel*dt/v):0;let u=(vx*c-vz*s)*drag,w=(vx*s+vz*c)*drag;if(courseMode==='challenge'){const [gx,gz]=terrainForces(x,z);u-=gx*9.81*dt*.82;w-=gz*9.81*dt*.82;}return [u,w];}
  let pathKey='',pathPreview=[];
- function predictedPath(){const power=phase==='pull'?Math.max(.04,charge):.72,heading=previewHeading(),spin=previewSpin()*choices[selected].spin,key=[station.toFixed(3),heading.toFixed(4),spin.toFixed(3),power.toFixed(3),selected].join('|');if(key===pathKey)return pathPreview;pathKey=key;pathPreview=[];let x=station*1.24,z=releaseZ,v=shotVelocity(power,BALL_MASS),u=Math.sin(heading)*v,w=-Math.cos(heading)*v,dot=.45,elapsed=0;for(let i=0;i<2500&&dot<=16.6&&w<-.12;i++){const oldX=x,oldZ=z;[u,w]=laneMotion(u,w,Math.max(0,releaseZ-z),spin,1/120);x+=u/120;z+=w/120;elapsed+=1/120;if(Math.abs(x)>LANE-R*.55||elapsed>20)break;while(releaseZ-z>=dot){const k=clamp((releaseZ-dot-oldZ)/(z-oldZ),0,1);pathPreview.push({x:oldX+(x-oldX)*k,z:releaseZ-dot,heading:Math.atan2(u,-w)});dot+=.66;}}return pathPreview;}
+ function predictedPath(){const power=phase==='pull'?Math.max(.04,charge):.72,heading=previewHeading(),spin=previewSpin()*choices[selected].spin,key=[station.toFixed(3),heading.toFixed(4),spin.toFixed(3),power.toFixed(3),selected].join('|');if(key===pathKey)return pathPreview;pathKey=key;pathPreview=[];let x=station*1.24,z=releaseZ,v=shotVelocity(power,BALL_MASS),u=Math.sin(heading)*v,w=-Math.cos(heading)*v,dot=.45,elapsed=0;for(let i=0;i<2500&&dot<=16.6&&w<-.12;i++){const oldX=x,oldZ=z;[u,w]=laneMotion(u,w,Math.max(0,releaseZ-z),spin,1/120,x,z);x+=u/120;z+=w/120;elapsed+=1/120;if(Math.abs(x)>LANE-R*.55||elapsed>20)break;while(releaseZ-z>=dot){const k=clamp((releaseZ-dot-oldZ)/(z-oldZ),0,1);pathPreview.push({x:oldX+(x-oldX)*k,z:releaseZ-dot,heading:Math.atan2(u,-w)});dot+=.66;}}return pathPreview;}
  const degrees=rad=>(rad*180/Math.PI).toFixed(1);
  const MAX_ENERGY=365; // Joules: slingshot spring energy scales with squared pull distance.
  function shotVelocity(p,m){return Math.sqrt(2*MAX_ENERGY/m)*clamp(p,0,1);}
@@ -746,9 +778,10 @@ function bowling(){
     const floorY=pitFloorAt(p.z)+R;
     if(p.y<=floorY){p.y=floorY;if(vertical<-.75&&pitAge<.8){vertical=-vertical*.16;sound(95,.035);}else vertical=0;}
    }else if(!guttered){
-    if(p.y>R+.055||vertical>0){vertical-=10.5*dt;p.y+=vertical*dt;if(p.y<=R+.055){p.y=R+.055;vertical=0;sound(115,.035);}}
-    [vx,vz]=laneMotion(vx,vz,dist,p.y<=R+.057?hook:0,dt);
+    const ground=R+.055+laneHeightAt(p.x,p.z);if(p.y>ground+.006||vertical>0){vertical-=10.5*dt;p.y+=vertical*dt;if(p.y<=ground){p.y=ground;vertical=0;sound(115,.035);}}else{p.y=ground;vertical=0;}
+    [vx,vz]=laneMotion(vx,vz,dist,p.y<=R+.057+laneHeightAt(p.x,p.z)?hook:0,dt,p.x,p.z);
     p.x+=vx*dt;p.z+=vz*dt;
+    p.y=Math.max(p.y,R+.055+laneHeightAt(p.x,p.z));
     if(courseMode==='challenge')for(const q of obstacleList)collideObstacle(p,q);
     if(Math.abs(p.x)>LANE-R*.55){guttered=true;p.x=Math.sign(p.x)*1.86;vx=0;p.y=R-.045;vertical=0;feedback='GUTTER · 洗溝';}
    }else{vz*=Math.exp(-.18*dt);p.z+=vz*dt;}
