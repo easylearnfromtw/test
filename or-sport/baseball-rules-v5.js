@@ -20,3 +20,12 @@ export function steal(g,success){let i=g.bases[1]&&!g.bases[2]?1:g.bases[0]&&!g.
 
 // Resolve safe live-ball runner destinations, highest runner first.
 export function liveHit(g,plan,isError=false){if(g.over)return '';const old=g.bases.slice(),b=batter(g),next=[null,null,null],h=g.half;let score=0,ceiling=4,batterBase=1;for(const r of plan.slice().sort((a,b)=>b.start-a.start)){const id=r.start===0?b:old[r.start-1];if(!id)continue;let dest=Math.max(1,Math.min(4,Math.floor(r.end)));if(dest<4)dest=Math.min(dest,ceiling===4?3:ceiling-1);if(dest<1)throw new Error('invalid live base order');if(dest===4)score++;else{next[dest-1]=id;ceiling=dest}if(r.start===0)batterBase=dest}g.bases=next;if(isError)g.errors[1-h]++;else g.hits[h]++;resetCount(g);run(g,score);return note(g,(isError?'守備失誤・打者上壘':['','一壘安打','二壘安打','三壘安打','全壘打'][batterBase])+(score?'・'+score+' 分':''))}
+
+// Settle a player-directed live play after the actual advances, returns and defensive throws.
+export function decisionPlay(g,plan,{caughtBall=false,forceThird=false,errorPlay=false}={}){
+ if(g.over)return '';const h=g.half,old=g.bases.slice(),b=batter(g),next=[null,null,null],before=g.outs;let runs=0,outs=0,batEnd=0,scoreEvents=[];
+ for(const r of plan){const id=r.start===0?b:old[r.start-1];if(!id)continue;if(r.out){outs++;continue}const end=Math.max(r.start?1:0,Math.min(4,Math.floor(r.end)));if(r.start===0)batEnd=end;if(end===4){scoreEvents.push(r);continue}if(end>0){if(next[end-1])throw Error('duplicate occupied base');next[end-1]=id}}
+ const third=before+outs>=3;if(!third)runs=scoreEvents.length;else if(!forceThird){const ordered=plan.filter(r=>r.out).sort((a,b)=>(a.outAt??Infinity)-(b.outAt??Infinity)),thirdAt=ordered[Math.max(0,2-before)]?.outAt??Infinity;runs=scoreEvents.filter(r=>(r.arrivedAt??Infinity)<thirdAt).length}
+ g.bases=next;if(errorPlay)g.errors[1-h]++;else if(!caughtBall&&batEnd>0&&!plan.some(r=>r.out&&r.start>0&&r.forced))g.hits[h]++;resetCount(g);if(runs)run(g,runs);if(outs)out(g,Math.min(3-before,outs));
+ const label=caughtBall?(outs>1?'飛球接殺・跑者出局':'飛球接殺'):outs>1?'雙殺守備':outs?'跑者出局':errorPlay?'守備失誤':(['安全上壘','一壘安打','二壘安打','三壘安打','全壘打'][batEnd]||'安全上壘');return note(g,label+(runs?'・'+runs+' 分':''))
+}
