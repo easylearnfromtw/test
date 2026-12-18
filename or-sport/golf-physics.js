@@ -41,13 +41,13 @@ export function stepBall(s,dt,env){
  if(s.status!=='live')return s.status;
  if(s.phase==='cup'){
    s.age+=dt;s.drop+=dt;
-   const t=s.drop,k=1-(1-clamp(t/.21,0,1))**2;
+   const t=s.drop,k=1-(1-clamp(t/.28,0,1))**2;
    // Leave room for the flagstick. Roll over the lip, then fall to the liner.
    const {x,z}=env.cup,dx=s.lip.x-x,dz=s.lip.z-z,d=hypot(dx,dz);
    s.x=s.lip.x+(x+.151*(d?dx/d:1)-s.lip.x)*k;
    s.z=s.lip.z+(z+.151*(d?dz/d:0)-s.lip.z)*k;
-   s.y=Math.max(env.height(x,z)-CUP_DEPTH+R,s.lip.y-4.905*t*t);
-   if(t>=.36)s.status='hole';
+   s.y=Math.max(env.height(x,z)-CUP_DEPTH+R,s.lip.y-4.905*Math.max(0,t-.10)**2);
+   if(t>=.55)s.status='hole';
    return s.status;
  }
  // A club extracts a buried ball before the first flight step.
