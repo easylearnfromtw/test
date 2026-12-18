@@ -243,9 +243,12 @@ export function createTokyo(stage,c,field,terrain,mobile,trees){
   function updateCornerAd(h){
     adGroup.visible=h?.tee?.[0]===c.holes[0].tee[0]&&h?.tee?.[1]===c.holes[0].tee[1];if(!adGroup.visible||!imgs.every(im=>im.complete&&im.naturalWidth))return;
     const now=performance.now();if(adStart===null)adStart=now;
-    const W=adCanvas.canvas.width,H=adCanvas.canvas.height,t=now-adStart,k=Math.floor(t/3000),wipe=k===0?H:Math.min(H,Math.floor(t%3000/450*H)),frame=k*(H+1)+wipe;if(frame===adFrame)return;adFrame=frame;
-    const draw=im=>{adCanvas.fillStyle='#000';adCanvas.fillRect(0,0,W,H);const s=Math.min(W/im.naturalWidth,H/im.naturalHeight),w=im.naturalWidth*s,hh=im.naturalHeight*s;adCanvas.drawImage(im,(W-w)/2,(H-hh)/2,w,hh)};
-    draw(imgs[k===0?0:1-k%2]);adCanvas.save();adCanvas.beginPath();adCanvas.rect(0,0,W,wipe);adCanvas.clip();draw(imgs[k%2]);adCanvas.restore();adTex.needsUpdate=true;
+    const t=now-adStart,k=Math.floor(t/3000),wipe=k===0?1:Math.min(1,t%3000/450);
+    if(!adMat.userData.wipe){
+      const maps=imgs.map(im=>{const cv=document.createElement('canvas');cv.width=adCanvas.canvas.width;cv.height=adCanvas.canvas.height;const ctx=cv.getContext('2d'),W=cv.width,H=cv.height,s=Math.min(W/im.naturalWidth,H/im.naturalHeight);ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);ctx.drawImage(im,(W-im.naturalWidth*s)/2,(H-im.naturalHeight*s)/2,im.naturalWidth*s,im.naturalHeight*s);const tex=new T.CanvasTexture(cv);tex.colorSpace=T.SRGBColorSpace;tex.generateMipmaps=false;tex.minFilter=T.LinearFilter;return tex});
+      const u={oldAd:{value:maps[0]},newAd:{value:maps[0]},adWipe:{value:1}};adMat.map=maps[0];adMat.onBeforeCompile=s=>{Object.assign(s.uniforms,u);s.fragmentShader='uniform sampler2D oldAd,newAd; uniform float adWipe;\n'+s.fragmentShader;s.fragmentShader=s.fragmentShader.replace('#include <map_fragment>','diffuseColor *= mix(texture2D(oldAd,vMapUv),texture2D(newAd,vMapUv),step(1.0-vMapUv.y,adWipe));');};adMat.userData.wipe={maps,u};adMat.needsUpdate=true;
+    }
+    const {maps,u}=adMat.userData.wipe;u.oldAd.value=maps[k===0?0:1-k%2];u.newAd.value=maps[k%2];u.adWipe.value=wipe;
   }
 
   const batches=new Map();
@@ -289,7 +292,7 @@ export function createTokyo(stage,c,field,terrain,mobile,trees){
   return {focus,dispose(){
     for(const id of batches.keys())remove(id);
     for(const m of materials)m.dispose();
-    adGroup.removeFromParent();adGroup.children.forEach(m=>m.geometry.dispose());adMat.dispose();adTex.dispose();
+    adGroup.removeFromParent();adGroup.children.forEach(m=>m.geometry.dispose());adMat.userData.wipe?.maps.forEach(t=>t.dispose());adMat.dispose();adTex.dispose();
     road.dispose();tex.dispose();sign.dispose();
   }};
 }
