@@ -36,7 +36,7 @@ function familyKit(avatar,team){avatar.visual.traverse(n=>{
  const shirt=/continuous shirt/i.test(name),bottom=/shorts waistband|individual shorts leg|a-line skirt|skirt hem/i.test(name),sock=/sock cuff/i.test(name),collar=/collar|placket/i.test(name);
  if(!shirt&&!bottom&&!sock&&!collar)return;
  const color=shirt||sock?kitMain[team]:bottom?kitDark[team]:kitTrim;
- if(shirt&&n.geometry.attributes.color){n.geometry=n.geometry.clone();const a=n.geometry.attributes.color;for(let i=0;i<a.count;i++)a.setXYZ(i,color.r,color.g,color.b);a.needsUpdate=true}
+ if(shirt&&n.geometry.attributes.color){const a=n.geometry.attributes.color;for(let i=0;i<a.count;i++)a.setXYZ(i,color.r,color.g,color.b);a.needsUpdate=true}
  else {const key=team+':'+(bottom?'bottom':sock?'sock':'trim');if(!kitMaterials.has(key)){const m=n.material.clone();m.color.copy(color);kitMaterials.set(key,m)}n.material=kitMaterials.get(key)}
 })}
 const glowCanvas=document.createElement('canvas');glowCanvas.width=glowCanvas.height=128;const gc=glowCanvas.getContext('2d'),gg=gc.createRadialGradient(64,64,6,64,64,63);gg.addColorStop(0,'rgba(255,255,255,.70)');gg.addColorStop(.38,'rgba(255,255,255,.44)');gg.addColorStop(.70,'rgba(255,255,255,.17)');gg.addColorStop(1,'rgba(255,255,255,0)');gc.fillStyle=gg;gc.fillRect(0,0,128,128);
@@ -116,8 +116,8 @@ function render(dt){for(const p of players){p.root.position.set(p.x,0,p.z);p.roo
  const selected=p===active,close=dist(p,ball)<14,kicking=p.kick>0,now=performance.now()/1000,interval=selected||kicking?0:close?1/24:1/12;
  p.glow.material.opacity=selected?.98:.73;p.glow.scale.setScalar(selected?1.22:1);p.marker.scale.setScalar(selected?1.16:1);
  if(now-p.lastPose>=interval||p.wasKicking!==kicking){p.lastPose=now;p.wasKicking=kicking;
-  const motion={motionX:0,motionZ:speed,act:0,jump:0};p.avatar.update(motion,p.phase/1.8);
-  if(kicking&&p.avatar.driveJoints){const u=clamp(1-p.kick/.28,0,1),s=Math.sin(u*Math.PI),z=-.26*Math.cos(u*Math.PI)+.28*s;p.avatar.driveJoints({motion,legs:[{knee:kickV(-.13,.50,.07),ankle:kickV(-.17,.09,-.06)},{knee:kickV(.15,.54,.13+.17*s),ankle:kickV(.18,.10+.27*s,z),pitch:-.35*s}]},p.phase/1.8)}
+  const motion={motionX:0,motionZ:speed,act:0,jump:0};p.avatar.update(motion,p.phase/13);
+  if(kicking&&p.avatar.driveJoints){const u=clamp(1-p.kick/.28,0,1),s=Math.sin(u*Math.PI),z=-.26*Math.cos(u*Math.PI)+.28*s;p.avatar.driveJoints({motion,legs:[{knee:kickV(-.13,.50,.07),ankle:kickV(-.17,.09,-.06)},{knee:kickV(.15,.54,.13+.17*s),ankle:kickV(.18,.10+.27*s,z),pitch:-.35*s}]},p.phase/13)}
  }
 }
 ballMesh.position.set(ball.x,ball.y,ball.z);ballMesh.rotation.z-=ball.vx*dt/R;ballMesh.rotation.x+=ball.vz*dt/R;arrow.position.set(active.x,2.75+Math.sin(clock*5)*.12,active.z);let cx=clamp((active.x*.35+ball.x*.65),-34,34),cz=clamp(ball.z*.25,-8,8);const aspect=innerWidth/Math.max(1,innerHeight),height=aspect<1?54:29;const desired=new T.Vector3(cx,height,cz+(aspect<1?51:38));camera.position.lerp(desired,Math.min(1,dt*4));camera.lookAt(camera.position.x,0,cz-3);
