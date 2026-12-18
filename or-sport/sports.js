@@ -333,9 +333,9 @@ function bowling(){
  const barrierAdPaths=['./assets/bowling-ad-patrick.png','./assets/bowling-ad-contact.png'];
  const barrierAdLoaded=[false,false];
  const barrierAdTextures=barrierAdPaths.map((src,index)=>{
-  const canvas=document.createElement('canvas');canvas.width=768;canvas.height=576;
-  const ctx=canvas.getContext('2d');ctx.fillStyle='#000';ctx.fillRect(0,0,768,576);
-  const tex=new T.CanvasTexture(canvas);tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());
+  const canvas=document.createElement('canvas');canvas.width=1536;canvas.height=1152;
+  const ctx=canvas.getContext('2d');ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.fillStyle='#000';ctx.fillRect(0,0,canvas.width,canvas.height);
+  const tex=new T.CanvasTexture(canvas);tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=renderer.capabilities.getMaxAnisotropy();tex.generateMipmaps=true;tex.minFilter=T.LinearMipmapLinearFilter;tex.magFilter=T.LinearFilter;
   const img=new Image();img.onload=()=>{const scale=Math.min(canvas.width/img.naturalWidth,canvas.height/img.naturalHeight),W=img.naturalWidth*scale,H=img.naturalHeight*scale;ctx.fillStyle='#000';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(img,(canvas.width-W)/2,(canvas.height-H)/2,W,H);tex.needsUpdate=true;barrierAdLoaded[index]=true;};
   img.onerror=()=>{console.warn('Bowling obstacle advertisement unavailable',src);};
   img.src=new URL(src,import.meta.url).href;return tex;
@@ -355,18 +355,18 @@ function bowling(){
   function detail(W,H,D,m,x,y,Z,root=g){const o=mesh(obstacleUnitBox,m,x,y,Z,root);o.scale.set(W,H,D);o.castShadow=false;return o}
   // Recessed impact shoes and metal casing, inside the existing physical contact envelope.
   detail(w*.86,.075,d+.014,obstacleRubber,0,.092,0);detail(w*.84,.024,d+.018,obstacleTrim,0,.142,0);
-  detail(w*.87,.019,d*.86,obstacleDark,0,.552,0);
+  detail(w*.96,.019,d*.98,obstacleDark,0,.552,0);
   // Up-facing display stays inside the original obstacle envelope.
-  const topW=Math.min(w*.82,(d*.78)*4/3),topH=topW*3/4;
+  const topW=Math.min(w*.94,(d*.95)*4/3),topH=topW*3/4;
   const topAd=new T.Mesh(new T.PlaneGeometry(topW,topH),barrierAdMaterial);topAd.name='LED advertisement / top';topAd.rotation.x=-Math.PI/2;topAd.position.set(0,.583,0);g.add(topAd);
   for(const side of [-1,1]){
    const front=side*(d/2+.003);
-   const screenW=Math.min(w*.86,.52),screenH=screenW*3/4;
-   detail(w*.90,.414,.014,obstacleDark,0,.339,front);
-   const face=new T.Mesh(new T.PlaneGeometry(screenW,screenH),barrierAdMaterial);face.name='LED advertisement / '+(side===1?'front':'back');face.position.set(0,.339,side*(d/2+.024));face.rotation.y=side===-1?Math.PI:0;g.add(face);
+   const screenW=Math.min(w*.94,.64),screenH=screenW*3/4;
+   detail(w*.98,.50,.014,obstacleDark,0,.30,front);
+   const face=new T.Mesh(new T.PlaneGeometry(screenW,screenH),barrierAdMaterial);face.name='LED advertisement / '+(side===1?'front':'back');face.position.set(0,.30,side*(d/2+.028));face.rotation.y=side===-1?Math.PI:0;g.add(face);
    // Small status LEDs below the display preserve the original hit/motion feedback.
-   for(let i=0;i<5;i++)detail(w*.09,.013,.008,signal,(i-2)*w*.13,.117,side*(d/2+.021));
-   for(const sx of [-1,1])for(const yy of [.075,.54]){const bolt=mesh(obstacleBoltGeo,obstacleBolt,sx*w*.393,yy,side*(d/2+.011),g);bolt.rotation.x=Math.PI/2;bolt.castShadow=false;}
+   for(let i=0;i<5;i++)detail(w*.09,.013,.008,signal,(i-2)*w*.13,.042,side*(d/2+.021));
+   for(const sx of [-1,1])for(const yy of [.025,.565]){const bolt=mesh(obstacleBoltGeo,obstacleBolt,sx*w*.393,yy,side*(d/2+.011),g);bolt.rotation.x=Math.PI/2;bolt.castShadow=false;}
    detail(.032,.26,d*.72,obstacleTrim,side*(w/2-.025),.30,0);
    for(let i=0;i<4;i++)detail(.009,.018,.15,obstacleDark,side*(w/2-.006),.25+i*.042,0);
    detail(.038,.024,d*.60,obstacleGold,side*w*.29,.566,0);
@@ -1312,4 +1312,4 @@ function tableTennisMotion(){
  }};
 }
 
-$('restart').onclick=$('again').onclick=()=>location.reload();$('action').onclick=()=>{if(!previewEnabled&&!finished&&!$('action').disabled)game?.action()};addEventListener('resize',resize);addEventListener('keydown',e=>{if(previewEnabled||finished||!game||e.target.tagName==='INPUT'||id==='bowling')return;if(e.code==='Space'&&id!=='tabletennis'){e.preventDefault();if(!e.repeat&&!$('action').disabled)game.action()}if(id!=='tabletennis'&&['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();$('aim').value=clamp(Number($('aim').value)+(e.key==='ArrowLeft'?-12:12),-100,100);$('aim').oninput()}});try{if(!sport||id==='volley')throw Error('unknown sport');$('gameName').textContent=sport.en;renderer=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.6));renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;$('world').append(renderer.domElement);game=id==='golf'?golf():id==='bowling'?bowling():id==='basketball'?basketball():id==='tabletennis'?tableTennisMotion():racket(id);resize();requestAnimationFrame(loop)}catch(e){console.error(e);previewError(e?.message||String(e));$('message').textContent='3D 初始化失敗：'+(e?.message||String(e))+'。請重新開始。';$('action').disabled=true}
+$('restart').onclick=$('again').onclick=()=>location.reload();$('action').onclick=()=>{if(!previewEnabled&&!finished&&!$('action').disabled)game?.action()};addEventListener('resize',resize);addEventListener('keydown',e=>{if(previewEnabled||finished||!game||e.target.tagName==='INPUT'||id==='bowling')return;if(e.code==='Space'&&id!=='tabletennis'){e.preventDefault();if(!e.repeat&&!$('action').disabled)game.action()}if(id!=='tabletennis'&&['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();$('aim').value=clamp(Number($('aim').value)+(e.key==='ArrowLeft'?-12:12),-100,100);$('aim').oninput()}});try{if(!sport||id==='volley')throw Error('unknown sport');$('gameName').textContent=sport.en;renderer=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio||1,id==='bowling'?2:1.6));renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;$('world').append(renderer.domElement);game=id==='golf'?golf():id==='bowling'?bowling():id==='basketball'?basketball():id==='tabletennis'?tableTennisMotion():racket(id);resize();requestAnimationFrame(loop)}catch(e){console.error(e);previewError(e?.message||String(e));$('message').textContent='3D 初始化失敗：'+(e?.message||String(e))+'。請重新開始。';$('action').disabled=true}
