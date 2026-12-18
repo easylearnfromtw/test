@@ -85,80 +85,67 @@ export function countAuthorTriangles(root){
  });return total;
 }
 function hairstyle(head){
- // Premium author hair: many tapered polygon ribbons, one draw call per material
- // instead of the old handful of thick tubes. Off-center part, fine flyaways,
- // Japanese-drama loose brow-hiding fringe, long textured layered back.
- const cap=egg(head,HAIR,0,.211,-.080,.245,.153,.225);cap.rotation.z=-.08;
- const scalp=egg(head,HAIR,0,.256,-.084,.220,.088,.190);
- const ribbons=[],highlight=[];
- function addRibbon(points,width=.021,bright=false){
-  const curve=new T.CatmullRomCurve3(points.map(q=>V(...q)));
-  const segments=20,verts=[],idx=[];
-  for(let j=0;j<=segments;j++){
-   const u=j/segments,p=curve.getPoint(u),dir=curve.getTangent(Math.max(.001,Math.min(.999,u)));
+ // V7: layered loose medium-length cut; soft forehead curtain, natural side silhouette.
+ // An elliptical cap seats close to the cranium instead of becoming a top-heavy helmet.
+ const base=egg(head,HAIR,0,.207,-.078,.237,.145,.210);base.rotation.z=-.047;
+ const nape=egg(head,HAIR,0,-.101,-.184,.209,.185,.108);
+ const mass=[],gloss=[];
+ function lock(points,width=.012,highlight=false){
+  const curve=new T.CatmullRomCurve3(points.map(p=>V(...p))),pos=[],indices=[],N=22;
+  for(let j=0;j<=N;j++){
+   const t=j/N,p=curve.getPoint(t),dir=curve.getTangent(Math.max(.001,Math.min(.999,t)));
    let across=new T.Vector3().crossVectors(dir,V(0,0,1));
-   if(across.lengthSq()<.01)across.set(1,0,0);
+   if(across.lengthSq()<.001)across.set(1,0,0);
    across.normalize();const arch=new T.Vector3().crossVectors(across,dir).normalize();
-   const w=width*(1-.89*Math.pow(u,1.5));
-   for(const k of [-1,0,1]){
-    const v=p.clone().addScaledVector(across,w*k).addScaledVector(arch,w*.17*(1-k*k));
-    verts.push(v.x,v.y,v.z);
-   }
-   if(j){const n=j*3;idx.push(n-3,n,n-2,n-2,n,n+1,n-2,n+1,n-1,n-1,n+1,n+2)}
+   const w=width*Math.pow(1-t,.72);
+   for(const k of [-1,0,1]){const q=p.clone().addScaledVector(across,k*w).addScaledVector(arch,w*.16*(1-k*k));pos.push(q.x,q.y,q.z)}
+   if(j){const i=j*3;indices.push(i-3,i,i-2,i-2,i,i+1,i-2,i+1,i-1,i-1,i+1,i+2)}
   }
-  (bright?highlight:ribbons).push({verts,idx});
+  (highlight?gloss:mass).push({pos,indices});
  }
- // Long contour layers over temple and neck, curling outward at ends.
- for(const side of [-1,1])for(let j=0;j<38;j++){
-  const u=j/37,wiggle=Math.sin(j*1.79);
-  addRibbon([
-   [side*(.05+.17*u),.33-.075*u,-.08],
-   [side*(.18+.040*u),.17-.070*u,.035-.038*u],
-   [side*(.230+.030*Math.sin(j*.37)),.020-.065*u,-.035-.030*u],
-   [side*(.232+.028*Math.sin(j*.52)),-.156-.085*u,-.084],
-   [side*(.190+.060*wiggle),-.260-(j%5)*.025,-.115-(j%7)*.013]
-  ],.011+(j%4)*.003,j%7===0);
+ // Top hair is swept sideways from a mildly off-center part; gaps show fine separation.
+ for(let j=0;j<70;j++){
+  const u=j/69,side=j%2===0?-1:1,fan=((j*19)%71)/70;
+  const x=side*(.014+fan*.175),endX=x+side*(.04+.029*Math.sin(j*.47));
+  lock([[x*.65,.338,-.040],[x,.292,.052],[x+side*.022,.216,.145],
+    [endX,.113+.017*Math.sin(j*.71),.164-Math.abs(endX)*.10]],
+    .008+(j%5)*.0015,j%10===0);
  }
- // Front wispy fringe. Blends the primary design sheet with cinematic second reference.
- // Some thin locks intentionally fall across one eye, but preserve a readable face.
- for(let j=0;j<47;j++){
-  const u=j/46,x=(u-.5)*.40,side=x>=0?1:-1;
-  const faceFall=j%7===0||j%11===0;
-  const tipY=faceFall?-.065-(j%4)*.026:.075+(j%5)*.011;
-  const tipX=x+(Math.sin(j*1.7)*.035)+(faceFall?-.031:.022)*side;
-  addRibbon([
-   [x*.54,.336,-.04],
-   [x*.83,.268,.092],
-   [x+.016*Math.sin(j*.6),.179,.184],
-   [tipX,tipY,faceFall?.232:.205]
-  ],.008+(j%4)*.003,j%8===0);
+ // Falling cinematic fringe: irregular non-parallel strands reaching the brow and eye.
+ for(let j=0;j<43;j++){
+  const u=j/42,x=(u-.5)*.39,fall=j%5===0||j%8===0||j%11===0;
+  const endY=fall?-.030-(j%4)*.031:.045+(j%6)*.014;
+  lock([[x*.48,.332,-.025],[x*.74,.266,.080],[x+.023*Math.sin(j*.91),.148,.195],
+    [x+.031*Math.sin(j*.47)+.012,endY,fall?.222:.198]],
+    .0055+(j%4)*.0021,j%11===0);
  }
- // Back hair waterfall: staggered lengths and separated pointed ends.
- for(let j=0;j<64;j++){
-  const u=j/63,x=(u-.5)*.40;
-  addRibbon([
-   [x*.78,.320,-.180],[x,.125,-.244],
-   [x+.020*Math.sin(j*.41),-.075,-.268],
-   [x+.044*Math.sin(j*.72),-.230-(j%4)*.015,-.235],
-   [x+.066*Math.sin(j*.87),-.335-(j%7)*.018,-.212]
-  ],.010+(j%5)*.002,j%9===0);
+ // Sideburns are curved back at cheek level; tips turn outward at neck.
+ for(const side of [-1,1])for(let j=0;j<45;j++){
+  const u=j/44,wave=Math.sin(j*.64);
+  lock([[side*(.111+.095*u),.302-.035*u,-.057],
+    [side*(.210+.018*u),.141-.048*u,.010],
+    [side*(.220+.025*wave),-.020-.060*u,-.075],
+    [side*(.208+.025*Math.sin(j*.38)),-.178-.053*u,-.103],
+    [side*(.183+.039*wave),-.294-(j%7)*.019,-.132]],
+    .008+(j%4)*.002,j%9===0);
+ }
+ for(let j=0;j<82;j++){
+  const u=j/81,x=(u-.5)*.410,wave=Math.sin(j*.65);
+  lock([[x*.75,.325,-.176],[x,.140,-.240],
+    [x+.011*wave,-.068,-.257],
+    [x+.035*Math.sin(j*.47),-.219,-.234],
+    [x+.060*wave,-.338-(j%9)*.017,-.211]],
+    .009+(j%5)*.0016,j%12===0);
  }
  function batch(items,color,name){
-  const position=[],indices=[];for(const item of items){const o=position.length/3;position.push(...item.verts);for(const i of item.idx)indices.push(o+i)}
-  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(position,3));g.setIndex(indices);g.computeVertexNormals();
-  const m=new T.Mesh(g,new T.MeshStandardMaterial({color,roughness:.47,metalness:0,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:1}));
-  m.name=name;m.castShadow=true;head.add(m);
+  const vertices=[],indices=[];
+  for(const item of items){const offset=vertices.length/3;vertices.push(...item.pos);for(const i of item.indices)indices.push(offset+i)}
+  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(vertices,3));g.setIndex(indices);g.computeVertexNormals();
+  const meshObj=new T.Mesh(g,new T.MeshStandardMaterial({color,roughness:.52,metalness:0,side:T.DoubleSide}));
+  meshObj.name=name;meshObj.castShadow=true;head.add(meshObj);
  }
- batch(ribbons,HAIR,'AUTHOR premium groom 187 layered polygon hair ribbons');
- batch(highlight,HAIR_EDGE,'AUTHOR subtle hair highlight ribbons');
- // A few short anti-uniform flyaways, less mechanical symmetry.
- for(let i=0;i<13;i++){
-  const side=i%2?1:-1,x=side*(.08+i*.010);
-  tube(head,i%3===0?HAIR_EDGE:HAIR,[
-   [x,.295,.046],[x+side*.038,.258,.116],
-   [x+side*.065,.158,.151]
-  ],.0018);
- }
+ batch(mass,HAIR,'Author V7 natural layered hair');
+ batch(gloss,HAIR_EDGE,'Author V7 hair fiber highlights');
 }
 function suit(torso){lathe(torso,KNIT,[[.62,.275],[.79,.236],[.94,.112]],.89);
  lathe(torso,JACKET,[[-.22,.284],[-.16,.302],[.18,.304],[.48,.314],[.70,.335],[.77,.347],[.82,.305],[.89,.174],[.93,.120]],.84);
