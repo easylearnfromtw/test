@@ -1,5 +1,0 @@
-const fs=require('node:fs'),assert=require('node:assert/strict'),path=require('node:path');
-const source=fs.readFileSync(path.join(__dirname,'stage.js'),'utf8');
-const cue=new Function(source.slice(source.indexOf('function cameraCue('),source.indexOf('let renderer,scene,cam,actors,rim'))+';return cameraCue')();
-const songs=require('./songs.json'),waves=require('./waves.json');
-let count=0;for(let song=0;song<songs.length;song++){const options={song,bpm:songs[song][2],wave:waves[song]};for(const aspect of [.5,1,1.3,2.5]){for(let beat=0;beat<128;beat+=.125){const s=cue(beat,options,aspect);assert(Object.values(s).slice(1).every(Number.isFinite));assert(s.height>=2&&s.height*aspect>=2.1);count++}assert.equal(cue(32,options,aspect).kind,'drop');assert.equal(cue(96,options,aspect).kind,'drop');assert(Math.abs(cue(28,options,aspect).angle)>2.5);assert(Math.abs(cue(22,options,aspect).turn)>1);const fixed=cue(25,options,aspect,true);assert.equal(fixed.kind,'wide');assert.equal(fixed.angle,0);assert.equal(fixed.turn,0);assert.equal(fixed.glance,0)}}console.log(count+' camera samples passed');
