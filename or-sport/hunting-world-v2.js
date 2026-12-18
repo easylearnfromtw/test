@@ -5,6 +5,13 @@ import {COURSES} from './golf-courses.js?v=140';
 import {mountainCourse,makeMountainSurface,noise,smooth} from './engine/mountain-terrain.js?v=135';
 import {dressCourse,destinationSurface} from './engine/destination-terrain.js?v=140';
 import {previewEnabled,previewRender,previewError} from './scene-preview-v11.js?v=11';
+// Suppress browser-level touch shortcuts in Hunting only.
+const gestureStyle=document.createElement('style');
+gestureStyle.textContent='html,body{overscroll-behavior:none;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}#world,#world canvas,#controls,#huntJoy{touch-action:none;overscroll-behavior:none;-webkit-touch-callout:none;user-select:none}';
+document.head.append(gestureStyle);
+for(const name of ['gesturestart','gesturechange','gestureend','dblclick','contextmenu','selectstart','dragstart'])document.addEventListener(name,e=>e.preventDefault(),{passive:false,capture:true});
+document.addEventListener('touchmove',e=>{if(e.cancelable)e.preventDefault()},{passive:false});
+document.addEventListener('touchstart',e=>{if(e.touches.length>1&&e.cancelable)e.preventDefault()},{passive:false});
 const $=id=>document.getElementById(id),mobile=matchMedia('(any-pointer:coarse)').matches,V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),clamp=T.MathUtils.clamp,mix=T.MathUtils.lerp;
 const SIZE=960,HALF=SIZE/2,WATER=0,spawnZ=25;
 const scene=new T.Scene(),stage=new T.Group(),camera=new T.PerspectiveCamera(68,1,.05,1500),viewScene=new T.Scene(),viewCamera=new T.PerspectiveCamera(58,1,.015,10);
