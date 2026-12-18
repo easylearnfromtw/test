@@ -14,9 +14,9 @@ function lathe(parent,c,rings,zScale=1){const m=mesh(parent,geometry('l'+JSON.st
 function panel(parent,c,pts,z){const g=geometry('p'+JSON.stringify(pts),()=>{const path=new T.Shape();path.moveTo(...pts[0]);for(const q of pts.slice(1))path.lineTo(...q);path.closePath();return new T.ShapeGeometry(path)});const m=mesh(parent,g,c);m.position.z=z;return m}
 function box(parent,c,x,y,z,w,h,d){return mesh(parent,geometry('b'+[w,h,d],()=>new T.BoxGeometry(w,h,d)),c,x,y,z)}
 // A soft anatomical face rather than an oval painted with eyes.
-function facePoint(x,y,z){const width=1-.14*Math.max(0,-y-.20);const a=x*.196*width,b=y*.233-.016;let d=z*.188-.018;if(z>0)d+=z*(.016*Math.exp(-((x/.62)**2+((y+.35)/.40)**2))+.012*Math.exp(-((x/.47)**2+((y-.12)/.36)**2)));return V(a,b,d)}
+function facePoint(x,y,z){const width=1-.12*Math.max(0,-y-.20),cheek=.009*Math.exp(-Math.pow((Math.abs(x)-.58)/.25,2)-Math.pow((y+.19)/.27,2));const a=x*.196*width,b=y*.233-.016;let d=z*.188-.018+Math.max(0,z)*cheek;if(z>0)d+=z*(.016*Math.exp(-((x/.62)**2+((y+.35)/.40)**2))+.012*Math.exp(-((x/.47)**2+((y-.12)/.36)**2)));return V(a,b,d)}
 function face(head){
- const fg=geometry('caijiaming-face-v1',()=>{const g=new T.SphereGeometry(1,72,48),p=g.attributes.position;for(let i=0;i<p.count;i++){const v=facePoint(p.getX(i),p.getY(i),p.getZ(i));p.setXYZ(i,v.x,v.y,v.z)}g.computeVertexNormals();return g});mesh(head,fg,SKIN);
+ const fg=geometry('caijiaming-face-v2',()=>{const g=new T.SphereGeometry(1,72,48),p=g.attributes.position;for(let i=0;i<p.count;i++){const v=facePoint(p.getX(i),p.getY(i),p.getZ(i));p.setXYZ(i,v.x,v.y,v.z)}g.computeVertexNormals();return g});mesh(head,fg,SKIN);
  for(const s of [-1,1]){ell(head,SKIN,s*.194,-.025,-.008,.037,.066,.029);
  // Clear large lively brown eyes, flush with cranium rather than pop-out orbs.
  ell(head,0xfff2ed,s*.077,.014,.173,.052,.027,.017);
@@ -24,7 +24,24 @@ function face(head){
  ell(head,0xffffff,s*.067,.025,.200,.005,.006,.003);
  tube(head,0x805e55,[[s*.027,.038,.177],[s*.070,.046,.195],[s*.112,.038,.186],[s*.137,.017,.160]],.0045);
  tube(head,SKIN_SHADOW,[[s*.029,-.017,.183],[s*.077,-.032,.195],[s*.121,-.019,.172]],.003);
+ // Eyelid crease, lower lid volume, tear duct, brow hairs, cheek and subtle under-eye fold.
+ tube(head,0x987970,[[s*.032,.057,.174],[s*.073,.071,.194],[s*.119,.061,.179],[s*.140,.044,.155]],.0023);
+ tube(head,0xeac8ba,[[s*.035,-.008,.181],[s*.078,-.019,.196],[s*.124,-.009,.173]],.006);
+ ell(head,0xc58f84,s*.033,.009,.182,.007,.005,.004);
+ tube(head,0xba9385,[[s*.050,-.033,.186],[s*.083,-.043,.189],[s*.116,-.038,.167]],.0024);
+ tube(head,0x65514c,[[s*.033,.092,.161],[s*.068,.105,.190],[s*.104,.100,.188],[s*.141,.081,.164]],.005);
+ for(let j=0;j<7;j++){const x=s*(.046+j*.013),y=.099+.006*Math.sin(j*.48);
+ tube(head,j%3===0?0x3b3230:0x504440,[[x,y,.179],[x+s*.008,y+.004,.178]],.0012)}
+ tube(head,0xc79c8e,[[s*.120,-.046,.168],[s*.148,-.070,.153],[s*.169,-.081,.128]],.002);
+ tube(head,0xb18b7b,[[s*.191,-.033,.026],[s*.203,-.060,.028],[s*.198,-.081,.018]],.002);
+ ell(head,0xf8e9dc,s*.071,.027,.206,.0035,.004,.002);
+
  }
+ // Sculpted nose bridge, glabella and small visible nose tip above the mask.
+ ell(head,SKIN,0,-.009,.189,.031,.060,.024);
+ ell(head,SKIN,0,-.062,.207,.031,.017,.024);
+ for(const side of [-1,1])ell(head,SKIN,side*.027,-.063,.190,.020,.011,.020);
+ tube(head,0xbb9186,[[-.025,.055,.183],[0,.065,.191],[.025,.055,.183]],.0023);
  // The top of the mask follows the bridge of the nose, sides hug the cheeks.
  const mk=geometry('caijiaming-mask-v1',()=>{const pts=[],ids=[],N=42,M=12;
  for(let j=0;j<=M;j++){let v=j/M;for(let i=0;i<=N;i++){let x=(i/N*2-1),w=.168*(1-.075*v),y=-.068-v*.168 + .019*Math.pow(Math.abs(x),1.5)-.018*(1-x*x)*(1-v),z=.188+.019*(1-x*x)-.018*v+.008*Math.cos(x*Math.PI);pts.push(x*w,y,z);if(i&&j){const k=j*(N+1)+i;ids.push(k,k-1,k-N-1,k-1,k-N-2,k-N-1)}}}
@@ -64,7 +81,17 @@ function sweatshirt(torso){lathe(torso,HOOD,[[-.18,.265],[-.13,.326],[.07,.349],
  tube(torso,HOODLIGHT,[[s*.05,.92,.120],[s*.07,.80,.280],[s*.071,.63,.305]],.0055);
  ell(torso,HOODDARK,s*.070,.628,.306,.012,.017,.012);
  }
- ell(torso,HOODLIGHT,.136,.68,.284,.013,.016,.007).name='Small embroidered logo';}
+ // Exact custom chest lettering; texture baked locally from canvas at runtime.
+ const lettering='Only-air-conditioner';
+ const surface=document.createElement('canvas');surface.width=2048;surface.height=192;
+ const ctx=surface.getContext('2d');
+ if(ctx){ctx.clearRect(0,0,2048,192);ctx.textAlign='center';ctx.textBaseline='middle';
+ ctx.font='600 117px Arial, sans-serif';ctx.fillStyle='#274358';ctx.fillText(lettering,1024,97,1980);
+ const map=new T.CanvasTexture(surface);map.colorSpace=T.SRGBColorSpace;map.anisotropy=4;
+ const material=new T.MeshBasicMaterial({map,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,side:T.DoubleSide});
+ const sign=new T.Mesh(new T.PlaneGeometry(.494,.053),material);sign.name='Only-air-conditioner / exact hoodie print';sign.position.set(0,.580,.306);
+ torso.add(sign);sign.renderOrder=4;
+ }}
 function sleeveOrPant(root,name,color,rads){const N=24,M=30,g=new T.BufferGeometry(),pos=new Float32Array((M+1)*(N+1)*3),idx=[];
  for(let j=0;j<M;j++)for(let i=0;i<N;i++){let k=j*(N+1)+i;idx.push(k,k+N+1,k+1,k+1,k+N+1,k+N+2)}g.setAttribute('position',new T.BufferAttribute(pos,3).setUsage(T.DynamicDrawUsage));g.setIndex(idx);
  const obj=mesh(root,g,color);obj.name=name;obj.frustumCulled=false;
