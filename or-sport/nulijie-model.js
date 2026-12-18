@@ -72,43 +72,49 @@ function strand(p,color,points,thickness=.009){
  return mesh(p,g,color);
 }
 function hair(head){
- // Reference: natural high hairline, dark hair combed backwards into a blue-tied ponytail.
- // Crucially no upright "hedgehog" fringe or solid row of protruding cylinders.
- const scalp=egg(head,HAIR,0,.168,-.071,.229,.184,.187);
- scalp.rotation.z=-.025;
- const crown=egg(head,HAIR,0,.226,-.087,.211,.112,.176);
- // Recessed face line with an imperfect centre part and smooth swept side locks.
- for(let side of [-1,1])for(let i=0;i<20;i++){
-  const u=i/19,sideX=side*(.017+u*.205),frontY=.135+.027*Math.cos(u*Math.PI*.70)+.012*Math.sin(i*1.7);
-  strand(head,i%6===0?HAIRL:HAIR,[
-   [sideX*.76,.310-.032*u,-.088],
-   [sideX*.94,.246-.012*u,.066],
-   [sideX,frontY,.141-.025*u],
-   [sideX+side*.008,.105-.044*u,.092-.061*u]
-  ],.0044+.0018*(i%3));
+ // V5 likeness reconstruction: smooth combed-back crown and realistic tied ponytail.
+ // Hairlines sit flush against the temples; locks follow the head backward, never spike upward.
+ const cap=egg(head,HAIR,0,.158,-.075,.220,.177,.177);
+ cap.rotation.z=-.018;
+ egg(head,HAIR,0,.222,-.122,.206,.103,.143);
+ for(const side of [-1,1]){
+  for(let n=0;n<34;n++){
+   const u=n/33,x=side*(.018+u*.194),y=.143+.022*Math.cos(u*2.0);
+   strand(head,n%9===0?HAIRL:HAIR,[
+    [x*.60,.298-.027*u,-.047],
+    [x*.88,.255-.014*u,.045],
+    [x,y,.125-.020*u],
+    [side*(.206+.006*Math.sin(n)),.087-.051*u,.018-.065*u],
+    [side*(.150+.015*Math.sin(n*.48)),.036-.053*u,-.203]
+   ],.008+(n%5)*.0012);
+  }
+  // Fine tapering side locks around ears / jaw leading into the hair tie.
+  for(let n=0;n<26;n++){
+   const u=n/25;
+   strand(head,n%8===0?HAIRL:HAIR,[
+    [side*(.174+.027*u),.195-.041*u,.066],
+    [side*(.221+.014*u),.081-.033*u,.015],
+    [side*(.205+.012*Math.sin(n*.4)),-.078-.053*u,-.085],
+    [side*(.112+.023*Math.sin(n*.54)),-.069-.039*u,-.222]
+   ],.006+(n%4)*.001);
+  }
  }
- // The temples are pressed close to skin and flow rearwards into the ponytail root.
- for(const side of [-1,1])for(let i=0;i<16;i++){
-  const u=i/15;
-  strand(head,i%7===0?HAIRL:HAIR,[
-   [side*(.171+.039*u),.19-.11*u,.077],
-   [side*(.205+.018*u),.063-.082*u,.005],
-   [side*(.189+.021*u),-.08-.079*u,-.095],
-   [side*(.123+.019*u),-.03-.09*u,-.217]
-  ],.0060+.001*(i%3));
- }
- // Distinct ponytail root, elastic and long dark tapering hair hanging along the back.
- egg(head,HAIR,0,.061,-.228,.083,.089,.067);
- egg(head,BLUE,0,.065,-.284,.056,.030,.046);
- const pony=egg(head,HAIR,0,-.177,-.310,.087,.228,.071);pony.rotation.x=-.08;
- for(let i=0;i<44;i++){
-  const theta=i/44*Math.PI*2,r=.048+.022*(i%4)/4,x=Math.cos(theta)*r,z=-.324+Math.sin(theta)*.043;
-  strand(head,i%8===0?HAIRL:HAIR,[
-   [x*.57,.059,-.274+Math.sin(theta)*.016],
-   [x,-.072,-.314+Math.sin(theta)*.037],
-   [x+.015*Math.sin(i*.9),-.257,-.332+Math.sin(theta)*.036],
-   [x+.022*Math.sin(i*.6),-.477-(i%5)*.013,-.317+Math.sin(theta)*.039]
-  ],.0063+(i%4)*.0015);
+ // Root volume joins head and neck, followed by blue elastic and downward clumped ponytail.
+ const root=egg(head,HAIR,0,.038,-.220,.096,.079,.081);
+ root.rotation.x=-.13;
+ egg(head,BLUE,0,.036,-.282,.055,.027,.045);
+ const volume=egg(head,HAIR,0,-.197,-.303,.079,.229,.066);
+ volume.rotation.x=-.11;
+ for(let n=0;n<86;n++){
+  const theta=n/86*Math.PI*2,ring=.038+.034*(n%7)/7;
+  const x=Math.cos(theta)*ring,z=-.298+Math.sin(theta)*.045;
+  strand(head,n%10===0?HAIRL:HAIR,[
+   [x*.67,.047,-.262+Math.sin(theta)*.011],
+   [x,-.068,-.303+Math.sin(theta)*.028],
+   [x+.010*Math.sin(n*.53),-.235,-.326+Math.sin(theta)*.034],
+   [x+.023*Math.sin(n*.34),-.408,-.304+Math.sin(theta)*.026],
+   [x+.035*Math.sin(n*.67),-.508-(n%8)*.010,-.301+Math.sin(theta)*.022]
+  ],.0058+(n%5)*.0009);
  }
 }
 function jacket(torso){
