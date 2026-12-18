@@ -1,5 +1,5 @@
 import {applyZhangjiahao} from '../or-sport/zhangjiahao-model.js?v=1';
-import {applyCaijiaming} from '../or-sport/caijiaming-model.js?v=1';
+import {applyCaijiaming} from '../or-sport/caijiaming-model.js?v=2';
 import {applyZhangshufen} from '../or-sport/zhangshufen-model.js?v=1';
 import {applyHanyueliang} from '../or-sport/hanyueliang-model.js?v=5';
 import {applyCaiyisu} from '../or-sport/caiyisu-model.js?v=8';
