@@ -207,16 +207,17 @@ export function createTokyo(stage,c,field,terrain,mobile,trees){
     if(!best)return;
     const {lot,i}=best,p=lot.p,n=p.length,x=p[i],z=p[i+1],cx=p.filter((_,j)=>j%2===0).reduce((a,b)=>a+b,0)/(n/2),cz=p.filter((_,j)=>j%2===1).reduce((a,b)=>a+b,0)/(n/2);
     const ht=Math.min(16,lot.top*.40),y=lot.top*.48;
-    const edges=[(i+n-2)%n,(i+2)%n].map(j=>{const vx=p[j]-x,vz=p[j+1]-z,L=hypot(vx,vz);return {vx,vz,L,w:Math.min(36,L*.98)}});
+    const edges=[(i+n-2)%n,(i+2)%n].map(j=>{const vx=p[j]-x,vz=p[j+1]-z,L=hypot(vx,vz);let nx=-vz/L,nz=vx/L;if(nx*(x+vx/2-cx)+nz*(z+vz/2-cz)<0){nx=-nx;nz=-nz}return {vx,vz,L,nx,nz,w:L*.99}}).filter(e=>e.L>1);
+    if(edges.length!==2)return;
+    const [a,b]=edges,dot=a.nx*b.nx+a.nz*b.nz,den=Math.max(.05,1+dot),ox=.85*(a.nx+b.nx)/den,oz=.85*(a.nz+b.nz)/den;
+    // Both faces share the exact offset corner. Order by outward-facing local X.
+    edges.sort((a,b)=>(a.nz*a.vx-a.nx*a.vz)-(b.nz*b.vx-b.nx*b.vz));
     const total=edges.reduce((s,e)=>s+e.w,0);let offset=0;
-    for(const {vx,vz,L,w} of edges){
-      if(L<1)continue;
-      const mx=x+vx/L*w/2,mz=z+vz/L*w/2;
-      let nx=-vz/L,nz=vx/L;if(nx*(mx-cx)+nz*(mz-cz)<0){nx=-nx;nz=-nz}
-      const geo=new T.PlaneGeometry(w,ht),uv=geo.attributes.uv;
-      const reverse=(nz*vx-nx*vz)<0;
-      for(let k=0;k<uv.count;k++){const u=uv.getX(k);uv.setX(k,(offset+(reverse?1-u:u)*w)/total)}
-      const panel=new T.Mesh(geo,adMat);panel.position.set(mx+nx*.85,y,mz+nz*.85);panel.rotation.y=Math.atan2(nx,nz);adGroup.add(panel);offset+=w;
+    for(const e of edges){
+      const {vx,vz,L,w,nx,nz}=e,ex=x+vx/L*w+nx*.85,ez=z+vz/L*w+nz*.85,sx=x+ox,sz=z+oz;
+      const dx=ex-sx,dz=ez-sz,ww=hypot(dx,dz),geo=new T.PlaneGeometry(ww,ht),uv=geo.attributes.uv;
+      for(let k=0;k<uv.count;k++)uv.setX(k,(offset+uv.getX(k)*w)/total);
+      const panel=new T.Mesh(geo,adMat);panel.position.set((sx+ex)/2,y,(sz+ez)/2);panel.rotation.y=Math.atan2(nx,nz);adGroup.add(panel);offset+=w;
     }
     adCanvas.canvas.width=2048;adCanvas.canvas.height=Math.max(256,Math.round(2048*ht/total));
     adBuilt=true;
