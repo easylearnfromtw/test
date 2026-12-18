@@ -73,13 +73,31 @@ body:has(#intro:not([hidden])){touch-action:auto}body:has(#intro:not([hidden])) 
 @media(max-width:650px){#intro{padding:calc(env(safe-area-inset-top) + 7px) 8px calc(env(safe-area-inset-bottom) + 7px)}#intro .setup-shell{border-radius:18px}#intro .setup-header{padding:15px 15px 11px}#intro .setup-main{grid-template-columns:1fr;gap:14px;padding:12px 15px 16px}#intro .preview-stage{height:clamp(145px,25dvh,225px)}#intro .fighter-caption{padding-top:8px}#intro #setupFighterName{font-size:18px}#intro .match-summary{margin-top:8px;padding-top:8px}#intro #roster{grid-template-columns:repeat(5,minmax(0,1fr));max-height:140px}#intro #roster .char img{height:38px}#intro .arena-head{margin-top:12px}#intro #venuePicker{grid-template-columns:repeat(3,minmax(0,1fr))}#intro #venuePicker button{min-height:55px;padding:6px 7px}#intro .setup-footer{padding:10px 15px;gap:9px}#intro #startText{min-width:0;flex:1;max-width:240px;padding:11px 13px}#intro .setup-rules{max-width:40%}}
 @media(max-height:500px) and (orientation:landscape){#intro .setup-shell{width:min(940px,100%)}#intro .setup-header{padding:9px 17px 7px}#intro h1{font-size:27px}#intro .setup-header p{font-size:10px}#intro .setup-main{grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);padding:10px 17px;gap:16px}#intro .preview-stage{height:130px}#intro .match-summary{margin-top:5px;padding-top:6px}#intro #roster{max-height:92px;grid-template-columns:repeat(7,minmax(0,1fr))}#intro #roster .char img{height:27px}#intro #roster .char span{font-size:9px}#intro .arena-head{margin-top:7px}#intro #venuePicker{grid-template-columns:repeat(5,minmax(0,1fr))}#intro #venuePicker button{min-height:47px}#intro .setup-footer{padding:7px 17px}#intro #startText{padding:8px 14px}#intro .search-box{padding:4px 7px;margin-bottom:4px}#intro .section-head{margin-bottom:4px}}
 @media(prefers-reduced-motion:reduce){#intro *{animation:none!important;transition:none!important}}
+
+/* Live arena preview uses the existing match scene and renderer. */
+body:has(#intro:not([hidden]))>canvas{visibility:hidden}
+#intro .arena-preview{position:relative;isolation:isolate;width:100%;aspect-ratio:2.45/1;margin:0 0 8px;border:1px solid #c0a97a38;border-radius:12px;overflow:hidden;background:linear-gradient(135deg,#273a40,#111b22);box-shadow:inset 0 0 22px #0003}
+#intro #arenaPreviewCanvas{display:block;position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y}
+#intro .arena-preview:after{content:'';position:absolute;inset:0;z-index:0;pointer-events:none;background:linear-gradient(180deg,#07101680,transparent 30%,transparent 55%,#071016e0)}
+#intro .arena-preview-top{position:absolute;top:8px;left:9px;right:9px;display:flex;justify-content:space-between;align-items:center;gap:8px;z-index:1;pointer-events:none}
+#intro .arena-live{display:flex;align-items:center;gap:5px;font-size:9px;letter-spacing:.6px;color:#fff5dd;text-shadow:0 1px 5px #000;font-weight:600}
+#intro .arena-live i{display:inline-block;width:6px;height:6px;border-radius:50%;background:#d2dca9;box-shadow:0 0 7px #b7d6ac99}
+#intro #arenaViewToggle{pointer-events:auto;border:1px solid #fff4;background:#101b22cf;border-radius:7px;color:#f1e4cb;font-size:10px;padding:5px 8px;touch-action:manipulation}
+#intro #arenaViewToggle span{margin-left:3px;font-size:13px}
+#intro .arena-preview-caption{position:absolute;bottom:10px;left:11px;right:10px;z-index:1;pointer-events:none}
+#intro #arenaPreviewName{display:block;color:#fff1d8;letter-spacing:1px;font-size:17px;line-height:1.2;text-shadow:0 2px 8px #000}
+#intro #arenaPreviewSub{display:block;margin-top:3px;color:#d0dcdf;letter-spacing:.5px;font-size:9px;text-shadow:0 2px 6px #000}
+#intro #arenaPreviewStatus{position:absolute;inset:0;display:grid;place-items:center;background:#14252b;font-size:11px;color:#e0c899;z-index:2;pointer-events:none}
+#intro #arenaPreviewStatus[hidden]{display:none}
+@media(max-width:650px){#intro .arena-preview{aspect-ratio:2.15/1}#intro #arenaPreviewName{font-size:16px}}
+@media(max-height:500px) and (orientation:landscape){#intro .arena-preview{aspect-ratio:3.6/1}#intro .arena-preview-caption{bottom:5px}#intro #arenaPreviewName{font-size:13px}#intro .arena-preview-top{top:4px}#intro #arenaViewToggle{padding:3px 6px}}
 </style><script src="../dance%20music/portrait-thumbs.js"></script><script src="../dance%20music/wardrobe.js?v=kendo1"></script><script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"}}</script></head><body>
-<div id="replayLayer" hidden><button id="skipReplay">SKIP ›</button><div id="replayTitle"></div><div id="replayScore"></div></div><div id="shade"></div><svg id="trace"><line id="stroke" stroke="#ffffff" stroke-width="3" stroke-linecap="round" opacity="0"/></svg><div id="hud"><div class="brand">OR-SPORT / KENDO DUEL · V3.12</div><div class="score"><div class="side blue"><img id="playerPortrait" alt=""><span class="fighterName" id="playerName">PLAYER</span><b id="p">0</b></div><span class="vs">五戰三勝</span><div class="side red"><img id="rivalPortrait" alt=""><span class="fighterName" id="rivalName">RIVAL</span><b id="e">0</b></div></div><div id="state">準備</div><div id="edgeHud"><div><i id="pEdge"></i></div><span>界線距離</span><div><i id="eEdge"></i></div></div><div id="call"></div><div id="musicStatus" hidden></div><div id="hint">快速滑動：斬擊　慢速拖曳：調整劍身<br>劍身交叉：格擋　雙指下滑：返回大廳</div></div><div id="intro" aria-label="劍道賽前設定"><div class="setup-shell">
+<div id="replayLayer" hidden><button id="skipReplay">SKIP ›</button><div id="replayTitle"></div><div id="replayScore"></div></div><div id="shade"></div><svg id="trace"><line id="stroke" stroke="#ffffff" stroke-width="3" stroke-linecap="round" opacity="0"/></svg><div id="hud"><div class="brand">OR-SPORT / KENDO DUEL · V3.13</div><div class="score"><div class="side blue"><img id="playerPortrait" alt=""><span class="fighterName" id="playerName">PLAYER</span><b id="p">0</b></div><span class="vs">五戰三勝</span><div class="side red"><img id="rivalPortrait" alt=""><span class="fighterName" id="rivalName">RIVAL</span><b id="e">0</b></div></div><div id="state">準備</div><div id="edgeHud"><div><i id="pEdge"></i></div><span>界線距離</span><div><i id="eEdge"></i></div></div><div id="call"></div><div id="musicStatus" hidden></div><div id="hint">快速滑動：斬擊　慢速拖曳：調整劍身<br>劍身交叉：格擋　雙指下滑：返回大廳</div></div><div id="intro" aria-label="劍道賽前設定"><div class="setup-shell">
 <header class="setup-header"><section><small class="setup-eyebrow">ORCHID SPORTS DIVISION <span> / 01</span></small><h1>劍道 <em>KENDO</em></h1><p>選擇你的角色與對戰場地。</p></section><button id="backText" type="button" aria-label="返回運動大廳">‹ <span>運動大廳</span></button></header>
 <div class="setup-main">
 <section class="setup-showcase" aria-label="角色預覽"><header class="section-kicker"><span>01 / YOUR FIGHTER</span><span class="live-indicator">3D MODEL</span></header><div class="preview-stage"><span class="preview-index">OR<span> / </span>01</span><div class="preview-halo"></div><div id="preview" aria-label="所選角色的3D預覽"></div><span class="preview-caption">360° 角色展示</span></div><div class="fighter-caption"><div><small>SELECTED FIGHTER</small><strong id="setupFighterName">角色</strong></div><span class="fighter-status">已選擇</span></div><span id="selectedLabel">對手將隨機抽選</span><aside class="match-summary"><span>賽制 <b>五戰三勝</b></span><span>對手 <b>隨機角色</b></span><span>視角 <b>第一人稱</b></span></aside></section>
 <section class="setup-choices"><header class="section-head"><div><small class="section-kicker">02 / ROSTER</small><h2>選擇角色 <span id="rosterCount"></span></h2></div><button type="button" id="randomFighter" class="quiet-button">隨機選角</button></header><label class="search-box"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg><input id="rosterSearch" type="search" placeholder="搜尋角色" aria-label="搜尋角色" autocomplete="off"></label><div id="roster" role="listbox" aria-label="選擇角色"></div><p id="emptyRoster" hidden>沒有符合的角色</p>
-<header class="section-head arena-head"><div><small class="section-kicker">03 / ARENA</small><h2>選擇場地</h2></div><span id="venueCurrent" class="venue-current"></span></header><div id="venuePicker" role="listbox" aria-label="選擇場地"></div></section>
+<header class="section-head arena-head"><div><small class="section-kicker">03 / ARENA</small><h2>選擇場地</h2></div><span id="venueCurrent" class="venue-current"></span></header><div class="arena-preview" id="arenaPreview"><canvas id="arenaPreviewCanvas" aria-label="目前場地的即時3D預覽"></canvas><div class="arena-preview-top"><span class="arena-live"><i></i> 即時 3D 預覽</span><button type="button" id="arenaViewToggle" aria-label="切換場地預覽角度">切換視角 <span aria-hidden="true">↻</span></button></div><div class="arena-preview-caption"><strong id="arenaPreviewName">修道場</strong><small id="arenaPreviewSub">日式木造道場</small></div><span id="arenaPreviewStatus" role="status">載入場景中</span></div><div id="venuePicker" role="listbox" aria-label="選擇場地"></div></section>
 </div>
 <footer class="setup-footer"><details class="setup-rules"><summary>操作說明</summary><p>快速滑動揮劍，慢速拖曳調整劍身。劍身交叉可格擋；出界即輸掉該局，率先取得三局勝利。</p></details><button type="button" id="startText">進入對決 <span aria-hidden="true">›</span></button></footer>
 </div></div>
@@ -401,7 +419,9 @@ if(phase==='idle')enemyGuard=angleMix(enemyGuard,held?guardAngle+PI/2:Math.sin(p
    renderer.render(scene,replayCamera);
  }
 
-function animate(now){requestAnimationFrame(animate);const dt=Math.min(.035,(now-last)/1000||0);last=now;if(replay){renderFinalReplay(now);return;}update(dt);if(replay){renderFinalReplay(now);return;}const t=now*.001;
+function animate(now){requestAnimationFrame(animate);const dt=Math.min(.035,(now-last)/1000||0);last=now;if(replay){renderFinalReplay(now);return;}
+if(!$('intro').hidden){renderSetupPreview(now);return;}
+update(dt);if(replay){renderFinalReplay(now);return;}const t=now*.001;
 const wind=phase==='windup',atk=phase==='attack',stagger=phase==='stagger',reset=phase==='reset';let targetZ=enemyGuard,targetX=-.28,ez=.05;
 if(wind){targetZ=attackAngle+1.03;targetX=-.65;ez=-.15}else if(atk){targetZ=attackAngle+lerp(-1.04,1.03,clamp(timer/.25,0,1));targetX=-1.03;ez=.52}else if(stagger){targetZ=1.25;targetX=-.2;ez=-.28}else if(reset){targetZ=.55;ez=-.4}
 rival.position.z=lerp(rival.position.z,rivalZ+(impact||finished?0:ez*.42),Math.min(1,dt*16));rival.position.x=Math.sin(t*1.4)*.07+fallRival*.17;rival.position.y=-fallRival*.18;rival.rotation.x=lerp(rival.rotation.x,-fallRival*(impact?.out==='e'||fallenRival?1.00:.48),dt*13);rival.rotation.z=lerp(rival.rotation.z,fallRival*.17,dt*12);body.rotation.z=lerp(body.rotation.z,stagger?-.18:atk?.09:0,dt*10);head.rotation.z=body.rotation.z;legs[0].rotation.x=atk?-.22:.05*Math.sin(t*3);legs[1].rotation.x=atk?.18:-.05*Math.sin(t*3);rivalShadow.position.z=rival.position.z;
@@ -413,8 +433,8 @@ if(fallPlayer>0){py-=fallPlayer*.27;px+=fallPlayer*.17;pa+=fallPlayer*.65;rx+=fa
 playerRig.updateMatrixWorld(true);
 for(let i=0;i<sleeves.length;i++){const hand=camera.worldToLocal(playerRig.localToWorld(new T.Vector3(0,i===0?-.08:.11,0)));const anchor=new T.Vector3(i===0?-.32:.38,-1.14,.15);segment(sleeves[i],anchor,hand,.105);const axis=hand.clone().sub(anchor).normalize();cuffs[i].position.copy(hand).addScaledVector(axis,-.09);cuffs[i].quaternion.setFromUnitVectors(new T.Vector3(0,1,0),axis)}
 if(swing){const tip=camera.worldToLocal(playerRig.localToWorld(new T.Vector3(0,1.30,0))),mid=camera.worldToLocal(playerRig.localToWorld(new T.Vector3(0,.48,0)));if(trailLast){const [a,b]=trailLast;trailArray.set([...a.toArray(),...b.toArray(),...tip.toArray(),...b.toArray(),...mid.toArray(),...tip.toArray()]);trailGeo.attributes.position.needsUpdate=true;ribbon.material.opacity=.21}trailLast=[tip,mid]}else{trailLast=null;ribbon.material.opacity=0}
-camera.position.x=Math.sin(t*1.3)*.015+fallPlayer*.14+(shake?Math.sin(t*100)*shake*.15:0);camera.position.y=1.72+Math.sin(t*1.7)*.017-fallPlayer*(fallenPlayer||impact?.out==='p'?.96:.43);camera.position.z=playerZ+(shake?shake*.20:0);camera.rotation.set(-.045+fallPlayer*.15,0,fallPlayer*.18+(shake?Math.sin(t*65)*shake*.04:0));renderer.render(scene,camera);if(!$('intro').hidden&&previewFighter&&previewRenderer){previewFighter.root.rotation.y=Math.sin(t*.55)*.46;previewRenderer.render(previewScene,previewCamera)}}
-function resize(){camera.aspect=innerWidth/innerHeight;camera.fov=camera.aspect<.8?78:64;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)}window.addEventListener('resize',()=>{resize();sizePreview()});
+camera.position.x=Math.sin(t*1.3)*.015+fallPlayer*.14+(shake?Math.sin(t*100)*shake*.15:0);camera.position.y=1.72+Math.sin(t*1.7)*.017-fallPlayer*(fallenPlayer||impact?.out==='p'?.96:.43);camera.position.z=playerZ+(shake?shake*.20:0);camera.rotation.set(-.045+fallPlayer*.15,0,fallPlayer*.18+(shake?Math.sin(t*65)*shake*.04:0));renderer.render(scene,camera);}
+function resize(){camera.aspect=innerWidth/innerHeight;camera.fov=camera.aspect<.8?78:64;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)}window.addEventListener('resize',()=>{resize();sizePreview();arenaDirty=true;});
 const roster=sharedRoster, rosterMap=new Map(roster.map(o=>[o.id,o]));
 const palette={default:[0x7b7172,0x171620],milkfrog:[0xf1c84d,0xf1c84d],bunny:[0xe6dce9,0xc9adc9],bear:[0xbc9271,0x95705b],cat:[0x92aebd,0x697f92],penguin:[0x697787,0x697787],panda:[0x4f535d,0x4f535d],space:[0xaaa0c7,0x756d99],banana:[0xb2a18a,0xe4d11d],xuweini:[0xffbd25,0xd93637],duduman:[0xf2d54a,0xf2d54a],dailuwei:[0xf0b18d,0xfff8f4],ace:[0xb9d9f8,0x343b60],lebronbron:[0xf0b18d,0xb77642]};
 let selectedId='default',rivalId=null,rivalFighter=null,previewFighter=null,previewRenderer=null,previewScene=null,previewCamera=null;
@@ -432,7 +452,66 @@ $('rosterSearch').addEventListener('input',filterRoster);filterRoster();
 $('randomFighter').addEventListener('click',()=>{if(active||replay)return;const pool=roster.filter(o=>o.id!==selectedId);if(!pool.length)return;$('rosterSearch').value='';filterRoster();selectedId=pool[Math.floor(Math.random()*pool.length)].id;try{setSelected(selectedId)}catch{}syncPlayer();showPreview();Array.from($('roster').children).find(el=>el.dataset.id===selectedId)?.scrollIntoView({block:'nearest',inline:'nearest'});});
 activate($('startText'),()=>{if(!active)begin()});activate($('backText'),()=>location.href='./');
 syncPlayer();$('rivalName').textContent='隨機對手';$('rivalPortrait').style.visibility='hidden';$('startText').addEventListener('click',()=>{$('rivalPortrait').style.visibility='visible'});let venueId='dojo',venueScene=null;try{venueId=localStorage.getItem('orSportKendoVenue')||'dojo'}catch{}if(!venues.some(v=>v[0]===venueId))venueId='dojo';
-function selectVenue(id){if(active||replay)return;venueId=id;camera.far=id==='huashan'?260:65;camera.updateProjectionMatrix();replayCamera.far=id==='huashan'?260:120;replayCamera.updateProjectionMatrix();scene.fog.near=id==='huashan'?36:17;scene.fog.far=id==='huashan'?205:43;try{localStorage.setItem('orSportKendoVenue',id)}catch{}venueScene?.dispose();venueScene=null;for(const o of dojoObjects)o.visible=id==='dojo';if(id==='dojo'){venueScene=buildVenue(scene,id);scene.background.setHex(0x263a43);scene.fog.color.setHex(0x263a43);sun.color.setHex(0xffe6c2)}else{venueScene=buildVenue(scene,id);scene.background.setHex(venueScene.sky);scene.fog.color.setHex(venueScene.fog);sun.color.setHex(id==='kabuki'?0xffcb94:0xfff0d7)}for(const b of $('venuePicker').children)b.setAttribute('aria-selected',String(b.dataset.venue===id));$('venueCurrent').textContent=venues.find(v=>v[0]===id)?.[1]||'';}
+const arenaPreviewCamera=new T.PerspectiveCamera(55,2,.05,260);
+const arenaPreviewViews={
+ huashan:[[[2.1,2.65,4.15],[0,1.0,-6.3]],[[0,1.85,4.0],[.9,1.1,-5.2]]],
+ dojo:[[[3.6,2.8,5.0],[0,1.45,-5.5]],[[-3.3,2.3,4.8],[0,1.5,-6.5]]],
+ park:[[[3.15,2.8,4.7],[0,.9,-6.8]],[[-3.1,2.0,4.5],[0,1.0,-7.0]]],
+ lukang:[[[2.1,2.8,5.2],[0,1.8,-9.4]],[[-2.2,2.3,4.2],[0,1.8,-8.6]]],
+ kabuki:[[[2.6,2.8,4.3],[0,1.9,-6.8]],[[-2.4,2.3,4.0],[0,1.8,-6.5]]]
+};
+let arenaViewIndex=0,arenaDirty=true,arenaLast=0,characterLast=0,arenaChanged=0;
+const arenaSize=new T.Vector2(),arenaViewport=new T.Vector4(),arenaScissor=new T.Vector4();
+function invalidateArenaPreview(id){
+ arenaViewIndex=0;arenaDirty=true;arenaChanged=performance.now();arenaLast=0;
+ const v=venues.find(v=>v[0]===id);
+ $('arenaPreviewName').textContent=v?.[1]||'';$('arenaPreviewSub').textContent=v?.[2]||'';
+ $('arenaPreviewStatus').textContent='載入場景中';$('arenaPreviewStatus').hidden=false;
+}
+$('arenaViewToggle').addEventListener('click',()=>{if(active||replay)return;arenaViewIndex=1-arenaViewIndex;arenaDirty=true;arenaLast=0;});
+function renderSetupPreview(now){
+ // Limit both lobby previews to their own frame budgets. Never run combat
+ // simulation or draw the full first-person view behind the settings panel.
+ if(previewRenderer&&previewFighter&&now-characterLast>=41){
+   characterLast=now;previewFighter.root.rotation.y=Math.sin(now*.00055)*.46;previewRenderer.render(previewScene,previewCamera);
+ }
+ const c=$('arenaPreviewCanvas'),rect=c.getBoundingClientRect();
+ if(!rect.width||!rect.height)return;
+ if(rect.bottom<0||rect.top>innerHeight)return;
+ if(!arenaDirty&&now-arenaLast<140)return;
+ // The scene is normally static. For a few seconds, refresh periodically
+ // while asynchronously loaded rocks and plants arrive, then reduce cadence.
+ if(!arenaDirty&&now-arenaChanged>6500&&now-arenaLast<750)return;
+ const aspect=rect.width/rect.height;
+ renderer.getSize(arenaSize);
+ const w=Math.max(1,Math.floor(Math.min(640,rect.width,arenaSize.x,arenaSize.y*aspect)));
+ const h=Math.max(1,Math.floor(w/aspect)),pr=renderer.getPixelRatio();
+ const targetWidth=Math.max(1,Math.floor(w*pr)),targetHeight=Math.max(1,Math.floor(h*pr));
+ if(c.width!==targetWidth||c.height!==targetHeight){c.width=targetWidth;c.height=targetHeight;}
+ const ctx=c.getContext('2d',{alpha:false});if(!ctx)return;
+ const view=(arenaPreviewViews[venueId]||arenaPreviewViews.dojo)[arenaViewIndex];
+ arenaPreviewCamera.position.set(...view[0]);arenaPreviewCamera.lookAt(...view[1]);
+ arenaPreviewCamera.aspect=w/h;arenaPreviewCamera.far=venueId==='huashan'?260:65;arenaPreviewCamera.updateProjectionMatrix();
+ // Hide combat-only characters, weapons and shadows while capturing the
+ // actual venue. Restore every flag and viewport even if capture fails.
+ const hidden=[camera,rival,rivalShadow,replayActor,replayPlayerShadow,resultTears],visibility=hidden.map(o=>o.visible);
+ renderer.getViewport(arenaViewport);renderer.getScissor(arenaScissor);const scissorTest=renderer.getScissorTest();
+ try{
+   hidden.forEach(o=>o.visible=false);
+   renderer.setViewport(0,0,w,h);renderer.setScissor(0,0,w,h);renderer.setScissorTest(true);
+   renderer.render(scene,arenaPreviewCamera);
+   const source=renderer.domElement,sw=Math.min(source.width,Math.floor(w*pr)),sh=Math.min(source.height,Math.floor(h*pr));
+   ctx.drawImage(source,0,source.height-sh,sw,sh,0,0,c.width,c.height);
+   $('arenaPreviewStatus').hidden=true;
+ }catch(err){
+   console.warn('Arena preview',err);$('arenaPreviewStatus').textContent='目前無法顯示3D預覽';$('arenaPreviewStatus').hidden=false;
+ }finally{
+   hidden.forEach((o,i)=>o.visible=visibility[i]);
+   renderer.setViewport(arenaViewport);renderer.setScissor(arenaScissor);renderer.setScissorTest(scissorTest);
+ }
+ arenaDirty=false;arenaLast=now;
+}
+function selectVenue(id){if(active||replay)return;if(id===venueId&&venueScene)return;venueId=id;camera.far=id==='huashan'?260:65;camera.updateProjectionMatrix();replayCamera.far=id==='huashan'?260:120;replayCamera.updateProjectionMatrix();scene.fog.near=id==='huashan'?36:17;scene.fog.far=id==='huashan'?205:43;try{localStorage.setItem('orSportKendoVenue',id)}catch{}venueScene?.dispose();venueScene=null;for(const o of dojoObjects)o.visible=id==='dojo';if(id==='dojo'){venueScene=buildVenue(scene,id);scene.background.setHex(0x263a43);scene.fog.color.setHex(0x263a43);sun.color.setHex(0xffe6c2)}else{venueScene=buildVenue(scene,id);scene.background.setHex(venueScene.sky);scene.fog.color.setHex(venueScene.fog);sun.color.setHex(id==='kabuki'?0xffcb94:0xfff0d7)}for(const b of $('venuePicker').children)b.setAttribute('aria-selected',String(b.dataset.venue===id));$('venueCurrent').textContent=venues.find(v=>v[0]===id)?.[1]||'';invalidateArenaPreview(id);}
 for(const [id,name,sub] of venues){const b=document.createElement('button');b.type='button';b.dataset.venue=id;b.textContent=name;const t=document.createElement('small');t.textContent=sub;b.append(t);b.addEventListener('click',()=>selectVenue(id));$('venuePicker').append(b)}selectVenue(venueId);
 resize();resetPosition();showPreview();requestAnimationFrame(animate);
 </script></body></html>
