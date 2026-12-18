@@ -13,12 +13,21 @@ function tube(p,c,pts,r=.004){return mesh(p,geo('tube'+JSON.stringify([pts,r]),(
 function lathe(p,c,rings,zScale=1){const m=mesh(p,geo('lathe'+JSON.stringify(rings),()=>new T.LatheGeometry(rings.map(([y,r])=>new T.Vector2(r,y)),48)),c);m.scale.z=zScale;return m}
 function panel(p,c,pts,z){const g=geo('panel'+JSON.stringify(pts),()=>{const sh=new T.Shape();sh.moveTo(...pts[0]);for(const q of pts.slice(1))sh.lineTo(...q);sh.closePath();return new T.ShapeGeometry(sh)});const m=mesh(p,g,c);m.position.z=z;return m}
 function box(p,c,x,y,z,w,h,d){return mesh(p,geo('box'+[w,h,d],()=>new T.BoxGeometry(w,h,d)),c,x,y,z)}
-function facePoint(x,y,z){const low=Math.max(0,-y-.12),a=x*.250*(1+.12*low),b=y*.243-.016;let d=z*.208-.020;if(z>0){const g=(cx,cy,sx,sy)=>Math.exp(-(((x-cx)/sx)**2+((y-cy)/sy)**2));d+=z*(.019*g(-.53,-.31,.30,.31)+.019*g(.53,-.31,.30,.31)+.018*g(0,-.71,.52,.29)-.009*g(0,.10,.43,.16))}return V(a,b,d)}
-function face(head){const fg=geo('nulijie-face-v1',()=>{const g=new T.SphereGeometry(1,84,56),p=g.attributes.position;for(let i=0;i<p.count;i++){const q=facePoint(p.getX(i),p.getY(i),p.getZ(i));p.setXYZ(i,q.x,q.y,q.z)}g.computeVertexNormals();return g});mesh(head,fg,SKIN);
+function facePoint(x,y,z){
+ const jaw=Math.max(0,-y-.13),cheek=Math.exp(-Math.pow((Math.abs(x)-.59)/.27,2)-Math.pow((y+.28)/.32,2));
+ const a=x*.242*(1+.11*jaw-.020*Math.max(0,y-.35)),b=y*(y>0?.267:.282)-.020;
+ let d=z*.203-.022;
+ if(z>0){const G=(cx,cy,sx,sy)=>Math.exp(-Math.pow((x-cx)/sx,2)-Math.pow((y-cy)/sy,2));
+ d+=z*(.014*cheek+.011*G(0,-.74,.50,.27)+.014*G(0,.43,.59,.40)-.012*G(-.37,.08,.22,.17)-.012*G(.37,.08,.22,.17));}
+ return V(a,b,d);
+}
+function face(head){const fg=geo('nulijie-face-v4',()=>{const g=new T.SphereGeometry(1,84,56),p=g.attributes.position;for(let i=0;i<p.count;i++){const q=facePoint(p.getX(i),p.getY(i),p.getZ(i));p.setXYZ(i,q.x,q.y,q.z)}g.computeVertexNormals();return g});mesh(head,fg,SKIN);
  for(const s of [-1,1]){egg(head,SKIN,s*.245,-.040,-.004,.043,.078,.037);egg(head,SHADOW,s*.262,-.044,.021,.018,.043,.012);
- egg(head,0xf5e7dc,s*.099,.011,.195,.049,.018,.012);egg(head,0x483128,s*.100,.012,.206,.017,.014,.006);egg(head,0x1e1c1c,s*.100,.013,.212,.010,.009,.004);egg(head,0xfff9ef,s*.090,.022,.218,.0035,.004,.002);
+ egg(head,0xf3e5db,s*.099,.011,.190,.046,.015,.010);egg(head,0x54382e,s*.100,.012,.202,.015,.012,.005);egg(head,0x201c1c,s*.100,.013,.208,.009,.009,.003);egg(head,0xfff9ef,s*.092,.019,.212,.003,.003,.002);
  tube(head,0x83584d,[[s*.048,.029,.197],[s*.091,.044,.213],[s*.145,.033,.193]],.004);
- tube(head,SHADOW,[[s*.047,-.009,.196],[s*.100,-.022,.214],[s*.149,-.012,.182]],.003);
+ tube(head,SHADOW,[[s*.047,-.009,.193],[s*.100,-.022,.207],[s*.149,-.012,.181]],.0025);
+ tube(head,SKINL,[[s*.043,-.006,.194],[s*.090,-.019,.212],[s*.142,-.011,.186]],.004);
+ tube(head,SHADOW,[[s*.054,.053,.192],[s*.102,.060,.210],[s*.149,.046,.185]],.0025);
  tube(head,0x574344,[[s*.041,.072,.188],[s*.099,.090,.210],[s*.148,.073,.188]],.007);
  tube(head,0xc69b8a,[[s*.112,-.039,.195],[s*.150,-.061,.178],[s*.184,-.073,.150]],.003);
  tube(head,0xc69b8a,[[s*.122,-.091,.175],[s*.149,-.115,.158],[s*.166,-.132,.130]],.003);
@@ -26,24 +35,40 @@ function face(head){const fg=geo('nulijie-face-v1',()=>{const g=new T.SphereGeom
  egg(head,SKIN,0,-.029,.201,.037,.060,.027);egg(head,SKIN,0,-.074,.224,.048,.026,.031);
  for(const s of [-1,1])egg(head,SKIN,s*.032,-.086,.212,.026,.020,.025);
  // Expressive open smile as shown on the reference, with visible teeth and cheeks.
- egg(head,0x743c42,0,-.154,.192,.078,.034,.015);egg(head,0xf4e2ce,0,-.140,.208,.064,.011,.008);
+ egg(head,0x844a4b,0,-.156,.185,.071,.025,.011);egg(head,0xf4e2ce,0,-.143,.197,.055,.009,.006);
  tube(head,0xb57570,[[-.081,-.129,.192],[-.040,-.125,.209],[0,-.132,.219],[.040,-.125,.209],[.081,-.129,.192]],.006);
- tube(head,0xb9837a,[[-.077,-.174,.186],[0,-.185,.205],[.077,-.174,.186]],.007);
+ tube(head,0xb9837a,[[-.070,-.169,.185],[0,-.177,.199],[.070,-.169,.185]],.005);
  // Reference skin texture: scattered fine pores and beauty marks, unobtrusive at mobile size.
  for(let side of [-1,1])for(let i=0;i<10;i++){const x=side*(.172+(i%4)*.012),y=-.018-Math.floor(i/4)*.036,z=.144-(i%3)*.004;egg(head,i%3===0?0xa8756b:0xbb8b7a,x,y,z,.0016,.0024,.0013)}
  // Subtle round dark glasses, individual nose pads, ear temples.
- for(const s of [-1,1]){const x=s*.105,y=.018,z=.233;const rim=[];for(let j=0;j<=40;j++){let a=j/40*Math.PI*2;rim.push([x+.083*Math.cos(a),y+.075*Math.sin(a),z-.006*Math.abs(Math.cos(a))]);}tube(head,GLASSES,rim,.007);
+ for(const s of [-1,1]){const x=s*.105,y=.021,z=.228;const rim=[];for(let j=0;j<=56;j++){const a=j/56*Math.PI*2;rim.push([x+.079*Math.cos(a),y+.070*Math.sin(a),z-.010*Math.abs(Math.cos(a))]);}
+ tube(head,GLASSES,rim,.005);
+ const lens=new T.Mesh(new T.CircleGeometry(1,48),new T.MeshPhysicalMaterial({color:0xe3ecf3,transparent:true,opacity:.10,roughness:.13,metalness:0,depthWrite:false,side:T.DoubleSide}));
+ lens.scale.set(.075,.066,1);lens.position.set(x,y,z-.006);head.add(lens);
  tube(head,GLASSES,[[s*.188,.061,.230],[s*.246,.055,.132],[s*.263,.019,-.021]],.006);
  egg(head,0x5a554c,s*.017,.040,.238,.007,.008,.005);
  }tube(head,GLASSES,[[-.023,.057,.235],[0,.066,.243],[.023,.057,.235]],.006);
 }
 function strand(p,color,points,thickness=.009){
- const key='nuli-lock-'+JSON.stringify([points,thickness]);
- const g=geo(key,()=>{const steps=18,sides=7,pos=[],ix=[],c=new T.CatmullRomCurve3(points.map(q=>V(...q))),up=V(0,1,0);
- for(let i=0;i<=steps;i++){const u=i/steps,center=c.getPoint(u),tangent=c.getTangent(Math.max(.001,Math.min(.999,u))),n=V(1,0,0).addScaledVector(tangent,-tangent.x).normalize(),b=new T.Vector3().crossVectors(n,tangent).normalize();const r=thickness*(.90-.82*Math.pow(u,2));
- for(let j=0;j<=sides;j++){const theta=2*Math.PI*j/sides,q=center.clone().addScaledVector(n,r*Math.cos(theta)).addScaledVector(b,r*.73*Math.sin(theta));pos.push(q.x,q.y,q.z);
- if(i&&j){const k=i*(sides+1)+j;ix.push(k,k-1,k-sides-1,k-1,k-sides-2,k-sides-1)}}}
- const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(pos,3));geo.setIndex(ix);geo.computeVertexNormals();return geo});
+ const key='nuli-v4-ribbon-'+JSON.stringify([points,thickness]);
+ const g=geo(key,()=>{
+  const steps=24,across=4,pos=[],uv=[],indices=[],curve=new T.CatmullRomCurve3(points.map(v=>V(...v)));
+  for(let j=0;j<=steps;j++){
+   const u=j/steps,center=curve.getPoint(u),tangent=curve.getTangent(Math.max(.001,Math.min(.999,u)));
+   let tangentSide=new T.Vector3().crossVectors(tangent,V(0,0,1));
+   if(tangentSide.lengthSq()<.001)tangentSide.set(1,0,0);
+   tangentSide.normalize();const normal=new T.Vector3().crossVectors(tangentSide,tangent).normalize();
+   const width=thickness*(1-.86*Math.pow(u,2));
+   for(let k=0;k<=across;k++){
+    const t=k/across*2-1,point=center.clone().addScaledVector(tangentSide,width*t)
+       .addScaledVector(normal,.22*width*(1-t*t));
+    pos.push(point.x,point.y,point.z);uv.push(k/across,u);
+    if(j&&k){const q=j*(across+1)+k;indices.push(q,q-1,q-across-1,q-1,q-across-2,q-across-1)}
+   }
+  }
+  const gr=new T.BufferGeometry();gr.setAttribute('position',new T.Float32BufferAttribute(pos,3));
+  gr.setAttribute('uv',new T.Float32BufferAttribute(uv,2));gr.setIndex(indices);gr.computeVertexNormals();return gr;
+ });
  return mesh(p,g,color);
 }
 function hair(head){
@@ -51,15 +76,15 @@ function hair(head){
  // Crucially no upright "hedgehog" fringe or solid row of protruding cylinders.
  const scalp=egg(head,HAIR,0,.168,-.071,.229,.184,.187);
  scalp.rotation.z=-.025;
- const crown=egg(head,HAIR,0,.238,-.092,.208,.105,.173);
+ const crown=egg(head,HAIR,0,.226,-.087,.211,.112,.176);
  // Recessed face line with an imperfect centre part and smooth swept side locks.
  for(let side of [-1,1])for(let i=0;i<20;i++){
   const u=i/19,sideX=side*(.017+u*.205),frontY=.135+.027*Math.cos(u*Math.PI*.70)+.012*Math.sin(i*1.7);
   strand(head,i%6===0?HAIRL:HAIR,[
-   [sideX*.72,.312-.041*u,-.014],
-   [sideX*.92,.238-.019*u,.095],
-   [sideX,frontY,.135-.028*u],
-   [sideX+side*.010,.108-.052*u,.110-.059*u]
+   [sideX*.76,.310-.032*u,-.088],
+   [sideX*.94,.246-.012*u,.066],
+   [sideX,frontY,.141-.025*u],
+   [sideX+side*.008,.105-.044*u,.092-.061*u]
   ],.0044+.0018*(i%3));
  }
  // The temples are pressed close to skin and flow rearwards into the ponytail root.
@@ -89,14 +114,14 @@ function hair(head){
 function jacket(torso){
  // The gray/white front is actual curved jacket geometry with per-vertex color, not a flat
  // patch floating above a blue stomach. The back stays blue below the shoulder yoke.
- const rings=[[-.225,.334],[-.18,.379],[-.05,.405],[.12,.416],[.32,.422],[.50,.419],[.67,.396],[.77,.367],[.84,.300],[.91,.160]];
- const g=geo('nuli-track-jacket-surface-v3',()=>{
+ const rings=[[-.225,.340],[-.186,.370],[-.08,.395],[.10,.421],[.29,.426],[.47,.414],[.63,.393],[.74,.355],[.82,.283],[.91,.157]];
+ const g=geo('nuli-track-jacket-surface-v4',()=>{
   const vertices=[],colors=[],ix=[],steps=96;const blue=new T.Color(BLUE),light=new T.Color(LIGHT);
   for(let k=0;k<rings.length;k++){const [y,r]=rings[k];
-   for(let j=0;j<=steps;j++){const angle=j/steps*Math.PI*2,x=Math.sin(angle)*r,z=Math.cos(angle)*r*.99;
+   for(let j=0;j<=steps;j++){const angle=j/steps*Math.PI*2,waistWave=1+.010*Math.sin(y*19+angle*3),x=Math.sin(angle)*r*waistWave,z=Math.cos(angle)*r*.94*waistWave;
     // Front gray panel with blue flanks; light gray upper back shoulder yoke.
-    const frontal=Math.cos(angle)>.18&&Math.abs(Math.sin(angle))<.83;
-    const backYoke=y>.55&&Math.cos(angle)<-.10;
+    const frontal=Math.cos(angle)>.25&&Math.abs(Math.sin(angle))<.75;
+    const backYoke=y>.61&&Math.cos(angle)<-.10;
     const isLight=frontal||backYoke;
     vertices.push(x,y,z);
     const c=isLight?light:blue;colors.push(c.r,c.g,c.b);
@@ -106,19 +131,20 @@ function jacket(torso){
   const result=new T.BufferGeometry();result.setAttribute('position',new T.Float32BufferAttribute(vertices,3));result.setAttribute('color',new T.Float32BufferAttribute(colors,3));result.setIndex(ix);result.computeVertexNormals();return result;
  });
  const body=new T.Mesh(g,new T.MeshStandardMaterial({vertexColors:true,roughness:.90,side:T.DoubleSide}));body.name='Curved blue white track jacket with integrated panels';body.castShadow=true;torso.add(body);
- lathe(torso,CUFF,[[-.240,.332],[-.214,.372],[-.180,.378]],.96);
+ lathe(torso,CUFF,[[-.243,.327],[-.215,.360],[-.184,.370]],.95);
  // Tall blue shirt collar, blue folded track jacket collar, and accurately placed zipper.
- lathe(torso,DEEP,[[.773,.248],[.833,.216],[.918,.134]],.88);
+ lathe(torso,DEEP,[[.768,.234],[.811,.212],[.862,.184],[.923,.133]],.87);
+ tube(torso,0x99a5b7,[[-.15,.843,.214],[-.082,.822,.266],[0,.778,.306],[.082,.822,.266],[.15,.843,.214]],.004);
  for(const side of [-1,1]){ 
   panel(torso,DEEP,[[side*.035,.901],[side*.143,.866],[side*.105,.746],[side*.031,.786]],.307);
   tube(torso,PIPING,[[side*.007,.771,.368],[side*.007,.50,.424],[side*.007,.21,.420],[side*.007,-.19,.353]],.0033);
  }
  const zip=0xc2c4c9;tube(torso,zip,[[0,.758,.371],[0,.51,.427],[0,.25,.423],[0,-.170,.357]],.0038);
- const pull=box(torso,0xc1c2c4,.010,.57,.434,.017,.050,.013);pull.rotation.z=-.14;
+ const pull=box(torso,0xc1c2c4,.010,.57,.407,.017,.050,.013);pull.rotation.z=-.14;
  // Light gray front comes to hem; fabric tension wrinkles laid onto the curved surface.
  for(const side of [-1,1])for(let k=0;k<4;k++){
-  const y=.17-k*.095,z=.405-(k/4)*.025;
-  tube(torso,0xb5b9c5,[[side*.14,y,z],[side*.22,y-.008,z-.022],[side*.295,y+.009,z-.052]],.0016);
+  const y=.17-k*.095,z=.390-(k/4)*.022;
+  tube(torso,0xb5b9c5,[[side*.14,y,z],[side*.22,y-.008,z-.016],[side*.295,y+.009,z-.044]],.0016);
  }
  tube(torso,0x9da7bb,[[.153,.665,.369],[.200,.658,.356],[.241,.648,.334]],.002);
 }
@@ -127,12 +153,13 @@ function softTube(root,name,color,radii,pattern=null){
  const vertexColors=new Float32Array(p.length),base=new T.Color(color),light=new T.Color(LIGHT),stripe=new T.Color(PIPING);
  for(let j=0;j<=segs;j++)for(let i=0;i<=sides;i++){
   const u=j/segs,a=i/sides*Math.PI*2,col=base.clone();
+  if(pattern==='jogger'&&Math.abs(Math.sin(a))>.90&&Math.cos(a)>.05)col.copy(stripe);
   if(pattern==='track-sleeve'){
    // Reference blue long sleeve: gray upper shoulder area and white angled mid-biceps chevron.
    // The colors follow the dynamic sleeve geometry as the arms move.
-   if(u<.22&&Math.cos(a)>.10)col.copy(light);
-   const diagonal=.29+.095*Math.sin(a);
-   if(Math.abs(u-diagonal)<.040)col.copy(stripe);
+   if(u<.25&&Math.cos(a)>.05)col.copy(light);
+   const diagonal=.37+.094*Math.sin(a);
+   if(Math.abs(u-diagonal)<.065)col.copy(stripe);
   }
   const index=(j*(sides+1)+i)*3;vertexColors[index]=col.r;vertexColors[index+1]=col.g;vertexColors[index+2]=col.b;
   if(j&&i){const k=j*(sides+1)+i;ix.push(k,k-1,k-sides-1,k-1,k-sides-2,k-sides-1)}
@@ -155,22 +182,20 @@ export function applyNulijie(rig){
  if(pony)pony.visible=false;
  head.position.y=1.186;head.scale.set(1.08,1.06,1.05);
  face(head);hair(head);jacket(torso);
- lathe(torso,SKIN,[[.78,.170],[.87,.146],[1.06,.133]],.92);
+ lathe(torso,SKIN,[[.744,.199],[.82,.164],[.90,.145],[1.00,.136],[1.092,.142]],.92);
  const cloth=[];
- for(const a of arms){const sleeve=softTube(root,'Nuli Jie blue-white track sleeve '+a.s,BLUE,[.152,.183,.170,.141,.101],'track-sleeve');cloth.push({a,sleeve});
+ for(const a of arms){const sleeve=softTube(root,'Nuli Jie blue-white track sleeve '+a.s,BLUE,[.145,.183,.169,.139,.100],'track-sleeve');cloth.push({a,sleeve});
  egg(a.hand,SKIN,0,.041,0,.068,.084,.046);for(let j=0;j<4;j++){let x=(j-1.5)*.029,h=[.071,.087,.079,.068][j];egg(a.hand,SKIN,x,.101+h*.22,.006,.016,h*.55,.023)}egg(a.hand,SKIN,-a.s*.061,.070,.018,.021,.046,.029).rotation.z=a.s*.4;
  lathe(a.fore,CUFF,[[.88,.111],[.94,.106]],1);
  // Gray shoulder yoke and white diagonal stripes now painted directly into the deformable sleeve.
  }
- for(const l of legs){const pants=softTube(root,'Nuli Jie navy joggers '+l.s,PANTS,[.187,.210,.183,.159,.122]);cloth.push({l,sleeve:pants});
+ for(const l of legs){const pants=softTube(root,'Nuli Jie navy joggers '+l.s,PANTS,[.185,.211,.190,.163,.119],'jogger');cloth.push({l,sleeve:pants});
  egg(l.shoe,SHOES,0,.015,.107,.145,.100,.251);egg(l.shoe,SOLE,0,-.063,.11,.158,.040,.255);egg(l.shoe,0xe7e7e7,0,.042,.207,.129,.071,.122);
- // Actual blue jogger leg side stripe driven by thigh and calf rather than fixed ground.
- tube(l.thigh,PIPING,[[l.s*.164,.79,.025],[l.s*.175,.47,.023],[l.s*.171,.18,.020]],.008);
- tube(l.calf,PIPING,[[l.s*.150,.79,.020],[l.s*.159,.44,.022],[l.s*.146,.13,.018]],.008);
+ // Contrasting seam is part of the deforming jogger mesh; no floating limb stripes.
  for(let j=0;j<4;j++)tube(l.shoe,0xd2d6d9,[[-.055,.101,.07+j*.034],[0,.110,.075+j*.034],[.055,.101,.07+j*.034]],.005);
  }
  const oldDispose=root.userData.orchidDispose;
- root.userData.orchidDispose=()=>{cloth.forEach(q=>{q.sleeve.g.dispose();if(q.a)q.sleeve.material?.dispose?.()});oldDispose?.()};
- root.userData.caiyisuSync=()=>{for(const o of cloth){if(o.a){const a=o.a,shoulder=V(a.s*.30,.76,0).applyQuaternion(body.quaternion).add(body.position),blend=a.sleeve.position.clone().lerp(shoulder,.34);o.sleeve.update([shoulder,blend,a.fore.position,a.hand.position])}else{const l=o.l,hip=V(l.s*.176,.03,0).applyQuaternion(body.quaternion).add(body.position);o.sleeve.update([hip,l.thigh.position,l.calf.position,l.shoe.position])}}};
+ root.userData.orchidDispose=()=>{cloth.forEach(q=>{q.sleeve.g.dispose();q.sleeve.material?.dispose?.()});oldDispose?.()};
+ root.userData.caiyisuSync=()=>{for(const o of cloth){if(o.a){const a=o.a,shoulder=V(a.s*.288,.78,0).applyQuaternion(body.quaternion).add(body.position),blend=a.sleeve.position.clone().lerp(shoulder,.34);o.sleeve.update([shoulder,blend,a.fore.position,a.hand.position])}else{const l=o.l,hip=V(l.s*.176,.03,0).applyQuaternion(body.quaternion).add(body.position);o.sleeve.update([hip,l.thigh.position,l.calf.position,l.shoe.position])}}};
  root.userData.orchidOutfit='nulijie';root.userData.caiyisuSync();
 }
