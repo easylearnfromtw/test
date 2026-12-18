@@ -4,7 +4,7 @@
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#142229;font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",sans-serif;color:white;touch-action:none;overscroll-behavior:none;user-select:none;-webkit-user-select:none}canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}#hud{position:fixed;inset:0;pointer-events:none;display:flex;flex-direction:column;align-items:center;padding:calc(env(safe-area-inset-top) + 13px) 18px calc(env(safe-area-inset-bottom) + 18px)}.brand{font-size:10px;letter-spacing:4px;opacity:.75;text-shadow:0 2px 6px #000}.score{margin-top:9px;display:flex;align-items:center;gap:22px;background:#10212ac9;border:1px solid #ffffff38;border-radius:16px;padding:9px 20px;box-shadow:0 6px 30px #0003}.side{font-size:10px;letter-spacing:2px;text-align:center}.side b{display:block;font-size:30px;line-height:1.05;letter-spacing:0;font-variant-numeric:tabular-nums}.blue{color:#97dbff}.red{color:#ffaaa2}.vs{font-size:10px;opacity:.6}#state{margin-top:13px;font-size:13px;font-weight:650;letter-spacing:2px;text-shadow:0 2px 5px #000;background:#15252baf;border-radius:20px;padding:7px 13px}#call{position:absolute;top:35%;font-size:clamp(22px,6vw,45px);font-weight:800;letter-spacing:5px;text-shadow:0 3px 12px #0009;opacity:0;transition:opacity .12s}#hint{margin-top:auto;text-align:center;font-size:11px;letter-spacing:1px;line-height:1.8;text-shadow:0 2px 6px #000;background:#16242ca8;border-radius:14px;padding:7px 13px}#shade{position:fixed;inset:0;pointer-events:none;box-shadow:inset 0 0 95px #08131d65;transition:background .16s}#intro{position:fixed;inset:0;display:grid;place-items:center;background:#10222d9c;pointer-events:none;text-align:center;padding:20px}#intro[hidden]{display:none}#intro div{max-width:390px;padding:26px 28px;border:1px solid #ffffff4a;border-radius:24px;background:#12242cde;box-shadow:0 20px 80px #0006}#intro small{letter-spacing:5px;color:#b4ced5;font-size:10px}#intro h1{font-size:clamp(36px,8vw,60px);letter-spacing:5px;margin:12px 0}#intro p{font-size:14px;line-height:1.9;color:#cbdce1}#intro strong{font-size:12px;letter-spacing:2px;color:#f0c98b}#trace{position:fixed;inset:0;pointer-events:none;width:100%;height:100%}
 #edgeHud{display:flex;align-items:center;gap:7px;margin-top:7px;font-size:8px;letter-spacing:1px;color:#e4e8e3;text-shadow:0 1px 3px #000}#edgeHud>div{width:54px;height:4px;background:#111d24aa;border:1px solid #ffffff30;border-radius:9px;overflow:hidden}#edgeHud i{display:block;width:100%;height:100%;background:#91cced;transition:width .12s,background .15s}#edgeHud>div:last-child i{background:#e89b8b}#edgeHud i.danger{background:#ff5f50!important}#shade.edgeDanger{box-shadow:inset 0 0 72px 12px #e33b3b66}#intro #venuePicker{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;padding:5px 0;background:none;border:0;box-shadow:none;max-width:none}#venuePicker button{font:inherit;font-size:10px;color:#e7eef0;background:#ffffff0c;border:1px solid #ffffff30;border-radius:8px;padding:7px 2px;cursor:pointer;touch-action:manipulation}#venuePicker button[aria-selected=true]{border-color:#efc88a;background:#c99b4940;color:#ffe5b9}#venuePicker small{display:block!important;font-size:7px!important;letter-spacing:0!important;margin-top:3px;color:#b9c9cc!important}#musicStatus{position:absolute;bottom:calc(env(safe-area-inset-bottom) + 78px);left:12px;max-width:65vw;color:#dbe8ed;font-size:9px;letter-spacing:.8px;text-shadow:0 2px 4px #000;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:.8}#intro{pointer-events:auto;background:#0e202bc9;overflow:hidden;padding:8px}#intro>div{width:min(640px,96vw);max-width:640px;padding:14px 16px;border-radius:23px;max-height:96dvh;overflow:auto;touch-action:pan-y}#intro h1{font-size:clamp(22px,5vw,38px);margin:4px 0;letter-spacing:3px}#intro p{font-size:11px;line-height:1.4;margin:5px 0 8px}#roster{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;padding:4px 0;background:none;border:0;box-shadow:none;max-width:none;width:100%;border-radius:0}#roster .char{border:1px solid #ffffff29;border-radius:10px;padding:4px 2px;background:#e1eef410;cursor:pointer;min-width:0;display:flex;flex-direction:column;align-items:center;gap:3px;touch-action:manipulation}#roster .char[aria-selected=true]{border-color:#f0cc8f;background:#ecc78b2b;box-shadow:0 0 0 1px #eec17b66}#roster .char img,#roster .char svg{width:100%;height:42px;object-fit:contain;display:block}#roster .char span{font-size:9px;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;letter-spacing:0}#intro #startText{display:block;padding:12px 5px 2px;cursor:pointer;font-size:13px;touch-action:manipulation}#intro #selectedLabel{display:block;font-size:10px;letter-spacing:1px;color:#d9e6ea;margin:5px 0}#intro #preview{width:100%;height:98px;display:block;position:relative;background:radial-gradient(ellipse,#839eaa35,transparent 70%);border:0;box-shadow:none;padding:0;overflow:hidden;border-radius:10px;max-width:none}#preview canvas{position:relative!important;inset:auto!important;width:100%!important;height:100%!important;touch-action:none}#preview .fallbackPortrait{height:100%;max-width:100%;object-fit:contain}#intro #backText{font-size:10px;display:block;color:#b8cad2;letter-spacing:1px;cursor:pointer;margin-top:10px} .side img{display:block;margin:auto;width:34px;height:34px;object-fit:contain} .side .fighterName{display:block;font-size:9px;letter-spacing:0;max-width:90px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}@media(max-width:520px) and (orientation:portrait){#roster{grid-template-columns:repeat(4,minmax(0,1fr))}#roster .char img,#roster .char svg{height:44px}#intro #preview{height:126px}}@media(max-height:470px) and (orientation:landscape){#intro>div{padding:8px 12px}#intro #preview{height:54px}#roster .char img,#roster .char svg{height:30px}#intro p{margin:2px 0}#intro #startText{padding:6px 0}#intro #backText{margin-top:3px}#intro h1{margin:1px 0}}
 #replayLayer{position:fixed;inset:0;z-index:50;pointer-events:none;text-align:center;color:#ffe6a5;background:linear-gradient(180deg,#10151c88,transparent 32%,transparent 70%,#10151c99)}#replayLayer[hidden]{display:none}#replayTitle{font-size:clamp(26px,6vw,64px);letter-spacing:.14em;margin-top:12vh;text-shadow:0 0 24px #d9a64c;animation:replayGlow .7s ease-out}#replayScore{font-size:24px}#skipReplay{position:absolute;right:16px;top:16px;pointer-events:auto;background:#222b;color:white;border:1px solid #fff5;border-radius:20px;padding:9px 16px}#replayLayer i{position:absolute;top:-15px;width:6px;height:13px;background:#ffd36d;animation:confetti 2.8s linear both}@keyframes confetti{to{transform:translate(35px,105vh) rotate(620deg);opacity:0}}@keyframes replayGlow{from{transform:scale(1.5);opacity:0}to{transform:scale(1);opacity:1}}</style><script src="../dance%20music/portrait-thumbs.js"></script><script src="../dance%20music/wardrobe.js?v=kendo1"></script><script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"}}</script></head><body>
-<div id="replayLayer" hidden><button id="skipReplay">SKIP ›</button><div id="replayTitle"></div><div id="replayScore"></div></div><div id="shade"></div><svg id="trace"><line id="stroke" stroke="#ffffff" stroke-width="3" stroke-linecap="round" opacity="0"/></svg><div id="hud"><div class="brand">OR-SPORT / KENDO DUEL · V3.8</div><div class="score"><div class="side blue"><img id="playerPortrait" alt=""><span class="fighterName" id="playerName">PLAYER</span><b id="p">0</b></div><span class="vs">五戰三勝</span><div class="side red"><img id="rivalPortrait" alt=""><span class="fighterName" id="rivalName">RIVAL</span><b id="e">0</b></div></div><div id="state">準備</div><div id="edgeHud"><div><i id="pEdge"></i></div><span>界線距離</span><div><i id="eEdge"></i></div></div><div id="call"></div><div id="musicStatus" hidden></div><div id="hint">快速滑動：斬擊　慢速拖曳：調整劍身<br>劍身交叉：格擋　雙指下滑：返回大廳</div></div><div id="intro"><div><small>OR-SPORT / 01</small><h1>劍 道</h1><p>第一人稱竹刀對決<br>快速滑動揮劍，慢慢拖曳調整角度<br>停留按住防禦，劍身橫截對方的攻勢<br>被擊中將後退失衡，跌出界線即輸掉該局，先勝三局獲勝</p><div id="preview" aria-label="所選角色的3D預覽"></div><div id="roster" role="listbox" aria-label="選擇角色"></div><div id="venuePicker" role="listbox" aria-label="選擇場地"></div><span id="selectedLabel">選擇角色 · 對手隨機</span><strong id="startText" role="link" tabindex="0">進入對決 ›</strong><span id="backText" role="link" tabindex="0">‹ 返回大廳</span></div></div>
+<div id="replayLayer" hidden><button id="skipReplay">SKIP ›</button><div id="replayTitle"></div><div id="replayScore"></div></div><div id="shade"></div><svg id="trace"><line id="stroke" stroke="#ffffff" stroke-width="3" stroke-linecap="round" opacity="0"/></svg><div id="hud"><div class="brand">OR-SPORT / KENDO DUEL · V3.9</div><div class="score"><div class="side blue"><img id="playerPortrait" alt=""><span class="fighterName" id="playerName">PLAYER</span><b id="p">0</b></div><span class="vs">五戰三勝</span><div class="side red"><img id="rivalPortrait" alt=""><span class="fighterName" id="rivalName">RIVAL</span><b id="e">0</b></div></div><div id="state">準備</div><div id="edgeHud"><div><i id="pEdge"></i></div><span>界線距離</span><div><i id="eEdge"></i></div></div><div id="call"></div><div id="musicStatus" hidden></div><div id="hint">快速滑動：斬擊　慢速拖曳：調整劍身<br>劍身交叉：格擋　雙指下滑：返回大廳</div></div><div id="intro"><div><small>OR-SPORT / 01</small><h1>劍 道</h1><p>第一人稱竹刀對決<br>快速滑動揮劍，慢慢拖曳調整角度<br>停留按住防禦，劍身橫截對方的攻勢<br>被擊中將後退失衡，跌出界線即輸掉該局，先勝三局獲勝</p><div id="preview" aria-label="所選角色的3D預覽"></div><div id="roster" role="listbox" aria-label="選擇角色"></div><div id="venuePicker" role="listbox" aria-label="選擇場地"></div><span id="selectedLabel">選擇角色 · 對手隨機</span><strong id="startText" role="link" tabindex="0">進入對決 ›</strong><span id="backText" role="link" tabindex="0">‹ 返回大廳</span></div></div>
 <script type="module">
 import * as T from 'three';
 import {createDanceFighter} from './kendo-dance-fighters.js?v=pedestrian-1';
@@ -88,7 +88,7 @@ const kendoAudio=createKendoAudio(track=>{const el=$('musicStatus');el.hidden=!t
 function sound(kind){kendoAudio.play(kind)}
 function label(s){$('state').textContent=s}
 function call(s,color='#fff'){const el=$('call');el.textContent=s;el.style.color=color;el.style.opacity=1;callTime=.85}
-let replay=null,finalImpact=null;const replayCamera=new T.PerspectiveCamera(48,1,.05,120);const replayActor=new T.Group();scene.add(replayActor);replayActor.visible=false;const replayBody=new T.Mesh(new T.CapsuleGeometry(.25,.65,5,10),new T.MeshStandardMaterial({color:0x354e69}));replayBody.position.y=.95;replayActor.add(replayBody);const replayHead=new T.Mesh(new T.SphereGeometry(.22,16,12),new T.MeshStandardMaterial({color:0xc9b69b}));replayHead.position.y=1.65;replayActor.add(replayHead);let replayFighter=null;const replaySword=shinai(replayActor,.93);function startFinalReplay(won,done){replayFighter?.dispose();replayFighter=null;try{replayFighter=createDanceFighter(replayActor,selectedId,0)}catch(err){console.warn('Replay character fallback',err)}replayBody.visible=replayHead.visible=!replayFighter;camera.visible=false;replayActor.rotation.set(0,Math.PI,0);replay={start:performance.now(),won,done,k:finalImpact,shot:-1,poseCamera:null,previousRival:{position:rival.position.clone(),rotation:rival.rotation.clone(),weaponPosition:enemyWeapon.position.clone(),weaponRotation:enemyWeapon.rotation.clone(),shadow:rivalShadow.position.clone()}};replayPlayerShadow.visible=true;$('replayLayer').hidden=false;$('replayTitle').textContent=won?'VICTORY':'MATCH COMPLETE';$('replayScore').textContent=p+' : '+e;replayActor.visible=true;for(const el of $('replayLayer').querySelectorAll('i'))el.remove();if(won)for(let j=0;j<40;j++){const el=document.createElement('i');el.style.left=(j*37%100)+'%';el.style.animationDelay=(j%9*.08)+'s';$('replayLayer').append(el)}try{navigator.vibrate?.([60,40,100])}catch{}}function endReplay(){if(!replay)return;const {done,previousRival}=replay;replay=null;replayActor.visible=false;replayPlayerShadow.visible=false;camera.visible=true;rival.position.copy(previousRival.position);rival.rotation.copy(previousRival.rotation);enemyWeapon.position.copy(previousRival.weaponPosition);enemyWeapon.rotation.copy(previousRival.weaponRotation);rivalShadow.position.copy(previousRival.shadow);replayFighter?.dispose();replayFighter=null;$('replayLayer').hidden=true;done()}$('skipReplay').addEventListener('click',endReplay);function finishMatch(winner,reason){if(finished)return;finished=true;active=false;phase='end';kendoAudio.stop();sound(winner==='p'?'win':'lose');const won=winner==='p',out=reason==='出界判負';call(out?(won?'對手出界！':'出界判負'):(won?'勝利！':'比賽結束'),won?'#c2ebff':'#ffb8a9');label(out?'RING OUT':'比賽結束');callTime=1.2;
+let replay=null,finalImpact=null;const replayCamera=new T.PerspectiveCamera(48,1,.05,120);const replayActor=new T.Group();scene.add(replayActor);replayActor.visible=false;const replayBody=new T.Mesh(new T.CapsuleGeometry(.25,.65,5,10),new T.MeshStandardMaterial({color:0x354e69}));replayBody.position.y=.95;replayActor.add(replayBody);const replayHead=new T.Mesh(new T.SphereGeometry(.22,16,12),new T.MeshStandardMaterial({color:0xc9b69b}));replayHead.position.y=1.65;replayActor.add(replayHead);let replayFighter=null;const replaySword=shinai(replayActor,.93);function startFinalReplay(won,done){replayFighter?.dispose();replayFighter=null;try{replayFighter=createDanceFighter(replayActor,selectedId,0)}catch(err){console.warn('Replay character fallback',err)}replayBody.visible=replayHead.visible=!replayFighter;camera.visible=false;replayActor.rotation.set(0,Math.PI,0);replay={elapsed:0,lastFrame:0,won,done,k:finalImpact,poseCamera:null,groundY:new Map(),pixelRatio:renderer.getPixelRatio(),slowFrames:0,qualityReduced:false,previousRival:{position:rival.position.clone(),rotation:rival.rotation.clone(),weaponPosition:enemyWeapon.position.clone(),weaponRotation:enemyWeapon.rotation.clone(),shadow:rivalShadow.position.clone()}};replayGroundMeshes.clear();replayPlayerShadow.visible=true;$('replayLayer').hidden=false;$('replayTitle').textContent=won?'VICTORY':'MATCH COMPLETE';$('replayScore').textContent=p+' : '+e;replayActor.visible=true;for(const el of $('replayLayer').querySelectorAll('i'))el.remove();replay.confetti=false;try{navigator.vibrate?.([60,40,100])}catch{}}function endReplay(){if(!replay)return;const {done,previousRival,pixelRatio,qualityReduced}=replay;replay=null;if(qualityReduced)renderer.setPixelRatio(pixelRatio);replayActor.visible=false;replayPlayerShadow.visible=false;camera.visible=true;rival.position.copy(previousRival.position);rival.rotation.copy(previousRival.rotation);enemyWeapon.position.copy(previousRival.weaponPosition);enemyWeapon.rotation.copy(previousRival.weaponRotation);rivalShadow.position.copy(previousRival.shadow);replayFighter?.dispose();replayFighter=null;$('replayLayer').hidden=true;done()}$('skipReplay').addEventListener('click',endReplay);function finishMatch(winner,reason){if(finished)return;finished=true;active=false;phase='end';kendoAudio.stop();sound(winner==='p'?'win':'lose');const won=winner==='p',out=reason==='出界判負';call(out?(won?'對手出界！':'出界判負'):(won?'勝利！':'比賽結束'),won?'#c2ebff':'#ffb8a9');label(out?'RING OUT':'比賽結束');callTime=1.2;
 startFinalReplay(won,()=>{if(!finished)return;$('intro').hidden=false;$('intro').querySelector('h1').textContent=won?'勝 利':'再 戰';$('intro').querySelector('p').textContent=(out?(won?'對手跌出場地 · RING OUT':'你跌出場地 · RING OUT'):'五戰三勝結束')+'　'+p+' : '+e;$('startText').textContent='選擇角色後再戰 ›';showPreview()});
 try{const a=JSON.parse(localStorage.getItem('orSportHistoryV1')||'[]');if(Array.isArray(a)){a.unshift({name:'擊劍',score:p+' : '+e,note:(won?'勝利':'落敗')+' · '+reason,date:new Date().toLocaleDateString()});localStorage.setItem('orSportHistoryV1',JSON.stringify(a.slice(0,100)))}}catch{}}
 function score(who){if(resetDelay||finished||impact)return;flash=who==='p'?1:-1;shake=.16;const k=pushBack(who);phase='reset';resetDelay=k.duration;k.decided=k.out?(k.out==='p'?'e':'p'):null;call(k.out?'出界！':who==='p'?'命中！':'遭到命中',who==='p'?'#c2ebff':'#ffb8a9');label(k.out?'RING OUT':who==='p'?'對手失衡':'受擊失衡');sound(who==='p'?'point':'lost');navigator.vibrate?.(45)}
@@ -115,54 +115,73 @@ if(phase==='idle')enemyGuard=angleMix(enemyGuard,held?guardAngle+PI/2:Math.sin(p
  // Replay owns its animation transforms; no live combat, camera-mounted meshes or fall offsets.
  const replayPlayerShadow=shadow(0,0,.62,.45);replayPlayerShadow.visible=false;
  const replayBounds=new T.Box3(),replayPartBounds=new T.Box3();
+ const replayGroundMeshes=new Map();
  const replayRay=new T.Raycaster(),replayDir=new T.Vector3();
  const replayGround={dojo:.032,huashan:.032,park:.032,lukang:.032,kabuki:.032};
  function groundReplayActor(actor){
+   // Cache visible character meshes per replay. The weapon is not a foot support.
+   let meshes=replayGroundMeshes.get(actor);
+   if(!meshes){
+     meshes=[];actor.traverseVisible(o=>{if(!o.isMesh||!o.geometry)return;let parent=o;while(parent&&parent!==actor){if(parent===replaySword||parent===enemyWeapon)return;parent=parent.parent;}if(!o.geometry.boundingBox)o.geometry.computeBoundingBox();if(o.geometry.boundingBox&&!o.geometry.boundingBox.isEmpty())meshes.push(o);});
+     replayGroundMeshes.set(actor,meshes);
+   }
    actor.updateWorldMatrix(true,true);replayBounds.makeEmpty();
-   actor.traverseVisible(o=>{if(!o.isMesh||!o.geometry)return;if(!o.geometry.boundingBox)o.geometry.computeBoundingBox();if(o.geometry.boundingBox&&!o.geometry.boundingBox.isEmpty())replayBounds.union(replayPartBounds.copy(o.geometry.boundingBox).applyMatrix4(o.matrixWorld));});
-   if(!replayBounds.isEmpty()){actor.position.y+=(replayGround[venueId]??.032)-replayBounds.min.y;actor.updateWorldMatrix(true,true);}
+   for(const o of meshes)if(o.visible)replayBounds.union(replayPartBounds.copy(o.geometry.boundingBox).applyMatrix4(o.matrixWorld));
+   if(!replayBounds.isEmpty())actor.position.y+=(replayGround[venueId]??.032)-replayBounds.min.y;
  }
  function replayGrip(actor,weapon,fighter,lean,step,clock){
-   actor.updateWorldMatrix(true,true);
-   const grips=[.115,-.085].map(y=>actor.worldToLocal(weapon.localToWorld(new T.Vector3(0,y,0))));
+   // Weapon is a direct child: compute grip points in actor space without
+   // walking the scene graph for every hand.
+   const grips=[.115,-.085].map(y=>new T.Vector3(0,y*weapon.scale.y,0).applyQuaternion(weapon.quaternion).add(weapon.position));
    if(fighter){fighter.pose({lean,step,angle:weapon.rotation.z,gripRotation:weapon.quaternion,grip:grips,clock});}
    else if(actor===rival){for(const a of arms){const shoulder=new T.Vector3(a.side*.35,1.4,.03),hand=grips[a.side<0?0:1],elbow=new T.Vector3(a.side*.45,1.12,.27);segment(a.u,new T.Vector3(),elbow.clone().sub(shoulder),.115);segment(a.part,elbow,hand,.105);a.glove.position.copy(hand);}}
  }
- function replayObstacles(){return [...(venueScene?.root?[venueScene.root]:[]),...(venueId==='dojo'?dojoObjects.filter(o=>o.visible&&o!==floor&&o!==floorSurface):[])];}
+ function replayObstacles(){
+   const roots=[...(venueScene?.root?[venueScene.root]:[]),...(venueId==='dojo'?dojoObjects.filter(o=>o.visible&&o!==floor&&o!==floorSurface):[])],objects=[];
+   const zone=new T.Box3(new T.Vector3(-4.4,.10,-5.1),new T.Vector3(4.4,5.7,5.1)),bounds=new T.Box3();
+   for(const root of roots)root.traverseVisible(o=>{
+     if(!o.isMesh||o.userData.scenicOnly||!o.geometry)return;
+     if(o.isInstancedMesh){if(!o.boundingBox)o.computeBoundingBox();bounds.copy(o.boundingBox).applyMatrix4(o.matrixWorld);}
+     else{if(!o.geometry.boundingBox)o.geometry.computeBoundingBox();bounds.copy(o.geometry.boundingBox).applyMatrix4(o.matrixWorld);}
+     if(bounds.intersectsBox(zone))objects.push(o);
+   });
+   return objects;
+ }
  function clearReplayRay(from,to,objects){
    replayDir.subVectors(to,from);const distance=replayDir.length();if(distance<.001)return true;
    replayRay.set(from,replayDir.normalize());replayRay.near=.025;replayRay.far=distance-.025;
-   return !replayRay.intersectObjects(objects,true).some(h=>h.object.visible);
+   return !replayRay.intersectObjects(objects,false).some(h=>h.object.visible);
  }
- function chooseReplayCamera(mid,shot){
-   const side=shot===0?1:-1,objects=replayObstacles(),target=new T.Vector3(0,.85,mid);
-   const pTarget=new T.Vector3(replayActor.position.x,.95,replayActor.position.z),eTarget=new T.Vector3(rival.position.x,.95,rival.position.z);
-   const candidates=[[side*3.15,3.0,mid+side*.95],[side*2.8,3.8,mid-side*1.55],[-side*3.05,3.4,mid+side*1.15],[side*1.8,4.6,mid+side*2.1],[0,5.1,mid+.12]];
+ function chooseReplayCamera(startMid,endMid,half){
+   // Lock a single clear shot for the entire sequence. Never switch sides or
+   // run expensive full-scene raycasts while the characters are animating.
+   scene.updateMatrixWorld(true);
+   const objects=replayObstacles(),mid=(startMid+endMid)*.5;
+   const targets=[];
+   for(const z of [startMid,endMid]){
+     targets.push(new T.Vector3(0,1.1,z),new T.Vector3(0,.92,clamp(z+half,-4.25,4.25)),new T.Vector3(0,.92,clamp(z-half,-4.25,4.25)));
+   }
+   const candidates=[[3.2,3.0,mid+.5],[-3.2,3.0,mid+.5],[2.65,3.8,mid-.8],[-2.65,3.8,mid-.8],[1.5,4.7,mid+.5],[0,5.1,mid+.1]];
    for(const [x,y,z] of candidates){
-     const pos=new T.Vector3(x,y,clamp(z,-4.35,4.35));
-     if(![target,pTarget,eTarget].every(v=>clearReplayRay(v,pos,objects)&&clearReplayRay(pos,v,objects)))continue;
-     if(![[.22,0,0],[-.22,0,0],[0,.22,0],[0,-.22,0],[0,0,.22],[0,0,-.22]].every(d=>clearReplayRay(pos,pos.clone().add(new T.Vector3(...d)),objects)))continue;
+     const pos=new T.Vector3(x,y,clamp(z,-4.15,4.15));
+     if(!targets.every(v=>clearReplayRay(v,pos,objects)&&clearReplayRay(pos,v,objects)))continue;
+     if(![[.23,0,0],[-.23,0,0],[0,.23,0],[0,-.23,0],[0,0,.23],[0,0,-.23]].every(d=>clearReplayRay(pos,pos.clone().add(new T.Vector3(...d)),objects)))continue;
      return pos;
    }
-   // The central combat volume is kept free of venue architecture in all five stages.
-   return new T.Vector3(0,5.05,clamp(mid+.1,-4.2,4.2));
+   return new T.Vector3(0,5.05,clamp(mid+.1,-4.15,4.15));
  }
  // Replay choreography uses a shared world-space blade contact, not two independent swings.
  const clashUp=new T.Vector3(0,1,0);
  function aimReplayBlade(actor,weapon,worldTarget,weight){
-   actor.updateWorldMatrix(true,false);
-   const origin=actor.localToWorld(weapon.position.clone());
-   const localTarget=actor.worldToLocal(worldTarget.clone());
+   const localTarget=worldTarget.clone().sub(actor.position).applyQuaternion(actor.quaternion.clone().invert());
    const axis=localTarget.sub(weapon.position).normalize();
    if(axis.lengthSq()<.001)return;
    const aim=new T.Quaternion().setFromUnitVectors(clashUp,axis);
    weapon.quaternion.slerp(aim,weight);
-   weapon.updateWorldMatrix(true,true);
-   return origin;
+   // The renderer updates the weapon world matrix once after the pose.
  }
  function crossReplayBlades(weight){
-   replayActor.updateWorldMatrix(true,true);rival.updateWorldMatrix(true,true);
-   const pOrigin=replayActor.localToWorld(replaySword.position.clone()),eOrigin=rival.localToWorld(enemyWeapon.position.clone());
+   const pOrigin=replaySword.position.clone().applyQuaternion(replayActor.quaternion).add(replayActor.position),eOrigin=enemyWeapon.position.clone().applyQuaternion(rival.quaternion).add(rival.position);
    const contact=new T.Vector3((pOrigin.x+eOrigin.x)*.5,Math.max(pOrigin.y,eOrigin.y)+.43,(pOrigin.z+eOrigin.z)*.5);
    const pAxis=contact.clone().sub(pOrigin).normalize(),eAxis=contact.clone().sub(eOrigin).normalize();
    const normal=pAxis.clone().cross(eAxis).normalize();
@@ -172,8 +191,16 @@ if(phase==='idle')enemyGuard=angleMix(enemyGuard,held?guardAngle+PI/2:Math.sin(p
    aimReplayBlade(rival,enemyWeapon,contact.clone().sub(offset),weight);
  }
  function renderFinalReplay(now){
-   const age=(now-replay.start)/1000;
+   const raw=replay.lastFrame?Math.max(0,(now-replay.lastFrame)/1000):0;
+   replay.lastFrame=now;
+   const dt=Math.min(raw,.05);replay.elapsed+=dt;
+   const age=replay.elapsed;
    if(age>=5.4){endReplay();renderer.render(scene,camera);return;}
+   // Only lower raster resolution after sustained slow frames; restore on exit.
+   if(raw>.037&&raw<.35)replay.slowFrames++;else replay.slowFrames=Math.max(0,replay.slowFrames-1);
+   if(!replay.qualityReduced&&replay.slowFrames>=12&&replay.pixelRatio>1.25){
+     renderer.setPixelRatio(Math.max(1,Math.min(1.25,replay.pixelRatio*.8)));replay.qualityReduced=true;
+   }
    const k=replay.k,hit=k?.who||(replay.won?'p':'e');
    const q=clamp((age-2.18)/1.42,0,1),u=smooth01(q),approach=smooth01((age-.58)/.85);
    const clashIn=smooth01((age-.82)/.64),clashOut=1-smooth01((age-1.94)/.28),clashWeight=clashIn*clashOut;
@@ -183,8 +210,8 @@ if(phase==='idle')enemyGuard=angleMix(enemyGuard,held?guardAngle+PI/2:Math.sin(p
    const middle=clamp(lerp(startMid,endMid,u),-4.25+half,4.25-half);
    const fall=smooth01((q-.10)/.82),pFall=hit==='e'?fall:0,eFall=hit==='p'?fall:0;
    // Sideways fall avoids sliding the full body across the ring edge; grounding uses the posed meshes.
-   replayActor.position.set(-.12*pFall,0,clamp(middle+half,-4.25,4.25));
-   rival.position.set(.12*eFall,0,clamp(middle-half,-4.25,4.25));
+   replayActor.position.set(-.12*pFall,replay.groundY.get(replayActor)??0,clamp(middle+half,-4.25,4.25));
+   rival.position.set(.12*eFall,replay.groundY.get(rival)??0,clamp(middle-half,-4.25,4.25));
    replayActor.rotation.set(.08*pFall,PI,.98*pFall,'YXZ');
    rival.rotation.set(-.08*eFall,0,.98*eFall,'YXZ');
    const strikeWave=Math.sin(clamp((age-2.06)/.72,0,1)*PI);
@@ -192,41 +219,44 @@ if(phase==='idle')enemyGuard=angleMix(enemyGuard,held?guardAngle+PI/2:Math.sin(p
    replaySword.rotation.set(.48+(hit==='p'?.58*strikeWave:0)-.30*pFall,0,-.30+(hit==='p'?.48*strikeWave:0));
    enemyWeapon.position.set(.20,1.12,.43);
    enemyWeapon.rotation.set(.48+(hit==='e'?.58*strikeWave:0)-.30*eFall,0,-.30+(hit==='e'?.48*strikeWave:0));
-   const pGuard=replaySword.quaternion.clone(),eGuard=enemyWeapon.quaternion.clone();
    if(clashWeight>0)crossReplayBlades(clashWeight);
    body.rotation.set(0,0,0);head.rotation.set(0,0,0);for(const leg of legs)leg.rotation.set(0,0,0);
    const stepping=Math.sin(approach*PI)*.65+Math.sin(q*PI)*.5;
-   const poseBoth=()=>{
-     replayGrip(replayActor,replaySword,replayFighter,-.20*pFall,stepping,age*.5);
-     replayGrip(rival,enemyWeapon,rivalFighter,-.20*eFall,stepping,age*.5);
-   };
-   poseBoth();groundReplayActor(replayActor);groundReplayActor(rival);
-   if(clashWeight>0){
-     // Re-solve blade contact after the two character meshes have been grounded.
-     for(let i=0;i<2;i++){
-       replaySword.quaternion.copy(pGuard);enemyWeapon.quaternion.copy(eGuard);
-       crossReplayBlades(clashWeight);poseBoth();groundReplayActor(replayActor);groundReplayActor(rival);
+   // One IK pose per fighter per frame. Upright support remains stable;
+   // during the fall only, update the support from the posed body bounds.
+   replayGrip(replayActor,replaySword,replayFighter,-.20*pFall,stepping,age*.5);
+   replayGrip(rival,enemyWeapon,rivalFighter,-.20*eFall,stepping,age*.5);
+   for(const [actor,fallAmount] of [[replayActor,pFall],[rival,eFall]]){
+     if(!replay.groundY.has(actor)||fallAmount>0){
+       const prior=actor.position.y;groundReplayActor(actor);
+       const targetY=actor.position.y;
+       if(replay.groundY.has(actor))actor.position.y=targetY>prior?targetY:lerp(prior,targetY,1-Math.exp(-12*dt));
+       replay.groundY.set(actor,actor.position.y);
      }
-     replaySword.quaternion.copy(pGuard);enemyWeapon.quaternion.copy(eGuard);crossReplayBlades(clashWeight);poseBoth();
    }
    if(age>=1.46&&!replay.clashSound){replay.clashSound=true;sound('block');try{navigator.vibrate?.(24)}catch{}}
    replayPlayerShadow.position.set(replayActor.position.x,.038,replayActor.position.z);
    rivalShadow.position.set(rival.position.x,.038,rival.position.z);
-   const mid=(replayActor.position.z+rival.position.z)*.5,shot=age<3.4?0:1;
-   // Evaluate the actual venue geometry, including loaded GLTF props, at shot start and periodically.
-   if(replay.shot!==shot||age>=(replay.nextCameraCheck??0)){
-     scene.updateMatrixWorld(true);replay.poseCamera=chooseReplayCamera(mid,shot);replay.shot=shot;replay.nextCameraCheck=age+.35;
+   const mid=(replayActor.position.z+rival.position.z)*.5;
+   if(!replay.poseCamera){
+     replay.poseCamera=chooseReplayCamera(startMid,endMid,Math.max(1.8,clamp((toP-toE)*.5,.88,2.15)));
+     replayCamera.position.copy(replay.poseCamera);
+     replay.focus=new T.Vector3(0,1.06,mid);replay.fov=null;
    }
-   replayCamera.position.copy(replay.poseCamera);replayCamera.aspect=camera.aspect;
-   const focus=new T.Vector3(0,lerp(.86,1.13,clashWeight),mid);
-   replayCamera.lookAt(focus);replayCamera.updateMatrixWorld(true);
-   // Fit both fighters in the viewport, including narrow portrait displays.
-   const inv=replayCamera.matrixWorldInverse,extent=Math.max(.52,half),vertical=Math.max(.38,replayCamera.aspect);
+   // Continuous pan and lens interpolation; no hard camera cuts.
+   const damp=1-Math.exp(-5*dt);
+   replay.focus.lerp(new T.Vector3(0,lerp(.87,1.13,clashWeight),mid),damp);
+   replayCamera.lookAt(replay.focus);replayCamera.updateMatrixWorld(true);
+   const inv=replayCamera.matrixWorldInverse,extent=Math.max(.52,half),vertical=Math.max(.38,camera.aspect);
    let tan=0;for(const x of [-.85,.85])for(const y of [.03,2.12])for(const z of [mid-extent-.55,mid+extent+.55]){
-     const v=new T.Vector3(x,y,z).applyMatrix4(inv),d=Math.max(.3,-v.z);tan=Math.max(tan,Math.abs(v.y)/d,Math.abs(v.x)/(d*vertical));
+     const v=new T.Vector3(x,y,z).applyMatrix4(inv),depth=Math.max(.3,-v.z);tan=Math.max(tan,Math.abs(v.y)/depth,Math.abs(v.x)/(depth*vertical));
    }
-   replayCamera.fov=clamp(2*Math.atan(tan*1.12)*180/PI,47,108);replayCamera.updateProjectionMatrix();
-   $('replayTitle').textContent=age<.65?(replay.won?'VICTORY':'MATCH COMPLETE'):age>=1.46&&age<2.02?'雙劍交鋒':'精彩回顧';
+   const wanted=clamp(2*Math.atan(tan*1.15)*180/PI,49,108);
+   replay.fov=replay.fov===null?wanted:lerp(replay.fov,wanted,1-Math.exp(-3*dt));
+   if(Math.abs(replayCamera.fov-replay.fov)>.06||replayCamera.aspect!==camera.aspect){replayCamera.fov=replay.fov;replayCamera.aspect=camera.aspect;replayCamera.updateProjectionMatrix();}
+   const title=age<.65?(replay.won?'VICTORY':'MATCH COMPLETE'):age>=1.46&&age<2.02?'雙劍交鋒':'精彩回顧';
+   if(replay.title!==title){replay.title=title;$('replayTitle').textContent=title;}
+   if(replay.won&&!replay.confetti&&age>4.2){replay.confetti=true;for(let j=0;j<12;j++){const el=document.createElement('i');el.style.left=(j*37%100)+'%';el.style.animationDelay=(j%5*.05)+'s';$('replayLayer').append(el);}}
    renderer.render(scene,replayCamera);
  }
 
