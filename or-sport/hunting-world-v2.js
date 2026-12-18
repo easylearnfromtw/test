@@ -403,10 +403,22 @@ function walk(dt){let x=joy.x+(keys.has('KeyD')?1:0)-(keys.has('KeyA')?1:0),z=jo
  function allowed(a,b){return Math.abs(a)<HALF-8&&Math.abs(b)<HALF-8&&ground(a,b)>.12&&Math.abs(ground(a,b)-ground(player.x,player.z))<1.2&&!trunks.some(q=>(q.x-a)**2+(q.z-b)**2<q.r*q.r)}
  if(allowed(player.x+dx,player.z))player.x+=dx;if(allowed(player.x,player.z+dz))player.z+=dz;
 }
+const deathSmokeGeometry=new T.SphereGeometry(1,10,8);
 function updateAnimals(dt){
  for(const a of animals){
-  if(a.hit){a.hit+=dt;a.g.scale.setScalar(Math.max(.02,1-a.hit*.7));if(a.flying)a.g.position.y-=dt*.85;
-   if(a.hit>1.3){a.g.visible=false;a.hit=0;a.respawn=5}continue}
+  if(a.hit){
+   if(!a.deathFx){a.deathFx=true;a.deathY=a.g.position.y;a.deathSide=a.i%2?1:-1;a.healthGroup.visible=false;}
+   a.hit+=dt;
+   const t=clamp(a.hit/.55,0,1),fall=t*t*(3-2*t);
+   a.g.rotation.z=a.deathSide*Math.PI*.5*fall;
+   a.g.position.y=mix(a.deathY,ground(a.g.position.x,a.g.position.z)+a.bodySize[0]*.48,fall);
+   if(a.hit>.65&&!a.smoke){a.smoke=new T.Group();stage.add(a.smoke);a.smoke.position.set(a.g.position.x,ground(a.g.position.x,a.g.position.z)+.25,a.g.position.z);
+    for(let j=0;j<14;j++){const p=new T.Mesh(deathSmokeGeometry,new T.MeshBasicMaterial({color:0xb9c2c0,transparent:true,opacity:.36,depthWrite:false}));p.userData={angle:j*2.39996,speed:.35+rand()*.7};a.smoke.add(p)}
+   }
+   if(a.smoke){const q=clamp((a.hit-.65)/1.1,0,1);a.g.scale.setScalar(Math.max(.01,1-q));for(const p of a.smoke.children){const u=p.userData;p.position.set(Math.cos(u.angle)*q*u.speed,q*(.6+u.speed),Math.sin(u.angle)*q*u.speed);p.scale.setScalar(.2+q*.85);p.material.opacity=.36*(1-q)}}
+   if(a.hit>1.75){if(a.smoke){for(const p of a.smoke.children)p.material.dispose();stage.remove(a.smoke);a.smoke=null}a.g.visible=false;a.hit=0;a.respawn=5;a.deathFx=false;a.g.rotation.z=0}
+   continue
+  }
   if(a.respawn){a.respawn=Math.max(0,a.respawn-dt);if(a.respawn)continue;
    a.hp=a.maxHp;a.fleeUntil=a.healthUntil=0;a.g.visible=true;a.g.scale.setScalar(1);
    a.g.position.set(a.origin.x,ground(a.origin.x,a.origin.z)+a.flightY,a.origin.z)}
@@ -482,7 +494,7 @@ function updateView(dt){focus=mix(focus,aim?1:0,Math.min(1,dt*12));gunRoot.visib
 function hud(){ $('stats').textContent='SCORE '+score+'  ·  '+Math.ceil(timeLeft)+'s  ·  銀 '+silver+'  ·  彈 '+ammo+' / '+reserve;$('prompt').textContent=clock<lootUntil?lootNotice:reloadAge?'裝填中':ammo+reserve===0?'彈藥耗盡 · 尋找掉落物':hitFlash>0?'目標命中 · +分':'拖曳視角 · 自由探索';zone.textContent=player.z>150?'MALDIVES / 環礁海岸':player.x>90?'ALPS / 冰雪山谷':'CENTRAL RANGE / 中央山脈';cross.classList.toggle('hit',hitFlash>0);buttons.aim.classList.toggle('active',aim);buttons.aim.setAttribute('aria-pressed',String(aim));buttons.attack.textContent='射擊';drawMap()}
 function pause(){if(!playing)return;playing=false;paused=true;clearInput();$('title').textContent='暫停';$('description').textContent=help;$('start').textContent='繼續';$('overlay').hidden=false}
 $('pause').onclick=pause;addEventListener('blur',pause);
-$('start').onclick=()=>{if(previewEnabled)return;if(!paused){player={x:0,z:spawnZ,yaw:0,pitch:0};score=shots=hits=clock=0;timeLeft=180;ammo=12;reserve=13;silver=0;lootNotice='';lootUntil=0;clearLoot();weapon='gun';aim=false;focus=0;attackAge=9;reloadAge=0;hitFlash=0;for(const a of animals){a.hit=a.respawn=a.fleeUntil=a.fleeTurn=a.healthUntil=0;a.hp=a.maxHp;a.g.visible=true;a.g.scale.setScalar(1);a.g.position.set(a.origin.x,ground(a.origin.x,a.origin.z)+a.flightY,a.origin.z)}}paused=false;ended=false;playing=true;clearInput();$('overlay').hidden=true};
+$('start').onclick=()=>{if(previewEnabled)return;if(!paused){player={x:0,z:spawnZ,yaw:0,pitch:0};for(const a of animals){if(a.smoke){for(const p of a.smoke.children)p.material.dispose();stage.remove(a.smoke);a.smoke=null}a.deathFx=false;a.g.rotation.z=0;}score=shots=hits=clock=0;timeLeft=180;ammo=12;reserve=13;silver=0;lootNotice='';lootUntil=0;clearLoot();weapon='gun';aim=false;focus=0;attackAge=9;reloadAge=0;hitFlash=0;for(const a of animals){a.hit=a.respawn=a.fleeUntil=a.fleeTurn=a.healthUntil=0;a.hp=a.maxHp;a.g.visible=true;a.g.scale.setScalar(1);a.g.position.set(a.origin.x,ground(a.origin.x,a.origin.z)+a.flightY,a.origin.z)}}paused=false;ended=false;playing=true;clearInput();$('overlay').hidden=true};
 function finish(){playing=false;ended=true;clearInput();$('title').textContent='RESERVE COMPLETE';$('description').textContent='得分 '+score+' · 銀錢 '+silver+' · 剩餘子彈 '+(ammo+reserve)+' · 命中 '+hits+' / '+shots;$('start').textContent='再玩一次';$('overlay').hidden=false;try{const r=JSON.parse(localStorage.getItem('orSportHistoryV1')||'[]');r.unshift({name:'狩獵',score:String(score),note:'命中 '+hits+'/'+shots,date:new Date().toLocaleDateString('zh-TW')});localStorage.setItem('orSportHistoryV1',JSON.stringify(r.slice(0,100)))}catch{}}
 function resize(){const w=innerWidth,h=Math.max(1,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio||1,mobile?1.5:2,Math.sqrt(2600000/(w*h))));renderer.setSize(w,h,false);camera.aspect=viewCamera.aspect=w/h;camera.updateProjectionMatrix();viewCamera.updateProjectionMatrix()}addEventListener('resize',resize);resize();
 let lastHud=-1000;function frame(now){const dt=last?Math.min(.05,(now-last)/1000):0;last=now;water.material.uniforms.time.value=now*.001;if(previewEnabled){renderer.clear();previewRender(renderer,scene,camera,'hunting',{layout:{target:[0,8,0],wide:[-115,90,160],close:[-20,16,45],fov:58},ground});requestAnimationFrame(frame);return}if(playing){clock+=dt;timeLeft=Math.max(0,timeLeft-dt);attackAge+=dt;hitFlash=Math.max(0,hitFlash-dt);if(reloadAge){reloadAge=Math.max(0,reloadAge-dt);if(!reloadAge){const n=Math.min(12-ammo,reserve);ammo+=n;reserve-=n}}walk(dt);updateAnimals(dt);updateLoot();if(!timeLeft)finish()}updateView(dt);pose();if(now-lastHud>80){hud();lastHud=now}renderer.clear();renderer.render(scene,camera);if(!gunVisual?.draw({clock,attackAge,ammo,focus,reloadAge,move,weapon,hidden:false})){if(!nativeGunFrame||nativeGunFailed){renderer.clearDepth();renderer.render(viewScene,viewCamera)}}requestAnimationFrame(frame)}
