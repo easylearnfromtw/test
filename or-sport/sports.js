@@ -542,13 +542,13 @@ function bowling(){
   let seed=(Math.imul(frame+11,2654435761)^challengeRunSeed)>>>0;
   function rand(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;}
   const level=Math.max(1,Math.min(10,frame));
-  const layouts=[[gateA],[gateA,glass],[gateA,glass,gateB],[gateA,glass,gateB,gateC],[gateA,glass,gateB,rotor],[gateA,gateB,rotor,columns,glass],[gateA,gateB,rotor,columns,glass,pendulum],[gateA,gateB,rotor,columns,pendulum,doors],[gateA,gateB,gateC,rotor,columns,pendulum,doors],[gateA,gateB,gateC,glass,rotor,columns,pendulum,doors]];
+  const layouts=[[],[gateA],[gateA,glass],[gateA,glass,gateB],[gateA,glass,gateB,gateC],[gateA,glass,gateB,rotor],[gateA,gateB,rotor,columns,glass],[gateA,gateB,rotor,columns,glass,pendulum],[gateA,gateB,rotor,columns,pendulum,doors],[gateA,gateB,gateC,rotor,columns,pendulum,doors]];
   const chosen=new Set(layouts[level-1]),side=(frame+(challengeRunSeed&1))%2===0?-1:1;
   obstacleCount=chosen.size;
   for(const q of obstacleList){
    q.g.visible=active&&chosen.has(q);q.flash=0;q.velocity=0;q.offset=rand()*Math.PI*2;q.rate=.48+frame*.135+rand()*.16;q.amp=0;q.base=0;q.angular=0;
-   if(q.type==='led'){q.base=q===gateB?0:(q===gateA?side*.86:-side*.94);q.amp=q===gateB?.35+Math.min(.56,frame*.056):0;}
-   else if(q.type==='glass')q.base=-side*.76;
+   if(q.type==='led'){q.base=q===gateB?side*.42:(q===gateA?side*.98:-side*1.04);q.amp=q===gateB?.35+Math.min(.56,frame*.056):0;}
+   else if(q.type==='glass')q.base=-side*1.02;
    else if(q.type==='columns'){q.base=side*.10;q.amp=frame>=5?.09:0;}
    q.g.position.x=q.base+(q.amp?Math.sin(q.offset)*q.amp:0);q.lastX=q.g.position.x;q.g.position.y=.055+laneHeightAt(q.g.position.x,q.z);
    if(q.track){q.track.visible=q.g.visible&&q.amp>0;q.track.position.y=.060+laneHeightAt(0,q.z);}
