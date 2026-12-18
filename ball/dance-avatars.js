@@ -1,4 +1,4 @@
-import {applyHanyueliang} from '../or-sport/hanyueliang-model.js?v=1';
+import {applyHanyueliang} from '../or-sport/hanyueliang-model.js?v=3';
 import {applyCaiyisu} from '../or-sport/caiyisu-model.js?v=8';
 // BALL crossover: extracted original geometry from dance music/wardrobe.js
 // and base rig from dance music/src/stage.js. No dance gameplay or economy imported.
