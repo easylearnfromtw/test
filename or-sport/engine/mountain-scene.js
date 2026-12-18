@@ -165,7 +165,7 @@ function scatter(parent,g,items,cast=false){
   parent.add(mesh);
 }
 
-function vegetation(c,h,group,world,mobile,random){
+function vegetation(c,h,group,world,mobile,random,trees){
   const {ground,surface}=world, [cx,cz]=h.tee;
   const red=c.id==='central'&&cx>1200;
   const pine=red?[0x6a682e,0x6a803f]:[0x163b31,0x17433b,0x295535,0x325533,0x25452e];
@@ -182,6 +182,7 @@ function vegetation(c,h,group,world,mobile,random){
     if(random()>density*(red?.32:1))continue;
     const height=(.45+.65*random())*(red?6:23)*(1-.66*smooth(185,320,y));
     const w=height*(.8+random()*.5),near=abs(u)<146&&t<h.length+112&&t>-80;
+    trees?.add(x,y,z,height*.91,height*.012,w*.155,.065);
     (near?close:far).push([x,y-height*.09,z,w,height,w,random()*6.28,pick(pine)]);
   }
   for(let i=0;i<340;i++){
@@ -211,12 +212,12 @@ function vegetation(c,h,group,world,mobile,random){
   scatter(group,new T.OctahedronGeometry(1,0),flowers,true);
 }
 
-export function buildMountainScenery(c,stage,world,mobile,random){
+export function buildMountainScenery(c,stage,world,mobile,random,trees){
   const time={value:0},mist=mistTexture(),wisps=[];
   const groups=c.holes.map(h=>{
     const g=new T.Group();
     g.name=h.name;stage.add(g);
-    vegetation(c,h,g,world,mobile,random);
+    vegetation(c,h,g,world,mobile,random,trees);
     const falls=geology(c,h,g,random);
     if(c.id==='central'&&h===c.holes[2])canyonTrail(g,h,world,random);
     for(const f of falls){

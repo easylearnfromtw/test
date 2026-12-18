@@ -80,12 +80,14 @@ function palmCrown(){
   g.setIndex(idx);g.computeVertexNormals();return g;
 }
 
-function lagoon({c,ground,surface,random:r,emit,pick,box,mobile}){
+function lagoon({c,trees,ground,surface,random:r,emit,pick,box,mobile}){
   for(let i=0;i<(mobile?570:920);i++){
     const a=r()*tau,d=i%2?510+r()*68:30+r()*160;
     const x=d*cos(a),z=d*sin(a),s=surface(x,z),y=ground(x,z);
     if(y<.05||routeDistance(c,x,z)<23||s==='water'||s==='sand'&&r()>.21)continue;
     const h=4.8+r()*7.5,yaw=r()*tau,bend=(r()-.5)*.38;
+    trees?.add(x+sin(bend)*cos(yaw)*h*.48,y,z-sin(bend)*sin(yaw)*h*.48,
+      h*1.08,.164,h*.26,.76,-sin(bend)*cos(yaw)*h*1.08,sin(bend)*sin(yaw)*h*1.08);
     emit('taper',0x926343,x,y+h*.48,z,.41,h*1.07,.41,yaw,bend);
     emit('fronds',pick([0x2a7a42,0x478d36,0x277446,0x45944e]),x-sin(bend)*cos(yaw)*h*.49,
       y+h*.97,z+sin(bend)*sin(yaw)*h*.49,h,h,h,yaw);
@@ -121,7 +123,7 @@ function boats({c,ground,surface,emit,box,random:r,pick}){
   }
 }
 
-function headlands({c,ground,surface,emit,box,random:r,pick,mobile}){
+function headlands({c,trees,ground,surface,emit,box,random:r,pick,mobile}){
   // Sandstone capstones perched on narrow wave-cut necks.
   const rock=[0x69543e,0x8e6a4b,0x90795d,0xb49369,0xb9a488];
   for(let j=0;j<(mobile?1650:2700);j++){
@@ -139,6 +141,7 @@ function headlands({c,ground,surface,emit,box,random:r,pick,mobile}){
       emit('rock',pick(rock),x,ground(x,z)-1,z,size,size*.78,size*1.6,r()*tau);
     }else if(s==='jungle'||s==='deepRough'){
       const h=2.4+r()*6,y=ground(x,z);
+      trees?.add(x,y,z,h*1.21,.285,h*.53,.34);
       emit('post',0x594935,x,y+h*.32,z,.57,h*.72,.57);
       for(let i=0;i<3;i++)emit('shrub',pick([0x456730,0x2b5634,0x6a8339,0x254938]),
         x+2*sin(i*2.1),y+h*.73+r()*1.7,z+2*cos(i*2.1),h*.54,h*.48,h*.46,r()*tau);
@@ -191,7 +194,7 @@ function headlands({c,ground,surface,emit,box,random:r,pick,mobile}){
   }
 }
 
-function avenues({c,ground,emit,root,box,random:r,pick,buildings,obstacles,mobile}){
+function avenues({c,trees,ground,emit,root,box,random:r,pick,buildings,obstacles,mobile}){
   const light=(hex,x,y,z,w,h,d,yaw=0)=>emit('box',hex,x,y,z,w,h,d,yaw,0,0,true);
   const glass=[0x416073,0x4a7b8a,0x313d58,0x817075,0x505777,0x6f8993];
   const lights=[0xffb65e,0xffdbb3,0xb5edff,0xf47861,0x77d8ee];
@@ -293,6 +296,7 @@ function avenues({c,ground,emit,root,box,random:r,pick,buildings,obstacles,mobil
         const xx=x+k*uz*15,zz=z-k*ux*15,yy=ground(xx,zz);
         if(routeDistance(c,xx,zz)<12)continue;
         box(0xd7cdb5,xx,yy+.3,zz,2.8,.67,3.4,angle);
+        trees?.add(xx,yy,zz,8,.2,2.45,.36);
         emit('post',0x523f35,xx,yy+2.2,zz,.4,4.5,.4);
         emit('shrub',pick([0x5c8641,0x277057,0x668942]),xx,yy+5,zz,2.58,3.12,2.61);
         emit('post',0x273c47,xx+ux*4,yy+3,zz+uz*4,.24,6,.24);

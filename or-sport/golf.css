@@ -233,3 +233,36 @@ html:has(#game:not([hidden])),body:has(#game:not([hidden])){overflow:hidden;over
   .course:not(:first-child) {min-height:186px;padding:10px}
   .course .tag {left:9px}
 }
+
+/* Keep the music player and the lie visible without covering the swing arc. */
+#game #musicDisc,#game #groundHint {
+ position:absolute;z-index:5;color:#f6faf5;background:#10272ed9;
+ border:1px solid #f3fff34a;box-shadow:0 2px 12px #10242d26;
+ -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
+}
+#game #musicDisc {
+ left:calc(env(safe-area-inset-left,0px) + 140px);
+ bottom:calc(env(safe-area-inset-bottom,0px) + 25px);
+ display:flex;align-items:center;justify-content:center;gap:6px;
+ padding:0 10px;height:38px;font-size:12px;border-radius:14px;
+}
+#musicDisc.playing svg {color:#cdf095;animation:golfVinyl 4s linear infinite}
+@keyframes golfVinyl {to{transform:rotate(360deg)}}
+#game #groundHint {
+ left:calc(env(safe-area-inset-left,0px) + 9px);
+ top:calc(env(safe-area-inset-top,0px) + 49px);
+ border-radius:9px;padding:5px 9px;color:#ebfbc7;pointer-events:none;
+ font-size:11px;font-weight:600;font-variant-numeric:tabular-nums;
+}
+#game.in-flight #musicDisc,.charging #game #musicDisc,#game .surveying :is(#musicDisc,#groundHint){display:none!important}
+#game .mixPanel {border-block:1px solid #cfdfd43b;margin:9px 0;padding:5px 0}
+#game .mixPanel .qualityRow {display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:left;margin:5px 0}
+#game .mixPanel .qualityRow>div {min-width:0}
+#game .mixPanel button {flex:none;min-width:64px;width:auto;font-weight:600;font-size:12px;margin:0;padding:7px 12px}
+#game .mixPanel button[aria-pressed=true] {background:#d3edb0;color:#193326;border-color:#d3edb0}
+#game .mixPanel button[aria-pressed=false] {background:#243c46;color:#dae7e5}
+#game #musicTitle {display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:11px;color:#c2d8d3;letter-spacing:0}
+#musicVolume {flex:1;min-width:60px;height:28px;margin:0;accent-color:#d3edb0;touch-action:pan-y}
+#musicLevel {width:36px;text-align:right;font-size:12px;font-variant-numeric:tabular-nums}
+@media(max-width:370px){#game #musicDisc{width:38px;padding:0}#musicDisc span{display:none}}
+@media(prefers-reduced-motion:reduce){#musicDisc.playing svg{animation:none}}
