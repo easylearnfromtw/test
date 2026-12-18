@@ -1,8 +1,8 @@
 // Grounded prisms share their footprint with the wall and roof tests.
 // Rounded details use horizontal collision slices and a smooth outer skin.
-import {polygonBounds} from './tokyo-field.js?v=190';
-import {addEastAsianLandmarks} from './east-asia-landmarks.js?v=190';
-import {project} from './world-sites.js?v=190';
+import {polygonBounds} from './tokyo-field.js?v=191';
+import {addEastAsianLandmarks} from './east-asia-landmarks.js?v=191';
+import {project} from './world-sites.js?v=191';
 const {cos,sin,PI,hypot,max,sqrt}=Math;
 function ring(x,z,w,d,n=32){
   const p=[];

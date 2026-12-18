@@ -1,9 +1,9 @@
 // Georeferenced course routes and pin layouts, independent of rendering.
 export function project(c,lat,lon){const scale=c.scale??1;return[(lon-c.lon)*111320*Math.cos(c.lat*Math.PI/180)*scale,(c.lat-lat)*110540*scale]}
 export function unproject(c,x,z){const scale=c.scale??1;return[c.lat-z/(110540*scale),c.lon+x/(111320*Math.cos(c.lat*Math.PI/180)*scale)]}
-import {EAST_ASIA} from './east-asia-routes.js?v=190';
-import {TOKYO} from './tokyo-routes.js?v=190';
-import {REGIONAL_SITES} from './regional-routes.js?v=190';
+import {EAST_ASIA} from './east-asia-routes.js?v=191';
+import {TOKYO} from './tokyo-routes.js?v=191';
+import {REGIONAL_SITES} from './regional-routes.js?v=191';
 export const WORLD_SITES={
  ginza:TOKYO,
  ...REGIONAL_SITES,

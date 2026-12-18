@@ -2,7 +2,7 @@
 // district, including the signs placed directly on landmark facades.
 const titles={
   shanghai:[['外灘','THE BUND'],['南京東路','NANJING ROAD'],['人民廣場','PEOPLE’S SQUARE'],['上海','SHANGHAI'],['石庫門','SHIKUMEN'],['老茶館','TEA HOUSE'],['黃浦江','HUANGPU RIVER'],['靜安寺','JING’AN TEMPLE']],
-  kyoto:[['伏見稻荷','FUSHIMI INARI'],['宇治川','UJI RIVER'],['背割堤','SEWARI BANK'],['山崎','YAMAZAKI'],['島本','SHIMAMOTO'],['高槻','TAKATSUKI'],['茨木','IBARAKI'],['太陽之塔','TOWER OF THE SUN']],
+  kyoto:[['伏見稻荷','FUSHIMI INARI'],['宇治川','UJI RIVER'],['背割堤','SEWARI BANK'],['山崎','YAMAZAKI'],['島本','SHIMAMOTO'],['高槻','TAKATSUKI'],['茨木','IBARAKI'],['萬博紀念館','EXPO ’70 PAVILION']],
   nanjing:[['總統府','PRESIDENTIAL PALACE'],['大行宮','DAXINGGONG'],['明故宮','MING PALACE'],['中山門','ZHONGSHAN GATE'],['中山植物園','BOTANICAL GARDEN'],['鐘山','PURPLE MOUNTAIN'],['銀杏路','GINKGO WALK'],['石象路','STONE ELEPHANT ROAD']],
   ginza:[['渋谷駅','SHIBUYA  ·  JR'],['スクランブル','SHIBUYA  CROSSING'],['東京','CITY  LIGHTS'],['池袋駅','IKEBUKURO  ·  JR'],['音楽堂','SOUND  GARDEN'],['銀座四丁目','GINZA  4'],['珈琲館','COFFEE  &  ROAST'],['有楽書店','BOOKS  &  RECORDS'],['東京大學','UNIVERSITY OF TOKYO'],['淺草寺','SENSŌ-JI']],
   taipei:[['臺北雙星','TAIPEI  TWIN  TOWERS'],['承恩門','NORTH  GATE'],['西門町','XIMENDING'],['艋舺龍山寺','LUNGSHAN  TEMPLE'],['萬華','WANHUA'],['永樂茶行','TAIWAN  TEA'],['錦記布莊','SINCE  1956'],['西門大戲院','CINEMA']],

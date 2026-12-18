@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {surfaceWeights} from './realism.js?v=190';
+import {surfaceWeights} from './realism.js?v=191';
 import {noise, smooth} from './mountain-terrain.js?v=167';
 
 const {sin,cos,abs,min,max,PI} = Math;

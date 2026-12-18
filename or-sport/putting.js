@@ -1,7 +1,7 @@
 import * as T from 'three';
-import {PUTTING_VENUES} from './engine/putting-layouts.js?v=190';
-import {advancePutt,newPutt,prepareLane,PUTT_DT} from './engine/putting-physics.js?v=190';
-import {trainingBackdrop,trainingLane,trainingSky} from './engine/putting-scene.js?v=190';
+import {PUTTING_VENUES} from './engine/putting-layouts.js?v=191';
+import {advancePutt,newPutt,prepareLane,PUTT_DT} from './engine/putting-physics.js?v=191';
+import {trainingBackdrop,trainingLane,trainingSky} from './engine/putting-scene.js?v=191';
 
 const $=id=>document.getElementById(id),degree=Math.PI/180;
 const screen=$('world'),status=$('result'),map=$('map').getContext('2d'),viewport=new T.Vector2();

@@ -22,7 +22,7 @@ const root=new URL('../assets/wildlife-cc0/',import.meta.url);
 const cache=new Map(),loader=new GLTFLoader();
 async function readAnimal(type){
   if(!cache.has(type)){
-    cache.set(type,loader.loadAsync(new URL(type+'.glb?v=190',root).href)
+    cache.set(type,loader.loadAsync(new URL(type+'.glb?v=191',root).href)
       .catch(e=>{cache.delete(type);throw e}));
   }
   return cache.get(type);

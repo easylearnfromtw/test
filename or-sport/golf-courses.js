@@ -1,4 +1,4 @@
-import {expandCourse} from './engine/world-sites.js?v=190';
+import {expandCourse} from './engine/world-sites.js?v=191';
 export const COURSES=[
   {
     "id": "maldives",

@@ -1,10 +1,10 @@
-import {coastSampler,riverSampler} from './hydrography.js?v=190';
-import {bridgeRise,makeBridge} from './bridge.js?v=190';
-import {makeBuddha} from './buddha.js?v=190';
-import {sculptCollider} from './sculpt-collision.js?v=190';
-import {addLandmarks} from './regional-landmarks.js?v=190';
+import {coastSampler,riverSampler} from './hydrography.js?v=191';
+import {bridgeRise,makeBridge} from './bridge.js?v=191';
+import {makeBuddha} from './buddha.js?v=191';
+import {sculptCollider} from './sculpt-collision.js?v=191';
+import {addLandmarks} from './regional-landmarks.js?v=191';
 import {noise, smooth} from './mountain-terrain.js?v=167';
-import {spatialGrid, polygonBounds, segmentDistance, traceWalls, inside, hash} from './tokyo-field.js?v=190';
+import {spatialGrid, polygonBounds, segmentDistance, traceWalls, inside, hash} from './tokyo-field.js?v=191';
 
 const {abs, floor, round, min, max, hypot} = Math;
 const mix = (a,b,t) => a+(b-a)*t;
@@ -16,7 +16,7 @@ const ellipse = (x,z,q) => hypot((x-q[0])/q[2],(z-q[1])/q[3]);
 export async function loadRegion(id) {
   const folder = new URL(id==='ginza'?'../assets/tokyo/':'../assets/regions/'+id+'/',import.meta.url);
   const [geometry,dem] = await Promise.all([id==='ginza'?'streets.json':'street.json','elevation.bin'].map(async file => {
-    const response = await fetch(new URL(file+'?v=190',folder));
+    const response = await fetch(new URL(file+'?v=191',folder));
     if(!response.ok)throw new Error(file+' HTTP '+response.status);
     return file.endsWith('.json')?response.json():response.arrayBuffer();
   }));

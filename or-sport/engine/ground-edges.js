@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {CUP_RADIUS} from '../golf-physics.js?v=190';
+import {CUP_RADIUS} from '../golf-physics.js?v=191';
 
 // Evaluate the course shapes in metres per pixel. A coarse terrain triangle
 // can span a whole bunker on mobile, so interpolation alone loses its edge.

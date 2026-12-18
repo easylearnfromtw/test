@@ -1,17 +1,17 @@
 import {roster as sharedRoster,getSelected,setSelected} from './character-registry.js?v=pedestrian-1';
 import * as T from 'three';
-import {mountAtlas} from './engine/tokyo-atlas.js?v=190';
-import {loadRegion,makeRegionalTerrain} from './engine/regional-terrain.js?v=190';
-import {findRelief} from './engine/relief.js?v=190';
-import {createTokyo,drawTokyo} from './engine/tokyo-scene.js?v=190';
+import {mountAtlas} from './engine/tokyo-atlas.js?v=191';
+import {loadRegion,makeRegionalTerrain} from './engine/regional-terrain.js?v=191';
+import {findRelief} from './engine/relief.js?v=191';
+import {createTokyo,drawTokyo} from './engine/tokyo-scene.js?v=191';
 let tokyoScene=null,followAngle=0,singleHole=null;
 const GSI_URL='https://maps.gsi.go.jp/development/vt.html';
 import {syncArenaAds} from './arena-ads-v13.js?v=164';
 import {previewEnabled,previewRender,previewError} from './scene-preview-v11.js?v=11';
-import {createMapLoader,paintStage} from './engine/map-loader.js?v=190';
+import {createMapLoader,paintStage} from './engine/map-loader.js?v=191';
 import {prepareWorld,makeWorldSurface,buildWorldScenery} from './engine/large-world.js?v=140';
 import {createEnvironment} from './engine/asset-loader.js?v=11';
-import {createOcean} from './engine/ocean.js?v=190';
+import {createOcean} from './engine/ocean.js?v=191';
 import {createNature} from './engine/nature.js?v=169';
 import {createUrban,roadWidth,buildingHeight} from './engine/urban.js?v=8';
 import {createClubModels} from './engine/clubs.js?v=142';
@@ -20,28 +20,28 @@ import {buildRidge,createGolferRig} from './engine/model-detail.js?v=135';
 import {arcPoint,arcPower,timingResult,scoreRelative,addressCamera,MAX_POWER} from './engine/broadcast.js?v=124';
 import {contours} from './engine/glass-hud.js?v=20261218-meter2';
 import {createGroundMeter} from './engine/golf-ground-meter.js?v=2';
-import {createMigratoryBirds} from './engine/golf-migratory-birds.js?v=190';
-import {createGolfWildlife,createSwallows} from './engine/golf-wildlife.js?v=190';
+import {createMigratoryBirds} from './engine/golf-migratory-birds.js?v=191';
+import {createGolfWildlife,createSwallows} from './engine/golf-wildlife.js?v=191';
 let wildlife=null,swallows=null;
 let migratoryBirds=null;
 let groundMeter=null,groundMeterUnavailable=false;
 import {playableHeight,undulation} from './engine/rolling-terrain.js?v=125';
 let meterMode='idle',meterCursor=0,meterLocked=0,meterDir=1,arcPointer=null,lastMeterLimit=1,mapContour=false;
 let golferDetail=null,coastRockPlacements=[];
-import {createRealism} from './engine/realism.js?v=190';
+import {createRealism} from './engine/realism.js?v=191';
 import {createTreeField,terrainWind} from './engine/golf-environment.js?v=136';
 import {createImpacts} from './engine/golf-impacts.js?v=136';
-import {createGolfAudio} from './engine/golf-audio.js?v=190';
+import {createGolfAudio} from './engine/golf-audio.js?v=191';
 import {SWING_DURATION,swingPose,scoreName,scoreDelta,makeTour,addLeg,tourTotals,shotStats,makeShotFX} from './engine/world-tour.js?v=10';
 let tour=null,shotFX=null,lastShot=null,cameraMode='cinematic',roundSaved=false,renderFailed=false;try{cameraMode=localStorage.getItem('orGolfCamera')==='classic'?'classic':'cinematic'}catch{}
 let realism=null,qualityMode='auto',treeField=null,impacts=null,discOpen=false;
 try{qualityMode=localStorage.getItem('orGolfQuality')||'auto'}catch{}
 const golfAudio=createGolfAudio(previewEnabled);
 let clubModels=null;
-import {COURSES as venues} from './golf-courses.js?v=190';
-import {dressCourse} from './engine/destination-terrain.js?v=190';
+import {COURSES as venues} from './golf-courses.js?v=191';
+import {dressCourse} from './engine/destination-terrain.js?v=191';
 import {mountainCourse, makeMountainSurface} from './engine/mountain-terrain.js?v=167';
-import {makeMountainGround, dressMountainMaterial, buildMountainScenery} from './engine/mountain-scene.js?v=190';
+import {makeMountainGround, dressMountainMaterial, buildMountainScenery} from './engine/mountain-scene.js?v=191';
 
 const COURSES=venues.map(c=>['central','alps'].includes(c.id)?mountainCourse(c):dressCourse(c));
 const tourHoles=COURSES.reduce((sum,c)=>sum+c.holes.length,0);
@@ -69,7 +69,7 @@ function cameraPose(aspect,charge=0){
   }
   return pose;
 }
-import {CUP_RADIUS,CUP_DEPTH,CLUBS,SURFACES,startShot,stepBall,gesture,powerLimit,swingQuality,grassDepth} from './golf-physics.js?v=190';
+import {CUP_RADIUS,CUP_DEPTH,CLUBS,SURFACES,startShot,stepBall,gesture,powerLimit,swingQuality,grassDepth} from './golf-physics.js?v=191';
 const $=id=>document.getElementById(id),V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),mix=T.MathUtils.lerp;
 const mobile=matchMedia('(any-pointer:coarse)').matches,reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const COLORS={jungle:0x345b39,deepRough:0x53763c,tee:0x83b26c,fairway:0x8db36d,green:0x9dc77c,rough:0x60884c,sand:0xd7bf8f,rock:0xa5a598,street:0x777f85,water:0x3f8391};
@@ -804,7 +804,7 @@ async function startRound(c,keepTour=false){if(!keepTour)tour=null;roundSaved=fa
   $('urbanSource').textContent=(c.tokyo?'日本國土地理院':'OpenStreetMap')+' · 道路與建築輪廓加工';
   geoMessage($('urbanSource').textContent);
 }else if(c.world){const s=c.worldScenery;geoMessage((worldData?.dem?'DEM 高程':'模擬地形')+' · '+(s?.count||0)+' OSM 建築 · '+(s?.roads||0)+' 道路');$('sourceLink').hidden=!worldData?.geo;$('mapLoad').hidden=true;$('terrainSource').textContent=worldData?.dem?'地理 DEM 高程':'原創地形備援';$('urbanSource').textContent=s?.count?'OSM '+s.count+' 棟':'地物備援'}else if(c.type==='geo')loadGeo();return true}catch(e){golfAudio.end();previewError('無法建立球場');console.error(e);$('notice').textContent='無法建立 3D 場館，請返回球場大廳重試。';$('lobby').hidden=false;$('game').hidden=true;return false}}
-function back(){clearStartError();clearRelief();singleHole=null;golfAudio.end();resetMapGesture();worldStartToken++;mapLoader?.close();tour=null;greenGrid=null;mapBase=null;cancelAnimationFrame(raf);geoToken++;geoBusy=false;cancelGesture();course=null;dispose();worldSurface=worldGrid=worldData=null;$('lobby').hidden=false;$('game').hidden=true;$('overlay').hidden=true;$('photoPanel').hidden=true;history.replaceState(null,'',location.pathname+'?v=190')}
+function back(){clearStartError();clearRelief();singleHole=null;golfAudio.end();resetMapGesture();worldStartToken++;mapLoader?.close();tour=null;greenGrid=null;mapBase=null;cancelAnimationFrame(raf);geoToken++;geoBusy=false;cancelGesture();course=null;dispose();worldSurface=worldGrid=worldData=null;$('lobby').hidden=false;$('game').hidden=true;$('overlay').hidden=true;$('photoPanel').hidden=true;history.replaceState(null,'',location.pathname+'?v=191')}
 $('qualitySelect').value=['auto','eco','high'].includes(qualityMode)?qualityMode:'auto';$('qualitySelect').onchange=()=>{qualityMode=$('qualitySelect').value;try{localStorage.setItem('orGolfQuality',qualityMode)}catch{}realism?.setQuality(qualityMode)};$('back').onclick=back;$('return').onclick=back;$('restart').onclick=()=>{if(worldLoading||!activeCourse)return;if(tour&&tour.cards.length===tour.ids.length){tour=makeTour(COURSES);start(COURSES[0],true)}else if(tour){if(tour.cards.length>tour.index)tour.cards.pop();start(activeCourse,true)}else start(activeCourse)};$('nextVenue').onclick=()=>{if(!tour||!finished||tour.cards.length!==tour.index+1||tour.index+1>=tour.ids.length)return;tour.index++;start(COURSES.find(c=>c.id===tour.ids[tour.index]),true)};$('tourStart').onclick=()=>{singleHole=null;tour=makeTour(COURSES);start(COURSES[0],true)};$('cameraSelect').value=cameraMode;$('cameraSelect').onchange=()=>{cameraMode=$('cameraSelect').value;try{localStorage.setItem('orGolfCamera',cameraMode)}catch{}};$('pause').onclick=()=>{if(!course||finished||worldLoading)return;cancelMapTap();cancelGesture();paused=true;golfAudio.setActive(false);$('nextVenue').hidden=true;$('scoreCard').hidden=true;$('resultRestartLabel').textContent=tour?'重打本場':'重新開始';$('resultTitle').textContent='PAUSED';$('resultScore').textContent=total+' 桿';$('resultNote').textContent=course.name+' · 第 '+(hole+1)+' / '+course.holes.length+' 洞 · 本洞 '+strokes+' 桿 · 距旗 '+Math.hypot(ball.position.x-course.holes[hole].cup[0],ball.position.z-course.holes[hole].cup[1]).toFixed(1)+' m';$('resume').hidden=false;$('overlay').hidden=false};$('resume').onclick=()=>{paused=false;golfAudio.setActive(true);golfAudio.unlock();$('overlay').hidden=true;resize()};$('mapLoad').onclick=loadGeo;$('photoToggle').onclick=()=>{cancelGesture();$('photoPanel').hidden=false};$('photoClose').onclick=()=>{$('photoPanel').hidden=true};
 $('tourCount').textContent='WORLD TOUR · '+tourHoles+' HOLES';
 for(const c of COURSES){
@@ -812,7 +812,7 @@ for(const c of COURSES){
   button.className='course';
   button.style.setProperty('--tone','#'+c.color.toString(16).padStart(6,'0'));
   const image=new Image();
-  image.src='./assets/course-views/'+(c.tokyo?'tokyo':c.id)+'.jpg?v=190';
+  image.src='./assets/course-views/'+(c.tokyo?'tokyo':c.id)+'.jpg?v=191';
   image.alt='';
   image.onerror=()=>image.remove();
   const tag=document.createElement('span');

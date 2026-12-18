@@ -1,5 +1,5 @@
-import {project} from './world-sites.js?v=190';
-import {segmentDistance} from './tokyo-field.js?v=190';
+import {project} from './world-sites.js?v=191';
+import {segmentDistance} from './tokyo-field.js?v=191';
 
 const vermilion=0xab3726, slate=0x333b42, stone=0xd1c3ab, gold=0xe3ad54, dark=0x403933;
 
@@ -160,7 +160,7 @@ export function addEastAsianLandmarks(course, site, tower) {
       gate.box(0,0,w+1.12,.27,3.24,.26,vermilion);
       if(i%7===0)gate.plaque(0,.4,.7,3.44,.61,0);
     }
-    const sun=site('萬博紀念公園太陽之塔',[endX-43,endZ-18],28);
+    const sun=site('萬博紀念公園太陽之塔',project(course,34.809595,135.5323976),28);
     const white=0xede7d6;
     sun.oval(0,0,24,10,9,29,white);
     sun.oval(-12,0,35,16,5,8,white);
@@ -175,9 +175,8 @@ export function addEastAsianLandmarks(course, site, tower) {
       sun.box(u,8.8,2.4,.99,17+i*1.65,1.9,vermilion);
     }
     sun.plaque(0,11,9,1.5,2.3,7);
-    const museumOrigin=[[30,58],[-39,54],[45,-51]].map(([x,z])=>[endX+x,endZ+z]).find(p=>clear(p,27));
-    if(museumOrigin){
-      const expo=site('萬博紀念館',[...museumOrigin],31);
+    {
+      const expo=site('萬博紀念館',project(course,34.8097563,135.5352066),31);
       expo.box(0,0,35,26,-3,11,0xb35238);
       expo.box(0,0,34,26,8,.83,0x60564d);
       expo.box(0,12.6,29,1.3,1.2,5.7,0x394653);
