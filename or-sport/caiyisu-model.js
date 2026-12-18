@@ -34,6 +34,117 @@ function shell(p,c,rings,opening,depth=1,thickness=.025){
  for(const j of [0,L-1])for(let i=0;i<N;i++){const a=j*stride+i;idx.push(a,a+1,a+off,a+1,a+off+1,a+off)}
  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setIndex(idx);g.computeVertexNormals();return g});return mesh(p,geo,c)
 }
+
+/* Reference-driven facial proportions: asymmetric cheeks, orbital hollows, jowls and jaw.
+ * Separate eye / mouth / spectacles remain expressive meshes, not texture decals. */
+function sculptFace(p,color){
+ const g=cachedGeometry('caiyisu-face-v3',()=>{
+  const geo=new T.SphereGeometry(1,64,48);
+  const a=geo.attributes.position;
+  const gauss=(x,y,cx,cy,sx,sy)=>Math.exp(-((x-cx)**2/(sx*sx)+(y-cy)**2/(sy*sy))*1.5);
+  for(let i=0;i<a.count;i++){
+   let u=a.getX(i),v=a.getY(i),w=a.getZ(i);
+   const shrink=1-.18*Math.max(0,-v-.34)-.025*Math.max(0,v-.5);
+   const x=u*.184*shrink*(1+.022*Math.sin(6*v+3*u));
+   const y=v*.242-.004;
+   let z=w*.179;
+   if(w>0){
+    const front=w;
+    z+=front*(.019*gauss(x,y,-.109,-.080,.059,.067)
+              +.016*gauss(x,y,.112,-.075,.059,.063)
+              +.012*gauss(x,y,-.125,-.158,.061,.058)
+              +.014*gauss(x,y,.120,-.154,.064,.054)
+              +.009*gauss(x,y,0,-.178,.083,.042)
+              +.012*gauss(x,y,0,.084,.146,.043)
+              -.012*gauss(x,y,-.085,.016,.044,.029)
+              -.011*gauss(x,y,.085,.016,.044,.029));
+   }
+   a.setXYZ(i,x,y,z);
+  }
+  a.needsUpdate=true;geo.computeVertexNormals();return geo;
+ });
+ const m=mesh(p,g,color);
+ m.name='Anatomical head / 64x48 sculpted surface';
+ return m;
+}
+function facialPores(){
+ const n=256,a=new Uint8Array(n*n*4);
+ for(let y=0;y<n;y++)for(let x=0;x<n;x++){
+  const h=Math.sin(x*127.1+y*311.7)*43758.5453;
+  const k=h-Math.floor(h);
+  const fleck=(k>.986?-11:k<.014?7:0);
+  const tone=Math.max(230,Math.min(255,249+fleck+2*Math.sin(x*.12+y*.08)));
+  const i=(y*n+x)*4;a[i]=tone;a[i+1]=tone-2;a[i+2]=tone-3;a[i+3]=255;
+ }
+ const map=new T.DataTexture(a,n,n,T.RGBAFormat);
+ map.colorSpace=T.SRGBColorSpace;
+ map.wrapS=map.wrapT=T.RepeatWrapping;
+ map.generateMipmaps=true;map.minFilter=T.LinearMipmapLinearFilter;
+ map.magFilter=T.LinearFilter;map.needsUpdate=true;return map;
+}
+function beautifyFace(head,face,shadow,black){
+ const sculpt=head.children.find(m=>m.name==='Anatomical head / 64x48 sculpted surface');
+ if(sculpt){const m=sculpt.material.clone();m.map=facialPores();m.roughness=.91;m.metalness=0;sculpt.material=m;}
+ for(const side of [-1,1]){
+  // Heavy upper lids, low-set orbital creases and lower-eye bags from the photo.
+  strand(head,0x9e7568,[[side*.034,.038,.189],[side*.067,.046,.201],[side*.105,.045,.186],[side*.134,.026,.168]],.0036);
+  strand(head,0xb18a7c,[[side*.038,-.032,.187],[side*.080,-.040,.196],[side*.123,-.027,.180]],.005);
+  strand(head,shadow,[[side*.030,-.060,.194],[side*.065,-.079,.205],[side*.112,-.091,.179],[side*.139,-.118,.142]],.003);
+  strand(head,0xb48777,[[side*.036,-.120,.186],[side*.083,-.143,.180],[side*.132,-.143,.138]],.0027);
+  // Natural eye-corner folds and bridge of the glasses.
+  strand(head,0xb58d7b,[[side*.128,.022,.173],[side*.149,.010,.150],[side*.155,-.010,.138]],.0026);
+  for(let i=0;i<7;i++){
+   const a=i/6*Math.PI;
+   strand(head,i%3?0x262323:0x383333,[[side*(.015+.095*a/Math.PI),.242+.012*Math.sin(a),.080],
+   [side*(.04+.115*a/Math.PI),.280+.032*Math.sin(a),.038],
+   [side*(.09+.13*a/Math.PI),.245+.02*Math.cos(a),-.022]],.009+(i%2)*.003);
+  }
+ }
+ // Separate lip geometry adds a readable restrained expression.
+ egg(head,0xc18a7f,0,-.118,.181,.054,.010,.016);
+ egg(head,0xb77a71,0,-.149,.174,.049,.013,.014);
+ strand(head,0x87564e,[[-.053,-.138,.183],[-.018,-.142,.195],[.017,-.142,.196],[.054,-.136,.179]],.0025);
+}
+function attachJoints(root,body,arms,legs,coatSkirt,coatColor,pantsColor){
+ const armJoints=arms.map(a=>({
+  arm:a,
+  shoulder:egg(body,coatColor,a.s*.34,.806,0,.183,.175,.172),
+  elbow:egg(root,coatColor,0,0,0,.135,.137,.132),
+  cuff:egg(root,coatColor,0,0,0,.102,.105,.102)
+ }));
+ const legJoints=legs.map(l=>({
+  leg:l,
+  hip:egg(root,pantsColor,0,0,0,.178,.185,.166),
+  knee:egg(root,pantsColor,0,0,0,.166,.181,.162),
+  ankle:egg(root,pantsColor,0,0,0,.122,.104,.128)
+ }));
+ const axis=new T.Vector3(0,1,0);
+ const endpoint=(seg,out)=>out.copy(axis).multiplyScalar(seg.scale.y||0).applyQuaternion(seg.quaternion).add(seg.position);
+ // This uses the same animated endpoints as the game skeleton.
+ // Geometry overlaps under the cuffs instead of leaving exposed joint gaps.
+ root.userData.caiyisuSync=(pose={},time=0)=>{
+  const motion=Math.min(1,Math.hypot(pose.motionX||0,pose.motionZ||0)/3.8);
+  const phase=Number.isFinite(time)?time:0;
+  const fall=pose.fall||pose.dive;
+  coatSkirt.rotation.set(fall?-.16:.02+motion*.075*Math.sin(phase*10),0,
+   (fall?-.12:.022*Math.sin(phase*3))+motion*.060*Math.sin(phase*10+1));
+  for(const {arm,elbow,cuff} of armJoints){
+   endpoint(arm.sleeve,elbow.position);
+   endpoint(arm.fore,cuff.position);
+   elbow.quaternion.copy(arm.sleeve.quaternion);
+   cuff.quaternion.copy(arm.fore.quaternion);
+  }
+  for(const {leg,hip,knee,ankle} of legJoints){
+   hip.position.copy(leg.thigh.position);
+   endpoint(leg.thigh,knee.position);
+   endpoint(leg.calf,ankle.position);
+   knee.quaternion.copy(leg.calf.quaternion);
+   ankle.quaternion.copy(leg.calf.quaternion);
+  }
+ };
+ root.userData.caiyisuSync({},0);
+}
+
 export function applyCaiyisu(rig){
  const {torso,head,legs,arms}=rig,root=rig.root||torso.parent.parent;
  const white=0xf5f5f5,lining=0xdadce1,beige=0xe6e2da,face=0xe0b49f,shadow=0xb78472,black=0x1a1a1a,blue=0x2f4c8f,red=0xc62828;
@@ -57,8 +168,8 @@ export function applyCaiyisu(rig){
  for(const k of [-1,1])egg(coat,lining,k*.16,.08,-.315,.019,.019,.009);
  const tie=group(torso,0,.83,.275);egg(tie,red,0,0,0,.052,.047,.026);const blade=box(tie,red,0,-.19,.012,.076,.31,.025);blade.rotation.z=.025;const tip=box(tie,red,0,-.35,.012,.053,.053,.024);tip.rotation.z=Math.PI/4;
  for(let j=0;j<4;j++)egg(coat,0xd2d0cb,.032,.42-j*.145,.30,.018,.018,.009);
- form(head,face,[[-.235,.035],[-.212,.092],[-.17,.132],[-.105,.166],[-.035,.182],[.055,.185],[.13,.173],[.20,.135],[.24,.055],[.25,0]],1.02);
- egg(head,face,0,-.17,.115,.105,.058,.065);
+ sculptFace(head,face);
+ egg(head,face,0,-.191,.130,.066,.029,.047);
  egg(head,black,0,.15,-.065,.203,.155,.19);
  for(const k of [-1,1]){
  egg(head,black,k*.13,.18,.025,.105,.15,.145).rotation.z=-k*.35;
@@ -92,5 +203,7 @@ export function applyCaiyisu(rig){
  for(let j=0;j<4;j++){const x=(j-1.5)*.029,len=[.075,.092,.088,.065][j];egg(a.hand,face,x,.105+len*.3,.004,.014,len*.53,.018);egg(a.hand,0xe7c1ae,x,.105+len*.65,.019,.010,.018,.005)}
  const thumb=egg(a.hand,face,-(a.s||1)*.061,.067,.013,.019,.047,.023);thumb.rotation.z=(a.s||1)*.48;
  }
+ beautifyFace(head,face,shadow,black);
+ attachJoints(root,torso.parent,arms,legs,tails,white,beige);
  root.userData.orchidOutfit='caiyisu';root.userData.coatSkirt=tails;
 }
