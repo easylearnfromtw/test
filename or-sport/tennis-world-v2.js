@@ -2,7 +2,7 @@ import {getSelected,opponents} from './character-registry.js?v=pedestrian-1';
 import {createDanceAvatar} from '../ball/dance-avatars.js?v=pedestrian-2';
 import {previewEnabled,previewRender,previewError} from './scene-preview-v11.js?v=11';
 import * as T from 'three';
-import {buildVolleyballTennisVenue} from './tennis-volley-venue-v1.js?v=1';
+import {buildVolleyballTennisVenue} from './tennis-volley-venue-v1.js?v=2';
 const {MODES,styles,clamp,createGame,press,release,step,stats,strike,canHit}=(function engine(){
  const clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),lerp=(a,b,k)=>a+(b-a)*k;
  const styles={flat:{name:'平擊',arc:1.8,time:1.05,bounce:.9},top:{name:'上旋',arc:2.5,time:1.28,bounce:1.4},slice:{name:'切球',arc:2.1,time:1.45,bounce:.6},lob:{name:'高吊',arc:4.8,time:1.9,bounce:1.6},drop:{name:'短球',arc:2.4,time:1.4,bounce:.45}};
