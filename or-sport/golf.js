@@ -5,7 +5,7 @@ import {tokyoField} from './engine/tokyo-field.js?v=140';
 import {createTokyo,drawTokyo} from './engine/tokyo-scene.js?v=159';
 let tokyoScene=null,followAngle=0,singleHole=null;
 const GSI_URL='https://maps.gsi.go.jp/development/vt.html';
-import {syncArenaAds} from './arena-ads-v13.js?v=13';
+import {syncArenaAds} from './arena-ads-v13.js?v=160';
 import {previewEnabled,previewRender,previewError} from './scene-preview-v11.js?v=11';
 import {createMapLoader,paintStage} from './engine/map-loader.js?v=141';
 import {prepareWorld,makeWorldSurface,buildWorldScenery} from './engine/large-world.js?v=140';
