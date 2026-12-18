@@ -6,7 +6,7 @@ import {Reflector} from 'three/addons/objects/Reflector.js';
    The visual water level is fixed; gameplay hazard/penalty stays in golf.js. */
 const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
 export const WATER_BOUNDS={left:-66,right:66,top:-106,bottom:76};
-export function waterProfile(id,mobile,canReflect=true){return {size:mobile?256:512,interval:mobile?3:1,reflect:canReflect,mode:id==='alps'?'lake':id==='maldives'?'lagoon':'coast'}}
+export function waterProfile(id,mobile,canReflect=true){return {size:mobile?512:1024,interval:mobile?3:1,reflect:canReflect,mode:id==='alps'?'lake':id==='maldives'?'lagoon':'coast'}}
 export function shoreField(surface,n=192,bounds=WATER_BOUNDS){const {left,right,top,bottom}=bounds,d=new Float32Array(n*n),wet=new Uint8Array(n*n),dx=(right-left)/(n-1),dz=(bottom-top)/(n-1),diag=Math.hypot(dx,dz);
  for(let y=0;y<n;y++)for(let x=0;x<n;x++){const i=y*n+x,a=left+x*dx,b=top+y*dz,w=surface(a,b)==='water'||(!bounds.world&&(a< -63||a>63||b< -104||b>74));wet[i]=w?1:0;d[i]=w?1e5:0}
  for(let y=0;y<n;y++)for(let x=0;x<n;x++){const i=y*n+x;if(x>0)d[i]=Math.min(d[i],d[i-1]+dx);if(y>0)d[i]=Math.min(d[i],d[i-n]+dz);if(x>0&&y>0)d[i]=Math.min(d[i],d[i-n-1]+diag);if(x<n-1&&y>0)d[i]=Math.min(d[i],d[i-n+1]+diag)}
@@ -50,7 +50,8 @@ const fragmentShader=`
    float gustBand=.78+.22*sin(dot(p,wd)*.29-t*.67+sin(dot(p,side)*.17));
    vec2 grad=waveAmplitude*gustBand*(d1*cos(a)*.74+d2*cos(b)*.49+d3*cos(c)*.30+normalize(wd*.87+side*.49)*cos(d)*.20+normalize(wd*.76-side*.65)*cos(e)*.075);
    // Suppress subpixel wave highlights at glancing angles and high altitudes.
-   float detail=1.-smoothstep(.18,2.6,length(fwidth(p)));
+   float footprint=length(fwidth(p));
+   float detail=1.-smoothstep(.045,.65,footprint);
    grad*=detail;
    vec3 N=normalize(vec3(-grad.x,1.,-grad.y));
    vec3 V=normalize(cameraPosition-vWorld);
@@ -74,8 +75,8 @@ const fragmentShader=`
    #endif
    float caustic=pow(max(0.,1.-abs(sin(dot(p,d2)*2.1+sin(dot(p,d3)*2.4-t*.7)+t*.2))),7.);
    caustic*=pow(max(0.,1.-abs(sin(dot(p,d3)*2.9+sin(dot(p,d1)*1.8+t*.4)))),4.);
-   base+=vec3(.10,.20,.16)*caustic*detail*(1.-depth)*mix(.32,1.,lagoon);
-   float ripple=sin(a)*.38+sin(b)*.23+sin(c)*.15+sin(d)*.17+sin(e)*.07;
+   base+=vec3(.10,.20,.16)*caustic*detail*.35*(1.-depth)*mix(.32,1.,lagoon);
+   float ripple=sin(a)*.38+sin(b)*.23+sin(c)*.15+sin(d)*.035+sin(e)*.01;
    base*=1.+ripple*detail*clamp(waveAmplitude*1.1,.025,.22)*gustBand;
    vec2 refUV=vProj.xy/max(.001,vProj.w);
    vec3 reflection=skyColor;
@@ -91,13 +92,13 @@ const fragmentShader=`
    vec3 col=mix(base,reflection,clamp(fresnel*.90+.13,0.,.94));
    #endif
    vec3 H=normalize(V+normalize(sunDir));
-   float spec=pow(max(dot(N,H),0.),mix(110.,36.,clamp(waveAmplitude*2.5,0.,1.)));
-   col+=sunColor*spec*sunStrength*.30;
+   float spec=pow(max(dot(N,H),0.),mix(48.,20.,clamp(waveAmplitude*2.5,0.,1.)));
+   col+=sunColor*spec*sunStrength*.16*mix(.35,1.,detail);
    float shoreDist=shore.r*16.;
    float crest=sin(shoreDist*3.1-t*2.25+sin(dot(p,side)*.8)*.95+sin(dot(p,d3)*1.6)*.36);
    float shoreFoam=(1.-smoothstep(.15,1.7+foamStrength*1.2,shoreDist))*smoothstep(.16,.81,crest);
    float lip=(1.-smoothstep(.05,.70,shoreDist))*.47;
-   float whitecap=smoothstep(.84,.99,sin(a)*.52+sin(b)*.31+sin(c)*.17)*foamStrength*.32*detail;
+   float whitecap=0.;
    float foam=clamp((shoreFoam+lip)*mix(.90,.20,lake)*(.4+foamStrength*.65)+whitecap,0.,.92);
    col=mix(col,vec3(.82,.92,.88),foam);
    float distanceToCamera=length(cameraPosition-vWorld);
@@ -126,7 +127,7 @@ export function createOcean({scene,stage,renderer,course,mobile,surface}){if(!co
    profile.interval=mobile?5:2;
  }
  let water,reflection=false;
- try{if(profile.reflect){water=new Reflector(geometry,{shader,textureWidth:profile.size,textureHeight:profile.size,clipBias:.002,multisample:0,color:course.water});reflection=true}}catch(e){console.warn('Planar reflection unavailable',e)}
+ try{if(profile.reflect){water=new Reflector(geometry,{shader,textureWidth:profile.size,textureHeight:profile.size,clipBias:.002,multisample:2,color:course.water});reflection=true}}catch(e){console.warn('Planar reflection unavailable',e)}
  if(!water){water=new T.Mesh(geometry,new T.ShaderMaterial(shader));water.material.uniforms.reflectStrength.value=0}
  water.name=isLake?'ALPINE LAKE':'COASTAL WATER';water.rotation.x=-Math.PI/2;water.position.set(0,course.waterLevel??-.49,course.world?0:-15);
  if(bounds)water.position.set((bounds.x0+bounds.x1)/2,course.waterLevel??-.49,(bounds.z0+bounds.z1)/2);
