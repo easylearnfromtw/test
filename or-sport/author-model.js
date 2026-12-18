@@ -5,7 +5,7 @@ import * as T from 'three';
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z);
 const SKIN=0xcda48e,SKIN_HI=0xe0b49a,SKIN_SHADE=0x926c5e,HAIR=0x211e20,HAIR_EDGE=0x393135,STUBBLE=0x493d3b;
 const JACKET=0x262629,EDGE=0x343438,KNIT=0x111112,PANTS=0x252527,LEATHER=0x111113,SOLE=0x242326,WHITE=0xd8d5d0;
-const sphere=new T.SphereGeometry(1,36,28),mats=new Map(),shapes=new Map();
+const sphere=new T.SphereGeometry(1,20,14),mats=new Map(),shapes=new Map();
 let heroSkin=null;
 function heroSkinMaterial(){
  if(heroSkin)return heroSkin;
@@ -35,13 +35,13 @@ function material(c){if(!mats.has(c))mats.set(c,new T.MeshStandardMaterial({colo
 function geo(k,make){if(!shapes.has(k))shapes.set(k,make());return shapes.get(k)}
 function mesh(p,g,c,x=0,y=0,z=0){const m=new T.Mesh(g,material(c));p.add(m);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;return m}
 function egg(p,c,x,y,z,rx,ry,rz){const m=mesh(p,sphere,c,x,y,z);m.scale.set(rx,ry,rz);return m}
-function tube(p,c,pts,r=.004){return mesh(p,geo('t'+JSON.stringify([pts,r]),()=>new T.TubeGeometry(new T.CatmullRomCurve3(pts.map(q=>V(...q))),Math.max(16,pts.length*6),r,6,false)),c)}
-function lathe(p,c,profile,z=1){const m=mesh(p,geo('l'+JSON.stringify(profile),()=>new T.LatheGeometry(profile.map(([y,r])=>new T.Vector2(r,y)),48)),c);m.scale.z=z;return m}
+function tube(p,c,pts,r=.004){return mesh(p,geo('t'+JSON.stringify([pts,r]),()=>new T.TubeGeometry(new T.CatmullRomCurve3(pts.map(q=>V(...q))),Math.max(10,pts.length*4),r,5,false)),c)}
+function lathe(p,c,profile,z=1){const m=mesh(p,geo('l'+JSON.stringify(profile),()=>new T.LatheGeometry(profile.map(([y,r])=>new T.Vector2(r,y)),32)),c);m.scale.z=z;return m}
 function panel(p,c,points,z){const g=geo('p'+JSON.stringify(points),()=>{const s=new T.Shape();s.moveTo(...points[0]);for(const q of points.slice(1))s.lineTo(...q);s.closePath();return new T.ShapeGeometry(s)});const m=mesh(p,g,c);m.position.z=z;return m}
 function box(p,c,x,y,z,w,h,d){return mesh(p,geo('b'+[w,h,d],()=>new T.BoxGeometry(w,h,d)),c,x,y,z)}
 function facePoint(x,y,z){const taper=1-.245*Math.max(0,-y-.07),a=x*.246*taper,b=y*(y>0?.292:.330)-.016;
  let d=z*.221-.010;if(z>0){const G=(cx,cy,sx,sy)=>Math.exp(-(((x-cx)/sx)**2+((y-cy)/sy)**2));d+=z*(.011*G(0,.32,.65,.45)+.019*G(0,-.30,.34,.32)+.014*G(0,-.75,.41,.27)+.014*G(.53,-.26,.28,.28)+.014*G(-.53,-.26,.28,.28)-.017*G(.37,.07,.23,.15)-.017*G(-.37,.07,.23,.15));}return V(a,b,d)}
-function face(head){const g=geo('author-premium-face-v4',()=>{const g=new T.SphereGeometry(1,144,112),a=g.attributes.position;for(let i=0;i<a.count;i++){const q=facePoint(a.getX(i),a.getY(i),a.getZ(i));a.setXYZ(i,q.x,q.y,q.z)}g.computeVertexNormals();return g});const sculpt=new T.Mesh(g,heroSkinMaterial());sculpt.name='AUTHOR PREMIUM 3D facial sculpt';sculpt.castShadow=true;sculpt.receiveShadow=true;head.add(sculpt);
+function face(head){const g=geo('author-premium-face-v5-20k',()=>{const g=new T.SphereGeometry(1,100,74),a=g.attributes.position;for(let i=0;i<a.count;i++){const q=facePoint(a.getX(i),a.getY(i),a.getZ(i));a.setXYZ(i,q.x,q.y,q.z)}g.computeVertexNormals();return g});const sculpt=new T.Mesh(g,heroSkinMaterial());sculpt.name='AUTHOR PREMIUM 3D facial sculpt';sculpt.castShadow=true;sculpt.receiveShadow=true;head.add(sculpt);
  for(const s of [-1,1]){egg(head,SKIN,s*.222,-.047,-.015,.039,.078,.036);egg(head,SKIN_SHADE,s*.246,-.056,.022,.016,.047,.010);
  // Recessed almond eyes and deep upper eyelids, narrow dark irises.
  egg(head,0xf0e4da,s*.092,.025,.201,.052,.016,.010);
@@ -76,6 +76,14 @@ function face(head){const g=geo('author-premium-face-v4',()=>{const g=new T.Sphe
   if(y>-.190||y<-.308)continue;egg(head,i%4===0?HAIR_EDGE:STUBBLE,x,y,z,.0008,.0024,.0011)}
  for(const s of [-1,1])for(let j=0;j<26;j++){const x=s*(.121+j*.0037),y=-.171-(j%7)*.015;egg(head,STUBBLE,x,y,.153-(j%3)*.006,.0009,.0026,.001)}
 }
+// Count triangle primitives, accounting for instancing and non-indexed meshes.
+export function countAuthorTriangles(root){
+ let total=0;root.traverse(obj=>{
+  if(!obj.isMesh||!obj.visible||!obj.geometry)return;
+  const g=obj.geometry,tri=g.index?g.index.count/3:g.attributes.position.count/3;
+  total+=Math.round(tri)*(obj.isInstancedMesh?obj.count:1);
+ });return total;
+}
 function hairstyle(head){
  // Premium author hair: many tapered polygon ribbons, one draw call per material
  // instead of the old handful of thick tubes. Off-center part, fine flyaways,
@@ -85,7 +93,7 @@ function hairstyle(head){
  const ribbons=[],highlight=[];
  function addRibbon(points,width=.021,bright=false){
   const curve=new T.CatmullRomCurve3(points.map(q=>V(...q)));
-  const segments=16,verts=[],idx=[];
+  const segments=12,verts=[],idx=[];
   for(let j=0;j<=segments;j++){
    const u=j/segments,p=curve.getPoint(u),dir=curve.getTangent(Math.max(.001,Math.min(.999,u)));
    let across=new T.Vector3().crossVectors(dir,V(0,0,1));
@@ -176,7 +184,7 @@ function suit(torso){lathe(torso,KNIT,[[.62,.275],[.79,.236],[.94,.112]],.89);
  for(let j=0;j<24;j++){const x=(j-11.5)*.008;tube(torso,0x252426,[[x,.875,.244],[x,.650,.258]],.00045)}
  for(let i=0;i<2;i++)egg(torso,0x151417,.031,.23-i*.15,.272,.012,.012,.005);
 }
-function flexibleLimb(root,name,color,rs){const N=22,M=26,p=new Float32Array((M+1)*(N+1)*3),ix=[],g=new T.BufferGeometry();for(let j=0;j<M;j++)for(let i=0;i<N;i++){const k=j*(N+1)+i;ix.push(k,k+N+1,k+1,k+1,k+N+1,k+N+2)}g.setAttribute('position',new T.BufferAttribute(p,3).setUsage(T.DynamicDrawUsage));g.setIndex(ix);const m=mesh(root,g,color);m.name=name;m.frustumCulled=false;return{g,update(points){const path=new T.CatmullRomCurve3(points,false,'centripetal'),a=g.attributes.position;for(let j=0;j<=M;j++){let u=j/M,q=path.getPoint(u),axis=path.getTangent(Math.max(.001,Math.min(.999,u)));let n=V(0,0,1).addScaledVector(axis,-axis.z);if(n.lengthSq()<.001)n=V(1,0,0).addScaledVector(axis,-axis.x);n.normalize();const bin=new T.Vector3().crossVectors(axis,n).normalize(),i=Math.min(rs.length-2,Math.floor(u*(rs.length-1))),f=u*(rs.length-1)-i,r=T.MathUtils.lerp(rs[i],rs[i+1],f);for(let k=0;k<=N;k++){const t=k/N*Math.PI*2,b=1+.010*Math.sin(t*4+u*20);const v=q.clone().addScaledVector(n,r*b*.90*Math.cos(t)).addScaledVector(bin,r*b*Math.sin(t));a.setXYZ(j*(N+1)+k,v.x,v.y,v.z)}}a.needsUpdate=true;g.computeVertexNormals()}}}
+function flexibleLimb(root,name,color,rs){const N=16,M=20,p=new Float32Array((M+1)*(N+1)*3),ix=[],g=new T.BufferGeometry();for(let j=0;j<M;j++)for(let i=0;i<N;i++){const k=j*(N+1)+i;ix.push(k,k+N+1,k+1,k+1,k+N+1,k+N+2)}g.setAttribute('position',new T.BufferAttribute(p,3).setUsage(T.DynamicDrawUsage));g.setIndex(ix);const m=mesh(root,g,color);m.name=name;m.frustumCulled=false;return{g,update(points){const path=new T.CatmullRomCurve3(points,false,'centripetal'),a=g.attributes.position;for(let j=0;j<=M;j++){let u=j/M,q=path.getPoint(u),axis=path.getTangent(Math.max(.001,Math.min(.999,u)));let n=V(0,0,1).addScaledVector(axis,-axis.z);if(n.lengthSq()<.001)n=V(1,0,0).addScaledVector(axis,-axis.x);n.normalize();const bin=new T.Vector3().crossVectors(axis,n).normalize(),i=Math.min(rs.length-2,Math.floor(u*(rs.length-1))),f=u*(rs.length-1)-i,r=T.MathUtils.lerp(rs[i],rs[i+1],f);for(let k=0;k<=N;k++){const t=k/N*Math.PI*2,b=1+.010*Math.sin(t*4+u*20);const v=q.clone().addScaledVector(n,r*b*.90*Math.cos(t)).addScaledVector(bin,r*b*Math.sin(t));a.setXYZ(j*(N+1)+k,v.x,v.y,v.z)}}a.needsUpdate=true;g.computeVertexNormals()}}}
 export function applyAuthor(rig){const {root,body,torso,head,arms,legs,pony}=rig;
  for(const part of [torso,head,...arms.flatMap(a=>[a.sleeve,a.fore,a.hand]),...legs.flatMap(l=>[l.thigh,l.calf,l.shoe])])part.clear();
  if(pony)pony.visible=false;head.position.y=1.182;head.scale.set(1.00,1.055,1.02);
@@ -193,5 +201,5 @@ export function applyAuthor(rig){const {root,body,torso,head,arms,legs,pony}=rig
  }
  const prior=root.userData.orchidDispose;root.userData.orchidDispose=()=>{animated.forEach(x=>x.cloth.g.dispose());prior?.()};
  root.userData.caiyisuSync=()=>{for(const {a,l,cloth} of animated){if(a){const shoulder=V(a.s*.245,.765,0).applyQuaternion(body.quaternion).add(body.position),blend=a.sleeve.position.clone().lerp(shoulder,.33);cloth.update([shoulder,blend,a.fore.position,a.hand.position])}else{const hip=V(l.s*.166,.035,0).applyQuaternion(body.quaternion).add(body.position);cloth.update([hip,l.thigh.position,l.calf.position,l.shoe.position])}}};
- root.userData.orchidOutfit='author';root.userData.caiyisuSync();
+ root.userData.orchidOutfit='author';root.userData.caiyisuSync();root.userData.orchidTriangleCount=()=>countAuthorTriangles(root);root.userData.orchidTriangleTarget=20000;
 }
