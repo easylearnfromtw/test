@@ -135,6 +135,20 @@ for(const s of wildlifeSpec)for(let group=0;group<s.groups;group++){
   animal(x,z,animalIndex++,s.type);
  }
 }
+// Ensure each species has a visible introductory herd near the player, using
+// safe terrain and maintaining 10m group spacing. Do not duplicate species
+// if the initial seeded placement already has sufficient nearby examples.
+for(const [i,s] of wildlifeSpec.entries()){
+ const nearby=animals.filter(a=>a.type===s.type&&Math.hypot(a.x,a.z-spawnZ)<70);
+ if(nearby.length>=3)continue;
+ let created=0;
+ for(let j=0;j<30&&created<4;j++){
+  const ang=i*.897+j*.67,r=22+i*4+(j%3)*2,x=Math.sin(ang)*r,z=spawnZ+Math.cos(ang)*r;
+  if(ground(x,z)<.7||!animalWalkableInitial(x,z))continue;
+  animal(x,z,animalIndex++,s.type);created++;
+ }
+}
+function animalWalkableInitial(x,z){return Math.abs(x)<HALF-8&&Math.abs(z)<HALF-8&&ground(x,z)>.7&&Math.abs(ground(x+1,z)-ground(x,z))<1.7&&Math.abs(ground(x,z+1)-ground(x,z))<1.7}
 // Use the actual GUN game URL and its native rendering functions as a transparent layer.
 let gunVisual=null,nativeGunFrame=null,nativeGunReady=false,nativeGunFailed=false,nativeGunAssets={};
 if(!previewEnabled){
