@@ -639,13 +639,15 @@ function bowling(){
  const right=new T.Group(),left=new T.Group();right.position.set(.25,.51,0);left.position.set(-.25,.51,0);upper.add(right,left);
  function armRig(g){mesh(new T.CapsuleGeometry(.073,.19,4,12),skin,0,-.16,0,g);const elbow=new T.Group();elbow.position.y=-.33;g.add(elbow);mesh(new T.CapsuleGeometry(.059,.18,4,12),skin,0,-.15,0,elbow);const hand=sphere(.076,skin,0,-.32,0,elbow);return {g,elbow,hand};}
  const ra=armRig(right),la=armRig(left);
- function pose(swing=0,walk=0,crouch=0,carry=false,lean=0,reach=0){
-  if(dancePlayer){dancePlayer.update({motionX:0,motionZ:0,act:0,jump:0,bowling:{swing,walk,crouch,carry,lean,reach,moving:Math.abs(walk)>.001}},elapsed);avatar.updateMatrixWorld(true);dancePlayer.grip(danceGrip,-1);return danceGrip;}
+ let shufflePhase=0,shuffleBlend=0,shuffleDir=1;
+ function shuffle(dt){const dx=stanceX()-avatar.position.x,step=Math.sign(dx)*Math.min(Math.abs(dx),dt*1.65);avatar.position.x+=step;avatar.position.z=startZ;const moving=Math.abs(step)>.0002;if(moving){shuffleDir=Math.sign(step);shufflePhase+=Math.abs(step)*Math.PI*2/.24;}shuffleBlend=lerp(shuffleBlend,moving?1:0,Math.min(1,dt*18));return shuffleBlend;}
+ function pose(swing=0,walk=0,crouch=0,carry=false,lean=0,reach=0,lateral=0){
+  if(dancePlayer){dancePlayer.update({motionX:lateral*shuffleDir,motionZ:0,act:0,jump:0,bowling:{swing,walk,crouch,carry,lean,reach,moving:Math.abs(walk)>.001||lateral>.02}},elapsed);avatar.updateMatrixWorld(true);dancePlayer.grip(danceGrip,-1);return danceGrip;}
   upper.rotation.x=lean;upper.position.y=.87-crouch*.10;
   ra.g.rotation.set(-swing,0,-.11);ra.elbow.rotation.x=carry?1.28:.12+Math.max(0,-swing)*.12;
   if(carry){ra.g.rotation.x=.32;ra.g.rotation.z=-.28;}
   la.g.rotation.set(carry?.58:-swing*.43,0,carry?.40:.25+Math.abs(swing)*.20);la.elbow.rotation.x=carry?1.05:.28;
-  for(const q of legs){q.hip.rotation.x=Math.sin(walk+q.side*Math.PI*.5)*.39+crouch*.23;q.knee.rotation.x=-Math.abs(Math.sin(walk+q.side*Math.PI*.5))*.38-crouch*.30;}
+  for(const q of legs){const p=Math.sin(walk+q.side*Math.PI*.5),lift=Math.max(0,p);q.hip.rotation.x=lateral>0?lift*.12*lateral: p*.39+crouch*.23;q.hip.rotation.z=lateral*shuffleDir*(.06+.13*p);q.knee.rotation.x=lateral>0?-lift*.24*lateral:-Math.abs(p)*.38-crouch*.30;}
   avatar.updateMatrixWorld(true);return ra.hand.getWorldPosition(V());
  }
  function carryBall(){const p=pose(0,0,0,true);ball.position.copy(heldCenter(p,true));}
@@ -961,14 +963,14 @@ function bowling(){
   flowAge+=dt;
   if(phase!=='roll')updateObstacles(dt);
   if(phase==='select'){
-   avatar.visible=true;avatar.position.x=lerp(avatar.position.x,stanceX(),Math.min(1,dt*12));avatar.position.z=startZ;avatar.rotation.y=0;pose(0,0,0,false);guide.visible=true;
+   avatar.visible=true;const lateral=shuffle(dt);avatar.rotation.y=0;pose(0,lateral>.02?shufflePhase:0,0,false,0,0,lateral);guide.visible=true;
   }else if(phase==='pickup'){
    avatar.visible=true;const t=flowAge;
    if(t<.58){const f=smooth(clamp(t/.58,0,1));avatar.position.copy(pickupStart).lerp(V(pickupX(),0,pickupZ()),f);avatar.rotation.y=0;pose(0,f*Math.PI*4,0,false);}
    else if(t<1.14){avatar.rotation.y=0;const f=smooth(clamp((t-.58)/.56,0,1));const hand=pose(0,0,.16*f,false,.05*f,f);if(t>.84){pickupTaken=true;ball.visible=true;rackBalls[selected].visible=false;const lift=smooth(clamp((t-.84)/.30,0,1));ball.position.copy(pickupOrigin).lerp(heldCenter(hand,true),lift);ball.position.y=Math.max(ball.position.y,1.06+Math.sin(lift*Math.PI)*.10);}}
    else{const f=smooth(clamp((t-1.14)/.85,0,1));avatar.rotation.y=0;avatar.position.set(lerp(pickupX(),stanceX(),f),0,lerp(pickupZ(),startZ,f));const hand=pose(0,f*Math.PI*4,0,true);ball.position.copy(heldCenter(hand,true));if(f>=1){if(pickupTaken&&ball.visible&&!rackBalls[selected].visible){hasBall=true;aiming('position');}else{ready();}}}
   }else if(['ready','armed','pull'].includes(phase)){
-   avatar.visible=true;avatar.rotation.y=0;avatar.position.set(stanceX(),0,startZ);const pulling=phase==='pull';const hand=pose(pulling?charge*1.35:0,0,pulling?charge*.13:0,!pulling);ball.position.copy(heldCenter(hand,!pulling));ball.visible=true;guide.visible=true;
+   avatar.visible=true;avatar.rotation.y=0;const lateral=shuffle(dt);const pulling=phase==='pull';const hand=pose(pulling?charge*1.35:0,lateral>.02?shufflePhase:0,pulling?charge*.13:0,!pulling,0,0,lateral);ball.position.copy(heldCenter(hand,!pulling));ball.visible=true;guide.visible=true;
   }else if(phase==='approach'){
    const strength=chosenShot.strength,duration=lerp(1.1,.65,strength),f=clamp(flowAge/duration,0,1),travel=smooth(f);avatar.visible=true;avatar.rotation.y=0;avatar.position.set(stanceX(),0,lerp(startZ,7.16,travel));
    const swing=f<.36?lerp(strength*1.35,Math.max(.35,strength*1.35),f/.36):lerp(Math.max(.35,strength*1.35),-.42,(f-.36)/.64);
