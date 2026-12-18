@@ -194,11 +194,11 @@ export function createTokyo(stage,c,field,terrain,mobile,trees){
   terrain.userData.street={road,window};
 
   const adCanvas=canvas(1024,512),adTex=new T.CanvasTexture(adCanvas.canvas);
-  adTex.colorSpace=T.SRGBColorSpace;
-  const adMat=new T.MeshBasicMaterial({map:adTex,side:T.DoubleSide,toneMapped:false,fog:false});
+  adTex.colorSpace=T.SRGBColorSpace;adTex.generateMipmaps=false;adTex.minFilter=T.LinearFilter;adTex.magFilter=T.LinearFilter;
+  const adMat=new T.MeshBasicMaterial({map:adTex,side:T.FrontSide,toneMapped:false,fog:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-4});
   const adGroup=new T.Group();stage.add(adGroup);
   const imgs=['bowling-ad-patrick.png','bowling-ad-contact.png'].map(name=>{const im=new Image();im.src=new URL('../assets/'+name,import.meta.url).href;return im});
-  let adStart=null,adFrame=0,adBuilt=false;
+  let adStart=null,adFrame=-1,adBuilt=false;
   function buildCornerAd(lots){
     if(adBuilt)return;
     const h=c.holes[0],dx=h.cup[0]-h.tee[0],dz=h.cup[1]-h.tee[1],len=hypot(dx,dz),fx=dx/len,fz=dz/len;
@@ -211,7 +211,7 @@ export function createTokyo(stage,c,field,terrain,mobile,trees){
       const vx=p[j]-x,vz=p[j+1]-z,L=hypot(vx,vz);if(L<1)continue;
       const w=Math.min(19,L*.94),mx=x+vx/L*w/2,mz=z+vz/L*w/2;
       let nx=-vz/L,nz=vx/L;if(nx*(mx-cx)+nz*(mz-cz)<0){nx=-nx;nz=-nz}
-      const panel=new T.Mesh(new T.PlaneGeometry(w,ht),adMat);panel.position.set(mx+nx*.24,y,mz+nz*.24);panel.rotation.y=Math.atan2(nx,nz);adGroup.add(panel);
+      const panel=new T.Mesh(new T.PlaneGeometry(w,ht),adMat);panel.position.set(mx+nx*.85,y,mz+nz*.85);panel.rotation.y=Math.atan2(nx,nz);adGroup.add(panel);
     }
     adBuilt=true;
   }
