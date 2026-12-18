@@ -56,7 +56,7 @@ function cameraPose(aspect,charge=0){
   }
   return pose;
 }
-import {CUP_RADIUS,CUP_DEPTH,CLUBS,SURFACES,startShot,stepBall,gesture,powerLimit,swingQuality,grassDepth} from './golf-physics.js?v=140';
+import {CUP_RADIUS,CUP_DEPTH,CLUBS,SURFACES,startShot,stepBall,gesture,powerLimit,swingQuality,grassDepth} from './golf-physics.js?v=170';
 const $=id=>document.getElementById(id),V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),mix=T.MathUtils.lerp;
 const mobile=matchMedia('(any-pointer:coarse)').matches,reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const COLORS={jungle:0x345b39,deepRough:0x53763c,tee:0x83b26c,fairway:0x8db36d,green:0x9dc77c,rough:0x60884c,sand:0xd7bf8f,rock:0xa5a598,street:0x777f85,water:0x3f8391};
@@ -312,7 +312,7 @@ function launch(){
   shotNotice(s.over?'OVER SWING':s.club==='putter'?'PUTT':'NICE SHOT',.8);
   aimLine.visible=false;ghost.visible=false;updateHUD();
 }
-function resolveShot(){const s=shot;if(!s)return;lastShot=shotStats(s);if(s.highlightPoints&&['hole','rest','stopped','stop'].includes(s.status)||s.highlightPoints&&s.status!=='water'&&s.status!=='ob'){s.highlightPoints.push(V(s.x,s.y,s.z));highlightClips.push({points:s.highlightPoints,hole,status:s.status,carry:s.carry||0,rank:(s.status==='hole'?10000:0)+(s.carry||0),order:highlightClips.length});if(highlightClips.length>80)highlightClips.shift()}showShotReport(lastShot);ball.position.set(s.x,s.y,s.z);if(s.status==='water'||s.status==='ob'){if(s.status==='water')oceanEnvironment?.splash(s.x,s.z);total++;strokes++;ball.position.copy(previous);shotNotice((s.status==='water'?'WATER HAZARD · 落水':'OUT OF BOUNDS · 界外')+' ｜ +1 罰桿 ｜ 本洞 '+strokes+' 桿 · 回前一球位',5);golfAudio.impact(s.status,14)}else if(s.status==='hole'){scores.push(strokes);shotFX?.impact(flag.position,'hole');golfAudio.impact('hole',10);showHoleCard(strokes,course.holes[hole].par);shotNotice(scoreName(strokes,course.holes[hole].par),3);between=2.6}else{shotNotice('停止 · 飛行 '+s.carry.toFixed(1)+' m · '+s.bounces+' 次反彈',2)}shot=null;if(!between){autoClub();faceCup()}updateHUD();previewKey=''}
+function resolveShot(){const s=shot;if(!s)return;lastShot=shotStats(s);if(s.highlightPoints&&['hole','rest','stopped','stop'].includes(s.status)||s.highlightPoints&&s.status!=='water'&&s.status!=='ob'){s.highlightPoints.push(V(s.x,s.y,s.z));highlightClips.push({points:s.highlightPoints,hole,status:s.status,carry:s.carry||0,rank:(s.status==='hole'?10000:0)+(s.carry||0),order:highlightClips.length});if(highlightClips.length>80)highlightClips.shift()}showShotReport(lastShot);ball.position.set(s.x,s.y,s.z);if(s.status==='water'||s.status==='ob'){if(s.status==='water')oceanEnvironment?.splash(s.x,s.z);total++;strokes++;ball.position.copy(previous);shotNotice((s.status==='water'?'WATER HAZARD · 落水':'OUT OF BOUNDS · 界外')+' ｜ +1 罰桿 ｜ 本洞 '+strokes+' 桿 · 回前一球位',5);golfAudio.impact(s.status,14)}else if(s.status==='hole'){scores.push(strokes);shotFX?.impact(flag.position,'hole');golfAudio.impact('hole',10);navigator.vibrate?.([22,35,45]);showHoleCard(strokes,course.holes[hole].par);shotNotice(scoreName(strokes,course.holes[hole].par),3);between=2.6}else{shotNotice('停止 · 飛行 '+s.carry.toFixed(1)+' m · '+s.bounces+' 次反彈',2)}shot=null;if(!between){autoClub();faceCup()}updateHUD();previewKey=''}
 function showShotReport(s){$('shotReport').hidden=false;$('shotReport').textContent=CLUBS[s.club]?.name+' · '+(s.status==='water'?'水障礙 · +1 罰桿':s.status==='ob'?'OB · +1 罰桿':('飛行 '+s.carry.toFixed(1)+'m · 總距離 '+s.distance.toFixed(1)+'m · 高度 '+s.peak.toFixed(1)+'m'))}
 function showHoleCard(strokes,par){$('holeCard').hidden=false;$('holeCardTitle').textContent=scoreName(strokes,par);$('holeCardText').textContent='HOLE '+(hole+1)+' · '+strokes+' 桿 / PAR '+par+' · '+scoreDelta(strokes-par);$('holeCard').classList.remove('pop');void $('holeCard').offsetWidth;$('holeCard').classList.add('pop')}
 function recordRound(name,note,strokes){if(previewEnabled)return;try{const a=JSON.parse(localStorage.getItem('orSportHistoryV1')||'[]');localStorage.setItem('orSportHistoryV1',JSON.stringify([{name,score:strokes+' 桿',note,date:new Date().toLocaleDateString('zh-TW')},...(Array.isArray(a)?a:[])].slice(0,100)))}catch{}}
@@ -415,6 +415,7 @@ function updateView(dt){
   camera.position.lerp(cameraTarget,amount);
   smoothLook.lerp(look,1-Math.exp(-dt*7));
   camera.lookAt(smoothLook);
+  if(shot?.phase==='roll'){const speed=Math.hypot(shot.vx,shot.vz),amp=Math.min(.0025,speed*.00032);camera.rotateX(Math.sin(clock*37)*amp);camera.rotateZ(Math.sin(clock*29)*amp*.65);if(speed>.25&&shot.age-(shot.hapticAt??-1)>.22){shot.hapticAt=shot.age;navigator.vibrate?.(Math.round(7+Math.min(12,speed*2)));}}else if(shot?.phase==='cup'){camera.rotateX(Math.sin(shot.drop*35)*.004*Math.max(0,1-shot.drop/.55));}
   camera.fov=mix(camera.fov,close?47:targetFov,1-Math.exp(-dt*7));camera.updateProjectionMatrix();
   shotFX?.update(dt,live);$('game').classList.toggle('in-flight',live);positionPullMeter();
 }
@@ -438,7 +439,7 @@ function frame(t){if(!course)return;maldivesBillboard?.update(t);scene?.getObjec
      if(swing.club!=='putter')golfAudio.swing(swing.power);
    }
    if(swing.age>=SWING_DURATION)launch()
- }if(shot){debt=Math.min(.09,debt+dt);while(debt>=1/120&&shot){const status=stepBall(shot,1/120,shot.env);debt-=1/120;ball.position.set(shot.x,shot.y,shot.z);shot.peak=Math.max(shot.peak,shot.y-shot.origin.y);shotFX?.sample(ball.position,shot.age);if(shot.highlightPoints&&shot.age-shot.highlightAt>=.05){shot.highlightAt=shot.age;shot.highlightPoints.push(ball.position.clone())}ball.rotation.x+=Math.hypot(shot.vx,shot.vz)/radius/120;if(status!=='live'){resolveShot();debt=0;break}}}else debt=0;if(between){between=Math.max(0,between-dt);if(!between){if(singleHole!==null||hole===course.holes.length-1)finish();else{hole++;resetHole()}}}
+ }if(shot){debt=Math.min(.09,debt+dt);while(debt>=1/120&&shot){const status=stepBall(shot,1/120,shot.env);debt-=1/120;ball.position.set(shot.x,shot.y,shot.z);shot.peak=Math.max(shot.peak,shot.y-shot.origin.y);shotFX?.sample(ball.position,shot.age);if(shot.highlightPoints&&shot.age-shot.highlightAt>=.05){shot.highlightAt=shot.age;shot.highlightPoints.push(ball.position.clone())}if(shot.phase!=='cup'){ball.rotation.x+=shot.vz/radius/120;ball.rotation.z-=shot.vx/radius/120;}if(status!=='live'){resolveShot();debt=0;break}}}else debt=0;if(between){between=Math.max(0,between-dt);if(!between){if(singleHole!==null||hole===course.holes.length-1)finish();else{hole++;resetHole()}}}
  impacts?.update(dt);
  if(!previewEnabled&&!surveyCamera&&!shot&&!swing&&!between&&!finished)aimPreview();else{aimLine.visible=false;ghost.visible=false}updateGolfer(dt);
  const w=windAt();
