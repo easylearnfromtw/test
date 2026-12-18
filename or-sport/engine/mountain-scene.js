@@ -122,7 +122,7 @@ export function makeMountainGround(c,world,stage) {
 
 // A pine is a stack of torn, drooping whorls. Use a simpler silhouette for
 // distant stands, and vary height, shade and yaw within each stand.
-function firGeometry(close){
+export function firGeometry(close){
   const positions=[],rgb=[],idx=[];
   function ring(y,r,sides,shade,rough,phase){
     const start=positions.length/3;
