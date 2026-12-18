@@ -1,5 +1,5 @@
 import {getSelected,setSelected,portrait as sharedPortrait,opponents} from './character-registry.js?v=1';
-import {createDanceAvatar} from '../ball/dance-avatars.js?v=orsport1';
+import {createDanceAvatar} from '../ball/dance-avatars.js?v=orsport2';
 import {syncArenaAds} from './arena-ads-v13.js?v=13';
 import {previewEnabled,previewRender,previewError} from './scene-preview-v14.js?v=14';
 import * as T from 'three';
@@ -936,7 +936,7 @@ function bowling(){
  let chosenCharacter='',danceModule=null;const buttons=new Map();
  function setChoice(entry){chosenCharacter=entry.id;characterName=entry.name;buttons.forEach((btn,id)=>{const active=id===entry.id;btn.setAttribute('aria-pressed',String(active));btn.style.borderColor=active?'#96f4dc':'#d6eaff26';btn.style.background=active?'#6bd4c22c':'#e6f2ff09';});sub.textContent='已選擇 · '+entry.name;startBtn.disabled=false;startBtn.textContent='以 '+entry.name+' 開始';}
  async function loadCharacters(){try{
-  danceModule=await import('../ball/dance-avatars.js?v=orsport1');let remembered='';try{remembered=getSelected()||'';}catch{}
+  danceModule=await import('../ball/dance-avatars.js?v=orsport2');let remembered='';try{remembered=getSelected()||'';}catch{}
   for(const entry of danceModule.danceRoster){const btn=document.createElement('button');btn.type='button';btn.setAttribute('aria-label',entry.name);Object.assign(btn.style,{display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',gap:'4px',padding:'5px',background:'#e6f2ff09',border:'1px solid #d6eaff26',borderRadius:'12px',color:'#f4faff',minWidth:'0',minHeight:'80px',touchAction:'pan-y'});const pic=document.createElement('div');Object.assign(pic.style,{height:'48px',width:'100%',display:'grid',placeItems:'center',overflow:'hidden',borderRadius:'8px',background:'#192e44'});if(entry.portrait||entry.id==='xuweini'){const img=document.createElement('img');img.src=sharedPortrait(entry.id);img.alt='';img.loading='lazy';Object.assign(img.style,{width:'100%',height:'100%',objectFit:'contain'});img.onerror=()=>{img.remove();pic.textContent=entry.name.slice(0,1);};pic.append(img);}else{pic.textContent=entry.name.slice(0,1);pic.style.fontSize='24px';pic.style.fontWeight='800';}btn.append(pic);const label=document.createElement('span');label.textContent=entry.name;Object.assign(label.style,{fontSize:'11px',fontWeight:'700',textAlign:'center',lineHeight:'1.1',overflowWrap:'anywhere'});btn.append(label);btn.onclick=()=>setChoice(entry);rosterGrid.append(btn);buttons.set(entry.id,btn);}
   const entry=danceModule.danceRoster.find(e=>e.id===remembered)||danceModule.danceRoster[0];if(!entry)throw Error('角色名單為空');setChoice(entry);
  }catch(err){console.warn('Bowling character library',err);sub.textContent='角色載入失敗，請檢查網路後重新開始。';startBtn.disabled=true;}}
@@ -1472,7 +1472,7 @@ function tableTennisMotion(){
   })
  }
  status('MATCH UP','正在載入 ORCHID 角色庫…');
- async function loadOpponent(){try{const mod=await import('../ball/dance-avatars.js?v=orsport1');const selected=await choosePlayer(mod);playerName=selected.name;
+ async function loadOpponent(){try{const mod=await import('../ball/dance-avatars.js?v=orsport2');const selected=await choosePlayer(mod);playerName=selected.name;
   try{const avatar=mod.createDanceAvatar(selected.id);if(!arena.setPlayerAvatar?.(avatar))avatar.dispose()}catch(err){console.warn('Selected player fallback',err)}
   let prior='';try{prior=localStorage.getItem('orSportTTLastOpponent')||''}catch{}const options=mod.danceRoster.filter(x=>x.id!==prior&&x.id!==selected.id);const pool=options.length?options:mod.danceRoster.filter(x=>x.id!==selected.id);const shuffled=[...pool];for(let i=shuffled.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[shuffled[i],shuffled[j]]=[shuffled[j],shuffled[i]]}
   for(const entry of shuffled){try{const candidate=mod.createDanceAvatar(entry.id);danceAvatar=candidate;avatarName=entry.name;moving.add(candidate.visual);candidate.visual.position.set(0,0,-2.03);opponent.visible=false;try{localStorage.setItem('orSportTTLastOpponent',entry.id)}catch{}break}catch(err){console.warn('Dance opponent unavailable',entry.id,err)}}if(!danceAvatar)throw Error('No dance opponent could be constructed');
