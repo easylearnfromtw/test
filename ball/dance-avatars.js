@@ -1764,5 +1764,15 @@ export function createDanceAvatar(id){const wrapper=new T.Group(),r=createShared
  r.root.updateMatrixWorld=function(force){if(dirty){dirty=false;return sculptUpdate.call(this,force)}return T.Object3D.prototype.updateMatrixWorld.call(this,force)};
  r.root.userData.caiyisuSync?.(neutral,0);r.root.updateMatrixWorld(true);r.root.traverse(n=>{if(n.isMesh){n.geometry.computeBoundingBox();n.castShadow=true;n.receiveShadow=true}});
  const box=new T.Box3().setFromObject(r.root),size=box.getSize(new T.Vector3());const k=1.83/Math.max(.1,size.y);r.root.scale.setScalar(k);r.root.position.set(-(box.min.x+box.max.x)*.5*k,-box.min.y*k,-(box.min.z+box.max.z)*.5*k);
- let lastFall=false,lastAct=false;return {visual:wrapper,update(p,t){if((p.fall||p.dive)&&!lastFall)cryStart=performance.now();lastFall=!!(p.fall||p.dive);if(p.act>0&&!lastAct&&p.rallyAct==='spike')laughStart=performance.now();lastAct=p.act>0;poseRig(r,p,t);r.root.userData.caiyisuSync?.(p,t);dirty=true},grip(target=new T.Vector3(),side=1){const h=r.arms.find(a=>a.s===side).hand;return h.getWorldPosition(target)},dispose(){r.root.userData.orchidDispose?.();wrapper.removeFromParent()}};
+ const restBody=r.body.position.clone(),restHead=r.head.rotation.clone(),baseInv=()=>r.root.scale.x?1/r.root.scale.x:1;
+ // Optional externally driven sports pose in normalized avatar-local metres.
+ // Existing dance, volleyball and bowling callers keep the original update API.
+ function driveJoints(p,t=0){const inv=baseInv(),native=q=>new T.Vector3(q.x,q.y,q.z).sub(r.root.position).multiplyScalar(inv);
+  r.body.position.copy(restBody).addScaledVector(p.bodyDelta||new T.Vector3(),inv);if(p.bodyRotation)r.body.quaternion.copy(p.bodyRotation);else r.body.rotation.set(0,0,0);
+  r.head.rotation.copy(restHead);if(r.pony)r.pony.rotation.set(.10,0,0);
+  for(let i=0;i<2;i++){const a=r.arms[i],j=p.arms?.[i];if(!j)continue;const shoulder=vec(a.s*.341,.808,0).applyQuaternion(r.body.quaternion).add(r.body.position),elbow=native(j.elbow),wrist=native(j.wrist);aim(a.sleeve,shoulder,elbow);aim(a.fore,elbow,wrist);a.hand.position.copy(wrist);a.hand.quaternion.copy(a.fore.quaternion)}
+  for(let i=0;i<2;i++){const l=r.legs[i],j=p.legs?.[i];if(!j)continue;const hip=vec(l.s*.17,-.066,0).applyQuaternion(r.body.quaternion).add(r.body.position),knee=native(j.knee),ankle=native(j.ankle);aim(l.thigh,hip,knee);aim(l.calf,knee,ankle);l.shoe.position.copy(ankle);l.shoe.rotation.set(j.pitch||0,l.s*.10,0)}
+  r.root.userData.caiyisuSync?.(p.motion||neutral,t);dirty=true;
+ }
+ let lastFall=false,lastAct=false;return {visual:wrapper,driveJoints,update(p,t){if((p.fall||p.dive)&&!lastFall)cryStart=performance.now();lastFall=!!(p.fall||p.dive);if(p.act>0&&!lastAct&&p.rallyAct==='spike')laughStart=performance.now();lastAct=p.act>0;poseRig(r,p,t);r.root.userData.caiyisuSync?.(p,t);dirty=true},grip(target=new T.Vector3(),side=1){const h=r.arms.find(a=>a.s===side).hand;return h.getWorldPosition(target)},dispose(){r.root.userData.orchidDispose?.();wrapper.removeFromParent()}};
 }
