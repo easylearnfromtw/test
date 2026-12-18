@@ -100,7 +100,7 @@ function continuousShirt(torso,body,arms,spec){
  // Turned hem and neckline: actual connected thickness rather than painted lines.
  for(const [i,sign] of [[0,1],[rings-1,-1]]){
   const edge=Array.from({length:N},(_,j)=>id(i,j)),inner=edge.map(k=>{const p=read(k);p.x*=.953;p.z*=.953;p.y+=sign*.014;return add(p,.79)});
-  connect(edge,inner,i!==0);
+  connect(edge,inner,i===0);
  }
  const g=new T.BufferGeometry(),pos=new T.Float32BufferAttribute(P,3);pos.setUsage(T.DynamicDrawUsage);
  g.setAttribute('position',pos);g.setAttribute('color',new T.Float32BufferAttribute(C,3));g.setIndex(I);
@@ -207,7 +207,13 @@ export function applyPedestrian(rig,id){
  }
  const oldDispose=root.userData.orchidDispose;
  root.userData.orchidDispose=()=>{clothing.dispose();for(const x of skinMeshes)x.dispose();oldDispose?.()};
- root.userData.caiyisuSync=()=>{clothing.update();for(const x of skinMeshes)x.update()};
+ let lastPose='';
+ root.userData.caiyisuSync=()=>{
+  const values=[...body.position.toArray(),...body.quaternion.toArray(),...arms.flatMap(a=>[...a.sleeve.position.toArray(),...a.fore.position.toArray(),...a.hand.position.toArray()])];
+  const key=values.map(v=>Math.round(v*10000)).join(',');
+  if(key===lastPose)return;lastPose=key;
+  clothing.update();for(const x of skinMeshes)x.update();
+ };
  root.userData.caiyisuSync();
  root.userData.orchidOutfit=id;root.userData.orchidFamily='ORCHID 路人甲家族';return true;
 }
