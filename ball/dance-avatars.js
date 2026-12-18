@@ -972,6 +972,7 @@ function tailoredDancer({torso,head,arms,legs,actorSide,makeTexture,baseballTeam
  function aceSuit(){
   const front=shell(coat,suit,[[.67,.02,.02],[.70,.54,.39],[.76,.61,.42],[1.1,.86,.55],[1.54,1.1,.66],[2,1.25,.685],[2.32,1.31,.625],[2.49,1.26,.57],[2.62,1.04,.46],[2.72,.63,.32],[2.75,.01,.01]],72,52,
    (a,y)=>.91+.08*cos(a)-.26*bell((y-2.52)/.13));
+  if(baseballTeam===0||baseballTeam===1){seam(coat,white,front,[[0,2.57],[0,1.72],[0,.76]],.019,.009);for(const y of [2.35,2.08,1.81,1.54,1.27,.99])button(coat,.035,y,front(.035,y)+.025,.033);return;}
   oval(coat,skin,0,.714,0,.518,.132,.352);
   const lapel=0x3d456c;
   for(const s of sides){
@@ -1001,6 +1002,7 @@ function tailoredDancer({torso,head,arms,legs,actorSide,makeTexture,baseballTeam
   const dark=0x35272b;
   const front=shell(coat,suit,[[1.09,.01,.01],[1.105,.425,.285],[1.14,.447,.302],[1.4,.414,.289],[1.61,.411,.301],[1.9,.47,.302],[2,.407,.26],[2.09,.23,.18],[2.115,.015,.015]],56,48,
    (a,y)=>.96-.31*bell((y-2.05)/.13)-.12*bell((abs(sin(a))-.9)/.1));
+  if(baseballTeam===0||baseballTeam===1){oval(coat,skin,0,2.14,0,.158,.189,.155);seam(coat,white,front,[[0,2.07],[0,1.60],[0,1.14]],.012,.009);for(const y of [1.98,1.79,1.60,1.41,1.22])button(coat,.022,y,front(.022,y)+.021,.018);return;}
   oval(coat,ink,0,1.108,0,.372,.223,.246);
   oval(coat,skin,0,2.14,0,.158,.189,.155);
   for(const s of sides){
