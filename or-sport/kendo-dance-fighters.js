@@ -1,4 +1,4 @@
-import {applyCaiyisu} from './caiyisu-model.js?v=7';
+import {applyCaiyisu} from './caiyisu-model.js?v=8';
 import * as T from 'three'
 const V=(...args)=>new T.Vector3(...args),up=V(0,1,0)
 const vec=(x,y,z=0)=>V(x,y,z)
