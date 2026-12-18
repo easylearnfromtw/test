@@ -21,7 +21,7 @@ import {meterPlacement,contours} from './engine/glass-hud.js?v=124';
 import {playableHeight,undulation} from './engine/rolling-terrain.js?v=125';
 let meterMode='idle',meterCursor=0,meterLocked=0,meterDir=1,arcPointer=null,lastMeterLimit=1,mapContour=false;
 let golferDetail=null,coastRockPlacements=[];
-import {createRealism} from './engine/realism.js?v=166';
+import {createRealism} from './engine/realism.js?v=168';
 import {createTreeField,terrainWind} from './engine/golf-environment.js?v=136';
 import {createImpacts} from './engine/golf-impacts.js?v=136';
 import {createGolfAudio} from './engine/golf-audio.js?v=140';
