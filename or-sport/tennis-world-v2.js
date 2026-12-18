@@ -48,7 +48,7 @@ const {MODES,styles,clamp,createGame,press,release,step,stats,strike,canHit,char
  function stats(s){return 'YOU '+s.score+' : '+s.enemy+' AI · '+s.rally+' 拍 · 搶七'}
  return {MODES,styles,clamp,createGame,press,release,step,stats,strike,canHit,chargeShot,shotSector};
 })();
-const $=id=>document.getElementById(id),mode=Object.hasOwn(MODES,new URLSearchParams(location.search).get('sport'))?new URLSearchParams(location.search).get('sport'):'football',config=MODES[mode];let s=createGame(mode),running=false,paused=false,held={},last=0,scene,camera,renderer,actor,enemy,ballObj,reticle,animal,float,rodObj,gates=[],stones=[],bat,net,goalie,fishObj,playerRacket,aiRacket,ballShadow,landingMark,playerRing,enemyRing,lastContact=0,tennisVenue=null;
+const $=id=>document.getElementById(id),mode='tennis',config=MODES[mode];let s=createGame(mode),running=false,paused=false,held={},last=0,scene,camera,renderer,actor,enemy,ballObj,reticle,animal,float,rodObj,gates=[],stones=[],bat,net,goalie,fishObj,playerRacket,aiRacket,ballShadow,landingMark,playerRing,enemyRing,lastContact=0,tennisVenue=null;
 $('name').textContent=config.name;$('en').textContent=config.en;$('title').textContent=config.name;$('description').textContent=config.help;
 const mat=(c,r=.72,m=0)=>new T.MeshStandardMaterial({color:c,roughness:r,metalness:m}),white=mat(0xf5f4e9),dark=mat(0x263e4d),blue=mat(0x489ed1),red=mat(0xd9635e),green=mat(0x78ab66),grass=mat(0x669453),wood=mat(0xbc9465),sand=mat(0xcbb18a),ice=mat(0xc1e1e9,.23),water=mat(0x519db1,.24,.22),silver=mat(0xa6b7c3,.38,.35),gold=mat(0xe4b75e),skin=mat(0xd7a884),line=mat(0xffffff),ink=new T.LineBasicMaterial({color:0x243c47,transparent:true,opacity:.35});
 const boxG=new T.BoxGeometry(1,1,1),sphereG=new T.SphereGeometry(1,24,16),cylG=new T.CylinderGeometry(1,1,1,16);const V=(x,y,z)=>new T.Vector3(x,y,z);
@@ -97,28 +97,11 @@ function updateJoystick(e){const r=joy.getBoundingClientRect(),radius=r.width*.3
 joy.addEventListener('pointerdown',e=>{if(!running||joyId!==null)return;e.preventDefault();e.stopPropagation();joyId=e.pointerId;joy.setPointerCapture(e.pointerId);updateJoystick(e)});
 joy.addEventListener('pointermove',e=>{if(e.pointerId===joyId){e.preventDefault();updateJoystick(e)}});
 for(const type of ['pointerup','pointercancel','lostpointercapture'])joy.addEventListener(type,e=>{if(e.pointerId===joyId)resetJoystick()});
-const wheel=document.createElement('div');wheel.id='tennisWheel';$('world').append(wheel);controls.hidden=true;
-const action=document.createElement('button');action.id='tennisSwing';action.type='button';action.setAttribute('aria-label','發球或揮拍，按住拖向外圈選擇球路');wheel.append(action);
-// Native HTML/CSS wheel: five persistent 72-degree sectors, no SVG/canvas.
-const zones=[['top','上旋','高反彈','#a0e5bc'],['flat','平擊','快速球','#a5d6ff'],['slice','切球','低反彈','#ffe0a0'],['drop','短球','近網','#ffc1c8'],['lob','高吊','高弧線','#dccbff']],parts={},labels={};
-wheel.style.cssText='position:fixed;z-index:10;display:block;visibility:visible;opacity:1;right:max(12px,env(safe-area-inset-right));bottom:calc(12px + env(safe-area-inset-bottom));touch-action:none;pointer-events:auto';
-const sectorRing=document.createElement('div');sectorRing.className='tennisSectorRing';wheel.prepend(sectorRing);
-const stops=[];zones.forEach(([id,name,effect,color],i)=>{const from=i*72;stops.push('#172b38 '+from+'deg '+(from+1.5)+'deg',color+' '+(from+1.5)+'deg '+(from+70.5)+'deg','#172b38 '+(from+70.5)+'deg '+(from+72)+'deg');const a=(-90+i*72)*Math.PI/180,tag=document.createElement('div');tag.className='tennisZoneLabel';tag.dataset.shot=id;tag.style.left=(50+36*Math.cos(a))+'%';tag.style.top=(50+36*Math.sin(a))+'%';tag.innerHTML='<b>'+name+'</b><small>'+effect+'</small>';wheel.append(tag);labels[id]=tag;parts[id]=tag});
-sectorRing.style.background='conic-gradient(from -36deg,'+stops.join(',')+')';
-const selection=document.createElement('div');selection.className='tennisSectorSelection';sectorRing.append(selection);
-const swingStyle=document.createElement('style');swingStyle.textContent=`
-#controls.tennisActions{display:none!important}
-#tennisWheel{--wheel-size:clamp(190px,51vw,224px);position:fixed!important;z-index:10!important;width:var(--wheel-size)!important;height:var(--wheel-size)!important;border-radius:50%;touch-action:none;user-select:none;-webkit-user-select:none;isolation:isolate}
-#world #overlay:not([hidden])~#tennisWheel{display:none!important}
-#tennisWheel .tennisSectorRing{position:absolute;inset:0;border:3px solid #fff;border-radius:50%;box-shadow:0 5px 20px #0616209c;overflow:hidden;pointer-events:none;background-color:#a5d6ff}
-#tennisWheel .tennisSectorSelection{position:absolute;inset:0;border-radius:50%;display:none;pointer-events:none}
-#tennisWheel .tennisZoneLabel{position:absolute;z-index:2;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center;white-space:nowrap;pointer-events:none;color:#102331;font:900 15px/1.05 system-ui}
-#tennisWheel .tennisZoneLabel small{font:800 10px/1.05 system-ui;letter-spacing:0;color:#173746}
-#tennisWheel .tennisZoneLabel.selected{transform:translate(-50%,-50%) scale(1.12);text-shadow:0 0 4px #fff;color:#000}
-#tennisWheel #tennisSwing{position:absolute!important;z-index:3;left:50%;top:50%;transform:translate(-50%,-50%);display:grid;place-items:center;align-content:center;gap:3px;width:44%;height:44%;min-width:0;min-height:0;border-radius:50%;padding:4px;background:#183746;color:#fff;border:3px solid #f4fffc;box-shadow:0 3px 12px #10263088;font:850 18px system-ui;pointer-events:auto}
-#tennisWheel #tennisSwing small{font:700 10px system-ui;letter-spacing:0;color:#d7e9ee}#tennisWheel #tennisSwing.active{background:#c9e9ac;color:#16343d}#tennisWheel #tennisSwing.active small{color:#16343d}
-@media(max-height:480px){#tennisWheel{--wheel-size:clamp(170px,25vw,204px);bottom:calc(env(safe-area-inset-bottom) + 7px)!important}#tennisWheel .tennisZoneLabel{font-size:13px}#tennisWheel .tennisZoneLabel small{font-size:9px}}
-`;document.head.append(swingStyle);
+// Bind to the pre-rendered tennis page controls; retain compatibility with the shared preview route.
+const wheel=$('tennisWheel'),action=$('tennisSwing'),selection=$('tennisSectorSelection');
+const zones=[['top','上旋','高反彈'],['flat','平擊','快速球'],['slice','切球','低反彈'],['drop','短球','近網'],['lob','高吊','高弧線']];
+const parts=Object.fromEntries(zones.map(([id])=>[id,wheel.querySelector('[data-shot="'+id+'"]')]));
+controls.hidden=true;controls.style.display='none';
 let uiKey='',actionPointer=null;
 function updateButtons(){const serve=s.server===1&&(s.phase==='ready'||s.phase==='serveToss'||s.phase==='fault'),wait=s.phase==='point'||s.phase==='fault'||s.server===1&&s.phase==='serveToss',q=chargeShot(s.chargeTime||0,s.sector,serve),label=serve?(s.phase==='ready'?'發球':s.phase==='fault'?'第二發':'發球中'):'揮拍',sub=s.charging?q.label:wait?'請準備':'短按／滑選',key=[label,sub,wait,s.charging,s.sector].join('/');if(uiKey===key)return;uiKey=key;action.innerHTML='<b>'+label+'</b><small>'+sub+'</small>';action.disabled=wait;wheel.style.opacity='1';action.classList.toggle('active',!!s.charging);for(const [id,g] of Object.entries(parts))g.classList.toggle('selected',s.charging&&s.sector===id);const idx=zones.findIndex(z=>z[0]===s.sector);selection.style.display=s.charging&&idx>=0?'block':'none';if(idx>=0)selection.style.background='conic-gradient(from '+(-36+idx*72)+'deg,#ffffff99 0deg 72deg,transparent 72deg 360deg)'}
 function chooseSector(e){const r=wheel.getBoundingClientRect();s.sector=shotSector((e.clientX-r.left-r.width/2)/(r.width/2),(e.clientY-r.top-r.height/2)/(r.height/2));updateButtons()}
