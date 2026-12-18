@@ -23,7 +23,7 @@ const {MODES,styles,clamp,createGame,press,release,step,stats,strike,canHit,char
  function press(s,key){if(key!=='action'||s.done)return;if(s.phase==='ready'&&s.server===1){startServe(s);return}if((s.phase==='incoming'||s.phase==='outgoing'||s.server===-1&&(s.phase==='ready'||s.phase==='serveToss'))&&!s.charging){s.charging=true;s.chargeTime=0;s.power=0}}
  function release(s,key){if(key==='action'&&s.charging){const q=chargeShot(s.chargeTime);s.charging=false;s.chargeTime=0;s.power=0;if(s.phase==='incoming')strike(s,q.kind,s.aim,q.power)}}
  function move(x,z,tx,tz,v,dt){const dx=tx-x,dz=tz-z,d=Math.hypot(dx,dz);if(d<.001)return[x,z];const k=Math.min(1,v*dt/d);return[x+dx*k,z+dz*k]}
- function movePlayer(s,dt,held){let x=(held.joyX||0)+(held.right?1:0)-(held.left?1:0),z=(held.joyY||0)+(held.down?1:0)-(held.up?1:0);const len=Math.hypot(x,z);if(len>1){x/=len;z/=len}const speed=8.9*(s.charging?.30:1);s.x=clamp(s.x+x*speed*dt,-5.5,5.5);s.z=clamp(s.z+z*speed*dt,1,12.2)}
+ function movePlayer(s,dt,held){let x=(held.joyX||0)+(held.right?1:0)-(held.left?1:0),z=(held.joyY||0)+(held.down?1:0)-(held.up?1:0);const len=Math.hypot(x,z);if(len>1e-6){x/=len;z/=len}else{x=0;z=0}const speed=6.5*(s.charging?.30:1);s.x=clamp(s.x+x*speed*dt,-5.5,5.5);s.z=clamp(s.z+z*speed*dt,1,12.2)}
  function step(s,dt,held={}){
  if(s.done)return;s.t+=dt;s.age+=dt;s.swing=Math.max(0,s.swing-dt);s.aiSwing=Math.max(0,s.aiSwing-dt);if(s.charging){s.chargeTime=Math.min(1.5,s.chargeTime+dt);s.power=clamp(s.chargeTime/1.05,0,1)}
  if(s.phase==='point'||s.phase==='fault'){if(s.age>1.15)prepare(s,s.phase==='fault');return}
