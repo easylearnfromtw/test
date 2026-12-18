@@ -127,7 +127,7 @@ function duduMan({torso,head,legs,arms,actorSide=0},egg){
     const dir=upper.clone().multiplyScalar(.65).addScaledVector(lower,.35).normalize(),lift=smooth((dir.y+.24)/.8);
     dir.lerp(v(s*.31,-.79,.56),.65*(1-lift)).normalize();
     const elbow=shoulder.clone().addScaledVector(dir,.39);
-    const hand=elbow.clone().addScaledVector(dir.clone().lerp(lower,.26).normalize(),.38);
+    const hand=root.userData.golfGrip?local(a.hand.position):elbow.clone().addScaledVector(dir.clone().lerp(lower,.26).normalize(),.38);
     sweep(l,A,shoulder.clone().addScaledVector(dir,.14),elbow,hand,[.31,.31,.255,.23,.20],[.29,.30,.26,.235,.20]);
    }else{
     // The ankle and foot remain part of the same mesh, even on high kicks.
@@ -467,7 +467,7 @@ function milkfrog({torso,head,legs,arms,actorSide=0},egg,theme=null){
    if(kind==='arm'){
     const h=toLocal(rig.hand.position),e=toLocal(rig.fore.position);
     const angle=clamp(Math.atan2(h.z/depth,Math.max(.18,s*h.x))*.75+Math.atan2(e.z/depth,Math.max(.18,s*e.x))*.25,-.20,.62);
-    return armPath(s,angle,clamp(h.y*.78+e.y*.22-.10,-.54,.04));
+    const path=armPath(s,angle,clamp(h.y*.78+e.y*.22-.10,-.54,.04));if(root.userData.golfGrip){const end=h.clone();for(let j=1;j<path.length;j++)path[j].lerp(end,Math.pow(j/(path.length-1),2));}return path;
    }
    const ankle=toLocal(rig.shoe.position),knee=toLocal(rig.calf.position);
    ankle.x=s*clamp(s*ankle.x,.30,1.12);ankle.y=clamp(ankle.y,-1.67,-.66);ankle.z=clamp(ankle.z,-.45,.60);
@@ -669,7 +669,7 @@ function bananaCat({torso,head,legs,arms,makeTexture,actorSide=0},egg){
    if(l.kind==='arm'){
     const h=local(l.rig.hand.position);
     const u=clamp((h.y+.15)*.15,-.10,.10),out=clamp(Math.abs(h.x)*.045,0,.07),z=clamp(h.z*.15,-.09,.12);
-    const a=v(.17+s*.33,-.30,.018),end=v(.17+s*(.57+out),-.55+u,.08+z);
+    const a=v(.17+s*.33,-.30,.018),end=root.userData.golfGrip?h.clone():v(.17+s*(.57+out),-.55+u,.08+z);
     sweep(l.arm,[a,v(.17+s*.45,-.32,.035),end.clone().add(v(-s*.075,.065,-.015)),end],pawRadius,pawDepth);
    }else{
     const a=v(.20+s*.155,-.69,.015);
@@ -838,7 +838,7 @@ function xuWeiniSculpt({torso,head,legs,arms,actorSide=0},egg){
   body.position.y=Math.max(.055-bottom,Math.min(body.position.y,ideal));
   inv.copy(body.quaternion).invert();const local=p=>p.clone().sub(body.position).applyQuaternion(inv);
   for(const {kind,rig,o,sleeve} of limbs){const s=rig.s;
-   if(kind==='arm'){const raw=local(rig.hand.position),el=local(rig.fore.position),a=v(s*.305,.575,.035),end=v(s*clamp(.78+Math.abs(raw.x)*.22,.80,1.12),clamp(raw.y*.69-.61,-.88,.66),clamp(raw.z*.54,-.27,.48)),b=v(s*.69,clamp(.32+el.y*.19,.08,.60),clamp(el.z*.24,-.14,.28));const path=[a,b,end.clone().add(v(s*.045,.27,-.025)),end];sweep(o,kind,path);sweep(sleeve,kind,path,true)}
+   if(kind==='arm'){const raw=local(rig.hand.position),el=local(rig.fore.position),a=v(s*.305,.575,.035),end=root.userData.golfGrip?raw.clone():v(s*clamp(.78+Math.abs(raw.x)*.22,.80,1.12),clamp(raw.y*.69-.61,-.88,.66),clamp(raw.z*.54,-.27,.48)),b=v(s*.69,clamp(.32+el.y*.19,.08,.60),clamp(el.z*.24,-.14,.28));const path=[a,b,end.clone().add(v(s*.045,.27,-.025)),end];sweep(o,kind,path);sweep(sleeve,kind,path,true)}
    else{if(Math.abs(body.rotation.z)<.66&&body.position.y>.93){plantedLeg(o,rig,s);continue}o.userData.wound=false;const a=v(s*.285,-.46,.02),raw=local(rig.shoe.position),k=local(rig.calf.position),p=v(s*clamp(Math.abs(raw.x)*.64,.30,.79),clamp(raw.y,-1.41,-.66),clamp(raw.z,-.28,.56));world.copy(p).applyQuaternion(body.quaternion).add(body.position);if(world.y<.16){world.y=.16;p.copy(world.sub(body.position).applyQuaternion(inv))}const b=v(s*clamp(Math.abs(k.x)*.55,.30,.64),clamp(k.y,-1.13,-.66),clamp(k.z*.35,-.15,.27)),toe=p.clone().add(v(s*.025,-.045,.235));sweep(o,kind,[a,b,p.clone().add(v(0,.045,-.10)),toe])}
   }
   return update.call(this,force)
@@ -1628,9 +1628,9 @@ function tailoredDancer({torso,head,arms,legs,actorSide,makeTexture},egg,id){
     lower.lerp(V(-.635*s,-.43,.62),.88*relaxed).normalize()
    }
    const elbow=shoulder.clone().addScaledVector(upper,ace?.49:bron?.392:.397);
-   const wrist=elbow.clone().addScaledVector(lower,ace?.444:bron?.343:.357);
+   const wrist=root.userData.golfGrip?arm.hand.position.clone():elbow.clone().addScaledVector(lower,ace?.444:bron?.343:.357);
    align(sleeve,shoulder,elbow);align(forearm,elbow,wrist);
-   hand.position.copy(wrist);hand.quaternion.copy(forearm.quaternion);
+   hand.position.copy(wrist);hand.quaternion.copy(root.userData.golfGrip?arm.hand.quaternion:forearm.quaternion);
    const hip=project(s*(ace?.247:bron?.304:.185),ace?.701:bron?.81:1.114,0);
    const foot=leg.shoe.position.clone();
    foot.x=mix(foot.x,body.position.x,ace?.411:bron?.26:.385);
