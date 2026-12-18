@@ -1,10 +1,11 @@
 import * as T from 'three';
 import {getSelected,roster,opponents} from './character-registry.js?v=pedestrian-1';
+import {createDanceAvatar} from '../ball/dance-avatars.js?v=pedestrian-2';
 import {previewEnabled,previewRender,previewError} from './scene-preview-v11.js?v=11';
 const $=id=>document.getElementById(id),clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
 const L=52.5,W=34,G=3.66,R=.32,HALF=150,teams=[0x1678d9,0xd83d44],scene=new T.Scene(),camera=new T.PerspectiveCamera(50,1,.1,350);
 scene.background=new T.Color(0xa4c9e2);scene.fog=new T.Fog(0xa4c9e2,125,260);
-const renderer=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.65));renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;renderer.outputColorSpace=T.SRGBColorSpace;$('world').prepend(renderer.domElement);
+const renderer=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5));renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;renderer.outputColorSpace=T.SRGBColorSpace;$('world').prepend(renderer.domElement);
 scene.add(new T.HemisphereLight(0xe4f4ff,0x61754b,2.1));const sun=new T.DirectionalLight(0xfff5e4,2.2);sun.position.set(-30,65,28);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);Object.assign(sun.shadow.camera,{left:-65,right:65,top:55,bottom:-55,far:150});sun.shadow.bias=-.0004;scene.add(sun);
 const mat=c=>new T.MeshStandardMaterial({color:c,roughness:.82}),white=mat(0xf7f6ed),black=mat(0x20272c),concrete=mat(0x94a5b0),grass=[mat(0x54894a),mat(0x5d954f)],skin=[mat(0xd7a17c),mat(0xb77e59),mat(0xf0c3a2)],kits=teams.map(mat),shorts=teams.map(c=>mat(new T.Color(c).multiplyScalar(.55))),shoe=mat(0x1c2530),boxGeo=new T.BoxGeometry(1,1,1),sphereGeo=new T.SphereGeometry(1,16,12),cylGeo=new T.CylinderGeometry(1,1,1,10);
 function mesh(g,m,p,x,y,z,sx=1,sy=1,sz=1,shadow=false){const o=new T.Mesh(g,m);o.position.set(x,y,z);o.scale.set(sx,sy,sz);o.castShadow=shadow;o.receiveShadow=true;p.add(o);return o}
@@ -25,10 +26,33 @@ for(const s of [-1,1]){for(let i=0;i<7;i++){box(scene,stands[i%3],0,.35+i*.54,s*
 const adCanvas=document.createElement('canvas');adCanvas.width=1024;adCanvas.height=128;const ac=adCanvas.getContext('2d');ac.fillStyle='#11191e';ac.fillRect(0,0,1024,128);ac.fillStyle='#ffffff';ac.font='bold 76px system-ui';ac.textAlign='center';ac.fillText('ORCHID  /  OR-SPORT',512,88);const tex=new T.CanvasTexture(adCanvas);tex.colorSpace=T.SRGBColorSpace;const adMat=new T.MeshBasicMaterial({map:tex});for(let i=0;i<6;i++){box(scene,adMat,-50+i*20,1,-36.5,19.5,1.7,.25);box(scene,adMat,-50+i*20,1,36.5,19.5,1.7,.25)}
 const crowdGeo=new T.SphereGeometry(.23,6,4),dummy=new T.Object3D();for(let s of [-1,1])for(let c=0;c<3;c++){const crowd=new T.InstancedMesh(crowdGeo,stands[c],350);for(let i=0;i<350;i++){let row=i%7;dummy.position.set(-59+((i*17+c*5)%119),.95+row*.54,s*(38+row*1.6));dummy.scale.set(1,1.4,1);dummy.updateMatrix();crowd.setMatrixAt(i,dummy.matrix)}scene.add(crowd)}
 const selectedId=getSelected(),ids=opponents(selectedId),formation=[[-49,0],[-31,-23],[-34,-8],[-34,8],[-31,23],[-13,-22],[-16,0],[-13,22],[7,-21],[12,0],[7,21]],players=[];
-function person(team,i,id){const root=new T.Group();scene.add(root);const body=box(root,kits[team],0,1.28,0,.62,.68,.36,true);const head=mesh(sphereGeo,skin[i%3],root,0,1.86,0,.245,.28,.245,true);mesh(sphereGeo,black,root,0,2,0,.25,.16,.25);box(root,shorts[team],0,.87,0,.55,.3,.35,true);let legs=[],arms=[];for(const s of [-1,1]){let leg=new T.Group();leg.position.set(s*.16,.77,0);root.add(leg);box(leg,skin[i%3],0,-.21,0,.21,.45,.22,true);box(leg,kits[team],0,-.49,0,.22,.22,.23);box(leg,shoe,0,-.65,.065,.23,.12,.37);legs.push(leg);let arm=new T.Group();arm.position.set(s*.4,1.51,0);root.add(arm);box(arm,kits[team],0,-.1,0,.22,.27,.24);box(arm,skin[i%3],0,-.34,0,.17,.32,.19);arms.push(arm)}let avatar=null;
-const marker=new T.Mesh(new T.TorusGeometry(.53,.055,6,24),new T.MeshBasicMaterial({color:team?0xff7070:0x64baff}));marker.rotation.x=-Math.PI/2;marker.position.y=.05;root.add(marker);
-const p={team,i,id,root,legs,arms,avatar,x:0,z:0,vx:0,vz:0,facing:team? -Math.PI/2:Math.PI/2,phase:i*.7,kick:0};players.push(p);return p}
-for(let team=0;team<2;team++)for(let i=0;i<11;i++)person(team,i,team===0&&i===9?selectedId:ids[(team*11+i)%ids.length]);
+// All 22 footballers use the same ORCHID character factory as the character center.
+const familyIds=new Set(roster.filter(x=>x.family==='ORCHID 路人甲家族').map(x=>x.id));
+const kitMain=teams.map(x=>new T.Color(x)),kitDark=teams.map(x=>new T.Color(x).multiplyScalar(.46)),kitTrim=new T.Color(0xf3f7ff);
+const kitMaterials=new Map();
+function familyKit(avatar,team){avatar.visual.traverse(n=>{
+ if(!n.isMesh)return;
+ const name=n.name||'';
+ const shirt=/continuous shirt/i.test(name),bottom=/shorts waistband|individual shorts leg|a-line skirt|skirt hem/i.test(name),sock=/sock cuff/i.test(name),collar=/collar|placket/i.test(name);
+ if(!shirt&&!bottom&&!sock&&!collar)return;
+ const color=shirt||sock?kitMain[team]:bottom?kitDark[team]:kitTrim;
+ if(shirt&&n.geometry.attributes.color){n.geometry=n.geometry.clone();const a=n.geometry.attributes.color;for(let i=0;i<a.count;i++)a.setXYZ(i,color.r,color.g,color.b);a.needsUpdate=true}
+ else {const key=team+':'+(bottom?'bottom':sock?'sock':'trim');if(!kitMaterials.has(key)){const m=n.material.clone();m.color.copy(color);kitMaterials.set(key,m)}n.material=kitMaterials.get(key)}
+})}
+const glowCanvas=document.createElement('canvas');glowCanvas.width=glowCanvas.height=128;const gc=glowCanvas.getContext('2d'),gg=gc.createRadialGradient(64,64,6,64,64,63);gg.addColorStop(0,'rgba(255,255,255,.70)');gg.addColorStop(.38,'rgba(255,255,255,.44)');gg.addColorStop(.70,'rgba(255,255,255,.17)');gg.addColorStop(1,'rgba(255,255,255,0)');gc.fillStyle=gg;gc.fillRect(0,0,128,128);
+const glowTex=new T.CanvasTexture(glowCanvas),glowGeo=new T.PlaneGeometry(2.15,2.15),ringGeo=new T.RingGeometry(.53,.67,36),lightColors=[0x42b4ff,0xff454f];
+const ringMats=lightColors.map(color=>new T.MeshBasicMaterial({color,transparent:true,opacity:.89,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,side:T.DoubleSide}));
+function person(team,i,id){const root=new T.Group();scene.add(root);
+ let avatar;
+ try{avatar=createDanceAvatar(id,{baseballTeam:team,number:i+1});if(familyIds.has(id))familyKit(avatar,team)}catch(e){console.error('ORCHID football avatar fallback',id,e);avatar=createDanceAvatar('default',{baseballTeam:team,number:i+1});id='default'}
+ root.add(avatar.visual);
+ avatar.visual.traverse(n=>{if(n.isMesh){n.castShadow=false;n.receiveShadow=false}});
+ // Soft emissive ground decal and solid team ring; no expensive point lights.
+ const glow=new T.Mesh(glowGeo,new T.MeshBasicMaterial({map:glowTex,color:lightColors[team],transparent:true,opacity:.80,depthWrite:false,blending:T.AdditiveBlending,polygonOffset:true,polygonOffsetFactor:-3}));glow.rotation.x=-Math.PI/2;glow.position.y=.042;root.add(glow);
+ const marker=new T.Mesh(ringGeo,ringMats[team]);marker.rotation.x=-Math.PI/2;marker.position.y=.048;root.add(marker);
+ const p={team,i,id,root,avatar,glow,marker,x:0,z:0,vx:0,vz:0,facing:team?-Math.PI/2:Math.PI/2,phase:i*.7,kick:0,lastPose:-10,wasKicking:false};players.push(p);return p}
+let nextId=0;
+for(let team=0;team<2;team++)for(let i=0;i<11;i++)person(team,i,team===0&&i===9?selectedId:ids[nextId++%ids.length]);
 const ballMesh=new T.Group();scene.add(ballMesh);mesh(sphereGeo,white,ballMesh,0,0,0,R,R,R,true);for(let i=0;i<12;i++){let a=i*2.39996,y=1-2*(i+.5)/12,q=Math.sqrt(1-y*y),patch=new T.Mesh(new T.CircleGeometry(.105,5),black);patch.position.set(Math.cos(a)*q*(R-.006),y*(R-.006),Math.sin(a)*q*(R-.006));patch.quaternion.setFromUnitVectors(new T.Vector3(0,0,1),patch.position.clone().normalize());ballMesh.add(patch)}
 const arrow=new T.Mesh(new T.ConeGeometry(.26,.52,8),new T.MeshBasicMaterial({color:0xffe06c}));arrow.rotation.z=Math.PI;scene.add(arrow);
 let ball={x:0,z:0,y:R,vx:0,vz:0,vy:0,owner:null,lastTeam:0,lock:0},active=players[9],score=[0,0],half=0,elapsed=0,state='menu',wait=0,clock=0,phase='kickoff',restart=null,shotStart=null,joy={x:0,z:0},sprint=false,pressing=false,last=performance.now(),message='',messageTime=0,aiTime=0,recorded=false,pausedFrom='play';
@@ -87,10 +111,18 @@ function clearInput(){resetJoy();sprint=pressing=false;shotStart=null;for(const 
 addEventListener('blur',clearInput);document.addEventListener('visibilitychange',()=>{if(document.hidden){clearInput();if(state==='play')pause()}});
 function pause(){if(state==='play'){pausedFrom=state;state='pause';showOverlay('比賽暫停','目前比分 '+score.join(' : '),'繼續比賽')}}$('pause').onclick=pause;
 $('start').onclick=()=>{if(state==='pause')state=pausedFrom;else if(state==='half'){half=1;elapsed=0;kickoff(1);state='play'}else{half=0;elapsed=0;score=[0,0];recorded=false;kickoff(0);state='play'}$('overlay').hidden=true;last=performance.now()};
-function render(dt){for(const p of players){p.root.position.set(p.x,0,p.z);p.root.rotation.y=p.facing;const speed=Math.hypot(p.vx,p.vz);p.phase+=dt*(speed>0.2?8+speed*.8:0);let swing=Math.sin(p.phase)*Math.min(.75,speed*.11);p.legs[0].rotation.x=swing;p.legs[1].rotation.x=-swing;if(p.kick>0)p.legs[1].rotation.x=-Math.sin(p.kick/.28*Math.PI)*1.1;p.arms[0].rotation.x=-swing*.65;p.arms[1].rotation.x=swing*.65}
+const kickV=(x,y,z)=>new T.Vector3(x,y,z);
+function render(dt){for(const p of players){p.root.position.set(p.x,0,p.z);p.root.rotation.y=p.facing;const speed=Math.hypot(p.vx,p.vz);p.phase+=dt*(speed>.2?8+speed*.8:0);
+ const selected=p===active,close=dist(p,ball)<14,kicking=p.kick>0,now=performance.now()/1000,interval=selected||kicking?0:close?1/24:1/12;
+ p.glow.material.opacity=selected?.98:.73;p.glow.scale.setScalar(selected?1.22:1);p.marker.scale.setScalar(selected?1.16:1);
+ if(now-p.lastPose>=interval||p.wasKicking!==kicking){p.lastPose=now;p.wasKicking=kicking;
+  const motion={motionX:0,motionZ:speed,act:0,jump:0};p.avatar.update(motion,p.phase/1.8);
+  if(kicking&&p.avatar.driveJoints){const u=clamp(1-p.kick/.28,0,1),s=Math.sin(u*Math.PI),z=-.26*Math.cos(u*Math.PI)+.28*s;p.avatar.driveJoints({motion,legs:[{knee:kickV(-.13,.50,.07),ankle:kickV(-.17,.09,-.06)},{knee:kickV(.15,.54,.13+.17*s),ankle:kickV(.18,.10+.27*s,z),pitch:-.35*s}]},p.phase/1.8)}
+ }
+}
 ballMesh.position.set(ball.x,ball.y,ball.z);ballMesh.rotation.z-=ball.vx*dt/R;ballMesh.rotation.x+=ball.vz*dt/R;arrow.position.set(active.x,2.75+Math.sin(clock*5)*.12,active.z);let cx=clamp((active.x*.35+ball.x*.65),-34,34),cz=clamp(ball.z*.25,-8,8);const aspect=innerWidth/Math.max(1,innerHeight),height=aspect<1?54:29;const desired=new T.Vector3(cx,height,cz+(aspect<1?51:38));camera.position.lerp(desired,Math.min(1,dt*4));camera.lookAt(camera.position.x,0,cz-3);
 const gameMin=Math.min(90,half*45+elapsed/HALF*45),mm=Math.floor(gameMin),ss=Math.floor((gameMin-mm)*60);$('stats').textContent='藍 '+score[0]+'  :  '+score[1]+' 紅  |  '+String(mm).padStart(2,'0')+':'+String(ss).padStart(2,'0')+'  '+(half?'下半場':'上半場');$('prompt').textContent=messageTime>0?message:ball.owner?.team===0?'藍隊控球':ball.owner?'防守 · 逼搶或切人':'爭搶球權';let attackMode=ball.owner?.team===0;$('fbPass').textContent=attackMode?'傳球':'逼搶';$('fbShoot').textContent=attackMode?'射門':'搶斷';$('fbSwitch').textContent=attackMode?'直塞':'切人';$('meter').hidden=shotStart===null;$('meter').firstElementChild.style.width=(shotStart===null?0:clamp((performance.now()-shotStart)/950*100,0,100))+'%';
 rc.clearRect(0,0,260,152);rc.strokeStyle='#ffffff90';rc.strokeRect(5,5,250,142);rc.beginPath();rc.moveTo(130,5);rc.lineTo(130,147);rc.stroke();rc.beginPath();rc.arc(130,76,21,0,Math.PI*2);rc.stroke();for(const p of players){rc.fillStyle=p.team?'#ff636b':'#54a9ff';rc.beginPath();rc.arc(130+p.x/L*124,76+p.z/W*70,p===active?5:3,0,Math.PI*2);rc.fill();if(p===active){rc.strokeStyle='#ffe06a';rc.stroke()}}rc.fillStyle='#fff';rc.beginPath();rc.arc(130+ball.x/L*124,76+ball.z/W*70,3.5,0,Math.PI*2);rc.fill();
 previewRender(renderer,scene,camera,'football',{layout:{target:[0,0,0],wide:[0,72,86],close:[-10,29,39],fov:50}})}
-function resize(){renderer.setSize(innerWidth,innerHeight,false);camera.aspect=innerWidth/Math.max(1,innerHeight);camera.updateProjectionMatrix()}addEventListener('resize',resize);resize();camera.position.set(0,35,44);kickoff(0);state='menu';showOverlay('ORCHID 足球','11 對 11 · 上下半場各 2 分 30 秒。左搖桿移動，右側按鍵依攻守自動切換；長按射門蓄力、傳球後切換接球員。全場 AI 對抗。','開始比賽');
+function resize(){renderer.setSize(innerWidth,innerHeight,false);camera.aspect=innerWidth/Math.max(1,innerHeight);camera.updateProjectionMatrix()}addEventListener('resize',resize);resize();camera.position.set(0,35,44);kickoff(0);state='menu';showOverlay('ORCHID 足球','11 對 11 · 上下半場各 2 分 30 秒。左搖桿移動，右側按鍵依攻守自動切換；長按射門蓄力、傳球後切換接球員。全場 ORCHID 角色 AI 對抗，紅藍隊服及同色腳下光圈。','開始比賽');
 function frame(now){let dt=Math.min(.045,Math.max(.001,(now-last)/1000));last=now;if(!previewEnabled)sim(dt);render(dt);requestAnimationFrame(frame)}requestAnimationFrame(frame);
