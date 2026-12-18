@@ -22,7 +22,7 @@ const byId=id=>document.getElementById(id);
 export function createGolfAudio(preview){
   const song=new Audio(),button=byId('musicDisc'),slider=byId('musicVolume');
   song.preload='none';
-  let context,fx,ambience,channel,disc,active=false,playingCourse=null,unlocked=false;
+  let context,fx,ambience,birdVoice,channel,disc,active=false,playingCourse=null,unlocked=false;
   let index=0,loaded=-1,errors=0,pending=false;
   let music=get('orGolfMusic','1')!=='0',effects=get('orGolfEffects','1')!=='0';
   let natural=get('orGolfAmbience','1')!=='0';
@@ -54,6 +54,7 @@ export function createGolfAudio(preview){
     const running=active&&!document.hidden&&!preview&&!!playingCourse;
     fx?.enable(running&&effects);
     ambience?.setEnabled(running&&natural);
+    birdVoice?.enable(running&&natural);
     if(!running||!music||!unlocked||errors>=tracks.length){
       if(!song.paused||pending)song.pause();
       pending=false;
@@ -80,6 +81,7 @@ export function createGolfAudio(preview){
         context=new (window.AudioContext||window.webkitAudioContext)();
         fx=makeEffects(context);
         ambience=createAmbience(context);
+        birdVoice=makeBirdVoice(context);
         const gain=context.createGain(),node=context.createMediaElementSource(song);
         node.connect(gain).connect(context.destination);
         channel=gain;song.volume=1;
@@ -134,7 +136,7 @@ export function createGolfAudio(preview){
   byId('ambientToggle').onclick=()=>{natural=!natural;save('orGolfAmbience',+natural);sync();updateUI()};
   slider.oninput=()=>{save('orGolfMusicVolume',slider.value);level();updateUI()};
   document.addEventListener('visibilitychange',sync);
-  window.addEventListener('pagehide',()=>{song.pause();fx?.enable(false);ambience?.setEnabled(false)});
+  window.addEventListener('pagehide',()=>{song.pause();fx?.enable(false);ambience?.setEnabled(false);birdVoice?.enable(false)});
   window.addEventListener('pageshow',sync);
   function open(onClose){
     unlock();
@@ -152,6 +154,7 @@ export function createGolfAudio(preview){
       ambience?.update({...info,active:active&&natural&&!document.hidden});
       fx?.roll(shot,kind);
     },
+    birdCall(info){if(active&&natural&&!document.hidden&&!preview)birdVoice?.call(info)},
     swing(power){fx?.swing(power)},
     hit(club,power){if(effects)level(true);fx?.hit(club,power)},
     impact(kind,speed){
@@ -237,4 +240,37 @@ function makeEffects(ctx){
       if(hard)sound('triangle',kind==='wood'?370:1440,280,g*.25,.084);
     }
   };
+}
+
+// Original procedural bird calls, mixed into the existing natural-ambience
+// bus. No additional AudioContext, downloads or autoplay requirements.
+function makeBirdVoice(ctx){
+ const bus=ctx.createGain();bus.gain.value=0;bus.connect(ctx.destination);
+ let enabled=false,last=-Infinity;
+ const patterns={
+  tern:[[.00,2900,4200,2600,.12],[.19,3200,3900,2400,.10],[.38,2800,3600,2100,.16]],
+  gull:[[0,1050,1760,920,.30],[.39,1200,1880,1050,.25]],
+  raptor:[[0,1700,2750,1250,.36],[.51,1850,2600,1350,.27]],
+  alpine:[[0,2400,3500,2100,.12],[.17,2800,4000,2600,.10],[.33,2450,3400,1900,.17]],
+  urban:[[0,560,790,460,.20],[.26,620,860,480,.22],[.57,570,740,430,.17]]
+ };
+ return {enable(v){if(v===enabled)return;enabled=v;bus.gain.setTargetAtTime(v?1:0,ctx.currentTime,.04)},call({kind,distance,pan=0,variation=0}){
+  if(!enabled||ctx.state!=='running'||!Number.isFinite(distance)||distance>180||ctx.currentTime-last<1.4)return;
+  last=ctx.currentTime;
+  const output=ctx.createGain(),filter=ctx.createBiquadFilter(),spatial=typeof ctx.createStereoPanner==='function'?ctx.createStereoPanner():null;
+  const vol=.12/(1+(distance/46)**1.45),pitch=1+Math.max(-.09,Math.min(.09,variation));
+  output.gain.value=vol;filter.type='lowpass';filter.frequency.value=Math.max(1700,7500-distance*29);
+  output.connect(filter);if(spatial){spatial.pan.value=Math.max(-.9,Math.min(.9,pan));filter.connect(spatial);spatial.connect(bus)}else filter.connect(bus);
+  const notes=patterns[kind]||patterns.tern;let remaining=notes.length*2;
+  for(const [delay,start,peak,end,duration] of notes){
+   const t=ctx.currentTime+.015+delay;
+   for(const harmonic of [1,2]){
+    const osc=ctx.createOscillator(),env=ctx.createGain();
+    osc.type='sine';osc.frequency.setValueAtTime(start*pitch*harmonic,t);osc.frequency.exponentialRampToValueAtTime(peak*pitch*harmonic,t+duration*.32);osc.frequency.exponentialRampToValueAtTime(end*pitch*harmonic,t+duration);
+    env.gain.setValueAtTime(.0001,t);env.gain.linearRampToValueAtTime(harmonic===1?.66:.13,t+.018);env.gain.exponentialRampToValueAtTime(.0001,t+duration);
+    osc.connect(env);env.connect(output);osc.start(t);osc.stop(t+duration+.015);
+    osc.onended=()=>{osc.disconnect();env.disconnect();if(--remaining===0){output.disconnect();filter.disconnect();spatial?.disconnect()}};
+   }
+  }
+ }};
 }
