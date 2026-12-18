@@ -12,7 +12,7 @@ export const DISTRICT_INFO={
  sky:{title:'SKY PORTAL',tag:'12 GATES',meta:'虛構闖關 · 安全警示',h:27},
  hunting:{title:"WILD RESERVE",tag:"40 SEC",meta:"森林移動目標・40 秒挑戰",h:8},
  football:{title:"PENALTY ARENA",tag:"5 SHOTS",meta:"五次點球・AI 守門員",h:11},
- baseball:{title:"DIAMOND PARK",tag:"10 PITCHES",meta:"十球打擊・時機挑戰",h:12},
+ baseball:{title:"DIAMOND PARK",tag:"9 INNINGS",meta:"九局攻守・完整棒球對戰",h:12},
  fishing:{title:"LAKE CLUB",tag:"3 FISH",meta:"咬餌・張力・收線",h:7},
  skating:{title:"ICE RINK",tag:"12 GATES",meta:"十二道門・計時挑戰",h:10},
  tennis:{title:"TENNIS COURT",tag:"FIRST TO 5",meta:"五分制・AI 回擊",h:13},
