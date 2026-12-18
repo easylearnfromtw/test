@@ -176,6 +176,7 @@ function flyingBody(g,wings,[fur,belly,detail],swallow){
  if(!swallow)for(let k=-2;k<=2;k++)ell(g,k*.065*s,-.01*s,.38*s,.07*s,.035*s,.23*s,fur);
  return {head:[0,.06*s,-.30*s,.15*s],body:[.55*s,.48*s,1.10*s],barY:.71*s};
 }
+const speciesHP={swallow:20,bird:30,chicken:40,sheep:85,deer:100,boar:145,cow:180};
 function animal(x,z,i,type='deer'){
  const g=new T.Group(),legs=[],wings=[];stage.add(g);
  const palette=mat[type],flying=type==='bird'||type==='swallow',flightY=flying?(type==='swallow'?7+rand()*6:4+rand()*5):0;
@@ -189,7 +190,7 @@ function animal(x,z,i,type='deer'){
  hbBack.renderOrder=19;hbFill.renderOrder=20;hbFill.position.z=.004;healthGroup.add(hbBack,hbFill);healthGroup.visible=false;
  const origin=V(x,0,z),heading=rand()*Math.PI*2;
  g.position.set(x,ground(x,z)+flightY,z);
- animals.push({g,legs,target,headTarget,healthGroup,hbFill,bodySize:body,x,z,origin,i,type,flying,flightY,wings,importedPivot:null,mixer:null,actions:null,currentAction:null,modelSource:'procedural',phase:rand()*6.28,hp:100,maxHp:100,hit:0,respawn:0,fleeUntil:0,fleeHeading:heading,fleeTurn:0,heading,healthUntil:0});
+ animals.push({g,legs,target,headTarget,healthGroup,hbFill,bodySize:body,x,z,origin,i,type,flying,flightY,wings,importedPivot:null,mixer:null,actions:null,currentAction:null,modelSource:'procedural',phase:rand()*6.28,hp:speciesHP[type],maxHp:speciesHP[type],hit:0,respawn:0,fleeUntil:0,fleeHeading:heading,fleeTurn:0,heading,healthUntil:0});
 }
 const wildlifeSpec=[{type:'deer',count:26,region:'central',groups:5},{type:'boar',count:18,region:'central',groups:4},{type:'cow',count:14,region:'central',groups:3},{type:'sheep',count:22,region:'alps',groups:4},{type:'chicken',count:20,region:'central',groups:4},{type:'bird',count:22,region:'central',groups:5},{type:'swallow',count:26,region:'coast',groups:5}];
 let animalIndex=0;
@@ -468,8 +469,10 @@ function updateAnimals(dt){
   }
   a.healthGroup.visible=a.hp>0&&a.g.visible&&(clock<a.healthUntil||Math.hypot(nx-player.x,nz-player.z)<35);
   if(a.healthGroup.visible){
-   a.healthGroup.quaternion.copy(camera.quaternion);const fraction=a.hp/a.maxHp;
-   a.hbFill.scale.x=Math.max(.001,fraction);a.hbFill.position.x=-(1-fraction)*.445;
+   a.healthGroup.quaternion.copy(a.g.quaternion).invert().multiply(camera.quaternion);const fraction=clamp(a.hp/a.maxHp,0,1);
+   a.hbFill.scale.x=fraction;a.hbFill.position.x=-(1-fraction)*.445;
+   if(!a.hpLabel){const canvas=document.createElement('canvas');canvas.width=256;canvas.height=64;const texture=new T.CanvasTexture(canvas);const sprite=new T.Sprite(new T.SpriteMaterial({map:texture,depthTest:false,depthWrite:false}));sprite.scale.set(.85,.21,1);sprite.position.y=.18;a.healthGroup.add(sprite);a.hpLabel={canvas,texture,last:''};}
+   const label=a.hp+'/'+a.maxHp;if(a.hpLabel.last!==label){const ctx=a.hpLabel.canvas.getContext('2d');ctx.clearRect(0,0,256,64);ctx.font='bold 42px sans-serif';ctx.textAlign='center';ctx.strokeStyle='#152b31';ctx.lineWidth=6;ctx.strokeText(label,128,46);ctx.fillStyle='#fff';ctx.fillText(label,128,46);a.hpLabel.texture.needsUpdate=true;a.hpLabel.last=label;}
    a.hbFill.material.color.setHex(fraction>.55?0x58e29d:fraction>.25?0xffc76a:0xff6666);
   }
   if(a.importedPivot){/* Existing procedural limbs are detached after GLB substitution. */}
