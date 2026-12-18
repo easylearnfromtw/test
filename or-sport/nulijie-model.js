@@ -1,9 +1,10 @@
 import * as T from 'three';
 // 努力姐 / Nuli Jie: photo-reference-derived micro-Q sport character for OR SPORT shared rig.
-// Blue-and-gray track suit, round spectacles, dark tied-back hair and fuller soft body shape.
+// Repainted blue-gray-white track suit, round spectacles, inherited classic dancer ponytail.
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z);
 const SKIN=0xdfb49e, SKINL=0xf3c6ad, SHADOW=0xb98775, HAIR=0x242125, HAIRL=0x41383e;
-const BLUE=0x2253a0, DEEP=0x1b4082, LIGHT=0xd1d4dc, PIPING=0xf6f7fa, CUFF=0x244b91, GLASSES=0x1e1e23, PANTS=0x25509a, SHOES=0xf0f0eb, SOLE=0xcbd0d4;
+const BLUE=0x244c91, DEEP=0x16366f, LIGHT=0xd9dce2, PIPING=0xf7f8fa, CUFF=0x1c3c7a, GLASSES=0x1e1e23, PANTS=0x213f7e, SHOES=0xf0f0eb, SOLE=0xcbd0d4;
+const SEAM=0x9ba8bf, PANEL_SHADE=0xb9c0cf, ZIPPER=0xc9cdd5;
 const sphere=new T.SphereGeometry(1,36,28), geometries=new Map(), materials=new Map();
 function mat(c){if(!materials.has(c))materials.set(c,new T.MeshStandardMaterial({color:c,roughness:.82,side:T.DoubleSide}));return materials.get(c)}
 function geo(k,make){if(!geometries.has(k))geometries.set(k,make());return geometries.get(k)}
@@ -118,54 +119,80 @@ function hair(head){
  }
 }
 function jacket(torso){
- // The gray/white front is actual curved jacket geometry with per-vertex color, not a flat
- // patch floating above a blue stomach. The back stays blue below the shoulder yoke.
+ // V8 repaint: precise garment-space color blocking, no floating planes for colored
+ // fabric. Front and back yoke are painted directly into one curved jacket surface.
  const rings=[[-.225,.340],[-.186,.370],[-.08,.395],[.10,.421],[.29,.426],[.47,.414],[.63,.393],[.74,.355],[.82,.283],[.91,.157]];
- const g=geo('nuli-track-jacket-surface-v4',()=>{
-  const vertices=[],colors=[],ix=[],steps=96;const blue=new T.Color(BLUE),light=new T.Color(LIGHT);
-  for(let k=0;k<rings.length;k++){const [y,r]=rings[k];
-   for(let j=0;j<=steps;j++){const angle=j/steps*Math.PI*2,waistWave=1+.010*Math.sin(y*19+angle*3),x=Math.sin(angle)*r*waistWave,z=Math.cos(angle)*r*.94*waistWave;
-    // Front gray panel with blue flanks; light gray upper back shoulder yoke.
-    const frontal=Math.cos(angle)>.25&&Math.abs(Math.sin(angle))<.75;
-    const backYoke=y>.61&&Math.cos(angle)<-.10;
-    const isLight=frontal||backYoke;
+ const g=geo('nuli-track-jacket-repaint-v8',()=>{
+  const vertices=[],colors=[],ix=[],steps=128;
+  const navy=new T.Color(BLUE),light=new T.Color(LIGHT),sideTint=new T.Color(DEEP),
+        trim=new T.Color(PIPING),shade=new T.Color(PANEL_SHADE);
+  for(let k=0;k<rings.length;k++){
+   const [y,r]=rings[k];
+   for(let j=0;j<=steps;j++){
+    const angle=j/steps*Math.PI*2,sn=Math.sin(angle),cs=Math.cos(angle);
+    const w=1+.009*Math.sin(y*17+angle*2),x=sn*r*w,z=cs*r*.94*w;
     vertices.push(x,y,z);
-    const c=isLight?light:blue;colors.push(c.r,c.g,c.b);
+    // Broad light-gray chest from collar to hem, narrowing naturally at the waist.
+    const front=cs>.24&&Math.abs(sn)<(.76-.06*Math.max(0,y));
+    const shoulderBack=cs<-.20&&y>.60;
+    const deepSide=Math.abs(sn)>.90&&y>.56;
+    let col=(front||shoulderBack)?light:deepSide?sideTint:navy;
+    // Narrow sewn-in white piping exactly at the blue/gray fabric boundary.
+    const boundary=.76-.06*Math.max(0,y);
+    if(cs>.24&&Math.abs(Math.abs(sn)-boundary)<.018)col=trim;
+    // Satin-like, extremely subtle shading under the arms (not a different panel).
+    else if(front&&y<.02&&Math.abs(sn)>.60)col=shade;
+    colors.push(col.r,col.g,col.b);
     if(k&&j){const n=k*(steps+1)+j;ix.push(n,n-1,n-steps-1,n-1,n-steps-2,n-steps-1)}
    }
   }
-  const result=new T.BufferGeometry();result.setAttribute('position',new T.Float32BufferAttribute(vertices,3));result.setAttribute('color',new T.Float32BufferAttribute(colors,3));result.setIndex(ix);result.computeVertexNormals();return result;
+  const geom=new T.BufferGeometry();
+  geom.setAttribute('position',new T.Float32BufferAttribute(vertices,3));
+  geom.setAttribute('color',new T.Float32BufferAttribute(colors,3));
+  geom.setIndex(ix);geom.computeVertexNormals();return geom;
  });
- const body=new T.Mesh(g,new T.MeshStandardMaterial({vertexColors:true,roughness:.90,side:T.DoubleSide}));body.name='Curved blue white track jacket with integrated panels';body.castShadow=true;torso.add(body);
+ const coat=new T.Mesh(g,new T.MeshStandardMaterial({vertexColors:true,roughness:.93,metalness:0,side:T.DoubleSide}));
+ coat.name='Nuli Jie V8 repainted blue gray jacket';coat.castShadow=true;coat.receiveShadow=true;torso.add(coat);
  lathe(torso,CUFF,[[-.243,.327],[-.215,.360],[-.184,.370]],.95);
- // Tall blue shirt collar, blue folded track jacket collar, and accurately placed zipper.
+ // Dark navy standing collar, folded edge and center zipper.
  lathe(torso,DEEP,[[.768,.234],[.811,.212],[.862,.184],[.923,.133]],.87);
- tube(torso,0x99a5b7,[[-.15,.843,.214],[-.082,.822,.266],[0,.778,.306],[.082,.822,.266],[.15,.843,.214]],.004);
- for(const side of [-1,1]){ 
+ tube(torso,SEAM,[[-.15,.843,.214],[-.082,.822,.266],[0,.778,.306],[.082,.822,.266],[.15,.843,.214]],.003);
+ for(const side of [-1,1]){
   panel(torso,DEEP,[[side*.035,.901],[side*.143,.866],[side*.105,.746],[side*.031,.786]],.307);
-  tube(torso,PIPING,[[side*.007,.771,.368],[side*.007,.50,.424],[side*.007,.21,.420],[side*.007,-.19,.353]],.0033);
+  tube(torso,PIPING,[[side*.008,.771,.369],[side*.008,.50,.426],[side*.008,.21,.421],[side*.008,-.19,.354]],.0025);
  }
- const zip=0xc2c4c9;tube(torso,zip,[[0,.758,.371],[0,.51,.427],[0,.25,.423],[0,-.170,.357]],.0038);
- const pull=box(torso,0xc1c2c4,.010,.57,.407,.017,.050,.013);pull.rotation.z=-.14;
- // Light gray front comes to hem; fabric tension wrinkles laid onto the curved surface.
- for(const side of [-1,1])for(let k=0;k<4;k++){
-  const y=.17-k*.095,z=.390-(k/4)*.022;
-  tube(torso,0xb5b9c5,[[side*.14,y,z],[side*.22,y-.008,z-.016],[side*.295,y+.009,z-.044]],.0016);
+ tube(torso,ZIPPER,[[0,.758,.373],[0,.51,.430],[0,.25,.426],[0,-.170,.359]],.0035);
+ const pull=box(torso,ZIPPER,.010,.57,.409,.014,.043,.012);pull.rotation.z=-.14;
+ // Very shallow textile folds: avoid strong dark scribbles over the new flat colors.
+ for(const side of [-1,1])for(let k=0;k<3;k++){
+  const y=.12-k*.102,z=.392-k*.007;
+  tube(torso,PANEL_SHADE,[[side*.14,y,z],[side*.22,y-.008,z-.015],[side*.295,y+.009,z-.044]],.0012);
  }
- tube(torso,0x9da7bb,[[.153,.665,.369],[.200,.658,.356],[.241,.648,.334]],.002);
 }
 function softTube(root,name,color,radii,pattern=null){
- const sides=32,segs=36,p=new Float32Array((segs+1)*(sides+1)*3),ix=[],g=new T.BufferGeometry();
- const vertexColors=new Float32Array(p.length),base=new T.Color(color),light=new T.Color(LIGHT),stripe=new T.Color(PIPING);
+ const sides=48,segs=48,p=new Float32Array((segs+1)*(sides+1)*3),ix=[],g=new T.BufferGeometry();
+ const vertexColors=new Float32Array(p.length),base=new T.Color(color),light=new T.Color(LIGHT),stripe=new T.Color(PIPING),deep=new T.Color(DEEP),seam=new T.Color(SEAM);
  for(let j=0;j<=segs;j++)for(let i=0;i<=sides;i++){
   const u=j/segs,a=i/sides*Math.PI*2,col=base.clone();
-  if(pattern==='jogger'&&Math.abs(Math.sin(a))>.90&&Math.cos(a)>.05)col.copy(stripe);
+  if(pattern==='jogger'){
+   // Two thin white outer-leg seams, painted into the deforming trousers.
+   const outer=Math.abs(Math.sin(a))>.955&&Math.cos(a)>.12;
+   const inseam=Math.abs(Math.sin(a))>.90&&Math.cos(a)<-.35;
+   if(outer)col.copy(stripe);
+   else if(inseam)col.copy(deep);
+  }
   if(pattern==='track-sleeve'){
    // Reference blue long sleeve: gray upper shoulder area and white angled mid-biceps chevron.
    // The colors follow the dynamic sleeve geometry as the arms move.
-   if(u<.25&&Math.cos(a)>.05)col.copy(light);
-   const diagonal=.37+.094*Math.sin(a);
-   if(Math.abs(u-diagonal)<.065)col.copy(stripe);
+   const front=Math.cos(a)>.1;
+   if(u<.26&&front)col.copy(light);
+   if(u<.07&&front)col.copy(seam);
+   // White diagonal band across the upper sleeve; clean edges on both sides.
+   const diagonal=.35+.087*Math.sin(a);
+   if(Math.abs(u-diagonal)<.049)col.copy(stripe);
+   else if(Math.abs(u-diagonal)<.066)col.copy(deep);
+   // Narrow white cuff edging at the wrist without recoloring the whole arm.
+   if(u>.966)col.copy(stripe);
   }
   const index=(j*(sides+1)+i)*3;vertexColors[index]=col.r;vertexColors[index+1]=col.g;vertexColors[index+2]=col.b;
   if(j&&i){const k=j*(sides+1)+i;ix.push(k,k-1,k-sides-1,k-1,k-sides-2,k-sides-1)}
