@@ -93,12 +93,6 @@ function beautifyFace(head,face,shadow,black){
   strand(head,0xb48777,[[side*.036,-.120,.186],[side*.083,-.143,.180],[side*.132,-.143,.138]],.0027);
   // Natural eye-corner folds and bridge of the glasses.
   strand(head,0xb58d7b,[[side*.128,.022,.173],[side*.149,.010,.150],[side*.155,-.010,.138]],.0026);
-  for(let i=0;i<7;i++){
-   const a=i/6*Math.PI;
-   strand(head,i%3?0x262323:0x383333,[[side*(.015+.095*a/Math.PI),.242+.012*Math.sin(a),.080],
-   [side*(.04+.115*a/Math.PI),.280+.032*Math.sin(a),.038],
-   [side*(.09+.13*a/Math.PI),.245+.02*Math.cos(a),-.022]],.009+(i%2)*.003);
-  }
  }
  // Separate lip geometry adds a readable restrained expression.
  egg(head,0xc18a7f,0,-.118,.181,.054,.010,.016);
@@ -165,6 +159,128 @@ function continuousCloth(root,name,sections=48,sides=24){
  }
  return {surface,update,dispose(){geo.dispose();mat.dispose()}};
 }
+
+/* Reference-matched coiffure: one natural, swept-back hair mass and overlapping
+ * anisotropic tapered locks. The reference has a high irregular crown and a
+ * left-side rising forelock, not two detached spherical side buns. */
+function createCaiyisuHair(head){
+ const hairRoot=group(head);hairRoot.name='Caiyisu realistic swept-back layered hair v4';
+ const baseMat=new T.MeshStandardMaterial({color:0x16171a,roughness:.86,metalness:0,flatShading:false});
+ const rimMat=new T.MeshStandardMaterial({color:0x202025,roughness:.83,metalness:0});
+ const highlightMat=new T.MeshStandardMaterial({color:0x303036,roughness:.83,metalness:0});
+ const S=64,R=36;
+ // Continuous cranial cap. Front hairline sits above the glasses and sweeps
+ // diagonally across the forehead, sides taper into genuine sideburns.
+ const positions=[],uvs=[],indices=[];
+ const rings=[
+  {y:-.075,rx:.149,rz:.134,z:-.046},
+  {y:-.032,rx:.178,rz:.160,z:-.035},
+  {y:.048,rx:.194,rz:.177,z:-.022},
+  {y:.138,rx:.203,rz:.180,z:-.019},
+  {y:.218,rx:.206,rz:.181,z:-.032},
+  {y:.279,rx:.196,rz:.169,z:-.045},
+  {y:.334,rx:.157,rz:.138,z:-.054},
+  {y:.369,rx:.095,rz:.083,z:-.062},
+  {y:.378,rx:.014,rz:.012,z:-.067}
+ ];
+ for(let j=0;j<rings.length;j++){
+  const r=rings[j];
+  for(let i=0;i<=S;i++){
+   const a=i/S*Math.PI*2;
+   const ca=Math.cos(a),sa=Math.sin(a);
+   const front=Math.max(0,ca);
+   // Slight asymmetry and the high pompadour sweeping to the subject's right.
+   const lift=(.012*Math.sin(a*3+.9)+.006*Math.sin(a*7+.4))*(j/8);
+   const side=sa*.011*(j/8);
+   const x=sa*r.rx+side;
+   const y=r.y+lift+.011*Math.max(0,-sa)*Math.pow(j/8,2);
+   const z=ca*r.rz+r.z+.009*front*Math.sin(3*a+.5);
+   positions.push(x,y,z);
+   uvs.push(i/S,j/8);
+   if(j>0&&i>0){
+    const k=j*(S+1)+i;
+    indices.push(k-1,k-(S+1),k,k-1,k-(S+2),k-(S+1));
+   }
+  }
+ }
+ const geo=new T.BufferGeometry();
+ geo.setAttribute('position',new T.Float32BufferAttribute(positions,3));
+ geo.setAttribute('uv',new T.Float32BufferAttribute(uvs,2));
+ geo.setIndex(indices);geo.computeVertexNormals();
+ const cap=new T.Mesh(geo,baseMat);cap.name='Continuous asymmetrical scalp silhouette';hairRoot.add(cap);
+ // Infill behind the ear avoids the detached circular protrusions in rear view.
+ for(const sign of [-1,1]){
+  const side=mesh(hairRoot,new T.SphereGeometry(1,24,16),0x18191c,sign*.160,.088,-.065);
+  side.scale.set(.056,.133,.118);side.rotation.z=sign*.16;
+  const sideburn=mesh(hairRoot,new T.SphereGeometry(1,16,12),0x151518,sign*.164,.012,.004);
+  sideburn.scale.set(.022,.058,.034);sideburn.rotation.z=sign*.1;
+ }
+ // Locks are tapered ribbons following a four-point cubic path; each lock
+ // lies on the hair surface and bends towards the rear instead of forming spikes.
+ function lock(points,width=0.040,thickness=.018,material=baseMat){
+  const divisions=20,vertices=[],normals=[],ids=[],uv=[];
+  const curve=new T.CatmullRomCurve3(points.map(q=>new T.Vector3(...q)),false,'centripetal');
+  const frame=new T.Vector3(),v=new T.Vector3(),t=new T.Vector3(),p=new T.Vector3();
+  const side=new T.Vector3();
+  for(let k=0;k<=divisions;k++){
+   const a=k/divisions;
+   curve.getPoint(a,p);curve.getTangent(Math.min(.9999,Math.max(.0001,a)),t);
+   side.set(t.z,0,-t.x);
+   if(side.lengthSq()<.005)side.set(1,0,0);
+   side.normalize();
+   const w=width*(.13+.87*Math.sin(Math.PI*(.08+.88*a)))*(1-.48*a);
+   for(const e of [-1,1]){
+    v.copy(p).addScaledVector(side,w*e);
+    v.z+=thickness*(1-Math.abs(e))*.7;
+    vertices.push(v.x,v.y,v.z);uv.push(e===-1?0:1,a);
+   }
+   if(k<divisions){const i=k*2;ids.push(i,i+1,i+2,i+1,i+3,i+2)}
+  }
+  const g=new T.BufferGeometry();
+  g.setAttribute('position',new T.Float32BufferAttribute(vertices,3));
+  g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(ids);g.computeVertexNormals();
+  const m=new T.Mesh(g,material);m.material.side=T.DoubleSide;m.name='Swept tapered hair lock';hairRoot.add(m);
+ }
+ // Distinctive broad front wave raised off the forehead and combed back.
+ const crownLocks=20;
+ for(let j=0;j<crownLocks;j++){
+  const f=j/(crownLocks-1),x=(f-.5)*.336;
+  const wave=Math.sin(f*4.3+1.2);
+  const z=.137-.038*Math.pow(Math.abs((f-.5)*2),1.5);
+  const lift=.030+.020*Math.sin(Math.PI*f)+.016*wave;
+  lock([
+   [x,.178,z],
+   [x+.018+.018*(1-f),.249+lift,z+.015],
+   [x+.038,.315+lift*.8,.067],
+   [x+.025,.356+lift*.25,-.035],
+   [x+.013,.320,-.140]
+  ],.021+(j%3)*.004,.012,j%5===0?highlightMat:j%3===0?rimMat:baseMat);
+ }
+ // Comb grooves on the back flow from the crown down to the nape.
+ for(let j=0;j<22;j++){
+  const a=.20+Math.PI*j/21;
+  const x=Math.cos(a)*.163;
+  const z=-.07-Math.sin(a)*.130;
+  lock([
+   [x*.32,.365,-.084],
+   [x*.78,.322,z*.6-.05],
+   [x,.239,z],
+   [x*.92,.143,z-.008],
+   [x*.72,.035,z*.66-.062]
+  ],.012+j%4*.002,.009,j%5===0?rimMat:baseMat);
+ }
+ // Strands along the temples turn back above the ears instead of making twin buns.
+ for(const sign of [-1,1])for(let i=0;i<8;i++){
+  const u=i/7;
+  lock([
+   [sign*(.134+.016*u),.250-.02*u,.107-.027*u],
+   [sign*(.187+.006*u),.232-.016*u,.087-.040*u],
+   [sign*(.209-.005*u),.155-.03*u,.035-.050*u],
+   [sign*(.187-.006*u),.064-.012*u,-.040-.058*u]
+  ],.014+(i%3)*.003,.01,i%4===0?rimMat:baseMat);
+ }
+ return hairRoot;
+}
 function attachJoints(root,body,arms,legs,coatSkirt,coatColor,pantsColor){
  const armSurfaces=arms.map(arm=>({arm,cloth:continuousCloth(root,'Seamless tailored sleeve '+arm.s)}));
  const pantSurfaces=legs.map(leg=>({leg,cloth:continuousCloth(root,'Seamless tailored trouser leg '+leg.s)}));
@@ -224,10 +340,8 @@ export function applyCaiyisu(rig){
  for(let j=0;j<4;j++)egg(coat,0xd2d0cb,.032,.42-j*.145,.30,.018,.018,.009);
  sculptFace(head,face);
  egg(head,face,0,-.191,.130,.066,.029,.047);
- egg(head,black,0,.15,-.065,.203,.155,.19);
+ createCaiyisuHair(head);
  for(const k of [-1,1]){
- egg(head,black,k*.13,.18,.025,.105,.15,.145).rotation.z=-k*.35;
- for(let j=0;j<8;j++){const a=j/7;strand(head,j%3===0?0x343033:0x201e20,[[k*.045,.275-a*.04,.095],[k*(.12+a*.055),.28-a*.06,.06],[k*(.19+a*.01),.19-a*.07,.015],[k*.19,.10-a*.045,-.06]],.013)}
  egg(head,face,k*.184,-.045,-.005,.037,.067,.032);egg(head,shadow,k*.196,-.045,.012,.014,.039,.012);
  egg(head,face,k*.105,-.069,.144,.073,.060,.042);
  egg(head,0xe7d9d1,k*.081,.017,.174,.046,.021,.015);egg(head,0x4c342a,k*.081,.017,.189,.016,.017,.009);egg(head,black,k*.081,.017,.196,.008,.010,.004);
