@@ -1,6 +1,25 @@
 /* True contour segments and safe, opposite-side floating swing meter. */
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
-export function meterPlacement(w,h,body,startX,blocks=[]){
+export function meterPlacement(w,h,body,startX,blocks=[],layout='opposite'){
+ // Golf live HUD: stable lower-right target, independent of the swipe origin.
+ if(layout==='lower-right'&&w>=50&&h>=70&&body&&[body.left,body.right,body.top,body.bottom].every(Number.isFinite)){
+  const hit=(a,b)=>a.left<b.right&&a.right>b.left&&a.top<b.bottom&&a.bottom>b.top;
+  const margin=12, gap=14, preferredWidth=Math.min(90,Math.max(54,(body.bottom-body.top)*.55),w*.27);
+  for(const scale of [1,.9,.78]){
+   const width=preferredWidth*scale,height=width*156/108;
+   if(width<36||height>h-2*margin)continue;
+   const minX=Math.max(margin,body.right+gap),maxX=w-width-margin;
+   if(minX>maxX)continue;
+   const x=clamp(w*.70-width/2,minX,maxX);
+   const tops=[body.bottom-height*.68,h*.78-height/2,body.bottom-height,body.bottom-height*.4,body.top+8];
+   for(const left of [x,minX,maxX])for(const y of tops){
+    const top=clamp(y,margin,h-height-margin),rect={left,right:left+width,top,bottom:top+height};
+    if(!hit(rect,body)&&!blocks.some(b=>hit(rect,b)))return {left,top,width,height,side:1};
+   }
+  }
+  // Narrow viewports: retain a safe visible position when the right side cannot fit.
+  return meterPlacement(w,h,body,0,blocks);
+ }
  if(w<50||h<70||!body||![body.left,body.right,body.top,body.bottom].every(Number.isFinite))return null;
  const center=(body.left+body.right)/2,preferred=startX>=center?-1:1;
  const hit=(a,b)=>a.left<b.right&&a.right>b.left&&a.top<b.bottom&&a.bottom>b.top;
