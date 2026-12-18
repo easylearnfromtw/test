@@ -1,3 +1,4 @@
+import {applyCaiyisu} from '../or-sport/caiyisu-model.js?v=1';
 // BALL crossover: extracted original geometry from dance music/wardrobe.js
 // and base rig from dance music/src/stage.js. No dance gameplay or economy imported.
 import * as T from 'three';
@@ -1704,22 +1705,7 @@ function makeRig(scene,side){
 
  return {root,body,head,torso,legs,arms,pony,makeTexture:image=>{const t=new T.Texture(image);t.colorSpace=T.SRGBColorSpace;t.needsUpdate=true;return t}};
 }
-export const danceRoster=[
- {id:'default',name:'經典舞者',portrait:'default-portrait.webp'},
- {id:'milkfrog',name:'奶蛙套裝',portrait:'milkfrog-preview.webp'},
- {id:'bunny',name:'雲朵兔',portrait:'bunny-portrait.webp'},
- {id:'bear',name:'焦糖熊',portrait:'bear-portrait.webp'},
- {id:'cat',name:'霧藍貓',portrait:'cat-portrait.webp'},
- {id:'penguin',name:'奶霜企鵝',portrait:'penguin-portrait.webp'},
- {id:'panda',name:'竹林熊貓',portrait:'panda-portrait.webp'},
- {id:'space',name:'星際布偶',portrait:'space-portrait.webp'},
- {id:'banana',name:'黃子蕉',portrait:'banana-preview-hd.webp'},
- {id:'xuweini',name:'許維尼'},
- {id:'dailuwei',name:'大尾鱸鰻',portrait:'dailuwei-portrait.webp'},
- {id:'ace',name:'A•C•E',portrait:'ace-portrait.webp'},
- {id:'lebronbron',name:'Le-BronBron',portrait:'lebronbron-portrait.webp'},
- {id:'duduman',name:'嘟嘟Man',portrait:'duduman-portrait.webp'}
-];
+export {roster as danceRoster} from '../or-sport/character-registry.js?v=1';
 function poseRig(r,p,t){if(p.bowling){poseBowling(r,p.bowling);return;}const {body,head,pony,legs,arms}=r;const active=p.act>0,kind=p.rallyAct,run=Math.min(1,Math.hypot(p.motionX||0,p.motionZ||0)/4.6),step=Math.sin(t*13),u=active?Math.max(0,Math.min(1,1-p.act/.42)):0,pulse=active?Math.sin(Math.PI*u):0,serve=p.serveStage,fall=!!p.fall,dive=!!p.dive,air=p.jump>.04;const crouch=fall?.30:dive?.28:kind==='receive'&&active?.32*pulse:0;
  body.position.set(.045*step*run,1.70-.035*run*Math.cos(t*26)-crouch,0);
  body.rotation.set(.05+.16*run+.18*crouch,0,.05*step*run);head.rotation.set(-.03-.10*pulse,0,-.04*step*run);pony.rotation.set(.12+.12*run,0,.12*step*run);
@@ -1751,7 +1737,7 @@ function poseBowling(r,b){
  }
 }
 export function createDanceAvatar(id){const wrapper=new T.Group(),r=makeRig(wrapper,0);const rig={...r,actorSide:0};const neutral={motionX:0,motionZ:0,act:0,jump:0};poseRig(r,neutral,0);
- if(id==='milkfrog')milkfrog(rig,egg);else if(themes[id])milkfrog(rig,egg,{...themes[id],kind:id});else if(id==='banana')bananaCat(rig,egg);else if(id==='xuweini')xuWeiniSculpt(rig,egg);else if(id==='duduman')duduMan(rig,egg);else if(['ace','dailuwei','lebronbron'].includes(id))tailoredDancer(rig,egg,id);
+ if(id==='caiyisu')applyCaiyisu(rig);else if(id==='milkfrog')milkfrog(rig,egg);else if(themes[id])milkfrog(rig,egg,{...themes[id],kind:id});else if(id==='banana')bananaCat(rig,egg);else if(id==='xuweini')xuWeiniSculpt(rig,egg);else if(id==='duduman')duduMan(rig,egg);else if(['ace','dailuwei','lebronbron'].includes(id))tailoredDancer(rig,egg,id);
  // Original models use custom per-matrix CPU skinning hooks. Evaluate once per rendered frame.
  const sculptUpdate=r.root.updateMatrixWorld;let dirty=true;
  r.root.updateMatrixWorld=function(force){if(dirty){dirty=false;return sculptUpdate.call(this,force)}return T.Object3D.prototype.updateMatrixWorld.call(this,force)};

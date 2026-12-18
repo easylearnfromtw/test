@@ -1,3 +1,4 @@
+import {roster as sharedRoster,getSelected,setSelected} from './character-registry.js?v=1';
 import * as T from 'three';
 import {mountAtlas} from './engine/tokyo-atlas.js?v=140';
 import {tokyoField} from './engine/tokyo-field.js?v=140';
@@ -13,7 +14,7 @@ import {createOcean} from './engine/ocean.js?v=135';
 import {createNature} from './engine/nature.js?v=135';
 import {createUrban,roadWidth,buildingHeight} from './engine/urban.js?v=8';
 import {createClubModels} from './engine/clubs.js?v=142';
-import {createDanceFighter} from './kendo-dance-fighters.js?v=2';
+import {createDanceFighter} from './kendo-dance-fighters.js?v=4';
 import {buildRidge,createGolferRig} from './engine/model-detail.js?v=135';
 import {arcPoint,arcPower,timingResult,scoreRelative,addressCamera,MAX_POWER} from './engine/broadcast.js?v=124';
 import {meterPlacement,contours} from './engine/glass-hud.js?v=124';
@@ -115,7 +116,7 @@ function createGolfDancer(opts){
  const {golfer,clubRig,bodyFallback,armFallback,onStatus}=opts;
  let fighter=null;
  try{
-  const roster=window.orchidWardrobe?.items()||[];
+  const roster=sharedRoster;
   const id=$('golfCharacter')?.value||'default';
   const chosen=roster.find(o=>o.id===id)||roster[0];
   if(!chosen)throw Error('Dance roster unavailable');
@@ -139,11 +140,11 @@ function createGolfDancer(opts){
 }
 const golfCharacter=$('golfCharacter');
 if(golfCharacter){
- const roster=window.orchidWardrobe?.items()||[];
+ const roster=sharedRoster;
  for(const item of roster){const o=document.createElement('option');o.value=item.id;o.textContent=item.name;golfCharacter.append(o)}
- let saved='default';try{saved=localStorage.getItem('orGolfCharacter')||window.orchidWardrobe?.selected(0)||'default'}catch{}
+ let saved='default';try{saved=getSelected()}catch{}
  golfCharacter.value=roster.some(o=>o.id===saved)?saved:'default';
- golfCharacter.onchange=()=>{try{localStorage.setItem('orGolfCharacter',golfCharacter.value)}catch{}};
+ golfCharacter.onchange=()=>{try{setSelected(golfCharacter.value)}catch{}};
 }
 
 function makeGolfer(){golfer=new T.Group();stage.add(golfer);const bodyFallback=new T.Group();golfer.add(bodyFallback);$('modelSource').textContent='細節建模 · 角色載入中';const skin=material(0xd8b192),shirt=material(0xe1e7d5),pants=material(0x42515a),shoe=material(0x283139),metal=material(0xb8c3c5,.29,.65);mesh(new T.SphereGeometry(.16,18,14),skin,0,1.64,0,bodyFallback);mesh(new T.SphereGeometry(.18,18,12),shirt,0,1.72,0,bodyFallback).scale.set(1,.5,1);box(.42,.58,.25,shirt,0,1.19,0,bodyFallback);for(const s of [-1,1]){rod(V(s*.12,.91,0),V(s*.20,.13,.10),.085,pants,bodyFallback);box(.18,.12,.31,shoe,s*.2,.07,.17,bodyFallback)}
