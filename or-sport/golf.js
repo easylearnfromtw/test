@@ -173,14 +173,16 @@ function batchStatic(root){root.updateMatrixWorld(true);const inverse=root.matri
 
 let maldivesBillboard=null;
 function makeMaldivesBillboard(){
- if(course.id!=='maldives')return;
+ if(!['maldives','central'].includes(course.id))return;
+ const mountainAd=course.id==='central';
  const h=course.holes[0],dx=h.cup[0]-h.tee[0],dz=h.cup[1]-h.tee[1],len=Math.hypot(dx,dz),fx=dx/len,fz=dz/len;
  let x,z;
  for(const [ahead,left] of [[24,7],[28,8],[32,9],[20,7],[18,6]]){
   x=h.tee[0]+fx*ahead+fz*left;z=h.tee[1]+fz*ahead-fx*left;
   if(['rough','deepRough','jungle','fairway'].includes(surface(x,z)))break;
  }
- const g=new T.Group();g.name='Maldives opening LED billboard';stage.add(g);g.position.set(x,height(x,z),z);g.rotation.y=Math.atan2(h.tee[0]-x,h.tee[1]-z);
+ if(mountainAd){x=h.tee[0]+h.falls[0]-32;z=h.tee[1]-h.falls[1]-65;}
+ const g=new T.Group();g.name='Opening LED billboard';stage.add(g);g.position.set(x,mountainAd?Math.max(height(x,z),h.falls[2]+12):height(x,z),z);if(mountainAd)g.scale.setScalar(15);g.rotation.y=Math.atan2(h.tee[0]-x,h.tee[1]-z);
  const metal=new T.MeshStandardMaterial({color:0x20282b,roughness:.55,metalness:.65});
  function part(w,h,d,x,y,z){const m=new T.Mesh(new T.BoxGeometry(w,h,d),metal);m.position.set(x,y,z);g.add(m);return m}
  const w=7.8,hh=w*447/588;
@@ -448,7 +450,7 @@ function frame(t){if(!course)return;maldivesBillboard?.update(t);scene?.getObjec
  worldDetail?.update(activeCamera,qualityMode,course.mountain&&!reduce?clock:0);
  course.worldScenery?.design?.update(clock,course.weather[weatherIndex],activeCamera);
  const currentHole=course.holes[hole];
- if(!(course.id==='maldives'&&hole===0))syncArenaAds(scene,'golf',t/1000,{tee:currentHole.tee,cup:currentHole.cup,ground:height});else{const oldAds=scene.getObjectByName('OR-AD · architectural LED walls');if(oldAds)oldAds.visible=false}if(!(course.id==='maldives'&&hole===0)){const oldAds=scene.getObjectByName('OR-AD · architectural LED walls');if(oldAds)oldAds.visible=true}
+ if(!(['maldives','central'].includes(course.id)&&hole===0))syncArenaAds(scene,'golf',t/1000,{tee:currentHole.tee,cup:currentHole.cup,ground:height});else{const oldAds=scene.getObjectByName('OR-AD · architectural LED walls');if(oldAds)oldAds.visible=false}if(!(course.id==='maldives'&&hole===0)){const oldAds=scene.getObjectByName('OR-AD · architectural LED walls');if(oldAds)oldAds.visible=true}
  if(previewEnabled)renderCampusPreview(currentHole);
  else renderer.render(scene,activeCamera);
  if(mapLoader?.readyToRender){mapLoader.readyToRender=false;mapLoader.finish()}}catch(e){mapLoader?.close();if(!renderFailed){golfAudio.end();previewError('球場渲染中斷');renderFailed=true;paused=true;console.error(e);$('notice').textContent='渲染中斷 · 請返回球場重試';$('overlay').hidden=false;$('resultTitle').textContent='RENDER ERROR';$('resultNote').textContent='請重新開始，或返回球場大廳。';$('resume').hidden=true;$('nextVenue').hidden=true}return}raf=requestAnimationFrame(frame)}
