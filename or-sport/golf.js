@@ -17,7 +17,7 @@ import {createClubModels} from './engine/clubs.js?v=142';
 import {createDanceFighter} from './kendo-dance-fighters.js?v=20261218';
 import {buildRidge,createGolferRig} from './engine/model-detail.js?v=135';
 import {arcPoint,arcPower,timingResult,scoreRelative,addressCamera,MAX_POWER} from './engine/broadcast.js?v=124';
-import {meterPlacement,contours} from './engine/glass-hud.js?v=124';
+import {meterPlacement,contours} from './engine/glass-hud.js?v=20261218-meter2';
 import {playableHeight,undulation} from './engine/rolling-terrain.js?v=125';
 let meterMode='idle',meterCursor=0,meterLocked=0,meterDir=1,arcPointer=null,lastMeterLimit=1,mapContour=false;
 let golferDetail=null,coastRockPlacements=[];
@@ -584,7 +584,7 @@ function positionPullMeter(){
  for(let i=0;i<8;i++){const q=V(p.x+((i&1)?.65:-.65),p.y+((i&2)?1.97:.02),p.z+((i&4)?.65:-.65)).project(camera);const x=(q.x+1)*w/2,y=(1-q.y)*h/2;body.left=Math.min(body.left,x);body.right=Math.max(body.right,x);body.top=Math.min(body.top,y);body.bottom=Math.max(body.bottom,y)}
  const wr=world.getBoundingClientRect(),blocks=['courseMap','shotInfo','pause','clubPicker','groundHint','surveyStart','musicDisc'].map(id=>{const r=$(id).getBoundingClientRect();return {left:r.left-wr.left,right:r.right-wr.left,top:r.top-wr.top,bottom:r.bottom-wr.top}});
  const bp=ball.position.clone().project(camera),bx=(bp.x+1)*w/2,by=(1-bp.y)*h/2;blocks.push({left:bx-13,right:bx+13,top:by-13,bottom:by+13});
- const r=meterPlacement(w,h,body,gestureState?.startX??w,blocks);if(!r){hidePullMeter();return}
+ const r=meterPlacement(w,h,body,gestureState?.startX??w,blocks,'lower-right');if(!r){hidePullMeter();return}
  const el=$('arcControl');el.hidden=false;el.style.left=r.left+'px';el.style.top=r.top+'px';el.style.width=r.width+'px';el.style.height=r.height+'px';
 }
 function cancelGesture(){hidePullMeter();gestureState=null;keyHold=null;arcPointer=null;resetMeter();curveInput=0;setPower(0);previewKey=''}
