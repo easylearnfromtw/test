@@ -17,7 +17,9 @@ import {createClubModels} from './engine/clubs.js?v=142';
 import {createDanceFighter} from './kendo-dance-fighters.js?v=20261218';
 import {buildRidge,createGolferRig} from './engine/model-detail.js?v=135';
 import {arcPoint,arcPower,timingResult,scoreRelative,addressCamera,MAX_POWER} from './engine/broadcast.js?v=124';
-import {meterPlacement,contours} from './engine/glass-hud.js?v=20261218-meter2';
+import {contours} from './engine/glass-hud.js?v=20261218-meter2';
+import {createGroundMeter} from './engine/golf-ground-meter.js?v=1';
+let groundMeter=null,groundMeterUnavailable=false;
 import {playableHeight,undulation} from './engine/rolling-terrain.js?v=125';
 let meterMode='idle',meterCursor=0,meterLocked=0,meterDir=1,arcPointer=null,lastMeterLimit=1,mapContour=false;
 let golferDetail=null,coastRockPlacements=[];
@@ -167,7 +169,7 @@ function makeFlag(){flag=new T.Group();stage.add(flag);const pole=material(0xe8e
 function makeBall(){const tex=document.createElement('canvas');tex.width=tex.height=128;const ctx=tex.getContext('2d');ctx.fillStyle='#c3c3c3';ctx.fillRect(0,0,128,128);for(let y=0;y<128;y+=9)for(let x=0;x<128;x+=9){ctx.fillStyle='#898989';ctx.beginPath();ctx.arc(x+(y%18?4:0),y,2.6,0,7);ctx.fill()}const t=new T.CanvasTexture(tex);ball=mesh(new T.SphereGeometry(radius,32,24),new T.MeshStandardMaterial({color:0xf6f5e9,roughness:.34,bumpMap:t,bumpScale:.004}),0,0,0);const marker=mesh(new T.SphereGeometry(.022,8,6),material(0x29526b),0,0,radius,ball);const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(new Float32Array(161*3),3).setUsage(T.DynamicDrawUsage));g.setDrawRange(0,0);aimLine=new T.Line(g,new T.LineDashedMaterial({color:0xb7e6ff,dashSize:1.1,gapSize:.35,transparent:true,opacity:.94}));scene.add(aimLine);aimLine.frustumCulled=false;ghost=mesh(new T.RingGeometry(.6,.75,40),new T.MeshBasicMaterial({color:0xffefbb,transparent:true,opacity:.7,side:T.DoubleSide}),0,0,0);ghost.rotation.x=-Math.PI/2;ghost.castShadow=false;ghost.visible=false}
 function makePrecip(){const n=mobile?160:340,arr=new Float32Array(n*3),rnd=seedRand(908);for(let i=0;i<n;i++){arr[i*3]=(rnd()-.5)*74;arr[i*3+1]=rnd()*35;arr[i*3+2]=60-rnd()*160}const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(arr,3));precip=new T.Points(g,new T.PointsMaterial({color:0xcce5e8,size:.12,transparent:true,opacity:.54,depthWrite:false}));scene.add(precip);precip.visible=false}
 let worldDetail=null,villaResort=null;
-function dispose(){stopHighlights(false);highlightClips=[];closeSurvey();tokyoScene?.dispose();tokyoScene=null;villaResort=null;worldDetail?.dispose();worldDetail=null;golferDetail?.dispose();golferDetail=null;coastRockPlacements=[];shotFX?.dispose();shotFX=null;realism?.dispose();realism=null;impacts?.dispose();impacts=null;treeField=null;clubModels?.dispose();clubModels=null;urbanEnvironment?.dispose();urbanEnvironment=null;natureEnvironment?.dispose();natureEnvironment=null;natureFallback=null;natureTrees=[];oceanEnvironment?.dispose();oceanEnvironment=null;terrainEnvironment?.cancel();terrainEnvironment=null;terrainFallback=[];if(!scene)return;const geos=new Set(),mats=new Set(),textures=new Set();scene.traverse(o=>{if(o.geometry)geos.add(o.geometry);if(o.material)for(const m of Array.isArray(o.material)?o.material:[o.material])mats.add(m)});for(const g of geos)g.dispose();for(const m of mats){for(const v of Object.values(m))if(v?.isTexture)textures.add(v);for(const t of m.userData.adMaps||[])textures.add(t);m.dispose()}for(const t of textures)t.dispose();scene=null}
+function dispose(){groundMeter?.dispose();groundMeter=null;groundMeterUnavailable=false;stopHighlights(false);highlightClips=[];closeSurvey();tokyoScene?.dispose();tokyoScene=null;villaResort=null;worldDetail?.dispose();worldDetail=null;golferDetail?.dispose();golferDetail=null;coastRockPlacements=[];shotFX?.dispose();shotFX=null;realism?.dispose();realism=null;impacts?.dispose();impacts=null;treeField=null;clubModels?.dispose();clubModels=null;urbanEnvironment?.dispose();urbanEnvironment=null;natureEnvironment?.dispose();natureEnvironment=null;natureFallback=null;natureTrees=[];oceanEnvironment?.dispose();oceanEnvironment=null;terrainEnvironment?.cancel();terrainEnvironment=null;terrainFallback=[];if(!scene)return;const geos=new Set(),mats=new Set(),textures=new Set();scene.traverse(o=>{if(o.geometry)geos.add(o.geometry);if(o.material)for(const m of Array.isArray(o.material)?o.material:[o.material])mats.add(m)});for(const g of geos)g.dispose();for(const m of mats){for(const v of Object.values(m))if(v?.isTexture)textures.add(v);for(const t of m.userData.adMaps||[])textures.add(t);m.dispose()}for(const t of textures)t.dispose();scene=null}
 /* Static parts use batched GPU draws. Keep each group's original world matrix
    and dimensions so the visual geometry continues to match collision bounds. */
 function batchStatic(root){root.updateMatrixWorld(true);const inverse=root.matrixWorld.clone().invert(),buckets=new Map();
@@ -576,16 +578,18 @@ function finishTiming(){const q=timingResult(meterLocked,meterCursor);resetMeter
 function tickMeter(dt){if(meterMode==='idle'||!canSwing())return;if(meterMode==='rise'){meterCursor+=dt*.76*meterDir;if(meterCursor>=MAX_POWER){meterCursor=MAX_POWER;meterDir=-1}else if(meterCursor<=0){meterCursor=0;meterDir=1}setPower(meterCursor)}else{meterCursor-=dt*.92;paintArc(meterCursor);if(meterCursor<-.35)finishTiming()}}
 $('meterAction').addEventListener('keydown',e=>{if(e.code!=='Space'&&e.code!=='Enter')return;e.preventDefault();e.stopPropagation();if(!canSwing()||gestureState)return;if(keyHold===null)keyHold=performance.now();setPower(clamp((performance.now()-keyHold)/1000,.12,1))});
 $('meterAction').addEventListener('keyup',e=>{if((e.code!=='Space'&&e.code!=='Enter')||keyHold===null)return;e.preventDefault();e.stopPropagation();const p=clamp((performance.now()-keyHold)/1000,.12,1);keyHold=null;hidePullMeter();beginShot(p)});
-function hidePullMeter(){$('arcControl').hidden=true}
+function hidePullMeter(){$('arcControl').hidden=true;groundMeter?.hide()}
 function positionPullMeter(){
- if(!canSwing()||!golfer?.visible||(!(gestureState||keyHold!==null))||rawCharge<.015||overview){hidePullMeter();return}
- const world=$('world'),w=world.clientWidth,h=world.clientHeight,p=golfer.position;camera.updateMatrixWorld(true);
- const body={left:Infinity,right:-Infinity,top:Infinity,bottom:-Infinity};
- for(let i=0;i<8;i++){const q=V(p.x+((i&1)?.65:-.65),p.y+((i&2)?1.97:.02),p.z+((i&4)?.65:-.65)).project(camera);const x=(q.x+1)*w/2,y=(1-q.y)*h/2;body.left=Math.min(body.left,x);body.right=Math.max(body.right,x);body.top=Math.min(body.top,y);body.bottom=Math.max(body.bottom,y)}
- const wr=world.getBoundingClientRect(),blocks=['courseMap','shotInfo','pause','clubPicker','groundHint','surveyStart','musicDisc'].map(id=>{const r=$(id).getBoundingClientRect();return {left:r.left-wr.left,right:r.right-wr.left,top:r.top-wr.top,bottom:r.bottom-wr.top}});
- const bp=ball.position.clone().project(camera),bx=(bp.x+1)*w/2,by=(1-bp.y)*h/2;blocks.push({left:bx-13,right:bx+13,top:by-13,bottom:by+13});
- const r=meterPlacement(w,h,body,gestureState?.startX??w,blocks,'lower-right');if(!r){hidePullMeter();return}
- const el=$('arcControl');el.hidden=false;el.style.left=r.left+'px';el.style.top=r.top+'px';el.style.width=r.width+'px';el.style.height=r.height+'px';
+ $('arcControl').hidden=true;
+ if(!canSwing()||!golfer?.visible||(!(gestureState||keyHold!==null||meterMode!=='idle'))||rawCharge<.015||overview){groundMeter?.hide();return}
+ if(groundMeterUnavailable)return;
+ try{
+  if(!groundMeter)groundMeter=createGroundMeter(stage);
+  const h=course.holes[hole];
+  const blocked=(x,z)=>out(x,z)||Math.hypot(x-h.cup[0],z-h.cup[1])<.85||
+   obstacles.some(o=>x>=o.minX-.18&&x<=o.maxX+.18&&z>=o.minZ-.18&&z<=o.maxZ+.18);
+  groundMeter.update({ball:ball.position,player:golfer.position,camera,height,surface:playSurface,blocked,value:meterMode==='return'?meterCursor:rawCharge,limit:lastMeterLimit,mode:meterMode,locked:meterLocked});
+ }catch(e){groundMeter?.hide();groundMeterUnavailable=true;console.warn('Ground meter unavailable',e)}
 }
 function cancelGesture(){hidePullMeter();gestureState=null;keyHold=null;arcPointer=null;resetMeter();curveInput=0;setPower(0);previewKey=''}
 $('cancelShot').onclick=cancelGesture;$('center').onclick=()=>{if(canSwing()){cancelGesture();faceCup()}};$('club').onchange=()=>{if(!canSwing())return;cancelGesture();clubModels?.select($('club').value);setPower(0);previewKey='';updateHUD()};$('clubImport').onclick=()=>{if(course&&!shot&&!swing&&!finished)$('clubFile').click()};$('clubFile').onchange=async()=>{const f=$('clubFile').files?.[0],active=clubModels;if(!f||!active)return;$('clubFile').value='';try{if(f.size>12*1024*1024)throw Error('Too large');const ok=await active.importBytes(await f.arrayBuffer());if(ok&&active===clubModels){$('club').value='wedge';active.select('wedge');updateHUD();shotNotice('已匯入沙坑桿',2)}}catch(e){console.warn(e);if(active===clubModels)shotNotice('GLB 無法載入，保留原球桿',3)}};$('weatherNext').onclick=()=>{if(canSwing()&&meterMode==='idle')chooseWeather(weatherIndex+1)};$('drop').onclick=()=>{if(!canSwing())return;cancelGesture();total++;strokes++;const h=course.holes[hole];ball.position.set(h.tee[0],height(...h.tee)+radius,h.tee[1]);autoClub();faceCup();updateHUD();shotNotice('罰一桿 · 返回開球台',2)};
