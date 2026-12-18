@@ -194,7 +194,7 @@ export function createTokyo(stage,c,field,terrain,mobile,trees){
   terrain.userData.street={road,window};
 
   const adCanvas=canvas(1176,894),adTex=new T.CanvasTexture(adCanvas.canvas);
-  adTex.colorSpace=T.SRGBColorSpace;adTex.generateMipmaps=false;adTex.minFilter=T.LinearFilter;adTex.magFilter=T.LinearFilter;
+  adTex.colorSpace=T.SRGBColorSpace;adTex.generateMipmaps=false;adTex.minFilter=T.LinearFilter;adTex.magFilter=T.LinearFilter;adTex.anisotropy=4;
   const adMat=new T.MeshBasicMaterial({map:adTex,side:T.FrontSide,toneMapped:false,fog:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-4});
   const adGroup=new T.Group();stage.add(adGroup);
   const imgs=['bowling-ad-patrick.png','bowling-ad-contact.png'].map(name=>{const im=new Image();im.src=new URL('../assets/'+name,import.meta.url).href;return im});
@@ -206,20 +206,38 @@ export function createTokyo(stage,c,field,terrain,mobile,trees){
     for(const lot of lots){if(lot.top<22)continue;const p=lot.p;for(let i=0;i<p.length;i+=2){const x=p[i],z=p[i+1],rx=x-h.tee[0],rz=z-h.tee[1],ahead=rx*fx+rz*fz,left=rx*fz-rz*fx;if(ahead<0||ahead>240||left<5||left>100)continue;const score=Math.abs(ahead-38)+Math.abs(left-24)*2;if(!best||score<best.score)best={lot,i,score}}}
     if(!best)return;
     const {lot,i}=best,p=lot.p,n=p.length,x=p[i],z=p[i+1],cx=p.filter((_,j)=>j%2===0).reduce((a,b)=>a+b,0)/(n/2),cz=p.filter((_,j)=>j%2===1).reduce((a,b)=>a+b,0)/(n/2);
-    const ht=Math.min(16,lot.top*.40),y=lot.top*.48;
-    const edges=[(i+n-2)%n,(i+2)%n].map(j=>{const vx=p[j]-x,vz=p[j+1]-z,L=hypot(vx,vz);let nx=-vz/L,nz=vx/L;if(nx*(x+vx/2-cx)+nz*(z+vz/2-cz)<0){nx=-nx;nz=-nz}return {vx,vz,L,nx,nz,w:L*.99}}).filter(e=>e.L>1);
+    const ht=Math.min(19,lot.top*.44),y=lot.top*.48,clearance=1.35;
+    // Extend across collinear facade segments, but never around a second corner.
+    const edges=[-2,2].map(step=>{
+      let j=(i+step+n)%n,vx=p[j]-x,vz=p[j+1]-z,L=hypot(vx,vz);
+      if(L<.1)return null;
+      const ux=vx/L,uz=vz/L;
+      for(let count=0;count<n/2-2;count++){
+        const k=(j+step+n)%n,tx=p[k]-x,tz=p[k+1]-z,along=tx*ux+tz*uz;
+        if(along<=L||Math.abs(tx*uz-tz*ux)>.15)break;
+        j=k;L=along;
+      }
+      vx=ux*L;vz=uz*L;let nx=-uz,nz=ux;
+      if(nx*(x+vx/2-cx)+nz*(z+vz/2-cz)<0){nx=-nx;nz=-nz}
+      return {vx,vz,L,nx,nz};
+    }).filter(Boolean);
     if(edges.length!==2)return;
-    const [a,b]=edges,dot=a.nx*b.nx+a.nz*b.nz,den=Math.max(.05,1+dot),ox=.85*(a.nx+b.nx)/den,oz=.85*(a.nz+b.nz)/den;
-    // Both faces share the exact offset corner. Order by outward-facing local X.
-    edges.sort((a,b)=>(a.nz*a.vx-a.nx*a.vz)-(b.nz*b.vx-b.nx*b.vz));
-    const total=edges.reduce((s,e)=>s+e.w,0);let offset=0;
-    for(const e of edges){
-      const {vx,vz,L,w,nx,nz}=e,ex=x+vx/L*w+nx*.85,ez=z+vz/L*w+nz*.85,sx=x+ox,sz=z+oz;
-      const dx=ex-sx,dz=ez-sz,ww=hypot(dx,dz),geo=new T.PlaneGeometry(ww,ht),uv=geo.attributes.uv;
-      for(let k=0;k<uv.count;k++)uv.setX(k,(offset+uv.getX(k)*w)/total);
-      const panel=new T.Mesh(geo,adMat);panel.position.set((sx+ex)/2,y,(sz+ez)/2);panel.rotation.y=Math.atan2(nx,nz);adGroup.add(panel);offset+=w;
+    const [a,b]=edges,dot=a.nx*b.nx+a.nz*b.nz,den=1+dot;if(den<.1)return;
+    const sx=x+clearance*(a.nx+b.nx)/den,sz=z+clearance*(a.nz+b.nz)/den;
+    const faces=edges.map(({vx,vz,L,nx,nz})=>{
+      const ex=x+vx/L*(L-.15)+nx*clearance,ez=z+vz/L*(L-.15)+nz*clearance;
+      const w=hypot(ex-sx,ez-sz),positive=(ex-sx)*nz-(ez-sz)*nx>0;
+      return {ex,ez,w,nx,nz,positive};
+    }).filter(f=>f.w>.2).sort((a,b)=>Number(a.positive)-Number(b.positive));
+    if(faces.length!==2)return;
+    const total=faces.reduce((s,f)=>s+f.w,0);let offset=0;
+    for(const f of faces){
+      const geo=new T.PlaneGeometry(f.w,ht),uv=geo.attributes.uv;
+      for(let k=0;k<uv.count;k++)uv.setX(k,(offset+uv.getX(k)*f.w)/total);
+      const panel=new T.Mesh(geo,adMat);panel.position.set((sx+f.ex)/2,y,(sz+f.ez)/2);panel.rotation.y=Math.atan2(f.nx,f.nz);adGroup.add(panel);offset+=f.w;
     }
-    adCanvas.canvas.width=2048;adCanvas.canvas.height=Math.max(256,Math.round(2048*ht/total));
+    adCanvas.canvas.width=4096;adCanvas.canvas.height=Math.min(4096,Math.max(512,Math.round(4096*ht/total)));
+    adCanvas.imageSmoothingEnabled=true;adCanvas.imageSmoothingQuality='high';adFrame=-1;
     adBuilt=true;
   }
   function updateCornerAd(h){
