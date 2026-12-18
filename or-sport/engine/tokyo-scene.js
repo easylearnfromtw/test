@@ -193,7 +193,7 @@ export function createTokyo(stage,c,field,terrain,mobile,trees){
   const window=new T.Vector4();
   terrain.userData.street={road,window};
 
-  const adCanvas=canvas(1024,512),adTex=new T.CanvasTexture(adCanvas.canvas);
+  const adCanvas=canvas(1176,894),adTex=new T.CanvasTexture(adCanvas.canvas);
   adTex.colorSpace=T.SRGBColorSpace;adTex.generateMipmaps=false;adTex.minFilter=T.LinearFilter;adTex.magFilter=T.LinearFilter;
   const adMat=new T.MeshBasicMaterial({map:adTex,side:T.FrontSide,toneMapped:false,fog:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-4});
   const adGroup=new T.Group();stage.add(adGroup);
@@ -209,18 +209,18 @@ export function createTokyo(stage,c,field,terrain,mobile,trees){
     const ht=Math.min(22,lot.top*.55),y=lot.top*.48;
     for(const j of [(i+n-2)%n,(i+2)%n]){
       const vx=p[j]-x,vz=p[j+1]-z,L=hypot(vx,vz);if(L<1)continue;
-      const w=Math.min(19,L*.94),mx=x+vx/L*w/2,mz=z+vz/L*w/2;
+      const w=Math.min(ht*588/447,L*.98),mx=x+vx/L*w/2,mz=z+vz/L*w/2;
       let nx=-vz/L,nz=vx/L;if(nx*(mx-cx)+nz*(mz-cz)<0){nx=-nx;nz=-nz}
-      const panel=new T.Mesh(new T.PlaneGeometry(w,ht),adMat);panel.position.set(mx+nx*.85,y,mz+nz*.85);panel.rotation.y=Math.atan2(nx,nz);adGroup.add(panel);
+      const panel=new T.Mesh(new T.PlaneGeometry(w,w*447/588),adMat);panel.position.set(mx+nx*.85,y,mz+nz*.85);panel.rotation.y=Math.atan2(nx,nz);adGroup.add(panel);
     }
     adBuilt=true;
   }
   function updateCornerAd(h){
     adGroup.visible=h?.tee?.[0]===c.holes[0].tee[0]&&h?.tee?.[1]===c.holes[0].tee[1];if(!adGroup.visible||!imgs.every(im=>im.complete&&im.naturalWidth))return;
     const now=performance.now();if(adStart===null)adStart=now;
-    const t=now-adStart,k=Math.floor(t/3000),wipe=k===0?512:Math.min(512,Math.floor(t%3000/450*512)),frame=k*513+wipe;if(frame===adFrame)return;adFrame=frame;
-    const draw=im=>{adCanvas.fillStyle='#000';adCanvas.fillRect(0,0,1024,512);const s=Math.min(1024/im.naturalWidth,512/im.naturalHeight),w=im.naturalWidth*s,hh=im.naturalHeight*s;adCanvas.drawImage(im,(1024-w)/2,(512-hh)/2,w,hh)};
-    draw(imgs[k===0?0:1-k%2]);adCanvas.save();adCanvas.beginPath();adCanvas.rect(0,0,1024,wipe);adCanvas.clip();draw(imgs[k%2]);adCanvas.restore();adTex.needsUpdate=true;
+    const t=now-adStart,k=Math.floor(t/3000),wipe=k===0?894:Math.min(894,Math.floor(t%3000/450*894)),frame=k*895+wipe;if(frame===adFrame)return;adFrame=frame;
+    const draw=im=>{adCanvas.fillStyle='#000';adCanvas.fillRect(0,0,1176,894);const s=Math.min(1176/im.naturalWidth,894/im.naturalHeight),w=im.naturalWidth*s,hh=im.naturalHeight*s;adCanvas.drawImage(im,(1176-w)/2,(894-hh)/2,w,hh)};
+    draw(imgs[k===0?0:1-k%2]);adCanvas.save();adCanvas.beginPath();adCanvas.rect(0,0,1176,wipe);adCanvas.clip();draw(imgs[k%2]);adCanvas.restore();adTex.needsUpdate=true;
   }
 
   const batches=new Map();
