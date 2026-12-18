@@ -329,26 +329,44 @@ function bowling(){
  const obstacleDark=mat(0x102337,.75),obstacleRubber=mat(0x202a32,.89),obstacleBolt=mat(0x9aa9b5,.34,.8),obstacleGold=mat(0xd6a35b,.5,.3);
  const obstacleList=[];
  const obstacleUnitBox=new T.BoxGeometry(1,1,1),obstacleBoltGeo=new T.CylinderGeometry(.013,.013,.008,8);
- function barrierLabel(index,moving){const c=document.createElement('canvas');c.width=512;c.height=192;const ctx=c.getContext('2d');ctx.fillStyle='#101f2c';ctx.fillRect(0,0,512,192);ctx.fillStyle='#263d50';ctx.fillRect(0,0,512,14);ctx.fillStyle='#e8c173';for(let i=-1;i<8;i++){ctx.beginPath();ctx.moveTo(i*24,154);ctx.lineTo(i*24+12,154);ctx.lineTo(i*24-6,176);ctx.lineTo(i*24-18,176);ctx.fill()}ctx.font='800 76px system-ui';ctx.fillStyle='#e6f2f7';ctx.fillText('0'+index,22,111);ctx.font='700 29px system-ui';ctx.fillStyle='#96cde5';ctx.fillText(moving?'MOTION GATE':'BLOCKER',170,76);ctx.font='600 18px system-ui';ctx.fillStyle='#c5d6e2';ctx.fillText('OR-SPORT / CHALLENGE',170,108);ctx.font='600 17px system-ui';ctx.fillText(moving?'LINEAR DRIVE':'IMPACT GUARD',170,133);const tex=new T.CanvasTexture(c);tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy());return new T.MeshStandardMaterial({map:tex,roughness:.52,metalness:.12})}
+ // OR-SPORT obstacle LED adverts: original images, fixed 3-second hold per image.
+ const barrierAdPaths=['./assets/bowling-ad-patrick.png','./assets/bowling-ad-contact.png'];
+ const barrierAdLoaded=[false,false];
+ const barrierAdTextures=barrierAdPaths.map((src,index)=>{
+  const canvas=document.createElement('canvas');canvas.width=768;canvas.height=576;
+  const ctx=canvas.getContext('2d');ctx.fillStyle='#000';ctx.fillRect(0,0,768,576);
+  const tex=new T.CanvasTexture(canvas);tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());
+  const img=new Image();img.onload=()=>{const scale=Math.min(canvas.width/img.naturalWidth,canvas.height/img.naturalHeight),W=img.naturalWidth*scale,H=img.naturalHeight*scale;ctx.fillStyle='#000';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(img,(canvas.width-W)/2,(canvas.height-H)/2,W,H);tex.needsUpdate=true;barrierAdLoaded[index]=true;};
+  img.onerror=()=>{console.warn('Bowling obstacle advertisement unavailable',src);};
+  img.src=new URL(src,import.meta.url).href;return tex;
+ });
+ const barrierAdMaterial=new T.MeshBasicMaterial({map:barrierAdTextures[0],color:0xffffff,toneMapped:false});
+ let barrierAdStart=null,barrierAdIndex=0;
+ function updateBarrierAds(){if(!barrierAdLoaded.every(Boolean))return;const now=performance.now();if(barrierAdStart===null)barrierAdStart=now;const i=Math.floor((now-barrierAdStart)/3000)%barrierAdTextures.length;if(i!==barrierAdIndex){barrierAdIndex=i;barrierAdMaterial.map=barrierAdTextures[i];}}
+
  function makeBarrier(w,z,moving=false){
   const index=obstacleList.length+1,g=new T.Group();g.name='Challenge / mechanical gate 0'+index;g.position.set(0,.055,z);obstacles.add(g);
   const h=.56,d=.39;
   const shell=obstacleShell.clone();shell.color.setHex([0x20436c,0x37576a,0x4c586a][index-1]);
   const signal=new T.MeshBasicMaterial({color:moving?0x79dff5:0xffc76a,toneMapped:false});
-  const labelMat=barrierLabel(index,moving),rad=.11,shape=new T.Shape();
+  const rad=.11,shape=new T.Shape();
   shape.moveTo(-w/2+rad,0);shape.lineTo(w/2-rad,0);shape.quadraticCurveTo(w/2,0,w/2,rad);shape.lineTo(w/2,h-rad);shape.quadraticCurveTo(w/2,h,w/2-rad,h);shape.lineTo(-w/2+rad,h);shape.quadraticCurveTo(-w/2,h,-w/2,h-rad);shape.lineTo(-w/2,rad);shape.quadraticCurveTo(-w/2,0,-w/2+rad,0);
   mesh(new T.ExtrudeGeometry(shape,{depth:d-.04,bevelEnabled:true,bevelThickness:.02,bevelSize:.02,bevelSegments:3,curveSegments:12}),shell,0,0,-d/2+.02,g);
   function detail(W,H,D,m,x,y,Z,root=g){const o=mesh(obstacleUnitBox,m,x,y,Z,root);o.scale.set(W,H,D);o.castShadow=false;return o}
   // Recessed impact shoes and metal casing, inside the existing physical contact envelope.
   detail(w*.86,.075,d+.014,obstacleRubber,0,.092,0);detail(w*.84,.024,d+.018,obstacleTrim,0,.142,0);
-  detail(w*.65,.035,d*.66,obstacleDark,0,.558,0);
+  detail(w*.87,.019,d*.86,obstacleDark,0,.552,0);
+  // Up-facing display stays inside the original obstacle envelope.
+  const topW=Math.min(w*.82,(d*.78)*4/3),topH=topW*3/4;
+  const topAd=new T.Mesh(new T.PlaneGeometry(topW,topH),barrierAdMaterial);topAd.name='LED advertisement / top';topAd.rotation.x=-Math.PI/2;topAd.position.set(0,.583,0);g.add(topAd);
   for(const side of [-1,1]){
    const front=side*(d/2+.003);
-   detail(w*.83,.235,.013,obstacleDark,0,.292,front);
-   const face=new T.Mesh(new T.PlaneGeometry(w*.77,.19),labelMat);face.position.set(0,.295,side*(d/2+.012));face.rotation.y=side===-1?Math.PI:0;g.add(face);
-   detail(w*.78,.046,.016,obstacleDark,0,.448,front);
-   for(let i=0;i<5;i++)detail(w*.125,.022,.008,signal,(i-2)*w*.15,.448,side*(d/2+.014));
-   for(const sx of [-1,1])for(const yy of [.18,.397]){const bolt=mesh(obstacleBoltGeo,obstacleBolt,sx*w*.393,yy,side*(d/2+.011),g);bolt.rotation.x=Math.PI/2;bolt.castShadow=false;}
+   const screenW=Math.min(w*.86,.52),screenH=screenW*3/4;
+   detail(w*.90,.414,.014,obstacleDark,0,.339,front);
+   const face=new T.Mesh(new T.PlaneGeometry(screenW,screenH),barrierAdMaterial);face.name='LED advertisement / '+(side===1?'front':'back');face.position.set(0,.339,side*(d/2+.024));face.rotation.y=side===-1?Math.PI:0;g.add(face);
+   // Small status LEDs below the display preserve the original hit/motion feedback.
+   for(let i=0;i<5;i++)detail(w*.09,.013,.008,signal,(i-2)*w*.13,.117,side*(d/2+.021));
+   for(const sx of [-1,1])for(const yy of [.075,.54]){const bolt=mesh(obstacleBoltGeo,obstacleBolt,sx*w*.393,yy,side*(d/2+.011),g);bolt.rotation.x=Math.PI/2;bolt.castShadow=false;}
    detail(.032,.26,d*.72,obstacleTrim,side*(w/2-.025),.30,0);
    for(let i=0;i<4;i++)detail(.009,.018,.15,obstacleDark,side*(w/2-.006),.25+i*.042,0);
    detail(.038,.024,d*.60,obstacleGold,side*w*.29,.566,0);
@@ -716,7 +734,8 @@ function bowling(){
 
  let target=V(0,1.05,4.5),camPos=V();
  const smooth=x=>x*x*(3-2*x),lerp=T.MathUtils.lerp;
- return {preview(dt){championship.updateCrowd(dt,false);championship.updateMedia();},action(){if(characterPicking||finished)return;if(allowed('pickup')){pick();}else if(allowed('adjust')){setupDrag=null;if(setupStep==='position'){setupStep='angle';syncDirect();hud(bowlScore(rolls),frame+'/10','ANGLE','左右滑動調整出球角度');}else armSlingshot();}else if(allowed('pull')){lockedShot=null;pullHeading=0;pullSpin=0;aiming('angle');}},update(dt){
+ return {preview(dt){updateBarrierAds();championship.updateCrowd(dt,false);championship.updateMedia();},action(){if(characterPicking||finished)return;if(allowed('pickup')){pick();}else if(allowed('adjust')){setupDrag=null;if(setupStep==='position'){setupStep='angle';syncDirect();hud(bowlScore(rolls),frame+'/10','ANGLE','左右滑動調整出球角度');}else armSlingshot();}else if(allowed('pull')){lockedShot=null;pullHeading=0;pullSpin=0;aiming('angle');}},update(dt){
+  updateBarrierAds();
   if(characterPicking){syncDirect();return;}
   if(musicPanelOpen){musicLevel();return;}
   musicLevel();if(phase==='replay'){updateReplay(dt);return;}
