@@ -8,7 +8,8 @@ export function createGolfGlobe(host,{regions,counts,onSelect}){
  const ctx=canvas.getContext('2d'),pick=document.createElement('canvas');pick.width=W;pick.height=H;
  const pc=pick.getContext('2d',{willReadFrequently:true});
  if(!ctx||!pc||typeof Path2D==='undefined')throw new Error('Globe canvas unavailable');
- const paths=WORLD_SHAPES.map(([id,d])=>[id,new Path2D(d)]),active=regions.filter(r=>counts.get(r.id)>0);
+ const paths=WORLD_SHAPES.map(([id,d])=>[id,new Path2D(d)]),active=regions.filter(r=>counts.get(r.id)>0||r.planned?.length);
+ const status=id=>counts.get(id)>0?'open':active.some(r=>r.id===id)?'planned':'closed';
  const codes=new Map(active.map((r,i)=>[r.id,i+1]));
  const transform=g=>g.setTransform(W/900,0,0,H/450,0,12.5*H/450);
  let selected=null;
@@ -18,7 +19,7 @@ export function createGolfGlobe(host,{regions,counts,onSelect}){
   for(let x=0;x<=900;x+=75){ctx.beginPath();ctx.moveTo(x,-12.5);ctx.lineTo(x,437.5);ctx.stroke()}
   for(let y=62.5;y<437;y+=75){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(900,y);ctx.stroke()}
   for(const [id,p] of paths){if(codes.has(id))continue;ctx.fillStyle='#526b68';ctx.fill(p,'evenodd');ctx.strokeStyle='#294b53';ctx.lineWidth=.42;ctx.stroke(p)}
-  for(const [id,p] of paths){if(!codes.has(id))continue;ctx.fillStyle=id===selected?'#fff4b3':'#c5ed91';ctx.fill(p,'evenodd');ctx.strokeStyle='#e4f8bb';ctx.lineWidth=.65;ctx.stroke(p)}
+  for(const [id,p] of paths){if(!codes.has(id))continue;ctx.fillStyle=status(id)==='planned'?(id===selected?'#f0c68a':'#a77b47'):(id===selected?'#fff4b3':'#c5ed91');ctx.fill(p,'evenodd');ctx.strokeStyle=status(id)==='planned'?'#d6a663':'#e4f8bb';ctx.lineWidth=.65;ctx.stroke(p)}
  }
  transform(pc);for(const [id,p] of paths){const c=codes.get(id);if(!c)continue;pc.fillStyle='rgb('+c+',0,0)';pc.fill(p,'evenodd')}
  paint();
@@ -30,7 +31,7 @@ export function createGolfGlobe(host,{regions,counts,onSelect}){
  const atmosphere=new T.Mesh(new T.SphereGeometry(1.025,64,48),new T.ShaderMaterial({transparent:true,depthWrite:false,side:T.BackSide,uniforms:{},vertexShader:'varying vec3 n; varying vec3 v; void main(){vec4 p=modelViewMatrix*vec4(position,1.);n=normalize(normalMatrix*normal);v=normalize(-p.xyz);gl_Position=projectionMatrix*p;}',fragmentShader:'varying vec3 n; varying vec3 v; void main(){float a=pow(1.-abs(dot(normalize(n),normalize(v))),2.);gl_FragColor=vec4(.29,.68,.9,a*.55);}'}));scene.add(atmosphere);
  renderer.domElement.className='gm-globe-canvas';renderer.domElement.setAttribute('aria-label','拖曳旋轉地球，點擊亮色區域或地區標記');host.append(renderer.domElement);
  const overlay=document.createElement('div');overlay.className='gm-globe-pins';host.append(overlay);
- const pins=regions.map(r=>{const available=counts.get(r.id)>0,node=document.createElement(available?'button':'span');node.className='gm-globe-pin '+(available?'open':'closed');node.textContent=r.name;if(available){node.type='button';node.setAttribute('aria-label',r.name+'，'+counts.get(r.id)+' 座球場');node.setAttribute('aria-pressed','false');node.addEventListener('click',()=>onSelect(r.id))}else{node.title=r.name+' · 尚未開放'}overlay.append(node);return {r,node,position:vector(r.lon,r.lat,1.012)}});
+ const pins=regions.map(r=>{const available=status(r.id)!=='closed',node=document.createElement(available?'button':'span');node.className='gm-globe-pin '+status(r.id);node.textContent=r.name;if(available){node.type='button';node.setAttribute('aria-label',r.name+'，'+(counts.get(r.id)||0)+' 座已開放，'+(r.planned?.length||0)+' 座規劃中');node.setAttribute('aria-pressed','false');node.addEventListener('click',()=>onSelect(r.id))}else{node.title=r.name+' · 尚未開放'}overlay.append(node);return {r,node,position:vector(r.lon,r.lat,1.012)}});
  let lon=82,lat=23,zoom=1,visible=false,w=1,h=1;
  const normal=new T.Vector3(),ray=new T.Raycaster(),pointer=new T.Vector2();
  function render(){if(!visible||host.hidden||!host.clientWidth||!host.clientHeight)return;
@@ -48,7 +49,7 @@ export function createGolfGlobe(host,{regions,counts,onSelect}){
  function cancel(e){if(drag?.id===e.pointerId){drag=null;surface.classList.remove('dragging')}}
  surface.addEventListener('pointercancel',cancel);surface.addEventListener('lostpointercapture',cancel);
  const controls=document.createElement('div');controls.className='gm-globe-controls';for(const [label,title,fn] of [['−','縮小',()=>{zoom=clamp(zoom/1.22,.85,2.3);render()}],['+','放大',()=>{zoom=clamp(zoom*1.22,.85,2.3);render()}],['↺','回到初始視角',()=>{lon=82;lat=23;zoom=1;render()}]]){const b=document.createElement('button');b.type='button';b.textContent=label;b.title=title;b.setAttribute('aria-label',title);b.addEventListener('click',fn);controls.append(b)}host.append(controls);
- const hint=document.createElement('span');hint.className='gm-globe-hint';hint.textContent='拖曳旋轉 · 點選亮色地區';host.append(hint);
+ const hint=document.createElement('span');hint.className='gm-globe-hint';hint.textContent='拖曳旋轉 · 綠色已開放 · 琥珀色規劃中';host.append(hint);
  if(typeof ResizeObserver!=='undefined')new ResizeObserver(render).observe(host);else addEventListener('resize',render);
- return {show(){visible=true;render()},hide(){visible=false},select(id){selected=id;for(const p of pins)if(counts.get(p.r.id)>0)p.node.setAttribute('aria-pressed',String(p.r.id===id));paint();texture.needsUpdate=true;render()},focus(id){const r=regions.find(r=>r.id===id);if(!r)return;lon=r.lon;lat=r.lat;render()}};
+ return {show(){visible=true;render()},hide(){visible=false},select(id){selected=id;for(const p of pins)if(status(p.r.id)!=='closed')p.node.setAttribute('aria-pressed',String(p.r.id===id));paint();texture.needsUpdate=true;render()},focus(id){const r=regions.find(r=>r.id===id);if(!r)return;lon=r.lon;lat=r.lat;render()}};
 }
