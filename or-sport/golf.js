@@ -183,9 +183,9 @@ function makeMaldivesBillboard(){
   if(['rough','deepRough','jungle','fairway'].includes(surface(x,z)))break;
  }
  if(mountainAd){x=h.tee[0]+fx*310+fz*65;z=h.tee[1]+fz*310-fx*65;}
- if(alpineAd){x=h.tee[0]+fx*260-fz*55;z=h.tee[1]+fz*260+fx*55;}
+ if(alpineAd){x=h.tee[0]+fx*1350+fz*105;z=h.tee[1]+fz*1350-fx*105;}
  if(course.id==='heping'){for(const [ahead,left] of [[30,6],[34,7],[38,8]]){x=h.tee[0]+fx*ahead+fz*left;z=h.tee[1]+fz*ahead-fx*left;if(['rough','deepRough','jungle'].includes(surface(x,z)))break;}}
- const g=new T.Group();g.name='Opening LED billboard';stage.add(g);g.position.set(x,height(x,z),z);if(mountainAd||alpineAd)g.scale.setScalar(7);if(course.id==='heping')g.scale.setScalar(1.8);g.rotation.y=Math.atan2(h.tee[0]-x,h.tee[1]-z);
+ const g=new T.Group();g.name='Opening LED billboard';stage.add(g);g.position.set(x,height(x,z),z);if(alpineAd){const base=Math.max(height(x,z),height(x-55,z),height(x+55,z),height(x,z-20),height(x,z+20));g.position.y=base+2;}if(mountainAd)g.scale.setScalar(7);if(alpineAd)g.scale.setScalar(18);if(course.id==='heping')g.scale.setScalar(1.8);g.rotation.y=Math.atan2(h.tee[0]-x,h.tee[1]-z);
  const metal=new T.MeshStandardMaterial({color:0x20282b,roughness:.55,metalness:.65});
  function part(w,h,d,x,y,z){const m=new T.Mesh(new T.BoxGeometry(w,h,d),metal);m.position.set(x,y,z);g.add(m);return m}
  const w=7.8,hh=w*447/588;
