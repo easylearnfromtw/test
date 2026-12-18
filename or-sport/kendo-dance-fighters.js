@@ -1,4 +1,4 @@
-import {applyCaiyisu} from './caiyisu-model.js?v=1';
+import {applyCaiyisu} from './caiyisu-model.js?v=2';
 import * as T from 'three'
 const V=(...args)=>new T.Vector3(...args),up=V(0,1,0)
 const vec=(x,y,z=0)=>V(x,y,z)
@@ -113,6 +113,7 @@ export function createDanceFighter(scene,id,side=0){
    const elbow=shoulder.clone().lerp(wrist,.47).add(v(s*.24,-.20,.12));
    aim(sleeve,shoulder,elbow);aim(fore,elbow,wrist);hand.position.copy(wrist);if(gripRotation){hand.quaternion.copy(gripRotation);hand.rotateY(s*Math.PI/2);hand.position.add(new T.Vector3(0,-.065,0).applyQuaternion(hand.quaternion));}else{hand.quaternion.copy(fore.quaternion);hand.rotateZ(s*.16)}
   }
+  root.userData.caiyisuSync?.({motionX:Math.abs(step)*2,fall:Math.abs(lean)>.7},clock);
   root.updateMatrixWorld(true);
  }
  pose();
