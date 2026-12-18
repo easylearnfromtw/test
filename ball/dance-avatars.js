@@ -99,7 +99,7 @@ function duduMan({torso,head,legs,arms,actorSide=0},egg){
  const original=root.updateMatrixWorld;
  root.userData.orchidDispose=()=>resources.forEach(r=>r.dispose());
  root.updateMatrixWorld=function(force){
-  const joy=actorSide===0&&laughAmount()>.20;
+  const emotion=root.userData.orSportResultEmotion;const joy=emotion?emotion==='win':actorSide===0&&laughAmount()>.20;
   for(const e of eyes)e.visible=!joy;for(const e of smiles)e.visible=joy;
   core.rotation.set(body.rotation.x*.78,body.rotation.y,body.rotation.z*.82);
   core.position.set(body.position.x*.83,cl((body.position.y-1.635)*.63,-.53,.29),0);
@@ -414,8 +414,9 @@ function milkfrog({torso,head,legs,arms,actorSide=0},egg,theme=null){
  egg(grin,0xfff3d1,0,.083,.055,.121,.026,.014);
  egg(grin,0xb45b53,0,-.081,.052,.100,.037,.012);
  function updateExpression(){
-  if(isXu){const t=performance.now()-cryStart,fallen=actorSide===0&&t>=0&&t<3000;xuFace.visible=!fallen;xuMosaic.visible=fallen;grin.visible=false;return}
-  const k=laughAmount(),open=k>.025;
+  const emotion=root.userData.orSportResultEmotion;
+  if(isXu){const t=performance.now()-cryStart,fallen=emotion?false:actorSide===0&&t>=0&&t<3000;xuFace.visible=!fallen;xuMosaic.visible=fallen;grin.visible=false;return}
+  const k=emotion?(emotion==='win'?1:0):laughAmount(),open=k>.025;
   neutral.visible=!open;grin.visible=open;grin.scale.set(1,.08+.92*k,1);
   for(const {eye,pupil,shine,closed} of eyeSets){
    eye.visible=pupil.visible=shine.visible=k<.76;closed.visible=k>=.76;
@@ -626,7 +627,7 @@ function bananaCat({torso,head,legs,arms,makeTexture,actorSide=0},egg){
  for(let i=0;i<pos.count;i+=4)shellSamples.push(v(pos.getX(i),pos.getY(i),pos.getZ(i)));
  const bound=v();
  root.updateMatrixWorld=function(force){
-  const elapsed=performance.now()-cryStart,cry=actorSide===0&&elapsed>=0&&elapsed<1400;
+  const elapsed=performance.now()-cryStart,emotion=root.userData.orSportResultEmotion,cry=emotion?emotion==='lose':actorSide===0&&elapsed>=0&&elapsed<1400;
   for(const tear of tears)tear.visible=cry;
   let bottom=Infinity;
   for(const q of shellSamples){bound.copy(q).applyQuaternion(body.quaternion);bottom=Math.min(bottom,bound.y)}
@@ -802,7 +803,7 @@ function xuWeiniSculpt({torso,head,legs,arms,actorSide=0},egg){
  const bound=v(),update=root.updateMatrixWorld;
  root.userData.orchidDispose=()=>res.forEach(r=>r.dispose?.());
  root.updateMatrixWorld=function(force){
-  const t=performance.now()-cryStart,fall=actorSide===0&&t>=0&&t<3000;face.visible=!fall;mosaic.visible=fall;
+  const t=performance.now()-cryStart,fall=!root.userData.orSportResultEmotion&&actorSide===0&&t>=0&&t<3000;face.visible=!fall;mosaic.visible=fall;
   let bottom=Infinity;for(const q of floor){bound.copy(q).applyQuaternion(body.quaternion);bottom=Math.min(bottom,bound.y)}
   const ideal=1.29-.16*Math.abs(body.rotation.z)-.10*Math.abs(body.rotation.x);
   body.position.y=Math.max(.055-bottom,Math.min(body.position.y,ideal));
@@ -1565,7 +1566,8 @@ function tailoredDancer({torso,head,arms,legs,actorSide,makeTexture,baseballTeam
  };
  root.updateMatrixWorld=function(force){
   const elapsed=performance.now()-cryStart;
-  const expression=actorSide!==0?0:elapsed>=0&&elapsed<1600?2:laughAmount()>.12?1:0;
+  const emotion=root.userData.orSportResultEmotion;
+  const expression=emotion?(emotion==='win'?1:0):actorSide!==0?0:elapsed>=0&&elapsed<1600?2:laughAmount()>.12?1:0;
   expressions.forEach((m,i)=>m.visible=i===expression);
   const drop=clamp((1.02-body.position.y)/.68);
   origin.set(body.position.x*.76,rest+(body.position.y-1.635)*(ace?.34:bron?.47:.68)+drop*(ace?.31:bron?.25:.09),0);
