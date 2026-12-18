@@ -67,7 +67,7 @@ function shell(p,c,rings,opening,depth=1,thickness=.019){
 /* Reference-driven facial proportions: asymmetric cheeks, orbital hollows, jowls and jaw.
  * Separate eye / mouth / spectacles remain expressive meshes, not texture decals. */
 function sculptFace(p,color){
- const g=cachedGeometry('caiyisu-face-v5',()=>{
+ const g=cachedGeometry('caiyisu-face-v7-slim-malar',()=>{
   const geo=new T.SphereGeometry(1,96,72);
   const a=geo.attributes.position;
   const gauss=(x,y,cx,cy,sx,sy)=>Math.exp(-((x-cx)**2/(sx*sx)+(y-cy)**2/(sy*sy))*1.5);
@@ -75,15 +75,15 @@ function sculptFace(p,color){
    const u=a.getX(i),v=a.getY(i),w=a.getZ(i);
    // Age-appropriate square lower cheeks and softer jaw taper; slightly asymmetric.
    const lower=Math.max(0,-v-.22);
-   const width=1-.12*lower+.05*gauss(u,v,-.84,-.40,.43,.33);
+   const width=1-.12*lower+.014*gauss(u,v,-.84,-.40,.43,.33);
    const x=u*.183*width*(1+.010*Math.sin(7*v+2*u));
    const y=v*.248-.005;
    let z=w*.176;
    if(w>0){
-    z+=w*(.016*gauss(x,y,-.115,-.075,.067,.078)
-         +.015*gauss(x,y,.111,-.079,.063,.073)
-         +.014*gauss(x,y,-.125,-.148,.055,.061)
-         +.016*gauss(x,y,.119,-.151,.065,.056)
+    z+=w*(.006*gauss(x,y,-.115,-.075,.067,.078)
+         +.006*gauss(x,y,.111,-.079,.063,.073)
+         +.009*gauss(x,y,-.125,-.148,.055,.061)
+         +.009*gauss(x,y,.119,-.151,.065,.056)
          +.014*gauss(x,y,0,-.181,.094,.055)
          +.018*gauss(x,y,0,.087,.126,.068)
          +.012*gauss(x,y,0,-.038,.032,.078)
@@ -144,7 +144,7 @@ function detailedFacialFeatures(head){
  // Rounded temples with shaded infraorbital pads and layered eyelids.
  for(const side of [-1,1]){
   const s=side;
-  egg(head,f,s*.097,-.055,.162,.063,.034,.020);
+  // No separate cheek pad mesh: the under-eye transition is sculpted into the head surface.
   strand(head,eyelid,[[s*.042,.025,.195],[s*.077,.038,.205],[s*.114,.032,.188],[s*.129,.011,.174]],.0045);
   strand(head,shadow,[[s*.038,-.017,.197],[s*.076,-.027,.204],[s*.111,-.017,.190]],.0022);
   strand(head,0xc39380,[[s*.044,-.046,.193],[s*.072,-.066,.201],[s*.12,-.067,.179]],.0034);
@@ -416,7 +416,7 @@ export function applyCaiyisu(rig){
  createCaiyisuHair(head);
  for(const k of [-1,1]){
  egg(head,face,k*.184,-.045,-.005,.037,.067,.032);egg(head,shadow,k*.196,-.045,.012,.014,.039,.012);
- egg(head,face,k*.105,-.069,.144,.073,.060,.042);
+ // Keep cheeks continuous with the facial surface; no oversized spherical malar implants.
  egg(head,0xe7d9d1,k*.081,.017,.174,.046,.021,.015);egg(head,0x4c342a,k*.081,.017,.189,.016,.017,.009);egg(head,black,k*.081,.017,.196,.008,.010,.004);
  strand(head,0x57423d,[[k*.035,.023,.185],[k*.08,.037,.194],[k*.128,.021,.177]],.006);
  strand(head,shadow,[[k*.04,-.011,.183],[k*.083,-.022,.185],[k*.13,-.006,.168]],.004);
