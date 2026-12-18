@@ -412,7 +412,12 @@ const ray=new THREE.Raycaster(),plane=new THREE.Plane(V(0,1,0),0);function setAi
 function selectMode(n){if(paused)return;mode=n;rotation={1:0,'-1':0};for(const [id,k] of [['one',1],['two',2],['three',3]])$(id).classList.toggle('selected',k===n);$('scoreTarget').textContent='TO '+(n===3?21:11)+' · WIN BY 2';if(!started||ended){resetPositions();viewYaw=0}}$('one').onclick=()=>selectMode(1);$('two').onclick=()=>selectMode(2);$('three').onclick=()=>selectMode(3);$('assist').onclick=()=>{assist=!assist;$('assist').classList.toggle('selected',assist);$('assist').textContent='輔助 '+(assist?'ON':'OFF')};$('start').onclick=()=>{if(avatarLoading)return;if(paused){resetInput();running=true;paused=false;$('menu').classList.add('hide');serveUIUpdate()}else newMatch()};function togglePause(){if(replayActive){finishReplay();return}if(!started||ended)return;if(paused){resetInput();paused=false;running=true;vvLeaveLobby();serveUIUpdate()}else{resetInput();paused=true;running=false;serveUIReset();$('vvPauseScore').textContent=score[0]+' — '+score[1];$('vvExitConfirm').hidden=true;vvShow('pause')}}$('pause').onclick=togglePause;
 /* Ball-facing locomotion: world-space movement and facing are independent.
    Preserve serve choreography, injury poses, replay snapshots and final celebration. */
-function vvFaceBall(p,b=ballGroup.position){if(!p.root.visible)return false;const dx=b.x-p.root.position.x,dz=b.z-p.root.position.z;if(dx*dx+dz*dz<.0001)return false;p.root.rotation.y=Math.atan2(dx,dz);return true}
+function vvServingPose(p){
+ if(replayActive)return !!p.vvReplayServeStage;
+ return (server()===p&&(phase==='serve'||phase==='serveToss'))||p.serveSwing>0;
+}
+function vvFaceBall(p,b=ballGroup.position){if(!p.root.visible)return false;
+ if(vvServingPose(p)){p.root.rotation.y=p.side===1?Math.PI:0;return true;}const dx=b.x-p.root.position.x,dz=b.z-p.root.position.z;if(dx*dx+dz*dz<.0001)return false;p.root.rotation.y=Math.atan2(dx,dz);return true}
 function vvFaceAll(){for(const p of players)vvFaceBall(p);}
 /* A model's bind-pose anatomical forward is +Z (verified against the athlete
    eye geometry). Keep the bind-space basis independent of the animated joints. */
@@ -488,15 +493,15 @@ function vvGazeFrame(){
   const rig=vvGazeRigs.get(p.visual);if(!rig?.head)continue;
   p.root.updateWorldMatrix(true,true);
   const rootQ=p.root.getWorldQuaternion(new THREE.Quaternion());
-  const forward=V(0,0,1).applyQuaternion(rootQ);
-  if(rig.torso&&!p.dive&&!p.fall&&!replayActive){
+  const forward=V(0,0,1).applyQuaternion(rootQ),servingPose=vvServingPose(p);
+  if(rig.torso&&!p.dive&&!p.fall&&!replayActive&&!servingPose){
    const t=rig.torso,tq=t.node.getWorldQuaternion(new THREE.Quaternion()),f=V(0,0,1).applyQuaternion(t.basis).applyQuaternion(tq);
    if(f.x*f.x+f.z*f.z>.02){
     const delta=Math.atan2(forward.x*f.z-forward.z*f.x,forward.x*f.x+forward.z*f.z);
     vvSetGazeWorld(t.node,new THREE.Quaternion().setFromAxisAngle(V(0,1,0),delta).multiply(tq));
    }
   }
-  const h=rig.head,origin=h.node.getWorldPosition(V()),target=ballGroup.position.clone().sub(origin);
+  const h=rig.head,origin=h.node.getWorldPosition(V()),target=servingPose?forward.clone():ballGroup.position.clone().sub(origin);
   if(target.lengthSq()<.0025)continue;
   target.normalize();
   // Derive the right axis from the body rather than world-up alone: stable
@@ -892,7 +897,7 @@ function vvReplayCloseCamera(r,dt){
  const focus=p.clone().add(V(0,.05,0));camera.position.copy(from);camera.lookAt(focus);
 }
 function setReplayPose(a,b,u){ballGroup.position.copy(a.ball).lerp(b.ball,u);ball.quaternion.copy(a.ballRot).slerp(b.ballRot,u);ballShadow.position.set(ballGroup.position.x,.103,ballGroup.position.z);ballShadow.scale.setScalar(1+ballGroup.position.y*.2);for(let i=0;i<players.length;i++){const p=players[i],x=a.actors[i],y=b.actors[i];p.root.position.copy(x.root).lerp(y.root,u);p.root.quaternion.copy(x.rotation).slerp(y.rotation,u);p.ring.position.copy(x.ring).lerp(y.ring,u);if(p.visual&&p.visual===x.visual&&p.visual===y.visual){p.visual.position.copy(x.visualPos).lerp(y.visualPos,u);p.visual.quaternion.copy(x.visualRot).slerp(y.visualRot,u)}if(x.nodes===y.nodes){for(let n=0;n<x.nodes.length;n++){let j=n*10,o=x.nodes[n],v=x.values,w=y.values;const L=k=>v[j+k]+(w[j+k]-v[j+k])*u;o.position.set(L(0),L(1),L(2));o.quaternion.set(v[j+3],v[j+4],v[j+5],v[j+6]).slerp(replayQ.set(w[j+3],w[j+4],w[j+5],w[j+6]),u);o.scale.set(L(7),L(8),L(9))}}
-p.vvReplayGrounded=!!(x.pose.fall||x.pose.dive||y.pose.fall||y.pose.dive);vvFaceBall(p);if(p===me&&activeAvatar){const pose=u<.5?x.pose:y.pose;activeAvatar.update({...me,...pose},a.t+(b.t-a.t)*u)}}
+p.vvReplayGrounded=!!(x.pose.fall||x.pose.dive||y.pose.fall||y.pose.dive);p.vvReplayServeStage=(u<.5?x.pose:y.pose).serveStage||null;vvFaceBall(p);if(p===me&&activeAvatar){const pose=u<.5?x.pose:y.pose;activeAvatar.update({...me,...pose},a.t+(b.t-a.t)*u)}}
 const n=u<.5?a.net:b.net;if(n){netWave={...n};updateNet(0)}else if(netWave){netWave.t=1;updateNet(0)}}
 function startReplay(side,reason,f){const frames=replayBuffer.slice();if(!frames.length){const current={t:elapsed,ball:ballGroup.position.clone(),ballRot:ball.quaternion.clone(),actors:players.map(snapshotActor),net:null};frames.push(current)}const end=frames[frames.length-1].t;if(frames.length===1)frames.unshift({...frames[0],t:end-.30});const start=Math.max(frames[0].t,end-REPLAY_SECONDS);replayActive={frames,start,end,time:start,hold:0,index:0,side,reason,angle:0,lastKind:f?.kind||'serve',power:f?.power||1,impact:(reason==='球落地'||reason==='出界')&&vvReplayImpact?{...vvReplayImpact,position:vvReplayImpact.position.clone()}:null,stage:'wide',closeAge:0,oldCamera:camera.position.clone(),oldFocus:cameraFocus.clone()};vvReplayLandingRing.visible=false;document.body.classList.add('replaying');replayOverlay.hidden=false;$('replayReason').textContent=(f?.kind==='spike'?'SPIKE · ':'')+reason;$('replayResult').textContent=(side===1?'藍隊':'紅隊')+' 得分';$('replayScore').textContent=score[0]+' — '+score[1];replayProgress.style.width='0%';$('replayRate').textContent='0.45× SLOW MOTION';resetInput();landing.visible=trajectory.visible=trail.visible=aimMark.visible=false;replayTrail.visible=true;replayTrailGeo.setDrawRange(0,0);replayFocus.copy(ballGroup.position);replayPos.copy(camera.position);physicsDebt=0}
 function updateReplay(dt){const r=replayActive;if(!r)return;r.watchdog=(r.watchdog||0)+dt;if(r.watchdog>18){finishReplay();return}
