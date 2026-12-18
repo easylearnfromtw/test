@@ -143,11 +143,15 @@ export function buildTableTennisArena(scene,renderer,stage){
  const broadcastPlayer=actor('OR-SPORT / BROADCAST PLAYER',false);
  // Broadcast-only actor: the first-person game camera never sees the body.
  broadcastPlayer.root.traverse(o=>o.layers.set(2));broadcastPlayer.root.visible=false;
+ let chosenAvatar=null;
+ function setPlayerAvatar(avatar){if(!avatar?.visual)return false;chosenAvatar?.dispose?.();chosenAvatar=avatar;group.add(avatar.visual);avatar.visual.traverse(o=>{o.layers.set(2);if(o.isMesh)o.castShadow=false});avatar.visual.visible=false;broadcastPlayer.root.visible=false;return true}
+ function playerRoot(){return chosenAvatar?.visual||broadcastPlayer.root}
+ function posePlayer(state,time){const root=playerRoot();root.position.copy(state.player);root.rotation.y=state.yaw;root.updateMatrixWorld(true);if(chosenAvatar){chosenAvatar.update(state.pose||{motionX:state.playerSpeed||0,motionZ:0,act:0,jump:0,tableTennis:{swing:0,serve:false}},time);root.updateMatrixWorld(true);if(state.grip){const delta=state.grip.clone().sub(chosenAvatar.grip());delta.y=0;const len=delta.length();if(len>.001)root.position.addScaledVector(delta,Math.min(1,.24/len))}root.updateMatrixWorld(true)}else{const grip=state.grip?root.worldToLocal(state.grip.clone()):null;broadcastPlayer.pose(time,state.playerSpeed||0,0,grip)}return root}
  const compact=matchMedia('(pointer:coarse)').matches;let judgeClock=0,judgeZ=0,feedClock=1,feedDisabled=false,target=null,sideCamera=null;
  try{target=new THREE.WebGLRenderTarget(compact?480:640,compact?270:360,{depthBuffer:true,stencilBuffer:false,minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter,generateMipmaps:false});target.texture.colorSpace=THREE.LinearSRGBColorSpace;
   sideCamera=new THREE.PerspectiveCamera(44,16/9,.1,45);sideCamera.position.set(4.9,2.42,.15);sideCamera.lookAt(0,.98,0);sideCamera.layers.enable(2);for(const panel of feedPanels){panel.material.map=target.texture;panel.material.needsUpdate=true}
  }catch(e){feedDisabled=true;console.warn('Broadcast unavailable',e)}
- function setReplayActor(state){const root=broadcastPlayer.root;if(!state){root.visible=false;return}root.visible=true;root.position.copy(state.player);root.rotation.y=state.yaw;root.updateMatrixWorld(true);const grip=state.grip?root.worldToLocal(state.grip.clone()):null;broadcastPlayer.pose(state.time||0,state.playerSpeed||0,0,grip)}
+ function setReplayActor(state){const root=playerRoot();if(!state){root.visible=false;return}posePlayer(state,state.time||0).visible=true}
  function updateLive(dt,state){
   if(!state||!state.ball)return;judgeClock+=dt;updateCurtains(judgeClock);const p=state.ball;
   const desired=state.phase==='flight'||state.phase==='toss'?clamp(p.z*.84,-2.8,2.8):0,prev=judgeZ;
@@ -155,9 +159,7 @@ export function buildTableTennisArena(scene,renderer,stage){
   referee.root.rotation.y=Math.PI/2;const headTurn=clamp(-Math.atan2(p.z-judgeZ,Math.max(.4,p.x+2.32)),-.85,.85);referee.pose(judgeClock,(judgeZ-prev)/Math.max(.001,dt),headTurn,null);
   if(feedDisabled||!target||!sideCamera)return;feedClock+=dt;
   if(feedClock<(compact?1/12:1/18))return;feedClock=0;
-  const actorRoot=broadcastPlayer.root;actorRoot.position.copy(state.player);actorRoot.rotation.y=state.yaw;
-  // Update the broadcast player's hand in its own local coordinates.
-  actorRoot.updateMatrixWorld(true);let localGrip=null;if(state.grip)localGrip=actorRoot.worldToLocal(state.grip.clone());broadcastPlayer.pose(judgeClock,state.playerSpeed||0,0,localGrip);
+  const actorRoot=posePlayer(state,judgeClock);
   const oldTarget=renderer.getRenderTarget(),oldShadow=renderer.shadowMap.autoUpdate,oldXR=renderer.xr.enabled,oldAutoClear=renderer.autoClear;
   try{
    // Do not render a screen into its own texture (recursive feedback).
@@ -168,5 +170,5 @@ export function buildTableTennisArena(scene,renderer,stage){
  }
  for(const {geo,m,items} of batches.values()){const inst=new THREE.InstancedMesh(geo,m,items.length);for(let j=0;j<items.length;j++){const [x,y,z,sx,sy,sz,ry,rx,rz]=items[j];dummy.position.set(x,y,z);dummy.scale.set(sx,sy,sz);dummy.rotation.set(rx,ry,rz);dummy.updateMatrix();inst.setMatrixAt(j,dummy.matrix)}inst.instanceMatrix.needsUpdate=true;inst.receiveShadow=true;inst.castShadow=false;inst.computeBoundingSphere();group.add(inst)}
  function updateScore(score,game,event){const key=score+'/'+game+'/'+event;if(key===scoreKey)return;scoreKey=key;const g=scoreTex.g;g.fillStyle='#102235';g.fillRect(0,0,1024,320);g.strokeStyle='#648b9a';g.strokeRect(9,9,1006,302);g.fillStyle='#b7cbd5';g.font='bold 26px Arial';g.textAlign='center';g.fillText('OR-SPORT / TABLE TENNIS',512,44);g.fillStyle='#dce6ec';g.font='bold 30px Arial';g.fillText('YOU',215,91);g.fillText('AI',809,91);g.fillStyle='#f4f7ed';g.font='bold 113px Arial';g.fillText(score,512,210);g.font='bold 27px Arial';g.fillStyle='#b9dba8';g.fillText('GAME '+game+'  ·  '+event,512,276);scoreTex.t.needsUpdate=true}
- updateScore('0 : 0',1,'READY');if(feedDisabled)for(const screen of feedPanels){screen.material.map=scoreTex.t;screen.material.needsUpdate=true}return {group,updateScore,updateLive,setReplayActor,adCount:adFaces.length,instances:[...batches.values()].reduce((n,b)=>n+b.items.length,0),batches:batches.size};
+ updateScore('0 : 0',1,'READY');if(feedDisabled)for(const screen of feedPanels){screen.material.map=scoreTex.t;screen.material.needsUpdate=true}return {group,updateScore,updateLive,setReplayActor,setPlayerAvatar,adCount:adFaces.length,instances:[...batches.values()].reduce((n,b)=>n+b.items.length,0),batches:batches.size};
 }
