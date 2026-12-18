@@ -8,6 +8,7 @@ import {applyCaiyisu} from '../or-sport/caiyisu-model.js?v=11';
 // BALL crossover: extracted original geometry from dance music/wardrobe.js
 // and base rig from dance music/src/stage.js. No dance gameplay or economy imported.
 import * as T from 'three';
+import {applyHumanBaseballUniform,paintBaseballBand,paintBaseballCloth} from './baseball-uniform.js?v=1';
 const themes={
  bunny:{name:'雲朵兔',base:0xe6dce9,belly:0xfff3f0,tip:0xc9adc9,eye:0xa88b9e,accent:0xe7aebd},
  bear:{name:'焦糖熊',base:0xbc9271,belly:0xf2dcc0,tip:0x95705b,eye:0x926a53,accent:0xe2b99a},
@@ -33,7 +34,7 @@ function duduMan({torso,head,legs,arms,actorSide=0},egg){
   o.material=mats.get(key);o.rotation.z=rot;return o;
  }
  // A single smoothly tapered pear-shaped shell, including the forehead and neck.
- const shell=oval(core,Y,0,0,0,1,1,1),Sphere=shell.geometry.constructor,Attr=shell.geometry.attributes.position.constructor;
+ const shell=oval(core,Y,0,0,0,1,1,1);shell.userData.baseballMascotBand=[.38,1.56];const Sphere=shell.geometry.constructor,Attr=shell.geometry.attributes.position.constructor;
  const geo=new Sphere(1,64,48),p=geo.attributes.position,colors=new Float32Array(p.count*3);
  const gold=shell.material.color.clone().setHex(Y),cream=gold.clone().setHex(C);
  for(let i=0;i<p.count;i++){
@@ -150,7 +151,7 @@ function milkfrog({torso,head,legs,arms,actorSide=0},egg,theme=null){
  function radiusY(y){return radius(clamp((y-mid)/height,-1,1))}
  function front(y,x){const r=radiusY(y);return depth*Math.sqrt(Math.max(0,r*r-x*x))}
  const v=(x=0,y=0,z=0)=>body.position.clone().set(x,y,z);
- const shell=egg(torso,yellow,0,0,0,1,1,1),Sphere=shell.geometry.constructor,Attr=shell.geometry.attributes.position.constructor;
+ const shell=egg(torso,yellow,0,0,0,1,1,1);shell.userData.baseballMascotBand=[-.36,.43];const Sphere=shell.geometry.constructor,Attr=shell.geometry.attributes.position.constructor;
  const material=shell.material.clone(),gold=material.color.clone().setHex(yellow),belly=gold.clone().setHex(cream),dark=gold.clone().setHex(olive);
  const specs=[...arms.map(a=>({kind:'arm',s:a.s,rig:a})),...legs.map(a=>({kind:'leg',s:a.s,rig:a}))];
  function armPath(s,angle,yEnd){
@@ -487,7 +488,7 @@ function bananaCat({torso,head,legs,arms,makeTexture,actorSide=0},egg){
  const Y=0xe4d11d,F=0xb2a18a,B=0x59441d,BLUE=0x59bde9;
  const clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),v=(x=0,y=0,z=0)=>body.position.clone().set(x,y,z);
  const resources=[],group=(p)=>{const g=new head.constructor();p.add(g);return g};
- const shell=egg(torso,Y,0,0,0,1,1,1),Sphere=shell.geometry.constructor,Attr=shell.geometry.attributes.position.constructor;
+ const shell=egg(torso,Y,0,0,0,1,1,1);shell.userData.baseballMascotBand=[-.58,.20];const Sphere=shell.geometry.constructor,Attr=shell.geometry.attributes.position.constructor;
  function mesh(p,color,verts,inds,uv=null){
   const o=egg(p,color,0,0,0,1,1,1),g=new Sphere(1,3,2);
   for(const k of Object.keys(g.attributes))g.deleteAttribute(k);
@@ -819,7 +820,7 @@ function xuWeiniSculpt({torso,head,legs,arms,actorSide=0},egg){
 // shorter articulated figure alongside it, including head turns and falls.
 const portraitImage=typeof Image==='function'?new Image():null;
 if(portraitImage)portraitImage.src='../dance%20music/dailuwei-skin.webp?v=1';
-function tailoredDancer({torso,head,arms,legs,actorSide,makeTexture},egg,id){
+function tailoredDancer({torso,head,arms,legs,actorSide,makeTexture,baseballTeam},egg,id){
  const ace=id==='ace',bron=id==='lebronbron',body=torso.parent,root=body.parent;
  torso.clear();head.clear();
  for(const a of arms){a.sleeve.clear();a.fore.clear();a.hand.clear()}
@@ -830,7 +831,7 @@ function tailoredDancer({torso,head,arms,legs,actorSide,makeTexture},egg,id){
  const smooth=x=>(x=clamp(x),x*x*(3-2*x)),bell=x=>exp(-x*x);
  const group=(p,x=0,y=0,z=0)=>{const g=new head.constructor();p.add(g);g.position.set(x,y,z);return g};
  const core=group(root),pivot=group(core,0,ace?2.54:bron?1.695:2.12),skull=group(pivot,0,-pivot.position.y);
- const skin=ace?0xb9d9f8:0xf0b18d,suit=ace?0x343b60:0xfff8f4,white=0xfffbff,ink=0x191622;
+ const skin=ace?0xb9d9f8:0xf0b18d,suit=baseballTeam===0?0x165aa9:baseballTeam===1?0xbf303a:ace?0x343b60:0xfff8f4,white=0xfffbff,ink=0x191622;
  const sides=[-1,1],expressions=[],joints=[],resources=[];
  // One indexed batch per joint and finish. Independent ornaments do not
  // require a material or a draw call per stitch, strand or finger.
@@ -1748,17 +1749,21 @@ function poseBowling(r,b){
  }
 }
 // Single shared model factory for the character center and every sports adapter.
-export function createSharedSportRig(scene,id){
- const r=makeRig(scene,0),rig={...r,actorSide:0};
+export function createSharedSportRig(scene,id,options={}){
+ const r=makeRig(scene,0),rig={...r,actorSide:0,baseballTeam:options.baseballTeam};
  const neutral={motionX:0,motionZ:0,act:0,jump:0};poseRig(r,neutral,0);
 
  if(id==='author')applyAuthor(rig);else if(id==='nulijie')applyNulijie(rig);else if(id==='zhangjiahao')applyZhangjiahao(rig);else if(id==='caijiaming')applyCaijiaming(rig);else if(id==='zhangshufen')applyZhangshufen(rig);else if(id==='hanyueliang')applyHanyueliang(rig);else if(id==='caiyisu')applyCaiyisu(rig);else if(id==='milkfrog')milkfrog(rig,egg);else if(themes[id])milkfrog(rig,egg,{...themes[id],kind:id});else if(id==='banana')bananaCat(rig,egg);else if(id==='xuweini')xuWeiniSculpt(rig,egg);else if(id==='duduman')duduMan(rig,egg);else if(['ace','dailuwei','lebronbron'].includes(id))tailoredDancer(rig,egg,id);
  r.root.userData.caiyisuSync?.(neutral,0);
  r.root.updateMatrixWorld(true);
+ if(options.baseballTeam===0||options.baseballTeam===1){const team=options.baseballTeam;
+  if(!applyHumanBaseballUniform(r,id,team,options.number??1)){r.root.traverse(n=>{if(n.userData.baseballMascotBand)paintBaseballBand(n,team,...n.userData.baseballMascotBand);else if(n.userData.orchidXuShirt||n.userData.orchidXuSleeve)paintBaseballCloth(n,team)})}
+  r.root.userData.baseballTeam=team;r.root.updateMatrixWorld(true)
+ }
  r.root.traverse(n=>{if(n.isMesh){n.castShadow=true;n.receiveShadow=true}});
  return r;
 }
-export function createDanceAvatar(id){const wrapper=new T.Group(),r=createSharedSportRig(wrapper,id);const neutral={motionX:0,motionZ:0,act:0,jump:0};
+export function createDanceAvatar(id,options={}){const wrapper=new T.Group(),r=createSharedSportRig(wrapper,id,options);const neutral={motionX:0,motionZ:0,act:0,jump:0};
  // Original models use custom per-matrix CPU skinning hooks. Evaluate once per rendered frame.
  const sculptUpdate=r.root.updateMatrixWorld;let dirty=true;
  r.root.updateMatrixWorld=function(force){if(dirty){dirty=false;return sculptUpdate.call(this,force)}return T.Object3D.prototype.updateMatrixWorld.call(this,force)};
