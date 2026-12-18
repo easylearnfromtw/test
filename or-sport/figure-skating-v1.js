@@ -49,7 +49,7 @@ function note(m,d=1.2){s.msg=m;s.notice=d}
 function pcs(){const accuracy=s.trackHit/Math.max(.01,s.trackTime),variety=s.groups.size/3,coverage=clamp(s.visited.size/35,0,1),execution=s.good/Math.max(1,s.attempts);return {composition:10*(.5*variety+.5*coverage),presentation:10*(.65*accuracy+.25*execution+.10*s.finale),skills:10*(.45*accuracy+.55*execution)}}
 function total(){const p=pcs();return s.tes+(p.composition+p.presentation+p.skills)*.8-s.deductions}
 function upcoming(){return chart.find(e=>!e.started)}
-function begin(e){e.started=true;const d=e.key==='finale'?{group:'finale',duration:1.35,name:'結尾定格'}:moves[e.key];s.move={key:e.key,age:0,heading:s.yaw,speed:s.v,quality:0,swipe:false,spinAngle:0,taps:[],hold:0,combo:false,entry:e,duration:d.duration};if(e.key!=='finale')s.attempts++;note(d.name,d.duration);tone(660,.14,.04)}
+function begin(e){e.started=true;const d=e.key==='finale'?{group:'finale',duration:1.35,name:'結尾定格'}:moves[e.key];s.move={key:e.key,age:0,heading:s.yaw,speed:s.v,quality:0,swipe:false,spinAngle:0,spinDirection:0,taps:[],hold:0,combo:false,entry:e,duration:e.key==='step'?Math.max(d.duration,4*program.beat+.22):d.duration};if(e.key!=='finale')s.attempts++;note(d.name,d.duration);tone(660,.14,.04)}
 function resolve(){const m=s.move;if(!m)return;const d=m.key==='finale'?null:moves[m.key];let quality=0;
  if(m.key==='finale'){s.finale=m.quality;s.finalePose=1;s.move=null;m.entry.done=true;note(m.quality>.5?'完美謝幕！':'演出結束',2);return}
  if(d.group==='jump')quality=m.quality;
@@ -64,14 +64,14 @@ function resolve(){const m=s.move;if(!m)return;const d=m.key==='finale'?null:mov
 function finish(){if(s.done)return;if(s.move)resolve();s.done=true;running=false;held.clear();pointer=null;const p=pcs(),score=Math.max(0,total());$('title').textContent='演出結束 · '+score.toFixed(2)+' 分';$('description').textContent='技術 TES '+s.tes.toFixed(2)+'｜演出 PCS '+((p.composition+p.presentation+p.skills)*.8).toFixed(2)+'｜扣分 '+s.deductions.toFixed(2)+'｜路線命中 '+Math.round(100*s.trackHit/Math.max(.01,s.trackTime))+'%｜最佳連段 ×'+s.bestChain+'｜接續跳 '+s.comboJump;$('start').textContent='再演出一次';picker.hidden=false;$('overlay').hidden=false;if(!finishSaved){finishSaved=true;try{let h=JSON.parse(localStorage.getItem('orSportHistoryV1')||'[]');if(!Array.isArray(h))h=[];h.unshift({name:'花式滑冰',score:score.toFixed(2),note:$('description').textContent,date:new Date().toLocaleDateString('zh-TW')});localStorage.setItem('orSportHistoryV1',JSON.stringify(h.slice(0,100)))}catch{}}}
 function padPoint(e){const r=pad.getBoundingClientRect();return {x:(e.clientX-r.left)/r.width,y:(e.clientY-r.top)/r.height}}
 function trackTarget(){return {x:.5+.27*Math.sin(s.routeU*TAU*2.0),y:.62+.15*Math.cos(s.routeU*TAU*3.0)}}
-function stepTimes(d){return [.18,.39,.60,.81].map(p=>p*d.duration)}
+function stepTimes(d){return [1,2,3,4].map(i=>i*program.beat)}
 function tap(){const m=s.move;if(!m)return;if(m.key==='finale'){m.quality=clamp(1-Math.abs(m.age-.70)*2,0,1);s.finalePose=1;return}
  if(m.key==='step'){const times=stepTimes(moves.step);let idx=-1,best=Infinity;times.forEach((t,i)=>{if(m.taps[i]===undefined&&Math.abs(t-m.age)<best){idx=i;best=Math.abs(t-m.age)}});if(idx>=0&&best<=program.window*1.5){m.taps[idx]=clamp(1-best/(program.window*1.6),.15,1);tone(740,.08,.03)}}
 }
 pad.addEventListener('pointerdown',e=>{if(!running||pointer)return;e.preventDefault();pad.setPointerCapture(e.pointerId);const p=padPoint(e);pointer={id:e.pointerId,x:p.x,y:p.y,startX:p.x,startY:p.y,angle:null,move:s.move,swiped:false};tap()});
 pad.addEventListener('pointermove',e=>{if(!running||pointer?.id!==e.pointerId)return;const p=padPoint(e),m=s.move;if(pointer.move!==m){pointer.move=m;pointer.startX=p.x;pointer.startY=p.y;pointer.angle=null;pointer.swiped=false}
  if(m&&moves[m.key]?.group==='jump'){const dy=pointer.startY-p.y,dx=Math.abs(p.x-pointer.startX);if(!pointer.swiped&&dy>.23&&dx<.40){pointer.swiped=true;const phase=m.age/m.duration;if(phase<.50&&!m.swipe){m.swipe=true;m.quality=clamp(1-Math.abs(phase-.20)*2.25,.30,1);tone(880,.11)}else if(m.swipe&&phase>.65&&phase<.95&&!m.combo){m.combo=true;m.quality=Math.min(1,m.quality+.08);tone(1050,.09)}}}
- if(m&&moves[m.key]?.group==='spin'){const r=pad.getBoundingClientRect(),x=(p.x-.5)*r.width/r.height,y=p.y-.57,rad=Math.hypot(x,y),ang=Math.atan2(y,x);if(rad>.12&&rad<1.2){if(pointer.angle!==null){let delta=ang-pointer.angle;while(delta>Math.PI)delta-=TAU;while(delta< -Math.PI)delta+=TAU;if(Math.abs(delta)<1.25)m.spinAngle+=Math.abs(delta)}pointer.angle=ang}else pointer.angle=null}
+ if(m&&moves[m.key]?.group==='spin'){const r=pad.getBoundingClientRect(),x=(p.x-.5)*r.width/r.height,y=p.y-.57,rad=Math.hypot(x,y),ang=Math.atan2(y,x);if(rad>.12&&rad<1.2){if(pointer.angle!==null){let delta=ang-pointer.angle;while(delta>Math.PI)delta-=TAU;while(delta< -Math.PI)delta+=TAU;if(Math.abs(delta)<1.25&&Math.abs(delta)>.008){if(!m.spinDirection)m.spinDirection=Math.sign(delta);m.spinAngle=Math.max(0,m.spinAngle+delta*m.spinDirection)}}pointer.angle=ang}else pointer.angle=null}
  pointer.x=p.x;pointer.y=p.y});
 function releasePointer(e){if(pointer?.id===e.pointerId)pointer=null}
 pad.addEventListener('pointerup',releasePointer);pad.addEventListener('pointercancel',releasePointer);pad.addEventListener('lostpointercapture',releasePointer);
@@ -90,7 +90,7 @@ function tick(dt){s.t+=dt;s.notice=Math.max(0,s.notice-dt);s.fall=Math.max(0,s.f
  if(s.fall)speed*=.35;
  if(s.finalePose&&s.t>89.1)speed=0;
  s.v=speed;s.routeU=(s.routeU+speed*dt/route.getLength())%1;
- const q=route.getPointAt(s.routeU),t=route.getTangentAt(s.routeU);s.x=q.x;s.z=q.z;s.yaw=Math.atan2(t.x,t.z);s.visited.add(Math.floor((s.x+14)/4)+':'+Math.floor((s.z+28)/4));
+ const q=route.getPointAt(s.routeU),t=route.getTangentAt(s.routeU);s.x=q.x;s.z=q.z;s.yaw=Math.atan2(t.x,t.z);if(s.move||pointer||held.has('Space'))s.visited.add(Math.floor((s.x+14)/4)+':'+Math.floor((s.z+28)/4));
  if(s.v>1.2&&!s.fall)s.flow+=dt;
  if(s.t>=beatNext){beatNext+=program.beat;const idx=Math.floor((beatNext+.001)/program.beat)%8,notes=selection===0?[262,330,392,440,392,330,294,349]:selection===1?[294,349,440,523,440,392,349,330]:[330,392,494,587,494,440,392,349];tone(notes[idx],program.beat*.72,.024,'triangle');if(idx%4===0)tone(notes[idx]/2,program.beat*.92,.015)}
  if(s.t>=DURATION){s.t=DURATION;finish()}
@@ -122,7 +122,7 @@ function rink(){box(scene,0,-.16,0,30,.3,60,ice);box(scene,0,-.4,0,58,.3,85,navy
 }
 function makePlayer(){root=new T.Group();scene.add(root);avatar=createDanceAvatar(getSelected());root.add(avatar.visual);for(let i=0;i<2;i++){const b=new T.Group();box(b,0,.035,0,.035,.065,.39,steel);box(b,0,.095,.11,.045,.065,.045,steel);box(b,0,.095,-.11,.045,.065,.045,steel);root.add(b);blades.push(b)}
  shadow=new T.Mesh(new T.CircleGeometry(.58,32),new T.MeshBasicMaterial({color:0x4c718a,transparent:true,opacity:.18,depthWrite:false}));shadow.rotation.x=-Math.PI/2;shadow.scale.set(1,.65,1);scene.add(shadow)}
-function pose(){const m=s.move?.key==='finale'?null:s.move,d=m?moves[m.key]:null,p=m?clamp(m.age/d.duration,0,1):0,w=m?Math.min(1,p/.14,(1-p)/.12):0,b=w*w*(3-2*w),stride=clamp(s.v/5,0,1),sw=Math.sin(clock*10)*stride,turn=(held.has('left')?1:0)-(held.has('right')?1:0);
+function pose(){const m=s.move?.key==='finale'?null:s.move,d=m?moves[m.key]:null,p=m?clamp(m.age/m.duration,0,1):0,w=m?Math.min(1,p/.14,(1-p)/.12):0,b=w*w*(3-2*w),stride=clamp(s.v/5,0,1),sw=Math.sin(clock*10)*stride,turn=(held.has('left')?1:0)-(held.has('right')?1:0);
  let legs=[-1,1].map(a=>({knee:V(a*(.14+.13*Math.max(0,a*sw)),.50,.08),ankle:V(a*(.16+.23*Math.max(0,a*sw)),.15,-.08-.24*Math.max(0,a*sw)),pitch:0}));
  let arms=[-1,1].map(a=>({elbow:V(a*.30,1.10,.03),wrist:V(a*.43,.90,.10)})),rot=new T.Euler(.19*stride,0,turn*.20),down=.10,face=0,lift=0,by=[-.10,.10];
  if(m){let K,A,E,W,r=new T.Euler(.04,0,0),dy=.04;
@@ -142,7 +142,7 @@ function pose(){const m=s.move?.key==='finale'?null:s.move,d=m?moves[m.key]:null
  legs.forEach((l,i)=>{blades[i].position.set(l.ankle.x,Math.max(0,l.ankle.y-.15),l.ankle.z);blades[i].rotation.y=by[i]});shadow.position.set(s.x,.007,s.z);shadow.material.opacity=.18*(1-lift*.7)
 }
 function draw(dt){const next=upcoming();if(guideMarker){const q=route.getPointAt((s.routeU+.018)%1);guideMarker.position.set(q.x,.028,q.z);const n=route.getPointAt((s.routeU+Math.max(0,(next?.time??s.t)-s.t)*3.8/route.getLength())%1);cueRing.position.set(n.x,.030,n.z);cueRing.visible=!!next&&!s.move&&(next.time-s.t)<5;cueRing.scale.setScalar(1+.12*Math.sin(clock*5));}pose();if(previewEnabled){previewRender(renderer,scene,camera,'skating');return}const forward=V(Math.sin(s.yaw),0,Math.cos(s.yaw)),right=V(forward.z,0,-forward.x),origin=root.position.clone();let angle=0,dist=6.8,height=4.4;
- if(s.move?.key==='finale'||s.finalePose){angle=2.35;dist=5.0;height=2.4}else if(s.move){const d=moves[s.move.key],p=s.move.age/d.duration;angle=d.cam==='orbit'?.4+2.1*p:({side:1.48,front:2.3,low:1.1,rear:.45}[d.cam]||0);dist=4.8;height=d.cam==='low'?1.05:2.5}
+ if(s.move?.key==='finale'||s.finalePose){angle=2.35;dist=5.0;height=2.4}else if(s.move){const d=moves[s.move.key],p=s.move.age/s.move.duration;angle=d.cam==='orbit'?.4+2.1*p:({side:1.48,front:2.3,low:1.1,rear:.45}[d.cam]||0);dist=4.8;height=d.cam==='low'?1.05:2.5}
  const target=origin.clone().addScaledVector(forward,-dist*Math.cos(angle)).addScaledVector(right,dist*Math.sin(angle)).add(V(0,height,0));target.x=clamp(target.x,-14,14);target.z=clamp(target.z,-29,29);const look=origin.clone().add(V(0,1,0)).addScaledVector(forward,s.move?.15:1.5),k=1-Math.exp(-Math.max(dt,.001)*8);if(!camReady){camera.position.copy(target);camLook.copy(look);camReady=true}else{camera.position.lerp(target,k);camLook.lerp(look,k)}camera.lookAt(camLook);renderer.render(scene,camera)}
 function hud(){const m=s.move,d=m?moves[m.key]:null,next=upcoming();meter.hidden=false;meter.firstElementChild.style.width=Math.round((m?clamp(m.age/m.duration,0,1):clamp(s.t/DURATION,0,1))*100)+'%';$('stats').textContent='剩餘 '+Math.ceil(DURATION-s.t)+' 秒 · TES '+s.tes.toFixed(2)+' · 總分 '+Math.max(0,total()).toFixed(2)+' · Combo ×'+s.chain;
  prompt.textContent=m?(m.key==='finale'?'結尾定格 · 點擊':d.name+' · '+(d.group==='jump'?'上滑':d.group==='spin'?'畫圈':m.key==='step'?'節拍點擊':'長按')):s.notice?s.msg:next?'下一動作 '+(moves[next.key]?.name||'結尾定格')+' · '+Math.max(0,next.time-s.t).toFixed(1)+'s':'準備謝幕';log.textContent=s.records.slice(-3).map(r=>r.name+' '+r.pts.toFixed(2)+' ('+(r.goe>0?'+':'')+r.goe+')').join('　｜　');drawPad()}
