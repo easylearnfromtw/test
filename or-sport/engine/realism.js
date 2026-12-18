@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {groundEdges} from './ground-edges.js?v=180';
+import {groundEdges} from './ground-edges.js?v=190';
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),mix=(a,b,t)=>a+(b-a)*t;
 export const SKY_PROFILES={
  sun:{top:0x458fce,horizon:0xd4e8e9,cloud:0xf4f5ef,cover:.22,elevation:56,azimuth:225,exposure:1.12,ambient:1.75,stars:0},

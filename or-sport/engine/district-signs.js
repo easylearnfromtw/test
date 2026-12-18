@@ -1,7 +1,10 @@
 // Local shopfronts and station nameplates. The 2 x 4 atlas serves a whole
 // district, including the signs placed directly on landmark facades.
 const titles={
-  ginza:[['渋谷駅','SHIBUYA  ·  JR'],['スクランブル','SHIBUYA  CROSSING'],['東京','CITY  LIGHTS'],['池袋駅','IKEBUKURO  ·  JR'],['音楽堂','SOUND  GARDEN'],['銀座四丁目','GINZA  4'],['珈琲館','COFFEE  &  ROAST'],['有楽書店','BOOKS  &  RECORDS']],
+  shanghai:[['外灘','THE BUND'],['南京東路','NANJING ROAD'],['人民廣場','PEOPLE’S SQUARE'],['上海','SHANGHAI'],['石庫門','SHIKUMEN'],['老茶館','TEA HOUSE'],['黃浦江','HUANGPU RIVER'],['靜安寺','JING’AN TEMPLE']],
+  kyoto:[['伏見稻荷','FUSHIMI INARI'],['宇治川','UJI RIVER'],['背割堤','SEWARI BANK'],['山崎','YAMAZAKI'],['島本','SHIMAMOTO'],['高槻','TAKATSUKI'],['茨木','IBARAKI'],['太陽之塔','TOWER OF THE SUN']],
+  nanjing:[['總統府','PRESIDENTIAL PALACE'],['大行宮','DAXINGGONG'],['明故宮','MING PALACE'],['中山門','ZHONGSHAN GATE'],['中山植物園','BOTANICAL GARDEN'],['鐘山','PURPLE MOUNTAIN'],['銀杏路','GINKGO WALK'],['石象路','STONE ELEPHANT ROAD']],
+  ginza:[['渋谷駅','SHIBUYA  ·  JR'],['スクランブル','SHIBUYA  CROSSING'],['東京','CITY  LIGHTS'],['池袋駅','IKEBUKURO  ·  JR'],['音楽堂','SOUND  GARDEN'],['銀座四丁目','GINZA  4'],['珈琲館','COFFEE  &  ROAST'],['有楽書店','BOOKS  &  RECORDS'],['東京大學','UNIVERSITY OF TOKYO'],['淺草寺','SENSŌ-JI']],
   taipei:[['臺北雙星','TAIPEI  TWIN  TOWERS'],['承恩門','NORTH  GATE'],['西門町','XIMENDING'],['艋舺龍山寺','LUNGSHAN  TEMPLE'],['萬華','WANHUA'],['永樂茶行','TAIWAN  TEA'],['錦記布莊','SINCE  1956'],['西門大戲院','CINEMA']],
   heping:[['基隆車站','KEELUNG  STATION'],['基隆港','PORT  OF  KEELUNG'],['廟口夜市','MIAOKOU'],['和平島','HEPING  ISLAND'],['正濱漁港','ZHENGBIN'],['海味小館','SEAFOOD'],['漁具行','MARINE  SUPPLY'],['船舶修理','SHIPYARD']],
   taroko:[['武嶺','WULING   3275 m'],['合歡山','HEHUANSHAN'],['大禹嶺','DAYULING'],['天祥','TIANXIANG'],['長春祠','ETERNAL  SPRING'],['太魯閣','TAROKO'],['花蓮','HUALIEN'],['清水斷崖','QINGSHUI  CLIFF']],
@@ -12,11 +15,11 @@ export function districtSigns(c,g){
   const labels=titles[c.id];
   const base=['#193b56','#a51c32','#174869','#135049','#78402a','#cf391a','#226c74','#4c2948'];
   const urban=c.tokyo||c.id==='taipei'||c.id==='hongkong';
-  for(let i=0;i<8;i++){
+  for(let i=0;i<labels.length;i++){
     const x=i%2*768,y=(i>>1)*256;
     g.save();g.translate(x,y);g.beginPath();g.rect(0,0,768,256);g.clip();
     const gradient=g.createLinearGradient(10,0,720,250);
-    gradient.addColorStop(0,base[i]);gradient.addColorStop(1,urban?['#0b2539','#60204d','#167da4','#113627'][i%4]:'#113a43');
+    gradient.addColorStop(0,base[i%8]);gradient.addColorStop(1,urban?['#0b2539','#60204d','#167da4','#113627'][i%4]:'#113a43');
     g.fillStyle=gradient;g.fillRect(0,0,768,256);
     if(c.tokyo&&(i===1||i===2)){
       const light=g.createRadialGradient(432,200,0,432,200,395);

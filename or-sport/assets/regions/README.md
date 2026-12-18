@@ -21,3 +21,5 @@
 ## 遊戲場景
 
 旅程的水平尺度以實地經緯度換算。建築缺少的高度、補充街屋、外牆、店招、球場設施、植被及地標造型由程式建模。台北雙星為完工想像，天壇大佛為依手勢與材質參考重新設計的立體雕像。場景和路線不代表實際道路通行狀態。
+
+上海、南京和京都大阪的道路、水體、公園與建物輪廓分別取自 Geofabrik 的[上海](https://download.geofabrik.de/asia/china/shanghai.html)、[江蘇](https://download.geofabrik.de/asia/china/jiangsu.html)與[日本關西](https://download.geofabrik.de/asia/japan/kansai.html)摘錄。上海使用約 58% 水平比例，京都大阪使用約 88%，南京採公尺投影原尺度。源資料缺少高度時按場地建模。球場以圖資、景觀和建築外形重現遊戲街景，另設果嶺、發球臺及可打的轉折。

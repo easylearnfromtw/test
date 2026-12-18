@@ -56,3 +56,9 @@ Existing Quaternius athlete reused from ../ball/assets/athlete-quaternius.glb; o
 - 基隆、台北、花蓮太魯閣、澎湖、香港為 © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright)，衍生資料庫以 ODbL 1.0 提供，詳見[可下載圖資和授權](assets/regions/README.md)。
 - 東京採用[日本國土地理院向量圖資加工](assets/tokyo/README.md)。
 - 區域球場高程由 [Mapzen Terrain Tiles](https://registry.opendata.aws/terrain-tiles/) 重採樣。[原始資料來源與授權](https://github.com/tilezen/joerd/blob/master/docs/attribution.md)
+
+## Golf V1.9.0 東亞球場、動物與推桿場
+
+上海、京都大阪、南京的圖資來源與比例列在 [區域地圖資料](assets/regions/README.md)。東京新增本鄉到淺草的道路及建築同樣採用國土地理院 Vector。景觀地標為遊戲建模。
+
+[動物模型清單](assets/wildlife-cc0/README.md)列出飛燕、鹿、綿羊和雞的原始作者、來源及 CC0 授權。推桿訓練場的建築與遊戲路線由程式建模。

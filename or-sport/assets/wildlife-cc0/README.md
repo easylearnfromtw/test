@@ -28,3 +28,5 @@ These models are loaded at runtime from their originating host with a **procedur
 - Existing invisible body/head hitboxes, independent HP bars, herd escape AI, and flight paths are retained.
 - High-detail assets share geometries across clones; animation mixers update only when animals are within 135 meters of the player.
 - Models may differ in artistic style; CC0 licensing does not imply photorealistic textures or high polygon density.
+
+Golf also bundles `swallow.glb` from the Barn Swallow URL above under CC0. The game adds a wingbeat to its original static mesh. Golf shares the deer, sheep and chicken assets listed above for the mountain habitats and interactive pastures.

@@ -1,4 +1,4 @@
-import {expandCourse} from './engine/world-sites.js?v=180';
+import {expandCourse} from './engine/world-sites.js?v=190';
 export const COURSES=[
   {
     "id": "maldives",
@@ -367,7 +367,7 @@ export const COURSES=[
     "en": "TOKYO · METROPOLITAN TOUR",
     "type": "geo",
     "tag": "都市／街道",
-    "description": "銀座・澀谷・池袋・新宿・上野・台場等 18 洞",
+    "description": "澀谷、池袋、東京大學、淺草寺與銀座共 23 洞",
     "color": 9149571,
     "sky": 11914198,
     "alt": 6,
@@ -451,5 +451,8 @@ export const COURSES=[
   {id:'taipei',color:0x5b969e,tag:'都市／高樓',temp:26,wind:[2,7],weather:['sun','cloud','sunset','night']},
   {id:'taroko',color:0x66856c,tag:'高山／峽谷',temp:15,wind:[3,11],weather:['sun','mist','cloud','wind','sunset']},
   {id:'penghu',color:0x228eb2,tag:'島嶼／跨海橋',temp:27,wind:[5,13],weather:['sun','wind','cloud','sunset']},
-  {id:'hongkong',color:0x408080,tag:'山海／都會',temp:25,wind:[3,9],weather:['sun','cloud','wind','sunset','night']}
+  {id:'hongkong',color:0x408080,tag:'山海／都會',temp:25,wind:[3,9],weather:['sun','cloud','wind','sunset','night']},
+  {id:'shanghai',color:0x5b7986,tag:'江岸／都市',temp:23,wind:[2,7],weather:['sun','cloud','sunset','night']},
+  {id:'kyoto',color:0x967b65,tag:'櫻花／楓林',temp:18,wind:[1,6],weather:['sun','cloud','sunset','mist']},
+  {id:'nanjing',color:0x958357,tag:'銀杏／鐘山',temp:21,wind:[1,6],weather:['sun','cloud','sunset','mist']}
 ].map(expandCourse);

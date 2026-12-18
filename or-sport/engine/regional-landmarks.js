@@ -1,7 +1,8 @@
 // Grounded prisms share their footprint with the wall and roof tests.
 // Rounded details use horizontal collision slices and a smooth outer skin.
-import {polygonBounds} from './tokyo-field.js?v=180';
-import {project} from './world-sites.js?v=180';
+import {polygonBounds} from './tokyo-field.js?v=190';
+import {addEastAsianLandmarks} from './east-asia-landmarks.js?v=190';
+import {project} from './world-sites.js?v=190';
 const {cos,sin,PI,hypot,max,sqrt}=Math;
 function ring(x,z,w,d,n=32){
   const p=[];
@@ -34,10 +35,10 @@ export function addLandmarks(course,ground,blocks,rect){
     function plaque(a,b,w,base,h,sign,side=false){
       box(a,b,side?.26:w,side?w:.26,base,h,slate,{sign});
     }
-    function roof(a,b,w,d,base){
+    function roof(a,b,w,d,base,tile=0x804137){
       for(let i=0;i<8;i++){
         const span=w*(1-.046*i);
-        box(a,b,span,d*(1-.117*i),base+i*.45,.46,i===0?gold:0x804137);
+        box(a,b,span,d*(1-.117*i),base+i*.45,.46,i===0?gold:tile);
         if(i<4)for(const side of [-1,1])box(a+side*(w*.5+i*.35),b,1,d*.92,base+i*.43,.45,brick);
       }
       box(a,b,w*.76,.64,base+3.6,.58,gold);
@@ -218,9 +219,12 @@ export function addLandmarks(course,ground,blocks,rect){
     const entrance=site('和平島入口',[last[0]-35,last[1]+8],10);
     entrance.box(0,0,17,8,-6,10,0x867460);entrance.plaque(0,4.24,11,1,3,3);
     const port=holes[3].cup;
+    const quay=site('正濱碼頭',[port[0]+86,port[1]-30],65);
+    quay.box(0,0,132,24,-5,6.5,0xa99a7f);
+    quay.box(0,12,134,.7,1.33,.62,0xd7c9b2);
     for(let i=0;i<13;i++){
       const {box,plaque}=site('正濱漁港',[port[0]+32+9*i,port[1]-30],9);
-      box(0,0,8.8,13,-4,14+i%3*2,[0xefb43b,0xad5556,0x65bdb7,0xf19b75,0xa9b767][i%5]);
+      box(0,0,8.8,13,0,10+i%3*2,[0xefb43b,0xad5556,0x65bdb7,0xf19b75,0xa9b767][i%5]);
       for(let j=0;j<3;j++)for(let a of [-2,2]){
         box(a,6.55,2.62,.18,1+j*3,1.88,slate);
         box(a,6.72,.098,.14,1+j*3,1.89,ivory);
@@ -274,5 +278,6 @@ export function addLandmarks(course,ground,blocks,rect){
       for(const side of [-1,1])sign.box(side*3.8,0,.19,.31,-5,9.2,slate);
     }
   }
+  addEastAsianLandmarks(course,site,tower);
   return reserves;
 }

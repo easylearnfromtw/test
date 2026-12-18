@@ -1,17 +1,17 @@
 
-import {COURSES} from './golf-courses.js?v=180';
+import {COURSES} from './golf-courses.js?v=190';
 import {WORLD_SHAPES} from './golf-world-shapes.js?v=2';
 const NS='http://www.w3.org/2000/svg';
 
 const regions=[
  {id:'TWN',name:'台灣',en:'TAIWAN',lon:120.95,lat:23.7,ids:['central','heping','taipei','taroko','penghu'],planned:[]},
- {id:'JPN',name:'日本',en:'JAPAN',lon:138,lat:36,ids:['ginza'],planned:[['京都・大阪','京都－大阪']]},
+ {id:'JPN',name:'日本',en:'JAPAN',lon:138,lat:36,ids:['ginza','kyoto']},
  {id:'CHE',name:'瑞士',en:'SWITZERLAND',lon:8.1,lat:46.8,ids:['alps']},
  {id:'MDV',name:'馬爾地夫',en:'MALDIVES',lon:73.2,lat:5.8,ids:['maldives']},
- {id:'CHN',name:'中國',en:'CHINA',lon:104,lat:35,ids:[],planned:[['北京','萬里長城、北京故宮'],['南京','總統府'],['上海','中環－靜安寺']]},
+ {id:'CHN',name:'中國',en:'CHINA',lon:104,lat:35,ids:['nanjing','shanghai'],training:[['萬里長城','wall'],['北京故宮','palace']]},
  {id:'HKG',name:'香港',en:'HONG KONG',lon:114.16,lat:22.32,ids:['hongkong']},
- {id:'FRA',name:'法國',en:'FRANCE',lon:2.35,lat:48.86,ids:[],planned:[['巴黎','羅浮宮、凱旋門']]},
- {id:'ITA',name:'義大利',en:'ITALY',lon:12.49,lat:41.89,ids:[],planned:[['羅馬','羅馬競技場']]},
+ {id:'FRA',name:'法國',en:'FRANCE',lon:2.35,lat:48.86,ids:[],training:[['羅浮宮','louvre'],['巴黎凱旋門','arc']]},
+ {id:'ITA',name:'義大利',en:'ITALY',lon:12.49,lat:41.89,ids:[],training:[['羅馬競技場','rome']]},
  {id:'GBR',name:'英國',en:'UNITED KINGDOM',lon:-0.12,lat:51.5,ids:[],planned:[['倫敦','英國大笨鐘']]},
  {id:'ISL',name:'冰島',en:'ICELAND',lon:-19,lat:65,ids:[],planned:[['冰島','場地細節待定']]},
  {id:'USA',name:'美國',en:'UNITED STATES',lon:-87,lat:40,ids:[],planned:[['紐約','時代廣場'],['底特律','場地細節待定']]},
@@ -24,8 +24,8 @@ const svgEl=(tag,attrs={})=>{const el=document.createElementNS(NS,tag);for(const
 const el=(tag,cls,txt)=>{const x=document.createElement(tag);if(cls)x.className=cls;if(txt!=null)x.textContent=txt;return x};
 const xy=(lon,lat)=>[(lon+180)*2.5,(85-lat)*2.5];
 const counts=new Map(regions.map(r=>[r.id,COURSES.filter(c=>regionOf(c)===r).length]));
-const state=id=>counts.get(id)>0?'open':byId.get(id)?.planned?.length?'planned':'closed';
-const regionText=r=>[counts.get(r.id)?counts.get(r.id)+' 座已開放':'',r.planned?.length?r.planned.length+' 座規劃中':''].filter(Boolean).join(' · ')||'尚未開放';
+const state=id=>counts.get(id)>0||byId.get(id)?.training?.length?'open':byId.get(id)?.planned?.length?'planned':'closed';
+const regionText=r=>[counts.get(r.id)?counts.get(r.id)+' 座已開放':'',r.training?.length?r.training.length+' 座推桿場':'',r.planned?.length?r.planned.length+' 座規劃中':''].filter(Boolean).join(' · ')||'尚未開放';
 const root=document.getElementById('courses');
 function mount(){
  if(!root||document.getElementById('golfWorldSelector'))return;
@@ -67,7 +67,7 @@ function mount(){
  async function setMode(next){
   mode=next;mapBtn.setAttribute('aria-pressed',String(next==='map'));globeBtn.setAttribute('aria-pressed',String(next==='globe'));frame.hidden=tools.hidden=next!=='map';globeHost.hidden=next!=='globe';globeStatus.hidden=true;
   if(next==='map'){globe?.hide();return}
-  if(!globe){globeStatus.textContent='載入 3D 地球…';globeStatus.hidden=false;try{if(!pending)pending=import('./golf-globe-selector.js?v=2').then(m=>m.createGolfGlobe(globeHost,{regions,counts,onSelect:select}));globe=await pending;}catch(e){console.warn('Globe unavailable',e);pending=null;globeHost.replaceChildren();if(mode==='globe'){await setMode('map');globeStatus.textContent='此裝置暫時無法顯示 3D 地球，已切回平面地圖。';globeStatus.hidden=false}return}}
+  if(!globe){globeStatus.textContent='載入 3D 地球…';globeStatus.hidden=false;try{if(!pending)pending=import('./golf-globe-selector.js?v=2').then(m=>m.createGolfGlobe(globeHost,{regions,counts:new Map(regions.map(r=>[r.id,(counts.get(r.id)||0)+(r.training?.length||0)])),onSelect:select}));globe=await pending;}catch(e){console.warn('Globe unavailable',e);pending=null;globeHost.replaceChildren();if(mode==='globe'){await setMode('map');globeStatus.textContent='此裝置暫時無法顯示 3D 地球，已切回平面地圖。';globeStatus.hidden=false}return}}
   if(mode==='globe'){globeStatus.hidden=true;globe.show();globe.select(chosen);if(chosen)globe.focus(chosen)}
  }
  mapBtn.addEventListener('click',()=>setMode('map'));globeBtn.addEventListener('click',()=>setMode('globe'));
@@ -79,9 +79,17 @@ function mount(){
   for(const c of cards)c.hidden=!!id&&c.dataset.golfRegion!==id;
   for(const [key,b] of buttons)b.setAttribute('aria-pressed',String(key===id));
   for(const node of clickable)node.setAttribute('aria-pressed',String(node.dataset.region===id));
-  const plans=r?.planned||[];name.textContent=id?(r?.name||'其他地區')+' · '+(r?regionText(r):n+' 座球場'):'請選擇地區';
-  summary.textContent=id?(n?'選擇已開放場地開始比賽。':'這些場地尚在規劃中，未開放遊玩。'):'綠色地區已開放；琥珀色地區可查看未來場地。';
-  plannedPanel.replaceChildren();plannedPanel.hidden=!plans.length;if(plans.length){plannedPanel.append(el('h3','','未來場地 / COMING SOON'));const list=el('div','gm-planned-list');for(const [city,route] of plans){const card=el('article','gm-planned-card');card.append(el('small','','規劃中 · NOT PLAYABLE'),el('strong','',city),el('p','',route));list.append(card)}plannedPanel.append(list)}
+  const plans=r?.planned||[],drills=r?.training||[];name.textContent=id?(r?.name||'其他地區')+' · '+(r?regionText(r):n+' 座球場'):'請選擇地區';
+  summary.textContent=id?(drills.length?'選擇球場或推桿訓練。':n?'選擇已開放場地開始比賽。':'這些場地尚在規劃中，未開放遊玩。'):'綠色地區已開放；琥珀色地區可查看未來場地。';
+  plannedPanel.replaceChildren();plannedPanel.hidden=!plans.length&&!drills.length;
+  if(drills.length){
+    const list=el('div','gm-planned-list');
+    for(const [name,id] of drills){
+      const card=el('a','gm-planned-card gm-drill-card');card.href='./putting?venue='+id+'&v=190';
+      card.append(el('small','','推桿訓練'),el('strong','',name));list.append(card);
+    }
+    plannedPanel.append(list);
+  }if(plans.length){plannedPanel.append(el('h3','','未來場地 / COMING SOON'));const list=el('div','gm-planned-list');for(const [city,route] of plans){const card=el('article','gm-planned-card');card.append(el('small','','規劃中 · NOT PLAYABLE'),el('strong','',city),el('p','',route));list.append(card)}plannedPanel.append(list)}
   reset.hidden=!id;reset.textContent='清除地區選擇';
  }
  worldBtn.addEventListener('click',()=>zoom(false));asiaBtn.addEventListener('click',()=>zoom(true));

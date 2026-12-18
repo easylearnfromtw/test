@@ -1,8 +1,8 @@
-import {canopyGeometry} from './roadside-trees.js?v=180';
-import {districtSigns} from './district-signs.js?v=180';
-import {firGeometry} from './mountain-scene.js?v=180';
+import {canopyGeometry} from './roadside-trees.js?v=190';
+import {districtSigns} from './district-signs.js?v=190';
+import {firGeometry} from './mountain-scene.js?v=190';
 import * as T from 'three';
-import {hash,segmentDistance} from './tokyo-field.js?v=180';
+import {hash,segmentDistance} from './tokyo-field.js?v=190';
 
 const {floor,round,min,max,hypot}=Math;
 function canvas(w,h){
@@ -112,7 +112,7 @@ function facadeAtlas(course){
     if(id==='ginza'){signs.font='bold 25px sans-serif';signs.fillText(['CAFE','TOKYO','BLUE SKY','GIN GA','BOOKS','KAGETSU','DINING','MIRAI'][k],x+128,477)}
   }
   const sign=new T.CanvasTexture(signs.canvas);sign.colorSpace=T.SRGBColorSpace;
-  const boards=canvas(1536,1024);
+  const boards=canvas(1536,course.tokyo?1280:1024);
   districtSigns(course,boards);
   const plaque=new T.CanvasTexture(boards.canvas);
   plaque.colorSpace=T.SRGBColorSpace;plaque.anisotropy=4;
@@ -148,8 +148,9 @@ function buildings(lots,materials,distant=false){
     for(let i=0,j=ring.length-1;i<ring.length;j=i++){
       const a=ring[j],b=ring[i],length=b.distanceTo(a),n=max(1,round(length/(distant?32:14)));
       if(sign!=null&&length>1.1){
-        const k=pos.length/3,u=sign%2*.5+.004,v=1-(sign>>1)*.25-.004;
-        point(a.x,base,a.y,u+.492,v-.242);point(b.x,base,b.y,u,v-.242);
+        const k=pos.length/3,u=sign%2*.5+.004,step=256/materials[5].map.image.height;
+        const v=1-(sign>>1)*step-.004,low=v-step+.008;
+        point(a.x,base,a.y,u+.492,low);point(b.x,base,b.y,u,low);
         point(b.x,top,b.y,u,v);point(a.x,top,a.y,u+.492,v);
         faces[5].push(k,k+1,k+2,k,k+2,k+3);
         continue;
@@ -203,17 +204,36 @@ function avenues(stage,c,field,trees){
   const up=new T.Vector3(0,1,0),mat=new T.Matrix4(),q=new T.Quaternion();
   const add=(batch,x,y,z,w,h,d,color,angle=0)=>{
     q.setFromAxisAngle(up,angle);
-    batch.push([mat.compose(new T.Vector3(x,y,z),q,new T.Vector3(w,h,d)).clone(),new T.Color(color)]);
+    const item=[mat.compose(new T.Vector3(x,y,z),q,new T.Vector3(w,h,d)).clone(),new T.Color(color)];
+    batch.push(item);
+    return item;
   };
   for(const [id,h] of c.holes.entries()){
     const leaves=[],posts=[],lanterns=[],bands=[],woods=[];
     chunks.set(id,[leaves,posts,bands,lanterns,woods]);
-    const city=c.tokyo||c.id==='taipei'||c.id==='heping'&&id<=1||c.id==='hongkong'&&(id===4||id>=18);
-    const palette=c.id==='taroko'?[0x254436,0x315743,0x527642]:
+    const city=c.urban||c.tokyo||c.id==='taipei'||c.id==='heping'&&id<=1||c.id==='hongkong'&&(id===4||id>=18);
+    const palette=c.id==='kyoto'?(id%3!==2?[0xe8a2a9,0xffcad3,0xb87d98]:[0xa94528,0xc8692c,0xdc9c35]):
+      c.id==='nanjing'?(id%2===0?[0xb5811d,0xd9aa2f,0xecc246]:[0xeeadbb,0xefc9cd,0xa66479]):
+      c.id==='taroko'?[0x254436,0x315743,0x527642]:
       c.tokyo&&id<4?[0xe7a6a5,0xf1c3bb,0xbe8689]:
       c.tokyo&&id<10?[0xc39932,0xe8b546,0xa96420]:[0x3d673b,0x4d8438,0x688936];
     // Cluster conifers on the valley slopes, leaving the exposed ridge bare.
-    if(!city&&!h.bridge&&c.id!=='penghu'){
+    const ornamental=c.id==='kyoto'||c.id==='nanjing';
+    if(ornamental&&!h.bridge){
+      // Colourful copses behind the roadside trees. Keep their trunks out
+      // of the playing corridor and use the same collision index as scenery.
+      for(let t=19;t<h.length-25;t+=23)for(const sign of [-1,1]){
+        const k=hash(round(t*23),id*113+sign*319),[x,z]=h.at(t,sign*(23+k*49));
+        if(segmentDistance(x,z,...h.tee,...h.at(208))<7)continue;
+        const base=field.ground(x,z),s=.88+k*.73;
+        if(!['rough','deepRough','jungle'].includes(field.lie(x,z)))continue;
+        trees.add(x,base,z,8*s,.20*s,.18,1);
+        add(posts,x,base+1.8*s,z,.36*s,3.6*s,.37*s,0x5d443a);
+        const mat=add(leaves,x,base,z,s,s,s,palette[floor(k*3)],k*7);
+        if(mat)nearby.push({x,z,item:mat});
+      }
+    }
+    if(!ornamental&&!city&&!h.bridge&&c.id!=='penghu'){
       const pitch=c.id==='taroko'?23:17;
       for(let t=0;t<h.length;t+=pitch)for(let d=-380;d<380;d+=pitch){
         const seed=hash(round(t*463),round(d*725));
@@ -428,7 +448,7 @@ export function createTokyo(stage,c,field,terrain,mobile,trees){
     const groups=new Map();
     // Keep the metropolitan skyline visible from high tees and the opposite
     // side of Victoria Harbour. Coarse and close batches are mutually exclusive.
-    const radius=c.id==='hongkong'?2180:c.id==='taipei'?2010:c.tokyo?1260:c.id==='heping'?1380:span;
+    const radius=c.id==='shanghai'?1800:c.id==='hongkong'?2180:c.id==='taipei'?2010:c.tokyo?1260:c.id==='heping'?1380:span;
     const geoSpan=max(radius,span);
     const minX=floor(left/320),minZ=floor(top/320),maxX=Math.ceil((u+span)/320),maxZ=Math.ceil((v+span)/320);
     const nearX=floor((u-geoSpan)/320),nearZ=floor((v-geoSpan)/320),farX=Math.ceil((u+geoSpan)/320),farZ=Math.ceil((v+geoSpan)/320);

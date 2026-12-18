@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#192b33">
+<title>OR SPORT · 推桿訓練場</title>
+<link rel="stylesheet" href="./putting.css?v=190">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"}}</script>
+</head>
+<body>
+<header class="bar"><a href="./golf?v=190">‹ 高爾夫球場</a><strong>推桿訓練場</strong><span>OR SPORT</span></header>
+<main>
+  <section id="venues" aria-label="選擇推桿場地"></section>
+  <section class="training" aria-labelledby="venue">
+    <div id="world" aria-label="3D 球場，拖曳左右以瞄準"></div>
+    <div class="title">
+      <span id="en"></span><h1 id="venue"></h1><p id="hint"></p>
+    </div>
+    <div class="overlay">
+      <div class="current"><p id="round"></p><strong id="stage"></strong><div id="targets" aria-label="關卡進度"></div></div>
+      <canvas id="map" width="152" height="115" role="img" aria-label="訓練路線與落點區"></canvas>
+      <button id="overview" type="button" aria-pressed="false">俯瞰</button>
+    </div>
+    <div id="result" class="result" role="status" aria-live="polite" hidden></div>
+  </section>
+  <section class="controls" aria-label="推桿控制">
+    <div><label for="aim">瞄準 <output id="aimValue"></output></label>
+      <div class="aimGroup"><button class="steer" id="left" aria-label="向左調整瞄準">‹</button><input id="aim" type="range" min="-45" max="45" value="0" step=".5"><button class="steer" id="right" aria-label="向右調整瞄準">›</button></div>
+    </div>
+    <div><label for="power">力道 <output id="powerValue"></output></label>
+      <input id="power" type="range" min="1" max="100" step="1" value="50">
+    </div>
+    <button id="hit" type="button">推桿</button><button id="reset" type="button">重練本關</button>
+  </section>
+  <p id="distance" class="distance"></p>
+</main>
+<script type="module" src="./putting.js?v=190"></script>
+</body>
+</html>

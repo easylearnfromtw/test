@@ -354,3 +354,16 @@ html:has(#game:not([hidden])),body:has(#game:not([hidden])){overflow:hidden;over
 #relief p {line-height:1.75;color:#c3d6cf}
 #relief button {width:100%;padding:13px;margin-top:8px;font-weight:700;background:#294349;color:#eaf2eb;border-radius:12px}
 #relief #reliefReplay {background:#d6efac;color:#142e24}
+.practiceEntry>a{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:11px;margin:0 0 13px;border:1px solid #abc8ac64;border-radius:14px;padding:12px 15px;text-decoration:none;color:#e5eee3;background:#27484cbf}
+.practiceEntry>a strong{font-size:16px}
+.practiceEntry>a span{color:#c6dbce;font-size:11px}
+.practiceEntry>a b{font-size:18px}
+.practiceEntry>a:focus-visible{outline:2px solid #ecf4ba;outline-offset:3px}
+#pasture{padding:6px 9px;color:#eff3dc;background:#22453bdd;border:1px solid #c5e9b94f;border-radius:14px}
+#pastureDialog{box-sizing:border-box;width:min(90vw,360px);border:1px solid #bad5bd78;border-radius:19px;background:#203a40;color:#eef3e2;padding:17px}
+#pastureDialog::backdrop{background:#06171bae}
+#pastureDialog h2{margin:0 0 7px}
+#pastureDialog button{padding:8px;margin:2px}
+@media(max-width:560px){.practiceEntry>a{grid-template-columns:1fr auto;gap:2px 8px}.practiceEntry>a span{grid-column:1}.practiceEntry>a b{grid-column:2;grid-row:1/span 2}}
+#game #pasture{position:absolute;z-index:5;left:calc(env(safe-area-inset-left,0px) + 12px);bottom:calc(env(safe-area-inset-bottom,0px) + 72px);min-height:36px}
+#game.in-flight #pasture{display:none!important}

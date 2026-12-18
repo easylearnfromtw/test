@@ -1,0 +1,60 @@
+*{box-sizing:border-box}
+:root{color-scheme:dark;--ink:#e9eee6;--muted:#adc0b5;--lime:#ddeb9e;--stroke:#c7e3d341}
+body{margin:0;background:#11242b;color:var(--ink);font:15px/1.5 system-ui,-apple-system,sans-serif}
+button,a,input{touch-action:manipulation}
+[hidden]{display:none!important}
+button,a{font:inherit}
+button{cursor:pointer;border:1px solid var(--stroke);border-radius:12px;background:#354a4c;color:var(--ink);padding:.58em .8em;font-weight:700}
+button[aria-pressed=true]{background:#ddeb9e;color:#1b372d;border-color:#e7f5a5}
+button:disabled{cursor:default;opacity:.47}
+a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid #e3f5a0;outline-offset:3px}
+.bar{padding:12px clamp(12px,4vw,44px);display:flex;align-items:center;justify-content:space-between;gap:8px;border-bottom:1px solid #effff41f}
+.bar a{background:#243e42;color:#edf2e9;text-decoration:none;font-weight:700;padding:8px 12px;border:1px solid var(--stroke);border-radius:20px;font-size:12px}
+.bar span{font-size:9px;letter-spacing:.18em;color:#d6e4d5}
+main{max-width:1300px;padding:12px clamp(8px,2vw,25px) 24px;margin:0 auto}
+#venues{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;margin-bottom:10px}
+#venues button{text-align:left;line-height:1.26;background:#1d373a}
+#venues button[aria-pressed=true]{background:#ddeb9e}
+#venues small{font-size:10px;display:block;opacity:.79;margin-top:3px}
+.training{min-height:430px;height:clamp(430px,63vh,725px);position:relative;border:1px solid var(--stroke);background:#334c4a;border-radius:21px;isolation:isolate;overflow:hidden}
+#world{position:absolute;inset:0;z-index:-1;touch-action:none}
+#world canvas{display:block;width:100%;height:100%}
+.training::after{content:'';z-index:-1;position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,#0a171c9e,transparent 38%,transparent 74%,#0a171cb0)}
+.title{position:absolute;top:16px;left:18px;right:180px;pointer-events:none;text-shadow:0 2px 7px #06100d}
+.title span{font-size:10px;letter-spacing:.15em;color:#f5f7e5}
+h1{font-size:clamp(22px,4vw,43px);margin:1px 0 3px;line-height:1.1;text-wrap:balance}
+.title p{font-size:12px;max-width:44ch;margin:0;color:#eff2e0}
+.overlay{position:absolute;inset:auto 14px 12px 14px;display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:end;gap:8px;pointer-events:none}
+.overlay button{pointer-events:auto;background:#172c33de;font-size:12px}
+.current,.result{border:1px solid var(--stroke);border-radius:13px;background:#10282bde;padding:9px 11px;max-width:max-content}
+.current p{font-size:11px;color:#cee3c9;margin:0 0 2px}
+.current strong{font-size:15px}
+#targets{display:flex;gap:5px;margin-top:6px}
+#targets i{background:#8dad9ab0;width:18px;height:3px;border-radius:6px}
+#targets .done{background:#d4ee8b}
+#targets .now{height:4px;background:#fff2a6}
+#map{width:126px;height:91px;border-radius:10px;border:1px solid var(--stroke);background:#11282bcf}
+.result{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:max-content;max-width:88%;text-align:center;box-shadow:0 24px 58px #0719218a;padding:14px 18px}
+.result p{margin:3px 0 9px;font-size:13px;color:#dbe5cf}
+.result button{background:#ddeb9e;color:#1b372d}
+.controls{display:grid;grid-template-columns:1.15fr 1fr auto auto;align-items:end;gap:14px;margin-top:10px;padding:13px;border:1px solid var(--stroke);background:#1b3339;border-radius:15px}
+.controls label{display:flex;justify-content:space-between;font-size:12px;color:#d7e6d6;font-weight:750}
+.aimGroup{display:flex;align-items:center;gap:5px}
+.controls input{accent-color:#e3ef97;width:100%;margin:7px 0 4px}
+.controls .steer{font-size:16px;line-height:1.05;padding:3px 9px}
+#hit{background:#ddeb9e;color:#172e25}
+.distance{margin:6px 2px;color:#bfd0c7;font-size:12px}
+@media(max-width:680px){
+  #venues{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+  #venues button{font-size:11px;padding:7px}
+  #venues small{font-size:9px}
+  .training{height:clamp(410px,57svh,620px);min-height:410px}
+  .title{top:9px;left:10px;right:16px}
+  .title p{font-size:11px}
+  .overlay{left:7px;right:7px;bottom:7px}
+  #map{width:97px;height:69px}
+  .controls{grid-template-columns:1.14fr 1fr;gap:5px 11px;padding:10px}
+  .controls button{padding-block:6px}
+  .controls #hit{order:2}.controls #reset{order:1}
+}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}

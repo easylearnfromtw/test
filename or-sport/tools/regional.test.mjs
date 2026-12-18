@@ -8,7 +8,7 @@ import {findRelief} from '../engine/relief.js';
 import {startShot,stepBall} from '../golf-physics.js';
 
 const regions=COURSES.filter(c=>c.regional);
-const count={ginza:18,heping:6,taipei:4,taroko:34,penghu:26,hongkong:26};
+const count={ginza:23,heping:6,taipei:4,taroko:34,penghu:26,hongkong:26,shanghai:8,kyoto:20,nanjing:7};
 
 for(const c of regions)test(c.name+' · real scale, routed holes, colliders and greens',()=>{
   const dir=new URL('../assets/'+(c.tokyo?'tokyo/':'regions/'+c.id+'/'),import.meta.url);

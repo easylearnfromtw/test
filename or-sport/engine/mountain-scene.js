@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {surfaceWeights} from './realism.js?v=180';
+import {surfaceWeights} from './realism.js?v=190';
 import {noise, smooth} from './mountain-terrain.js?v=167';
 
 const {sin,cos,abs,min,max,PI} = Math;
@@ -33,7 +33,7 @@ function tint(c,s,x,y,z,n) {
       paint.lerp(ice,.107*face*smooth(.13,.95,strata));
       return paint.multiplyScalar((.93+.26*cloud+.13*patch+.11*fleck)*(.76+.24*n.y));
     }
-    const urban=c.tokyo||c.id==='taipei';
+    const urban=c.urban||c.tokyo||c.id==='taipei';
     const base=s==='rock'?0x96918a:s==='deck'||s==='street'?0x777b80:
       urban?0x858f79:s==='jungle'?0x315f45:s==='deepRough'?0x51733f:
       c.id==='penghu'?0x9da553:y>2700?0x96a257:0x719349;
