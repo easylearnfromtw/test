@@ -69,7 +69,10 @@ function buildBowlingChampionshipArena(){
  const glow=new T.MeshBasicMaterial({color:0xdceaff}),cyan=new T.MeshBasicMaterial({color:0x5ac5f3});
  function block(w,h,d,m,x,y,z){const o=box(w,h,d,m,x,y,z,arena);o.castShadow=false;return o;}
  function batched(g,m,items){const im=new T.InstancedMesh(g,m,items.length),dummy=new T.Object3D();items.forEach((p,i)=>{dummy.position.set(p[0],p[1],p[2]);dummy.scale.set(p[3]??1,p[4]??1,p[5]??1);dummy.rotation.set(0,p[6]??0,0);dummy.updateMatrix();im.setMatrixAt(i,dummy.matrix);if(p[7]!==undefined)im.setColorAt(i,new T.Color(p[7]));});im.instanceMatrix.needsUpdate=true;if(im.instanceColor)im.instanceColor.needsUpdate=true;im.castShadow=false;im.receiveShadow=false;arena.add(im);return im;}
- block(48,.15,48,floor,0,-.17,-3);
+ // Split the foundation around the real below-floor pin pit: no hidden flat slab across its opening.
+ for(const side of [-1,1])block(21.8,.15,48,floor,side*13.1,-.17,-3);
+ block(4.4,.15,34.65,floor,0,-.17,3.675);
+ block(4.4,.15,7,floor,0,-.17,-23.5);
  block(28,13,.40,navy,0,6.5,-20);
  block(28,13,.40,navy,0,6.5,18);
  for(const side of [-1,1]){block(.4,13,38,navy,side*14,6.5,-1);block(.12,.08,27,cyan,side*13.73,5.5,-2);}
@@ -107,15 +110,27 @@ function buildBowlingChampionshipArena(){
   block(.09,.10,2.20,pitSteel,side*1.65,.105,-14.68);
   for(let i=0;i<5;i++){block(.09,.07,.035,pitSteel,side*1.72,.26+i*.27,-12.48);block(.06,.04,.025,pitBlack,side*1.72,.26+i*.27,-12.455);}
  }
- // Shadowed pit mat and steel transition at the end of the active deck.
- block(3.38,.035,2.65,pitRubber,0,-.068,-14.975);
- block(3.28,.035,.12,pitSteel,0,.025,-13.65);
- for(let i=0;i<18;i++)block(3.18,.012,.042,pitBlack,0,-.039,-13.77-i*.14);
- // Rear impact curtain, ribbed rubber and supporting axle are recessed behind the pit.
- block(3.52,1.64,.16,pitBlack,0,.82,-16.35);
- for(let i=0;i<15;i++)block(.17,1.46,.10,pitRubber,-1.54+i*.22,.79,-16.23);
- block(3.43,.12,.20,pitSteel,0,1.67,-16.12);
- block(3.4,.16,.18,pitRubber,0,.11,-15.94);
+ // Recessed ball/pin pit: deck ends at -13.65; chute drops 1.10m and continues under the return tunnel.
+ const pitEntry=-13.65,pitRampEnd=-15.45,pitExit=-19.55,pitDepth=-1.05;
+ const rampLength=pitEntry-pitRampEnd,rampRise=.055-pitDepth,rampAngle=Math.atan2(rampRise,rampLength);
+ const ramp=block(4.14,.09,Math.hypot(rampLength,rampRise),pitRubber,0,(.055+pitDepth)/2-.09/(2*Math.cos(rampAngle)),(pitEntry+pitRampEnd)/2);ramp.rotation.x=-rampAngle;
+ block(4.14,.12,4.55,pitRubber,0,pitDepth-.06,-17.725);
+ // Exposed steel lip, deep sidewalls, underfloor support, drainage ribs and return tunnel.
+ block(3.28,.025,.055,pitSteel,0,.041,pitEntry+.0275);
+ for(const side of [-1,1]){
+  block(.13,1.18,6.35,pitFrame,side*2.14,-.53,-16.825);
+  block(.045,1.08,6.15,pitBlack,side*2.07,-.50,-16.725);
+  block(.09,.055,6.25,pitSteel,side*2.09,.015,-16.775);
+  for(let j=0;j<7;j++)block(.035,.79,.08,pitSteel,side*2.04,-.59,-14.0-j*.82);
+ }
+ for(let j=0;j<16;j++)block(3.9,.014,.026,pitBlack,0,pitDepth+.008,-15.60-j*.245);
+ // The overhead hood hides the ball naturally once it has descended and continues forward.
+ block(4.16,.18,3.35,pitFrame,0,-.18,-18.15);
+ block(4.16,1.72,.18,pitBlack,0,.77,-16.55);
+ block(4.10,.07,.14,pitSteel,0,-.30,-16.52);
+ for(let i=0;i<15;i++)block(.22,1.42,.07,pitRubber,-1.68+i*.24,.80,-16.43);
+ block(4.08,.10,.14,pitSteel,0,1.59,-16.40);
+ block(4.16,1.15,.15,pitBlack,0,-.48,-19.84);
  // Pinsetter sweep bar parked overhead, clear of ball and pin motion.
  block(3.34,.105,.14,pitSteel,0,1.48,-13.02);
  block(3.28,.06,.04,pitRubber,0,1.435,-12.93);
@@ -353,8 +368,9 @@ function buildBowlingChampionshipArena(){
 function bowling(){
  initScene(false);
  const championship=buildBowlingChampionshipArena();
- const R=.24,PR=.15,DECK=-11.2,LANE=1.65,STEP=1/120,PIN_MASS=1.55;
- let BALL_MASS=6.35;
+ const R=.24,PR=.15,DECK=-11.2,LANE=1.65,STEP=1/120,PIN_MASS=1.55,PIT_ENTRY=-13.65,PIT_RAMP_END=-15.45,PIT_EXIT=-19.55,PIT_FLOOR=-1.05;
+ let BALL_MASS=6.35,inPit=false,pitAge=0;
+ function pitFloorAt(z){return .055+(PIT_FLOOR-.055)*clamp((PIT_ENTRY-z)/(PIT_ENTRY-PIT_RAMP_END),0,1);}
  // Independent standard normal impulse: equal and opposite momentum exchange, restitution models energy loss.
  function impactSpeed(closing,m1,m2,e){return Math.max(0,closing)*(1+e)/(1/m1+1/m2);}
  const wood=[0xc39a62,0xd1ad76,0xd8b781,0xc9a370,0xe0bd87].map(c=>mat(c,.39));
@@ -703,7 +719,7 @@ function bowling(){
   ball.position.set(lockedShot.station*1.24,R+.055+releaseHeight,6.82);ball.visible=true;ball.rotation.set(0,0,0);
   const heading=lockedShot.angle*Math.PI/36+clamp(drift,-Math.PI/10,Math.PI/10);const speed=shotVelocity(strength,lockedShot.mass);
   shotTrace=[[lockedShot.station*1.24,6.82]];traceTime=0;shotSpeed=(speed*3.6).toFixed(1);vx=Math.sin(heading)*speed;vz=-Math.cos(heading)*speed;vertical=releaseHeight>0?.35:0;
-  phase='roll';age=0;guttered=false;knocked=0;follow=.65;lock(true);guide.visible=false;replayFrames=[];replayTime=0;replayNext=0;impactTime=-1;replayPlayed=false;recordReplay(true);
+  phase='roll';age=0;guttered=false;inPit=false;pitAge=0;knocked=0;follow=.65;lock(true);guide.visible=false;replayFrames=[];replayTime=0;replayNext=0;impactTime=-1;replayPlayed=false;recordReplay(true);
   feedback=(strength*100|0)+'% · '+degrees(heading)+'° · '+(hook>.18?'右旋':hook<-.18?'左旋':'直球')+(releaseHeight>.25?' · 放手偏早':'');
   hud(bowlScore(rolls),frame+'/10','ROLL',feedback);sound(160,.055);
  }
@@ -719,7 +735,15 @@ function bowling(){
  function step(dt){
   age+=dt;
   if(phase==='roll'){
-   const p=ball.position,dist=Math.max(0,6.82-p.z);if(!guttered){
+   const p=ball.position,dist=Math.max(0,6.82-p.z);
+   if(!inPit&&p.z<=PIT_ENTRY&&vz<0){inPit=true;pitAge=0;vertical=Math.min(0,vertical);hook=0;}
+   if(inPit){
+    pitAge+=dt;vx*=Math.exp(-4*dt);vz=-Math.max(2.1,Math.abs(vz)*Math.exp(-.38*dt));
+    p.x=clamp(p.x+vx*dt,-1.80,1.80);p.z+=vz*dt;
+    vertical-=9.81*dt;p.y+=vertical*dt;
+    const floorY=pitFloorAt(p.z)+R;
+    if(p.y<=floorY){p.y=floorY;if(vertical<-.75&&pitAge<.8){vertical=-vertical*.16;sound(95,.035);}else vertical=0;}
+   }else if(!guttered){
     if(p.y>R+.055||vertical>0){vertical-=10.5*dt;p.y+=vertical*dt;if(p.y<=R+.055){p.y=R+.055;vertical=0;sound(115,.035);}}
     [vx,vz]=laneMotion(vx,vz,dist,p.y<=R+.057?hook:0,dt);
     p.x+=vx*dt;p.z+=vz*dt;
@@ -727,18 +751,19 @@ function bowling(){
     if(Math.abs(p.x)>LANE-R*.55){guttered=true;p.x=Math.sign(p.x)*1.86;vx=0;p.y=R-.045;vertical=0;feedback='GUTTER · 洗溝';}
    }else{vz*=Math.exp(-.18*dt);p.z+=vz*dt;}
    ball.rotation.x+=vz*dt/R;ball.rotation.z-=vx*dt/R;if(!guttered)ball.rotation.y+=hook*dt*2.3;
-   if(!guttered&&p.y<R+.28)for(const q of pins){if(q.removed)continue;const dx=q.p.position.x-p.x,dz=q.p.position.z-p.z,d=Math.hypot(dx,dz),min=R+PR;if(d>=min||d<.0001)continue;
+   if(!inPit&&!guttered&&p.y<R+.28)for(const q of pins){if(q.removed)continue;const dx=q.p.position.x-p.x,dz=q.p.position.z-p.z,d=Math.hypot(dx,dz),min=R+PR;if(d>=min||d<.0001)continue;
     const nx=dx/d,nz=dz/d,approach=(vx-q.vx)*nx+(vz-q.vz)*nz;if(approach<=0)continue;
     const impulse=impactSpeed(approach,BALL_MASS,PIN_MASS,.27),dv=impulse/PIN_MASS;q.vx+=nx*dv;q.vz+=nz*dv;vx-=nx*impulse/BALL_MASS;vz-=nz*impulse/BALL_MASS;const correction=Math.max(0,min-d-.002)*.85;p.x-=nx*correction*PIN_MASS/(BALL_MASS+PIN_MASS);p.z-=nz*correction*PIN_MASS/(BALL_MASS+PIN_MASS);q.p.position.x+=nx*correction*BALL_MASS/(BALL_MASS+PIN_MASS);q.p.position.z+=nz*correction*BALL_MASS/(BALL_MASS+PIN_MASS);if(dv>.58)topple(q,nx,nz);
    }
-   if(p.z<-13.65||p.z>7.15||age>25||Math.hypot(vx,vz)<.12){if(p.z>DECK+.6&&!guttered)feedback=obstacleHits?'BLOCKED · 障礙阻擋':'SHORT · 力量不足，球未抵達球瓶';phase='settle';age=0;ball.visible=p.z>=-13.65;}
+   if(!inPit&&p.z<=PIT_ENTRY&&vz<0){inPit=true;pitAge=0;vertical=Math.min(0,vertical);hook=0;}
+   if((inPit&&p.z<=PIT_EXIT)||(!inPit&&(p.z>7.15||age>25||Math.hypot(vx,vz)<.12))){if(p.z>DECK+.6&&!guttered)feedback=obstacleHits?'BLOCKED · 障礙阻擋':'SHORT · 力量不足，球未抵達球瓶';phase='settle';age=0;if(inPit)ball.visible=false;}
   }
   if(phase!=='roll'&&phase!=='settle')return;
   for(const q of pins){if(q.removed)continue;q.p.position.x+=q.vx*dt;q.p.position.z+=q.vz*dt;const damp=Math.exp(-(q.fallen?2.1:4.2)*dt);q.vx*=damp;q.vz*=damp;if(q.fallen){q.tilt=Math.min(Math.PI*.49,q.tilt+dt*(3.2+Math.hypot(q.vx,q.vz)*.18));q.p.quaternion.setFromAxisAngle(q.axis,q.tilt);}}
   for(let i=0;i<pins.length;i++)for(let j=i+1;j<pins.length;j++){
-   const a=pins[i],b=pins[j];if(a.removed||b.removed)continue;const dx=b.p.position.x-a.p.position.x,dz=b.p.position.z-a.p.position.z,d=Math.hypot(dx,dz),limit=.30+.13*Math.max(Math.sin(a.tilt),Math.sin(b.tilt));if(d>=limit||d<.00001)continue;const nx=dx/d,nz=dz/d,approach=(a.vx-b.vx)*nx+(a.vz-b.vz)*nz;const sep=Math.max(0,limit-d-.004)*.40;a.p.position.x-=nx*sep;a.p.position.z-=nz*sep;b.p.position.x+=nx*sep;b.p.position.z+=nz*sep;if(approach<=.04)continue;const impulse=impactSpeed(approach,PIN_MASS,PIN_MASS,(a.fallen||b.fallen)?.23:.43),dv=impulse/PIN_MASS;a.vx-=nx*dv;a.vz-=nz*dv;b.vx+=nx*dv;b.vz+=nz*dv;if(dv>.50){topple(a,-nx,-nz);topple(b,nx,nz);}
+   const a=pins[i],b=pins[j];if(a.removed||b.removed||Math.abs(a.p.position.y-b.p.position.y)>.32)continue;const dx=b.p.position.x-a.p.position.x,dz=b.p.position.z-a.p.position.z,d=Math.hypot(dx,dz),limit=.30+.13*Math.max(Math.sin(a.tilt),Math.sin(b.tilt));if(d>=limit||d<.00001)continue;const nx=dx/d,nz=dz/d,approach=(a.vx-b.vx)*nx+(a.vz-b.vz)*nz;const sep=Math.max(0,limit-d-.004)*.40;a.p.position.x-=nx*sep;a.p.position.z-=nz*sep;b.p.position.x+=nx*sep;b.p.position.z+=nz*sep;if(approach<=.04)continue;const impulse=impactSpeed(approach,PIN_MASS,PIN_MASS,(a.fallen||b.fallen)?.23:.43),dv=impulse/PIN_MASS;a.vx-=nx*dv;a.vz-=nz*dv;b.vx+=nx*dv;b.vz+=nz*dv;if(dv>.50){topple(a,-nx,-nz);topple(b,nx,nz);}
   }
-  for(const q of pins){if(q.removed)continue;if(Math.abs(q.p.position.x)>1.7||q.p.position.z<-13.85){topple(q,q.vx,q.vz);q.p.position.x=clamp(q.p.position.x,-2.25,2.25);q.p.position.z=Math.max(-14,q.p.position.z);q.vx=q.vz=0;}}
+  for(const q of pins){if(q.removed)continue;if(q.p.position.z<PIT_ENTRY){topple(q,q.vx,q.vz);q.p.position.y=Math.max(pitFloorAt(q.p.position.z)+.035,q.p.position.y-2.8*dt);q.p.position.x=clamp(q.p.position.x,-1.95,1.95);q.vz=Math.min(q.vz,-1.1);if(q.p.position.z<-17.15){q.removed=true;q.p.visible=false;}}else if(Math.abs(q.p.position.x)>1.7){topple(q,q.vx,q.vz);q.p.position.x=clamp(q.p.position.x,-2.25,2.25);q.vx=q.vz=0;}}
   if(phase==='settle'&&(age>3.0||(age>1.25&&pins.every(q=>q.removed||Math.hypot(q.vx,q.vz)<.13)))){phase='result';age=0;const result=knocked===10?'STRIKE!':pins.every(q=>q.fallen)?'SPARE!':guttered?'GUTTER':knocked+' PINS';recordDelivery();hud(frameLedger(frames).total,frame+'/10',result,feedback);if(result==='STRIKE!'||result==='SPARE!')sound(760,.06);if(knocked>0)crowdCheer(result==='STRIKE!'?1:result==='SPARE!'?.90:.35+knocked*.045,2.5);}
  }
  // Snapshot only transforms, never re-run scoring or physics during a replay.
@@ -754,7 +779,7 @@ function bowling(){
   const local=replayAge-(part===0?0:part===1?d0:d0+d1),u=clamp(local/REPLAY_DUR[part],0,1);
   if(part!==replayPart){replayPart=part;replayHUD.textContent='REPLAY';if(part===2)crowdCheer(knocked===10?1:.45+knocked*.045,2.1);}
   if(part===0){const from=Math.max(0,hit-3.2),to=Math.min(end,hit+.22);playbackAt(from+(to-from)*u);const p=ball.position;camera.position.set(3.05,1.85,clamp(p.z+1.05,-12,8));camera.lookAt(p.x,.35,p.z-.45);}
-  else if(part===1){const from=Math.max(0,hit-.36),to=Math.min(end,hit+1.8);playbackAt(from+(to-from)*u);camera.position.set(2.6,1.75,-8.65-.55*u);camera.lookAt(0,.40,-11.75);}
+  else if(part===1){const from=Math.max(0,hit-.36),to=Math.min(end,hit+3.1);playbackAt(from+(to-from)*u);camera.position.set(2.6,1.75,-8.65-.55*u);camera.lookAt(0,.40,-11.75);}
   else{if(replayFinal)applySnapshot(replayFinal,replayFinal,0);camera.position.set(5.2+.30*u,2.45,-4.5+1.1*u);camera.lookAt(10.0,2.30,-4.1+1.1*u);}
   championship.updateCrowd(dt,true);championship.updateMedia();
  }
@@ -830,6 +855,7 @@ function bowling(){
    const aimingView=phase==='ready',offset=aimingView&&zoomed?3.55:4.65;
    cx=avatar.position.x;cy=portrait?3.22:2.72;cz=Math.min(16.65,avatar.position.z+offset);
    tx=avatar.position.x*.28;ty=.92;tz=avatar.position.z-5.9;
+  }else if(phase==='roll'&&inPit){cx=0;cy=portrait?3.35:2.85;cz=-7.0;tx=0;ty=.04;tz=-14.35;
   }else if(phase==='roll'||((phase==='settle'||phase==='result')&&ball.position.z>DECK+.6)){
    cx=ball.position.x*.45;cy=portrait?3.1:2.55;cz=clamp(ball.position.z+5.8,-5.7,13.4);tx=ball.position.x*.40;ty=.65;tz=Math.max(-13.2,ball.position.z-4.0);
   }else{cx=0;cy=portrait?3.25:2.8;cz=-5.9;tx=0;ty=.65;tz=-12;}
