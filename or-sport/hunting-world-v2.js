@@ -46,89 +46,148 @@ const water=new T.Mesh(wg,new T.ShaderMaterial({uniforms:{time:{value:0},sun:{va
 const trunks=[],treePos={pine:[],palm:[],'common-tree':[]};for(let i=0;i<(mobile?950:1450);i++){const x=(rand()-.5)*SIZE*.93,z=(rand()-.5)*SIZE*.93,y=ground(x,z),w=weights(x,z);if(y<1.1||y>63||Math.hypot(x,z-spawnZ)<10||Math.abs(ground(x+2,z)-y)>2.5||Math.abs(ground(x,z+2)-y)>2.5)continue;const type=w.south>.72?'palm':w.north>.5||w.east>.62?'pine':'common-tree';const h=type==='palm'?5+rand()*5:4+rand()*8;treePos[type].push({x,y,z,h,a:rand()*6.28});trunks.push({x,z,r:.45})}
 function fallbackTrees(type,points){const palm=type==='palm',g=new T.Group(),trunk=new T.InstancedMesh(new T.CylinderGeometry(.13,.27,1,7),M(0x78614a),points.length),leaves=new T.InstancedMesh(palm?new T.SphereGeometry(1,7,5):new T.ConeGeometry(1,1,8),M(palm?0x40854b:0x2f5d39),points.length),o=new T.Object3D();points.forEach((q,i)=>{o.position.set(q.x,q.y+q.h*.35,q.z);o.scale.set(1,q.h*.7,1);o.updateMatrix();trunk.setMatrixAt(i,o.matrix);o.position.y=q.y+q.h*.78;o.scale.set(q.h*.24,q.h*(palm?.21:.58),q.h*.24);o.updateMatrix();leaves.setMatrixAt(i,o.matrix)});g.add(trunk,leaves);stage.add(g);return g}
 for(const [type,points] of Object.entries(treePos)){if(!points.length)continue;const fallback=fallbackTrees(type,points);loader.load('./assets/vegetation/'+type+'.glb',g=>{const root=g.scene;root.updateMatrixWorld(true);const b=new T.Box3().setFromObject(root),size=b.getSize(V()),center=b.getCenter(V());if(size.y<.01)return;const group=new T.Group(),o=new T.Object3D(),base=new T.Matrix4();root.traverse(m=>{if(!m.isMesh)return;const inst=new T.InstancedMesh(m.geometry,m.material,points.length);points.forEach((q,i)=>{const k=q.h/size.y;o.position.set(q.x,q.y,q.z);o.rotation.set(0,q.a,0);o.scale.setScalar(k);o.updateMatrix();base.makeTranslation(-center.x,-b.min.y,-center.z);inst.setMatrixAt(i,o.matrix.clone().multiply(base).multiply(m.matrixWorld))});group.add(inst)});stage.add(group);fallback.visible=false},undefined,()=>{})}
-// Wildlife factory: meshes reuse the original deer primitives; no third-party assets.
+// Precision wildlife meshes: lathed profiles, tapered anatomy, discrete feather and wool surfaces.
 const animals=[],speciesNames={deer:'鹿',bird:'鳥',swallow:'燕子',boar:'野豬',chicken:'雞',cow:'牛',sheep:'羊'};
-const geom=new T.SphereGeometry(1,14,10),legGeom=new T.CylinderGeometry(.8,1,1,7);
-const mat={deer:[M(0xa87a4c),M(0xd1b488),M(0x3b322c)],boar:[M(0x514034),M(0x765744),M(0xe2d2ac)],cow:[M(0xe6dfcc),M(0x51483f),M(0xc9bcb0)],sheep:[M(0xe5d9ba),M(0xf3eadd),M(0x47403b)],chicken:[M(0x987449),M(0xdac298),M(0xc13932)],bird:[M(0x49637a),M(0xb5c2bd),M(0xdab15d)],swallow:[M(0x243c48),M(0xe7e9e3),M(0x19262d)]};
-const invisible=new T.MeshBasicMaterial({visible:false,depthWrite:false});
-function ell(p,x,y,z,sx,sy,sz,m){const o=new T.Mesh(geom,m);o.position.set(x,y,z);o.scale.set(sx,sy,sz);p.add(o);return o}
-function limb(p,x,y,z,r,len,m){const g=new T.Group();g.position.set(x,y,z);p.add(g);const o=new T.Mesh(legGeom,m);o.position.y=-len/2;o.scale.set(r,len,r);g.add(o);return g}
+const mat={deer:[M(0x99744f),M(0xd1ad83),M(0x2b221e)],boar:[M(0x504033),M(0x7c6350),M(0xc6b69a)],cow:[M(0xe6dfcc),M(0x51483f),M(0xc9bcb0)],sheep:[M(0xd7cfb7),M(0xf0e9d6),M(0x47403b)],chicken:[M(0x967046),M(0xd9b58d),M(0xc33e32)],bird:[M(0x49637a),M(0xb5c2bd),M(0xdab15d)],swallow:[M(0x243c48),M(0xe7e9e3),M(0x19262d)]};
+const invisible=new T.MeshBasicMaterial({visible:false,depthWrite:false,side:T.DoubleSide});
+const sphereHi=new T.SphereGeometry(1,24,16);
+function ell(p,x,y,z,sx,sy,sz,m){const o=new T.Mesh(sphereHi,m);o.position.set(x,y,z);o.scale.set(sx,sy,sz);p.add(o);return o}
+function taper(parent,a,b,r1,r2,material,radial=9){
+ const start=new T.Vector3(...a),finish=new T.Vector3(...b),d=finish.clone().sub(start),len=d.length();
+ const mesh=new T.Mesh(new T.CylinderGeometry(r2,r1,len,radial,2),material);
+ mesh.position.copy(start).addScaledVector(d,.5);mesh.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),d.normalize());parent.add(mesh);return mesh;
+}
+function paw(p,x,y,z,material,w=.11){return ell(p,x,y,z,w,.085,w*1.4,material)}
+function addEye(p,s,x,y,z,material){ell(p,s*x,y,z,.037,.039,.026,material);ell(p,s*x+.008,y+.008,z-.022,.012,.013,.008,mat.cow[0])}
+function addTail(p,a,b,material,rad=.055){return taper(p,a,b,rad,rad*.4,material)}
+function ears(p,x,y,z,m,inner){for(const s of [-1,1]){const ear=ell(p,s*x,y,z,.16,.25,.07,m);ear.rotation.z=-s*.55;const inset=ell(p,s*(x+.025),y+.005,z-.065,.10,.15,.015,inner);inset.rotation.z=-s*.55}}
+function deerBody(g,legs,i,[fur,belly,detail]){
+ ell(g,0,1.04,.08,.38,.46,.85,fur);ell(g,0,.91,.2,.29,.26,.63,belly);
+ ell(g,0,1.48,-.52,.24,.47,.29,fur).rotation.x=-.20;
+ ell(g,0,1.75,-.80,.22,.24,.33,fur);ell(g,0,1.64,-1.05,.15,.11,.16,belly);
+ ears(g,.22,1.91,-.73,fur,belly);
+ for(const s of [-1,1]){
+  addEye(g,s,.18,1.79,-.98,detail);
+  if(i%3===0){
+   taper(g,[s*.12,1.94,-.69],[s*.28,2.41,-.65],.038,.017,belly);
+   taper(g,[s*.22,2.23,-.66],[s*.46,2.41,-.79],.025,.012,belly);
+   taper(g,[s*.25,2.35,-.65],[s*.36,2.61,-.55],.022,.006,belly);
+  }
+ }
+ addTail(g,[0,1.11,.85],[0,.94,1.04],belly,.11);
+ for(const s of [-1,1])for(const k of [-1,1]){
+  const l=new T.Group();l.position.set(s*.26,.96,k*.55);g.add(l);
+  taper(l,[0,0,0],[0,-.34,k*.04],.12,.088,fur);
+  taper(l,[0,-.34,k*.04],[0,-.78,k*.10],.089,.051,fur);
+  paw(l,0,-.80,k*.13,detail,.086);legs.push(l);
+ }
+ return {head:[0,1.75,-.80,.28],body:[.90,1.75,2.03],barY:2.55};
+}
+function boarBody(g,legs,[fur,belly,detail]){
+ ell(g,0,.96,.10,.55,.49,.86,fur);ell(g,0,1.17,-.36,.45,.45,.50,fur);
+ ell(g,0,.97,-.79,.37,.35,.37,fur);
+ const muzzle=new T.Mesh(new T.CylinderGeometry(.20,.23,.26,18),belly);muzzle.rotation.x=Math.PI/2;muzzle.position.set(0,.89,-1.18);g.add(muzzle);
+ for(const s of [-1,1]){
+  const ear=ell(g,s*.31,1.45,-.57,.18,.24,.085,fur);ear.rotation.z=s*.4;
+  ell(g,s*.14,.91,-1.33,.045,.031,.012,mat.boar[0]);
+  addEye(g,s,.30,1.14,-.91,mat.boar[0]);
+  taper(g,[s*.25,.80,-.99],[s*.36,1.06,-1.19],.076,.009,detail,11);
+ }
+ for(let k=0;k<8;k++){const z=-.60+k*.19;const crest=taper(g,[0,1.42,z],[0,1.51+(k%3)*.035,z+.11],.05,.007,mat.boar[1]);crest.rotation.z=.03}
+ for(const s of [-1,1])for(const k of [-1,1]){
+  const l=new T.Group();l.position.set(s*.36,.68,k*.55);g.add(l);
+  taper(l,[0,0,0],[0,-.39,.015],.155,.085,fur);paw(l,0,-.40,.025,mat.boar[0],.11);legs.push(l)
+ }
+ addTail(g,[0,1.05,.89],[.06,1.27,1.07],fur,.06);
+ return {head:[0,1.03,-.81,.39],body:[1.18,1.23,2.02],barY:1.82};
+}
+function cowBody(g,legs,[fur,belly,detail]){
+ ell(g,0,1.48,.08,.72,.77,1.20,fur);
+ for(const q of [[-.50,1.83,-.29,.24,.29,.34],[.46,1.29,.55,.24,.32,.39],[-.22,1.89,.73,.36,.27,.27]])ell(g,...q,belly);
+ ell(g,0,1.74,-.93,.47,.49,.54,fur);ell(g,0,1.43,-1.38,.39,.28,.33,detail);
+ for(const s of [-1,1]){
+  const ear=ell(g,s*.45,2.04,-1.06,.29,.17,.13,fur);ear.rotation.z=s*.24;
+  taper(g,[s*.27,2.09,-1.03],[s*.42,2.40,-1.09],.11,.016,detail,12);
+  addEye(g,s,.34,1.89,-1.26,belly);
+  ell(g,s*.20,1.37,-1.68,.061,.041,.025,belly);
+ }
+ for(const s of [-1,1])for(const k of [-1,1]){
+  const l=new T.Group();l.position.set(s*.52,1.13,k*.74);g.add(l);
+  taper(l,[0,0,0],[0,-.82,.02],.20,.12,fur);paw(l,0,-.85,.025,belly,.17);legs.push(l);
+ }
+ taper(g,[0,1.70,1.14],[.07,1.03,1.50],.07,.035,fur);
+ for(let k=0;k<4;k++)ell(g,(k%2?.16:-.16),.81,.10+k*.13,.13,.19,.13,detail);
+ return {head:[0,1.74,-1.08,.53],body:[1.55,2.25,3.05],barY:2.95};
+}
+function sheepBody(g,legs,[fur,wool,detail]){
+ ell(g,0,1.04,.03,.52,.53,.82,fur);
+ for(let row=0;row<5;row++)for(let k=0;k<11;k++){
+  const a=k*Math.PI*2/11+(row%2)*.22,z=-.67+row*.34;
+  ell(g,Math.cos(a)*.43,1.05+Math.sin(a)*.45,z,.16,.16,.19,wool);
+ }
+ ell(g,0,1.30,-.75,.23,.30,.27,detail);ell(g,0,1.14,-1.00,.17,.13,.23,fur);
+ ears(g,.23,1.43,-.70,fur,wool);
+ for(const s of [-1,1])addEye(g,s,.195,1.31,-.94,mat.cow[0]);
+ for(const s of [-1,1])for(const k of [-1,1]){
+  const l=new T.Group();l.position.set(s*.32,.74,k*.50);g.add(l);
+  taper(l,[0,0,0],[0,-.51,0],.11,.067,detail);paw(l,0,-.53,-.02,mat.boar[0],.09);legs.push(l);
+ }
+ return {head:[0,1.29,-.78,.31],body:[1.22,1.60,2.05],barY:2.17};
+}
+function chickenBody(g,legs,[fur,belly,detail]){
+ ell(g,0,.54,.10,.30,.40,.44,fur);ell(g,0,.72,-.27,.22,.29,.24,belly);
+ ell(g,0,.94,-.43,.17,.19,.16,fur);
+ const beak=new T.Mesh(new T.ConeGeometry(.115,.23,8),mat.bird[2]);beak.rotation.x=-Math.PI/2;beak.position.set(0,.88,-.67);g.add(beak);
+ for(const s of [-1,1]){
+  addEye(g,s,.15,.98,-.53,mat.boar[0]);
+  for(let k=0;k<5;k++){const f=ell(g,s*(.24+k*.015),.54+k*.025,.12+k*.065,.085,.23,.15,belly);f.rotation.z=-s*(.25+k*.07)}
+ }
+ for(let k=0;k<4;k++)ell(g,0,1.17+k*.04,-.43+k*.05,.065,.10,.07,detail);
+ for(let k=0;k<5;k++){const tail=ell(g,(k-2)*.09,.68,.51,.07,.25,.15,fur);tail.rotation.x=-.75}
+ for(const s of [-1,1]){
+  const l=new T.Group();l.position.set(s*.12,.29,.035);g.add(l);
+  taper(l,[0,0,0],[0,-.21,0],.055,.025,mat.bird[2]);
+  for(const k of [-1,0,1])taper(l,[0,-.21,0],[k*.08,-.23,-.21],.027,.010,mat.bird[2]);
+  legs.push(l);
+ }
+ return {head:[0,.95,-.43,.20],body:[.69,1.22,1.18],barY:1.47};
+}
+function flyingBody(g,wings,[fur,belly,detail],swallow){
+ const s=swallow?.72:1;
+ ell(g,0,0,0,.18*s,.17*s,.36*s,fur);
+ ell(g,0,-.055*s,-.04*s,.14*s,.08*s,.23*s,belly);
+ ell(g,0,.05*s,-.31*s,.14*s,.13*s,.17*s,fur);
+ const beak=new T.Mesh(new T.ConeGeometry(.07*s,.19*s,8),detail);
+ beak.rotation.x=-Math.PI/2;beak.position.set(0,.025*s,-.49*s);g.add(beak);
+ for(const side of [-1,1]){
+  addEye(g,side,.115*s,.075*s,-.39*s,mat.boar[0]);
+  const pivot=new T.Group();pivot.position.set(side*.16*s,.06*s,-.055*s);g.add(pivot);
+  for(let k=0;k<9;k++){
+   const p=ell(pivot,side*(.30+k*.047)*s,-.028*s,(.09-k*.045)*s,.28*s,.028*s,.077*s,k<3?fur:k<6?belly:fur);
+   p.rotation.y=side*(-.06-k*.012);
+  }
+  wings.push(pivot);
+  if(swallow){
+   const fork=ell(g,side*.11*s,-.024*s,.43*s,.049*s,.029*s,.42*s,fur);fork.rotation.y=side*.36;
+  }
+ }
+ if(!swallow)for(let k=-2;k<=2;k++)ell(g,k*.065*s,-.01*s,.38*s,.07*s,.035*s,.23*s,fur);
+ return {head:[0,.06*s,-.30*s,.15*s],body:[.55*s,.48*s,1.10*s],barY:.71*s};
+}
 function animal(x,z,i,type='deer'){
  const g=new T.Group(),legs=[],wings=[];stage.add(g);
- const [fur,belly,detail]=mat[type],flying=type==='bird'||type==='swallow';
- let head=[0,1.68,-.77,.23],body=[.85,1.6,1.85],barY=2.37,flightY=flying?(type==='swallow'?7+rand()*6:4+rand()*5):0;
- if(type==='deer'){
-  ell(g,0,1,0,.33,.39,.79,fur);ell(g,0,1,.48,.28,.34,.29,belly);
-  ell(g,0,1.39,-.51,.22,.44,.23,fur).rotation.x=-.28;ell(g,0,1.7,-.79,.20,.21,.31,fur);
-  ell(g,0,1.63,-1,.13,.10,.12,detail);
-  for(const s of [-1,1]){
-   ell(g,s*.19,1.84,-.66,.12,.19,.07,fur).rotation.z=-s*.65;
-   ell(g,s*.17,1.73,-.91,.045,.045,.04,detail);
-   if(i%3===0){const ant=limb(g,s*.12,1.93,-.7,.030,.39,belly);ant.rotation.z=s*.5;ant.rotation.x=Math.PI;limb(ant,0,-.18,0,.022,.19,belly).rotation.z=s*.7}
-  }
-  for(const s of [-1,1])for(const k of [-1,1]){const l=limb(g,s*.23,.87,k*.47,.085,.70,fur);ell(l,0,-.69,0,.08,.08,.12,detail);legs.push(l)}
- }else if(type==='boar'){
-  ell(g,0,.90,0,.51,.48,.79,fur);ell(g,0,.96,-.62,.37,.38,.37,fur);
-  ell(g,0,.85,-.96,.24,.18,.26,belly);ell(g,0,.84,-1.16,.24,.15,.13,detail);
-  for(const s of [-1,1]){
-   ell(g,s*.26,1.20,-.63,.13,.20,.12,fur).rotation.z=-s*.4;
-   ell(g,s*.23,.90,-1.03,.060,.10,.10,mat.cow[0]).rotation.z=s*.4;
-   ell(g,s*.25,1.02,-.90,.038,.04,.025,detail);
-  }
-  for(const s of [-1,1])for(const k of [-1,1])legs.push(limb(g,s*.35,.58,k*.51,.13,.42,fur));
-  head=[0,.96,-.76,.37];body=[1.12,1.15,1.78];barY=1.70;
- }else if(type==='cow'){
-  ell(g,0,1.42,0,.68,.68,1.16,fur);
-  for(const q of [[-.41,1.64,-.24,.27,.31,.34],[.39,1.36,.48,.25,.30,.37],[-.23,1.76,.56,.32,.23,.30]])ell(g,...q,belly);
-  ell(g,0,1.7,-.93,.46,.45,.50,fur);ell(g,0,1.44,-1.32,.35,.23,.26,detail);
-  for(const s of [-1,1]){
-   ell(g,s*.40,1.95,-1.01,.28,.15,.14,fur);
-   const horn=limb(g,s*.28,2.06,-1.0,.11,.28,detail);horn.rotation.z=s*.6;horn.rotation.x=Math.PI;
-   ell(g,s*.24,1.76,-1.34,.045,.042,.04,belly);
-  }
-  for(const s of [-1,1])for(const k of [-1,1]){const l=limb(g,s*.47,1.04,k*.73,.16,.82,fur);ell(l,0,-.83,0,.16,.1,.19,belly);legs.push(l)}
-  limb(g,0,1.47,1.08,.06,.59,belly).rotation.x=-.5;
-  head=[0,1.69,-1.04,.49];body=[1.45,2.15,2.8];barY=2.76;
- }else if(type==='sheep'){
-  ell(g,0,1.0,0,.47,.46,.73,fur);
-  for(let k=0;k<20;k++){const a=k*2.39996;ell(g,Math.cos(a)*.39,.80+(k%5)*.11,Math.sin(a)*.65,.20,.19,.22,belly)}
-  ell(g,0,1.19,-.68,.20,.24,.25,detail);ell(g,0,1.14,-.91,.17,.13,.20,fur);
-  for(const s of [-1,1])ell(g,s*.20,1.30,-.64,.16,.11,.12,detail);
-  for(const s of [-1,1])for(const k of [-1,1])legs.push(limb(g,s*.29,.66,k*.44,.10,.45,detail));
-  head=[0,1.20,-.72,.28];body=[1.16,1.48,1.87];barY=1.90;
- }else if(type==='chicken'){
-  ell(g,0,.54,0,.27,.39,.36,fur);ell(g,0,.67,-.31,.18,.24,.20,belly);
-  ell(g,0,.89,-.43,.15,.17,.16,fur);ell(g,0,.85,-.65,.07,.04,.13,mat.chicken[2]);
-  for(const s of [-1,1]){ell(g,s*.13,.92,-.55,.024,.025,.025,detail);ell(g,s*.23,.54,.05,.09,.23,.22,belly).rotation.z=s*.27}
-  for(let k=0;k<3;k++)ell(g,0,1.06+k*.050,-.37+k*.045,.068,.10,.061,mat.chicken[2]);
-  ell(g,0,.66,.38,.12,.25,.17,fur).rotation.x=-.5;
-  for(const s of [-1,1]){const l=limb(g,s*.10,.26,0,.045,.23,detail);legs.push(l);for(const k of [-1,0,1])ell(l,k*.07,-.22,-.10,.030,.023,.12,detail)}
-  head=[0,.88,-.45,.18];body=[.63,1.1,1.01];barY=1.35;
- }else{
-  const sw=type==='swallow',width=sw?.13:.21;
-  ell(g,0,0,0,width,sw?.12:.18,sw?.30:.38,fur);
-  ell(g,0,.04,-.27,sw?.10:.15,sw?.10:.14,sw?.14:.17,fur);
-  ell(g,0,.025,-.46,.05,.035,.10,detail);
-  for(const s of [-1,1]){
-   ell(g,s*.08,.10,-.35,.018,.021,.020,belly);
-   const pivot=new T.Group();pivot.position.set(s*width,.04,0);g.add(pivot);
-   ell(pivot,s*(sw?.35:.42),-.02,.045,sw?.43:.49,.045,sw?.15:.22,fur).rotation.z=-s*.15;
-   wings.push(pivot);
-   if(sw)ell(g,s*.09,-.02,.43,.052,.027,.30,fur).rotation.y=s*.33;
-  }
-  if(!sw)ell(g,0,-.03,.37,.14,.045,.22,belly);
-  head=[0,.04,-.29,sw?.13:.18];body=[sw?.35:.55,sw?.32:.48,sw?.84:1.0];barY=.64;
- }
- const target=new T.Mesh(new T.BoxGeometry(...body),invisible);
- target.position.y=flying?0:body[1]/2;g.add(target);
- const headTarget=new T.Mesh(new T.SphereGeometry(head[3],12,10),invisible);headTarget.position.set(...head.slice(0,3));g.add(headTarget);
- const healthGroup=new T.Group();healthGroup.position.set(0,barY,0);g.add(healthGroup);
+ const palette=mat[type],flying=type==='bird'||type==='swallow',flightY=flying?(type==='swallow'?7+rand()*6:4+rand()*5):0;
+ const shape=type==='deer'?deerBody(g,legs,i,palette):type==='boar'?boarBody(g,legs,palette):type==='cow'?cowBody(g,legs,palette):type==='sheep'?sheepBody(g,legs,palette):type==='chicken'?chickenBody(g,legs,palette):flyingBody(g,wings,palette,type==='swallow');
+ const body=shape.body,head=shape.head;
+ const target=new T.Mesh(new T.BoxGeometry(...body),invisible);target.position.y=flying?0:body[1]/2;g.add(target);
+ const headTarget=new T.Mesh(new T.SphereGeometry(head[3],16,12),invisible);headTarget.position.set(...head.slice(0,3));g.add(headTarget);
+ const healthGroup=new T.Group();healthGroup.position.set(0,shape.barY,0);g.add(healthGroup);
  const hbBack=new T.Mesh(new T.PlaneGeometry(.95,.13),new T.MeshBasicMaterial({color:0x152b31,transparent:true,opacity:.76,depthTest:false,depthWrite:false,side:T.DoubleSide}));
  const hbFill=new T.Mesh(new T.PlaneGeometry(.89,.085),new T.MeshBasicMaterial({color:0x58e29d,depthTest:false,depthWrite:false,side:T.DoubleSide}));
  hbBack.renderOrder=19;hbFill.renderOrder=20;hbFill.position.z=.004;healthGroup.add(hbBack,hbFill);healthGroup.visible=false;
  const origin=V(x,0,z),heading=rand()*Math.PI*2;
  g.position.set(x,ground(x,z)+flightY,z);
- animals.push({g,legs,target,headTarget,healthGroup,hbFill,x,z,origin,i,type,flying,flightY,wings,phase:rand()*6.28,hp:100,maxHp:100,hit:0,respawn:0,fleeUntil:0,fleeHeading:heading,fleeTurn:0,heading,healthUntil:0})
+ animals.push({g,legs,target,headTarget,healthGroup,hbFill,x,z,origin,i,type,flying,flightY,wings,phase:rand()*6.28,hp:100,maxHp:100,hit:0,respawn:0,fleeUntil:0,fleeHeading:heading,fleeTurn:0,heading,healthUntil:0});
 }
 const wildlifeSpec=[{type:'deer',count:26,region:'central',groups:5},{type:'boar',count:18,region:'central',groups:4},{type:'cow',count:14,region:'central',groups:3},{type:'sheep',count:22,region:'alps',groups:4},{type:'chicken',count:20,region:'central',groups:4},{type:'bird',count:22,region:'central',groups:5},{type:'swallow',count:26,region:'coast',groups:5}];
 let animalIndex=0;
@@ -142,9 +201,6 @@ for(const s of wildlifeSpec)for(let group=0;group<s.groups;group++){
   animal(x,z,animalIndex++,s.type);
  }
 }
-// Ensure each species has a visible introductory herd near the player, using
-// safe terrain and maintaining 10m group spacing. Do not duplicate species
-// if the initial seeded placement already has sufficient nearby examples.
 for(const [i,s] of wildlifeSpec.entries()){
  const nearby=animals.filter(a=>a.type===s.type&&Math.hypot(a.x,a.z-spawnZ)<70);
  if(nearby.length>=3)continue;
