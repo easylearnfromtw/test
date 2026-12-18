@@ -33,7 +33,7 @@ export function mountainCourse(original) {
   for (const h of holes) {
     const [x,z]=h.cup;
     sand.push([x+24,z+13,10,7],[x-22,z-9,8,12],[x-19*h.side,z+49,12,8],
-      [h.tee[0]+line(h,355)+23*h.side,startZ-355,10,17]);
+      [h.tee[0]+line(h,355)+(alpine&&h===holes[0]?-26:23)*h.side,startZ-355,alpine&&h===holes[0]?8:10,alpine&&h===holes[0]?12:17]);
   }
   return {...original, mountain:true,world:true,type:'sim',holes,sand,
     greens:holes.map(h=>[...h.cup,18,16]), waterAreas:[],waterLevel:0,water:0x348a95,
