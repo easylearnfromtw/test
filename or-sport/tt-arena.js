@@ -59,22 +59,22 @@ export function buildTableTennisArena(scene,renderer,stage){
  }
  const fill=new THREE.DirectionalLight(0xd9edff,1.15);fill.position.set(4,7,-4);scene.add(fill);const rim=new THREE.DirectionalLight(0xffead1,.42);rim.position.set(-5,6,1);scene.add(rim);
  scene.background=new THREE.Color(0xe5dfd1);scene.fog=new THREE.Fog(0xe5dfd1,25,65);
- // Court surrounds, brand LED panels and symmetric rear scoreboards for end changes.
- const brand=texture(768,140,(g,w,h)=>{g.fillStyle='#233c58';g.fillRect(0,0,w,h);g.strokeStyle='#7f9ba9';g.lineWidth=3;g.strokeRect(6,6,w-12,h-12);g.fillStyle='#f3f5ed';g.font='italic 900 49px Arial';g.textAlign='center';g.fillText('OR-SPORT',w/2,61);g.font='bold 21px Arial';g.fillText('TABLE TENNIS · WORLD SERIES',w/2,105)}).t;
- for(const s of [-1,1]){
-  for(let i=0;i<6;i++){const z=-5.9+i*2.35;box(.07,.68,2.24,s*3.50,.35,z,navy);plane(2.16,.57,s*3.455,.35,z,brand,-s*Math.PI/2)}
-  for(const x of [-2.25,0,2.25]){box(2.14,.68,.07,x,.35,s*7.06,navy);plane(2.06,.57,x,.35,s*7.015,brand,s===1?Math.PI:0)}
- }
+ // Keep only the inner, court-facing row of advertising curtains.
  // Low 45-degree courtside advertising curtains, facing the court.
- const adMaterials=[['OR-SPORT','WORLD TABLE TENNIS','#183347','#e4eff3'],['ORCHID','SPORTS DIVISION','#203c38','#cbe5ce'],['OR-AD','DISCOVER MORE SPORTS','#333d56','#e6d4ab'],['SPORTS CITY','PLAY THE WORLD','#253e60','#d5e4f7']].map(([name,sub,bg,fg])=>{const map=texture(768,220,(g,w,h)=>{g.fillStyle=bg;g.fillRect(0,0,w,h);g.strokeStyle=fg;g.globalAlpha=.22;for(let j=0;j<8;j++){g.beginPath();g.moveTo(560+j*35,0);g.lineTo(440+j*35,h);g.stroke()}g.globalAlpha=1;g.fillStyle=fg;g.fillRect(22,24,6,h-48);g.font='italic 800 76px Arial';g.fillText(name,48,106);g.font='600 28px Arial';g.fillText(sub,51,154);g.font='600 16px Arial';g.fillText('OR-AD / HOUSE PROMOTION',51,188)}).t;return new THREE.MeshBasicMaterial({map,toneMapped:false})});
- const adFaces=[],adGeo=new THREE.PlaneGeometry(1,1),adFrameGeo=new THREE.BoxGeometry(1,1,1);let adPhase=-1;
+ const adMaterials=[{image:'../ball/assets/orchid-led-white.webp',bg:'#080808',fg:'#fafafa'},{image:'../ball/assets/orchid-led-black.webp',bg:'#fcfcfc',fg:'#090909'}].map(theme=>{
+  const {c,g,t}=texture(1024,416,(ctx,w,h)=>{ctx.fillStyle=theme.bg;ctx.fillRect(0,0,w,h);ctx.fillStyle=theme.fg;ctx.font='800 140px Arial';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('ORCHID',w/2,h/2)});
+  t.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());t.minFilter=THREE.LinearMipmapLinearFilter;t.magFilter=THREE.LinearFilter;
+  const img=new Image();img.onload=()=>{g.fillStyle=theme.bg;g.fillRect(0,0,c.width,c.height);const scale=Math.min(c.width*.94/img.naturalWidth,c.height*.86/img.naturalHeight),w=img.naturalWidth*scale,h=img.naturalHeight*scale;g.drawImage(img,(c.width-w)/2,(c.height-h)/2,w,h);t.needsUpdate=true};img.src=new URL(theme.image,import.meta.url).href;
+  return new THREE.MeshBasicMaterial({map:t,toneMapped:false});
+ });
+ const adFaces=[],adGeo=new THREE.PlaneGeometry(1,1),adFrameGeo=new THREE.BoxGeometry(1,1,1);
  function curtain(x,z,yaw,w,index){const root=new THREE.Group();root.name='OR-AD / 45 DEGREE';root.position.set(x,.34,z);root.rotation.y=yaw;group.add(root);const incline=new THREE.Group();incline.rotation.x=-Math.PI/4;root.add(incline);
  const backing=new THREE.Mesh(adFrameGeo,dark);backing.scale.set(w+.065,.64,.055);incline.add(backing);
- const face=new THREE.Mesh(adGeo,adMaterials[index%4]);face.scale.set(w,.58,1);face.position.z=.031;incline.add(face);adFaces.push({face,index});
+ const face=new THREE.Mesh(adGeo,adMaterials[index%adMaterials.length]);face.scale.set(w,.58,1);face.position.z=.031;incline.add(face);adFaces.push({face,index});
  for(const side of [-1,1]){const leg=new THREE.Mesh(adFrameGeo,metal);leg.scale.set(.047,.35,.06);leg.position.set(side*w*.40,-.16,-.16);root.add(leg);const foot=new THREE.Mesh(adFrameGeo,dark);foot.scale.set(.19,.045,.46);foot.position.set(side*w*.40,-.31,-.13);root.add(foot)}
  }
  let adIndex=0;for(const s of [-1,1]){for(const z of [-4.7,-3.1,-1.5,.1,1.7,3.3,4.9])curtain(s*3.15,z,-s*Math.PI/2,1.43,adIndex++);for(const x of [-2.30,-.77,.77,2.30])curtain(x,s*4.85,s===1?Math.PI:0,1.39,adIndex++)}
- function updateCurtains(t){const p=Math.floor(t/8);if(p===adPhase)return;adPhase=p;for(const a of adFaces)a.face.material=adMaterials[(a.index+p)%adMaterials.length]}
+ function updateCurtains(t){/* Static monochrome branding avoids flashing during play. */}
  const scoreTex=texture(1024,320,()=>{});let scoreKey='';
  for(const s of [-1,1]){
   box(4.8,1.49,.18,0,3.84,s*9.55,dark);plane(4.66,1.35,0,3.84,s*9.45,scoreTex.t,s===1?Math.PI:0);
