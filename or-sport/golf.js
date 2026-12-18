@@ -18,7 +18,7 @@ import {createDanceFighter} from './kendo-dance-fighters.js?v=20261218';
 import {buildRidge,createGolferRig} from './engine/model-detail.js?v=135';
 import {arcPoint,arcPower,timingResult,scoreRelative,addressCamera,MAX_POWER} from './engine/broadcast.js?v=124';
 import {contours} from './engine/glass-hud.js?v=20261218-meter2';
-import {createGroundMeter} from './engine/golf-ground-meter.js?v=1';
+import {createGroundMeter} from './engine/golf-ground-meter.js?v=2';
 let groundMeter=null,groundMeterUnavailable=false;
 import {playableHeight,undulation} from './engine/rolling-terrain.js?v=125';
 let meterMode='idle',meterCursor=0,meterLocked=0,meterDir=1,arcPointer=null,lastMeterLimit=1,mapContour=false;
@@ -439,7 +439,7 @@ function renderCampusPreview({cup}){
 }
 function frame(t){try{runFrame(t)}catch(e){recoverFrame(e)}}
 function recoverFrame(e){mapLoader?.close();if(renderFailed)return;renderFailed=true;paused=true;cancelAnimationFrame(raf);try{golfAudio.end()}catch{}console.error('Golf frame failed',e);previewError('球場渲染中斷');$('overlay').hidden=false;$('resultTitle').textContent='場景運算中斷';$('resultNote').textContent='請重打本場或返回球場大廳。已完成巡迴賽場次保留。';$('resume').hidden=true;$('nextVenue').hidden=true;$('scoreCard').hidden=true;$('resultRestartLabel').textContent='重打本場'}
-function runFrame(t){if(!course)return;maldivesBillboard?.update(t);scene?.getObjectByName('ORCHID · hole 02 angled perimeter ad')?.userData.update?.();const rawMs=last?Math.max(0,t-last):16,dt=Math.min(.06,rawMs/1000);last=t;if(!paused&&!discOpen&&!finished&&$('photoPanel').hidden){clock+=dt;tickMeter(dt);if(swing){
+function runFrame(t){if(!course)return;if(!canSwing()||overview)groundMeter?.hide();maldivesBillboard?.update(t);scene?.getObjectByName('ORCHID · hole 02 angled perimeter ad')?.userData.update?.();const rawMs=last?Math.max(0,t-last):16,dt=Math.min(.06,rawMs/1000);last=t;if(!paused&&!discOpen&&!finished&&$('photoPanel').hidden){clock+=dt;tickMeter(dt);if(swing){
    swing.age+=dt;
    if(!swing.heard&&swing.age>=SWING_DURATION-.15){
      swing.heard=true;
@@ -581,13 +581,13 @@ $('meterAction').addEventListener('keyup',e=>{if((e.code!=='Space'&&e.code!=='En
 function hidePullMeter(){$('arcControl').hidden=true;groundMeter?.hide()}
 function positionPullMeter(){
  $('arcControl').hidden=true;
- if(!canSwing()||!golfer?.visible||(!(gestureState||keyHold!==null||meterMode!=='idle'))||rawCharge<.015||overview){groundMeter?.hide();return}
+ if(!canSwing()||!golfer?.visible||overview){groundMeter?.hide();return}
  if(groundMeterUnavailable)return;
  try{
   if(!groundMeter)groundMeter=createGroundMeter(stage);
   const h=course.holes[hole];
-  const blocked=(x,z)=>out(x,z)||Math.hypot(x-h.cup[0],z-h.cup[1])<.85||
-   obstacles.some(o=>x>=o.minX-.18&&x<=o.maxX+.18&&z>=o.minZ-.18&&z<=o.maxZ+.18);
+  const bx=ball.position.x,bz=ball.position.z,nearby=obstacles.filter(o=>o.minX<bx+8&&o.maxX>bx-8&&o.minZ<bz+8&&o.maxZ>bz-8);
+  const blocked=(x,z)=>out(x,z)||Math.hypot(x-h.cup[0],z-h.cup[1])<.55||nearby.some(o=>x>=o.minX-.12&&x<=o.maxX+.12&&z>=o.minZ-.12&&z<=o.maxZ+.12);
   groundMeter.update({ball:ball.position,player:golfer.position,camera,height,surface:playSurface,blocked,value:meterMode==='return'?meterCursor:rawCharge,limit:lastMeterLimit,mode:meterMode,locked:meterLocked});
  }catch(e){groundMeter?.hide();groundMeterUnavailable=true;console.warn('Ground meter unavailable',e)}
 }
