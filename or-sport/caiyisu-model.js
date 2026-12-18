@@ -338,14 +338,64 @@ function createCaiyisuHair(head){
  }
  return hairRoot;
 }
-function attachJoints(root,body,torso,arms,legs,coatSkirt,coat,coatColor,pantsColor){
+/* Dynamic leg/coat collision response in the coat's own local coordinate system.
+   Clone the shared template mesh first: moving a shared geometry would deform every actor. */
+function skirtCollisionDeformer(skirt,garment,legs){
+ garment.geometry=garment.geometry.clone();
+ garment.frustumCulled=false;
+ const geometry=garment.geometry,position=geometry.attributes.position,rest=position.array.slice();
+ const worldToSkirt=new T.Matrix4(),a=new T.Vector3(),b=new T.Vector3(),p=new T.Vector3(),
+   closest=new T.Vector3(),diff=new T.Vector3(),radial=new T.Vector3();
+ const capsules=legs.flatMap(leg=>[{part:leg.thigh,radius:.192},{part:leg.calf,radius:.156}]);
+ function update(motion=0,time=0){
+  skirt.updateWorldMatrix(true,false);
+  worldToSkirt.copy(skirt.matrixWorld).invert();
+  const segments=capsules.map(({part,radius})=>{
+   part.updateWorldMatrix(true,false);
+   const start=new T.Vector3().setFromMatrixPosition(part.matrixWorld).applyMatrix4(worldToSkirt);
+   const finish=new T.Vector3(0,part.scale.y,0).applyMatrix4(part.matrixWorld).applyMatrix4(worldToSkirt);
+   return {start,finish,radius,lengthSq:start.distanceToSquared(finish)};
+  });
+  const breeze=Math.min(.018,motion*.012);
+  for(let i=0;i<position.count;i++){
+   const k=i*3,x=rest[k],y=rest[k+1],z=rest[k+2];
+   p.set(x,y,z);
+   let pushX=0,pushZ=0,maxPen=0;
+   for(const seg of segments){
+    const ab=seg.finish.clone().sub(seg.start);
+    const t=seg.lengthSq>1e-9?T.MathUtils.clamp(p.clone().sub(seg.start).dot(ab)/seg.lengthSq,0,1):0;
+    closest.copy(seg.start).addScaledVector(ab,t);
+    diff.copy(p).sub(closest);
+    const dist=diff.length();
+    // Clearance prevents the lower hem from entering either moving leg capsule.
+    const penetration=seg.radius+.045-dist;
+    if(penetration>0){
+     radial.set(x-closest.x,0,z-closest.z);
+     if(radial.lengthSq()<.0004)radial.set(x||.01,0,z||.01);
+     radial.normalize();
+     if(penetration>maxPen){maxPen=penetration;pushX=radial.x;pushZ=radial.z;}
+    }
+   }
+   const amount=Math.min(.25,Math.max(0,maxPen));
+   const hem=Math.max(0,Math.min(1,(-y-.12)/.49));
+   const flutter=breeze*hem*hem*Math.sin(Math.atan2(x,z)*4+time*5);
+   const normalLength=Math.hypot(x,z)||1;
+   position.setXYZ(i,x+pushX*amount+flutter*x/normalLength,y,z+pushZ*amount+flutter*z/normalLength);
+  }
+  position.needsUpdate=true;
+  geometry.computeVertexNormals();
+ }
+ return {update,dispose(){geometry.dispose()}};
+}
+
+function attachJoints(root,body,torso,arms,legs,coatSkirt,coat,coatColor,pantsColor,skirtCollision){
  const armSurfaces=arms.map(arm=>({arm,cloth:continuousCloth(root,'Soft sleeve '+arm.s)}));
  const pantSurfaces=legs.map(leg=>({leg,cloth:continuousCloth(root,'Soft trouser '+leg.s)}));
  const axis=new T.Vector3(0,1,0),tip=new T.Vector3(),shoulder=new T.Vector3(),hip=new T.Vector3();
  const endpoint=(part,out)=>out.copy(axis).multiplyScalar(part.scale.y||0).applyQuaternion(part.quaternion).add(part.position);
  const previousDispose=root.userData.orchidDispose;
  const all=[...armSurfaces.map(x=>x.cloth),...pantSurfaces.map(x=>x.cloth)];
- root.userData.orchidDispose=()=>{all.forEach(x=>x.dispose());previousDispose?.()};
+ root.userData.orchidDispose=()=>{all.forEach(x=>x.dispose());skirtCollision?.dispose();previousDispose?.()};
  // Soft cloth silhouette: delayed shoulder volume and breathing-driven waist folds.
  const coatBase=coat.scale.clone(),coatSkirtBase=coatSkirt.scale.clone();
  root.userData.caiyisuSync=(pose={},time=0)=>{
@@ -353,7 +403,8 @@ function attachJoints(root,body,torso,arms,legs,coatSkirt,coat,coatColor,pantsCo
   const p=Number.isFinite(time)?time:0,fall=!!(pose.fall||pose.dive),breath=Math.sin(p*2.3);
   coat.scale.set(coatBase.x*(1+.005*breath),coatBase.y,coatBase.z*(1+.008*breath));
   coatSkirt.scale.set(coatSkirtBase.x*(1+.012*motion*Math.sin(p*8)),coatSkirtBase.y,coatSkirtBase.z*(1+.011*breath));
-  coatSkirt.rotation.set((fall?-.09:0)+.017*Math.sin(p*2)+.045*motion*Math.sin(p*10),0,(fall?-.07:0)+motion*.036*Math.sin(p*9+1));
+  coatSkirt.rotation.set((fall?-.035:0)+.008*Math.sin(p*2),0,(fall?-.025:0)+motion*.012*Math.sin(p*9+1));
+  skirtCollision?.update(motion,p);
   for(const {arm,cloth} of armSurfaces){
    const side=arm.s;
    shoulder.set(side*.260,.785,-.005).applyQuaternion(body.quaternion).add(body.position);
@@ -379,7 +430,7 @@ export function applyCaiyisu(rig){
  for(let j=-5;j<=5;j++)strand(torso,white,[[j*.043,.35,.24],[j*.043,.65,.25],[j*.025,.91,.19]],.006);
  const coat=group(torso);coat.name='Independent double-wall lab coat';
  shell(coat,white,[[-.08,.375,.308],[.13,.369,.307],[.40,.362,.301],[.68,.378,.287],[.84,.302,.227],[.96,.140,.122]],[.32,.32,.33,.37,.43,.46]);
- const tails=group(torso,0,.02,0);tails.name='Independent coat skirt';shell(tails,white,[[-.62,.416,.337],[-.43,.402,.323],[-.20,.388,.312],[.02,.375,.305]],[.31,.31,.32,.32]);
+ const tails=group(torso,0,.02,0);tails.name='Independent coat skirt';const skirtFabric=shell(tails,white,[[-.62,.445,.365],[-.43,.424,.349],[-.20,.400,.332],[.02,.375,.305]],[.38,.36,.34,.32]);const skirtCollision=skirtCollisionDeformer(tails,skirtFabric,legs);
  // Tailored coat: lapels are tapered polygons following the chest surface,
  // not floating intersecting rectangular slabs over the necktie.
  function coatPanel(points,name,color=white){
@@ -450,6 +501,6 @@ export function applyCaiyisu(rig){
  // previous overlapping lathe segments responsible for rigid elbow/knee seams.
  for(const a of arms){a.sleeve.clear();a.fore.clear()}
  for(const l of legs){l.thigh.clear();l.calf.clear()}
- attachJoints(root,torso.parent,torso,arms,legs,tails,coat,white,beige);
+ attachJoints(root,torso.parent,torso,arms,legs,tails,coat,white,beige,skirtCollision);
  root.userData.orchidOutfit='caiyisu';root.userData.coatSkirt=tails;
 }
