@@ -192,6 +192,37 @@ export function createTokyo(stage,c,field,terrain,mobile,trees){
   road.colorSpace=T.SRGBColorSpace;road.anisotropy=4;
   const window=new T.Vector4();
   terrain.userData.street={road,window};
+
+  const adCanvas=canvas(1024,512),adTex=new T.CanvasTexture(adCanvas.canvas);
+  adTex.colorSpace=T.SRGBColorSpace;
+  const adMat=new T.MeshBasicMaterial({map:adTex,side:T.DoubleSide,toneMapped:false});
+  const adGroup=new T.Group();stage.add(adGroup);
+  const imgs=['bowling-ad-patrick.png','bowling-ad-contact.png'].map(name=>{const im=new Image();im.src=new URL('../assets/'+name,import.meta.url).href;return im});
+  let adStart=null,adFrame=0,adBuilt=false;
+  function buildCornerAd(lots){
+    if(adBuilt)return;
+    const h=c.holes[0],dx=h.cup[0]-h.tee[0],dz=h.cup[1]-h.tee[1],len=hypot(dx,dz),fx=dx/len,fz=dz/len;
+    let best=null;
+    for(const lot of lots){if(lot.top<22)continue;const p=lot.p;for(let i=0;i<p.length;i+=2){const x=p[i],z=p[i+1],rx=x-h.tee[0],rz=z-h.tee[1],ahead=rx*fx+rz*fz,left=rx*fz-rz*fx;if(ahead<12||ahead>150||left<10||left>65)continue;const score=Math.abs(ahead-38)+Math.abs(left-24)*2;if(!best||score<best.score)best={lot,i,score}}}
+    if(!best)return;
+    const {lot,i}=best,p=lot.p,n=p.length,x=p[i],z=p[i+1],cx=p.filter((_,j)=>j%2===0).reduce((a,b)=>a+b,0)/(n/2),cz=p.filter((_,j)=>j%2===1).reduce((a,b)=>a+b,0)/(n/2);
+    const ht=Math.min(16,lot.top*.48),y=lot.top*.52;
+    for(const j of [(i+n-2)%n,(i+2)%n]){
+      const vx=p[j]-x,vz=p[j+1]-z,L=hypot(vx,vz);if(L<1)continue;
+      const w=Math.min(19,L*.94),mx=x+vx/L*w/2,mz=z+vz/L*w/2;
+      let nx=-vz/L,nz=vx/L;if(nx*(mx-cx)+nz*(mz-cz)<0){nx=-nx;nz=-nz}
+      const panel=new T.Mesh(new T.PlaneGeometry(w,ht),adMat);panel.position.set(mx+nx*.24,y,mz+nz*.24);panel.rotation.y=Math.atan2(nx,nz);adGroup.add(panel);
+    }
+    adBuilt=true;
+  }
+  function updateCornerAd(h){
+    adGroup.visible=h===c.holes[0];if(!adGroup.visible||!imgs.every(im=>im.complete&&im.naturalWidth))return;
+    const now=performance.now();if(adStart===null)adStart=now;
+    const t=now-adStart,k=Math.floor(t/3000),wipe=k===0?512:Math.min(512,Math.floor(t%3000/450*512)),frame=k*513+wipe;if(frame===adFrame)return;adFrame=frame;
+    const draw=im=>{adCanvas.fillStyle='#000';adCanvas.fillRect(0,0,1024,512);const s=Math.min(1024/im.naturalWidth,512/im.naturalHeight),w=im.naturalWidth*s,hh=im.naturalHeight*s;adCanvas.drawImage(im,(1024-w)/2,(512-hh)/2,w,hh)};
+    draw(imgs[k===0?0:1-k%2]);adCanvas.save();adCanvas.beginPath();adCanvas.rect(0,0,1024,wipe);adCanvas.clip();draw(imgs[k%2]);adCanvas.restore();adTex.needsUpdate=true;
+  }
+
   const batches=new Map();
   let key='',lastU=Infinity,lastV=Infinity;
   function remove(id){
@@ -199,6 +230,7 @@ export function createTokyo(stage,c,field,terrain,mobile,trees){
     b.removeFromParent();b.geometry.dispose();batches.delete(id);
   }
   function focus(h,x,z,survey,weather){
+    updateCornerAd(h);
     materials[0].emissiveIntensity=weather==='night'?.85:weather==='sunset'?.35:.1;
     // A small dead band prevents rebuilding the same two street tiles
     // repeatedly if a ball rolls back and forth across a tile boundary.
@@ -221,6 +253,7 @@ export function createTokyo(stage,c,field,terrain,mobile,trees){
       if(!groups.has(id))groups.set(id,[]);
       groups.get(id).push(lot);
     }
+    buildCornerAd([...groups.values()].flat());
     for(const id of batches.keys())if(!groups.has(id))remove(id);
 
     for(const [id,lots] of groups){
@@ -231,6 +264,7 @@ export function createTokyo(stage,c,field,terrain,mobile,trees){
   return {focus,dispose(){
     for(const id of batches.keys())remove(id);
     for(const m of materials)m.dispose();
+    adGroup.removeFromParent();adGroup.children.forEach(m=>m.geometry.dispose());adMat.dispose();adTex.dispose();
     road.dispose();tex.dispose();sign.dispose();
   }};
 }
