@@ -2,7 +2,7 @@ import {roster as sharedRoster,getSelected,setSelected} from './character-regist
 import * as T from 'three';
 import {mountAtlas} from './engine/tokyo-atlas.js?v=140';
 import {tokyoField} from './engine/tokyo-field.js?v=140';
-import {createTokyo,drawTokyo} from './engine/tokyo-scene.js?v=154';
+import {createTokyo,drawTokyo} from './engine/tokyo-scene.js?v=155';
 let tokyoScene=null,followAngle=0,singleHole=null;
 const GSI_URL='https://maps.gsi.go.jp/development/vt.html';
 import {syncArenaAds} from './arena-ads-v13.js?v=13';
@@ -193,8 +193,8 @@ function makeMaldivesBillboard(){
  part(w+.25,hh+.25,.28,0,2.2+hh/2,0);
  const urls=['./assets/bowling-ad-patrick.png','./assets/bowling-ad-contact.png'];
  const canvas=document.createElement('canvas');canvas.width=588;canvas.height=447;const ctx=canvas.getContext('2d');ctx.fillStyle='#101418';ctx.fillRect(0,0,588,447);ctx.fillStyle='#fff';ctx.textAlign='center';ctx.font='bold 76px sans-serif';ctx.fillText('廣告置入',294,210);ctx.font='bold 36px sans-serif';ctx.fillText('IG: dennylin_0510',294,280);
- const texture=new T.CanvasTexture(canvas);texture.colorSpace=T.SRGBColorSpace;
- const mat=new T.MeshBasicMaterial({map:texture,toneMapped:false,side:T.DoubleSide,fog:false});const screen=new T.Mesh(new T.PlaneGeometry(w,hh),mat);screen.position.set(0,2.2+hh/2,.15);g.add(screen);
+ const texture=new T.CanvasTexture(canvas);texture.colorSpace=T.SRGBColorSpace;texture.generateMipmaps=false;texture.minFilter=T.LinearFilter;texture.magFilter=T.LinearFilter;
+ const mat=new T.MeshBasicMaterial({map:texture,toneMapped:false,side:T.FrontSide,fog:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-4});const screen=new T.Mesh(new T.PlaneGeometry(w,hh),mat);screen.position.set(0,2.2+hh/2,.32);g.add(screen);
  const images=urls.map(url=>{const im=new Image();im.src=new URL(url,import.meta.url).href;return im});let cycleStart=null;
  let previous=-1,lastPixels=-1;maldivesBillboard={update(t){g.visible=hole===0;if(!g.visible)return;if(cycleStart===null){if(!images.every(im=>im.complete&&im.naturalWidth))return;cycleStart=t}const elapsed=Math.max(0,t-cycleStart),phase=Math.floor(elapsed/3000),i=phase%2,im=images[i];const pixels=phase===0?447:Math.min(447,Math.floor(447*(elapsed%3000)/450));if(i===previous&&pixels===lastPixels)return;ctx.drawImage(images[phase===0?i:1-i],0,0,588,447);if(pixels>0){ctx.save();ctx.beginPath();ctx.rect(0,0,588,pixels);ctx.clip();ctx.drawImage(im,0,0,588,447);ctx.restore()}texture.needsUpdate=true;previous=i;lastPixels=pixels}};
 }
