@@ -191,7 +191,7 @@ function makeMaldivesBillboard(){
  const texture=new T.CanvasTexture(canvas);texture.colorSpace=T.SRGBColorSpace;
  const mat=new T.MeshBasicMaterial({map:texture,toneMapped:false,side:T.DoubleSide});const screen=new T.Mesh(new T.PlaneGeometry(w,hh),mat);screen.position.set(0,2.2+hh/2,.15);g.add(screen);
  const images=urls.map(url=>{const im=new Image();im.src=new URL(url,import.meta.url).href;return im});let cycleStart=null;
- let previous=-1;maldivesBillboard={update(t){g.visible=hole===0;if(!g.visible)return;if(cycleStart===null){if(!images.every(im=>im.complete&&im.naturalWidth))return;cycleStart=t}const i=Math.floor((t-cycleStart)/3000)%2,im=images[i];if(i===previous||!im.complete||!im.naturalWidth)return;ctx.drawImage(im,0,0,588,447);texture.needsUpdate=true;previous=i}};
+ let previous=-1,lastPixels=-1;maldivesBillboard={update(t){g.visible=hole===0;if(!g.visible)return;if(cycleStart===null){if(!images.every(im=>im.complete&&im.naturalWidth))return;cycleStart=t}const elapsed=Math.max(0,t-cycleStart),phase=Math.floor(elapsed/3000),i=phase%2,im=images[i];const pixels=phase===0?447:Math.min(447,Math.floor(447*(elapsed%3000)/450));if(i===previous&&pixels===lastPixels)return;ctx.drawImage(images[phase===0?i:1-i],0,0,588,447);if(pixels>0){ctx.save();ctx.beginPath();ctx.rect(0,0,588,pixels);ctx.clip();ctx.drawImage(im,0,0,588,447);ctx.restore()}texture.needsUpdate=true;previous=i;lastPixels=pixels}};
 }
 
 
