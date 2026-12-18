@@ -2,7 +2,7 @@ import {roster as sharedRoster,getSelected,setSelected} from './character-regist
 import * as T from 'three';
 import {mountAtlas} from './engine/tokyo-atlas.js?v=140';
 import {tokyoField} from './engine/tokyo-field.js?v=140';
-import {createTokyo,drawTokyo} from './engine/tokyo-scene.js?v=153';
+import {createTokyo,drawTokyo} from './engine/tokyo-scene.js?v=154';
 let tokyoScene=null,followAngle=0,singleHole=null;
 const GSI_URL='https://maps.gsi.go.jp/development/vt.html';
 import {syncArenaAds} from './arena-ads-v13.js?v=13';
@@ -182,10 +182,10 @@ function makeMaldivesBillboard(){
   x=h.tee[0]+fx*ahead+fz*left;z=h.tee[1]+fz*ahead-fx*left;
   if(['rough','deepRough','jungle','fairway'].includes(surface(x,z)))break;
  }
- if(mountainAd){x=h.tee[0]+h.falls[0]-32;z=h.tee[1]-h.falls[1]-65;}
- if(alpineAd){x=h.tee[0]+fx*720-fz*170;z=h.tee[1]+fz*720+fx*170;for(const offset of [0,60,120,180]){const xx=x+offset;if(!['water','sand'].includes(surface(xx,z))){x=xx;break}}}
- if(course.id==='heping'){for(const [ahead,left] of [[48,10],[42,9],[36,8],[30,7]]){x=h.tee[0]+fx*ahead+fz*left;z=h.tee[1]+fz*ahead-fx*left;if(['rough','deepRough','jungle'].includes(surface(x,z)))break;}}
- const g=new T.Group();g.name='Opening LED billboard';stage.add(g);g.position.set(x,mountainAd?Math.max(height(x,z),h.falls[2]+12):height(x,z),z);if(mountainAd)g.scale.setScalar(15);if(alpineAd)g.scale.setScalar(11);if(course.id==='heping')g.scale.setScalar(1.8);g.rotation.y=Math.atan2(h.tee[0]-x,h.tee[1]-z);
+ if(mountainAd){x=h.tee[0]+fx*310+fz*65;z=h.tee[1]+fz*310-fx*65;}
+ if(alpineAd){x=h.tee[0]+fx*260-fz*55;z=h.tee[1]+fz*260+fx*55;}
+ if(course.id==='heping'){for(const [ahead,left] of [[30,6],[34,7],[38,8]]){x=h.tee[0]+fx*ahead+fz*left;z=h.tee[1]+fz*ahead-fx*left;if(['rough','deepRough','jungle'].includes(surface(x,z)))break;}}
+ const g=new T.Group();g.name='Opening LED billboard';stage.add(g);g.position.set(x,height(x,z),z);if(mountainAd||alpineAd)g.scale.setScalar(7);if(course.id==='heping')g.scale.setScalar(1.8);g.rotation.y=Math.atan2(h.tee[0]-x,h.tee[1]-z);
  const metal=new T.MeshStandardMaterial({color:0x20282b,roughness:.55,metalness:.65});
  function part(w,h,d,x,y,z){const m=new T.Mesh(new T.BoxGeometry(w,h,d),metal);m.position.set(x,y,z);g.add(m);return m}
  const w=7.8,hh=w*447/588;
@@ -194,7 +194,7 @@ function makeMaldivesBillboard(){
  const urls=['./assets/bowling-ad-patrick.png','./assets/bowling-ad-contact.png'];
  const canvas=document.createElement('canvas');canvas.width=588;canvas.height=447;const ctx=canvas.getContext('2d');ctx.fillStyle='#101418';ctx.fillRect(0,0,588,447);ctx.fillStyle='#fff';ctx.textAlign='center';ctx.font='bold 76px sans-serif';ctx.fillText('廣告置入',294,210);ctx.font='bold 36px sans-serif';ctx.fillText('IG: dennylin_0510',294,280);
  const texture=new T.CanvasTexture(canvas);texture.colorSpace=T.SRGBColorSpace;
- const mat=new T.MeshBasicMaterial({map:texture,toneMapped:false,side:T.DoubleSide});const screen=new T.Mesh(new T.PlaneGeometry(w,hh),mat);screen.position.set(0,2.2+hh/2,.15);g.add(screen);
+ const mat=new T.MeshBasicMaterial({map:texture,toneMapped:false,side:T.DoubleSide,fog:false});const screen=new T.Mesh(new T.PlaneGeometry(w,hh),mat);screen.position.set(0,2.2+hh/2,.15);g.add(screen);
  const images=urls.map(url=>{const im=new Image();im.src=new URL(url,import.meta.url).href;return im});let cycleStart=null;
  let previous=-1,lastPixels=-1;maldivesBillboard={update(t){g.visible=hole===0;if(!g.visible)return;if(cycleStart===null){if(!images.every(im=>im.complete&&im.naturalWidth))return;cycleStart=t}const elapsed=Math.max(0,t-cycleStart),phase=Math.floor(elapsed/3000),i=phase%2,im=images[i];const pixels=phase===0?447:Math.min(447,Math.floor(447*(elapsed%3000)/450));if(i===previous&&pixels===lastPixels)return;ctx.drawImage(images[phase===0?i:1-i],0,0,588,447);if(pixels>0){ctx.save();ctx.beginPath();ctx.rect(0,0,588,pixels);ctx.clip();ctx.drawImage(im,0,0,588,447);ctx.restore()}texture.needsUpdate=true;previous=i;lastPixels=pixels}};
 }
@@ -453,7 +453,7 @@ function frame(t){if(!course)return;maldivesBillboard?.update(t);scene?.getObjec
  worldDetail?.update(activeCamera,qualityMode,course.mountain&&!reduce?clock:0);
  course.worldScenery?.design?.update(clock,course.weather[weatherIndex],activeCamera);
  const currentHole=course.holes[hole];
- if(!(['maldives','central','alps','heping'].includes(course.id)&&hole===0))syncArenaAds(scene,'golf',t/1000,{tee:currentHole.tee,cup:currentHole.cup,ground:height});else{const oldAds=scene.getObjectByName('OR-AD · architectural LED walls');if(oldAds)oldAds.visible=false}if(!(course.id==='maldives'&&hole===0)){const oldAds=scene.getObjectByName('OR-AD · architectural LED walls');if(oldAds)oldAds.visible=true}
+ if(!(['maldives','central','alps','heping'].includes(course.id)&&hole===0))syncArenaAds(scene,'golf',t/1000,{tee:currentHole.tee,cup:currentHole.cup,ground:height});else{const oldAds=scene.getObjectByName('OR-AD · architectural LED walls');if(oldAds)oldAds.visible=false}if(!(['maldives','central','alps','heping'].includes(course.id)&&hole===0)){const oldAds=scene.getObjectByName('OR-AD · architectural LED walls');if(oldAds)oldAds.visible=true}
  if(previewEnabled)renderCampusPreview(currentHole);
  else renderer.render(scene,activeCamera);
  if(mapLoader?.readyToRender){mapLoader.readyToRender=false;mapLoader.finish()}}catch(e){mapLoader?.close();if(!renderFailed){golfAudio.end();previewError('球場渲染中斷');renderFailed=true;paused=true;console.error(e);$('notice').textContent='渲染中斷 · 請返回球場重試';$('overlay').hidden=false;$('resultTitle').textContent='RENDER ERROR';$('resultNote').textContent='請重新開始，或返回球場大廳。';$('resume').hidden=true;$('nextVenue').hidden=true}return}raf=requestAnimationFrame(frame)}
