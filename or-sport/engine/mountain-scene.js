@@ -11,9 +11,14 @@ const normal=new T.Vector3(),paint=new T.Color();
 
 function tint(c,s,x,y,z,n) {
   const fleck=noise(x*.16,z*.16),cloud=noise(x/158,z/196);
+  if(c.id==='alps'&&n.y<.78&&y>1&&s!=='water'){
+    const strata=noise(x/12+y/5,z/18)+.35*noise(x/5,z/7),ledge=smooth(.28,.76,n.y),growth=smooth(.05,.65,noise(x/13,z/17)+ledge*.65);
+    paint.copy(shale).lerp(granite,.48+.24*strata).lerp(moss,growth*ledge*.72).lerp(fern,growth*ledge*.25);
+    return paint.multiplyScalar(.94+.12*strata);
+  }
   if(turf[s]){
     paint.setHex(turf[s]);
-    const stripe=s==='fairway'?sin(z*.58+x*.15)*.065:s==='green'?sin(z*1.75)*.052:0;
+    const stripe=0;
     return paint.multiplyScalar(.91+.05*fleck+stripe+cloud*.17);
   }
   const alpine=c.id==='alps';
@@ -220,6 +225,7 @@ export function buildMountainScenery(c,stage,world,mobile,random,trees){
     const g=new T.Group();
     g.name=h.name;stage.add(g);
     vegetation(c,h,g,world,mobile,random,trees);
+    if(c.id==='alps'&&h===c.holes[0]){const rocks=[],weeds=[];for(let t=30;t<950;t+=mobile?8:5){const z=h.tee[1]-t;for(let u=24;u<115;u+=5){const x=h.tee[0]+u,y=world.ground(x,z),slope=Math.abs(world.ground(x+2,z)-world.ground(x-2,z))/4;if(y<2||slope<.65||world.surface(x,z)==='sand')continue;const r=1.2+random()*2.8;rocks.push([x,y-r*.35,z,r,r*.85,r*1.4,random()*6.28,random()<.35?0x66734a:0x66696a]);if(slope<1.5&&random()<.48)weeds.push([x,y-.12,z,.65,1.1+random(),.65,random()*6.28,0x647d38]);}}scatter(g,new T.DodecahedronGeometry(1,0),rocks);scatter(g,new T.ConeGeometry(.5,1,5),weeds);}
     const falls=geology(c,h,g,random);
     if(c.id==='central'&&h===c.holes[2])canyonTrail(g,h,world,random);
     for(const f of falls){
