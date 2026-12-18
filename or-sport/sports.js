@@ -643,11 +643,11 @@ function bowling(){
  function shuffle(dt){const dx=stanceX()-avatar.position.x,step=Math.sign(dx)*Math.min(Math.abs(dx),dt*1.65);avatar.position.x+=step;avatar.position.z=startZ;const moving=Math.abs(step)>.0002;if(moving){shuffleDir=Math.sign(step);shufflePhase+=Math.abs(step)*Math.PI*2/.24;}shuffleBlend=lerp(shuffleBlend,moving?1:0,Math.min(1,dt*18));return shuffleBlend;}
  function pose(swing=0,walk=0,crouch=0,carry=false,lean=0,reach=0,lateral=0){
   if(dancePlayer){dancePlayer.update({motionX:lateral*shuffleDir,motionZ:0,act:0,jump:0,bowling:{swing,walk,crouch,carry,lean,reach,moving:Math.abs(walk)>.001||lateral>.02}},elapsed);avatar.updateMatrixWorld(true);dancePlayer.grip(danceGrip,-1);return danceGrip;}
-  upper.rotation.x=lean;upper.position.y=.87-crouch*.10;
+  upper.rotation.x=lean;upper.position.y=.87-crouch*.24;
   ra.g.rotation.set(-swing,0,-.11);ra.elbow.rotation.x=carry?1.28:.12+Math.max(0,-swing)*.12;
   if(carry){ra.g.rotation.x=.32;ra.g.rotation.z=-.28;}
   la.g.rotation.set(carry?.58:-swing*.43,0,carry?.40:.25+Math.abs(swing)*.20);la.elbow.rotation.x=carry?1.05:.28;
-  for(const q of legs){const p=Math.sin(walk+q.side*Math.PI*.5),lift=Math.max(0,p);q.hip.rotation.x=lateral>0?lift*.12*lateral: p*.39+crouch*.23;q.hip.rotation.z=lateral*shuffleDir*(.06+.13*p);q.knee.rotation.x=lateral>0?-lift*.24*lateral:-Math.abs(p)*.38-crouch*.30;}
+  for(const q of legs){const p=Math.sin(walk+q.side*Math.PI*.5),lift=Math.max(0,p);q.hip.rotation.x=lateral>0?lift*.12*lateral: p*.39+crouch*.58;q.hip.rotation.z=lateral*shuffleDir*(.06+.13*p);q.knee.rotation.x=lateral>0?-lift*.24*lateral:-Math.abs(p)*.38-crouch*.92;}
   avatar.updateMatrixWorld(true);return ra.hand.getWorldPosition(V());
  }
  function carryBall(){const p=pose(0,0,0,true);ball.position.copy(heldCenter(p,true));}
@@ -977,10 +977,10 @@ function bowling(){
   }else if(phase==='approach'){
    const strength=chosenShot.strength,duration=lerp(1.1,.65,strength),f=clamp(flowAge/duration,0,1),travel=smooth(f);avatar.visible=true;avatar.rotation.y=0;avatar.position.set(stanceX(),0,lerp(startZ,7.16,travel));
    const swing=f<.36?lerp(strength*1.35,Math.max(.35,strength*1.35),f/.36):lerp(Math.max(.35,strength*1.35),-.42,(f-.36)/.64);
-   const hand=pose(swing,f*Math.PI*4,Math.pow(f,3)*(.45+strength*.55),false,Math.pow(f,3)*(.12+strength*.17));ball.position.copy(heldCenter(hand,false));if(f>.78){const releaseT=smooth(clamp((f-.78)/.22,0,1));const targetBall=V(station*1.24,R+.055,releaseZ);ball.position.lerp(targetBall,releaseT);if(ball.position.z>avatar.position.z-bodyHalfDepth-R-.03){ball.position.x=Math.max(ball.position.x,avatar.position.x+bodyHalfWidth+R+.035);}}
+   const hand=pose(swing,f*Math.PI*4,smooth(clamp((f-.28)/.60,0,1))*(.82+strength*.18),false,Math.pow(f,3)*(.12+strength*.17));ball.position.copy(heldCenter(hand,false));if(f>.78){const releaseT=smooth(clamp((f-.78)/.22,0,1));const targetBall=V(station*1.24,R+.055,releaseZ);ball.position.lerp(targetBall,releaseT);if(ball.position.z>avatar.position.z-bodyHalfDepth-R-.03){ball.position.x=Math.max(ball.position.x,avatar.position.x+bodyHalfWidth+R+.035);}}
    if(f>=1){const shot=chosenShot;launch(shot.strength,shot.spinValue,shot.release,shot.drift);}
   }else{
-   follow=Math.max(0,follow-dt);avatar.visible=follow>0;pose(lerp(-.50,-1.60,1-follow/.65),0,.75,false,.24);guide.visible=false;acc+=dt;
+   follow=Math.max(0,follow-dt);avatar.visible=follow>0;pose(lerp(-.50,-1.60,1-follow/.65),0,.94,false,.30);guide.visible=false;acc+=dt;
    while(acc>=STEP){if(phase==='roll'||phase==='settle'){if(phase==='roll')updateObstacles(STEP);replayTime+=STEP;step(STEP);recordReplay(phase==='result');}else if(phase==='result'){age+=STEP;if(age>.45&&!replayPlayed&&knocked>0&&beginReplay()){acc=0;break;}if(age>4.1){for(const q of pins)if(q.fallen){q.removed=true;q.p.visible=false;}advance();}}acc-=STEP;}if(phase==='replay'){updateReplay(0);return;}
   }
   const positioning=hasBall&&phase==='ready'&&setupStep==='position';guide.visible=hasBall&&['ready','armed','pull'].includes(phase)&&!positioning;
