@@ -103,7 +103,7 @@ function tick(dt){s.noticeAge=Math.max(0,s.noticeAge-dt);if(s.keyboard)s.power=c
  if(s.phase==='go'){if(s.goAge>2.2){s.phase='race';s.v=1;note('起跑過慢，開始追趕！')}return}
  const q=path(OFFSET+s.d,s.lane);tickTrick(dt,q);s.stroke=Math.max(0,s.stroke-dt*2);s.stamina=clamp(s.stamina+dt*(s.t-s.lastStroke>.8?.014:.004),.15,1);
  if(s.fall>0){s.fall=Math.max(0,s.fall-dt);s.v*=Math.exp(-dt*2.4);if(s.fall===0)note('重新加速！')}
- else {const turnRisk=q.turn&&!s.lean&&s.v>11.8&&(!s.trick||s.trick.key!=='crossover');s.v=Math.max(0,s.v-dt*(.13+.0038*s.v*s.v+(s.brake?5.5:0)+(q.turn&&!s.lean?.48:0)));if(turnRisk){s.lane+=dt*1.7;if(s.lane>1.7){s.fall=1.7;s.v*=.48;s.trick=null;s.trickCombo=0;s.comboTime=0;note('過彎失衡！',1.7);beep(170,.25)}}else{s.lane*=Math.exp(-dt*(s.lean?2:1.1))}}
+ else {const turnRisk=q.turn&&!s.lean&&s.v>11.8&&(!s.trick||s.trick.key!=='crossover');s.v=Math.max(0,s.v-dt*(.24+.0046*s.v*s.v+(s.brake?5.5:0)+(q.turn&&!s.lean?.48:0)));if(turnRisk){s.lane+=dt*1.7;if(s.lane>1.7){s.fall=1.7;s.v*=.48;s.trick=null;s.trickCombo=0;s.comboTime=0;note('過彎失衡！',1.7);beep(170,.25)}}else{s.lane*=Math.exp(-dt*(s.lean?2:1.1))}}
  s.lane=clamp(s.lane,0,2.1);
  const prev=s.d;s.d+=s.v*dt;if(s.d>=DIST){s.finish=s.t-dt+dt*(DIST-prev)/(s.d-prev);s.t=s.finish;s.d=DIST;finish();return}
  if(s.t>180)finish('時間到 · 未完賽');
@@ -114,7 +114,7 @@ function box(p,x,y,z,w,h,d,m){const o=new T.Mesh(new T.BoxGeometry(w,h,d),m);o.p
 function stripe(lane,color){const pts=[];for(let d=0;d<=LAP+.4;d+=.4){const q=path(d,lane);pts.push(V(q.x,.012,q.z))}scene.add(new T.LineLoop(new T.BufferGeometry().setFromPoints(pts),new T.LineBasicMaterial({color})))}
 function mark(d,color){const a=path(d,-1),b=path(d,3.8),o=box(scene,(a.x+b.x)/2,.015,(a.z+b.z)/2,4.8,.018,.12,color);o.rotation.y=path(d).yaw;}
 const trackMat=makeMat(0x376777,.81);const wheelMat=makeMat(0x232c36,.77),hubMat=makeMat(0xe1aa54,.40,.2);
-function makeRink(){box(scene,0,-.16,0,30,.3,60,ice);for(let d=0;d<LAP;d+=.8){const q=path(d,1.25),o=box(scene,q.x,.003,q.z,4.9,.013,.86,trackMat);o.rotation.y=q.yaw;}box(scene,0,-.4,0,55,.35,84,navy);
+function makeRink(){box(scene,0,-.16,0,30,.3,60,ice);{const vertices=[],indices=[],n=280;for(let i=0;i<=n;i++){for(const lane of [-1.2,3.7]){const q=path(i*LAP/n,lane);vertices.push(q.x,.005,q.z)}}for(let i=0;i<n;i++){const k=i*2;indices.push(k,k+2,k+1,k+1,k+2,k+3)}const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(vertices,3));g.setIndex(indices);g.computeVertexNormals();const m=trackMat.clone();m.side=T.DoubleSide;scene.add(new T.Mesh(g,m));}box(scene,0,-.4,0,55,.35,84,navy);
  for(const side of [-1,1]){box(scene,side*15,.6,0,.4,1.2,60,white);box(scene,side*15,1.24,0,.44,.10,60,blue);for(let k=0;k<4;k++)box(scene,side*(16+k*.95),.3+k*.65,0,.9,.6,61,k%2?blue:navy)}
  for(const side of [-1,1]){box(scene,0,.6,side*30,30,1.2,.4,white);box(scene,0,1.24,side*30,30,.10,.44,blue)}
  stripe(-1,0x527d9b);stripe(3.75,0x9dbbd0);mark(0,red);mark(OFFSET,blue);
@@ -180,7 +180,7 @@ function hud(){const starting=['count','go'].includes(s.phase),rank=1+s.ai.filte
  meter.hidden=!(starting||s.phase==='race');meter.firstElementChild.style.width=Math.round((starting?s.power:s.stamina)*100)+'%';$('stats').textContent=rank+' / 4 名 · '+Math.floor(s.d)+' / 500 m · '+(s.v*3.6).toFixed(1)+' km/h · '+s.t.toFixed(1)+' s｜技巧 '+s.style+' · ×'+s.trickCombo;
  prompt.textContent=s.phase==='count'?(s.noticeAge>0?s.notice:'準備 '+Math.max(1,Math.ceil(s.count))+' · 拉住勿放'):s.phase==='go'?'GO！現在放手':s.phase==='race'?(s.trick?TRICKS[s.trick.key].name+' · '+Math.round(100*s.trick.age/TRICKS[s.trick.key].duration)+'%':s.noticeAge>0?s.notice:path(OFFSET+s.d).turn?'彎道 · 壓彎／交叉步':'直道 · 交替蹬地／技巧'):'';
 }
-function frame(now){if(previewEnabled){previewRender(renderer,scene,camera,'inline',{target:[0,0,0],wide:[8,25,35],close:[0,8,18]});requestAnimationFrame(frame);return;}const dt=last?Math.min(.10,(now-last)/1000):0;last=now;clock+=dt;if(running){acc+=dt;while(acc>=STEP&&running){tick(STEP);acc-=STEP}}hud();draw();requestAnimationFrame(frame)}
+function frame(now){if(previewEnabled){pose(skaters[0],s,0);s.ai.forEach((a,i)=>pose(skaters[i+1],a,i+1));previewRender(renderer,scene,camera,'inline');requestAnimationFrame(frame);return;}const dt=last?Math.min(.10,(now-last)/1000):0;last=now;clock+=dt;if(running){acc+=dt;while(acc>=STEP&&running){tick(STEP);acc-=STEP}}hud();draw();requestAnimationFrame(frame)}
 function pause(){if(!running)return;running=false;paused=true;clearInput();$('title').textContent='暫停';$('description').textContent=help;$('start').textContent='繼續';$('overlay').hidden=false}
 $('pause').onclick=pause;window.addEventListener('blur',pause);document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
 $('start').onclick=()=>{if(previewEnabled)return;try{audio??=new (window.AudioContext||window.webkitAudioContext)();audio.resume()}catch{}if(!paused){s=fresh();finishSaved=false;acc=0;camInit=false;const q=path(OFFSET);camera.position.set(q.x-q.dx*6.5,4.5,q.z-q.dz*6.5)}paused=false;running=true;last=0;clearInput();$('overlay').hidden=true};
