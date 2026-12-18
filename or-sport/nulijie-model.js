@@ -191,10 +191,19 @@ export function applyNulijie(rig){
  // Do not rebuild, clone or replace the source geometry: these are the original
  // exact hair meshes used by the default "經典舞者" rig.
  if(classicHair.length<4)console.warn('Nuli Jie: missing classic dancer hair mesh tags');
- // The main hair objects are explicitly tagged by the avatar factory.
- for(const child of [...head.children])if(!child.userData.orSportClassicHair)head.remove(child);
+ // The classic ponytail must stay as the original pivot and geometry, so the
+ // shared dance rig can animate it. It is a child of head, not just a loose mesh.
+ for(const child of [...head.children]){
+  if(child===pony||child.userData.orSportClassicHair)continue;
+  head.remove(child);
+ }
  for(const p of [torso,...arms.flatMap(a=>[a.sleeve,a.fore,a.hand]),...legs.flatMap(l=>[l.thigh,l.calf,l.shoe])])p.clear();
- if(pony)pony.visible=true;
+ if(pony){
+  pony.visible=true;
+  pony.userData.orSportClassicPonytail=true;
+  pony.position.set(0,.19,-.184); // exact default-dancer hair-tie pivot
+  pony.rotation.set(0,0,0);
+ }
  head.position.y=1.186;head.scale.set(1.08,1.06,1.05);
  face(head);jacket(torso);
  lathe(torso,SKIN,[[.744,.199],[.82,.164],[.90,.145],[1.00,.136],[1.092,.142]],.92);
