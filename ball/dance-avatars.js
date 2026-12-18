@@ -1,5 +1,5 @@
 import {applyAuthor} from '../or-sport/author-model.js?v=7';
-import {applyNulijie} from '../or-sport/nulijie-model.js?v=5';
+import {applyNulijie} from '../or-sport/nulijie-model.js?v=6';
 import {applyZhangjiahao} from '../or-sport/zhangjiahao-model.js?v=2';
 import {applyCaijiaming} from '../or-sport/caijiaming-model.js?v=2';
 import {applyZhangshufen} from '../or-sport/zhangshufen-model.js?v=1';
@@ -1662,14 +1662,16 @@ function makeRig(scene,side){
  }
  // chin, ears, hairline and asymmetric fringe
  form(head,skin,[[-.218,.028],[-.18,.101],[-.075,.177],[.066,.192],[.17,.14],[.22,0]],1.04)
- egg(head,hair,0,.055,-.054,.22,.244,.211)
+ const classicHair=[];
+ function classicHairPart(make){const before=new Set(head.children);make();for(const obj of head.children)if(!before.has(obj)){obj.userData.orSportClassicHair=true;classicHair.push(obj)}}
+ classicHairPart(()=>egg(head,hair,0,.055,-.054,.22,.244,.211));
  for(let s of [-1,1]){
   egg(head,skin,s*.18,-.035,0,.037,.065,.035)
   mesh(head,new T.TorusGeometry(.045,.009,7,16),trim,s*.205,-.114,.015)
-  egg(head,hair,s*.157,.109,.095,.067,.163,.073).rotation.z=s*.46
-  strand(head,hair,[[s*.08,.21,.14],[s*.177,.07,.126],[s*.191,-.072,.09],[s*.167,-.155,.135]],.013)
+  classicHairPart(()=>egg(head,hair,s*.157,.109,.095,.067,.163,.073).rotation.z=s*.46)
+  classicHairPart(()=>strand(head,hair,[[s*.08,.21,.14],[s*.177,.07,.126],[s*.191,-.072,.09],[s*.167,-.155,.135]],.013))
  }
- egg(head,hair,-.051,.194,.115,.195,.091,.086).rotation.z=.51
+ classicHairPart(()=>egg(head,hair,-.051,.194,.115,.195,.091,.086).rotation.z=.51)
  const pony=group(head,0,.19,-.184)
  if(!side){
   egg(pony,accent,0,0,0,.102,.1,.097)
