@@ -83,8 +83,8 @@ function buildBowlingChampionshipArena(){
  const shine=document.createElement('canvas');shine.width=256;shine.height=768;const sh=shine.getContext('2d');
  for(let n=0;n<12;n++){const y=40+n*61;sh.lineCap='round';sh.lineJoin='round';for(const [wid,alpha] of [[18,.025],[8,.075],[2,.21]]){sh.strokeStyle='rgba(230,245,255,'+alpha+')';sh.lineWidth=wid;sh.beginPath();sh.moveTo(11,y);sh.lineTo(128,y+13);sh.lineTo(245,y);sh.stroke();}}
  const sheen=new T.CanvasTexture(shine);sheen.colorSpace=T.SRGBColorSpace;const reflection=new T.MeshBasicMaterial({map:sheen,transparent:true,depthWrite:false,opacity:.70,toneMapped:false});
- function laneSurface(x){const base=block(3.3,.10,24,maple,x,0,-3);const surf=new T.Mesh(new T.PlaneGeometry(3.3,24),polished);surf.rotation.x=-Math.PI/2;surf.position.set(x,.051,-3);surf.receiveShadow=true;arena.add(surf);const shineMesh=new T.Mesh(new T.PlaneGeometry(3.3,24),reflection);shineMesh.rotation.x=-Math.PI/2;shineMesh.position.set(x,.053,-3);arena.add(shineMesh);}
- laneSurface(0);
+ function laneSurface(x,backZ=-15){const frontZ=9,length=frontZ-backZ,centerZ=(frontZ+backZ)/2;block(3.3,.10,length,maple,x,0,centerZ);const surf=new T.Mesh(new T.PlaneGeometry(3.3,length),polished);surf.rotation.x=-Math.PI/2;surf.position.set(x,.051,centerZ);surf.receiveShadow=true;arena.add(surf);const shineMesh=new T.Mesh(new T.PlaneGeometry(3.3,length),reflection);shineMesh.rotation.x=-Math.PI/2;shineMesh.position.set(x,.053,centerZ);arena.add(shineMesh);}
+ laneSurface(0,-13.65);
  // Continuous polished approach floor extends behind the foul line.
  block(13.3,.10,6.4,maple,0,0,12.05);const approach=new T.Mesh(new T.PlaneGeometry(13.3,6.4),polished);approach.rotation.x=-Math.PI/2;approach.position.set(0,.051,12.05);approach.receiveShadow=true;arena.add(approach);
  // Two exhibition lanes beside the playable center lane, separated by gutters.
@@ -92,8 +92,35 @@ function buildBowlingChampionshipArena(){
   const x=side*4.55;laneSurface(x);
   for(const k of [-1,1]){block(.40,.08,24,black,x+k*1.85,-.035,-3);block(.055,.04,24,metal,x+k*1.65,.065,-3);}
   for(let i=-3;i<=3;i++){block(.035,.012,.34,black,x+i*.37,.063,1);}
-  block(3.7,1.6,.22,black,x,.82,-13.85);block(3.9,.26,1.5,navy,x,1.95,-13.1);
+  block(3.9,1.84,.32,black,x,.94,-13.68);block(4.02,.16,.50,navy,x,1.95,-13.55);
  }
+ // Open pinsetter throat: real recessed geometry, behind the playable pin deck.
+ const pitRubber=mat(0x10151a,.94),pitSteel=mat(0x435567,.42,.55),pitFrame=mat(0x273a4b,.48,.4),pitBlack=mat(0x070e16,.94),pitLight=new T.MeshBasicMaterial({color:0xcde9ff,toneMapped:false});
+ // Open front from z=-12.35 to the back curtain at z=-16.35. No panel in front of the pins.
+ block(4.42,.27,3.85,pitFrame,0,2.04,-14.29);
+ block(4.34,.12,.29,pitSteel,0,1.87,-12.40);
+ for(const side of [-1,1]){
+  block(.38,1.86,3.87,pitFrame,side*2.02,.93,-14.29);
+  block(.12,1.71,3.60,pitBlack,side*1.80,.86,-14.43);
+  block(.06,1.71,.12,pitSteel,side*1.75,.86,-12.40);
+  block(.055,.045,2.75,pitLight,side*1.70,1.75,-13.85);
+  block(.09,.10,2.20,pitSteel,side*1.65,.105,-14.68);
+  for(let i=0;i<5;i++){block(.09,.07,.035,pitSteel,side*1.72,.26+i*.27,-12.48);block(.06,.04,.025,pitBlack,side*1.72,.26+i*.27,-12.455);}
+ }
+ // Shadowed pit mat and steel transition at the end of the active deck.
+ block(3.38,.035,2.65,pitRubber,0,-.068,-14.975);
+ block(3.28,.035,.12,pitSteel,0,.025,-13.65);
+ for(let i=0;i<18;i++)block(3.18,.012,.042,pitBlack,0,-.039,-13.77-i*.14);
+ // Rear impact curtain, ribbed rubber and supporting axle are recessed behind the pit.
+ block(3.52,1.64,.16,pitBlack,0,.82,-16.35);
+ for(let i=0;i<15;i++)block(.17,1.46,.10,pitRubber,-1.54+i*.22,.79,-16.23);
+ block(3.43,.12,.20,pitSteel,0,1.67,-16.12);
+ block(3.4,.16,.18,pitRubber,0,.11,-15.94);
+ // Pinsetter sweep bar parked overhead, clear of ball and pin motion.
+ block(3.34,.105,.14,pitSteel,0,1.48,-13.02);
+ block(3.28,.06,.04,pitRubber,0,1.435,-12.93);
+ for(const side of [-1,1]){rod(V(side*1.57,1.50,-13.02),V(side*1.72,1.89,-13.53),.044,pitSteel,arena);block(.16,.15,.25,pitFrame,side*1.68,1.72,-13.57);}
+ block(2.95,.027,.065,pitLight,0,1.80,-13.18);
  // Tiered grandstands, aisles, seat backs and spectators in batched geometry.
  const seats=[],backs=[],heads=[],bodies=[],rails=[],stairs=[],lights=[],people=[],chairLegs=[],chairArms=[],aisleLights=[];let detailedCrowd=null,pendingCheer=0;
  const palette=[0x37495f,0x6386ac,0x986a51,0x7f8b96,0xb2a181,0x466c70,0x546278,0x8795b0];
@@ -179,6 +206,40 @@ function buildBowlingChampionshipArena(){
  for(const side of [-1,1]){
   sign(3.65,.64,side*4.55,1.9,-13.78,(ctx,w,h)=>{ctx.fillStyle='#193451';ctx.fillRect(0,0,w,h);label(ctx,'LANE 0'+(side<0?2:3),w/2,h/2,h*.47);});
  }
+ // Integrated live score and frame displays below the main arena scoreboard.
+ function deckDisplay(x,draw){
+  block(3.78,1.60,.13,metal,x,.90,-13.47);
+  block(3.66,1.50,.10,black,x,.90,-13.39);
+  block(3.59,.025,.04,cyan,x,1.68,-13.31);
+  block(3.59,.025,.04,cyan,x,.12,-13.31);
+  return sign(3.52,1.38,x,.90,-13.325,draw,0,1536);
+ }
+ function deckBackground(ctx,w,h,kicker){
+  const g=ctx.createLinearGradient(0,0,w,h);g.addColorStop(0,'#132e43');g.addColorStop(.56,'#081825');g.addColorStop(1,'#0d2335');ctx.fillStyle=g;ctx.fillRect(0,0,w,h);
+  ctx.fillStyle='#75cbe5';ctx.fillRect(w*.045,h*.09,w*.012,h*.12);
+  ctx.fillStyle='#94bdd2';ctx.font='700 '+h*.078+'px Arial,sans-serif';ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillText(kicker,w*.075,h*.15);
+  ctx.fillStyle='#36546a';ctx.fillRect(w*.045,h*.235,w*.91,2);
+ }
+ const deckScore=deckDisplay(-4.55,(ctx,w,h,d)=>{
+  deckBackground(ctx,w,h,'OR-SPORT  /  LIVE SCORE');
+  const fr=d.frames||[],n=Math.max(1,Math.min(10,Number(String(d.frame||'1').split('/')[0])||1));
+  label(ctx,'TOTAL SCORE',w*.73,h*.32,h*.087,'#9fc6da');
+  label(ctx,String(d.score??0),w*.73,h*.58,h*.43,'#f0f9ff','800');
+  const a=fr[n-1]||[];label(ctx,'CURRENT FRAME',w*.26,h*.32,h*.065,'#a5c8d9');
+  const marks=a.map((v,k)=>k>0&&a[k-1]!==10&&a[k-1]+v===10&&(k===1||a[0]===10)?'/':v===10?'X':v===0?'–':String(v));
+  label(ctx,marks.length?marks.join('  '):'–',w*.26,h*.53,h*.24,'#81deed','800');
+  ctx.fillStyle='#345268';ctx.fillRect(w*.49,h*.31,2,h*.39);
+  for(let i=0;i<10;i++){const x=w*.05+i*w*.09,active=i===n-1;ctx.fillStyle=active?'#73cce4':i<n-1?'#315c71':'#1a3548';ctx.fillRect(x,h*.83,w*.079,h*.085);label(ctx,String(i+1),x+w*.0395,h*.872,h*.055,active?'#092332':'#d5e9f3');}
+ });
+ const deckFrame=deckDisplay(4.55,(ctx,w,h,d)=>{
+  deckBackground(ctx,w,h,'OR-SPORT  /  MATCH PROGRESS');
+  const n=Math.max(1,Math.min(10,Number(String(d.frame||'1').split('/')[0])||1));
+  label(ctx,'CURRENT FRAME',w*.29,h*.32,h*.085,'#9fc6da');
+  label(ctx,String(n).padStart(2,'0'),w*.24,h*.58,h*.42,'#f0f9ff','800');
+  label(ctx,'/ 10',w*.43,h*.65,h*.14,'#80d5ed');
+  const a=(d.frames||[])[n-1]||[];label(ctx,'TEN-PIN',w*.76,h*.40,h*.12,'#c3dae6');label(ctx,a.length?'BALL '+Math.min(a.length+1,n===10?3:2):'BALL 1',w*.76,h*.61,h*.12,'#7fd3e4');
+  for(let i=0;i<10;i++){const x=w*.05+i*w*.09,active=i===n-1;ctx.fillStyle=active?'#73cce4':i<n-1?'#315c71':'#1a3548';ctx.fillRect(x,h*.83,w*.079,h*.085);label(ctx,String(i+1),x+w*.0395,h*.872,h*.055,active?'#092332':'#d5e9f3');}
+ });
  // Volleyball perimeter architecture: exact original ORCHID artwork, 45-degree upward-facing LED panels.
  const adGroup=new T.Group();adGroup.name='ORCHID / BOWLING LED PERIMETER';arena.add(adGroup);
  const adFrame=new T.MeshPhysicalMaterial({color:0x111a23,roughness:.32,metalness:.62,clearcoat:.45,clearcoatRoughness:.25}),adFoot=mat(0x29343f,.57,.35),adSteel=mat(0x8297ab,.28,.72),adBezel=mat(0x080d15,.29,.45);
@@ -287,7 +348,7 @@ function buildBowlingChampionshipArena(){
   label(ctx,'BALL PATH',w*.80,h*.90,h*.07,'#91cde8');label(ctx,pts.filter(Boolean).length+' STANDING',w*.30,h*.90,h*.08);
  });
  for(const side of [-1,1])monitor(side*4.55,4.35,4.55,2.6,1.47,(ctx,w,h)=>{ctx.fillStyle='#102e50';ctx.fillRect(0,0,w,h);for(let k=0;k<7;k++){ctx.strokeStyle='rgba(65,169,235,.25)';ctx.lineWidth=8;ctx.beginPath();ctx.moveTo(0,h*(k/7));ctx.lineTo(w,h*(k/7)-h*.45);ctx.stroke();}label(ctx,'OR-SPORT',w*.5,h*.37,h*.17);label(ctx,'LANE 0'+(side<0?2:3),w*.5,h*.66,h*.13,'#8bd5ff');});
- let prev='',lastTick=0;return {updateMedia,cheerCrowd,updateCrowd,update(frame,score,event,frames,pins,speed,trace){const key=frame+'|'+score+'|'+event+'|'+JSON.stringify(frames);const now=performance.now();if(key!==prev||now-lastTick>150){if(key!==prev)board({frame,score,event});prev=key;lastTick=now;scoreMonitor({frame,score,event,frames,speed});pinMonitor({pins,trace});}}};
+ let prev='',lastTick=0;return {updateMedia,cheerCrowd,updateCrowd,update(frame,score,event,frames,pins,speed,trace){const key=frame+'|'+score+'|'+event+'|'+JSON.stringify(frames);const now=performance.now();if(key!==prev||now-lastTick>150){if(key!==prev){board({frame,score,event});deckScore({frame,score,event,frames});deckFrame({frame,score,event,frames});}prev=key;lastTick=now;scoreMonitor({frame,score,event,frames,speed});pinMonitor({pins,trace});}}};
 }
 function bowling(){
  initScene(false);
@@ -306,8 +367,7 @@ function bowling(){
  }
  line(0,6.95,3.3,.075,.065,M.dark);
  for(let i=-3;i<=3;i++){const x=i*.37;line(x,1,.035,.34,.063,M.dark);sphere(.037,M.dark,x,.055,5.9).scale.y=.12;}
- box(4.7,.28,2.0,back,0,2.08,-13.3);box(3.9,.13,.12,trim,0,1.96,-12.32);
- box(4.5,1.9,.22,back,0,1,-14.1);
+ // The arena owns the open pinsetter pit; no solid blocking facade at the back of lane 01.
  const ball=sphere(R,new T.MeshPhysicalMaterial({color:0x3655a6,roughness:.19,metalness:.12,clearcoat:1,clearcoatRoughness:.12}),0,R+.055,8);
  const choices=[{kg:5.44,lb:12,color:0x42a49b,spin:1.12},{kg:6.35,lb:14,color:0x3655a6,spin:1},{kg:7.26,lb:16,color:0xa35472,spin:.86}];
  let selected=1;
