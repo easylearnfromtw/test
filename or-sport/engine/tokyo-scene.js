@@ -195,7 +195,7 @@ export function createTokyo(stage,c,field,terrain,mobile,trees){
 
   const adCanvas=canvas(1024,512),adTex=new T.CanvasTexture(adCanvas.canvas);
   adTex.colorSpace=T.SRGBColorSpace;
-  const adMat=new T.MeshBasicMaterial({map:adTex,side:T.DoubleSide,toneMapped:false});
+  const adMat=new T.MeshBasicMaterial({map:adTex,side:T.DoubleSide,toneMapped:false,fog:false});
   const adGroup=new T.Group();stage.add(adGroup);
   const imgs=['bowling-ad-patrick.png','bowling-ad-contact.png'].map(name=>{const im=new Image();im.src=new URL('../assets/'+name,import.meta.url).href;return im});
   let adStart=null,adFrame=0,adBuilt=false;
@@ -203,10 +203,10 @@ export function createTokyo(stage,c,field,terrain,mobile,trees){
     if(adBuilt)return;
     const h=c.holes[0],dx=h.cup[0]-h.tee[0],dz=h.cup[1]-h.tee[1],len=hypot(dx,dz),fx=dx/len,fz=dz/len;
     let best=null;
-    for(const lot of lots){if(lot.top<22)continue;const p=lot.p;for(let i=0;i<p.length;i+=2){const x=p[i],z=p[i+1],rx=x-h.tee[0],rz=z-h.tee[1],ahead=rx*fx+rz*fz,left=rx*fz-rz*fx;if(ahead<12||ahead>150||left<10||left>65)continue;const score=Math.abs(ahead-38)+Math.abs(left-24)*2;if(!best||score<best.score)best={lot,i,score}}}
+    for(const lot of lots){if(lot.top<22)continue;const p=lot.p;for(let i=0;i<p.length;i+=2){const x=p[i],z=p[i+1],rx=x-h.tee[0],rz=z-h.tee[1],ahead=rx*fx+rz*fz,left=rx*fz-rz*fx;if(ahead<0||ahead>240||left<5||left>100)continue;const score=Math.abs(ahead-38)+Math.abs(left-24)*2;if(!best||score<best.score)best={lot,i,score}}}
     if(!best)return;
     const {lot,i}=best,p=lot.p,n=p.length,x=p[i],z=p[i+1],cx=p.filter((_,j)=>j%2===0).reduce((a,b)=>a+b,0)/(n/2),cz=p.filter((_,j)=>j%2===1).reduce((a,b)=>a+b,0)/(n/2);
-    const ht=Math.min(16,lot.top*.48),y=lot.top*.52;
+    const ht=Math.min(22,lot.top*.55),y=lot.top*.48;
     for(const j of [(i+n-2)%n,(i+2)%n]){
       const vx=p[j]-x,vz=p[j+1]-z,L=hypot(vx,vz);if(L<1)continue;
       const w=Math.min(19,L*.94),mx=x+vx/L*w/2,mz=z+vz/L*w/2;
@@ -216,7 +216,7 @@ export function createTokyo(stage,c,field,terrain,mobile,trees){
     adBuilt=true;
   }
   function updateCornerAd(h){
-    adGroup.visible=h===c.holes[0];if(!adGroup.visible||!imgs.every(im=>im.complete&&im.naturalWidth))return;
+    adGroup.visible=h?.tee?.[0]===c.holes[0].tee[0]&&h?.tee?.[1]===c.holes[0].tee[1];if(!adGroup.visible||!imgs.every(im=>im.complete&&im.naturalWidth))return;
     const now=performance.now();if(adStart===null)adStart=now;
     const t=now-adStart,k=Math.floor(t/3000),wipe=k===0?512:Math.min(512,Math.floor(t%3000/450*512)),frame=k*513+wipe;if(frame===adFrame)return;adFrame=frame;
     const draw=im=>{adCanvas.fillStyle='#000';adCanvas.fillRect(0,0,1024,512);const s=Math.min(1024/im.naturalWidth,512/im.naturalHeight),w=im.naturalWidth*s,hh=im.naturalHeight*s;adCanvas.drawImage(im,(1024-w)/2,(512-hh)/2,w,hh)};
