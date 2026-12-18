@@ -35,47 +35,130 @@ function face(head){const fg=geo('nulijie-face-v1',()=>{const g=new T.SphereGeom
  egg(head,0x5a554c,s*.017,.040,.238,.007,.008,.005);
  }tube(head,GLASSES,[[-.023,.057,.235],[0,.066,.243],[.023,.057,.235]],.006);
 }
+function strand(p,color,points,thickness=.009){
+ const key='nuli-lock-'+JSON.stringify([points,thickness]);
+ const g=geo(key,()=>{const steps=18,sides=7,pos=[],ix=[],c=new T.CatmullRomCurve3(points.map(q=>V(...q))),up=V(0,1,0);
+ for(let i=0;i<=steps;i++){const u=i/steps,center=c.getPoint(u),tangent=c.getTangent(Math.max(.001,Math.min(.999,u))),n=V(1,0,0).addScaledVector(tangent,-tangent.x).normalize(),b=new T.Vector3().crossVectors(n,tangent).normalize();const r=thickness*(.90-.82*Math.pow(u,2));
+ for(let j=0;j<=sides;j++){const theta=2*Math.PI*j/sides,q=center.clone().addScaledVector(n,r*Math.cos(theta)).addScaledVector(b,r*.73*Math.sin(theta));pos.push(q.x,q.y,q.z);
+ if(i&&j){const k=i*(sides+1)+j;ix.push(k,k-1,k-sides-1,k-1,k-sides-2,k-sides-1)}}}
+ const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(pos,3));geo.setIndex(ix);geo.computeVertexNormals();return geo});
+ return mesh(p,g,color);
+}
 function hair(head){
- const cap=egg(head,HAIR,0,.180,-.056,.243,.163,.195);cap.rotation.z=-.035;
- // Swept back hairline and visible part; retained fringe is not a solid helmet.
- for(let i=0;i<45;i++){const x=(i-22)*.011;const depth=.101+.037*Math.sin(i*.24);
- let m=egg(head,i%9===0?HAIRL:HAIR,x,.162+depth*.3,.123,.011,.082+.012*(i%4),.030);m.rotation.z=-.13}
- for(const s of [-1,1])for(let i=0;i<15;i++){let x=s*(.203+.030*(i%3)/3),y=.145-.014*i,z=.001-.029*(i%4);egg(head,i%5===0?HAIRL:HAIR,x,y,z,.031,.056,.041).rotation.z=s*.24}
- // Pulled ponytail: root and strands anchored to the back of the head.
- const tie=egg(head,BLUE,0,.082,-.245,.057,.044,.050);
- for(let j=0;j<17;j++){const angle=j/17*Math.PI*2,x=Math.sin(angle)*.060,z=-.276+Math.cos(angle)*.031;
- const l=egg(head,j%5===0?HAIRL:HAIR,x,-.111-j%3*.010,z,.015,.215+(j%3)*.026,.030);l.rotation.z=(j-8)*.024}
- for(let j=0;j<12;j++)tube(head,j%4===0?HAIRL:HAIR,[[.048*Math.sin(j),.10,-.246],[.055*Math.sin(j+1),-.10,-.295],[.036*Math.sin(j+2),-.310,-.289]],.004);
+ // Reference: natural high hairline, dark hair combed backwards into a blue-tied ponytail.
+ // Crucially no upright "hedgehog" fringe or solid row of protruding cylinders.
+ const scalp=egg(head,HAIR,0,.168,-.071,.229,.184,.187);
+ scalp.rotation.z=-.025;
+ const crown=egg(head,HAIR,0,.238,-.092,.208,.105,.173);
+ // Recessed face line with an imperfect centre part and smooth swept side locks.
+ for(let side of [-1,1])for(let i=0;i<20;i++){
+  const u=i/19,sideX=side*(.017+u*.205),frontY=.135+.027*Math.cos(u*Math.PI*.70)+.012*Math.sin(i*1.7);
+  strand(head,i%6===0?HAIRL:HAIR,[
+   [sideX*.72,.312-.041*u,-.014],
+   [sideX*.92,.238-.019*u,.095],
+   [sideX,frontY,.135-.028*u],
+   [sideX+side*.010,.108-.052*u,.110-.059*u]
+  ],.0044+.0018*(i%3));
+ }
+ // The temples are pressed close to skin and flow rearwards into the ponytail root.
+ for(const side of [-1,1])for(let i=0;i<16;i++){
+  const u=i/15;
+  strand(head,i%7===0?HAIRL:HAIR,[
+   [side*(.171+.039*u),.19-.11*u,.077],
+   [side*(.205+.018*u),.063-.082*u,.005],
+   [side*(.189+.021*u),-.08-.079*u,-.095],
+   [side*(.123+.019*u),-.03-.09*u,-.217]
+  ],.0060+.001*(i%3));
+ }
+ // Distinct ponytail root, elastic and long dark tapering hair hanging along the back.
+ egg(head,HAIR,0,.061,-.228,.083,.089,.067);
+ egg(head,BLUE,0,.065,-.284,.056,.030,.046);
+ const pony=egg(head,HAIR,0,-.177,-.310,.087,.228,.071);pony.rotation.x=-.08;
+ for(let i=0;i<44;i++){
+  const theta=i/44*Math.PI*2,r=.048+.022*(i%4)/4,x=Math.cos(theta)*r,z=-.324+Math.sin(theta)*.043;
+  strand(head,i%8===0?HAIRL:HAIR,[
+   [x*.57,.059,-.274+Math.sin(theta)*.016],
+   [x,-.072,-.314+Math.sin(theta)*.037],
+   [x+.015*Math.sin(i*.9),-.257,-.332+Math.sin(theta)*.036],
+   [x+.022*Math.sin(i*.6),-.425-(i%5)*.012,-.317+Math.sin(theta)*.039]
+  ],.0063+(i%4)*.0015);
+ }
 }
 function jacket(torso){
- // Fuller ribcage, waist and chest in textured track jacket.
- lathe(torso,BLUE,[[-.21,.332],[-.16,.383],[.08,.410],[.35,.420],[.61,.401],[.76,.365],[.84,.305],[.91,.157]],.95);
- lathe(torso,CUFF,[[-.225,.333],[-.191,.368],[-.165,.377]],.95);
- // Light center and upper shoulder panel, trimmed with striking blue shoulder bars.
- panel(torso,LIGHT,[[-.286,.75],[.286,.75],[.350,.48],[.330,.14],[.283,-.025],[-.283,-.025],[-.330,.14],[-.350,.48]],.329);
- panel(torso,BLUE,[[-.100,.91],[.100,.91],[.141,.795],[0,.713],[-.141,.795]],.350);
- for(const s of [-1,1]){tube(torso,PIPING,[[s*.292,.77,.242],[s*.312,.55,.325],[s*.335,.20,.336]],.009);
- tube(torso,DEEP,[[s*.305,.72,.253],[s*.333,.57,.311],[s*.357,.49,.275]],.017);}
- // Front-facing zipper with pull, chest brand embroidery and natural cloth fold detail.
- tube(torso,PIPING,[[0,.73,.353],[0,.50,.360],[0,.15,.351],[0,-.105,.341]],.005);
- box(torso,0xc8cbd3,.012,.51,.367,.020,.049,.010);
- tube(torso,0x8c8d98,[[.133,.67,.34],[.20,.66,.31],[.240,.64,.28]],.0024);
- for(const s of [-1,1])for(let j=0;j<3;j++)tube(torso,0xb2b6c2,[[s*.16,.10-j*.095,.343],[s*.26,.09-j*.095,.325],[s*.34,.12-j*.095,.291]],.0018);
+ // The gray/white front is actual curved jacket geometry with per-vertex color, not a flat
+ // patch floating above a blue stomach. The back stays blue below the shoulder yoke.
+ const rings=[[-.225,.334],[-.18,.379],[-.05,.405],[.12,.416],[.32,.422],[.50,.419],[.67,.396],[.77,.367],[.84,.300],[.91,.160]];
+ const g=geo('nuli-track-jacket-surface-v3',()=>{
+  const vertices=[],colors=[],ix=[],steps=96;const blue=new T.Color(BLUE),light=new T.Color(LIGHT);
+  for(let k=0;k<rings.length;k++){const [y,r]=rings[k];
+   for(let j=0;j<=steps;j++){const angle=j/steps*Math.PI*2,x=Math.sin(angle)*r,z=Math.cos(angle)*r*.99;
+    // Front gray panel with blue flanks; light gray upper back shoulder yoke.
+    const frontal=Math.cos(angle)>.18&&Math.abs(Math.sin(angle))<.83;
+    const backYoke=y>.68&&Math.cos(angle)<-.10;
+    const isLight=frontal||backYoke;
+    vertices.push(x,y,z);
+    const c=isLight?light:blue;colors.push(c.r,c.g,c.b);
+    if(k&&j){const n=k*(steps+1)+j;ix.push(n,n-1,n-steps-1,n-1,n-steps-2,n-steps-1)}
+   }
+  }
+  const result=new T.BufferGeometry();result.setAttribute('position',new T.Float32BufferAttribute(vertices,3));result.setAttribute('color',new T.Float32BufferAttribute(colors,3));result.setIndex(ix);result.computeVertexNormals();return result;
+ });
+ const body=new T.Mesh(g,new T.MeshStandardMaterial({vertexColors:true,roughness:.90,side:T.DoubleSide}));body.name='Curved blue white track jacket with integrated panels';body.castShadow=true;torso.add(body);
+ lathe(torso,CUFF,[[-.240,.332],[-.214,.372],[-.180,.378]],.96);
+ // Tall blue shirt collar, blue folded track jacket collar, and accurately placed zipper.
+ lathe(torso,DEEP,[[.773,.248],[.833,.216],[.918,.134]],.88);
+ for(const side of [-1,1]){ 
+  panel(torso,DEEP,[[side*.035,.901],[side*.143,.866],[side*.105,.746],[side*.031,.786]],.307);
+  tube(torso,PIPING,[[side*.007,.771,.368],[side*.007,.50,.424],[side*.007,.21,.420],[side*.007,-.19,.353]],.0033);
+ }
+ const zip=0xc2c4c9;tube(torso,zip,[[0,.758,.371],[0,.51,.427],[0,.25,.423],[0,-.170,.357]],.0038);
+ const pull=box(torso,0xc1c2c4,.010,.57,.434,.017,.050,.013);pull.rotation.z=-.14;
+ // Light gray front comes to hem; fabric tension wrinkles laid onto the curved surface.
+ for(const side of [-1,1])for(let k=0;k<4;k++){
+  const y=.17-k*.095,z=.405-(k/4)*.025;
+  tube(torso,0xb5b9c5,[[side*.14,y,z],[side*.22,y-.008,z-.022],[side*.295,y+.009,z-.052]],.0016);
+ }
+ tube(torso,0x9da7bb,[[.153,.665,.369],[.200,.658,.356],[.241,.648,.334]],.002);
 }
-function softTube(root,name,color,radii){const sides=24,segs=30,p=new Float32Array((segs+1)*(sides+1)*3),ix=[],g=new T.BufferGeometry();for(let j=0;j<segs;j++)for(let i=0;i<sides;i++){const k=j*(sides+1)+i;ix.push(k,k+sides+1,k+1,k+1,k+sides+1,k+sides+2)}g.setAttribute('position',new T.BufferAttribute(p,3).setUsage(T.DynamicDrawUsage));g.setIndex(ix);const m=mesh(root,g,color);m.name=name;m.frustumCulled=false;return{g,update(points){const path=new T.CatmullRomCurve3(points,false,'centripetal'),attr=g.attributes.position;for(let j=0;j<=segs;j++){const u=j/segs,center=path.getPoint(u),axis=path.getTangent(Math.max(.001,Math.min(.999,u)));let n=V(0,0,1).addScaledVector(axis,-axis.z);if(n.lengthSq()<.01)n=V(1,0,0).addScaledVector(axis,-axis.x);n.normalize();const tangent=new T.Vector3().crossVectors(axis,n).normalize();const h=Math.min(radii.length-2,Math.floor(u*(radii.length-1))),mix=u*(radii.length-1)-h,r=T.MathUtils.lerp(radii[h],radii[h+1],mix);for(let i=0;i<=sides;i++){const a=i/sides*Math.PI*2,w=1+.015*Math.sin(a*6+u*24);const q=center.clone().addScaledVector(n,r*.90*w*Math.cos(a)).addScaledVector(tangent,r*w*Math.sin(a));attr.setXYZ(j*(sides+1)+i,q.x,q.y,q.z)}}attr.needsUpdate=true;g.computeVertexNormals()}}}
+function softTube(root,name,color,radii,pattern=null){
+ const sides=32,segs=36,p=new Float32Array((segs+1)*(sides+1)*3),ix=[],g=new T.BufferGeometry();
+ const vertexColors=new Float32Array(p.length),base=new T.Color(color),light=new T.Color(LIGHT),stripe=new T.Color(PIPING);
+ for(let j=0;j<=segs;j++)for(let i=0;i<=sides;i++){
+  const u=j/segs,a=i/sides*Math.PI*2,col=base.clone();
+  if(pattern==='track-sleeve'){
+   // Reference blue long sleeve: gray upper shoulder area and white angled mid-biceps chevron.
+   // The colors follow the dynamic sleeve geometry as the arms move.
+   if(u<.22&&Math.cos(a)>.10)col.copy(light);
+   const diagonal=.29+.095*Math.sin(a);
+   if(Math.abs(u-diagonal)<.040)col.copy(stripe);
+  }
+  const index=(j*(sides+1)+i)*3;vertexColors[index]=col.r;vertexColors[index+1]=col.g;vertexColors[index+2]=col.b;
+  if(j&&i){const k=j*(sides+1)+i;ix.push(k,k-1,k-sides-1,k-1,k-sides-2,k-sides-1)}
+ }
+ g.setAttribute('position',new T.BufferAttribute(p,3).setUsage(T.DynamicDrawUsage));
+ g.setAttribute('color',new T.BufferAttribute(vertexColors,3));g.setIndex(ix);
+ const material=pattern?new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:.88}):mat(color);
+ const m=new T.Mesh(g,material);root.add(m);m.name=name;m.castShadow=true;m.frustumCulled=false;
+ return{g,update(points){const path=new T.CatmullRomCurve3(points,false,'centripetal'),attr=g.attributes.position;
+  for(let j=0;j<=segs;j++){const u=j/segs,center=path.getPoint(u),axis=path.getTangent(Math.max(.001,Math.min(.999,u)));
+   let n=V(0,0,1).addScaledVector(axis,-axis.z);if(n.lengthSq()<.01)n=V(1,0,0).addScaledVector(axis,-axis.x);n.normalize();
+   const tangent=new T.Vector3().crossVectors(axis,n).normalize(),h=Math.min(radii.length-2,Math.floor(u*(radii.length-1))),mix=u*(radii.length-1)-h,r=T.MathUtils.lerp(radii[h],radii[h+1],mix);
+   for(let i=0;i<=sides;i++){const a=i/sides*Math.PI*2,w=1+.013*Math.sin(a*6+u*24),q=center.clone().addScaledVector(n,r*.90*w*Math.cos(a)).addScaledVector(tangent,r*w*Math.sin(a));attr.setXYZ(j*(sides+1)+i,q.x,q.y,q.z)}
+  }attr.needsUpdate=true;g.computeVertexNormals()}
+ }
+}
 export function applyNulijie(rig){
  const {root,body,torso,head,arms,legs,pony}=rig;
  for(const p of [torso,head,...arms.flatMap(a=>[a.sleeve,a.fore,a.hand]),...legs.flatMap(l=>[l.thigh,l.calf,l.shoe])])p.clear();
  if(pony)pony.visible=false;
- head.position.y=1.186;head.scale.set(1.09,1.06,1.05);
+ head.position.y=1.186;head.scale.set(1.08,1.06,1.05);
  face(head);hair(head);jacket(torso);
  lathe(torso,SKIN,[[.78,.170],[.87,.146],[1.06,.133]],.92);
  const cloth=[];
- for(const a of arms){const sleeve=softTube(root,'Nuli Jie blue-white track sleeve '+a.s,BLUE,[.157,.190,.173,.144,.105]);cloth.push({a,sleeve});
+ for(const a of arms){const sleeve=softTube(root,'Nuli Jie blue-white track sleeve '+a.s,BLUE,[.152,.183,.170,.141,.101],'track-sleeve');cloth.push({a,sleeve});
  egg(a.hand,SKIN,0,.041,0,.068,.084,.046);for(let j=0;j<4;j++){let x=(j-1.5)*.029,h=[.071,.087,.079,.068][j];egg(a.hand,SKIN,x,.101+h*.22,.006,.016,h*.55,.023)}egg(a.hand,SKIN,-a.s*.061,.070,.018,.021,.046,.029).rotation.z=a.s*.4;
  lathe(a.fore,CUFF,[[.88,.111],[.94,.106]],1);
- // Bright diagonal upper sleeve bands are bound to sleeve attachment group.
- const stripe=panel(a.sleeve,PIPING,[[-.105,.30],[.106,.42],[.102,.32],[-.110,.20]],.080);
+ // Gray shoulder yoke and white diagonal stripes now painted directly into the deformable sleeve.
  }
  for(const l of legs){const pants=softTube(root,'Nuli Jie navy joggers '+l.s,PANTS,[.187,.210,.183,.159,.122]);cloth.push({l,sleeve:pants});
  egg(l.shoe,SHOES,0,.015,.107,.145,.100,.251);egg(l.shoe,SOLE,0,-.063,.11,.158,.040,.255);egg(l.shoe,0xe7e7e7,0,.042,.207,.129,.071,.122);
@@ -85,7 +168,7 @@ export function applyNulijie(rig){
  for(let j=0;j<4;j++)tube(l.shoe,0xd2d6d9,[[-.055,.101,.07+j*.034],[0,.110,.075+j*.034],[.055,.101,.07+j*.034]],.005);
  }
  const oldDispose=root.userData.orchidDispose;
- root.userData.orchidDispose=()=>{cloth.forEach(q=>q.sleeve.g.dispose());oldDispose?.()};
+ root.userData.orchidDispose=()=>{cloth.forEach(q=>{q.sleeve.g.dispose();if(q.a)q.sleeve.material?.dispose?.()});oldDispose?.()};
  root.userData.caiyisuSync=()=>{for(const o of cloth){if(o.a){const a=o.a,shoulder=V(a.s*.30,.76,0).applyQuaternion(body.quaternion).add(body.position),blend=a.sleeve.position.clone().lerp(shoulder,.34);o.sleeve.update([shoulder,blend,a.fore.position,a.hand.position])}else{const l=o.l,hip=V(l.s*.176,.03,0).applyQuaternion(body.quaternion).add(body.position);o.sleeve.update([hip,l.thigh.position,l.calf.position,l.shoe.position])}}};
  root.userData.orchidOutfit='nulijie';root.userData.caiyisuSync();
 }
