@@ -592,7 +592,7 @@ function updateAnimals(dt){
   }
   if(a.respawn){a.respawn=Math.max(0,a.respawn-dt);if(a.respawn)continue;
    a.hp=a.maxHp;a.fleeUntil=a.healthUntil=0;a.g.visible=true;a.g.scale.setScalar(1);
-   a.g.position.set(a.origin.x,ground(a.origin.x,a.origin.z)+a.flightY,a.origin.z)}
+   a.g.position.set(a.origin.x,ground(a.origin.x,a.origin.z)+a.flightY,a.origin.z);a.g.rotation.y=0;a.heading=0;}
   const fleeing=clock<a.fleeUntil,cx=a.g.position.x,cz=a.g.position.z;
   let nx=cx,nz=cz;
   if(fleeing){
@@ -625,7 +625,21 @@ function updateAnimals(dt){
    if(fleeing&&Math.hypot(nx-player.x,nz-player.z)<Math.hypot(cx-player.x,cz-player.z)){nx=cx;nz=cz;}
   }
   const dx=nx-cx,dz=nz-cz;
-  if(Math.hypot(dx,dz)>.0005)a.g.rotation.y=mixAngle(a.g.rotation.y,Math.atan2(-dx,-dz),Math.min(1,dt*(fleeing?10:4)));
+  // All procedural animals are modelled with the muzzle/beak facing local -Z.
+  // Turn that -Z axis to the actual world-space travel vector (not the camera/player).
+  // Both CC0 and fallback meshes inherit this world heading from the animal root.
+  const distanceMoved=Math.hypot(dx,dz);
+  if(distanceMoved>.0005){
+   const heading=Math.atan2(-dx,-dz);
+   a.heading=heading;
+   // Fleeing animals react quickly but pivot smoothly; walking animals turn gently.
+   const blend=1-Math.exp(-dt*(fleeing?22:6));
+   a.g.rotation.y=mixAngle(a.g.rotation.y,heading,blend);
+  }else if(fleeing){
+   // If blocked, face the planned escape heading instead of facing the hunter.
+   const heading=wrapAngle(a.fleeHeading+Math.PI);
+   a.g.rotation.y=mixAngle(a.g.rotation.y,heading,1-Math.exp(-dt*12));
+  }
   a.g.position.set(nx,ground(nx,nz)+(a.flying?a.flightY+Math.sin(clock*(a.type==='swallow'?4.7:2.8)+a.phase)*(fleeing?.7:.4):0),nz);
   a.g.visible=Math.hypot(nx-player.x,nz-player.z)<(weapon==='sniper'?270:240);
   if(a.importedPivot){
