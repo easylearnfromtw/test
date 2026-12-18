@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {garmentShell,garmentPatch,garmentLimb} from './garment-mesh.js?v=1';
 // 作者 / Author: realistic-stylised adult male with lean silhouette,
 // layered shoulder-length dark hair, natural stubble, charcoal blazer & black knit.
 // Custom meshes attach to OR SPORT's shared animated rig.
@@ -194,31 +195,52 @@ function hairstyle(head){
  const m=new T.Mesh(g,hairMat);m.name='AUTHOR V10 sculpted scalp and swept layered locks';
  m.castShadow=true;m.receiveShadow=true;head.add(m);
 }
-function suit(torso){lathe(torso,KNIT,[[.62,.275],[.79,.236],[.94,.112]],.89);
- lathe(torso,JACKET,[[-.22,.284],[-.16,.302],[.18,.304],[.48,.314],[.70,.335],[.77,.347],[.82,.305],[.89,.174],[.93,.120]],.84);
- // Additional slightly raised seams, shoulder roll and tailored darting;
- // no exaggerated puffy shoulders.
+function suit(torso){
+ // The knit and the blazer are independent hollow meshes. The jacket opens
+ // in front, with a visible inner layer, loose hem and shaped shoulder line.
+ const knit=garmentShell(torso,'Author independent black knit',[
+  [-.18,.260,.205,0],[.16,.274,.222,0],[.48,.280,.235,0],
+  [.70,.286,.233,0],[.84,.201,.164,0],[.925,.127,.105,0]
+ ],(y,a)=>Math.abs(Math.sin(a*54))>.83?0x1b1b1e:KNIT,{thickness:.009,rows:45,cols:96,fold:.004});
+ const coat=garmentShell(torso,'Author lined charcoal blazer with opening',[
+  [-.255,.326,.273,.19],[-.17,.328,.282,.16],[.08,.324,.285,.13],
+  [.31,.331,.295,.16],[.53,.351,.306,.27],[.70,.375,.298,.50],
+  [.785,.380,.267,.61],[.85,.295,.219,.64],[.915,.170,.135,.61]
+ ],()=>JACKET,{thickness:.016,rows:64,cols:96,fold:.006});
+ const P=(y,a,o=.003)=>coat.point(y,a,o).toArray();
  for(const sign of [-1,1]){
-   tube(torso,0x3c3c40,[[sign*.183,.832,.219],[sign*.290,.794,.203],
-    [sign*.337,.722,.156]],.0035);
-   tube(torso,0x404044,[[sign*.165,.495,.267],[sign*.141,.28,.265],
-    [sign*.156,.08,.256]],.002);
+  // Full-thickness folded lapels, conformed to chest rather than floating flat.
+  garmentPatch(torso,'Author folded notch lapel',[
+   [sign*.090,.900,.134],[sign*.235,.835,.191],[sign*.279,.740,.225],
+   [sign*.180,.660,.279],[sign*.225,.627,.263],[sign*.060,.330,.304],
+   [sign*.112,.685,.288],[sign*.071,.812,.201]
+  ],EDGE,.014);
+  tube(torso,0x454549,[[sign*.090,.900,.143],[sign*.235,.835,.200],[sign*.279,.740,.234],[sign*.180,.660,.288],[sign*.225,.627,.272],[sign*.060,.330,.313]],.0023);
+  tube(torso,0x39393c,[P(.85,sign*1.00),P(.78,sign*1.24),P(.70,sign*1.51)],.003);
+  tube(torso,0x343438,[P(-.23,sign*1.54),P(.10,sign*1.50),P(.42,sign*1.51),P(.66,sign*1.55)],.0020);
+  // Raised flap pocket with stitched welt, placed on the outer garment surface.
+  const p1=P(.12,sign*.57,.009),p2=P(.12,sign*1.06,.009),p3=P(.055,sign*1.06,.009),p4=P(.055,sign*.57,.009);
+  garmentPatch(torso,'Author jacket pocket flap',[p1,p2,p3,p4],0x303034,.011);
+  tube(torso,0x17171a,[P(.127,sign*.57,.010),P(.127,sign*.81,.010),P(.127,sign*1.06,.010)],.003);
+  tube(torso,0x404044,[P(-.235,sign*.30),P(-.242,sign*.85),P(-.242,sign*1.50),P(-.242,sign*2.20),P(-.242,sign*3.10)],.0027);
  }
- // Jacket front, lapels, centre shirt and distinct lowered collar.
- panel(torso,KNIT,[[-.117,.92],[.117,.92],[.101,.28],[-.101,.28]],.271);
- for(const s of [-1,1]){panel(torso,EDGE,[[s*.095,.89],[s*.278,.785],[s*.164,.627],[s*.098,.708],[s*.030,.35],[s*.115,.815]],.284);
- tube(torso,0x424044,[[s*.285,.770,.267],[s*.188,.653,.293],[s*.104,.710,.285]],.0035);
- tube(torso,0x18181a,[[s*.119,.804,.284],[s*.195,.685,.296],
-   [s*.148,.592,.286]],.0020);
- tube(torso,0x39383c,[[s*.028,.326,.268],[s*.099,.04,.262],[s*.096,-.19,.230]],.003);
- tube(torso,0x1e1d20,[[s*.24,.33,.249],[s*.26,.30,.250],[s*.26,.28,.250]],.002);
- }
- // Black crew-neck knitted sweater and fabric ribs.
- tube(torso,0x292629,[[-.110,.923,.179],[0,.910,.218],[.110,.923,.179]],.009);
- for(let j=0;j<24;j++){const x=(j-11.5)*.008;tube(torso,0x252426,[[x,.875,.244],[x,.650,.258]],.00045)}
- for(let i=0;i<2;i++)egg(torso,0x151417,.031,.23-i*.15,.272,.012,.012,.005);
+ const c1=P(.605,-.53,.008),c2=P(.598,-.94,.008),c3=P(.575,-.94,.008),c4=P(.582,-.53,.008);
+ garmentPatch(torso,'Author breast welt',[c1,c2,c3,c4],0x38383b,.008);
+ tube(torso,0x171719,[P(.608,-.53,.011),P(.604,-.74,.011),P(.601,-.94,.011)],.0024);
+ tube(torso,0x343438,[P(.87,Math.PI),P(.66,Math.PI),P(.36,Math.PI),P(.04,Math.PI),P(-.10,Math.PI)],.0026);
+ // Two rear vent lips, subtle dark recessed line at the hem.
+ tube(torso,0x151517,[P(-.095,Math.PI,.002),P(-.17,Math.PI,.006),P(-.25,Math.PI,.006)],.004);
+ for(let i=0;i<3;i++){const y=.28-i*.14,q=P(y,.20,.011);egg(torso,0x151517,q[0],q[1],q[2],.013,.013,.007);tube(torso,0x46464a,[[q[0]-.004,y,q[2]+.007],[q[0]+.004,y,q[2]+.007]],.001);}
+ const collar=garmentShell(torso,'Author thick knitted neckline',[[.866,.151,.130,0],[.886,.150,.129,0],[.919,.128,.109,0],[.936,.126,.108,0]],()=>0x222225,{thickness:.012,rows:12,cols:64,fold:.001});
 }
-function flexibleLimb(root,name,color,rs){const N=22,M=28,p=new Float32Array((M+1)*(N+1)*3),ix=[],g=new T.BufferGeometry();for(let j=0;j<M;j++)for(let i=0;i<N;i++){const k=j*(N+1)+i;ix.push(k,k+N+1,k+1,k+1,k+N+1,k+N+2)}g.setAttribute('position',new T.BufferAttribute(p,3).setUsage(T.DynamicDrawUsage));g.setIndex(ix);const m=mesh(root,g,color);m.name=name;m.frustumCulled=false;return{g,update(points){const path=new T.CatmullRomCurve3(points,false,'centripetal'),a=g.attributes.position;for(let j=0;j<=M;j++){let u=j/M,q=path.getPoint(u),axis=path.getTangent(Math.max(.001,Math.min(.999,u)));let n=V(0,0,1).addScaledVector(axis,-axis.z);if(n.lengthSq()<.001)n=V(1,0,0).addScaledVector(axis,-axis.x);n.normalize();const bin=new T.Vector3().crossVectors(axis,n).normalize(),i=Math.min(rs.length-2,Math.floor(u*(rs.length-1))),f=u*(rs.length-1)-i,r=T.MathUtils.lerp(rs[i],rs[i+1],f);for(let k=0;k<=N;k++){const t=k/N*Math.PI*2,b=1+.010*Math.sin(t*4+u*20);const v=q.clone().addScaledVector(n,r*b*.90*Math.cos(t)).addScaledVector(bin,r*b*Math.sin(t));a.setXYZ(j*(N+1)+k,v.x,v.y,v.z)}}a.needsUpdate=true;g.computeVertexNormals()}}}
+function flexibleLimb(root,name,color,rs){
+ const sleeve=name.includes('sleeves');
+ return garmentLimb(root,name,rs,(u,a)=>{
+  if(sleeve&&u>.935)return 0x303034;
+  if(!sleeve&&Math.abs(Math.sin(a))<.055)return 0x343438;
+  return color;
+ },{thickness:.010,rows:40,cols:32,fold:sleeve?.009:.012,cuff:true,buttons:sleeve});
+}
 // Character-center high detail only: the expensive face uses 300x226 subdivision.
 export const AUTHOR_HERO_DETAIL={targetTriangles:200000,faceWidthSegments:300,faceHeightSegments:226};
 export function applyAuthor(rig){const {root,body,torso,head,arms,legs,pony}=rig;
@@ -226,16 +248,16 @@ export function applyAuthor(rig){const {root,body,torso,head,arms,legs,pony}=rig
  if(pony)pony.visible=false;head.position.y=1.182;head.scale.set(1.00,1.055,1.02);
  face(head);hairstyle(head);suit(torso);lathe(torso,SKIN,[[.83,.131],[.96,.118],[1.09,.121]],.9);
  const animated=[];
- for(const a of arms){const sleeve=flexibleLimb(root,'Author charcoal jacket sleeves '+a.s,JACKET,[.111,.130,.116,.100,.074]);animated.push({a,cloth:sleeve});
+ for(const a of arms){const sleeve=flexibleLimb(root,'Author charcoal jacket sleeves '+a.s,JACKET,[.145,.152,.140,.119,.085]);animated.push({a,cloth:sleeve});
  egg(a.hand,SKIN,0,.041,0,.058,.081,.041);for(let i=0;i<4;i++){const x=(i-1.5)*.026,len=[.073,.082,.077,.066][i];egg(a.hand,SKIN,x,.092+len*.25,.005,.013,len*.53,.017)}
  egg(a.hand,SKIN,-a.s*.049,.064,.014,.018,.041,.021).rotation.z=a.s*.39;
- lathe(a.fore,KNIT,[[.88,.071],[.94,.067]],1);
+ // Cuff is built into the independent, lined animated sleeve.
  }
- for(const l of legs){const trouser=flexibleLimb(root,'Author tailored black trousers '+l.s,PANTS,[.144,.165,.142,.125,.097]);animated.push({l,cloth:trouser});
+ for(const l of legs){const trouser=flexibleLimb(root,'Author tailored black trousers '+l.s,PANTS,[.168,.184,.162,.145,.116]);animated.push({l,cloth:trouser});
  egg(l.shoe,LEATHER,0,.013,.09,.129,.086,.238);egg(l.shoe,SOLE,0,-.065,.09,.133,.026,.24);
- egg(l.shoe,LEATHER,0,.041,.183,.114,.065,.125);for(let j=0;j<3;j++)tube(l.shoe,0x383438,[[-.055,.083,.060+j*.038],[0,.090,.066+j*.038],[.055,.083,.060+j*.038]],.003);
+ egg(l.shoe,LEATHER,0,.041,.183,.114,.065,.125);tube(l.shoe,0x373538,[[-.110,.030,.08],[-.095,.042,.20],[0,.041,.264],[.095,.042,.20],[.110,.030,.08]],.002);for(let j=0;j<3;j++)tube(l.shoe,0x383438,[[-.055,.083,.060+j*.038],[0,.090,.066+j*.038],[.055,.083,.060+j*.038]],.003);
  }
- const prior=root.userData.orchidDispose;root.userData.orchidDispose=()=>{animated.forEach(x=>x.cloth.g.dispose());prior?.()};
- root.userData.caiyisuSync=()=>{for(const {a,l,cloth} of animated){if(a){const shoulder=V(a.s*.245,.765,0).applyQuaternion(body.quaternion).add(body.position),blend=a.sleeve.position.clone().lerp(shoulder,.33);cloth.update([shoulder,blend,a.fore.position,a.hand.position])}else{const hip=V(l.s*.166,.035,0).applyQuaternion(body.quaternion).add(body.position);cloth.update([hip,l.thigh.position,l.calf.position,l.shoe.position])}}};
+ const prior=root.userData.orchidDispose;root.userData.orchidDispose=()=>{animated.forEach(x=>x.cloth.dispose());prior?.()};
+ root.userData.caiyisuSync=()=>{for(const {a,l,cloth} of animated){if(a){const shoulder=V(a.s*.282,.765,0).applyQuaternion(body.quaternion).add(body.position),blend=a.sleeve.position.clone().lerp(shoulder,.33);cloth.update([shoulder,blend,a.fore.position,a.hand.position])}else{const hip=V(l.s*.166,.035,0).applyQuaternion(body.quaternion).add(body.position);cloth.update([hip,l.thigh.position,l.calf.position,l.shoe.position])}}};
  root.userData.orchidOutfit='author';root.userData.caiyisuSync();root.userData.orchidTriangleCount=()=>countAuthorTriangles(root);root.userData.orchidTriangleTarget=200000;
 }
