@@ -1,4 +1,4 @@
-import {roster as sharedRoster,getSelected,setSelected} from './character-registry.js?v=1';
+import {roster as sharedRoster,getSelected,setSelected} from './character-registry.js?v=refined-all-1';
 import * as T from 'three';
 import {mountAtlas} from './engine/tokyo-atlas.js?v=140';
 import {tokyoField} from './engine/tokyo-field.js?v=140';
@@ -14,7 +14,7 @@ import {createOcean} from './engine/ocean.js?v=162';
 import {createNature} from './engine/nature.js?v=169';
 import {createUrban,roadWidth,buildingHeight} from './engine/urban.js?v=8';
 import {createClubModels} from './engine/clubs.js?v=142';
-import {createDanceFighter} from './kendo-dance-fighters.js?v=20261218';
+import {createDanceFighter} from './kendo-dance-fighters.js?v=refined-all-1';
 import {buildRidge,createGolferRig} from './engine/model-detail.js?v=135';
 import {arcPoint,arcPower,timingResult,scoreRelative,addressCamera,MAX_POWER} from './engine/broadcast.js?v=124';
 import {contours} from './engine/glass-hud.js?v=20261218-meter2';

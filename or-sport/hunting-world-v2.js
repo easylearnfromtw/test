@@ -1,4 +1,5 @@
-import {opponents,getSelected,portrait} from './character-registry.js';
+import {opponents,getSelected,portrait,roster} from './character-registry.js?v=8';
+import {createDanceAvatar} from '../ball/dance-avatars.js?v=refined-all-1';
 import * as T from 'three';
 import {createGunViewmodel} from './hunting-gun-viewmodel-v3.js?v=3';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
@@ -716,12 +717,28 @@ function beginRace(){
 let raceSignature='';
 function renderRace(){
  if(!rivals.length)return;
- const rows=[{name:'你',id:getSelected(),silver},...rivals].sort((a,b)=>b.silver-a.silver);
+ const rows=[{name:(roster.find(c=>c.id===getSelected())?.name||'你')+' · 你',id:getSelected(),silver},...rivals].sort((a,b)=>b.silver-a.silver);
  const sig=rows.map(r=>r.id+':'+r.name+':'+r.silver).join('|');if(sig===raceSignature)return;raceSignature=sig;
  raceBoard.replaceChildren(...rows.map((r,i)=>{const el=document.createElement('div');el.className='racePerson';const img=document.createElement('img');img.src=portrait(r.id);img.className='racePortrait';img.onerror=()=>{img.style.visibility='hidden'};const rank=document.createElement('span');rank.className='raceRank';rank.textContent=i+1;const name=document.createElement('span');name.className='raceName';name.textContent=r.name;const money=document.createElement('span');money.className='raceSilver';money.textContent='銀 '+r.silver;el.append(img,rank,name,money);return el}));
 }
 function updateRace(){for(const r of rivals){if(clock>=r.next){const rules=Object.values(lootRules);const v=rules[Math.floor(Math.random()*rules.length)];r.silver+=v[0]+Math.floor(Math.random()*(v[1]-v[0]+1));r.next=clock+(8+Math.random()*15)/r.pace}}}
 const matchButton=$('start');matchButton.textContent='匹配 · AI 競賽';
+// First-person weapon hands remain unchanged. The lobby uses the same 3D character,
+// rendered once into a small portrait to avoid another live render loop.
+if(!previewEnabled){
+ const id=getSelected(),card=document.createElement('div'),img=document.createElement('img'),label=document.createElement('small');
+ card.style.cssText='display:flex;align-items:center;justify-content:center;gap:8px;margin:4px auto';
+ img.style.cssText='width:56px;height:70px;object-fit:contain;border-radius:8px';img.src=portrait(id);
+ label.textContent='角色 · '+(roster.find(c=>c.id===id)?.name||id);card.append(img,label);
+ $('description').before(card);
+ try{
+  const r=new T.WebGLRenderer({alpha:true,antialias:true,powerPreference:'low-power'});r.setSize(128,160);r.outputColorSpace=T.SRGBColorSpace;
+  const sc=new T.Scene(),cam=new T.PerspectiveCamera(35,.8,.05,20);cam.position.set(.25,1.1,3.6);cam.lookAt(0,.92,0);
+  sc.add(new T.HemisphereLight(0xfff5e6,0x738395,2.5));
+  const key=new T.DirectionalLight(0xffffff,2);key.position.set(2,4,4);sc.add(key);
+  const a=createDanceAvatar(id);sc.add(a.visual);r.render(sc,cam);img.src=r.domElement.toDataURL('image/png');a.dispose();r.dispose();r.forceContextLoss();
+ }catch(e){console.warn('Hunting character preview uses portrait fallback',e)}
+}
 function hud(){timerReadout.textContent='時間 '+Math.ceil(timeLeft)+' 秒';ammoReadout.textContent='彈藥 '+ammo+' / '+reserve; $('stats').textContent='SCORE '+score+'  ·  '+Math.ceil(timeLeft)+'s  ·  銀 '+silver+'  ·  彈 '+ammo+' / '+reserve;$('prompt').textContent=clock<lootUntil?lootNotice:reloadAge?'裝填中':ammo+reserve===0?'彈藥耗盡 · 尋找掉落物':hitFlash>0?'目標命中 · +分':'拖曳視角 · 自由探索';zone.textContent=player.z>150?'MALDIVES / 環礁海岸':player.x>90?'ALPS / 冰雪山谷':'CENTRAL RANGE / 中央山脈';cross.classList.toggle('hit',hitFlash>0);buttons.aim.classList.toggle('active',aim);buttons.aim.setAttribute('aria-pressed',String(aim));buttons.weaponToggle.querySelector('span').textContent=weapon==='gun'?'狙擊槍':'手槍';buttons.weaponToggle.setAttribute('aria-label',weapon==='gun'?'切換狙擊槍':'切換手槍');buttons.reload.style.setProperty('--load',reloadAge?((1-reloadAge/reloadDuration)*100)+'%':'0%');buttons.reload.querySelector('span').textContent=reloadAge?'裝填中':'裝填';buttons.weaponToggle.classList.toggle('active',weapon==='sniper');drawMap();renderRace()}
 function pause(){if(!playing)return;playing=false;paused=true;choosePanel.hidden=true;clearInput();$('title').textContent='暫停';$('description').textContent=help;$('start').textContent='繼續';$('overlay').hidden=false}
 $('pause').onclick=pause;addEventListener('blur',pause);

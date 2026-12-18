@@ -1,9 +1,11 @@
 import * as T from 'three';
+import {garmentShell,garmentPatch} from './garment-mesh.js?v=1';
+import * as K from './refined-kit.js?v=3';
 // 張家豪 / Zhang Jiahao — three-dimensional micro-Q athlete on shared OR SPORT pose skeleton.
 // Receding? No: dense straight dark fringe, pale blue oversized hood, opaque fitted mask,
 // relaxed drop-shoulder sweatshirt, cargo trousers, white sneakers.
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z);
-const SKIN=0xd7ae98,SKIN_SHADOW=0xb38c7d,HOOD=0x202023,HOODLIGHT=0x303034,HOODDARK=0x131315,HAIR=0x211c1d,HAIRLIGHT=0x383034,MASK=0x111317,PANTS=0x1c1c1e,SEAM=0x393b3d,SHOES=0x242427,SOLE=0xcbd0d1;
+const SKIN=0xd8ac95,SKIN_SHADOW=0xb38c7d,HOOD=0x202023,HOODLIGHT=0x303034,HOODDARK=0x131315,HAIR=0x211c1d,HAIRLIGHT=0x383034,MASK=0x111317,PANTS=0x1c1c1e,SEAM=0x393b3d,SHOES=0x242427,SOLE=0xcbd0d1;
 const baseSphere=new T.SphereGeometry(1,40,30),mats=new Map(),geoCache=new Map();
 function material(c){if(!mats.has(c))mats.set(c,new T.MeshStandardMaterial({color:c,roughness:.85,side:T.DoubleSide}));return mats.get(c)}
 function geometry(k,build){if(!geoCache.has(k))geoCache.set(k,build());return geoCache.get(k)}
@@ -13,91 +15,63 @@ function tube(parent,c,pts,r=.004){return mesh(parent,geometry('t'+JSON.stringif
 function lathe(parent,c,rings,zScale=1){const m=mesh(parent,geometry('l'+JSON.stringify(rings),()=>new T.LatheGeometry(rings.map(([y,r])=>new T.Vector2(r,y)),48)),c);m.scale.z=zScale;return m}
 function panel(parent,c,pts,z){const g=geometry('p'+JSON.stringify(pts),()=>{const path=new T.Shape();path.moveTo(...pts[0]);for(const q of pts.slice(1))path.lineTo(...q);path.closePath();return new T.ShapeGeometry(path)});const m=mesh(parent,g,c);m.position.z=z;return m}
 function box(parent,c,x,y,z,w,h,d){return mesh(parent,geometry('b'+[w,h,d],()=>new T.BoxGeometry(w,h,d)),c,x,y,z)}
-// A soft anatomical face rather than an oval painted with eyes.
-function facePoint(x,y,z){const low=Math.max(0,-y-.14),width=1+.115*low;const a=x*.265*width,b=y*.252-.027;let d=z*.216-.018;if(z>0)d+=z*(.016*Math.exp(-((x/.62)**2+((y+.35)/.40)**2))+.012*Math.exp(-((x/.47)**2+((y-.12)/.36)**2)));return V(a,b,d)}
+// V3 refined head (refined-kit.js): broad full face, small eyes behind thin metal frames,
+// short centre-parted hair under a deep black hood, black cloth mask with a white zigzag mark.
+const SPEC={W:.272,Hu:.268,Hd:.315,Df:.252,Db:.262,jaw:.06,jawStart:-.2,fat:.13,crown:0,backBulge:.010,
+ eyeX:.40,eyeY:.0,eyeSX:.17,eyeSY:.12,socket:.009,brow:.007,browY:.19,foreheadSlope:.02,
+ nose:.024,noseY:-.30,noseW:.10,noseTip:.016,alae:.012,noseRoot:.25,
+ mouthY:-.56,lip:.005,lipW:.19,smile:.2,muzzle:.010,chin:.006,chinY:-.86,
+ cheekbone:.005,cheek:.022,nlf:0,bags:.004,underJaw:.035,temple:.02};
+let built=null;
+const hairMask=d=>{if(d.z<-.2)return 1;const ax=Math.abs(d.x);return K.smooth(-.02,.06,d.y-(.50+.05*ax*ax)+.35*K.smooth(.6,.95,ax))};
 function face(head){
- const fg=geometry('zhangjiahao-face-v2-sculpt',()=>{const g=new T.SphereGeometry(1,72,48),p=g.attributes.position;for(let i=0;i<p.count;i++){const v=facePoint(p.getX(i),p.getY(i),p.getZ(i));p.setXYZ(i,v.x,v.y,v.z)}g.computeVertexNormals();return g});mesh(head,fg,SKIN);
- for(const s of [-1,1]){ell(head,SKIN,s*.259,-.025,-.008,.046,.074,.038);
- // Clear large lively brown eyes, flush with cranium rather than pop-out orbs.
- ell(head,0xf0e1d4,s*.101,.014,.201,.052,.017,.013);
- ell(head,0x47322a,s*.103,.014,.213,.018,.013,.007);ell(head,0x1c1b1b,s*.103,.014,.220,.011,.010,.004);
- ell(head,0xffffff,s*.091,.025,.225,.004,.004,.003);
- tube(head,0x805e55,[[s*.027,.038,.177],[s*.070,.046,.195],[s*.112,.038,.186],[s*.137,.017,.160]],.0045);
- tube(head,SKIN_SHADOW,[[s*.033,-.012,.192],[s*.076,-.022,.220],[s*.123,-.011,.194]],.003);
-  tube(head,0xe2bcaa,[[s*.040,-.016,.205],[s*.087,-.028,.217],[s*.149,-.015,.187]],.006);
-  tube(head,0xad806e,[[s*.042,.059,.205],[s*.101,.066,.228],[s*.156,.052,.198]],.003);
-  tube(head,0x71544b,[[s*.038,.090,.201],[s*.098,.104,.229],[s*.161,.080,.196]],.007);
-  tube(head,0xc39a89,[[s*.105,-.040,.196],[s*.149,-.058,.177],[s*.188,-.049,.145]],.003);
-  for(let n=0;n<5;n++){const px=s*(.067+.020*n);tube(head,0x44332f,[[px,.096,.212],[px+s*.007,.101,.211]],.0012)}
- }
- // Rounded nasal bridge and brow glabella remain visible above the mask.
- ell(head,SKIN,0,-.007,.206,.040,.061,.026);ell(head,SKIN,0,-.069,.228,.044,.021,.032);
- for(const t of [-1,1])ell(head,SKIN,t*.032,-.068,.205,.023,.013,.026);
- // The top of the mask follows the bridge of the nose, sides hug the cheeks.
- // Wide mask follows rounded cheeks; opaque black textile.
- const mk=geometry('zhangjiahao-mask-v1',()=>{const pts=[],ids=[],N=42,M=12;
- for(let j=0;j<=M;j++){let v=j/M;for(let i=0;i<=N;i++){let x=(i/N*2-1),w=.224*(1-.075*v),y=-.068-v*.168 + .019*Math.pow(Math.abs(x),1.5)-.018*(1-x*x)*(1-v),z=.240+.019*(1-x*x)-.018*v+.008*Math.cos(x*Math.PI);pts.push(x*w,y,z);if(i&&j){const k=j*(N+1)+i;ids.push(k,k-1,k-N-1,k-1,k-N-2,k-N-1)}}}
- const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pts,3));g.setIndex(ids);g.computeVertexNormals();return g});
- mesh(head,mk,MASK).name='Black embroidered face mask';
- // W + diagonal lightning insignia, precise strokes on top of the mask surface.
- // The original layout was only an approximate zigzag; this rebuilds the layered emblem.
- const insignia=[
- [[-.064,-.154,.273],[-.032,-.213,.271],[.005,-.167,.275],[.035,-.196,.269],[.076,-.140,.255]],
- [[-.047,-.135,.272],[.003,-.230,.274],[.063,-.155,.260]],
- [[-.088,-.184,.267],[-.027,-.168,.277]],
- [[.025,-.195,.270],[.090,-.172,.252]]
- ];
- for(let n=0;n<insignia.length;n++)tube(head,0xf7f6f4,insignia[n],n<2?.0067:.0048);
- // Mask seam and cheek folds are physical curves, not a pasted flat graphic.
- tube(head,0x28292d,[[-.220,-.090,.214],[-.108,-.093,.255],[0,-.105,.269],[.108,-.093,.255],[.220,-.090,.214]],.0028);
- tube(head,0x2a2c31,[[-.159,-.063,.146],[-.088,-.075,.202],[0,-.087,.217],[.089,-.075,.202],[.159,-.063,.146]],.004);
- // Metal-rim spectacles in front of both eyes.
- for(const side of [-1,1]){const x=side*.106,y=.028,z=.234;const frame=[[x-side*.091,y+.057,z],[x+side*.084,y+.057,z],[x+side*.091,y-.048,z],[x-side*.080,y-.050,z],[x-side*.091,y+.057,z]];tube(head,0x897965,frame,.006);tube(head,0x897965,[[side*.190,.069,.220],[side*.267,.055,.123],[side*.273,.014,-.016]],.004)}tube(head,0x897965,[[-.020,.067,.241],[0,.074,.246],[.020,.067,.241]],.005);
- for(const side of [-1,1]){ell(head,0xb8a58b,side*.021,.043,.244,.008,.009,.004);tube(head,0x51473d,[[side*.203,.061,.220],[side*.265,.039,.102],[side*.272,.022,-.029]],.003)}
- for(const s of [-1,1]){tube(head,0x22252a,[[s*.159,-.073,.147],[s*.19,-.104,.066],[s*.193,-.052,-.022]],.004);
- tube(head,0x36383b,[[s*.01,-.089,.222],[s*.008,-.152,.207],[s*.010,-.217,.190]],.0018)}
+ if(!built){const H=K.headShape(SPEC),P=K.painter(1536,768);
+  K.paintSkin(P,{skin:SKIN,seed:23,blush:.12,warm:0xd08470,pores:5});
+  K.paintHairline(P,{mask:d=>hairMask(d)*1.3,color:HAIR,alpha:.55,res:2,rows:[0,.7]});
+  K.paintEyeArea(P,{x:.40,y:0,alpha:.16,shadow:0x80503f});
+  K.paintBrows(P,{x0:.12,x1:.50,y:.20,arch:.022,th:.040,color:0x2a2222,alpha:.72,count:170,seed:6,tail:.6});
+  built={H,tex:K.skinTexture(P)};}
+ const {H,tex}=built;
+ K.headMesh(head,H,{texture:tex,name:'Zhang Jiahao sculpted head'});
+ K.addEyes(head,H,{r:.033,sx:1.30,open:.30,lower:-.40,corner:.86,tilt:.05,iris:0x34231d,irisR:.62,lid:0xc89a85,lash:0x1a1414,lashW:.0022,lashOuter:1.2,yaw:.35});
+ const ears=K.addEars(head,H,{y:-.07,z:-.10,h:.074,w:.046,t:.019,flare:.35,color:0xd3a18c});
+ // short, thinning centre-parted hair
+ K.hairCap(head,H,{mask:hairMask,base:-.002,thick:(d,m)=>.009*m,color:0x1d1a1b,color2:0x3a3335,groove:.0008,freq:80,flow:d=>Math.atan2(Math.abs(d.x)+.02,d.y),NU:160,NV:110,rough:.6,name:'Zhang Jiahao short hair'});
+ const b=new K.Batch();for(const s of [-1,1])for(let j=0;j<6;j++){const x=s*(.04+.06*j),p0=K.scalp(H,x*.6,.92,.38,.008),p1=K.scalp(H,x*1.2,.70,.70,.009),p2=K.scalp(H,x*1.5+s*.02,.50+.03*Math.sin(j*2),.82,.006);b.sweep([p0,p1,p2,p2.clone().add(V(s*.008,-.025,.003))],{w:.010,d:.003,color:j%2?0x1d1a1b:0x2a2426,taper:t=>1-.85*K.smooth(.5,1,t)})}
+ b.mesh(head,'Zhang Jiahao fringe strands',{rough:.6});
+ K.addGlasses(head,H,ears,{shape:'rect',sq:3.4,w:.060,h:.040,r:.0027,color:0x9d8f74,metal:.7,gap:.020,wrap:.8,lens:.08,dy:.006,taper:.12});
+ const mask=K.faceMask(head,H,{top:-.13,bottom:-.99,side:.80,lift:.007,color:0x111214,tent:.85});
+ // white zigzag mark on the mask (generic angular W)
+ const mk=new K.Batch(),pt=(u,v)=>mask.point(u,v);
+ mk.sweep([pt(-.36,.34),pt(-.19,.66),pt(0,.40),pt(.19,.66),pt(.36,.34)].map(q=>q.clone()),{w:.0052,d:.0016,color:0xf4f3f0,sides:6,outward:()=>V(0,0,1)});
+ mk.sweep([pt(-.30,.58),pt(.30,.46)],{w:.0040,d:.0014,color:0xf4f3f0,sides:6,outward:()=>V(0,0,1)});
+ mk.mesh(head,'Mask zigzag mark',{rough:.7});
+ return {H,ears};
 }
 // Hood frame and mesh genuinely wrap around hair/face, with visible inner lip and fabric depth.
-function hood(head){
- const g=geometry('zhangjiahao-hood-v1',()=>{const pos=[],ix=[],N=64,M=36;
- for(let j=0;j<=M;j++){const v=j/M;for(let i=0;i<=N;i++){let a=i/N*Math.PI*2;
- const x=Math.sin(a)*(.240+.016*Math.sin(Math.PI*v)),y=.015+Math.cos(a)*(.278+.016*Math.sin(Math.PI*v));
- // The front opening is at z positive; hood continues rearward as deep cap.
- const z=.020-.230*v+.017*Math.sin(a*3+v*2)*v;
- pos.push(x,y,z);if(j&&i){const k=j*(N+1)+i;ix.push(k,k-1,k-N-1,k-1,k-N-2,k-N-1)}}}
- const gr=new T.BufferGeometry();gr.setAttribute('position',new T.Float32BufferAttribute(pos,3));gr.setIndex(ix);gr.computeVertexNormals();return gr});
- mesh(head,g,HOOD).name='Soft hood outer shell';
- const rim=[];for(let j=0;j<=48;j++){const a=j/48*Math.PI*2;rim.push([Math.sin(a)*.244,.019+Math.cos(a)*.280,.040])}
- tube(head,HOODLIGHT,rim,.018);tube(head,HOODDARK,rim.map(([x,y,z])=>[x*.92,.019+(y-.019)*.94,z-.009]),.005);
- // Back of hood with an integrated crown, not a separate box.
- ell(head,HOOD,0,.045,-.182,.240,.285,.177);
- // Under hood: forehead-covering straight bangs, uniformly cut with dark individual fringe.
- ell(head,HAIR,0,.137,-.009,.186,.130,.171);
- const hairCap=ell(head,HAIR,0,.172,.028,.212,.110,.168);
- for(let i=0;i<43;i++){const x=(i-21)*.0092,mid=Math.max(0,1-Math.pow(Math.abs(x)/.21,1.3));const strand=ell(head,i%6===0?HAIRLIGHT:HAIR,x,.080+.022*Math.sin(i*.71),.204+.012*mid,.006,.047+.016*(i%4),.012);strand.rotation.z=(i-21)*.007;}
- for(let i=0;i<16;i++){const x=(i-7.5)*.020;const y=.041+.006*Math.cos(i*2.8);tube(head,i%4===0?HAIRLIGHT:HAIR,[[x,y,.188],[x+.003,y-.009,.190]],.0018)}
-}
-// Front and back sweatshirt pouch, dropped seam line and two hood strings.
-function sweatshirt(torso){lathe(torso,HOOD,[[-.24,.399],[-.17,.429],[.07,.471],[.29,.500],[.43,.491],[.60,.459],[.76,.407],[.83,.324],[.91,.184]],1.14);
- lathe(torso,HOODDARK,[[-.255,.390],[-.225,.419],[-.198,.423]],1.13);
- // Close-fitting central zipper with metallic pull and ribbed hood collar.
- tube(torso,0xb1b4ba,[[0,.843,.265],[0,.60,.434],[0,.315,.557],[0,-.218,.516]],.0036);
- box(torso,0xc3c4c5,.012,.363,.558,.023,.068,.016);
- for(const side of [-1,1])tube(torso,0x3d3e42,[[side*.025,.84,.276],[side*.026,.59,.436],[side*.026,.315,.552]],.0025);
- // Front kangaroo pocket gently follows the torso profile.
- const pocket=panel(torso,HOODLIGHT,[[-.265,.18],[.265,.18],[.249,-.105],[-.249,-.105]],.542);
- tube(torso,HOODDARK,[[-.265,.184,.544],[-.249,-.105,.544],[.249,-.105,.544],[.265,.184,.544]],.0045);
- for(const s of [-1,1]){tube(torso,SEAM,[[s*.265,.18,.545],[s*.169,.08,.553],[s*.149,-.07,.551]],.003);
- tube(torso,0xeaeaea,[[s*.068,.92,.174],[s*.077,.80,.318],[s*.078,.55,.450]],.006);
- ell(torso,0xe5e5e5,s*.078,.55,.452,.008,.015,.008);
- }
- // Small raised white chest insignia: a sharp layered W / angular lightning form.
- const print=[[[.116,.702,.412],[.145,.647,.428],[.172,.680,.420],[.190,.660,.411],[.225,.710,.379]],
- [[.128,.718,.416],[.174,.632,.429],[.210,.678,.400]]];
- for(const path of print)tube(torso,0xf5f5f3,path,.006);
- // Pouch pocket openings and fabric tension curves.
- for(const side of [-1,1]){tube(torso,0x4e4d50,[[side*.252,.122,.540],[side*.206,.067,.548],[side*.160,.015,.544]],.003);
- tube(torso,0x3d3c40,[[side*.353,.39,.364],[side*.390,.26,.317],[side*.374,.065,.295]],.003);}
+function hood(head,H){K.hood(head,H,{color:HOOD,inflate:.044,ox:.68,oy:.80,oyc:-.04,drop:.34,neckR:.24,shoulder:.10,rim:.017,rimColor:HOODLIGHT,peak:.006})}
+// Full-zip heavyweight hoodie on a heavy, rounded torso.
+function sweatshirt(torso){
+ const prof=[[-.27,.405,.405,0],[-.20,.428,.440,0],[-.05,.462,.500,0],[.12,.482,.512,0],[.30,.492,.492,0],[.48,.484,.448,0],[.64,.468,.400,0],[.75,.476,.360,0],[.83,.452,.302,0],[.89,.360,.235,0],[.94,.240,.185,0],[.97,.190,.170,0]];
+ const s=garmentShell(torso,'Zhang Jiahao heavyweight black hoodie',prof,(y,a)=>Math.abs(Math.sin(a))>.97&&y>.5?HOODLIGHT:HOOD,{thickness:.014,rows:60,cols:110,fold:.006});
+ garmentShell(torso,'Zhang Jiahao ribbed hem',[[-.30,.398,.398,0],[-.27,.410,.412,0],[-.235,.418,.425,0]],(y,a)=>Math.cos(a*80)>.3?0x1a1a1c:HOODDARK,{thickness:.012,rows:8,cols:120,fold:.001});
+ const P=(y,a,o=.004)=>s.point(y,a,o);
+ const b=new K.Batch();
+ // zipper: tape, teeth line and pull
+ const zy=Array.from({length:16},(_,i)=>-.26+i*.078);
+ b.sweep(zy.map(y=>P(y,0,.004)),{w:.009,d:.002,color:0x2a2a2d,outward:()=>V(0,0,1),sides:6});
+ b.sweep(zy.map(y=>P(y,0,.007)),{w:.0028,color:0x9ea1a8,sides:6});
+ const pull=P(.30,0,.014);b.merge(new T.BoxGeometry(.016,.05,.008),0xb4b6bb,new T.Matrix4().makeTranslation(pull.x,pull.y,pull.z));
+ // drawstrings with aglets
+ for(const sgn of [-1,1]){const q=[P(.93,sgn*.30,.02),P(.82,sgn*.24,.012),P(.62,sgn*.20,.010),P(.46,sgn*.19,.010)];b.sweep(q,{w:.0055,color:0xeaeaea,sides:8});const e=q[3];b.merge(new T.CylinderGeometry(.006,.006,.03,10),0xd8d8d8,new T.Matrix4().makeTranslation(e.x,e.y-.015,e.z))}
+ // small white chest mark (generic angular W)
+ b.sweep([P(.70,.26,.006),P(.64,.33,.006),P(.69,.40,.006),P(.64,.47,.006),P(.70,.54,.006)],{w:.0045,d:.0015,color:0xf2f2f0,sides:6,outward:p=>V(p.x,0,p.z).normalize()});
+ // stitch seams at the sides and raglan lines
+ for(const sgn of [-1,1]){b.sweep([P(-.22,sgn*1.57,.003),P(.2,sgn*1.57,.003),P(.6,sgn*1.55,.003)],{w:.0022,color:0x2c2c30,sides:5});b.sweep([P(.86,sgn*.55,.003),P(.70,sgn*1.0,.003),P(.56,sgn*1.40,.003)],{w:.0022,color:0x2c2c30,sides:5})}
+ b.mesh(torso,'Zhang Jiahao zipper, drawstrings and seams',{rough:.6});
+ // split kangaroo pocket (full-zip style), raised welts
+ for(const sgn of [-1,1]){K.surfacePatch(torso,(u,v,o)=>{const y=.20-.32*v,w=.70+.14*Math.min(1,v*2);return P(y,sgn*(.06+u*(w-.06)),.009+o)},{nu:14,nv:10,color:0x1b1b1e,thickness:.009,name:'Hoodie pocket'});
+  const w=new K.Batch();w.sweep([P(.20,sgn*.70,.016),P(.06,sgn*.80,.016),P(-.06,sgn*.86,.016)],{w:.004,color:0x2b2b2f,sides:6});w.mesh(torso,'Pocket welt')}
 }
 function sleeveOrPant(root,name,color,rads){const N=24,M=30,g=new T.BufferGeometry(),pos=new Float32Array((M+1)*(N+1)*3),idx=[];
  for(let j=0;j<M;j++)for(let i=0;i<N;i++){let k=j*(N+1)+i;idx.push(k,k+N+1,k+1,k+1,k+N+1,k+N+2)}g.setAttribute('position',new T.BufferAttribute(pos,3).setUsage(T.DynamicDrawUsage));g.setIndex(idx);
@@ -109,21 +83,21 @@ function sleeveOrPant(root,name,color,rads){const N=24,M=30,g=new T.BufferGeomet
 export function applyZhangjiahao(rig){const {root,body,torso,head,arms,legs,pony}=rig;
  for(const part of [torso,head,...arms.flatMap(a=>[a.sleeve,a.fore,a.hand]),...legs.flatMap(l=>[l.thigh,l.calf,l.shoe])])part.clear();
  if(pony)pony.visible=false;
- head.position.y=1.19;head.scale.set(1.10,1.06,1.08);
- face(head);hood(head);sweatshirt(torso);
+ head.position.y=1.19;head.scale.set(1,1,1);
+ const {H}=face(head);hood(head,H);sweatshirt(torso);K.pelvis(torso,PANTS,{w:1.32,d:1.35});
+ const neck=new T.LatheGeometry([[.70,.24],[.82,.22],[.95,.19],[1.06,.18],[1.12,.19]].map(([y,r])=>new T.Vector2(r,y)),40);K.addMesh(torso,neck,K.material(SKIN,{rough:.6}),'Neck');
  const dynamic=[];
- for(const a of arms){const sleeve=sleeveOrPant(root,'Heavyweight black fleece sleeve '+a.s,HOOD,[.193,.231,.209,.177,.124]);dynamic.push({a,cloth:sleeve});
+ for(const a of arms){const sleeve=sleeveOrPant(root,'Heavyweight black fleece sleeve '+a.s,HOOD,[.185,.218,.204,.175,.124]);dynamic.push({a,cloth:sleeve});
  const hand=ell(a.hand,SKIN,0,.041,0,.063,.088,.044);for(let j=0;j<4;j++){let x=(j-1.5)*.028;ell(a.hand,SKIN,x,.102+.009*(j%2),0,.015,.052,.02)}ell(a.hand,SKIN,-a.s*.059,.064,.011,.020,.045,.026).rotation.z=a.s*.42;
  lathe(a.fore,HOODDARK,[[.88,.098],[.95,.093]],1);
  }
- for(const l of legs){const pant=sleeveOrPant(root,'Loose black fleece joggers '+l.s,PANTS,[.227,.256,.239,.215,.165]);dynamic.push({l,cloth:pant});
+ for(const l of legs){const pant=sleeveOrPant(root,'Loose black fleece joggers '+l.s,PANTS,[.17,.256,.239,.215,.165]);dynamic.push({l,cloth:pant});
  // Big 3D cargo pockets on outer thighs follow the upper leg joints.
  // Soft loose folds at knees; no cargo pocket on the reference sweatpants.
  for(let j=0;j<3;j++)tube(l.thigh,SEAM,[[l.s*.080,.15+j*.055,.180],[l.s*.015,.142+j*.055,.190],[-l.s*.055,.152+j*.055,.170]],.0025);
- ell(l.shoe,SHOES,0,.016,.107,.154,.106,.253);ell(l.shoe,SOLE,0,-.060,.113,.167,.042,.260);ell(l.shoe,SHOES,0,.061,.207,.141,.064,.137);
- for(let j=0;j<4;j++)tube(l.shoe,0xd7dbdb,[[-.061,.102,.068+j*.035],[0,.110,.077+j*.035],[.061,.102,.068+j*.035]],.005);
+ K.shoe(l.shoe,{type:'sneaker',color:0x222225,sole:0xeeeeec,soleTop:0xf6f6f4,lace:0x2f2f33,accent:0x2a2a2e,len:.53,wid:.158,stitch:0x3a3a3e});
  }
  const prevDispose=root.userData.orchidDispose;root.userData.orchidDispose=()=>{dynamic.forEach(x=>x.cloth.g.dispose());prevDispose?.()};
- root.userData.caiyisuSync=()=>{for(const {a,l,cloth} of dynamic){if(a){const shoulder=V(a.s*.335,.763,0).applyQuaternion(body.quaternion).add(body.position),blend=a.sleeve.position.clone().lerp(shoulder,.32);cloth.update([shoulder,blend,a.fore.position,a.hand.position])}else{const hip=V(l.s*.198,.038,0).applyQuaternion(body.quaternion).add(body.position);cloth.update([hip,l.thigh.position,l.calf.position,l.shoe.position])}}};
+ root.userData.caiyisuSync=()=>{for(const {a,l,cloth} of dynamic){if(a){cloth.update(K.armPoints(a,body,{inX:.24,inY:.67,drop:.07,out:.02}))}else{const hip=V(l.s*.12,.07,0).applyQuaternion(body.quaternion).add(body.position);cloth.update([hip,l.thigh.position,l.calf.position,l.shoe.position])}}};
  root.userData.orchidOutfit='zhangjiahao';root.userData.caiyisuSync();
 }
