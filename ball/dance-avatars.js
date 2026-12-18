@@ -1744,8 +1744,19 @@ function poseBowling(r,b){
   const elbow=shoulder.clone().addScaledVector(upper.normalize(),.547),wrist=elbow.clone().addScaledVector(lower.normalize(),.518);aim(sleeve,shoulder,elbow);aim(fore,elbow,wrist);hand.position.copy(wrist);hand.quaternion.copy(fore.quaternion);
  }
 }
-export function createDanceAvatar(id){const wrapper=new T.Group(),r=makeRig(wrapper,0);const rig={...r,actorSide:0};const neutral={motionX:0,motionZ:0,act:0,jump:0};poseRig(r,neutral,0);
+// One model dispatcher for standard gameplay, custom sport poses and the character center.
+export function createSharedSportRig(scene,id){
+ const r=makeRig(scene,0),rig={...r,actorSide:0};
+ const neutral={motionX:0,motionZ:0,act:0,jump:0};poseRig(r,neutral,0);
+ 
  if(id==='author')applyAuthor(rig);else if(id==='nulijie')applyNulijie(rig);else if(id==='zhangjiahao')applyZhangjiahao(rig);else if(id==='caijiaming')applyCaijiaming(rig);else if(id==='zhangshufen')applyZhangshufen(rig);else if(id==='hanyueliang')applyHanyueliang(rig);else if(id==='caiyisu')applyCaiyisu(rig);else if(id==='milkfrog')milkfrog(rig,egg);else if(themes[id])milkfrog(rig,egg,{...themes[id],kind:id});else if(id==='banana')bananaCat(rig,egg);else if(id==='xuweini')xuWeiniSculpt(rig,egg);else if(id==='duduman')duduMan(rig,egg);else if(['ace','dailuwei','lebronbron'].includes(id))tailoredDancer(rig,egg,id);
+
+ r.root.userData.caiyisuSync?.(neutral,0);
+ r.root.updateMatrixWorld(true);
+ r.root.traverse(n=>{if(n.isMesh){n.castShadow=true;n.receiveShadow=true}});
+ return r;
+}
+export function createDanceAvatar(id){const wrapper=new T.Group(),r=createSharedSportRig(wrapper,id);const neutral={motionX:0,motionZ:0,act:0,jump:0};
  // Original models use custom per-matrix CPU skinning hooks. Evaluate once per rendered frame.
  const sculptUpdate=r.root.updateMatrixWorld;let dirty=true;
  r.root.updateMatrixWorld=function(force){if(dirty){dirty=false;return sculptUpdate.call(this,force)}return T.Object3D.prototype.updateMatrixWorld.call(this,force)};
