@@ -76,31 +76,104 @@ function face(head){const g=geo('author-premium-face-v4',()=>{const g=new T.Sphe
   if(y>-.190||y<-.308)continue;egg(head,i%4===0?HAIR_EDGE:STUBBLE,x,y,z,.0008,.0024,.0011)}
  for(const s of [-1,1])for(let j=0;j<26;j++){const x=s*(.121+j*.0037),y=-.171-(j%7)*.015;egg(head,STUBBLE,x,y,.153-(j%3)*.006,.0009,.0026,.001)}
 }
-function hairstyle(head){const cap=egg(head,HAIR,0,.197,-.060,.240,.145,.228);cap.rotation.z=-.07;
- // Multiple independently sculpted clumps extending down the ears, neck and nape.
- for(const s of [-1,1]){for(let j=0;j<26;j++){const a=j/25*Math.PI*1.4,offset=(j%5)*.011;
- const pts=[[s*(.110+.033*Math.sin(a)),.310-j*.004,-.005],[s*(.217+.014*Math.sin(a*2)),.115-j*.010,-.025-offset],[s*(.230+.023*Math.sin(a*3)),-.06-j*.006,-.038-offset],[s*(.188+.042*Math.sin(a*2.3)),-.265-(j%4)*.028,-.044-offset]];
- tube(head,j%6===0?HAIR_EDGE:HAIR,pts,.010+(j%3)*.004)}
+function hairstyle(head){
+ // Premium author hair: many tapered polygon ribbons, one draw call per material
+ // instead of the old handful of thick tubes. Off-center part, fine flyaways,
+ // Japanese-drama loose brow-hiding fringe, long textured layered back.
+ const cap=egg(head,HAIR,0,.211,-.080,.245,.153,.225);cap.rotation.z=-.08;
+ const scalp=egg(head,HAIR,0,.256,-.084,.220,.088,.190);
+ const ribbons=[],highlight=[];
+ function addRibbon(points,width=.021,bright=false){
+  const curve=new T.CatmullRomCurve3(points.map(q=>V(...q)));
+  const segments=16,verts=[],idx=[];
+  for(let j=0;j<=segments;j++){
+   const u=j/segments,p=curve.getPoint(u),dir=curve.getTangent(Math.max(.001,Math.min(.999,u)));
+   let across=new T.Vector3().crossVectors(dir,V(0,0,1));
+   if(across.lengthSq()<.01)across.set(1,0,0);
+   across.normalize();const arch=new T.Vector3().crossVectors(across,dir).normalize();
+   const w=width*(1-.89*Math.pow(u,1.5));
+   for(const k of [-1,0,1]){
+    const v=p.clone().addScaledVector(across,w*k).addScaledVector(arch,w*.17*(1-k*k));
+    verts.push(v.x,v.y,v.z);
+   }
+   if(j){const n=j*3;idx.push(n-3,n,n-2,n-2,n,n+1,n-2,n+1,n-1,n-1,n+1,n+2)}
+  }
+  (bright?highlight:ribbons).push({verts,idx});
  }
- for(let j=0;j<31;j++){const x=(j-15)*.015,y=.32-(j%5)*.011;
- const strand=tube(head,j%6===0?HAIR_EDGE:HAIR,[[x,y,-.055],[x+.055*Math.sin(j*.7),.202-(j%4)*.010,.097],[x+.03*Math.sin(j*.4),.087+(j%4)*.008,.207-(j%3)*.009]],.010+(j%4)*.002);}
- for(let j=0;j<23;j++){const x=(j-11)*.020; tube(head,j%7===0?HAIR_EDGE:HAIR,[[x,.296,-.182],[x+.02*Math.sin(j),.082,-.231],[x+.038*Math.sin(j*.5),-.188-(j%4)*.030,-.194]],.013)}
- // Central off-centre part, loose flyaway strands.
- for(let j=0;j<12;j++){const s=j%2?1:-1;const x=s*(.022+j*.014);
- tube(head,HAIR_EDGE,[[x,.333,.020],[x+s*.024,.300,.119],[x+s*.059,.225,.157]],.0022)}
+ // Long contour layers over temple and neck, curling outward at ends.
+ for(const side of [-1,1])for(let j=0;j<38;j++){
+  const u=j/37,wiggle=Math.sin(j*1.79);
+  addRibbon([
+   [side*(.05+.17*u),.33-.075*u,-.08],
+   [side*(.18+.040*u),.17-.070*u,.035-.038*u],
+   [side*(.230+.030*Math.sin(j*.37)),.020-.065*u,-.035-.030*u],
+   [side*(.232+.028*Math.sin(j*.52)),-.156-.085*u,-.084],
+   [side*(.190+.060*wiggle),-.260-(j%5)*.025,-.115-(j%7)*.013]
+  ],.011+(j%4)*.003,j%7===0);
+ }
+ // Front wispy fringe. Blends the primary design sheet with cinematic second reference.
+ // Some thin locks intentionally fall across one eye, but preserve a readable face.
+ for(let j=0;j<47;j++){
+  const u=j/46,x=(u-.5)*.40,side=x>=0?1:-1;
+  const faceFall=j%7===0||j%11===0;
+  const tipY=faceFall?-.065-(j%4)*.026:.075+(j%5)*.011;
+  const tipX=x+(Math.sin(j*1.7)*.035)+(faceFall?-.031:.022)*side;
+  addRibbon([
+   [x*.54,.336,-.04],
+   [x*.83,.268,.092],
+   [x+.016*Math.sin(j*.6),.179,.184],
+   [tipX,tipY,faceFall?.232:.205]
+  ],.008+(j%4)*.003,j%8===0);
+ }
+ // Back hair waterfall: staggered lengths and separated pointed ends.
+ for(let j=0;j<64;j++){
+  const u=j/63,x=(u-.5)*.40;
+  addRibbon([
+   [x*.78,.320,-.180],[x,.125,-.244],
+   [x+.020*Math.sin(j*.41),-.075,-.268],
+   [x+.044*Math.sin(j*.72),-.230-(j%4)*.015,-.235],
+   [x+.066*Math.sin(j*.87),-.335-(j%7)*.018,-.212]
+  ],.010+(j%5)*.002,j%9===0);
+ }
+ function batch(items,color,name){
+  const position=[],indices=[];for(const item of items){const o=position.length/3;position.push(...item.verts);for(const i of item.idx)indices.push(o+i)}
+  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(position,3));g.setIndex(indices);g.computeVertexNormals();
+  const m=new T.Mesh(g,new T.MeshStandardMaterial({color,roughness:.47,metalness:0,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:1}));
+  m.name=name;m.castShadow=true;head.add(m);
+ }
+ batch(ribbons,HAIR,'AUTHOR premium groom 225 polygon hair ribbons');
+ batch(highlight,HAIR_EDGE,'AUTHOR subtle hair highlight ribbons');
+ // A few short anti-uniform flyaways, less mechanical symmetry.
+ for(let i=0;i<13;i++){
+  const side=i%2?1:-1,x=side*(.08+i*.010);
+  tube(head,i%3===0?HAIR_EDGE:HAIR,[
+   [x,.295,.046],[x+side*.038,.258,.116],
+   [x+side*.065,.158,.151]
+  ],.0018);
+ }
 }
 function suit(torso){lathe(torso,KNIT,[[.62,.275],[.79,.236],[.94,.112]],.89);
- lathe(torso,JACKET,[[-.22,.286],[-.16,.307],[.18,.304],[.48,.311],[.70,.339],[.77,.348],[.82,.309],[.89,.177],[.93,.121]],.82);
+ lathe(torso,JACKET,[[-.22,.284],[-.16,.302],[.18,.304],[.48,.314],[.70,.335],[.77,.347],[.82,.305],[.89,.174],[.93,.120]],.84);
+ // Additional slightly raised seams, shoulder roll and tailored darting;
+ // no exaggerated puffy shoulders.
+ for(const sign of [-1,1]){
+   tube(torso,0x3c3c40,[[sign*.183,.832,.219],[sign*.290,.794,.203],
+    [sign*.337,.722,.156]],.0035);
+   tube(torso,0x404044,[[sign*.165,.495,.267],[sign*.141,.28,.265],
+    [sign*.156,.08,.256]],.002);
+ }
  // Jacket front, lapels, centre shirt and distinct lowered collar.
- panel(torso,KNIT,[[-.106,.92],[.106,.92],[.085,.28],[-.086,.28]],.265);
+ panel(torso,KNIT,[[-.117,.92],[.117,.92],[.101,.28],[-.101,.28]],.271);
  for(const s of [-1,1]){panel(torso,EDGE,[[s*.095,.89],[s*.278,.785],[s*.164,.627],[s*.098,.708],[s*.030,.35],[s*.115,.815]],.284);
- tube(torso,0x424044,[[s*.285,.770,.267],[s*.188,.653,.293],[s*.104,.710,.285]],.004);
+ tube(torso,0x424044,[[s*.285,.770,.267],[s*.188,.653,.293],[s*.104,.710,.285]],.0035);
+ tube(torso,0x18181a,[[s*.119,.804,.284],[s*.195,.685,.296],
+   [s*.148,.592,.286]],.0020);
  tube(torso,0x39383c,[[s*.028,.326,.268],[s*.099,.04,.262],[s*.096,-.19,.230]],.003);
  tube(torso,0x1e1d20,[[s*.24,.33,.249],[s*.26,.30,.250],[s*.26,.28,.250]],.002);
  }
  // Black crew-neck knitted sweater and fabric ribs.
  tube(torso,0x292629,[[-.110,.923,.179],[0,.910,.218],[.110,.923,.179]],.009);
- for(let j=0;j<22;j++){const x=(j-10.5)*.008;tube(torso,0x252426,[[x,.875,.244],[x,.650,.258]],.00065)}
+ for(let j=0;j<24;j++){const x=(j-11.5)*.008;tube(torso,0x252426,[[x,.875,.244],[x,.650,.258]],.00045)}
  for(let i=0;i<2;i++)egg(torso,0x151417,.031,.23-i*.15,.272,.012,.012,.005);
 }
 function flexibleLimb(root,name,color,rs){const N=22,M=26,p=new Float32Array((M+1)*(N+1)*3),ix=[],g=new T.BufferGeometry();for(let j=0;j<M;j++)for(let i=0;i<N;i++){const k=j*(N+1)+i;ix.push(k,k+N+1,k+1,k+1,k+N+1,k+N+2)}g.setAttribute('position',new T.BufferAttribute(p,3).setUsage(T.DynamicDrawUsage));g.setIndex(ix);const m=mesh(root,g,color);m.name=name;m.frustumCulled=false;return{g,update(points){const path=new T.CatmullRomCurve3(points,false,'centripetal'),a=g.attributes.position;for(let j=0;j<=M;j++){let u=j/M,q=path.getPoint(u),axis=path.getTangent(Math.max(.001,Math.min(.999,u)));let n=V(0,0,1).addScaledVector(axis,-axis.z);if(n.lengthSq()<.001)n=V(1,0,0).addScaledVector(axis,-axis.x);n.normalize();const bin=new T.Vector3().crossVectors(axis,n).normalize(),i=Math.min(rs.length-2,Math.floor(u*(rs.length-1))),f=u*(rs.length-1)-i,r=T.MathUtils.lerp(rs[i],rs[i+1],f);for(let k=0;k<=N;k++){const t=k/N*Math.PI*2,b=1+.010*Math.sin(t*4+u*20);const v=q.clone().addScaledVector(n,r*b*.90*Math.cos(t)).addScaledVector(bin,r*b*Math.sin(t));a.setXYZ(j*(N+1)+k,v.x,v.y,v.z)}}a.needsUpdate=true;g.computeVertexNormals()}}}
