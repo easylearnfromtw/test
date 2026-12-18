@@ -1,4 +1,4 @@
-import {applyPedestrian,FAMILY} from '../or-sport/pedestrian-family-model.js?v=1';
+import {applyPedestrian,FAMILY} from '../or-sport/pedestrian-family-model.js?v=2';
 import {applyAuthor} from '../or-sport/author-model.js?v=14';
 import {applyNulijie} from '../or-sport/nulijie-model.js?v=12';
 import {applyZhangjiahao} from '../or-sport/zhangjiahao-model.js?v=5';
