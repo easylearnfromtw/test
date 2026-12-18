@@ -39,22 +39,102 @@ const water=new T.Mesh(wg,new T.ShaderMaterial({uniforms:{time:{value:0},sun:{va
 const trunks=[],treePos={pine:[],palm:[],'common-tree':[]};for(let i=0;i<(mobile?950:1450);i++){const x=(rand()-.5)*SIZE*.93,z=(rand()-.5)*SIZE*.93,y=ground(x,z),w=weights(x,z);if(y<1.1||y>63||Math.hypot(x,z-spawnZ)<10||Math.abs(ground(x+2,z)-y)>2.5||Math.abs(ground(x,z+2)-y)>2.5)continue;const type=w.south>.72?'palm':w.north>.5||w.east>.62?'pine':'common-tree';const h=type==='palm'?5+rand()*5:4+rand()*8;treePos[type].push({x,y,z,h,a:rand()*6.28});trunks.push({x,z,r:.45})}
 function fallbackTrees(type,points){const palm=type==='palm',g=new T.Group(),trunk=new T.InstancedMesh(new T.CylinderGeometry(.13,.27,1,7),M(0x78614a),points.length),leaves=new T.InstancedMesh(palm?new T.SphereGeometry(1,7,5):new T.ConeGeometry(1,1,8),M(palm?0x40854b:0x2f5d39),points.length),o=new T.Object3D();points.forEach((q,i)=>{o.position.set(q.x,q.y+q.h*.35,q.z);o.scale.set(1,q.h*.7,1);o.updateMatrix();trunk.setMatrixAt(i,o.matrix);o.position.y=q.y+q.h*.78;o.scale.set(q.h*.24,q.h*(palm?.21:.58),q.h*.24);o.updateMatrix();leaves.setMatrixAt(i,o.matrix)});g.add(trunk,leaves);stage.add(g);return g}
 for(const [type,points] of Object.entries(treePos)){if(!points.length)continue;const fallback=fallbackTrees(type,points);loader.load('./assets/vegetation/'+type+'.glb',g=>{const root=g.scene;root.updateMatrixWorld(true);const b=new T.Box3().setFromObject(root),size=b.getSize(V()),center=b.getCenter(V());if(size.y<.01)return;const group=new T.Group(),o=new T.Object3D(),base=new T.Matrix4();root.traverse(m=>{if(!m.isMesh)return;const inst=new T.InstancedMesh(m.geometry,m.material,points.length);points.forEach((q,i)=>{const k=q.h/size.y;o.position.set(q.x,q.y,q.z);o.rotation.set(0,q.a,0);o.scale.setScalar(k);o.updateMatrix();base.makeTranslation(-center.x,-b.min.y,-center.z);inst.setMatrixAt(i,o.matrix.clone().multiply(base).multiply(m.matrixWorld))});group.add(inst)});stage.add(group);fallback.visible=false},undefined,()=>{})}
-// Stylized reserve animals with animated limbs. No gore or injury rendering.
-const animals=[],fur=M(0xa87a4c),belly=M(0xd1b488),hoof=M(0x3b322c),antler=M(0xb7a17d);
-function ell(parent,x,y,z,sx,sy,sz,mat){const m=new T.Mesh(new T.SphereGeometry(1,16,10),mat);m.position.set(x,y,z);m.scale.set(sx,sy,sz);parent.add(m);return m}
-function limb(parent,x,y,z,r,len,mat){const g=new T.Group();g.position.set(x,y,z);const m=new T.Mesh(new T.CylinderGeometry(r*.75,r,len,7),mat);m.position.y=-len/2;g.add(m);parent.add(g);return g}
-function animal(x,z,i){const g=new T.Group();stage.add(g);ell(g,0,1.0,0,.32,.37,.79,fur);ell(g,0,1.0,.55,.29,.37,.32,belly);ell(g,0,1.37,-.55,.22,.49,.23,fur).rotation.x=-.28;ell(g,0,1.68,-.77,.20,.20,.32,fur);ell(g,0,1.61,-1,.13,.1,.11,hoof);for(const side of [-1,1]){ell(g,side*.19,1.83,-.67,.12,.20,.07,fur).rotation.z=-side*.7;ell(g,side*.17,1.73,-.88,.045,.045,.045,hoof);if(i%3===0){const l=limb(g,side*.12,1.93,-.7,.025,.37,antler);l.rotation.z=side*.5;l.rotation.x=Math.PI;const q=limb(l,0,-.18,0,.02,.2,antler);q.rotation.z=side*.8}}const legs=[];for(const sx of [-1,1])for(const sz of [-1,1]){const l=limb(g,sx*.23,.87,sz*.47,.071,.70,fur);ell(l,0,-.69,0,.075,.075,.12,hoof);legs.push(l)}const invisible=new T.MeshBasicMaterial({visible:false,depthWrite:false});
-const target=new T.Mesh(new T.BoxGeometry(.85,1.6,1.85),invisible);target.position.y=.91;g.add(target);
-// Anatomically separate head collider, not a guessed ray height on the torso.
-const headTarget=new T.Mesh(new T.SphereGeometry(.245,12,10),invisible);headTarget.position.set(0,1.70,-.78);g.add(headTarget);
-const healthGroup=new T.Group();healthGroup.position.set(0,2.37,0);g.add(healthGroup);
-const hbBack=new T.Mesh(new T.PlaneGeometry(.95,.13),new T.MeshBasicMaterial({color:0x152b31,transparent:true,opacity:.76,depthTest:false,depthWrite:false,side:T.DoubleSide}));
-const hbFill=new T.Mesh(new T.PlaneGeometry(.89,.085),new T.MeshBasicMaterial({color:0x58e29d,depthTest:false,depthWrite:false,side:T.DoubleSide}));
-hbBack.renderOrder=19;hbFill.renderOrder=20;hbFill.position.z=.004;healthGroup.add(hbBack,hbFill);healthGroup.visible=false;
-const origin=V(x,0,z),heading=rand()*Math.PI*2;
-g.position.set(x,ground(x,z),z);
-animals.push({g,legs,target,headTarget,healthGroup,hbFill,x,z,origin,i,phase:rand()*6.28,hp:100,maxHp:100,hit:0,respawn:0,fleeUntil:0,fleeHeading:heading,fleeTurn:0,heading,healthUntil:0})}
-for(let i=0;i<26;i++){const z=i<8?-12-(i%4)*12:(rand()-.5)*500,x=i<8?(i-3.5)*5:(rand()-.5)*500;if(ground(x,z)>1)animal(x,z,i)}
+// Wildlife factory: meshes reuse the original deer primitives; no third-party assets.
+const animals=[],speciesNames={deer:'鹿',bird:'鳥',swallow:'燕子',boar:'野豬',chicken:'雞',cow:'牛',sheep:'羊'};
+const geom=new T.SphereGeometry(1,14,10),legGeom=new T.CylinderGeometry(.8,1,1,7);
+const mat={deer:[M(0xa87a4c),M(0xd1b488),M(0x3b322c)],boar:[M(0x514034),M(0x765744),M(0xe2d2ac)],cow:[M(0xe6dfcc),M(0x51483f),M(0xc9bcb0)],sheep:[M(0xe5d9ba),M(0xf3eadd),M(0x47403b)],chicken:[M(0x987449),M(0xdac298),M(0xc13932)],bird:[M(0x49637a),M(0xb5c2bd),M(0xdab15d)],swallow:[M(0x243c48),M(0xe7e9e3),M(0x19262d)]};
+const invisible=new T.MeshBasicMaterial({visible:false,depthWrite:false});
+function ell(p,x,y,z,sx,sy,sz,m){const o=new T.Mesh(geom,m);o.position.set(x,y,z);o.scale.set(sx,sy,sz);p.add(o);return o}
+function limb(p,x,y,z,r,len,m){const g=new T.Group();g.position.set(x,y,z);p.add(g);const o=new T.Mesh(legGeom,m);o.position.y=-len/2;o.scale.set(r,len,r);g.add(o);return g}
+function animal(x,z,i,type='deer'){
+ const g=new T.Group(),legs=[],wings=[];stage.add(g);
+ const [fur,belly,detail]=mat[type],flying=type==='bird'||type==='swallow';
+ let head=[0,1.68,-.77,.23],body=[.85,1.6,1.85],barY=2.37,flightY=flying?(type==='swallow'?7+rand()*6:4+rand()*5):0;
+ if(type==='deer'){
+  ell(g,0,1,0,.33,.39,.79,fur);ell(g,0,1,.48,.28,.34,.29,belly);
+  ell(g,0,1.39,-.51,.22,.44,.23,fur).rotation.x=-.28;ell(g,0,1.7,-.79,.20,.21,.31,fur);
+  ell(g,0,1.63,-1,.13,.10,.12,detail);
+  for(const s of [-1,1]){
+   ell(g,s*.19,1.84,-.66,.12,.19,.07,fur).rotation.z=-s*.65;
+   ell(g,s*.17,1.73,-.91,.045,.045,.04,detail);
+   if(i%3===0){const ant=limb(g,s*.12,1.93,-.7,.030,.39,belly);ant.rotation.z=s*.5;ant.rotation.x=Math.PI;limb(ant,0,-.18,0,.022,.19,belly).rotation.z=s*.7}
+  }
+  for(const s of [-1,1])for(const k of [-1,1]){const l=limb(g,s*.23,.87,k*.47,.085,.70,fur);ell(l,0,-.69,0,.08,.08,.12,detail);legs.push(l)}
+ }else if(type==='boar'){
+  ell(g,0,.90,0,.51,.48,.79,fur);ell(g,0,.96,-.62,.37,.38,.37,fur);
+  ell(g,0,.85,-.96,.24,.18,.26,belly);ell(g,0,.84,-1.16,.24,.15,.13,detail);
+  for(const s of [-1,1]){
+   ell(g,s*.26,1.20,-.63,.13,.20,.12,fur).rotation.z=-s*.4;
+   ell(g,s*.23,.90,-1.03,.060,.10,.10,mat.cow[0]).rotation.z=s*.4;
+   ell(g,s*.25,1.02,-.90,.038,.04,.025,detail);
+  }
+  for(const s of [-1,1])for(const k of [-1,1])legs.push(limb(g,s*.35,.58,k*.51,.13,.42,fur));
+  head=[0,.96,-.76,.37];body=[1.12,1.15,1.78];barY=1.70;
+ }else if(type==='cow'){
+  ell(g,0,1.42,0,.68,.68,1.16,fur);
+  for(const q of [[-.41,1.64,-.24,.27,.31,.34],[.39,1.36,.48,.25,.30,.37],[-.23,1.76,.56,.32,.23,.30]])ell(g,...q,belly);
+  ell(g,0,1.7,-.93,.46,.45,.50,fur);ell(g,0,1.44,-1.32,.35,.23,.26,detail);
+  for(const s of [-1,1]){
+   ell(g,s*.40,1.95,-1.01,.28,.15,.14,fur);
+   const horn=limb(g,s*.28,2.06,-1.0,.11,.28,detail);horn.rotation.z=s*.6;horn.rotation.x=Math.PI;
+   ell(g,s*.24,1.76,-1.34,.045,.042,.04,belly);
+  }
+  for(const s of [-1,1])for(const k of [-1,1]){const l=limb(g,s*.47,1.04,k*.73,.16,.82,fur);ell(l,0,-.83,0,.16,.1,.19,belly);legs.push(l)}
+  limb(g,0,1.47,1.08,.06,.59,belly).rotation.x=-.5;
+  head=[0,1.69,-1.04,.49];body=[1.45,2.15,2.8];barY=2.76;
+ }else if(type==='sheep'){
+  ell(g,0,1.0,0,.47,.46,.73,fur);
+  for(let k=0;k<20;k++){const a=k*2.39996;ell(g,Math.cos(a)*.39,.80+(k%5)*.11,Math.sin(a)*.65,.20,.19,.22,belly)}
+  ell(g,0,1.19,-.68,.20,.24,.25,detail);ell(g,0,1.14,-.91,.17,.13,.20,fur);
+  for(const s of [-1,1])ell(g,s*.20,1.30,-.64,.16,.11,.12,detail);
+  for(const s of [-1,1])for(const k of [-1,1])legs.push(limb(g,s*.29,.66,k*.44,.10,.45,detail));
+  head=[0,1.20,-.72,.28];body=[1.16,1.48,1.87];barY=1.90;
+ }else if(type==='chicken'){
+  ell(g,0,.54,0,.27,.39,.36,fur);ell(g,0,.67,-.31,.18,.24,.20,belly);
+  ell(g,0,.89,-.43,.15,.17,.16,fur);ell(g,0,.85,-.65,.07,.04,.13,mat.chicken[2]);
+  for(const s of [-1,1]){ell(g,s*.13,.92,-.55,.024,.025,.025,detail);ell(g,s*.23,.54,.05,.09,.23,.22,belly).rotation.z=s*.27}
+  for(let k=0;k<3;k++)ell(g,0,1.06+k*.050,-.37+k*.045,.068,.10,.061,mat.chicken[2]);
+  ell(g,0,.66,.38,.12,.25,.17,fur).rotation.x=-.5;
+  for(const s of [-1,1]){const l=limb(g,s*.10,.26,0,.045,.23,detail);legs.push(l);for(const k of [-1,0,1])ell(l,k*.07,-.22,-.10,.030,.023,.12,detail)}
+  head=[0,.88,-.45,.18];body=[.63,1.1,1.01];barY=1.35;
+ }else{
+  const sw=type==='swallow',width=sw?.13:.21;
+  ell(g,0,0,0,width,sw?.12:.18,sw?.30:.38,fur);
+  ell(g,0,.04,-.27,sw?.10:.15,sw?.10:.14,sw?.14:.17,fur);
+  ell(g,0,.025,-.46,.05,.035,.10,detail);
+  for(const s of [-1,1]){
+   ell(g,s*.08,.10,-.35,.018,.021,.020,belly);
+   const pivot=new T.Group();pivot.position.set(s*width,.04,0);g.add(pivot);
+   ell(pivot,s*(sw?.35:.42),-.02,.045,sw?.43:.49,.045,sw?.15:.22,fur).rotation.z=-s*.15;
+   wings.push(pivot);
+   if(sw)ell(g,s*.09,-.02,.43,.052,.027,.30,fur).rotation.y=s*.33;
+  }
+  if(!sw)ell(g,0,-.03,.37,.14,.045,.22,belly);
+  head=[0,.04,-.29,sw?.13:.18];body=[sw?.35:.55,sw?.32:.48,sw?.84:1.0];barY=.64;
+ }
+ const target=new T.Mesh(new T.BoxGeometry(...body),invisible);
+ target.position.y=flying?0:body[1]/2;g.add(target);
+ const headTarget=new T.Mesh(new T.SphereGeometry(head[3],12,10),invisible);headTarget.position.set(...head.slice(0,3));g.add(headTarget);
+ const healthGroup=new T.Group();healthGroup.position.set(0,barY,0);g.add(healthGroup);
+ const hbBack=new T.Mesh(new T.PlaneGeometry(.95,.13),new T.MeshBasicMaterial({color:0x152b31,transparent:true,opacity:.76,depthTest:false,depthWrite:false,side:T.DoubleSide}));
+ const hbFill=new T.Mesh(new T.PlaneGeometry(.89,.085),new T.MeshBasicMaterial({color:0x58e29d,depthTest:false,depthWrite:false,side:T.DoubleSide}));
+ hbBack.renderOrder=19;hbFill.renderOrder=20;hbFill.position.z=.004;healthGroup.add(hbBack,hbFill);healthGroup.visible=false;
+ const origin=V(x,0,z),heading=rand()*Math.PI*2;
+ g.position.set(x,ground(x,z)+flightY,z);
+ animals.push({g,legs,target,headTarget,healthGroup,hbFill,x,z,origin,i,type,flying,flightY,wings,phase:rand()*6.28,hp:100,maxHp:100,hit:0,respawn:0,fleeUntil:0,fleeHeading:heading,fleeTurn:0,heading,healthUntil:0})
+}
+const wildlifeSpec=[{type:'deer',count:26,region:'central',groups:5},{type:'boar',count:18,region:'central',groups:4},{type:'cow',count:14,region:'central',groups:3},{type:'sheep',count:22,region:'alps',groups:4},{type:'chicken',count:20,region:'central',groups:4},{type:'bird',count:22,region:'central',groups:5},{type:'swallow',count:26,region:'coast',groups:5}];
+let animalIndex=0;
+for(const s of wildlifeSpec)for(let group=0;group<s.groups;group++){
+ const gx=s.region==='alps'?75+rand()*210:s.region==='coast'?(rand()-.5)*320:(rand()-.5)*300;
+ const gz=s.region==='coast'?120+rand()*210:(rand()-.5)*320;
+ for(let j=0;j<Math.ceil(s.count/s.groups);j++){
+  if(group*Math.ceil(s.count/s.groups)+j>=s.count)continue;
+  const x=gx+(rand()-.5)*11,z=gz+(rand()-.5)*11;
+  if(Math.abs(x)>HALF-12||Math.abs(z)>HALF-12||ground(x,z)<.7)continue;
+  animal(x,z,animalIndex++,s.type);
+ }
+}
 // Use the actual GUN game URL and its native rendering functions as a transparent layer.
 let gunVisual=null,nativeGunFrame=null,nativeGunReady=false,nativeGunFailed=false,nativeGunAssets={};
 if(!previewEnabled){
@@ -108,7 +188,7 @@ function triggerFlee(victim){
  for(const a of animals){
   if(a.hp<=0||a.respawn||a.hit)continue;
   const dx=a.g.position.x-cx,dz=a.g.position.z-cz;
-  if(a!==victim&&dx*dx+dz*dz>FLEE_RADIUS*FLEE_RADIUS)continue;
+  if(a!==victim&&(a.type!==victim.type||dx*dx+dz*dz>FLEE_RADIUS*FLEE_RADIUS))continue;
   // Face away from the shot and retain 20 seconds of alertness, including flockmates.
   const awayX=a.g.position.x-player.x,awayZ=a.g.position.z-player.z;
   const jitter=(a.phase%1-.5)*.7;
@@ -160,67 +240,54 @@ function walk(dt){let x=joy.x+(keys.has('KeyD')?1:0)-(keys.has('KeyA')?1:0),z=jo
 }
 function updateAnimals(dt){
  for(const a of animals){
-  if(a.hit){
-   a.hit+=dt;a.g.scale.setScalar(Math.max(.02,1-a.hit*.7));
-   if(a.hit>1.3){a.g.visible=false;a.hit=0;a.respawn=5}
-   continue;
-  }
-  if(a.respawn){
-   a.respawn=Math.max(0,a.respawn-dt);
-   if(!a.respawn){
-    a.hp=a.maxHp;a.fleeUntil=a.healthUntil=0;
-    a.g.visible=true;a.g.scale.setScalar(1);
-    a.g.position.set(a.origin.x,ground(a.origin.x,a.origin.z),a.origin.z);
-   }else continue;
-  }
-  const fleeing=clock<a.fleeUntil;
-  const currentX=a.g.position.x,currentZ=a.g.position.z;
-  let targetX,targetZ,speed;
+  if(a.hit){a.hit+=dt;a.g.scale.setScalar(Math.max(.02,1-a.hit*.7));if(a.flying)a.g.position.y-=dt*.85;
+   if(a.hit>1.3){a.g.visible=false;a.hit=0;a.respawn=5}continue}
+  if(a.respawn){a.respawn=Math.max(0,a.respawn-dt);if(a.respawn)continue;
+   a.hp=a.maxHp;a.fleeUntil=a.healthUntil=0;a.g.visible=true;a.g.scale.setScalar(1);
+   a.g.position.set(a.origin.x,ground(a.origin.x,a.origin.z)+a.flightY,a.origin.z)}
+  const fleeing=clock<a.fleeUntil,cx=a.g.position.x,cz=a.g.position.z;
+  let nx=cx,nz=cz;
   if(fleeing){
-   const remaining=a.fleeUntil-clock;
-   // 20 seconds actual game-clock movement; never teleport to a spline point.
    a.fleeTurn+=dt;
-   if(a.fleeTurn>.55){a.fleeTurn=0;
-    const avoidX=a.g.position.x+Math.sin(a.fleeHeading)*5,avoidZ=a.g.position.z+Math.cos(a.fleeHeading)*5;
-    if(!animalWalkable(currentX,currentZ,avoidX,avoidZ)){
-     a.fleeHeading+=(a.i%2?1:-1)*(.55+rand()*.55);
-    }else{
-     const dx=currentX-player.x,dz=currentZ-player.z;
-     const ideal=Math.atan2(dx,dz);
-     a.fleeHeading+=clamp(wrapAngle(ideal-a.fleeHeading),-.17,.17);
-    }
+   if(a.fleeTurn>.55){
+    a.fleeTurn=0;
+    const ax=cx+Math.sin(a.fleeHeading)*5,az=cz+Math.cos(a.fleeHeading)*5;
+    if(!a.flying&&!animalWalkable(cx,cz,ax,az))a.fleeHeading+=(a.i%2?1:-1)*(.55+rand()*.55);
+    else a.fleeHeading+=clamp(wrapAngle(Math.atan2(cx-player.x,cz-player.z)-a.fleeHeading),-.17,.17)
    }
-   speed=remaining>1?7.8:6;
-   targetX=currentX+Math.sin(a.fleeHeading)*speed*dt;
-   targetZ=currentZ+Math.cos(a.fleeHeading)*speed*dt;
+   const speed=a.flying?(a.type==='swallow'?15:11):a.type==='cow'?6:a.type==='boar'?8.6:a.type==='chicken'?5.5:7.8;
+   nx+=Math.sin(a.fleeHeading)*speed*dt;nz+=Math.cos(a.fleeHeading)*speed*dt;
   }else{
-   // Calm wandering resumes at the current location after the 20-second alert.
-   speed=1.1;
-   targetX=a.x+Math.sin(clock*.37+a.phase)*5;
-   targetZ=a.z+Math.cos(clock*.43+a.phase)*3;
-   const dx=targetX-currentX,dz=targetZ-currentZ,len=Math.hypot(dx,dz);
-   targetX=currentX+(len>.05?dx/len*Math.min(len,speed*dt):0);
-   targetZ=currentZ+(len>.05?dz/len*Math.min(len,speed*dt):0);
-   if(len>1)a.heading=Math.atan2(dx,dz);
+   const drift=a.flying?14:5;
+   const tx=a.x+Math.sin(clock*(a.flying?.33:.37)+a.phase)*drift;
+   const tz=a.z+Math.cos(clock*(a.flying?.29:.43)+a.phase)*drift*.65;
+   const dx=tx-cx,dz=tz-cz,len=Math.hypot(dx,dz),speed=a.flying?(a.type==='swallow'?6:4):a.type==='chicken'?.8:1.1;
+   if(len>.02){nx+=dx/len*Math.min(len,speed*dt);nz+=dz/len*Math.min(len,speed*dt)}
   }
-  const nx=animalWalkable(currentX,currentZ,targetX,currentZ)?targetX:currentX;
-  const nz=animalWalkable(nx,currentZ,nx,targetZ)?targetZ:currentZ;
-  if(fleeing&&Math.abs(nx-currentX)+Math.abs(nz-currentZ)<.005)
-    a.fleeHeading+=(a.i%2?1:-1)*dt*3;
-  const dx=nx-currentX,dz=nz-currentZ;
+  if(a.flying){
+   if(fleeing&&(Math.abs(nx)>HALF-12||Math.abs(nz)>HALF-12))a.fleeHeading+=Math.PI*.25;
+   nx=clamp(nx,-HALF+10,HALF-10);nz=clamp(nz,-HALF+10,HALF-10);
+  }else{
+   const px=animalWalkable(cx,cz,nx,cz)?nx:cx;
+   const pz=animalWalkable(px,cz,px,nz)?nz:cz;
+   if(fleeing&&Math.abs(px-cx)+Math.abs(pz-cz)<.005)a.fleeHeading+=(a.i%2?1:-1)*dt*3;
+   nx=px;nz=pz;
+  }
+  const dx=nx-cx,dz=nz-cz;
   if(Math.hypot(dx,dz)>.0005)a.g.rotation.y=mixAngle(a.g.rotation.y,Math.atan2(-dx,-dz),Math.min(1,dt*(fleeing?10:4)));
-  a.g.position.set(nx,ground(nx,nz),nz);
-  a.g.visible=Math.hypot(nx-player.x,nz-player.z)<220;
-  a.healthGroup.visible=a.hp>0&&(clock<a.healthUntil||Math.hypot(nx-player.x,nz-player.z)<35);
+  a.g.position.set(nx,ground(nx,nz)+(a.flying?a.flightY+Math.sin(clock*(a.type==='swallow'?4.7:2.8)+a.phase)*(fleeing?.7:.4):0),nz);
+  a.g.visible=Math.hypot(nx-player.x,nz-player.z)<240;
+  a.healthGroup.visible=a.hp>0&&a.g.visible&&(clock<a.healthUntil||Math.hypot(nx-player.x,nz-player.z)<35);
   if(a.healthGroup.visible){
-   a.healthGroup.quaternion.copy(camera.quaternion);
-   const fraction=a.hp/a.maxHp;
-   a.hbFill.scale.x=Math.max(.001,fraction);
-   a.hbFill.position.x=-(1-fraction)*.445;
+   a.healthGroup.quaternion.copy(camera.quaternion);const fraction=a.hp/a.maxHp;
+   a.hbFill.scale.x=Math.max(.001,fraction);a.hbFill.position.x=-(1-fraction)*.445;
    a.hbFill.material.color.setHex(fraction>.55?0x58e29d:fraction>.25?0xffc76a:0xff6666);
   }
-  const gait=fleeing?11:4;
-  a.legs.forEach((l,i)=>l.rotation.x=Math.sin(clock*gait+a.phase+(i%2?Math.PI:0))* (fleeing?.58:.22));
+  if(a.flying){const flap=a.type==='swallow'?13:9;
+   for(let j=0;j<a.wings.length;j++)a.wings[j].rotation.z=(j===0?-1:1)*(.20+Math.sin(clock*flap+a.phase)*(fleeing?.74:.47));
+   a.g.rotation.z=Math.sin(clock*.65+a.phase)*.08;
+  }else {const gait=fleeing?11:a.type==='chicken'?7:4;
+   a.legs.forEach((leg,j)=>leg.rotation.x=Math.sin(clock*gait+a.phase+(j%2?Math.PI:0))*(fleeing?.58:.22))}
  }
 }
 function wrapAngle(a){return Math.atan2(Math.sin(a),Math.cos(a))}
@@ -235,9 +302,9 @@ function updateView(dt){focus=mix(focus,aim?1:0,Math.min(1,dt*12));gunRoot.visib
 function hud(){ $('stats').textContent='SCORE '+score+'  ·  '+Math.ceil(timeLeft)+'s  ·  '+ammo+' / '+reserve;$('prompt').textContent=reloadAge?'裝填中':hitFlash>0?'目標命中 · +分':'拖曳視角 · 自由探索';zone.textContent=player.z>150?'MALDIVES / 環礁海岸':player.x>90?'ALPS / 冰雪山谷':'CENTRAL RANGE / 中央山脈';cross.classList.toggle('hit',hitFlash>0);buttons.aim.classList.toggle('active',aim);buttons.aim.setAttribute('aria-pressed',String(aim));buttons.attack.textContent='射擊';drawMap()}
 function pause(){if(!playing)return;playing=false;paused=true;clearInput();$('title').textContent='暫停';$('description').textContent=help;$('start').textContent='繼續';$('overlay').hidden=false}
 $('pause').onclick=pause;addEventListener('blur',pause);
-$('start').onclick=()=>{if(previewEnabled)return;if(!paused){player={x:0,z:spawnZ,yaw:0,pitch:0};score=shots=hits=clock=0;timeLeft=180;ammo=12;reserve=48;weapon='gun';aim=false;focus=0;attackAge=9;reloadAge=0;hitFlash=0;for(const a of animals){a.hit=a.respawn=a.fleeUntil=a.fleeTurn=a.healthUntil=0;a.hp=a.maxHp;a.g.visible=true;a.g.scale.setScalar(1);a.g.position.set(a.origin.x,ground(a.origin.x,a.origin.z),a.origin.z)}}paused=false;ended=false;playing=true;clearInput();$('overlay').hidden=true};
+$('start').onclick=()=>{if(previewEnabled)return;if(!paused){player={x:0,z:spawnZ,yaw:0,pitch:0};score=shots=hits=clock=0;timeLeft=180;ammo=12;reserve=48;weapon='gun';aim=false;focus=0;attackAge=9;reloadAge=0;hitFlash=0;for(const a of animals){a.hit=a.respawn=a.fleeUntil=a.fleeTurn=a.healthUntil=0;a.hp=a.maxHp;a.g.visible=true;a.g.scale.setScalar(1);a.g.position.set(a.origin.x,ground(a.origin.x,a.origin.z)+a.flightY,a.origin.z)}}paused=false;ended=false;playing=true;clearInput();$('overlay').hidden=true};
 function finish(){playing=false;ended=true;clearInput();$('title').textContent='RESERVE COMPLETE';$('description').textContent='得分 '+score+' · 命中 '+hits+' / '+shots;$('start').textContent='再玩一次';$('overlay').hidden=false;try{const r=JSON.parse(localStorage.getItem('orSportHistoryV1')||'[]');r.unshift({name:'狩獵',score:String(score),note:'命中 '+hits+'/'+shots,date:new Date().toLocaleDateString('zh-TW')});localStorage.setItem('orSportHistoryV1',JSON.stringify(r.slice(0,100)))}catch{}}
 function resize(){const w=innerWidth,h=Math.max(1,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio||1,mobile?1.5:2,Math.sqrt(2600000/(w*h))));renderer.setSize(w,h,false);camera.aspect=viewCamera.aspect=w/h;camera.updateProjectionMatrix();viewCamera.updateProjectionMatrix()}addEventListener('resize',resize);resize();
 let lastHud=-1000;function frame(now){const dt=last?Math.min(.05,(now-last)/1000):0;last=now;water.material.uniforms.time.value=now*.001;if(previewEnabled){renderer.clear();previewRender(renderer,scene,camera,'hunting',{layout:{target:[0,8,0],wide:[-115,90,160],close:[-20,16,45],fov:58},ground});requestAnimationFrame(frame);return}if(playing){clock+=dt;timeLeft=Math.max(0,timeLeft-dt);attackAge+=dt;hitFlash=Math.max(0,hitFlash-dt);if(reloadAge){reloadAge=Math.max(0,reloadAge-dt);if(!reloadAge){const n=Math.min(12-ammo,reserve);ammo+=n;reserve-=n}}walk(dt);updateAnimals(dt);if(!timeLeft)finish()}updateView(dt);pose();if(now-lastHud>80){hud();lastHud=now}renderer.clear();renderer.render(scene,camera);if(!gunVisual?.draw({clock,attackAge,ammo,focus,reloadAge,move,weapon,hidden:false})){if(!nativeGunFrame||nativeGunFailed){renderer.clearDepth();renderer.render(viewScene,viewCamera)}}requestAnimationFrame(frame)}
 canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();playing=false;$('title').textContent='圖形載入中斷';$('description').textContent='請重新整理。';$('start').disabled=true;$('overlay').hidden=false;previewError('WebGL context lost')});
-$('start').disabled=false;$('start').textContent='開始探索';window.huntDebug={get assets(){return gunVisual?.assets||assets},get originalGunRenderer(){return nativeGunReady},get rendererMode(){return nativeGunReady?'GUN native page':nativeGunFailed?'compatibility':'loading GUN page'},ground,treePos,animals,player:()=>player};requestAnimationFrame(frame);
+$('start').disabled=false;$('start').textContent='開始探索';window.huntDebug={get wildlife(){return wildlifeSpec.map(s=>({type:s.type,count:animals.filter(a=>a.type===s.type).length}))},get assets(){return gunVisual?.assets||assets},get originalGunRenderer(){return nativeGunReady},get rendererMode(){return nativeGunReady?'GUN native page':nativeGunFailed?'compatibility':'loading GUN page'},ground,treePos,animals,player:()=>player};requestAnimationFrame(frame);
