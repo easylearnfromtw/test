@@ -326,33 +326,56 @@ function bowling(){
  const obstacles=new T.Group();obstacles.name='Challenge lane / physical obstacles';stage.add(obstacles);
  const obstacleShell=new T.MeshPhysicalMaterial({color:0x183e70,roughness:.28,metalness:.38,clearcoat:.65,clearcoatRoughness:.22});
  const obstacleTrim=new T.MeshStandardMaterial({color:0x8ab5d4,roughness:.34,metalness:.55});
- const obstacleGlow=new T.MeshBasicMaterial({color:0x79dff5,toneMapped:false});
- const obstacleDark=mat(0x102337,.75);
+ const obstacleDark=mat(0x102337,.75),obstacleRubber=mat(0x202a32,.89),obstacleBolt=mat(0x9aa9b5,.34,.8),obstacleGold=mat(0xd6a35b,.5,.3);
  const obstacleList=[];
+ const obstacleUnitBox=new T.BoxGeometry(1,1,1),obstacleBoltGeo=new T.CylinderGeometry(.013,.013,.008,8);
+ function barrierLabel(index,moving){const c=document.createElement('canvas');c.width=512;c.height=192;const ctx=c.getContext('2d');ctx.fillStyle='#101f2c';ctx.fillRect(0,0,512,192);ctx.fillStyle='#263d50';ctx.fillRect(0,0,512,14);ctx.fillStyle='#e8c173';for(let i=-1;i<8;i++){ctx.beginPath();ctx.moveTo(i*24,154);ctx.lineTo(i*24+12,154);ctx.lineTo(i*24-6,176);ctx.lineTo(i*24-18,176);ctx.fill()}ctx.font='800 76px system-ui';ctx.fillStyle='#e6f2f7';ctx.fillText('0'+index,22,111);ctx.font='700 29px system-ui';ctx.fillStyle='#96cde5';ctx.fillText(moving?'MOTION GATE':'BLOCKER',170,76);ctx.font='600 18px system-ui';ctx.fillStyle='#c5d6e2';ctx.fillText('OR-SPORT / CHALLENGE',170,108);ctx.font='600 17px system-ui';ctx.fillText(moving?'LINEAR DRIVE':'IMPACT GUARD',170,133);const tex=new T.CanvasTexture(c);tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy());return new T.MeshStandardMaterial({map:tex,roughness:.52,metalness:.12})}
  function makeBarrier(w,z,moving=false){
-  const g=new T.Group();g.position.set(0,.055,z);obstacles.add(g);
+  const index=obstacleList.length+1,g=new T.Group();g.name='Challenge / mechanical gate 0'+index;g.position.set(0,.055,z);obstacles.add(g);
   const h=.56,d=.39;
-  const shape=new T.Shape(),rad=.11;shape.moveTo(-w/2+rad,0);shape.lineTo(w/2-rad,0);shape.quadraticCurveTo(w/2,0,w/2,rad);shape.lineTo(w/2,h-rad);shape.quadraticCurveTo(w/2,h,w/2-rad,h);shape.lineTo(-w/2+rad,h);shape.quadraticCurveTo(-w/2,h,-w/2,h-rad);shape.lineTo(-w/2,rad);shape.quadraticCurveTo(-w/2,0,-w/2+rad,0);
-  mesh(new T.ExtrudeGeometry(shape,{depth:d-.04,bevelEnabled:true,bevelThickness:.02,bevelSize:.02,bevelSegments:2,curveSegments:8}),obstacleShell,0,0,-d/2+.02,g);
-  box(w*.88,.045,d+.015,obstacleTrim,0,.10,0,g);
-  box(w*.78,.035,.015,obstacleGlow,0,.43,d/2+.024,g);
-  box(w*.78,.035,.015,obstacleGlow,0,.43,-d/2-.024,g);
-  for(const side of [-1,1]){box(.038,.26,d*.82,obstacleTrim,side*(w/2-.025),.28,0,g);box(.045,.035,d*.75,obstacleDark,side*(w/2-.025),.16,0,g);}
-  const track=box(3.1,.016,.075,mat(0x64798b,.65,.25),0,.061,z,obstacles);track.visible=moving;
-  const item={g,w,d,z,moving,base:0,amp:0,rate:0,offset:0,velocity:0,lastX:0,track};obstacleList.push(item);return item;
+  const shell=obstacleShell.clone();shell.color.setHex([0x20436c,0x37576a,0x4c586a][index-1]);
+  const signal=new T.MeshBasicMaterial({color:moving?0x79dff5:0xffc76a,toneMapped:false});
+  const labelMat=barrierLabel(index,moving),rad=.11,shape=new T.Shape();
+  shape.moveTo(-w/2+rad,0);shape.lineTo(w/2-rad,0);shape.quadraticCurveTo(w/2,0,w/2,rad);shape.lineTo(w/2,h-rad);shape.quadraticCurveTo(w/2,h,w/2-rad,h);shape.lineTo(-w/2+rad,h);shape.quadraticCurveTo(-w/2,h,-w/2,h-rad);shape.lineTo(-w/2,rad);shape.quadraticCurveTo(-w/2,0,-w/2+rad,0);
+  mesh(new T.ExtrudeGeometry(shape,{depth:d-.04,bevelEnabled:true,bevelThickness:.02,bevelSize:.02,bevelSegments:3,curveSegments:12}),shell,0,0,-d/2+.02,g);
+  function detail(W,H,D,m,x,y,Z,root=g){const o=mesh(obstacleUnitBox,m,x,y,Z,root);o.scale.set(W,H,D);o.castShadow=false;return o}
+  // Recessed impact shoes and metal casing, inside the existing physical contact envelope.
+  detail(w*.86,.075,d+.014,obstacleRubber,0,.092,0);detail(w*.84,.024,d+.018,obstacleTrim,0,.142,0);
+  detail(w*.65,.035,d*.66,obstacleDark,0,.558,0);
+  for(const side of [-1,1]){
+   const front=side*(d/2+.003);
+   detail(w*.83,.235,.013,obstacleDark,0,.292,front);
+   const face=new T.Mesh(new T.PlaneGeometry(w*.77,.19),labelMat);face.position.set(0,.295,side*(d/2+.012));face.rotation.y=side===-1?Math.PI:0;g.add(face);
+   detail(w*.78,.046,.016,obstacleDark,0,.448,front);
+   for(let i=0;i<5;i++)detail(w*.125,.022,.008,signal,(i-2)*w*.15,.448,side*(d/2+.014));
+   for(const sx of [-1,1])for(const yy of [.18,.397]){const bolt=mesh(obstacleBoltGeo,obstacleBolt,sx*w*.393,yy,side*(d/2+.011),g);bolt.rotation.x=Math.PI/2;bolt.castShadow=false;}
+   detail(.032,.26,d*.72,obstacleTrim,side*(w/2-.025),.30,0);
+   for(let i=0;i<4;i++)detail(.009,.018,.15,obstacleDark,side*(w/2-.006),.25+i*.042,0);
+   detail(.038,.024,d*.60,obstacleGold,side*w*.29,.566,0);
+  }
+  // Low-profile twin guide rails, scale ticks and sliding carriage. No raised track collision.
+  const track=new T.Group();track.name='Linear drive bed';track.position.set(0,.060,z);obstacles.add(track);track.visible=false;
+  detail(3.08,.012,.30,obstacleDark,0,.003,0,track);
+  for(const dz of [-.102,.102])detail(3.02,.010,.033,obstacleTrim,0,.013,dz,track);
+  for(let i=-7;i<=7;i++)detail(.012,.005,i%2===0?.115:.065,obstacleGold,i*.20,.017,0,track);
+  for(const side of [-1,1]){detail(.11,.020,.27,obstacleTrim,side*1.48,.012,0,track);detail(.075,.008,.16,signal,side*1.48,.027,0,track)}
+  const carriage=new T.Group();carriage.position.y=.025;g.add(carriage);carriage.visible=false;
+  for(const dz of [-.098,.098])detail(w*.72,.030,.070,obstacleTrim,0,0,dz,carriage);
+  const item={g,w,d,z,moving,base:0,amp:0,rate:0,offset:0,velocity:0,lastX:0,track,carriage,signal,flash:0,lastSignal:-1};obstacleList.push(item);return item;
  }
  const gateA=makeBarrier(.76,.35),gateB=makeBarrier(.68,-5.0,true),gateC=makeBarrier(.52,-8.2);
+ function paintObstacleSignal(q){const color=q.flash>0?0xff5757:q.amp?(Math.abs(q.velocity)>.18?0x79dff5:0xffc76a):0xffc76a;if(color!==q.lastSignal){q.signal.color.setHex(color);q.lastSignal=color}}
  function setupCourse(){obstacles.visible=courseMode==='challenge';obstacleClock=0;const side=frame%2===0?-1:1;
   gateA.base=side*.89;gateA.amp=0;gateA.g.position.x=gateA.base;
-  gateB.base=0;gateB.amp=frame>=3?.86:0;gateB.rate=1.15+frame*.055;gateB.offset=frame*.82;gateB.g.position.x=gateB.amp?Math.sin(gateB.offset)*gateB.amp:-side*.85;gateB.g.visible=frame>=2;gateB.track.visible=frame>=3;
-  gateC.base=side*.97;gateC.amp=0;gateC.g.position.x=gateC.base;gateC.g.visible=frame>=6;for(const q of obstacleList){q.lastX=q.g.position.x;q.velocity=0;}
+  gateB.base=0;gateB.amp=frame>=3?.86:0;gateB.rate=1.15+frame*.055;gateB.offset=frame*.82;gateB.g.position.x=gateB.amp?Math.sin(gateB.offset)*gateB.amp:-side*.85;gateB.g.visible=frame>=2;gateB.track.visible=frame>=3;gateB.carriage.visible=frame>=3;
+  gateC.base=side*.97;gateC.amp=0;gateC.g.position.x=gateC.base;gateC.g.visible=frame>=6;for(const q of obstacleList){q.lastX=q.g.position.x;q.velocity=0;q.flash=0;paintObstacleSignal(q);}
  }
- function updateObstacles(dt){if(courseMode!=='challenge')return;obstacleClock+=dt;for(const q of obstacleList){if(!q.g.visible)continue;const x=q.amp?q.base+Math.sin(obstacleClock*q.rate+q.offset)*q.amp:q.g.position.x;q.velocity=(x-q.lastX)/Math.max(dt,.0001);q.g.position.x=x;q.lastX=x;}}
+ function updateObstacles(dt){if(courseMode!=='challenge')return;obstacleClock+=dt;for(const q of obstacleList){if(!q.g.visible)continue;const x=q.amp?q.base+Math.sin(obstacleClock*q.rate+q.offset)*q.amp:q.g.position.x;q.velocity=(x-q.lastX)/Math.max(dt,.0001);q.g.position.x=x;q.lastX=x;q.flash=Math.max(0,q.flash-dt);paintObstacleSignal(q);}}
  // Circle-versus-box contact, with restitution and moving-wall relative velocity.
  function collideObstacle(p,q){if(!q.g.visible||p.y>R+.58)return;const dx=p.x-q.g.position.x,dz=p.z-q.z,hx=q.w/2+.02,hz=q.d/2+.02;let nx=dx-clamp(dx,-hx,hx),nz=dz-clamp(dz,-hz,hz),d=Math.hypot(nx,nz),penetration;
   if(d>=R)return;if(d<1e-7){const ex=hx-Math.abs(dx),ez=hz-Math.abs(dz);if(ex<ez){nx=Math.sign(dx)||1;nz=0;penetration=R+ex;}else{nx=0;nz=Math.sign(dz)||1;penetration=R+ez;}}else{nx/=d;nz/=d;penetration=R-d;}
   p.x+=nx*(penetration+.001);p.z+=nz*(penetration+.001);const closing=(vx-q.velocity)*nx+vz*nz;if(closing>=0)return;
-  vx-=1.34*closing*nx;vz-=1.34*closing*nz;vx*=.83;vz*=.83;obstacleHits++;feedback='障礙碰撞 · '+obstacleHits; sound(210,.065);
+  vx-=1.34*closing*nx;vz-=1.34*closing*nz;vx*=.83;vz*=.83;q.flash=.38;paintObstacleSignal(q);obstacleHits++;feedback='障礙碰撞 · '+obstacleHits; sound(210,.065);
  }
  const stripe=mesh(new T.TorusGeometry(R-.006,.006,6,40),mat(0x8cb1ff,.3),0,0,0,ball);stripe.rotation.y=.6;
  const hole=mat(0x172237,.8);for(const [x,y,z] of [[-.065,.228,.04],[.065,.228,.04],[0,.211,-.108]]){const h=sphere(.035,hole,x,y,z,ball);h.scale.set(1,.34,1);h.quaternion.setFromUnitVectors(V(0,1,0),V(x,y,z).normalize());}
