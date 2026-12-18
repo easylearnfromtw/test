@@ -184,10 +184,20 @@ function softTube(root,name,color,radii,pattern=null){
 }
 export function applyNulijie(rig){
  const {root,body,torso,head,arms,legs,pony}=rig;
- for(const p of [torso,head,...arms.flatMap(a=>[a.sleeve,a.fore,a.hand]),...legs.flatMap(l=>[l.thigh,l.calf,l.shoe])])p.clear();
- if(pony)pony.visible=false;
+ // Reuse the exact classic dancer ('default') hairstyle already constructed in makeRig:
+ // keep head's original dark hair cap, side locks, sweeping fringe, and pony object.
+ // Only remove classic facial/ear meshes, then install Nuli Jie's own detailed face.
+ const classicHair=head.children.filter(o=>{
+  const materialColor=o.material?.color?.getHex?.();
+  // This data flag is attached to each shared classic hair mesh during rig construction.
+  return !!o.userData.orSportClassicHair;
+ });
+ // The main hair objects are explicitly tagged by the avatar factory.
+ for(const child of [...head.children])if(!child.userData.orSportClassicHair)head.remove(child);
+ for(const p of [torso,...arms.flatMap(a=>[a.sleeve,a.fore,a.hand]),...legs.flatMap(l=>[l.thigh,l.calf,l.shoe])])p.clear();
+ if(pony)pony.visible=true;
  head.position.y=1.186;head.scale.set(1.08,1.06,1.05);
- face(head);hair(head);jacket(torso);
+ face(head);jacket(torso);
  lathe(torso,SKIN,[[.744,.199],[.82,.164],[.90,.145],[1.00,.136],[1.092,.142]],.92);
  const cloth=[];
  for(const a of arms){const sleeve=softTube(root,'Nuli Jie blue-white track sleeve '+a.s,BLUE,[.145,.183,.169,.139,.100],'track-sleeve');cloth.push({a,sleeve});
