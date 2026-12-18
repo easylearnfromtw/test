@@ -44,9 +44,9 @@ export function createDanceFighter(scene,id,side=0){
   }
   for(const {s,sleeve,fore,hand} of arms){
    const shoulder=V(s*.36,.81).applyQuaternion(body.quaternion).add(body.position);
-   // Both fists lift above the shoulders for victory. Defeat alternates the
+   // Both fists lift above the shoulders for victory. Defeat moves the
    // rubbing hand against the eye while the other hand supports the knee.
-   const rubbing=Math.sin(t*3.6)>=0?-1:1, rub=Math.sin(t*17+s*.7);
+   const rubbing=-1, rub=Math.sin(t*17+s*.7);
    const wrist=won?V(s*(.56+.11*wave*s),2.77+.36*hop+.07*wave*s,.28):
       s===rubbing?V(s*.14+.045*rub,body.position.y+1.23+.047*Math.cos(t*17),.32):
       V(s*.41,body.position.y-.13,.40);
