@@ -1,6 +1,6 @@
 // Original baseball geometry and timing helpers (metres, seconds).
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
-export function pitchPoint(p,t){const u=clamp(t/p.q.dur,0,1),after=Math.max(0,t-p.q.dur);return {x:p.x*u+Math.sin(u*Math.PI)*p.q.curve,y:1.65+(p.y-1.65)*u+Math.sin(u*Math.PI)*(.20+p.q.drop*.7),z:-18.2*(1-u)+after*18.2/p.q.dur}}
+export function pitchPoint(p,t){const u=clamp(t/p.q.dur,0,1),after=Math.max(0,t-p.q.dur),r=p.release||{x:0,y:1.65,z:-18.2};return {x:r.x+(p.x-r.x)*u+Math.sin(u*Math.PI)*p.q.curve,y:r.y+(p.y-r.y)*u+Math.sin(u*Math.PI)*(.20+p.q.drop*.7),z:r.z*(1-u)+after*(-r.z)/p.q.dur}}
 export function pointSegment(p,a,b){const x=b.x-a.x,y=b.y-a.y,z=b.z-a.z,d=x*x+y*y+z*z,k=d?clamp(((p.x-a.x)*x+(p.y-a.y)*y+(p.z-a.z)*z)/d,0,1):0;return {distance:Math.hypot(p.x-a.x-x*k,p.y-a.y-y*k,p.z-a.z-z*k),fraction:k}}
 const lerp=(a,b,k)=>({x:a.x+(b.x-a.x)*k,y:a.y+(b.y-a.y)*k,z:a.z+(b.z-a.z)*k});
 export function sweepContact(a,b,p){let best=null;const steps=Math.max(2,Math.ceil((b.t-a.t)*480));const check=k=>{const t=a.t+(b.t-a.t)*k,ball=pitchPoint(p,t),heel=lerp(a.heel,b.heel,k),tip=lerp(a.tip,b.tip,k),q=pointSegment(ball,heel,tip);if(!best||q.distance<best.distance)best={...q,t,ball,tip}};for(let i=0;i<=steps;i++)check(i/steps);if(p.q.dur>=a.t&&p.q.dur<=b.t&&b.t>a.t)check((p.q.dur-a.t)/(b.t-a.t));return best}
