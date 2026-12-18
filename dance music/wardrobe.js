@@ -1,6 +1,7 @@
 (()=>{
 'use strict';
 const KEY='orchidonWardrobeV1';
+const assetBase=new URL('.',document.currentScript?.src||location.href);
 const themes={
  bunny:{name:'雲朵兔',base:0xe6dce9,belly:0xfff3f0,tip:0xc9adc9,eye:0xa88b9e,accent:0xe7aebd},
  bear:{name:'焦糖熊',base:0xbc9271,belly:0xf2dcc0,tip:0x95705b,eye:0x926a53,accent:0xe2b99a},
@@ -510,7 +511,7 @@ function milkfrog({torso,head,legs,arms,actorSide=0},egg,theme=null){
 
 // Separate low-poly banana costume with the reference kitten's photographic face.
 let bananaFaceImage=null;
-if(typeof Image==='function'){bananaFaceImage=new Image();bananaFaceImage.src='banana-face.webp'}
+if(typeof Image==='function'){bananaFaceImage=new Image();bananaFaceImage.src=new URL('banana-face.webp',assetBase).href}
 function bananaCat({torso,head,legs,arms,makeTexture,actorSide=0},egg){
  const body=torso.parent,root=body.parent;torso.clear();head.clear();torso.scale.x=1;
  for(const a of arms){a.sleeve.clear();a.fore.clear();a.hand.clear()}
@@ -849,7 +850,7 @@ function xuWeiniSculpt({torso,head,legs,arms,actorSide=0},egg){
 // The stage owns the skeleton. Keep its joint transforms intact and drive a
 // shorter articulated figure alongside it, including head turns and falls.
 const portraitImage=typeof Image==='function'?new Image():null;
-if(portraitImage)portraitImage.src='dailuwei-skin.webp?v=1';
+if(portraitImage)portraitImage.src=new URL('dailuwei-skin.webp?v=1',assetBase).href;
 function tailoredDancer({torso,head,arms,legs,actorSide,makeTexture},egg,id){
  const ace=id==='ace',bron=id==='lebronbron',body=torso.parent,root=body.parent;
  torso.clear();head.clear();
@@ -1696,5 +1697,5 @@ function frameShot(shot,aspect,spread){
  const a=Math.max(.15,aspect),wide=(2*spread+margin)/a;
  return {...shot,height:Math.max(shot.height,5.05,wide),target:1.78,elevation:Math.max(-.15,Math.min(1.55,shot.elevation))};
 }
-window.orchidWardrobe={selected,choose,snapshot,applyModel,frameShot,resetExpression,onPerfect,onFall,items:()=>Object.entries(catalog).map(([id,o])=>({id,name:o.name,art:o.art,price:o.price||0,owned:owned(id)}))};
+window.orchidWardrobe={selected,choose,snapshot,applyModel,applyModelById(id,rig,egg,side=0){if(!valid(id))return false;const actor=rig.torso.parent.parent;catalog[id].model?.({...rig,actorSide:side},egg);actor.userData.orchidOutfit=id;return true},frameShot,resetExpression,onPerfect,onFall,items:()=>Object.entries(catalog).map(([id,o])=>({id,name:o.name,art:o.art,price:o.price||0,owned:owned(id)}))};
 })();
