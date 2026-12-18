@@ -85,86 +85,114 @@ export function countAuthorTriangles(root){
  });return total;
 }
 function hairstyle(head){
- // V9 repair from real phone screenshot: remove the transparent wire-curtain
- // fringe and exposed spikes. Hair is now a watertight-looking, volumetric
- // segmented shell with sparse broad locked sections, not hundreds of fine strips.
- const coreMat=new T.MeshStandardMaterial({color:HAIR,roughness:.85,metalness:0,side:T.DoubleSide});
- const strandMat=new T.MeshStandardMaterial({color:0x282428,roughness:.9,metalness:0,side:T.DoubleSide});
- const deepMat=new T.MeshStandardMaterial({color:0x1c1a1d,roughness:.9,metalness:0,side:T.DoubleSide});
- function ellipsoid(x,y,z,rx,ry,rz,material=coreMat){
-  const m=new T.Mesh(sphere,material);m.position.set(x,y,z);m.scale.set(rx,ry,rz);
-  m.castShadow=true;m.receiveShadow=true;head.add(m);return m;
+ // V10: fitted continuous scalp, directional sculpted waves, closed tapered locks.
+ // All geometry is local to this character's head; no dangling transparent cards.
+ const baseColor=new T.Color(0x211e20),lightColor=new T.Color(0x3b3435);
+ const hairMat=new T.MeshStandardMaterial({color:0xffffff,vertexColors:true,roughness:.72,metalness:0,side:T.FrontSide});
+ const pos=[],colors=[],indices=[];
+ function vertex(q,tone){
+  pos.push(q.x,q.y,q.z);
+  const c=baseColor.clone().lerp(lightColor,T.MathUtils.clamp(tone,0,.40));
+  colors.push(c.r,c.g,c.b);
  }
- // Continuous crown and occiput fill, with no individual detached needles.
- const cap=ellipsoid(0,.217,-.080,.240,.155,.216);
- cap.rotation.z=-.05;
- ellipsoid(0,.048,-.171,.222,.223,.138);
- // Broad 3D elliptical volumes define the flow. The stripe widths do not
- // collapse to zero before hitting the forehead/temples.
- const hairParts=[[],[],[]];
- function lock(points,width=.026,depth=.012,kind=0){
-  const curve=new T.CatmullRomCurve3(points.map(p=>V(...p)),false,'centripetal');
-  const N=20,S=8,pos=[],ind=[];
+ // A single sculpted cap follows the skull all the way around, instead of two
+ // intersecting ellipsoids. The front hairline and nape have different lengths.
+ const A=144,B=46;
+ for(let i=0;i<=B;i++){
+  const v=i/B;
+  for(let j=0;j<=A;j++){
+   const a=j/A*Math.PI*2,front=(1+Math.cos(a))*.5;
+   const side=Math.pow(Math.abs(Math.sin(a)),2);
+   const phiEnd=1.05+.86*(1-front)+.48*side+.040*Math.sin(5*a)+.025*Math.cos(9*a);
+   const p=.001+(phiEnd-.001)*v;
+   const flow=a+.14*Math.sin(p*2.1)*Math.sin(a-.28);
+   const grooves=.0030*Math.sin(38*flow+3.6*v)+.0016*Math.sin(81*flow-2.3*v);
+   const wave=.005*Math.sin(7*flow+1.8*v)*Math.sin(p);
+   const rr=(grooves+wave)*Math.sin(p)*Math.sin(v*Math.PI*.85);
+   const nape=Math.pow(1-front,3)*Math.pow(v,4)*.092;
+   const x=Math.sin(a)*Math.sin(p)*(.263+rr);
+   const y=-.006+Math.cos(p)*(.338+rr)-nape;
+   const zz=-.015+Math.cos(a)*Math.sin(p)*(.248+rr);
+   vertex(V(x,y,zz),.10+.09*Math.sin(38*flow+3.6*v)+.035*Math.cos(81*flow-2.3*v));
+   if(i&&j){const k=i*(A+1)+j;indices.push(k,k-1,k-A-1,k-1,k-A-2,k-A-1)}
+  }
+ }
+ // Each clump is a closed 3D tapered sweep. Its broad axis follows the local
+ // scalp surface, not the camera; side and back no longer look like tubes.
+ function lock(points,width,depth,tint=.12,phase=0){
+  const curve=new T.CatmullRomCurve3(points.map(q=>V(...q)),false,'centripetal');
+  const N=28,S=12,offset=pos.length/3;
   for(let i=0;i<=N;i++){
    const t=i/N,p=curve.getPoint(t),dir=curve.getTangent(Math.max(.001,Math.min(.999,t)));
-   let side=V(0,0,1).cross(dir);
-   if(side.lengthSq()<.005)side=V(1,0,0);
-   side.normalize();
-   let up=new T.Vector3().crossVectors(dir,side).normalize();
-   const w=width*(1-.72*Math.pow(t,3));
+   let outward=V(p.x,p.y*.72,p.z+.015);
+   outward.addScaledVector(dir,-outward.dot(dir));
+   if(outward.lengthSq()<.0001)outward=V(0,0,1).addScaledVector(dir,-dir.z);
+   if(outward.lengthSq()<.0001)outward=V(1,0,0).addScaledVector(dir,-dir.x);
+   outward.normalize();
+   const across=new T.Vector3().crossVectors(dir,outward).normalize();
+   const taper=(.64+.36*Math.sin(Math.PI*Math.min(1,t*1.35)))*Math.pow(Math.max(.001,1-t),.72);
+   const w=Math.max(.00035,width*taper),d=Math.max(.00025,depth*taper);
    for(let j=0;j<=S;j++){
-    const a=j/S*Math.PI*2,q=p.clone().addScaledVector(side,Math.cos(a)*w).addScaledVector(up,Math.sin(a)*depth*(1-.52*t));
-    pos.push(q.x,q.y,q.z);
-   }
-   if(i)for(let j=0;j<S;j++){
-    const n=i*(S+1)+j,k=n-(S+1);
-    ind.push(n,k,n+1,n+1,k,k+1);
+    const a=j/S*Math.PI*2,ridge=1+.065*Math.cos(a*4+phase+t*3);
+    const q=p.clone().addScaledVector(across,w*Math.cos(a)*ridge).addScaledVector(outward,d*Math.sin(a)*ridge);
+    vertex(q,tint+.055*Math.cos(a*4+phase+t*3)+.030*Math.sin(t*8+phase));
+    if(i&&j){const k=offset+i*(S+1)+j;indices.push(k,k-S-1,k-1,k-1,k-S-1,k-S-2)}
    }
   }
-  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setIndex(ind);g.computeVertexNormals();
-  hairParts[kind].push(g);
- }
- // Deliberately asymmetrical fringe. Broad smooth locks lay above the forehead;
- // tips stop at brows rather than cutting down across the eyes or cheeks.
- for(let j=0;j<14;j++){
-  const u=j/13,x=-.188+u*.376,fall=.017*Math.sin(j*2.2),bias=.024*(1-u);
-  lock([[x*.74,.326,-.068],[x*.9,.264,.072],[x+bias,.183,.155],
-   [x+.016+fall,.120,.199],[x+.026+fall,.063+(j%4)*.018,.206]],
-   .020+(j%3)*.003,.013,j%5===0?1:0);
- }
- // Side layers track around the ear, not in front of eyes. End near the neck;
- // a few wider curls create volume without spikes or long polygon trails.
- for(const sign of [-1,1])for(let j=0;j<15;j++){
-  const u=j/14,x=sign*(.164+.048*u),w=.018*Math.sin(j*1.9);
-  lock([[x,.285,-.080],[sign*(.226+.006*u),.175,-.025],
-   [sign*(.232+.016*u),.052,-.079],
-   [sign*(.221+.014*u),-.090,-.122],
-   [sign*(.208+.012*u)+w,-.222-(j%4)*.014,-.126]],
-   .017+(j%3)*.003,.015,j%7===0?1:0);
- }
- // Broad, layered back sheets overlap the underlying occipital cap,
- // ending at the jacket collar so that the hair cannot form a dark tower.
- for(let j=0;j<27;j++){
-  const u=j/26,x=(u-.5)*.405,spread=Math.abs(x)/.203;
-  lock([[x*.76,.311,-.150],[x,.205,-.244],
-   [x+.009*Math.sin(j*.9),.008,-.282],
-   [x+.013*Math.sin(j*.48),-.166,-.265],
-   [x+.012*Math.sin(j*.6),-.305-.037*(1-spread)-(j%3)*.014,-.234]],
-   .015+(j%3)*.002,.014,j%8===0?2:0);
- }
- // Combine many tubular strands into only three meshes / draw calls.
- for(let k=0;k<hairParts.length;k++){
-  const batches=hairParts[k];if(!batches.length)continue;
-  const verts=[],indices=[];let offset=0;
-  for(const part of batches){
-   const a=part.attributes.position.array,ix=part.index.array;
-   verts.push(...a);for(const id of ix)indices.push(offset+id);
-   offset+=a.length/3;part.dispose();
+  // Close both ends with actual cap triangles.
+  const first=pos.length/3;vertex(curve.getPoint(0),tint);
+  const last=pos.length/3;vertex(curve.getPoint(1),tint);
+  for(let j=0;j<S;j++){
+   indices.push(first,offset+j,offset+j+1);
+   const e=offset+N*(S+1)+j;indices.push(last,e+1,e);
   }
-  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(verts,3));g.setIndex(indices);g.computeVertexNormals();
-  const meshObj=new T.Mesh(g,[coreMat,strandMat,deepMat][k]);
-  meshObj.name='AUTHOR V9 volumetric hair '+k;meshObj.castShadow=true;meshObj.receiveShadow=true;head.add(meshObj);
  }
+ // Fringe: a shallow S sweep from a soft off-centre part. Ends sit at the
+ // eyebrow line or outer temple, never as vertical wires in front of the eyes.
+ for(let j=0;j<17;j++){
+  const u=j/16,x=-.204+.408*u,bias=.025*Math.sin(Math.PI*u),outer=Math.abs(x)/.204;
+  const y=.086+.042*outer+.017*Math.sin(j*1.7);
+  const frontZ=.238*Math.sqrt(Math.max(.10,1-(x/.276)**2-(y/.335)**2))+.009;
+  lock([[x*.64,.318,-.065],[x*.78-.022,.301,.054],[x*.91-.011,.235,.147],
+   [x+bias,.156,.215-.058*outer],[x+bias+.009,y,frontZ]],
+   .031+(j%3)*.002,.015,.13+(j%4)*.018,j*.62);
+ }
+ // Crown: subtle swept-over clumps follow the part back over the head.
+ for(const side of [-1,1])for(let j=0;j<9;j++){
+  const u=j/8,x=side*(.022+.154*u);
+  lock([[x*.45,.332,-.045],[x*.86,.321,-.112],[x+side*.037,.262,-.173],
+   [x+side*.055,.169,-.214],[x+side*.037,.069,-.246]],
+   .023+(j%3)*.002,.010,.10+j%3*.024,j*.42);
+ }
+ // Side profile: layered, curved sections pass behind the ear and taper
+ // toward the collar. Different front/back paths prevent a flat side silhouette.
+ for(const side of [-1,1])for(let j=0;j<15;j++){
+  const u=j/14,frontZ=.087-.245*u;
+  lock([[side*(.145+.055*u),.270,-.055-.075*u],
+   [side*(.220+.025*u),.177,frontZ],
+   [side*(.267-.011*u),.045,frontZ-.038],
+   [side*(.257-.021*u),-.096,frontZ-.070],
+   [side*(.219+.017*Math.sin(j*.69)),-.218-.061*u,-.129-.065*u]],
+   .025+(j%4)*.002,.013,.09+(j%4)*.024,j*.6);
+ }
+ // Back: three-dimensional cascading waves; rounded occiput blends into
+ // staggered nape lengths, with the central layer slightly longer.
+ for(let j=0;j<24;j++){
+  const u=j/23,x=(u-.5)*.436,edge=Math.abs(x)/.218,w=Math.sin(j*.8);
+  lock([[x*.72,.283,-.181],[x*.91,.195,-.242+.040*edge],
+   [x+.010*w,.025,-.268+.048*edge],
+   [x+.018*Math.sin(j*.5),-.153,-.255+.036*edge],
+   [x+.021*w,-.298-.040*(1-edge)-.015*Math.cos(j*.8),-.201+.022*edge]],
+   .026+(j%3)*.002,.013,.08+(j%4)*.023,j*.71);
+ }
+ const g=new T.BufferGeometry();
+ g.setAttribute('position',new T.Float32BufferAttribute(pos,3));
+ g.setAttribute('color',new T.Float32BufferAttribute(colors,3));
+ g.setIndex(indices);g.computeVertexNormals();g.computeBoundingSphere();
+ // DoubleSide only for the continuous cap's open hairline; all clumps are capped.
+ hairMat.side=T.DoubleSide;
+ const m=new T.Mesh(g,hairMat);m.name='AUTHOR V10 sculpted scalp and swept layered locks';
+ m.castShadow=true;m.receiveShadow=true;head.add(m);
 }
 function suit(torso){lathe(torso,KNIT,[[.62,.275],[.79,.236],[.94,.112]],.89);
  lathe(torso,JACKET,[[-.22,.284],[-.16,.302],[.18,.304],[.48,.314],[.70,.335],[.77,.347],[.82,.305],[.89,.174],[.93,.120]],.84);
