@@ -186,12 +186,12 @@ function makeMaldivesBillboard(){
  const w=7.8,hh=w*447/588;
  for(const s of [-1,1]){part(.25,2.4,.32,s*2.25,1.2,0);part(.8,.18,.8,s*2.25,.09,0)}
  part(w+.25,hh+.25,.28,0,2.2+hh/2,0);
- const urls=['https://cdn.openart.ai/openart-uploads/production/attachment-transfers/6fd08168c23fe053f9dc6d72cef92ff4b740199c87e0ebecd171ce63434dd9a2.png','https://cdn.openart.ai/openart-uploads/production/attachment-transfers/fa3b048b8ad5aa47b5e2fa48cc297a872f386ee4c2a9241eb919c8b14d275fb3.png'];
+ const urls=['./assets/bowling-ad-patrick.png','./assets/bowling-ad-contact.png'];
  const canvas=document.createElement('canvas');canvas.width=588;canvas.height=447;const ctx=canvas.getContext('2d');ctx.fillStyle='#101418';ctx.fillRect(0,0,588,447);ctx.fillStyle='#fff';ctx.textAlign='center';ctx.font='bold 76px sans-serif';ctx.fillText('廣告置入',294,210);ctx.font='bold 36px sans-serif';ctx.fillText('IG: dennylin_0510',294,280);
  const texture=new T.CanvasTexture(canvas);texture.colorSpace=T.SRGBColorSpace;
  const mat=new T.MeshBasicMaterial({map:texture,toneMapped:false,side:T.DoubleSide});const screen=new T.Mesh(new T.PlaneGeometry(w,hh),mat);screen.position.set(0,2.2+hh/2,.15);g.add(screen);
- const images=urls.map(url=>{const im=new Image();im.crossOrigin='anonymous';im.src=url;return im});
- let previous=-1;maldivesBillboard={update(t){g.visible=hole===0;if(!g.visible)return;const i=Math.floor(t/3000)%2,im=images[i];if(i===previous||!im.complete||!im.naturalWidth)return;ctx.drawImage(im,0,0,588,447);texture.needsUpdate=true;previous=i}};
+ const images=urls.map(url=>{const im=new Image();im.src=new URL(url,import.meta.url).href;return im});let cycleStart=null;
+ let previous=-1;maldivesBillboard={update(t){g.visible=hole===0;if(!g.visible)return;if(cycleStart===null){if(!images.every(im=>im.complete&&im.naturalWidth))return;cycleStart=t}const i=Math.floor((t-cycleStart)/3000)%2,im=images[i];if(i===previous||!im.complete||!im.naturalWidth)return;ctx.drawImage(im,0,0,588,447);texture.needsUpdate=true;previous=i}};
 }
 
 async function setupScene(){maldivesBillboard=null;dispose();treeField=createTreeField();greenGrid=null;mapBase=null;mapHole=-1;scene=new T.Scene();stage=new T.Group();scene.add(stage);camera=new T.PerspectiveCamera(54,innerWidth/innerHeight,.08,course.world?12000:750);sun=new T.DirectionalLight(0xffeed8,2.7);sun.position.set(-35,65,24);sun.castShadow=true;sun.shadow.mapSize.set(mobile?1536:3072,mobile?1536:3072);Object.assign(sun.shadow.camera,{left:-55,right:55,top:55,bottom:-55,near:1,far:190});sun.shadow.bias=-.00025;sun.shadow.normalBias=.018;sun.target.position.set(0,0,-12);scene.add(sun,sun.target);hemi=new T.HemisphereLight(0xe7f2ff,0x657c58,2.0);scene.add(hemi);scene.fog=new T.FogExp2(course.sky,.004);scene.background=new T.Color(course.sky);obstacles=[];mapLoader?.row('scene','地形生成','active');await loadPhase(52,'生成地形','建立地表、球道、果嶺及沙坑');makeGround();await loadPhase(66,'建立 3D 場景',course.mountain?'塑造山脊、林帶與水系':course.id==='maldives'?'生成水上 Villa、棧道與島嶼地物':'生成建築、道路與地形地物');if(course.mountain){
@@ -432,7 +432,7 @@ function frame(t){if(!course)return;maldivesBillboard?.update(t);const rawMs=las
  worldDetail?.update(activeCamera,qualityMode,course.mountain&&!reduce?clock:0);
  course.worldScenery?.design?.update(clock,course.weather[weatherIndex],activeCamera);
  const currentHole=course.holes[hole];
- syncArenaAds(scene,'golf',t/1000,{tee:currentHole.tee,cup:currentHole.cup,ground:height});
+ if(!(course.id==='maldives'&&hole===0))syncArenaAds(scene,'golf',t/1000,{tee:currentHole.tee,cup:currentHole.cup,ground:height});else{const oldAds=scene.getObjectByName('OR-AD · architectural LED walls');if(oldAds)oldAds.visible=false}if(!(course.id==='maldives'&&hole===0)){const oldAds=scene.getObjectByName('OR-AD · architectural LED walls');if(oldAds)oldAds.visible=true}
  if(previewEnabled)renderCampusPreview(currentHole);
  else renderer.render(scene,activeCamera);
  if(mapLoader?.readyToRender){mapLoader.readyToRender=false;mapLoader.finish()}}catch(e){mapLoader?.close();if(!renderFailed){golfAudio.end();previewError('球場渲染中斷');renderFailed=true;paused=true;console.error(e);$('notice').textContent='渲染中斷 · 請返回球場重試';$('overlay').hidden=false;$('resultTitle').textContent='RENDER ERROR';$('resultNote').textContent='請重新開始，或返回球場大廳。';$('resume').hidden=true;$('nextVenue').hidden=true}return}raf=requestAnimationFrame(frame)}
