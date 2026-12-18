@@ -17,5 +17,5 @@ export function createClubModels(parent,onStatus){const mount=new T.Group();moun
  async function importBytes(buf){const n=++serial;const model=await parseClub(buf);if(dead||n!==serial){release(model);return false}install(model);localBytes=buf;return true}
  async function initial(){if(localBytes){try{await importBytes(localBytes);return}catch{localBytes=null}}const n=++serial;try{const r=await fetch(new URL('../assets/equipment/sand-wedge.glb',import.meta.url));if(!r.ok)return;const buf=await r.arrayBuffer(),model=await parseClub(buf);if(dead||n!==serial){release(model);return}install(model)}catch{}}
  select('wedge');initial();
- return{select,importBytes,contact(){const p=current?.userData.contact||V(.052,-.88,0);mount.updateMatrix();return p.clone().applyMatrix4(mount.matrix)},dispose(){dead=true;serial++;if(custom&&custom!==current)release(custom);/* active club disposed by scene traversal */}};
+ return{select,importBytes,gripMount:mount,contact(){const p=current?.userData.contact||V(.052,-.88,0);mount.updateMatrix();return p.clone().applyMatrix4(mount.matrix)},dispose(){dead=true;serial++;if(custom&&custom!==current)release(custom);/* active club disposed by scene traversal */}};
 }
