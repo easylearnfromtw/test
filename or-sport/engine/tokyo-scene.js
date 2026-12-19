@@ -291,6 +291,7 @@ function avenues(stage,c,field,trees){
       if(lane&&lane.d<lane.l.h.width+1.7)continue;
       if(t<240&&segmentDistance(x,z,...h.tee,...h.at(208))<6)continue;
       if(h.bridge||['roof','water','street','green','tee','sand','fairway'].includes(kind)||base>3100)continue;
+      if(c.id==='taroko'&&kind==='rock')continue;
       if(city&&j%3===0){
         trees.add(x,base,z,8,.105,.12,1);
         add(posts,x,base+4,z,.18,8,.18,0x39434b);

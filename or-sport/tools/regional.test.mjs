@@ -73,6 +73,13 @@ for(const c of regions)test(c.name+' · real scale, routed holes, colliders and 
     const [x,z]=project(c,35.6595,139.7005),[u,v]=project(c,35.7295,139.7109);
     assert.ok(Math.hypot(x-u,z-v)>7700&&Math.hypot(x-u,z-v)<7900);
   }
+  if(c.id==='taroko'){
+    assert.equal(field.lie(6000,3275),'rock','marble wall above the Liwu River');
+    assert.equal(field.lie(8000,3160),'rock','exposed marble on the riverbank');
+    assert.equal(field.lie(8000,3130),'water','channel beside the marble shore');
+    assert.equal(field.lie(19317,-875),'rock','seaward marble outcrop');
+    assert.equal(field.lie(19317,-600),'water','ocean below the cliff');
+  }
   const [x,z]=c.holes[0].tee;
   const rise=field.solidHeight(x,z)-field.ground(x,z);
   if(c.id==='taipei')assert.ok(rise>368&&rise<371);

@@ -34,7 +34,7 @@ export const REGIONAL_SITES = {
   },
   taroko: {
     name: '花蓮太魯閣', en: 'TAROKO · HEHUANSHAN TO QINGSHUI CLIFF',
-    description: '從合歡山出發，經高山公路、溪谷和聚落抵達清水斷崖',
+    description: '從合歡山出發，穿過九曲洞和燕子口的大理石峽谷，抵達清水斷崖',
     lat: 24.202, lon: 121.485, width: 59000, depth: 34000, alt: 3275,
     route:journey([
       [24.137149,121.275873,'合歡山武嶺'],

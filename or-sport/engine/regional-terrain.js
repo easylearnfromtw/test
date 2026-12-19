@@ -5,6 +5,7 @@ import {makeBuddha} from './buddha.js?v=191';
 import {sculptCollider} from './sculpt-collision.js?v=191';
 import {addLandmarks} from './regional-landmarks.js?v=194';
 import {noise, smooth} from './mountain-terrain.js?v=167';
+import {marbleBelt,marbleExposure,marbleRelief} from './taroko-marble.js?v=195';
 import {spatialGrid, polygonBounds, segmentDistance, traceWalls, inside, hash} from './tokyo-field.js?v=191';
 
 const {abs, floor, round, min, max, hypot} = Math;
@@ -166,6 +167,11 @@ export function makeRegionalTerrain(course,data) {
     const grain=noise(x/37,z/41)*.9+noise(x/11,z/10)*.28;
     let y=wet?-1.2:raw+grain*(mountain?2.45:.7);
     const q=laneAt(x,z);
+    const marble=mountain&&!wet?marbleBelt(x,z,y):0;
+    if(marble){
+      const grade=(abs(elevation(x+20,z)-elevation(x-20,z))+abs(elevation(x,z+20)-elevation(x,z-20)))*.2;
+      y+=marbleRelief(marble,x,y,z,grade);
+    }
     if(id==='penghu'){
       const [a,b]=holes[0].tee;
       const shore=z-b-30-9*Math.sin((x-a)/55);
@@ -276,15 +282,19 @@ export function makeRegionalTerrain(course,data) {
       if(!onTerrain&&l.bridge&&d<l.h.width)return 'deck';
       if(y>sea&&d<l.h.width&&(!l.bridge||min(q.u,1-q.u)*l.h.length<25))return l.bridge?'deck':l.h.roadPlay?'street':'fairway';
     }
-    if(y<=sea||channel&&readTile(x,z,true)>0)return 'water';
+    const bank=channel?readTile(x,z,true):-50;
+    if(y<=sea||bank>0)return 'water';
     if(id==='penghu'&&hypot(x-holes[0].tee[0],z-holes[0].tee[1])<130)return 'sand';
     if(roadDistance(x,z,cityDetail?.9:0)<0)return 'street';
+    const marble=mountain?marbleBelt(x,z,y):0;
+    const marbleGrade=marble?abs(ground(x+4,z)-ground(x-4,z))+abs(ground(x,z+4)-ground(x,z-4)):0;
+    if(marbleExposure(marble,x,z,marbleGrade,bank)>.55)return 'rock';
     if(parks.near(x,z).some(p=>inside(p.p,x,z)))return 'deepRough';
     const patch=noise(x/77,z/59)+.22*noise(x/16,z/18);
     if(cityDetail&&neighbourhood(course,x,z)!=='garden')return 'rough';
     if(city)return 'rough';
     if(!mountain&&coast&&y<1.9)return id==='heping'?'rock':'sand';
-    const grade=abs(ground(x+4,z)-ground(x-4,z))+abs(ground(x,z+4)-ground(x,z-4));
+    const grade=marble?marbleGrade:abs(ground(x+4,z)-ground(x-4,z))+abs(ground(x,z+4)-ground(x,z-4));
     if(grade>10+patch*4)return 'rock';
     if(y>2900)return patch>.31?'rock':'rough';
     return patch>.08?'jungle':patch>-.27?'deepRough':'rough';

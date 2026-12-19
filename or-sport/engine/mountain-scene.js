@@ -1,12 +1,14 @@
 import * as T from 'three';
 import {surfaceWeights} from './realism.js?v=191';
 import {noise, smooth} from './mountain-terrain.js?v=167';
+import {marbleBelt,marbleExposure,marbleShader} from './taroko-marble.js?v=195';
 
 const {sin,cos,abs,min,max,PI} = Math;
 const color = hex => new T.Color(hex);
 const turf = {green:0x9fc768,tee:0x689641,fairway:0x6d9937,sand:0xf3d7a7,water:0x27616a};
 const ice=color(0xe4f1ff), fir=color(0x214637), fern=color(0x597438);
 const moss=color(0x99ad49), granite=color(0x605d61), shale=color(0x444a57);
+const marbleColor=color(0xd5d6ce);
 const rust=color(0x9e4435),ochre=color(0xf1a063),sandstone=color(0xd57044);
 const normal=new T.Vector3(),paint=new T.Color();
 
@@ -72,13 +74,15 @@ function tint(c,s,x,y,z,n) {
 // long-range colour variation in metres (the close-up textures mip out).
 export function dressMountainMaterial(material,course) {
   const base=material.onBeforeCompile;
-  material.customProgramCacheKey=()=> 'or-mountain-180-'+course.id;
+  material.customProgramCacheKey=()=> 'or-mountain-195-'+course.id;
   material.onBeforeCompile=function(shader,renderer){
     base.call(this,shader,renderer);
     if(course.id==='taroko'){
-      shader.vertexShader='attribute float orBank; varying float vBank;\n'+shader.vertexShader.replace(
-        '#include <begin_vertex>', '#include <begin_vertex>\nvBank=orBank;');
-      shader.fragmentShader='varying float vBank;\n'+shader.fragmentShader;
+      shader.vertexShader='attribute float orBank, orMarble; varying float vBank, vMarble;\n'+shader.vertexShader.replace(
+        '#include <begin_vertex>', '#include <begin_vertex>\nvBank=orBank; vMarble=orMarble;');
+      shader.fragmentShader='varying float vBank, vMarble;\n'+shader.fragmentShader;
+      shader.fragmentShader=shader.fragmentShader.replace(
+        '#include <metalnessmap_fragment>', 'roughnessFactor=mix(roughnessFactor,.66,vMarble*.49*orWet);\n#include <metalnessmap_fragment>');
     }
     shader.vertexShader='varying vec3 vRangePos;\n'+shader.vertexShader.replace(
       '#include <begin_vertex>', '#include <begin_vertex>\nvRangePos=position;');
@@ -101,17 +105,24 @@ export function dressMountainMaterial(material,course) {
       diffuseColor.rgb*=1.+stoneMask*clamp(detailR,-.39,.42);
       diffuseColor.rgb *= 1.+gravel*(.14+redCliff)*stripes*ridge;
       ${course.id==='taroko'?`
-        // Marble bars, pale rapids and the deeper jade channel. vBank=0
-        // is the same interpolated boundary used by the water rule.
+        ${marbleShader}
+        // The signed bank follows the water rule. At a steep triangle
+        // touching the river, keep the water colour near the level bed.
+        vec3 bankNormal=cross(dFdx(pR),dFdy(pR));
+        float levelBed=smoothstep(.19,.59,abs(bankNormal.y)/max(length(bankNormal),.0001));
         if(vBank> -9.){
           float widthR=max(.12,.48*fwidth(vBank));
           float shoreR=smoothstep(-9.,-1.,vBank+2.*gritR);
-          float wetR=smoothstep(-widthR,widthR,vBank);
-          float phaseR=pR.x*.88+pR.z*.25+2.2*sin(pR.z*.97)-orGrassPhase;
-          float flowR=sin(phaseR+gritR*8.)*.23+sin(phaseR*.27+field*6.)*.27;
-          vec3 channelR=mix(vec3(.088,.39,.337),vec3(.013,.147,.164),smoothstep(.3,11.,vBank));
-          channelR+=vec3(.23,.36,.31)*max(0.,flowR+.3)*(1.-smoothstep(0.,15.,vBank));
-          diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.38,.36,.315)*(.74+gritR),shoreR);
+          float wetR=smoothstep(-widthR,widthR,vBank)*levelBed;
+          float current=texture2D(orGrit,(pR.xz+vec2(-orGrassPhase,orGrassPhase*.47))/14.).g;
+          float waveR=sin(pR.x*.43+pR.z*.32-orGrassPhase*.68+13.*current+9.*field);
+          float rapids=smoothstep(.2,.49,current+.078*waveR+.07*gritR)
+            *smoothstep(.1,1.8,vBank)*(1.-smoothstep(4.,16.,vBank));
+          vec3 channelR=mix(vec3(.086,.294,.254),vec3(.013,.147,.164),smoothstep(.3,11.,vBank));
+          channelR=(.89+.62*current+.032*waveR)*channelR+vec3(.33,.40,.39)*rapids;
+          float cobble=texture2D(orGrit,pR.xz/4.8).r;
+          vec3 shoreColor=mix(vec3(.36,.342,.318),vec3(.61,.63,.591),vMarble);
+          diffuseColor.rgb=mix(diffuseColor.rgb,shoreColor*(.65+cobble*1.72),shoreR*.88*levelBed);
           diffuseColor.rgb=mix(diffuseColor.rgb,channelR,wetR);
         }
       `:''}
@@ -134,6 +145,7 @@ export function makeMountainGround(c,world,stage) {
     const nv=tiles.reduce((sum,t)=>sum+(t.n+1)**2,0),ni=tiles.reduce((sum,t)=>sum+6*t.n*t.n,0);
     const orSurface=new Float32Array(nv*3),orGrassMask=new Float32Array(nv);
     const bank=c.id==='taroko'?new Float32Array(nv):null;
+    const marble=bank?new Float32Array(nv):null;
     const pos=new Float32Array(nv*3),norm=new Float32Array(nv*3),rgb=new Float32Array(nv*3),
       uv=new Float32Array(nv*2),idx=nv>65535?new Uint32Array(ni):new Uint16Array(ni);
     let v=0,k=0;
@@ -143,11 +155,22 @@ export function makeMountainGround(c,world,stage) {
         const dx=i>0&&i<n?values[m-1]-values[m+1]:world.ground(x-step,z)-world.ground(x+step,z);
         const dz=j>0&&j<n?values[m-n-1]-values[m+n+1]:world.ground(x,z-stepZ)-world.ground(x,z+stepZ);
         normal.set(dx,2*step,dz*step/stepZ).normalize().toArray(norm,3*v);
-        if(bank)bank[v]=banks[m];
+        if(bank)bank[v]=banks?.[m]??-50;
         const lie=world.surface(x,z,y);
+        if(marble&&(lie==='rock'||lie==='rough'||lie==='deepRough'||lie==='jungle')){
+          const grade=(abs(dx)/step+abs(dz)/stepZ)*4;
+          const cover=marbleExposure(marbleBelt(x,z,y),x,z,grade,bank[v]);
+          marble[v]=cover*(lie==='rock'?1:.58);
+        }
         orSurface.set(surfaceWeights(lie),3*v);
         orGrassMask[v]=({jungle:1,deepRough:1,rough:1,fairway:.78,tee:.52,green:.32})[lie]??0;
-        tint(c,lie,x,y,z,normal).toArray(rgb,3*v);
+        const base=tint(c,lie,x,y,z,normal);
+        if(marble){
+          const cover=marble[v];
+          orGrassMask[v]*=1-cover;
+          base.lerp(marbleColor,cover*.55);
+        }
+        base.toArray(rgb,3*v);
         pos[3*v]=x;pos[3*v+1]=y;pos[3*v+2]=z;
         uv[2*v]=x/c.width;uv[2*v+1]=-z/c.depth;
         if(i<n&&j<n){
@@ -159,7 +182,10 @@ export function makeMountainGround(c,world,stage) {
     const g=new T.BufferGeometry();
     for(const [name,buf] of Object.entries({position:pos,normal:norm,color:rgb,uv}))
       g.setAttribute(name,new T.BufferAttribute(buf,buf===uv?2:3));
-    if(bank)g.setAttribute('orBank',new T.BufferAttribute(bank,1));
+    if(bank){
+      g.setAttribute('orBank',new T.BufferAttribute(bank,1));
+      g.setAttribute('orMarble',new T.BufferAttribute(marble,1));
+    }
     g.setAttribute('orSurface',new T.BufferAttribute(orSurface,3));
     g.setAttribute('orGrassMask',new T.BufferAttribute(orGrassMask,1));
     g.setIndex(new T.BufferAttribute(idx,1));
