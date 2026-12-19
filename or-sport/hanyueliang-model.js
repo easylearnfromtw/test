@@ -1,6 +1,6 @@
 import * as T from 'three';
-import {garmentShell,garmentPatch,garmentLimb} from './garment-mesh.js?v=1';
-import * as K from './refined-kit.js?v=3';
+import {garmentShell,garmentPatch,garmentLimb} from './garment-mesh.js?v=original-2';
+import * as K from './refined-kit.js?v=original-2';
 // 韓月亮 / Han Yueliang — refined v6. Broad gentle face, bald crown with a close-cropped
 // horseshoe of grey-black hair, wide smile; navy suit with notch lapels, white shirt,
 // red striped tie, black derby shoes. Shares the OR SPORT animated rig.
@@ -38,7 +38,7 @@ function head(h){
 }
 function suit(torso){
  // white shirt underneath: only the V between the lapels shows
- const sh=garmentShell(torso,'Han white dress shirt',[[.10,.300,.258,0],[.40,.316,.268,0],[.62,.326,.266,0],[.76,.312,.250,0],[.84,.262,.214,0],[.90,.200,.172,0],[.955,.158,.140,0]],()=>SHIRT,{thickness:.008,rows:40,cols:96,fold:.002});
+ const sh=garmentShell(torso,'Han white dress shirt',[[.10,.300,.258,0],[.40,.316,.268,0],[.62,.326,.266,0],[.76,.312,.250,0],[.84,.262,.214,0],[.90,.200,.172,0],[.955,.158,.140,0]],()=>SHIRT,{thickness:.008,rows:40,cols:96,fold:.002,fabric:'poplin'});
  const S=(y,a,o=.003)=>sh.point(y,a,o);
  garmentShell(torso,'Han collar band',[[.90,.172,.152,.18],[.95,.160,.142,.16],[.995,.152,.136,.15]],()=>SHIRT,{thickness:.008,rows:10,cols:64,fold:.001});
  for(const sgn of [-1,1])K.surfacePatch(torso,(u,v,o)=>{const y=.965-.12*v,a=.16+.30*u*(1-.55*v)+.10*v;return S(y,sgn*a,.016+o-.006*v)},{nu:6,nv:8,color:SHIRT_L,thickness:.006,name:'Han collar point'});
@@ -46,15 +46,22 @@ function suit(torso){
  K.surfacePatch(torso,(u,v,o)=>{const y=.87-.44*v,w=v<.85?.05+(.115-.05)*v/.85:.115*(1-(v-.85)/.15);return S(y,(u*2-1)*w,.012+o)},{nu:10,nv:44,color:TIE,thickness:.006,name:'Han red striped tie',rough:.5,paint:(u,v)=>Math.sin((v*44-u*6)*1.1)>.72?TIE_S:TIE});
  // navy jacket with a real front opening, notch lapels, buttons and pockets
  const prof=[[-.30,.322,.286,.10],[-.20,.324,.288,.10],[.0,.328,.292,.11],[.22,.336,.298,.13],[.42,.350,.302,.24],[.60,.364,.298,.38],[.71,.385,.288,.50],[.79,.400,.262,.62],[.855,.335,.215,.76],[.91,.235,.172,.88],[.95,.178,.156,.92]];
- const j=garmentShell(torso,'Han navy suit jacket',prof,(y,a)=>Math.abs(Math.sin(a))>.985&&y<.6?SUIT_D:SUIT,{thickness:.014,rows:64,cols:112,fold:.004});
+ const j=garmentShell(torso,'Han navy suit jacket',prof,(y,a)=>Math.abs(Math.sin(a))>.985&&y<.6?SUIT_D:SUIT,{thickness:.014,rows:64,cols:112,fold:.004,fabric:'wool'});
  const J=(y,a,o=.004)=>j.point(y,a,o);
  for(const sgn of [-1,1]){
   K.surfacePatch(torso,(u,v,o)=>{const y=.93-.62*v,g=j.profileAt(y)[2],w=v<.20?.12+.18*v/.2:v<.26?.20:.30*(1-(v-.26)/.74)**1.1;return J(y,sgn*(g+u*w),.006+o)},{nu:6,nv:30,color:SUIT_L,thickness:.010,name:'Han notch lapel'});
   const pw=new K.Batch();pw.sweep([J(.02,sgn*.70,.008),J(.02,sgn*.95,.008),J(.02,sgn*1.20,.008)],{w:.006,d:.003,color:SUIT_D,sides:6});
-  pw.sweep([J(.03,sgn*.68,.012),J(.03,sgn*.95,.013),J(.03,sgn*1.22,.012)],{w:.004,d:.0025,color:SUIT_L,sides:6});pw.mesh(torso,'Han pocket flap');
+  pw.sweep([J(.03,sgn*.68,.012),J(.03,sgn*.95,.013),J(.03,sgn*1.22,.012)],{w:.004,d:.0025,color:SUIT_L,sides:6});
+  K.sew(pw,[J(.023,sgn*.69,.015),J(.023,sgn*.95,.016),J(.023,sgn*1.21,.015)],{color:0x5b6272,spacing:.012});
+  pw.mesh(torso,'Han stitched pocket welt');
  }
  const bp=new K.Batch();bp.sweep([J(.62,.45,.008),J(.625,.62,.008),J(.63,.80,.008)],{w:.004,color:SUIT_L,sides:6});
- for(const y of [.24,.04]){const q=J(y,-.13,.012);bp.merge(new T.SphereGeometry(.012,14,10).scale(1,1,.45),0x0d0f16,new T.Matrix4().makeTranslation(q.x,q.y,q.z))}
+ for(const y of [.24,.04])K.sewnButton(bp,J(y,-.13,.013),0x171b24,0x5b6171,.011);
+ for(const sgn of [-1,1])K.sew(bp,[J(.54,sgn*1.38),J(.28,sgn*1.44),J(-.27,sgn*1.46)],{color:0x424e64,spacing:.021});
+ K.surfacePatch(torso,(u,v,o)=>J(.624+v*(.034+.008*Math.sin(u*Math.PI)),.49+.28*u,.013+o),
+   {nu:12,nv:5,color:0xe5e1d7,thickness:.004,name:'Folded white pocket square'});
+ const bar=S(.596,0,.023);
+ bp.sweep([bar.clone().add(V(-.026,0,0)),bar.clone().add(V(.026,0,0))],{w:.0025,d:.0019,color:0xb6aa91,sides:8});
  bp.sweep([J(-.29,Math.PI,.004),J(.10,Math.PI,.004),J(.55,Math.PI,.004),J(.85,Math.PI,.004)],{w:.0022,color:SUIT_D,sides:5});
  bp.mesh(torso,'Han breast pocket, buttons, back seam',{rough:.5});
 }
@@ -66,7 +73,7 @@ export function applyHanyueliang(rig){const {root,body,torso,head:h,arms,legs,po
  const neck=new T.LatheGeometry([[.66,.20],[.78,.19],[.86,.165],[.95,.142],[1.04,.136],[1.10,.14]].map(([y,r])=>new T.Vector2(r,y)),48);const nm=K.addMesh(torso,neck,K.material(SKIN,{rough:.6}),'Han neck');nm.scale.z=.92;
  suit(torso);K.pelvis(torso,PANTS);
  const items=[];
- for(const a of arms){const cloth=garmentLimb(root,'Han suit sleeve '+a.s,[.132,.140,.124,.106,.090],(u,ang)=>u>.955?SHIRT:SUIT,{thickness:.010,rows:40,cols:30,fold:.010,cuff:true,buttons:true});items.push({a,cloth});
+ for(const a of arms){const cloth=garmentLimb(root,'Han suit sleeve '+a.s,[.132,.140,.124,.106,.090],(u,ang)=>u>.955?SHIRT:SUIT,{thickness:.010,rows:40,cols:30,fold:.010,cuff:true,buttons:true,fabric:"wool"});items.push({a,cloth});
   const hand=a.hand;K.ellipsoid(hand,SKIN,0,.042,0,.066,.080,.045);for(let j=0;j<4;j++){const x=(j-1.5)*.029,len=[.070,.084,.081,.065][j];K.ellipsoid(hand,SKIN,x,.095+len*.25,.008,.0155,len*.54,.021);K.ellipsoid(hand,0xe9c0a6,x,.106+len*.52,.024,.0095,.015,.004)}const th=K.ellipsoid(hand,SKIN,-a.s*.058,.070,.022,.020,.045,.025);th.rotation.z=a.s*.48;}
  for(const l of legs){const cloth=garmentLimb(root,'Han trousers '+l.s,[.13,.172,.146,.132,.112],(u,ang)=>Math.abs(Math.sin(ang))<.03&&Math.cos(ang)>0?0x2a3246:PANTS,{thickness:.009,rows:40,cols:30,fold:.011,cuff:false});items.push({l,cloth});
   K.shoe(l.shoe,{type:'derby',color:SHOE,sole:0x0b0b0d,lace:0x2a2c30,shine:true,len:.50,wid:.14,toeH:.068,instep:.13,collar:.12,stitch:0x2a2a2e});}

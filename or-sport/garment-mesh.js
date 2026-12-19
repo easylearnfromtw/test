@@ -2,21 +2,36 @@ import * as T from 'three';
 // OR SPORT tailored garment surfaces. Independent two-sided cloth shells,
 // sewn edge thickness, UV weave, and pose-driven sleeve/trouser creases.
 const TAU=Math.PI*2;
-let weave;
-function clothWeave(){
- if(weave)return weave;
+const weaves=new Map();
+const fabricProfiles={plain:[.91,.0014,5,7],poplin:[.82,.0010,6,8],
+ wool:[.88,.0018,5,6],jersey:[.91,.0023,4,6],fleece:[.985,.0020,4,5],
+ nylon:[.62,.0010,6,6],silk:[.59,.0008,5,6]};
+function clothWeave(kind){
+ if(weaves.has(kind))return weaves.get(kind);
  const N=64,data=new Uint8Array(N*N*4);
  for(let y=0;y<N;y++)for(let x=0;x<N;x++){
   const i=(y*N+x)*4,warp=Math.sin(x*TAU/8),weft=Math.cos(y*TAU/8);
-  const v=Math.round(128+25*warp+20*weft+9*warp*weft);
+  const knot=((Math.imul(x+117,3571)^Math.imul(y+31,159733))>>>3&255)/127.5-1;
+  const twill=Math.sin((x+y*1.5)*TAU/16),loop=Math.cos(y*TAU/8+warp*.92);
+  const relief=kind==='wool'?18*twill+10*weft+7*knot:
+    kind==='jersey'?18*warp+22*loop:kind==='fleece'?11*warp*weft+19*knot:
+    kind==='nylon'?13*warp+18*weft+16*Math.cos(x*TAU/16)*Math.cos(y*TAU/16):
+    kind==='silk'?12*warp+24*twill:25*warp+20*weft+9*warp*weft;
+  const v=Math.round(128+relief);
   data[i]=data[i+1]=data[i+2]=v;data[i+3]=255;
  }
- weave=new T.DataTexture(data,N,N,T.RGBAFormat);weave.wrapS=weave.wrapT=T.RepeatWrapping;
+ const weave=new T.DataTexture(data,N,N,T.RGBAFormat);weave.wrapS=weave.wrapT=T.RepeatWrapping;
  weave.magFilter=T.LinearFilter;weave.minFilter=T.LinearMipmapLinearFilter;
- weave.generateMipmaps=true;weave.repeat.set(5,7);weave.needsUpdate=true;
+ weave.generateMipmaps=true;weave.repeat.set(...fabricProfiles[kind].slice(2));weave.anisotropy=4;weave.needsUpdate=true;
+ weaves.set(kind,weave);
  return weave;
 }
-export function clothMaterial(){return new T.MeshStandardMaterial({color:0xffffff,vertexColors:true,roughness:.91,metalness:0,bumpMap:clothWeave(),bumpScale:.0014,side:T.DoubleSide});}
+export function clothMaterial(fabric='plain',color=0xffffff,vertexColors=true){
+ const kind=Object.hasOwn(fabricProfiles,fabric)?fabric:'plain';
+ const [roughness,bumpScale]=fabricProfiles[kind];
+ const material=new T.MeshStandardMaterial({color,vertexColors,roughness,metalness:0,bumpMap:clothWeave(kind),bumpScale,side:T.DoubleSide});
+ material.name=kind+' fabric';return material;
+}
 function gridIndices(rows,cols,ix,closeSides){
  const stride=cols+1,n=(rows+1)*stride;
  for(let layer=0;layer<2;layer++)for(let i=0;i<rows;i++)for(let j=0;j<cols;j++){
@@ -47,7 +62,7 @@ function profileAt(profile,y){
 }
 // profile: [height, lateral radius, depth radius, front-opening angle].
 // A real inner layer and sewn rims leave the opening and hem visibly thick.
-export function garmentShell(parent,name,profile,paintFn,{thickness=.012,rows=54,cols=96,fold=.007}={}){
+export function garmentShell(parent,name,profile,paintFn,{thickness=.012,rows=54,cols=96,fold=.007,fabric='plain'}={}){
  const a=alloc(rows,cols),ix=[],min=profile[0][0],max=profile[profile.length-1][0];
  function point(y,angle,offset=0){
   const [rx,rz]=profileAt(profile,y),u=(y-min)/(max-min);
@@ -64,7 +79,7 @@ export function garmentShell(parent,name,profile,paintFn,{thickness=.012,rows=54
   }
  }
  gridIndices(rows,cols,ix,profile.some(p=>p[3]>0));a.g.setIndex(ix);a.g.computeVertexNormals();
- const m=new T.Mesh(a.g,clothMaterial());m.name=name;m.castShadow=m.receiveShadow=true;parent.add(m);
+ const m=new T.Mesh(a.g,clothMaterial(fabric));m.name=name;m.castShadow=m.receiveShadow=true;parent.add(m);
  return {mesh:m,point,profileAt:y=>profileAt(profile,y)};
 }
 // Volumetric 3D patch with a back face and edge walls (lapel, pocket welt).
@@ -80,14 +95,14 @@ export function garmentPatch(parent,name,points,color,thickness=.009){
 }
 // Hollow animated cloth, not a painted limb: full lining and thick rims.
 // Wrinkles depend on curvature and follow the skeletal motion, not a physics simulation.
-export function garmentLimb(root,name,radii,paintFn,{thickness=.009,rows=36,cols=32,fold=.010,cuff=false,buttons=false}={}){
+export function garmentLimb(root,name,radii,paintFn,{thickness=.009,rows=36,cols=32,fold=.010,cuff=false,buttons=false,fabric='plain'}={}){
  const a=alloc(rows,cols,true),ix=[];
  for(let i=0;i<=rows;i++)for(let j=0;j<=cols;j++){
   const u=i/rows,v=j/cols,angle=v*TAU,k=i*(cols+1)+j,c=new T.Color(paintFn(u,angle));
   for(let layer=0;layer<2;layer++){const l=k+layer*a.n;paint(a.colors,l,c,layer?.60:1);a.uv[2*l]=v;a.uv[2*l+1]=u;}
  }
  gridIndices(rows,cols,ix,false);a.g.setIndex(ix);
- const mat=clothMaterial(),mesh=new T.Mesh(a.g,mat);mesh.name=name;mesh.castShadow=mesh.receiveShadow=true;mesh.frustumCulled=false;root.add(mesh);
+ const mat=clothMaterial(fabric),mesh=new T.Mesh(a.g,mat);mesh.name=name;mesh.castShadow=mesh.receiveShadow=true;mesh.frustumCulled=false;root.add(mesh);
  const studs=[];
  if(buttons){const bg=new T.SphereGeometry(1,12,8),bm=new T.MeshStandardMaterial({color:0x17171a,roughness:.48});
   for(let i=0;i<4;i++){const m=new T.Mesh(bg,bm);m.scale.set(.009,.009,.004);m.name=name+' sleeve button';root.add(m);studs.push(m);}

@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {garmentShell} from './garment-mesh.js?v=1';
+import {clothMaterial,garmentShell} from './garment-mesh.js?v=original-2';
 // OR SPORT refined character kit (v1) — shared ONLY by 作者、努力姐、張家豪、蔡嘉明、菜醫酥、張淑芬、韓月亮.
 // One sculpted head surface drives everything: painted skin map, socketed eyeballs with real lids,
 // ears, glasses, hair caps, masks and hoods are all placed on the same analytic surface.
@@ -37,6 +37,36 @@ export class Batch{
   if(g.index)for(const k of g.index.array)this.i.push(base+k);else for(let k=0;k<pos.count;k++)this.i.push(base+k);return this}
  build(){const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(this.p,3));g.setAttribute('color',new T.Float32BufferAttribute(this.c,3));g.setIndex(this.i);g.computeVertexNormals();g.computeBoundingSphere();return g}
  mesh(parent,name,o={}){const m=new T.Mesh(this.build(),new T.MeshStandardMaterial({color:0xffffff,vertexColors:true,roughness:o.rough??.7,metalness:o.metal??0,side:o.side??T.DoubleSide}));m.name=name;m.castShadow=m.receiveShadow=true;parent.add(m);return m}
+}
+
+// Sew along the same surface samples used by the cloth pattern. Short
+// capped strokes remain visible at close range without a second solid shell.
+export function sew(batch,points,{color=0xc9c9c9,spacing=.015,thread=.0012}={}){
+ const curve=new T.CatmullRomCurve3(points.map(p=>p.isVector3?p:V(...p)),false,'centripetal');
+ const n=Math.max(1,Math.round(curve.getLength()/spacing));
+ for(let i=0;i<n;i++)batch.sweep([curve.getPointAt((i+.19)/n),curve.getPointAt((i+.72)/n)],
+  {w:thread,d:thread*.7,color,seg:2,sides:5});
+}
+
+const zipperTooth=new T.BoxGeometry(.011,.005,.004);
+export function zipTeeth(batch,point,start,end,color,spacing=.013){
+ const n=Math.ceil((end-start)/spacing),matrix=new T.Matrix4();
+ for(let i=0;i<=n;i++){
+  const y=start+(end-start)*i/n,q=point(y,0,.012);
+  if(Array.isArray(q))batch.merge(zipperTooth,color,matrix.makeTranslation(q[0]+(i%2?1:-1)*.0024,q[1],q[2]));
+  else batch.merge(zipperTooth,color,matrix.makeTranslation(q.x+(i%2?1:-1)*.0024,q.y,q.z));
+ }
+}
+
+const buttonShape=new T.CylinderGeometry(1,1,.28,16,1).rotateX(Math.PI/2);
+export function sewnButton(batch,point,color,thread,radius=.010){
+ const p=point.isVector3?point:V(...point);
+ batch.merge(buttonShape,color,new T.Matrix4().makeScale(radius,radius,radius).setPosition(p));
+ for(const y of [-1,1]){
+   const q=p.clone().add(V(0,y*radius*.21,radius*.16));
+   batch.sweep([q.clone().add(V(-radius*.34,-radius*.11,0)),q.clone().add(V(radius*.34,radius*.11,0))],
+     {w:radius*.12,color:thread,seg:3,sides:5});
+ }
 }
 
 // ---------- the head surface ----------
@@ -230,11 +260,33 @@ export function shoe(g,o={}){
   if(j&&i){const a2=ub+j*(N+1)+i,b2=a2-1,c2=a2-N-1,e2=a2-N-2;idx.push(e2,c2,a2,e2,a2,b2)}}}
  const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(pos,3));geo.setAttribute('color',new T.Float32BufferAttribute(col,3));geo.setIndex(idx);geo.computeVertexNormals();
  const m=addMesh(g,geo,new T.MeshStandardMaterial({color:0xffffff,vertexColors:true,roughness:C.shine?.3:C.rough,metalness:0,side:T.DoubleSide}),'Refined '+C.type);
- const b=new Batch();
- // laces across the instep
- if(C.lace!=null){for(let k=0;k<4;k++){const z=zc+.03+k*.034,h=y1+C.instep*(.96-.10*k)-.004,w=C.wid*(.42-.03*k);b.sweep([V(-w,h-.012,z),V(0,h+.004,z+.004),V(w,h-.012,z)],{w:.0045,d:.0035,color:C.lace,sides:6})}}
+ const b=new Batch(),stitch=C.stitch??(C.shine?0x2a2a2e:0xbfc3c6);
+ if(C.lace!=null){
+  const holes=[];
+  const ring=new T.TorusGeometry(.006,.0016,5,12).rotateX(-Math.PI/2);
+  for(let k=0;k<5;k++){
+   const z=zc+.014+k*.028,h=y1+C.instep*(.98-.075*k)-.005,w=C.wid*(.36-.024*k);
+   holes.push([V(-w,h-.013,z),V(w,h-.013,z)]);
+   for(const p of holes[k])b.merge(ring,C.shine?0x404044:stitch,new T.Matrix4().makeTranslation(p.x,p.y,p.z));
+   if(!k)continue;
+   for(const side of [0,1]){
+    const a=holes[k-1][side],e=holes[k][1-side],mid=a.clone().lerp(e,.5).add(V(0,side?.018:.014,0));
+    b.sweep([a,mid,e],{w:.0033,d:.0025,color:C.lace,sides:6,seg:7});
+   }
+  }
+  ring.dispose();
+ }
  // toe cap stitch / welt line
- b.sweep(Array.from({length:21},(_,i)=>{const t=.75+.5*i/20,[x,z]=foot(t%1,.985);return V(x,y1+.004,z)}),{w:.0022,color:C.stitch??(C.shine?0x2a2a2e:0xbfc3c6),sides:5});
+ const welt=Array.from({length:28},(_,i)=>{const t=.75+.5*i/27,[x,z]=foot(t%1,.985);return V(x,y1+.004,z)});
+ b.sweep(welt,{w:.0020,color:stitch,sides:5});
+ sew(b,welt.map(q=>q.clone().add(V(0,.002,0))),{color:C.shine?0x484548:0xd9d5c9,spacing:.013,thread:.0009});
+ const pad=new T.BoxGeometry(C.wid*.85,.004,.010);
+ for(let k=0;k<8;k++){
+  const z=C.heel+.066+k*C.len*.099;
+  for(const side of [-1,1])b.merge(pad,C.shine?0x292729:0xb2b5b6,
+    new T.Matrix4().makeRotationY(side*.30).setPosition(side*C.wid*.47,y0-.001,z));
+ }
+ pad.dispose();
  if(C.type==='boot'){for(const s of [-1,1]){const pts=[];for(let k=0;k<=6;k++){const t=k/6;pts.push(V(s*C.wid*.86,y1+.05+.10*t,zc-.05+.02*t))}b.sweep(pts,{w:.022,d:.006,color:0x2b2b2f,sides:8,outward:()=>V(s,0,0)})}
   b.sweep([V(0,y1+C.collar+.002,C.heel+.04),V(0,y1+C.collar+.05,C.heel+.05)],{w:.008,d:.003,color:0x2b2b2f,sides:6})}
  if(C.type==='flat'){b.sweep([V(-.035,y1+C.toeH+.004,zc+.12),V(0,y1+C.toeH+.012,zc+.125),V(.035,y1+C.toeH+.004,zc+.12)],{w:.008,d:.005,color:C.trim??0xc8b8a2,sides:8})}
@@ -286,14 +338,25 @@ export function addEyes(head,H,E){
   g.quaternion.setFromUnitVectors(V(0,0,1),look);g.quaternion.multiply(new T.Quaternion().setFromAxisAngle(V(0,0,1),s*o.tilt));
   g.scale.set(o.sx,1,1);
   const r=o.r;
-  addMesh(g,new T.SphereGeometry(r,40,28),new T.MeshStandardMaterial({color:o.sclera,roughness:.28,metalness:0}),'Eyeball');
+  const eyeGeo=new T.SphereGeometry(r,40,28),ep=eyeGeo.attributes.position,eyeColors=new Float32Array(ep.count*3);
+  const white=new T.Color(o.sclera),corner=new T.Color(0xb3847a),ec=new T.Color();
+  for(let k=0;k<ep.count;k++){
+   const sideways=Math.abs(ep.getX(k)/r),upper=Math.max(0,ep.getY(k)/r);
+   ec.copy(white).lerp(corner,.32*smooth(.35,.97,sideways)).multiplyScalar(1-.11*upper);
+   ec.toArray(eyeColors,k*3);
+  }
+  eyeGeo.setAttribute('color',new T.BufferAttribute(eyeColors,3));
+  addMesh(g,eyeGeo,new T.MeshPhysicalMaterial({vertexColors:true,roughness:.29,clearcoat:.31,clearcoatRoughness:.23}),'Eyeball');
   // round iris/pupil caps pre-compressed so they stay circular after the almond x-scale
   const cap=(rad,th,color,rough,name,off=0)=>{const gg=new T.SphereGeometry(rad,40,10,0,TAU,0,th);gg.rotateX(Math.PI/2);const p=gg.attributes.position;for(let k=0;k<p.count;k++){const x=p.getX(k)/o.sx,y=p.getY(k);p.setXYZ(k,x,y,Math.sqrt(Math.max(0,rad*rad-x*x-y*y)))}gg.computeVertexNormals();const m=addMesh(g,gg,new T.MeshStandardMaterial({color,roughness:rough,metalness:0}),name);m.rotation.y=-s*o.gaze/o.sx;return m};
   const ir=cap(r*1.004,o.irisR,o.iris,.22,'Iris');
   // limbal ring + inner iris pattern as vertex colors
   {const gg=ir.geometry,p=gg.attributes.position,c=new Float32Array(p.count*3),base=new T.Color(o.iris),dark=base.clone().multiplyScalar(.35),light=base.clone().lerp(new T.Color(0xffffff),.12);for(let k=0;k<p.count;k++){const rr=Math.hypot(p.getX(k)*o.sx,p.getY(k))/(r*Math.sin(o.irisR)),ang=Math.atan2(p.getY(k),p.getX(k));const cc=base.clone().lerp(light,.5*(1+Math.sin(ang*23))*.5*smooth(.35,.8,rr)).lerp(dark,smooth(.78,1,rr));c.set([cc.r,cc.g,cc.b],k*3)}gg.setAttribute('color',new T.BufferAttribute(c,3));ir.material.vertexColors=true;ir.material.color.setHex(0xffffff)}
   cap(r*1.006,o.irisR*.42,0x070606,.18,'Pupil');
-  const hl=new T.Mesh(unitSphere(),new T.MeshBasicMaterial({color:0xffffff}));hl.scale.set(r*.085/o.sx,r*.085,r*.04);hl.position.set(-r*.22/o.sx,r*.26,r*.985);g.add(hl);hl.name='Catchlight';
+  for(const [x,y,w,tint] of [[-.21,.25,.072,0xfff5eb],[.14,-.09,.035,0xc4deef]]){
+   const hl=new T.Mesh(unitSphere(),material(tint,{rough:.22,extra:{emissive:tint,emissiveIntensity:.32}}));
+   hl.scale.set(r*w/o.sx,r*w,r*.024);hl.position.set(x*r/o.sx,y*r,r*.96);g.add(hl);hl.name='Eye catchlight';
+  }
   // lids
   const [a1,t1]=lidAngles(o.open,o.corner),[a2,t2]=lidAngles(o.lower,o.corner);
   const ru=r*1.085,rl=r*1.06;
@@ -352,7 +415,31 @@ export function addGlasses(head,H,ears,o){
   const pts=[start,V(ex+s*.006,ey,Z(ex)-.02),V(sideX,ey-.004,start.z*.45),V(sideX,ear.y+.004,ear.z+.012),V(sideX-s*.004,ear.y-.006,ear.z-.02),V(sideX-s*.012,ear.y-.04,ear.z-.04)];
   b.sweep(pts,{w:C.r*.55,d:C.r*1.15,color:col,sides:6,outward:()=>V(s,0,0)})}
  const m=b.mesh(head,'Refined glasses frame',{rough:C.metal?.25:.35,metal:C.metal});
- if(C.lens>0){for(const pts of rims){const cxx=pts.reduce((a,q)=>a+q.x,0)/pts.length,cyy=pts.reduce((a,q)=>a+q.y,0)/pts.length;const pos=[cxx,cyy,Z(cxx)-.001],ix=[];pts.forEach(q=>pos.push(q.x,q.y,q.z-.001));for(let i=1;i<=pts.length;i++)ix.push(0,i,i%pts.length+1);const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setIndex(ix);g.computeVertexNormals();const lm=new T.Mesh(g,new T.MeshPhysicalMaterial({color:C.lensColor,transparent:true,opacity:C.lens,roughness:.05,metalness:0,depthWrite:false,side:T.DoubleSide}));lm.name='Glasses lens';lm.renderOrder=3;head.add(lm)}}
+ const hinges=new Batch();
+ for(const s of [-1,1]){
+  const a=s*(cx+C.w*.94),p=V(a,cy+C.h*.42,Z(a)+C.r*.91);
+  sewnButton(hinges,p,C.metal?0xb7b7be:0x8b8078,0x4a4850,C.r*.36);
+ }
+ hinges.mesh(head,'Glasses hinge screws',{rough:.37,metal:.4});
+ if(C.lens>0){
+  const lens=new T.MeshPhysicalMaterial({color:C.lensColor,transparent:true,opacity:C.lens,
+    roughness:.19,clearcoat:.48,clearcoatRoughness:.19,depthWrite:false,side:T.DoubleSide});
+  for(const pts of rims){
+   const cxx=pts.reduce((a,q)=>a+q.x,0)/pts.length,cyy=pts.reduce((a,q)=>a+q.y,0)/pts.length;
+   const pos=[cxx,cyy,Z(cxx)+.0014],ix=[],n=pts.length;
+   for(let ring=1;ring<=3;ring++){
+    const t=ring/3;
+    for(const q of pts){const x=T.MathUtils.lerp(cxx,q.x,t);pos.push(x,T.MathUtils.lerp(cyy,q.y,t),Z(x)+.0028*(1-t*t)-.0014);}
+    for(let i=0;i<n;i++){
+     const a=1+(ring-1)*n+i,b=1+(ring-1)*n+(i+1)%n;
+     if(ring===1)ix.push(0,a,b);else ix.push(a-n,a,b,a-n,b,b-n);
+    }
+   }
+   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));
+   g.setIndex(ix);g.computeVertexNormals();const lm=new T.Mesh(g,lens);
+   lm.name='Curved inset eyeglass lens';lm.renderOrder=3;head.add(lm);
+  }
+ }
  return m;
 }
 export function nearestDir(H,x,y){ // direction whose front surface point has head-space (x,y)
@@ -380,37 +467,46 @@ export function scalp(H,x,y,z,lift=0){const d=V(x,y,z).normalize();return H.at(d
 export function faceMask(head,H,o){
  const C={top:-.10,bottom:-.99,side:.86,lift:.006,color:0x111317,NU:90,NV:60,tent:.75,...o};
  const pos=[],idx=[],uv=[];const f=H.f;
- for(let j=0;j<=C.NV;j++){const v=j/C.NV;for(let i=0;i<=C.NU;i++){const u=i/C.NU*2-1;
+ function point(u,v,extra=0){
   const x=u*C.side,topY=C.top-.06*u*u-.05*Math.max(0,Math.abs(u)-.7)/.3,y=topY+(C.bottom-topY)*v;
   const zz=Math.sqrt(Math.max(.02,1-x*x-y*y)),d=V(x,y,zz).normalize();
   const flat=H.at(d,{flatNose:f.nose*C.tent,noMouth:f.lip*2});const real=H.at(d);const nn=H.normal(d,{flatNose:f.nose*C.tent,noMouth:f.lip*2});
-  const q=flat.clone();if(real.z+C.lift*.6>q.z)q.z=real.z+C.lift*.6;q.addScaledVector(nn,C.lift);
+  if(real.z+C.lift*.6>flat.z)flat.z=real.z+C.lift*.6;
+  return flat.addScaledVector(nn,C.lift+extra);
+ }
+ for(let j=0;j<=C.NV;j++){const v=j/C.NV;for(let i=0;i<=C.NU;i++){const u=i/C.NU*2-1,q=point(u,v);
   pos.push(q.x,q.y,q.z);uv.push((u+1)/2,1-v);if(i&&j){const a=j*(C.NU+1)+i,b=a-1,c=a-C.NU-1,e=a-C.NU-2;idx.push(e,b,a,e,a,c)}}}
  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();
- const m=addMesh(head,g,material(C.color,{rough:.88}),'Refined cloth face mask');
+ const m=addMesh(head,g,clothMaterial('poplin',C.color,false),'Refined cloth face mask');
  // straps around the ears
  const b=new Batch();for(const s of [-1,1]){const a=H.at(V(s*C.side,C.top-.12,Math.sqrt(1-C.side*C.side)).normalize()),c=H.at(V(s*C.side,-.55,Math.sqrt(1-C.side*C.side)*.9).normalize());const ear=H.at(V(s,-.05,-.12).normalize());
   b.sweep([a,V(ear.x+s*.012,ear.y+.04,ear.z+.035),V(ear.x+s*.008,ear.y+.045,ear.z-.012),V(ear.x+s*.004,ear.y-.04,ear.z-.02),V(ear.x+s*.01,ear.y-.06,ear.z+.03),c],{w:.0022,color:C.strap||C.color,sides:6})}
- b.mesh(head,'Mask ear loops');
- return {mesh:m,point:(u,v)=>{const x=u*C.side,topY=C.top-.06*u*u,y=topY+(C.bottom-topY)*v,zz=Math.sqrt(Math.max(.02,1-x*x-y*y)),d=V(x,y,zz).normalize();const q=H.at(d,{flatNose:f.nose*C.tent,noMouth:f.lip*2});const real=H.at(d);if(real.z+C.lift*.6>q.z)q.z=real.z+C.lift*.6;return q.addScaledVector(H.normal(d,{flatNose:f.nose*C.tent,noMouth:f.lip*2}),C.lift+.0015)}};
+ for(const v of [.032,.944]){
+   const edge=Array.from({length:25},(_,i)=>point(i/12-1,v,.0018));
+   b.sweep(edge,{w:.0019,d:.0012,color:C.binding??0x25292e,sides:6});
+   sew(b,edge.map(p=>p.clone().add(V(0,0,.0011))),{color:0x382f31,thread:.00062,spacing:.009});
+ }
+ b.mesh(head,'Mask binding and ear loops');
+ return {mesh:m,point:(u,v)=>point(u,v,.0015)};
 }
 
 // ---------- hood shell with a framed face opening ----------
 export function hood(head,H,o){
  const C={color:0x202023,lining:null,inflate:.055,ox:.72,oy:.80,oyc:-.02,drop:.30,neckR:.20,NU:120,NV:80,rim:.016,rimColor:null,peak:.02,...o};
- const pos=[],idx=[],keep=[],col=[],c1=new T.Color(C.color),c2=new T.Color(C.lining??C.color);
+ const pos=[],idx=[],keep=[],col=[],uv=[],c1=new T.Color(C.color);
  const open=d=>{if(d.z<=0)return 1e9;return (d.x/C.ox)**2+((d.y-C.oyc)/C.oy)**2};
  const surf=(d)=>{const q=H.at(d,{noSocket:true}),n=H.normal(d);const infl=C.inflate*(1+.35*Math.max(0,-d.z)+.25*Math.max(0,d.y))+C.peak*Math.max(0,d.y)**4;q.addScaledVector(n,infl);
   if(d.y<-.25){const t=smooth(-.25,-1,d.y),r=Math.hypot(q.x,q.z)||1;const R=C.neckR+(C.shoulder||.06)*t;q.x=q.x*(1-t)+q.x/r*R*t;q.z=q.z*(1-t)+(q.z/r*R)*t-.02*t;q.y-=C.drop*t*t}
   return q};
  for(let j=0;j<=C.NV;j++){const th=j/C.NV*Math.PI;for(let i=0;i<=C.NU;i++){const ph=i/C.NU*TAU,d=V(-Math.cos(ph)*Math.sin(th),Math.cos(th),Math.sin(ph)*Math.sin(th));const q=surf(d);
-  const wr=.004*Math.sin(ph*9+th*3)*smooth(-.2,-.9,d.y);q.x+=wr;pos.push(q.x,q.y,q.z);keep.push(open(d)>1);const tc=c1.clone().multiplyScalar(1-.08*Math.max(0,-d.z));col.push(tc.r,tc.g,tc.b);
+  const wr=.004*Math.sin(ph*9+th*3)*smooth(-.2,-.9,d.y);q.x+=wr;pos.push(q.x,q.y,q.z);uv.push(i/C.NU,j/C.NV);keep.push(open(d)>1);const tc=c1.clone().multiplyScalar(1-.08*Math.max(0,-d.z));col.push(tc.r,tc.g,tc.b);
   if(i&&j){const a=j*(C.NU+1)+i,b=a-1,c=a-C.NU-1,e=a-C.NU-2;if(keep[a]&&keep[b]&&keep[c]&&keep[e])idx.push(e,b,a,e,a,c)}}}
- const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('color',new T.Float32BufferAttribute(col,3));g.setIndex(idx);g.computeVertexNormals();
- const m=new T.Mesh(g,new T.MeshStandardMaterial({color:0xffffff,vertexColors:true,roughness:.92,side:T.DoubleSide}));m.name='Refined hood shell';m.castShadow=m.receiveShadow=true;head.add(m);
+ const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('color',new T.Float32BufferAttribute(col,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();
+ const m=new T.Mesh(g,clothMaterial(C.fabric??'fleece'));m.name='Refined hood shell';m.castShadow=m.receiveShadow=true;head.add(m);
  // thick rolled rim around the face opening (slightly outside the shell's cut line)
  const rim=[];for(let k=0;k<=120;k++){const a=k/120*TAU;let x=Math.sin(a)*C.ox*1.02,y=C.oyc+Math.cos(a)*C.oy*1.02;const l=x*x+y*y;if(l>.985){const s=Math.sqrt(.985/l);x*=s;y*=s}const d=V(x,y,Math.sqrt(Math.max(0,1-x*x-y*y)));const q=surf(d);rim.push(q)}
  const b=new Batch();b.sweep(rim,{w:C.rim,d:C.rim*.8,color:C.rimColor??C.color,closed:true,seg:160,sides:10});
+ sew(b,rim.map(q=>q.clone().add(V(0,0,C.rim*.78))),{color:C.thread??C.rimColor??C.color,spacing:.016,thread:.0012});
  b.mesh(head,'Hood rolled rim',{rough:.92});
  return {mesh:m,surf,rim};
 }

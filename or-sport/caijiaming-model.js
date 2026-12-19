@@ -1,6 +1,6 @@
 import * as T from 'three';
-import {garmentShell,garmentPatch} from './garment-mesh.js?v=1';
-import * as K from './refined-kit.js?v=3';
+import {garmentShell,garmentPatch,garmentLimb} from './garment-mesh.js?v=original-2';
+import * as K from './refined-kit.js?v=original-2';
 // 蔡嘉明 / Cai Jiaming — three-dimensional micro-Q athlete on shared OR SPORT pose skeleton.
 // Receding? No: dense straight dark fringe, pale blue oversized hood, opaque fitted mask,
 // relaxed drop-shoulder sweatshirt, cargo trousers, white sneakers.
@@ -45,14 +45,18 @@ function hood(head,H){K.hood(head,H,{color:HOOD,lining:HOODDARK,inflate:.030,ox:
 // Pullover hoodie: kangaroo pocket, raglan seams, drawstrings and the exact chest print.
 function sweatshirt(torso){
  const prof=[[-.22,.288,.250,0],[-.16,.318,.272,0],[.07,.338,.286,0],[.35,.352,.292,0],[.60,.366,.292,0],[.72,.385,.285,0],[.80,.390,.258,0],[.87,.310,.205,0],[.93,.200,.160,0],[.96,.170,.150,0]];
- const s=garmentShell(torso,'Cai Jiaming pale-blue hoodie',prof,()=>HOOD,{thickness:.012,rows:56,cols:100,fold:.006});
- garmentShell(torso,'Cai Jiaming ribbed hem',[[-.25,.282,.244,0],[-.22,.292,.254,0],[-.19,.298,.259,0]],(y,a)=>Math.cos(a*80)>.3?HOODDARK:HOOD,{thickness:.011,rows:8,cols:110,fold:.001});
+ const s=garmentShell(torso,'Cai Jiaming pale-blue hoodie',prof,()=>HOOD,{thickness:.012,rows:56,cols:100,fold:.006,fabric:'fleece'});
+ garmentShell(torso,'Cai Jiaming ribbed hem',[[-.25,.282,.244,0],[-.22,.292,.254,0],[-.19,.298,.259,0]],(y,a)=>Math.cos(a*80)>.3?HOODDARK:HOOD,{thickness:.011,rows:8,cols:110,fold:.001,fabric:'jersey'});
  const P=(y,a,o=.004)=>s.point(y,a,o);
  K.surfacePatch(torso,(u,v,o)=>{const y=.20-.33*v,w=.52+.28*Math.min(1,v*1.8);return P(y,(u*2-1)*w,.007+o)},{nu:24,nv:10,color:HOODLIGHT,thickness:.008,name:'Kangaroo pocket'});
  const b=new K.Batch();
  for(const sgn of [-1,1]){b.sweep([P(.20,sgn*.52,.014),P(.11,sgn*.68,.014),P(.03,sgn*.80,.014)],{w:.0035,color:HOODDARK,sides:6});
+  K.sew(b,[P(.183,sgn*.53,.016),P(.102,sgn*.67,.016),P(.021,sgn*.79,.016)],{color:0xe1ebed,spacing:.013});
   b.sweep([P(.95,sgn*.22,.02),P(.86,sgn*.20,.012),P(.72,sgn*.18,.010),P(.62,sgn*.18,.010)],{w:.0045,color:0xeef6fb,sides:8});const e=P(.62,sgn*.18,.010);b.merge(new T.CylinderGeometry(.005,.005,.026,10),0xd9e3ea,new T.Matrix4().makeTranslation(e.x,e.y-.013,e.z));
-  b.sweep([P(.88,sgn*.50,.003),P(.74,sgn*.95,.003),P(.62,sgn*1.35,.003)],{w:.002,color:HOODDARK,sides:5})}
+  const eyelet=P(.947,sgn*.224,.018);
+  b.merge(new T.TorusGeometry(.007,.002,6,14),0x7a98ac,new T.Matrix4().makeTranslation(eyelet.x,eyelet.y,eyelet.z));
+  K.sew(b,[P(.88,sgn*.50,.005),P(.74,sgn*.95,.005),P(.62,sgn*1.35,.005)],{color:0x89adc7,spacing:.018});
+ }
  b.mesh(torso,'Hoodie pocket welts, drawstrings, raglan seams',{rough:.8});
  // chest print baked to a canvas, mapped onto a strip that follows the garment surface
  const lettering='Only-air-conditioner',surface=document.createElement('canvas');surface.width=2048;surface.height=192;const ctx=surface.getContext('2d');
@@ -62,13 +66,6 @@ function sweatshirt(torso){
   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(ix);g.computeVertexNormals();
   const sign=new T.Mesh(g,new T.MeshBasicMaterial({map,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,side:T.DoubleSide}));sign.name='Only-air-conditioner / exact hoodie print';sign.renderOrder=4;torso.add(sign);}
 }
-function sleeveOrPant(root,name,color,rads){const N=24,M=30,g=new T.BufferGeometry(),pos=new Float32Array((M+1)*(N+1)*3),idx=[];
- for(let j=0;j<M;j++)for(let i=0;i<N;i++){let k=j*(N+1)+i;idx.push(k,k+N+1,k+1,k+1,k+N+1,k+N+2)}g.setAttribute('position',new T.BufferAttribute(pos,3).setUsage(T.DynamicDrawUsage));g.setIndex(idx);
- const obj=mesh(root,g,color);obj.name=name;obj.frustumCulled=false;
- return {g,update(points){const path=new T.CatmullRomCurve3(points,false,'centripetal'),attr=g.attributes.position;
- for(let j=0;j<=M;j++){const u=j/M,p=path.getPoint(u),axis=path.getTangent(Math.max(.001,Math.min(.999,u))),normal=V(0,0,1).addScaledVector(axis,-axis.z);if(normal.lengthSq()<.01)normal.set(1,0,0).addScaledVector(axis,-axis.x);normal.normalize();
- const b=new T.Vector3().crossVectors(axis,normal).normalize(),n=Math.min(rads.length-2,Math.floor(u*(rads.length-1))),t=u*(rads.length-1)-n,r=T.MathUtils.lerp(rads[n],rads[n+1],t);
- for(let k=0;k<=N;k++){const a=k/N*Math.PI*2,wrinkle=1+.008*Math.sin(7*a+u*25);const q=p.clone().addScaledVector(normal,r*.87*Math.cos(a)*wrinkle).addScaledVector(b,r*Math.sin(a)*wrinkle);attr.setXYZ(j*(N+1)+k,q.x,q.y,q.z)}}attr.needsUpdate=true;g.computeVertexNormals()}}}
 export function applyCaijiaming(rig){const {root,body,torso,head,arms,legs,pony}=rig;
  for(const part of [torso,head,...arms.flatMap(a=>[a.sleeve,a.fore,a.hand]),...legs.flatMap(l=>[l.thigh,l.calf,l.shoe])])part.clear();
  if(pony)pony.visible=false;
@@ -76,17 +73,17 @@ export function applyCaijiaming(rig){const {root,body,torso,head,arms,legs,pony}
  const {H}=face(head);hood(head,H);sweatshirt(torso);K.pelvis(torso,PANTS,{w:.98,d:.98});
  const neck=new T.LatheGeometry([[.70,.19],[.82,.17],[.95,.15],[1.06,.14],[1.12,.15]].map(([y,r])=>new T.Vector2(r,y)),40);K.addMesh(torso,neck,K.material(SKIN,{rough:.6}),'Neck');
  const dynamic=[];
- for(const a of arms){const sleeve=sleeveOrPant(root,'Pale blue raglan hoodie sleeve '+a.s,HOOD,[.134,.16,.152,.133,.100]);dynamic.push({a,cloth:sleeve});
+ for(const a of arms){const sleeve=garmentLimb(root,'Pale blue raglan hoodie sleeve '+a.s,[.134,.16,.152,.133,.100],()=>HOOD,{rows:30,cols:24,fold:.009,fabric:'fleece'});dynamic.push({a,cloth:sleeve});
  const hand=ell(a.hand,SKIN,0,.041,0,.063,.088,.044);for(let j=0;j<4;j++){let x=(j-1.5)*.028;ell(a.hand,SKIN,x,.102+.009*(j%2),0,.015,.052,.02)}ell(a.hand,SKIN,-a.s*.059,.064,.011,.020,.045,.026).rotation.z=a.s*.42;
  lathe(a.fore,HOODDARK,[[.88,.098],[.95,.093]],1);
  }
- for(const l of legs){const pant=sleeveOrPant(root,'Dark charcoal cargo trousers '+l.s,PANTS,[.125,.179,.160,.150,.114]);dynamic.push({l,cloth:pant});
+ for(const l of legs){const pant=garmentLimb(root,'Dark charcoal cargo trousers '+l.s,[.125,.179,.160,.150,.114],()=>PANTS,{rows:30,cols:24,fold:.009,fabric:'wool'});dynamic.push({l,cloth:pant});
  // Big 3D cargo pockets on outer thighs follow the upper leg joints.
  const p=ell(l.thigh,PANTS,l.s*.165,.42,.0,.014,.15,.08);p.rotation.z=l.s*.04;
  const flap=ell(l.thigh,0x303135,l.s*.17,.53,.0,.012,.026,.084);flap.rotation.z=l.s*.04;
  K.shoe(l.shoe,{type:'sneaker',color:0xf4f5f3,sole:0xd5d9da,soleTop:0xeef0f0,lace:0xffffff,accent:0xe6e9ea,len:.52,wid:.15});
  }
- const prevDispose=root.userData.orchidDispose;root.userData.orchidDispose=()=>{dynamic.forEach(x=>x.cloth.g.dispose());prevDispose?.()};
+ const prevDispose=root.userData.orchidDispose;root.userData.orchidDispose=()=>{dynamic.forEach(x=>x.cloth.dispose());prevDispose?.()};
  root.userData.caiyisuSync=()=>{for(const {a,l,cloth} of dynamic){if(a){cloth.update(K.armPoints(a,body,{inX:.19,inY:.70}))}else{const hip=V(l.s*.10,.07,0).applyQuaternion(body.quaternion).add(body.position);cloth.update([hip,l.thigh.position,l.calf.position,l.shoe.position])}}};
  root.userData.orchidOutfit='caijiaming';root.userData.caiyisuSync();
 }

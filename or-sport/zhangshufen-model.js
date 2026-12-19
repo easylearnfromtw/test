@@ -1,6 +1,6 @@
 import * as T from 'three';
-import {garmentShell,garmentPatch} from './garment-mesh.js?v=1';
-import * as K from './refined-kit.js?v=3';
+import {garmentShell,garmentPatch,garmentLimb} from './garment-mesh.js?v=original-2';
+import * as K from './refined-kit.js?v=original-2';
 // 張淑芬 / Zhang Shufen — photograph-informed micro-Q figure on OR SPORT's shared pose rig.
 // Three-dimensional scalp, curled hair, translucent red rectangle glasses and embroidered lavender blouse.
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z);
@@ -14,7 +14,6 @@ function ell(p,c,x,y,z,rx,ry,rz){const o=mesh(p,sphere,c,x,y,z);o.scale.set(rx,r
 function curve(p,c,pts,r=.004){if(pts.length<2)return null;return mesh(p,geometry('tube'+JSON.stringify([pts,r]),()=>new T.TubeGeometry(new T.CatmullRomCurve3(pts.map(v=>V(...v))),Math.max(14,pts.length*7),r,7,false)),c)}
 function lathe(p,c,rings,d=1){const m=mesh(p,geometry('lathe'+JSON.stringify(rings),()=>new T.LatheGeometry(rings.map(([y,r])=>new T.Vector2(r,y)),48)),c);m.scale.z=d;return m}
 function panel(p,c,pts,z){const g=geometry('panel'+JSON.stringify(pts),()=>{const s=new T.Shape();s.moveTo(...pts[0]);for(let i=1;i<pts.length;i++)s.lineTo(...pts[i]);s.closePath();return new T.ShapeGeometry(s)});const m=mesh(p,g,c);m.position.z=z;return m}
-function deformTube(root,name,color,radii){const M=28,N=24,arr=new Float32Array((M+1)*(N+1)*3),idx=[];for(let j=0;j<M;j++)for(let i=0;i<N;i++){const k=j*(N+1)+i;idx.push(k,k+N+1,k+1,k+1,k+N+1,k+N+2)}const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(arr,3).setUsage(T.DynamicDrawUsage));g.setIndex(idx);const m=mesh(root,g,color);m.name=name;m.frustumCulled=false;return {g,update(pts){const path=new T.CatmullRomCurve3(pts,false,'centripetal'),attr=g.attributes.position;for(let j=0;j<=M;j++){const u=j/M,p=path.getPoint(u),axis=path.getTangent(Math.max(.001,Math.min(.999,u)));let n=V(0,0,1).addScaledVector(axis,-axis.z);if(n.lengthSq()<.001)n=V(1,0,0).addScaledVector(axis,-axis.x);n.normalize();const binormal=new T.Vector3().crossVectors(axis,n).normalize(),s=Math.min(radii.length-2,Math.floor(u*(radii.length-1))),t=u*(radii.length-1)-s,r=T.MathUtils.lerp(radii[s],radii[s+1],t);for(let k=0;k<=N;k++){const theta=k/N*Math.PI*2,wrinkle=1+.015*Math.sin(theta*4+u*28)*Math.sin(Math.PI*u);const q=p.clone().addScaledVector(n,r*.93*wrinkle*Math.cos(theta)).addScaledVector(binormal,r*wrinkle*Math.sin(theta));attr.setXYZ(j*(N+1)+k,q.x,q.y,q.z)}}attr.needsUpdate=true;g.computeVertexNormals()}}}
 // V2 refined head (refined-kit.js): smiling round face, red rectangular TR90 frames,
 // short permed curls (bumped volume shell with shaded crevices), lavender embroidered blouse.
 const SPEC={W:.255,Hu:.268,Hd:.292,Df:.248,Db:.262,jaw:.14,jawStart:-.2,fat:.07,crown:.004,backBulge:.010,
@@ -53,7 +52,7 @@ function modelHair(head,H){
 function blouse(torso){
  const prof=[[-.22,.290,.262,0],[-.16,.318,.286,0],[.14,.329,.296,0],[.41,.350,.312,0],[.62,.356,.306,0],[.72,.372,.294,.22],[.79,.385,.262,.33],[.85,.310,.215,.45],[.90,.220,.170,.56],[.94,.168,.150,.62]];
  const lace=(y,a)=>{if(y<.66||Math.cos(a)<.3)return PURPLE;const v=Math.sin(a*44)*Math.sin(y*120);return v>.8?0xa880bf:PURPLE};
- const s=garmentShell(torso,'Zhang Shufen lavender blouse',prof,lace,{thickness:.009,rows:56,cols:120,fold:.006});
+ const s=garmentShell(torso,'Zhang Shufen lavender blouse',prof,lace,{thickness:.009,rows:56,cols:120,fold:.006,fabric:'poplin'});
  const P=(y,a,o=.003)=>s.point(y,a,o);
  const b=new K.Batch();
  // lace trim along the V-neck and small scalloped bumps
@@ -63,6 +62,22 @@ function blouse(torso){
  const neck=[];for(let k=0;k<=40;k++){const a=-Math.PI+k/40*Math.PI*2,front=Math.cos(a);const y=.94-.10*Math.max(0,front)**3,r=.150+.012*Math.max(0,front);neck.push(V(Math.sin(a)*r,y,Math.cos(a)*r*.92+.004))}
  b.sweep(neck,{w:.0018,color:GOLD,sides:6,closed:true,seg:80});const pd=neck[20];b.merge(new T.SphereGeometry(.007,10,8),GOLD,new T.Matrix4().makeTranslation(pd.x,pd.y-.008,pd.z+.002));
  b.mesh(torso,'Blouse lace trim and gold necklace',{rough:.55,metal:.2});
+ const embroidery=new K.Batch();
+ for(const side of [-1,1]){
+  const vine=[P(.815,side*.67,.011),P(.752,side*.80,.011),P(.701,side*.94,.011),P(.650,side*1.03,.011)];
+  embroidery.sweep(vine,{w:.0017,color:0xa67bb2,sides:5});
+  for(let j=0;j<3;j++){
+   const y=.779-j*.056,a=.71+j*.151;
+   for(let i=0;i<5;i++){
+    const d=i*Math.PI*2/5,dy=Math.cos(d),da=Math.sin(d);
+    embroidery.sweep([P(y+dy*.004,side*(a+da*.008),.011),P(y+dy*.018,side*(a+da*.061),.012),
+      P(y+dy*.030,side*(a+da*.094),.012)],{w:.0031,d:.0011,color:i%2?0xede0ed:0xcfadd8,seg:6,sides:5});
+   }
+   K.sewnButton(embroidery,P(y,side*a,.013),0xd0ae83,0x9f7989,.0042);
+  }
+  K.sew(embroidery,[P(.87,side*.84,.005),P(.77,side*1.22,.005),P(.72,side*1.58,.005)],{color:0xd8c3e3,spacing:.015});
+ }
+ embroidery.mesh(torso,'Lavender blouse embroidered floral yoke',{rough:.83});
 }
 export function applyZhangshufen(rig){const {root,body,torso,head,arms,legs,pony}=rig;
  for(const part of [torso,head,...arms.flatMap(a=>[a.sleeve,a.fore,a.hand]),...legs.flatMap(l=>[l.thigh,l.calf,l.shoe])])part.clear();
@@ -72,17 +87,17 @@ export function applyZhangshufen(rig){const {root,body,torso,head,arms,legs,pony
  blouse(torso);K.pelvis(torso,PANTS);
  const {H}=modelFace(head);modelHair(head,H);
  const strips=[];
- for(const a of arms){const sleeve=deformTube(root,'ZhangShufen blouse sleeve '+a.s,PURPLE,[.115,.151,.151,.133,.100]);strips.push({a,sleeve});
+ for(const a of arms){const sleeve=garmentLimb(root,'ZhangShufen blouse sleeve '+a.s,[.115,.151,.151,.133,.100],()=>PURPLE,{rows:30,cols:24,fold:.009,fabric:'poplin'});strips.push({a,sleeve});
  ell(a.hand,SKIN,0,.043,0,.067,.086,.046);
  for(let j=0;j<4;j++){const x=(j-1.5)*.029,len=[.067,.082,.078,.063][j];ell(a.hand,SKIN,x,.101+len*.21,0,.015,len*.53,.021)}ell(a.hand,SKIN,-a.s*.059,.063,.015,.019,.043,.026).rotation.z=a.s*.4;
  const cuff=lathe(a.fore,PURPLELIGHT,[[.88,.095],[.97,.084]],1);cuff.rotation.z=0;
  // Thin bracelet, not floating above sleeve.
  if(a.s===1)lathe(a.hand,GOLD,[[.005,.068],[.019,.068]],1);
  }
- for(const l of legs){const trouser=deformTube(root,'ZhangShufen cream trousers '+l.s,PANTS,[.125,.171,.148,.127,.107]);strips.push({l,trouser});
+ for(const l of legs){const trouser=garmentLimb(root,'ZhangShufen cream trousers '+l.s,[.125,.171,.148,.127,.107],()=>PANTS,{rows:30,cols:24,fold:.009,fabric:'wool'});strips.push({l,trouser});
  K.shoe(l.shoe,{type:'flat',color:0xe0d0bb,sole:0xb7a68c,rough:.5,len:.47,wid:.13,toeH:.05,instep:.085,collar:.07,stitch:0xcdbda6,trim:0xc4ae8f});}
  const oldDispose=root.userData.orchidDispose;
- root.userData.orchidDispose=()=>{strips.forEach(e=>(e.sleeve||e.trouser).g.dispose());oldDispose?.()};
+ root.userData.orchidDispose=()=>{strips.forEach(e=>(e.sleeve||e.trouser).dispose());oldDispose?.()};
  root.userData.caiyisuSync=()=>{for(const e of strips){if(e.a){e.sleeve.update(K.armPoints(e.a,body,{inX:.19,inY:.70}))}else{const l=e.l,hip=V(l.s*.10,.07,0).applyQuaternion(body.quaternion).add(body.position);e.trouser.update([hip,l.thigh.position,l.calf.position,l.shoe.position])}}};
  root.userData.orchidOutfit='zhangshufen';root.userData.caiyisuSync();
 }

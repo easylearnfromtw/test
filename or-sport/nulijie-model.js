@@ -1,6 +1,6 @@
 import * as T from 'three';
-import {garmentShell,garmentPatch,garmentLimb} from './garment-mesh.js?v=1';
-import * as K from './refined-kit.js?v=3';
+import {garmentShell,garmentPatch,garmentLimb} from './garment-mesh.js?v=original-2';
+import * as K from './refined-kit.js?v=original-2';
 // 努力姐 / Nuli Jie: photo-reference-derived micro-Q sport character for OR SPORT shared rig.
 // Repainted blue-gray-white track suit, round spectacles, inherited classic dancer ponytail.
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z);
@@ -72,7 +72,7 @@ function jacket(torso){
   if((cs>.24&&Math.abs(sn)<boundary)||(y>.61&&cs<-.20&&Math.abs(sn)<.62))return LIGHT;
   return BLUE;
  };
- const coat=garmentShell(torso,'Nuli Jie lined loose blue-gray track jacket',jacketProfile,()=>0xffffff,{thickness:.015,rows:62,cols:112,fold:.006});
+ const coat=garmentShell(torso,'Nuli Jie lined loose blue-gray track jacket',jacketProfile,()=>0xffffff,{thickness:.015,rows:62,cols:112,fold:.006,fabric:'nylon'});
  coat.mesh.material.map=K.garmentMap(jacketColor,-.25,.94,{W:1024,H:512});coat.mesh.material.needsUpdate=true;
  const P=(y,a,o=.003)=>coat.point(y,a,o).toArray();
  // Ribbed elastic band and double-layer stand collar with visible rolled edges.
@@ -82,6 +82,7 @@ function jacket(torso){
  garmentShell(torso,'Nuli Jie thick standing collar',[
   [.815,.221,.196,0],[.864,.192,.170,0],[.91,.158,.139,0],[.94,.142,.124,0]
  ],()=>DEEP,{thickness:.014,rows:20,cols:72,fold:.002});
+ const trackSeams=new K.Batch();
  for(const side of [-1,1]){
   // White piping and sewn side seams follow the actual curved garment.
   const ys=[-.18,.03,.24,.46,.64,.76];
@@ -92,18 +93,18 @@ function jacket(torso){
   const pocket=[P(.23,side*.76,.009),P(.135,side*1.17,.009),P(.096,side*1.13,.009),P(.191,side*.72,.009)];
   garmentPatch(torso,'Nuli Jie slanted pocket welt',pocket,BLUE,.012);
   tube(torso,DEEP,[P(.216,side*.77,.014),P(.176,side*.94,.014),P(.121,side*1.13,.014)],.0034);
+  K.sew(trackSeams,[P(.188,side*.75,.016),P(.146,side*.92,.016),P(.097,side*1.10,.016)],
+    {color:0x839cbb,spacing:.010,thread:.0010});
   // Shoulder sewing detail on both front and rear.
   tube(torso,SEAM,[P(.79,side*.82),P(.76,side*1.33),P(.72,side*1.88),P(.69,side*2.35)],.0026);
+  K.sew(trackSeams,[P(.785,side*.83,.004),P(.752,side*1.34,.004),P(.715,side*1.89,.004),P(.685,side*2.35,.004)],
+    {color:0xbccbdd,spacing:.014,thread:.00095});
  }
  // Zipper follows the outer jacket rather than a flat plane in space.
  const zipperYs=Array.from({length:21},(_,i)=>-.18+i*.052);
  tube(torso,0x78869e,zipperYs.map(y=>P(y,0,.008)),.006);
- tube(torso,ZIPPER,zipperYs.map(y=>P(y,0,.015)),.0026);
- // Individual zipper teeth use a single instanced mesh.
- const zg=new T.BoxGeometry(.012,.004,.004),zm=new T.MeshStandardMaterial({color:ZIPPER,roughness:.48,metalness:.15});
- const teeth=new T.InstancedMesh(zg,zm,66),dummy=new T.Object3D();
- for(let i=0;i<66;i++){const y=-.16+i*.0145,q=P(y,0,.017);dummy.position.set(...q);dummy.position.x+=(i%2?1:-1)*.002;dummy.updateMatrix();teeth.setMatrixAt(i,dummy.matrix);}
- teeth.name='Nuli Jie individual zipper teeth';teeth.castShadow=true;teeth.instanceMatrix.needsUpdate=true;torso.add(teeth);
+ K.zipTeeth(trackSeams,P,-.16,.785,ZIPPER);
+ trackSeams.mesh(torso,'Track jacket seams and individual zipper teeth',{rough:.72});
  const pull=P(.66,0,.024);const tab=box(torso,ZIPPER,pull[0],pull[1],pull[2],.018,.045,.012);tab.rotation.z=-.12;
  const loop=mesh(torso,new T.TorusGeometry(.009,.0025,8,18),DEEP,pull[0],pull[1]-.019,pull[2]+.008);loop.scale.y=1.35;
 }

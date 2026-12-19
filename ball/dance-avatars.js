@@ -1,11 +1,11 @@
 import {applyPedestrian,FAMILY} from '../or-sport/pedestrian-family-model.js?v=10';
-import {applyAuthor} from '../or-sport/author-model.js?v=14';
-import {applyNulijie} from '../or-sport/nulijie-model.js?v=12';
-import {applyZhangjiahao} from '../or-sport/zhangjiahao-model.js?v=5';
-import {applyCaijiaming} from '../or-sport/caijiaming-model.js?v=5';
-import {applyZhangshufen} from '../or-sport/zhangshufen-model.js?v=4';
-import {applyHanyueliang} from '../or-sport/hanyueliang-model.js?v=8';
-import {applyCaiyisu} from '../or-sport/caiyisu-model.js?v=12';
+import {applyAuthor} from '../or-sport/author-model.js?v=original-2';
+import {applyNulijie} from '../or-sport/nulijie-model.js?v=original-2';
+import {applyZhangjiahao} from '../or-sport/zhangjiahao-model.js?v=original-2';
+import {applyCaijiaming} from '../or-sport/caijiaming-model.js?v=original-2';
+import {applyZhangshufen} from '../or-sport/zhangshufen-model.js?v=original-2';
+import {applyHanyueliang} from '../or-sport/hanyueliang-model.js?v=original-2';
+import {applyCaiyisu} from '../or-sport/caiyisu-model.js?v=original-2';
 // BALL crossover: extracted original geometry from dance music/wardrobe.js
 // and base rig from dance music/src/stage.js. No dance gameplay or economy imported.
 import * as T from 'three';

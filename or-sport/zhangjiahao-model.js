@@ -1,6 +1,6 @@
 import * as T from 'three';
-import {garmentShell,garmentPatch} from './garment-mesh.js?v=1';
-import * as K from './refined-kit.js?v=3';
+import {garmentShell,garmentPatch,garmentLimb} from './garment-mesh.js?v=original-2';
+import * as K from './refined-kit.js?v=original-2';
 // 張家豪 / Zhang Jiahao — three-dimensional micro-Q athlete on shared OR SPORT pose skeleton.
 // Receding? No: dense straight dark fringe, pale blue oversized hood, opaque fitted mask,
 // relaxed drop-shoulder sweatshirt, cargo trousers, white sneakers.
@@ -53,33 +53,32 @@ function hood(head,H){K.hood(head,H,{color:HOOD,inflate:.044,ox:.68,oy:.80,oyc:-
 // Full-zip heavyweight hoodie on a heavy, rounded torso.
 function sweatshirt(torso){
  const prof=[[-.27,.405,.405,0],[-.20,.428,.440,0],[-.05,.462,.500,0],[.12,.482,.512,0],[.30,.492,.492,0],[.48,.484,.448,0],[.64,.468,.400,0],[.75,.476,.360,0],[.83,.452,.302,0],[.89,.360,.235,0],[.94,.240,.185,0],[.97,.190,.170,0]];
- const s=garmentShell(torso,'Zhang Jiahao heavyweight black hoodie',prof,(y,a)=>Math.abs(Math.sin(a))>.97&&y>.5?HOODLIGHT:HOOD,{thickness:.014,rows:60,cols:110,fold:.006});
- garmentShell(torso,'Zhang Jiahao ribbed hem',[[-.30,.398,.398,0],[-.27,.410,.412,0],[-.235,.418,.425,0]],(y,a)=>Math.cos(a*80)>.3?0x1a1a1c:HOODDARK,{thickness:.012,rows:8,cols:120,fold:.001});
+ const s=garmentShell(torso,'Zhang Jiahao heavyweight black hoodie',prof,(y,a)=>Math.abs(Math.sin(a))>.97&&y>.5?HOODLIGHT:HOOD,{thickness:.014,rows:60,cols:110,fold:.006,fabric:'fleece'});
+ garmentShell(torso,'Zhang Jiahao ribbed hem',[[-.30,.398,.398,0],[-.27,.410,.412,0],[-.235,.418,.425,0]],(y,a)=>Math.cos(a*80)>.3?0x1a1a1c:HOODDARK,{thickness:.012,rows:8,cols:120,fold:.001,fabric:'jersey'});
  const P=(y,a,o=.004)=>s.point(y,a,o);
  const b=new K.Batch();
  // zipper: tape, teeth line and pull
  const zy=Array.from({length:16},(_,i)=>-.26+i*.078);
  b.sweep(zy.map(y=>P(y,0,.004)),{w:.009,d:.002,color:0x2a2a2d,outward:()=>V(0,0,1),sides:6});
- b.sweep(zy.map(y=>P(y,0,.007)),{w:.0028,color:0x9ea1a8,sides:6});
- const pull=P(.30,0,.014);b.merge(new T.BoxGeometry(.016,.05,.008),0xb4b6bb,new T.Matrix4().makeTranslation(pull.x,pull.y,pull.z));
+ K.zipTeeth(b,P,-.245,.905,0x9499a1);
+ const pull=P(.30,0,.018);
+ b.sweep([pull.clone().add(V(0,.027,0)),pull.clone().add(V(.009,.01,0)),pull.clone().add(V(.008,-.022,0)),
+   pull.clone().add(V(-.008,-.022,0)),pull.clone().add(V(-.009,.01,0)),pull.clone().add(V(0,.027,0))],
+   {w:.0036,d:.002,color:0xb7b9bf,sides:6});
  // drawstrings with aglets
  for(const sgn of [-1,1]){const q=[P(.93,sgn*.30,.02),P(.82,sgn*.24,.012),P(.62,sgn*.20,.010),P(.46,sgn*.19,.010)];b.sweep(q,{w:.0055,color:0xeaeaea,sides:8});const e=q[3];b.merge(new T.CylinderGeometry(.006,.006,.03,10),0xd8d8d8,new T.Matrix4().makeTranslation(e.x,e.y-.015,e.z))}
  // small white chest mark (generic angular W)
  b.sweep([P(.70,.26,.006),P(.64,.33,.006),P(.69,.40,.006),P(.64,.47,.006),P(.70,.54,.006)],{w:.0045,d:.0015,color:0xf2f2f0,sides:6,outward:p=>V(p.x,0,p.z).normalize()});
  // stitch seams at the sides and raglan lines
- for(const sgn of [-1,1]){b.sweep([P(-.22,sgn*1.57,.003),P(.2,sgn*1.57,.003),P(.6,sgn*1.55,.003)],{w:.0022,color:0x2c2c30,sides:5});b.sweep([P(.86,sgn*.55,.003),P(.70,sgn*1.0,.003),P(.56,sgn*1.40,.003)],{w:.0022,color:0x2c2c30,sides:5})}
+ for(const sgn of [-1,1]){
+  K.sew(b,[P(-.22,sgn*1.57,.004),P(.2,sgn*1.57,.005),P(.6,sgn*1.55,.004)],{color:0x3d3d42,spacing:.016});
+  K.sew(b,[P(.86,sgn*.55,.004),P(.70,sgn*1.0,.005),P(.56,sgn*1.40,.004)],{color:0x414144,spacing:.016});
+ }
  b.mesh(torso,'Zhang Jiahao zipper, drawstrings and seams',{rough:.6});
  // split kangaroo pocket (full-zip style), raised welts
  for(const sgn of [-1,1]){K.surfacePatch(torso,(u,v,o)=>{const y=.20-.32*v,w=.70+.14*Math.min(1,v*2);return P(y,sgn*(.06+u*(w-.06)),.009+o)},{nu:14,nv:10,color:0x1b1b1e,thickness:.009,name:'Hoodie pocket'});
   const w=new K.Batch();w.sweep([P(.20,sgn*.70,.016),P(.06,sgn*.80,.016),P(-.06,sgn*.86,.016)],{w:.004,color:0x2b2b2f,sides:6});w.mesh(torso,'Pocket welt')}
 }
-function sleeveOrPant(root,name,color,rads){const N=24,M=30,g=new T.BufferGeometry(),pos=new Float32Array((M+1)*(N+1)*3),idx=[];
- for(let j=0;j<M;j++)for(let i=0;i<N;i++){let k=j*(N+1)+i;idx.push(k,k+N+1,k+1,k+1,k+N+1,k+N+2)}g.setAttribute('position',new T.BufferAttribute(pos,3).setUsage(T.DynamicDrawUsage));g.setIndex(idx);
- const obj=mesh(root,g,color);obj.name=name;obj.frustumCulled=false;
- return {g,update(points){const path=new T.CatmullRomCurve3(points,false,'centripetal'),attr=g.attributes.position;
- for(let j=0;j<=M;j++){const u=j/M,p=path.getPoint(u),axis=path.getTangent(Math.max(.001,Math.min(.999,u))),normal=V(0,0,1).addScaledVector(axis,-axis.z);if(normal.lengthSq()<.01)normal.set(1,0,0).addScaledVector(axis,-axis.x);normal.normalize();
- const b=new T.Vector3().crossVectors(axis,normal).normalize(),n=Math.min(rads.length-2,Math.floor(u*(rads.length-1))),t=u*(rads.length-1)-n,r=T.MathUtils.lerp(rads[n],rads[n+1],t);
- for(let k=0;k<=N;k++){const a=k/N*Math.PI*2,wrinkle=1+.008*Math.sin(7*a+u*25);const q=p.clone().addScaledVector(normal,r*.87*Math.cos(a)*wrinkle).addScaledVector(b,r*Math.sin(a)*wrinkle);attr.setXYZ(j*(N+1)+k,q.x,q.y,q.z)}}attr.needsUpdate=true;g.computeVertexNormals()}}}
 export function applyZhangjiahao(rig){const {root,body,torso,head,arms,legs,pony}=rig;
  for(const part of [torso,head,...arms.flatMap(a=>[a.sleeve,a.fore,a.hand]),...legs.flatMap(l=>[l.thigh,l.calf,l.shoe])])part.clear();
  if(pony)pony.visible=false;
@@ -87,17 +86,17 @@ export function applyZhangjiahao(rig){const {root,body,torso,head,arms,legs,pony
  const {H}=face(head);hood(head,H);sweatshirt(torso);K.pelvis(torso,PANTS,{w:1.32,d:1.35});
  const neck=new T.LatheGeometry([[.70,.24],[.82,.22],[.95,.19],[1.06,.18],[1.12,.19]].map(([y,r])=>new T.Vector2(r,y)),40);K.addMesh(torso,neck,K.material(SKIN,{rough:.6}),'Neck');
  const dynamic=[];
- for(const a of arms){const sleeve=sleeveOrPant(root,'Heavyweight black fleece sleeve '+a.s,HOOD,[.185,.218,.204,.175,.124]);dynamic.push({a,cloth:sleeve});
+ for(const a of arms){const sleeve=garmentLimb(root,'Heavyweight black fleece sleeve '+a.s,[.185,.218,.204,.175,.124],()=>HOOD,{rows:30,cols:24,fold:.009,fabric:'fleece'});dynamic.push({a,cloth:sleeve});
  const hand=ell(a.hand,SKIN,0,.041,0,.063,.088,.044);for(let j=0;j<4;j++){let x=(j-1.5)*.028;ell(a.hand,SKIN,x,.102+.009*(j%2),0,.015,.052,.02)}ell(a.hand,SKIN,-a.s*.059,.064,.011,.020,.045,.026).rotation.z=a.s*.42;
  lathe(a.fore,HOODDARK,[[.88,.098],[.95,.093]],1);
  }
- for(const l of legs){const pant=sleeveOrPant(root,'Loose black fleece joggers '+l.s,PANTS,[.17,.256,.239,.215,.165]);dynamic.push({l,cloth:pant});
+ for(const l of legs){const pant=garmentLimb(root,'Loose black fleece joggers '+l.s,[.17,.256,.239,.215,.165],()=>PANTS,{rows:30,cols:24,fold:.009,fabric:'wool'});dynamic.push({l,cloth:pant});
  // Big 3D cargo pockets on outer thighs follow the upper leg joints.
  // Soft loose folds at knees; no cargo pocket on the reference sweatpants.
  for(let j=0;j<3;j++)tube(l.thigh,SEAM,[[l.s*.080,.15+j*.055,.180],[l.s*.015,.142+j*.055,.190],[-l.s*.055,.152+j*.055,.170]],.0025);
  K.shoe(l.shoe,{type:'sneaker',color:0x222225,sole:0xeeeeec,soleTop:0xf6f6f4,lace:0x2f2f33,accent:0x2a2a2e,len:.53,wid:.158,stitch:0x3a3a3e});
  }
- const prevDispose=root.userData.orchidDispose;root.userData.orchidDispose=()=>{dynamic.forEach(x=>x.cloth.g.dispose());prevDispose?.()};
+ const prevDispose=root.userData.orchidDispose;root.userData.orchidDispose=()=>{dynamic.forEach(x=>x.cloth.dispose());prevDispose?.()};
  root.userData.caiyisuSync=()=>{for(const {a,l,cloth} of dynamic){if(a){cloth.update(K.armPoints(a,body,{inX:.24,inY:.67,drop:.07,out:.02}))}else{const hip=V(l.s*.12,.07,0).applyQuaternion(body.quaternion).add(body.position);cloth.update([hip,l.thigh.position,l.calf.position,l.shoe.position])}}};
  root.userData.orchidOutfit='zhangjiahao';root.userData.caiyisuSync();
 }

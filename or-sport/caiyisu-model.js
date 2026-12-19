@@ -1,7 +1,7 @@
 import * as T from 'three'
-import {garmentShell,garmentPatch,garmentLimb} from './garment-mesh.js?v=1'
+import {clothMaterial,garmentShell,garmentPatch,garmentLimb} from './garment-mesh.js?v=original-2'
 import {radialGarmentClearance} from './pedestrian-special-model.js?v=2';
-import * as K from './refined-kit.js?v=3'
+import * as K from './refined-kit.js?v=original-2'
 const V=(...args)=>new T.Vector3(...args),up=V(0,1,0)
 const vec=(x,y,z=0)=>V(x,y,z)
 const ink=0x171620,trim=0xfaf6ef,skin=0x7b7172,red=0xff3d24,hair=0x100e18
@@ -29,7 +29,7 @@ function strand(p,c,points,r){
 
 
 function softFabricMaterial(color=0xf5f5f5){
- return new T.MeshStandardMaterial({color,roughness:.985,metalness:0,side:T.DoubleSide,transparent:false});
+ return clothMaterial('poplin',color,false);
 }
 function shell(p,c,rings,opening,depth=1,thickness=.019){
  // Open-front coat mesh with genuinely separate outside/inside layers.
@@ -275,6 +275,7 @@ function createCaiyisuHair(head){
   const sideburn=mesh(hairRoot,new T.SphereGeometry(1,16,12),0x151518,sign*.164,.012,.004);
   sideburn.scale.set(.022,.058,.034);sideburn.rotation.z=sign*.1;
  }
+
  // Locks are tapered ribbons following a four-point cubic path; each lock
  // lies on the hair surface and bends towards the rear instead of forming spikes.
  function lock(points,width=0.040,thickness=.018,material=baseMat){
@@ -350,8 +351,8 @@ function skirtCollisionDeformer(skirt,garment,legs){
 function attachJoints(root,body,torso,arms,legs,coatSkirt,coat,coatColor,pantsColor,skirtCollision){
  // v9: smooth Catmull-Rom garment limbs (garment-mesh.js) instead of piecewise-linear tubes, so the
  // shoulder and elbow no longer kink; sleeves enter the chest below the widened coat shoulder.
- const armSurfaces=arms.map(arm=>({arm,cloth:garmentLimb(root,'Soft sleeve '+arm.s,[.118,.136,.128,.112,.096],(u)=>u>.93?0xe9e9ea:coatColor,{thickness:.010,rows:40,cols:30,fold:.009,cuff:true})}));
- const pantSurfaces=legs.map(leg=>({leg,cloth:garmentLimb(root,'Soft trouser '+leg.s,[.125,.176,.150,.132,.112],()=>pantsColor,{thickness:.009,rows:40,cols:30,fold:.011})}));
+ const armSurfaces=arms.map(arm=>({arm,cloth:garmentLimb(root,'Soft sleeve '+arm.s,[.118,.136,.128,.112,.096],(u)=>u>.93?0xe9e9ea:coatColor,{thickness:.010,rows:40,cols:30,fold:.009,cuff:true,fabric:"poplin"})}));
+ const pantSurfaces=legs.map(leg=>({leg,cloth:garmentLimb(root,'Soft trouser '+leg.s,[.125,.176,.150,.132,.112],()=>pantsColor,{thickness:.009,rows:40,cols:30,fold:.011,fabric:"wool"})}));
  const axis=new T.Vector3(0,1,0),tip=new T.Vector3(),shoulder=new T.Vector3(),hip=new T.Vector3();
  const endpoint=(part,out)=>out.copy(axis).multiplyScalar(part.scale.y||0).applyQuaternion(part.quaternion).add(part.position);
  const previousDispose=root.userData.orchidDispose;
@@ -416,7 +417,7 @@ function refinedHead(head){
 function shirtAndCollar(torso,coatPt){
  const blue=0x2f4c8f,red=0xc62828;
  const prof=[[-.12,.255,.196,0],[.18,.292,.224,0],[.47,.285,.220,0],[.70,.292,.220,0],[.82,.250,.190,0],[.90,.180,.148,0],[.96,.135,.118,0]];
- const sh=garmentShell(torso,'Caiyisu striped shirt',prof,(y,a)=>Math.sin(a*46)>.35?0xf4f4f6:blue,{thickness:.008,rows:40,cols:180,fold:.002});
+ const sh=garmentShell(torso,'Caiyisu striped shirt',prof,(y,a)=>Math.sin(a*46)>.35?0xf4f4f6:blue,{thickness:.008,rows:40,cols:180,fold:.002,fabric:"poplin"});
  const P=(y,a,o=.003)=>sh.point(y,a,o);
  garmentShell(torso,'Caiyisu shirt collar band',[[.90,.172,.146,.30],[.95,.150,.128,.26],[1.0,.142,.122,.24]],(y,a)=>Math.sin(a*46)>.35?0xf4f4f6:blue,{thickness:.007,rows:10,cols:90,fold:.001});
  for(const sgn of [-1,1]){const q=(y,a,o)=>sh.point(y,sgn*a,o).toArray();garmentPatch(torso,'Caiyisu shirt collar point',[q(.95,.30,.02),q(.88,.42,.016),q(.80,.20,.012),q(.86,.10,.014),q(.93,.18,.018)],0xeef0f4,.006)}
@@ -445,11 +446,29 @@ export function applyCaiyisu(rig){
   const pw=coatPt(.16,sign*.95,.006);const w=box(coat,lining,pw.x,pw.y,pw.z,.140,.010,.006);w.rotation.y=sign*.95;
   strand(tails,lining,[[sign*.342,-.59,.127],[sign*.324,-.32,.144],[sign*.30,-.02,.145]],.002);
  }
+ const tailoring=new K.Batch();
+ for(const side of [-1,1]){
+  const y=.122,a=side*.97;
+  K.surfacePatch(coat,(u,v,o)=>coatPt(y-.17*v,a+(u-.5)*.39,.014+o-.004*v),
+    {nu:14,nv:12,color:0xeeeef0,thickness:.007,name:'Lab-coat lower patch pocket'});
+  const seams=[[-.188,0],[-.188,1],[.188,1],[.188,0]].map(([du,v])=>coatPt(y-.165*v,a+du,.016));
+  K.sew(tailoring,seams,{color:0xc8c9cb,spacing:.010,thread:.0011});
+ }
+ K.surfacePatch(coat,(u,v,o)=>coatPt(.66-.125*v,.96+(u-.5)*.28,.011+o),
+   {nu:13,nv:10,color:0xefeff1,thickness:.006,name:'Lab coat pen pocket'});
+ K.sew(tailoring,[[.66,.83],[.542,.83],[.542,1.09],[.66,1.09]].map(([y,a])=>coatPt(y,a,.014)),
+   {color:0xc0c2c8,spacing:.010,thread:.0011});
+ for(const [a,tone] of [[.908,blue],[.947,0x5f6266]]){
+  const pen=coatPt(.685,a,.016);
+  tailoring.sweep([pen.clone().add(V(0,-.042,0)),pen.clone().add(V(0,.016,0))],{w:.0057,color:tone,sides:8});
+  tailoring.sweep([pen.clone().add(V(0,-.021,.006)),pen.clone().add(V(0,.011,.006))],{w:.0019,color:0xbbc3c9,sides:5});
+ }
  strand(coat,0xd1d0ce,[[.111,.620,.307],[.115,.39,.309],[.125,.13,.314]],.0026);
  strand(coat,0xd1d0ce,[[-.112,.620,.307],[-.114,.39,.309],[-.123,.13,.314]],.0026);
  box(coat,white,0,.08,-.306,.38,.045,.012);
  for(const sign of [-1,1])egg(coat,lining,sign*.158,.08,-.317,.011,.011,.004);
- for(let j=0;j<3;j++){const q=coatPt(.39-j*.123,-.35,.008);egg(coat,0xd4d1ca,q.x,q.y,q.z,.010,.010,.005)}
+ for(let j=0;j<3;j++)K.sewnButton(tailoring,coatPt(.39-j*.123,-.35,.014),0xdad9d7,0x99999c,.009);
+ tailoring.mesh(coat,'Lab coat pockets, pen clips and button stitching',{rough:.73});
  shirtAndCollar(torso,coatPt);
  refinedHead(head);
  for(const l of legs){

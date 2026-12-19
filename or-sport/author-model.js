@@ -1,6 +1,6 @@
 import * as T from 'three';
-import {garmentShell,garmentPatch,garmentLimb} from './garment-mesh.js?v=1';
-import * as K from './refined-kit.js?v=3';
+import {garmentShell,garmentPatch,garmentLimb} from './garment-mesh.js?v=original-2';
+import * as K from './refined-kit.js?v=original-2';
 // 作者 / Author (the user's own avatar) — V14 hero detail: realistic-stylised adult male with lean silhouette,
 // layered shoulder-length dark hair, natural stubble, charcoal blazer & black knit.
 // Custom meshes attach to OR SPORT's shared animated rig.
@@ -147,13 +147,14 @@ function suit(torso){
  const knit=garmentShell(torso,'Author independent black knit',[
   [-.18,.260,.205,0],[.16,.274,.222,0],[.48,.280,.235,0],
   [.70,.300,.236,0],[.80,.300,.215,0],[.87,.215,.168,0],[.925,.127,.105,0]
- ],(y,a)=>Math.abs(Math.sin(a*54))>.83?0x1b1b1e:KNIT,{thickness:.009,rows:45,cols:96,fold:.004});
+ ],(y,a)=>Math.abs(Math.sin(a*54))>.83?0x1b1b1e:KNIT,{thickness:.009,rows:45,cols:96,fold:.004,fabric:'jersey'});
  const coat=garmentShell(torso,'Author lined charcoal blazer with opening',[
   [-.255,.326,.273,.19],[-.17,.328,.282,.16],[.08,.324,.285,.13],
   [.31,.331,.295,.16],[.53,.351,.306,.27],[.70,.385,.298,.50],
   [.78,.405,.270,.61],[.845,.360,.228,.64],[.895,.255,.178,.63],[.93,.170,.135,.61]
- ],()=>JACKET,{thickness:.016,rows:64,cols:96,fold:.006});
+ ],()=>JACKET,{thickness:.016,rows:64,cols:96,fold:.006,fabric:'wool'});
  const P=(y,a,o=.003)=>coat.point(y,a,o).toArray();
+ const finishing=new K.Batch();
  for(const sign of [-1,1]){
   // Full-thickness folded lapels, conformed to chest rather than floating flat.
   garmentPatch(torso,'Author folded notch lapel',[
@@ -167,6 +168,8 @@ function suit(torso){
   // Raised flap pocket with stitched welt, placed on the outer garment surface.
   const p1=P(.12,sign*.57,.009),p2=P(.12,sign*1.06,.009),p3=P(.055,sign*1.06,.009),p4=P(.055,sign*.57,.009);
   garmentPatch(torso,'Author jacket pocket flap',[p1,p2,p3,p4],0x303034,.011);
+  K.sew(finishing,[P(.105,sign*.59,.013),P(.065,sign*.59,.014),P(.065,sign*1.04,.014),P(.105,sign*1.04,.013)],
+    {color:0x57565c,spacing:.014,thread:.0011});
   tube(torso,0x17171a,[P(.127,sign*.57,.010),P(.127,sign*.81,.010),P(.127,sign*1.06,.010)],.003);
   tube(torso,0x404044,[P(-.235,sign*.30),P(-.242,sign*.85),P(-.242,sign*1.50),P(-.242,sign*2.20),P(-.242,sign*3.10)],.0027);
  }
@@ -176,8 +179,12 @@ function suit(torso){
  tube(torso,0x343438,[P(.87,Math.PI),P(.66,Math.PI),P(.36,Math.PI),P(.04,Math.PI),P(-.10,Math.PI)],.0026);
  // Two rear vent lips, subtle dark recessed line at the hem.
  tube(torso,0x151517,[P(-.095,Math.PI,.002),P(-.17,Math.PI,.006),P(-.25,Math.PI,.006)],.004);
- for(let i=0;i<3;i++){const y=.28-i*.14,q=P(y,.20,.011);egg(torso,0x151517,q[0],q[1],q[2],.013,.013,.007);tube(torso,0x46464a,[[q[0]-.004,y,q[2]+.007],[q[0]+.004,y,q[2]+.007]],.001);}
- const collar=garmentShell(torso,'Author thick knitted neckline',[[.866,.151,.130,0],[.886,.150,.129,0],[.919,.128,.109,0],[.936,.126,.108,0]],()=>0x222225,{thickness:.012,rows:12,cols:64,fold:.001});
+ for(let i=0;i<3;i++)K.sewnButton(finishing,P(.28-i*.14,.22,.014),0x29282d,0x66636b,.012);
+ K.sew(finishing,[P(.83,Math.PI,.006),P(.49,Math.PI,.006),P(.03,Math.PI,.006),P(-.096,Math.PI,.006)],
+   {color:0x4a464e,spacing:.018,thread:.0011});
+ finishing.mesh(torso,'Charcoal blazer topstitching and horn buttons',{rough:.75});
+ garmentShell(torso,'Author thick knitted neckline',[[.866,.151,.130,0],[.886,.150,.129,0],[.919,.128,.109,0],[.936,.126,.108,0]],
+   (y,a)=>Math.cos(a*46)>.46?0x29282c:0x202024,{thickness:.012,rows:12,cols:96,fold:.001,fabric:'jersey'});
 }
 function flexibleLimb(root,name,color,rs){
  const sleeve=name.includes('sleeves');
@@ -185,7 +192,7 @@ function flexibleLimb(root,name,color,rs){
   if(sleeve&&u>.935)return 0x303034;
   if(!sleeve&&Math.abs(Math.sin(a))<.055)return 0x343438;
   return color;
- },{thickness:.010,rows:40,cols:32,fold:sleeve?.009:.012,cuff:true,buttons:sleeve});
+ },{thickness:.010,rows:40,cols:32,fold:sleeve?.009:.012,cuff:true,buttons:sleeve,fabric:"wool"});
 }
 // Character-center high detail only: the expensive face uses 300x226 subdivision.
 export const AUTHOR_HERO_DETAIL={targetTriangles:200000,faceWidthSegments:240,faceHeightSegments:176};
