@@ -1736,6 +1736,7 @@ function poseRig(r,p,t){if(p.bowling){poseBowling(r,p.bowling);return;}const {bo
  for(const {s,sleeve,fore,hand} of arms){const shoulder=vec(s*.341,.808,0).applyQuaternion(body.quaternion).add(body.position);let upper=vec(s*.25,-.92,step*s*run*.42),lower=vec(-s*.14,-.77,.58+step*s*run*.28);
  if(kind==='receive'&&active){upper.lerp(vec(s*.16,-.35,.91),pulse);lower.lerp(vec(-s*.29,.17,.95),pulse)}
  if((kind==='set'||kind==='block')&&active){upper.lerp(vec(s*.32,.87,.32),pulse);lower.lerp(vec(-s*.16,.94,.30),pulse)}
+ if(p.blockPrep&&air&&!fall&&!dive){upper.set(s*.18,.98,.12);lower.set(-s*.08,.98,.16)}else if(p.attackJump&&air&&!p.airSpent&&!fall&&!dive){upper.set(s===1?.38:-.22,.84,s===1?-.32:.35);lower.set(s===1?-.12:.13,.92,s===1?-.24:.30)}
  if((kind==='spike'||kind==='return')&&active){const lift=Math.sin(Math.PI*Math.min(1,u*1.3));upper.lerp(s<0?vec(-.31,.86,.28):vec(.40,.72,-.34),lift);lower.lerp(s<0?vec(.16,.64,.69):vec(-.14,.95,.23),lift)}
  if(serve){let raise=serve==='ready'?.28:serve==='toss'?.92:1;upper.lerp(vec(s*.20,.91,.27),raise);lower.lerp(vec(-s*.15,.84,.52),raise)}
  if(p.tableTennis){
