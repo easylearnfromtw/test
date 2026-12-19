@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {scatterEnvironment,forestBelt} from './engine/environment-pcg-v1.js?v=2';
+import {scatterEnvironment,forestBelt} from './engine/environment-pcg-v1.js?v=3';
 const smooth=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t)};
 import {riverX,ROAD} from './campus-layout-spread-v16.js';
 export function terrainHeight(x,z){const r=Math.hypot(x*.94,z*.91),a=Math.atan2(z*.91,x*.94),edge=smooth(440,610,r);const ridgeline=630+65*Math.sin(a*3+.7)+45*Math.cos(a*7-1.5),outer=935+100*Math.sin(a*4+1.5)+65*Math.cos(a*9);const first=Math.exp(-Math.pow((r-ridgeline)/145,2))*(110+42*Math.sin(a*6)+23*Math.cos(a*11));const second=Math.exp(-Math.pow((r-outer)/230,2))*(225+68*Math.sin(a*5+.5)+40*Math.cos(a*9));const third=Math.exp(-Math.pow((r-1410)/270,2))*(270+65*Math.sin(a*8)+40*Math.cos(a*13));const detail=(Math.sin(x*.035+z*.021)*7+Math.cos(x*.049-z*.031)*5+Math.sin((x+z)*.082)*2)*smooth(450,650,r);const valley=.65+.35*smooth(30,170,Math.abs(x-riverX(z)));const flat=-.05+edge*Math.max(0,(first+second+third+detail)*valley);const channel=1-smooth(23,38,Math.abs(x-riverX(z)));return flat*(1-channel)+(-4.2)*channel}

@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {scatterEnvironment,forestBelt} from './engine/environment-pcg-v1.js?v=2';
+import {scatterEnvironment,forestBelt} from './engine/environment-pcg-v1.js?v=3';
 import {firGeometry} from './engine/mountain-scene.js?v=20261219-shared-fir';
 import {mountainCourse,sampleMountainHeight,noise,smooth} from './engine/mountain-terrain.js?v=20261218-kendo';
 import {GLTFLoader} from 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/loaders/GLTFLoader.js';

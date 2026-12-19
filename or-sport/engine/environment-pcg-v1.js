@@ -37,7 +37,7 @@ export function scatterEnvironment(parent,{seed=93,profile='forest',bounds,groun
   mesh.instanceMatrix.needsUpdate=true;if(mesh.instanceColor)mesh.instanceColor.needsUpdate=true;mesh.computeBoundingSphere();root.add(mesh)
  }
  // Shared resources are intentionally owned by this root; disposal must deduplicate.
- parent.add(root);return root;
+ parent.add(root);registerInspector(root);return root;
 }
 export function addAlpineRidges(parent,{ground,seed=712,mobile=matchMedia('(any-pointer:coarse)').matches}){
  const root=new T.Group();root.name='OR-SPORT original PCG / Alpine ridgelines';
@@ -57,13 +57,13 @@ export function addAlpineRidges(parent,{ground,seed=712,mobile=matchMedia('(any-
   for(let i=0;i<p.count;i++){const slope=1-norm.getY(i),n=fbm(p.getX(i)/48,p.getZ(i)/48,seed),white=1-smooth(.20,.64,slope+.16*(n-.5));shade.copy(rock).lerp(snow,white).multiplyScalar(.9+.15*n);colors.push(shade.r,shade.g,shade.b)}
   g.setAttribute('color',new T.Float32BufferAttribute(colors,3));const m=new T.Mesh(g,new T.MeshStandardMaterial({vertexColors:true,roughness:1}));m.receiveShadow=false;root.add(m)
  }
- parent.add(root);return root;
+ parent.add(root);registerInspector(root);return root;
 }
 // Attach an independently prepared export as scenery only. Caller must verify
 // source/license, transform, bounds and poly budget first; no remote auto-load.
 export function attachImportedEnvironment(parent,object,{source,position=[0,0,0],scale=1,rotationY=0}={}){
  if(!object?.isObject3D||!source?.license||!source?.url||!Number.isFinite(scale)||scale<=0)throw Error('Verified imported environment metadata required');
- const root=new T.Group();root.name='Imported scenery';root.userData.source={url:source.url,license:source.license};root.userData.sceneryOnly=true;root.position.fromArray(position);root.scale.setScalar(scale);root.rotation.y=rotationY;root.add(object);parent.add(root);return root;
+ const root=new T.Group();root.name='Imported scenery';root.userData.source={url:source.url,license:source.license};root.userData.sceneryOnly=true;root.position.fromArray(position);root.scale.setScalar(scale);root.rotation.y=rotationY;root.add(object);parent.add(root);registerInspector(root);return root;
 }
 
 /** Large, deliberately visible scenery trees; no collision or navigation change. */
@@ -80,5 +80,26 @@ export function forestBelt(parent,{seed=87,bounds,ground,accept=()=>true,count=4
  for(let k=0;k<3;k++){const conifer=style==='alpine'||style==='mountain',w=h*(conifer?.27-k*.057:.22-k*.025);o.position.set(q.x+(conifer?0:Math.cos(q.a+k*2.4)*h*.12),q.y+h*(.54+k*.17),q.z+(conifer?0:Math.sin(q.a+k*2.4)*h*.12));o.scale.set(w,h*(conifer?.50:.27),w);o.updateMatrix();pine.setMatrixAt(i*3+k,o.matrix);col.setHex(style==='alpine'?[0x234c4a,0x406a62,0xc4d9dd][k]:[0x244c37,0x46754b,0x72955c][k]).multiplyScalar(.87+q.t*.25);pine.setColorAt(i*3+k,col)}});
  for(const o of [trunk,pine]){o.instanceMatrix.needsUpdate=true;if(o.instanceColor)o.instanceColor.needsUpdate=true;o.computeBoundingSphere();o.raycast=()=>{};root.add(o)}
  }
- parent.add(root);return root;
+ parent.add(root);registerInspector(root);return root;
+}
+
+const inspectorRoots=new Set();
+let inspector=null,inspectorEnabled=true;
+function registerInspector(root){
+ if(!new URLSearchParams(location.search).has('pcgcheck'))return;
+ inspectorRoots.add(root);
+ if(!inspector){
+  const panel=document.createElement('section');panel.setAttribute('role','status');panel.style.cssText='position:fixed;z-index:2147483647;right:8px;bottom:calc(env(safe-area-inset-bottom,0px) + 65px);max-width:220px;background:#101d2bea;color:white;padding:10px;border:1px solid #fff7;border-radius:11px;font:12px/1.4 system-ui;box-shadow:0 3px 15px #0005;pointer-events:auto';
+  const title=document.createElement('strong');title.textContent='PCG V3 · 執行檢查';panel.append(title);
+  const status=document.createElement('div');status.style.margin='4px 0';panel.append(status);
+  const btn=document.createElement('button');btn.type='button';btn.style.cssText='background:#edf5fb;color:#142c3a;border:0;border-radius:7px;padding:6px 10px;font:600 12px system-ui';panel.append(btn);
+  inspector={panel,status,btn};btn.onclick=()=>{inspectorEnabled=!inspectorEnabled;updateInspector()};document.body.append(panel)
+ }
+ updateInspector()
+}
+function updateInspector(){
+ if(!inspector)return;let instances=0,meshes=0;
+ for(const root of inspectorRoots){root.visible=inspectorEnabled;root.traverse(o=>{if(o.isMesh){meshes++;instances+=o.isInstancedMesh?o.count:1}})}
+ inspector.status.textContent=inspectorRoots.size+' 組 · '+meshes+' 批次/網格 · '+instances+' 個實例';
+ inspector.btn.textContent=inspectorEnabled?'隱藏新增景物':'顯示新增景物';
 }

@@ -1,7 +1,7 @@
 import {opponents,getSelected,portrait,roster} from './character-registry.js?v=pedestrian-4';
 import {createDanceAvatar} from '../ball/dance-avatars.js?v=pedestrian-4';
 import * as T from 'three';
-import {scatterEnvironment} from './engine/environment-pcg-v1.js?v=2';
+import {scatterEnvironment} from './engine/environment-pcg-v1.js?v=3';
 import {createGunViewmodel} from './hunting-gun-viewmodel-v3.js?v=3';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {clone as cloneSkinned} from 'three/addons/utils/SkeletonUtils.js';

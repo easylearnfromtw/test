@@ -9,3 +9,6 @@ For future authorized exports: verify terms and third-party assets; export local
 
 ## Verification pending
 Open each game on iPhone Safari and desktop, compare render performance, check slopes and scenery seams, gameplay and replays. Verify campus roads and venue access. No device test has been performed by this commit.
+
+## PCG V3 verification mode
+Append `?pcgcheck=1` (or `&pcgcheck=1`) to the campus, ski, hunting or kendo game URL. The diagnostic panel reports registered PCG groups, meshes and instance counts and toggles generated geometry. It confirms module execution and object creation, not visible pixels or rendering correctness; terrain material changes are not toggled. The central promenade now has two scenic woodland belts. The panel is absent in ordinary gameplay. Vision PCG official exports are still unavailable.

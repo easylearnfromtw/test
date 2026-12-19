@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {addAlpineRidges,scatterEnvironment,forestBelt} from './engine/environment-pcg-v1.js?v=2';
+import {addAlpineRidges,scatterEnvironment,forestBelt} from './engine/environment-pcg-v1.js?v=3';
 import {getSelected} from './character-registry.js?v=pedestrian-4';
 import {createDanceFighter} from './kendo-dance-fighters.js?v=pedestrian-4';
 const $=id=>document.getElementById(id),params=new URLSearchParams(location.search),preview=params.has('preview'),token=params.get('previewToken'),L=800,clamp=(x,a,b)=>Math.max(a,Math.min(b,x));if(preview)document.body.classList.add('preview');
