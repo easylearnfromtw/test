@@ -73,7 +73,7 @@ function purchase(id){
  if(!stored){s=before;return {ok:false,reason:'storage'}}
  refreshUI();return {ok:true,coins:s.coins};
 }
-const AD_CAP=2,AD_REWARD=100,AD_DURATION=15000;
+const AD_CAP=2,AD_REWARD=100,AD_DURATION=5000;
 let rewardAd=null,rewardBusy=false;
 function yesterday(today){const d=new Date(today+'T12:00:00Z');d.setUTCDate(d.getUTCDate()-1);return d.toISOString().slice(0,10)}
 function nextStreak(){return s.checkin.last===date()?s.checkin.streak:s.checkin.last===yesterday(date())?s.checkin.streak+1:1}
@@ -97,17 +97,17 @@ async function signToday(){
 function rewardHTML(){
  const done=s.checkin.last===date(),blocked=s.checkin.last>date(),streak=nextStreak(),amount=signAmount(streak),views=s.daily.adViews;
  const cycle=done?(Math.max(1,s.checkin.streak)-1)%7+1:s.checkin.last===yesterday(date())?Math.max(0,(s.checkin.streak)%7):0;
- return '<p class="hi-sub">每日 00:00 更新 · 台灣時間</p><article class="hi-mission hi-sign"><div class="hi-mission-top"><div><strong>每日簽到</strong><small>連續簽到第 7 天可獲得 150 嗨幣</small></div><button type="button" data-hi="sign" '+(done||blocked||rewardBusy?'disabled':'')+'>'+(done?'已簽到':blocked?'日期異常':'立即簽到')+'</button></div><div class="hi-calendar">'+Array.from({length:7},(_,i)=>'<div class="'+(i<cycle?'signed':'')+'"><small>DAY '+(i+1)+'</small><span class="hi-day-icon">'+(i<cycle?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4 4L19 6"/></svg>':coin)+'</span><b>'+(i===6?150:50)+'</b></div>').join('')+'</div><div class="hi-reward">'+coin+' '+(done?signAmount(s.checkin.streak):amount)+' <span>'+(done?'今日已領取':'今日可領取')+'</span></div></article><article class="hi-mission hi-ad-card"><div class="hi-mission-top"><div><strong>觀看獎勵廣告</strong><small>自願觀看遊戲內宣傳 · 無須點擊外部連結</small></div><button type="button" data-hi="reward-ad" '+(views>=AD_CAP||rewardAd||rewardBusy?'disabled':'')+'>'+(views>=AD_CAP?'今日已達上限':'觀看')+'</button></div>'+row('今日觀看',views,AD_CAP)+'<div class="hi-reward">'+coin+' 100 <span>每次獎勵 · 完整觀看 15 秒</span></div></article>';
+ return '<p class="hi-sub">每日 00:00 更新 · 台灣時間</p><article class="hi-mission hi-sign"><div class="hi-mission-top"><div><strong>每日簽到</strong><small>連續簽到第 7 天可獲得 150 嗨幣</small></div><button type="button" data-hi="sign" '+(done||blocked||rewardBusy?'disabled':'')+'>'+(done?'已簽到':blocked?'日期異常':'立即簽到')+'</button></div><div class="hi-calendar">'+Array.from({length:7},(_,i)=>'<div class="'+(i<cycle?'signed':'')+'"><small>DAY '+(i+1)+'</small><span class="hi-day-icon">'+(i<cycle?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4 4L19 6"/></svg>':coin)+'</span><b>'+(i===6?150:50)+'</b></div>').join('')+'</div><div class="hi-reward">'+coin+' '+(done?signAmount(s.checkin.streak):amount)+' <span>'+(done?'今日已領取':'今日可領取')+'</span></div></article><article class="hi-mission hi-ad-card"><div class="hi-mission-top"><div><strong>觀看獎勵廣告</strong><small>贊助連結可自願開啟 · 亦可觀看站內宣傳</small></div><button type="button" data-hi="reward-ad" '+(views>=AD_CAP||rewardAd||rewardBusy?'disabled':'')+'>'+(views>=AD_CAP?'今日已達上限':'開啟廣告')+'</button></div>'+row('今日觀看',views,AD_CAP)+'<div class="hi-reward">'+coin+' 100 <span>每次獎勵 · 完整觀看 5 秒</span></div></article>';
 }
 function openRewardAd(){
  load();if(rewardAd||rewardBusy||s.daily.adViews>=AD_CAP)return;
  const el=document.createElement('dialog');if(typeof el.showModal!=='function'){notice='此瀏覽器不支援獎勵廣告。';render();return}
- el.id='hi-reward-ad';el.setAttribute('aria-label','遊戲內宣傳廣告');
- el.innerHTML='<div class="hi-ad-top"><span>ORCHID · 遊戲內宣傳</span><button type="button" data-ad-close aria-label="關閉廣告">×</button></div><div class="hi-ad-visual"><div class="hi-ad-orb"><i></i><i></i></div><div class="hi-ad-creative"><small>ORCHID GAME CLUB</small><h2>ORトウオン</h2><p>跟上節奏，跳出自己的舞台。</p><div class="hi-ad-features"><span>101 首舞曲</span><span>收藏角色</span><span>挑戰高分</span></div></div></div><div class="hi-ad-progress"><span data-ad-status role="status">完整觀看 15 秒後獲得 100 嗨幣</span><div class="hi-bar"><i data-ad-bar style="width:0%"></i></div></div><button class="hi-ad-claim" type="button" data-ad-claim disabled>觀看中 · 15 秒</button><p class="hi-ad-note">可隨時關閉，未完成觀看不發放獎勵。</p>';
- const startDay=date(),state={el,elapsed:0,last:0,frame:0,done:false,claiming:false};
+ el.id='hi-reward-ad';el.setAttribute('aria-label','贊助與獎勵廣告');
+ el.innerHTML='<div class="hi-ad-top"><span>ORCHID · 贊助廣告</span><button type="button" data-ad-close aria-label="關閉廣告">×</button></div><div class="hi-ad-visual"><div class="hi-ad-orb"><i></i><i></i></div><div class="hi-ad-creative"><small>ORCHID GAME CLUB</small><h2>ORトウオン</h2><p>跟上節奏，跳出自己的舞台。</p><div class="hi-ad-features"><span>101 首舞曲</span><span>收藏角色</span><span>挑戰高分</span></div></div></div><div class="hi-ad-progress"><span data-ad-status role="status">開始觀看後倒數 5 秒</span><div class="hi-bar"><i data-ad-bar style="width:0%"></i></div></div><div data-ad-options style="display:grid;gap:8px;margin:12px 0"><a data-ad-offer class="hi-ad-claim" style="text-align:center;text-decoration:none;display:block" target="_blank" rel="sponsored noopener">開啟分潤連結 ↗</a><button class="hi-ad-claim" type="button" data-ad-start>只觀看站內宣傳</button></div><button class="hi-ad-claim" type="button" data-ad-claim disabled hidden>觀看中 · 5 秒</button><p class="hi-ad-note">分潤連結會開啟外部購物網站，製作方可能獲得佣金。開啟或購買皆非獎勵條件；可隨時關閉。</p>';
+ const startDay=date(),state={el,elapsed:0,last:0,frame:0,done:false,claiming:false,started:false};
  const close=()=>{if(rewardAd!==state||state.claiming)return;rewardAd=null;cancelAnimationFrame(state.frame);try{el.close()}catch{}el.remove();render()};
  const tick=now=>{
-  if(rewardAd!==state||state.done)return;
+  if(rewardAd!==state||state.done||!state.started)return;
   if(date()!==startDay){notice='日期已更新，請重新觀看。';close();return}
   if(document.hidden||!document.hasFocus()){state.last=0}else{
    if(state.last)state.elapsed+=Math.min(250,now-state.last);
@@ -119,6 +119,11 @@ function openRewardAd(){
   if(state.elapsed>=AD_DURATION){state.done=true;btn.disabled=false;btn.textContent='領取 100 嗨幣';el.querySelector('[data-ad-status]').textContent='觀看完成';window.orchidSound?.sfx('confirm');return}
   state.frame=requestAnimationFrame(tick);
  };
+ const offer=window.orchidSponsors?.nextRewardOffer?.();
+ const offerLink=el.querySelector('[data-ad-offer]'),startButton=el.querySelector('[data-ad-start]'),claimButton=el.querySelector('[data-ad-claim]');
+ function startCountdown(){if(rewardAd!==state||state.started)return;state.started=true;state.last=0;el.querySelector('[data-ad-options]').hidden=true;el.querySelector('[data-ad-options]').style.display='none';claimButton.hidden=false;el.querySelector('[data-ad-status]').textContent='返回遊戲後倒數 5 秒';state.frame=requestAnimationFrame(tick)}
+ if(offer){offerLink.href=offer.url;offerLink.textContent='前往 '+offer.name+'（分潤連結） ↗';offerLink.addEventListener('click',e=>{if(!e.isTrusted||state.started){e.preventDefault();return}offer.recordClick();setTimeout(startCountdown,0)})}else{offerLink.hidden=true;offerLink.style.display='none'}
+ startButton.addEventListener('click',startCountdown);
  el.querySelector('[data-ad-close]').onclick=close;
  el.addEventListener('cancel',e=>{e.preventDefault();close()});
  el.addEventListener('close',()=>{if(rewardAd===state){rewardAd=null;cancelAnimationFrame(state.frame);el.remove();render()}});
@@ -135,7 +140,7 @@ function openRewardAd(){
    if(r.ok){notify('獲得 100 嗨幣','完成獎勵廣告');window.orchidSound?.sfx('confirm')}
   }catch{notice='暫時無法領取，請再試一次。'}finally{rewardBusy=false;state.claiming=false;close()}
  };
- try{document.body.append(el);rewardAd=state;el.showModal();state.frame=requestAnimationFrame(tick);render()}catch{rewardAd=null;el.remove();notice='無法開啟廣告。';render()}
+ try{document.body.append(el);rewardAd=state;el.showModal();render()}catch{rewardAd=null;el.remove();notice='無法開啟廣告。';render()}
 }
 function ready(){const q=target(s.level);return s.level<100&&s.xp>=req(s.level)&&s.trial.plays>=q.plays&&s.trial.hit>=q.hit&&s.trial.combo>=q.combo}
 function promote(){load();if(!ready())return false;const gift=30+5*s.level;s.coins=add(s.coins,gift);s.xp-=req(s.level);s.level++;s.trial=trial();save();refreshUI();notify('恭喜升至 Lv. '+s.level,'升等獎勵 · +'+fmt(gift)+' 嗨幣','task');return true}
