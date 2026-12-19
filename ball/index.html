@@ -359,7 +359,7 @@ function vvFinishDeadBall(dt){
    d.grounded=true;vvArenaAudio('floor',p,1);captureReplay(true);
   }return;
  }
- d.hold+=dt;if(d.hold<.36)return;
+ d.hold+=dt;if(d.hold<.5)return;
  vvPendingPoint=null;vvCommitPoint(d.side,d.reason,d.f);
 }
 function vvCommitPoint(side,reason,finishedFlight){
