@@ -455,7 +455,7 @@ function vvRegisterGaze(visual,head,torso){
  if(!visual||!head)return;
  visual.updateWorldMatrix(true,true);
  const visualQ=visual.getWorldQuaternion(new THREE.Quaternion());
- const bind=node=>node?{node,basis:node.getWorldQuaternion(new THREE.Quaternion()).invert().multiply(visualQ)}:null;
+ const bind=node=>node?{node,restLocal:node.quaternion.clone().normalize(),basis:node.getWorldQuaternion(new THREE.Quaternion()).invert().multiply(visualQ)}:null;
  vvGazeRigs.set(visual,{head:bind(head),torso:bind(torso)});
 }
 function vvSetGazeWorld(node,q){
@@ -532,7 +532,15 @@ function vvGazeFrame(){
   const up=V().crossVectors(target,right).normalize();
   const frame=new THREE.Matrix4().makeBasis(right,up,target);
   const desired=new THREE.Quaternion().setFromRotationMatrix(frame).multiply(h.basis.clone().invert());
-  vvSetGazeWorld(h.node,desired);
+  if(h.node.parent){
+   // Limit the total anatomical neck rotation relative to its neutral pose,
+   // not relative to the world or previous frame.
+   const parentQ=h.node.parent.getWorldQuaternion(new THREE.Quaternion());
+   const local=parentQ.clone().invert().multiply(desired).normalize();
+   const rest=h.restLocal,angle=rest.angleTo(local),maxAngle=THREE.MathUtils.degToRad(70);
+   if(angle>maxAngle)local.copy(rest.clone().slerp(local,maxAngle/angle)).normalize();
+   h.node.quaternion.copy(local);h.node.updateWorldMatrix(false,true);
+  }
  }
 }
 function move(p,x,z,dt){if(p.saveCD>0)p.saveCD=Math.max(0,p.saveCD-dt);if(p.balanceCD>0)p.balanceCD=Math.max(0,p.balanceCD-dt);if(p.fall){advanceFall(p,dt);return}if(p.dive){advanceDive(p,dt);return}let len=Math.hypot(x,z);if(len>1){x/=len;z/=len}let speed=playerSpeed(p);p.motionX=x*speed;p.motionZ=z*speed;p.footAge=(p.footAge||0)+dt;if(p.jump<.05&&Math.hypot(x,z)>.45&&p.footAge>(p.controlled?.29:.40)){p.footAge=0;vvArenaAudio('shoe',p.root.position,Math.hypot(x,z))}p.root.position.x=clamp(p.root.position.x+x*speed*dt,-4.9,4.9);p.root.position.z=p.side*clamp((p.root.position.z+z*speed*dt)*p.side,.55,10.2);vvFaceBall(p);if(p.jump>.01||p.vy>0){if(p.attackJump)p.attackJumpTime+=dt;p.jump+=p.vy*dt;p.vy-=12.8*dt;if(p.jump<0){const impact=-p.vy;if(impact>3)vvArenaAudio('land',p.root.position,clamp(impact/5,.65,1.25));p.jump=p.vy=0;p.attackJump=false;p.airSpent=false;p.blockPrep=false;p.root.position.y=0;const speedNow=Math.hypot(p.motionX,p.motionZ);const edge=Math.abs(p.root.position.x)>4.55||Math.abs(p.root.position.z)>9.8;if(impact>4.6&&speedNow>4.0&&edge&&!p.serveSwing&&(p.balanceCD||0)<=0){beginFall(p,'back','落地失衡',V(p.motionX,0,p.motionZ));return}}}p.root.position.y=p.jump;p.ring.position.set(p.root.position.x,.105,p.root.position.z);p.act=Math.max(0,p.act-dt);p.cool=Math.max(0,p.cool-dt);setAnim(p,p.act>0?'hit':p.jump>.02?'jump':Math.hypot(x,z)>.12?'run':'idle');if(p.visual)p.visual.rotation.z=p.act>0?.12*Math.sin(p.act*9):0;p.mix?.update(dt);if(p.serveSwing>0){p.serveSwing=Math.max(0,p.serveSwing-dt);servePose(p,'swing',1-p.serveSwing/.34)}else if(p.visual){p.visual.rotation.x=0;if(p.blockPrep&&p.jump>.10&&p.act<=0){bonePose(p,'arm-left',-2.80,0,-.10,.92);bonePose(p,'arm-right',-2.80,0,.10,.92);bonePose(p,'torso',-.10,0,0,.75);vvHandPose(p,'block',.9)}else if(p.attackJump&&!p.airSpent&&p.act<=0){const windup=clamp(p.attackJumpTime/.23,0,1);bonePose(p,'arm-left',-1.6*windup,0,-.1,.88);bonePose(p,'arm-right',.65*windup,0,.18,.92);bonePose(p,'torso',-.18*windup,-.25*windup,0,.82)}else{rallyPose(p);if(p.act<=0&&p.jump<.05&&phase==='rally'&&flight&&flight.side!==p.side&&Math.hypot(ballGroup.position.x-p.root.position.x,ballGroup.position.z-p.root.position.z)<3.4){const ready=clamp(1-Math.hypot(x,z),.18,1);bonePose(p,'torso',.14*ready,0,0,.60);bonePose(p,'leg-left',.28*ready,0,0,.60);bonePose(p,'leg-right',.28*ready,0,0,.60);bonePose(p,'arm-left',-.48*ready,0,-.16,.52);bonePose(p,'arm-right',-.48*ready,0,.16,.52)}}}}
