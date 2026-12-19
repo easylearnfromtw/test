@@ -3,6 +3,7 @@ import {createDanceAvatar} from '../ball/dance-avatars.js?v=pedestrian-2';
 import {syncArenaAds} from './arena-ads-v13.js?v=13';
 import {previewEnabled,previewRender,previewError} from './scene-preview-v14.js?v=14';
 import * as T from 'three';
+import {BOWL_RETURN,gutterSurface,returnSurface,ballSupport,buildChannelSurface} from './bowling-return-detail.js?v=1';
 import {makeBowlingBallModel,createBowlingRollAudio} from './bowling-ball-detail.js?v=1';
 import {buildTableTennisArena} from './tt-arena.js?v=47';
 const $=id=>document.getElementById(id),clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z);
@@ -73,9 +74,9 @@ function buildBowlingChampionshipArena(){
  function block(w,h,d,m,x,y,z){const o=box(w,h,d,m,x,y,z,arena);o.castShadow=false;return o;}
  function batched(g,m,items){const im=new T.InstancedMesh(g,m,items.length),dummy=new T.Object3D();items.forEach((p,i)=>{dummy.position.set(p[0],p[1],p[2]);dummy.scale.set(p[3]??1,p[4]??1,p[5]??1);dummy.rotation.set(0,p[6]??0,0);dummy.updateMatrix();im.setMatrixAt(i,dummy.matrix);if(p[7]!==undefined)im.setColorAt(i,new T.Color(p[7]));});im.instanceMatrix.needsUpdate=true;if(im.instanceColor)im.instanceColor.needsUpdate=true;im.castShadow=false;im.receiveShadow=false;arena.add(im);return im;}
  // Split the foundation around the real below-floor pin pit: no hidden flat slab across its opening.
- for(const side of [-1,1])block(21.8,.15,48,floor,side*13.1,-.17,-3);
- block(4.4,.15,34.65,floor,0,-.17,3.675);
- block(4.4,.15,7,floor,0,-.17,-23.5);
+ for(const side of [-1,1])block(21.54,.15,48,floor,side*13.21,-.17,-3);
+ block(3.30,.15,34.65,floor,0,-.17,3.675);
+ block(4.88,.15,7,floor,0,-.17,-23.5);
  block(28,13,.40,navy,0,6.5,-20);
  block(28,13,.40,navy,0,6.5,18);
  for(const side of [-1,1]){block(.4,13,38,navy,side*14,6.5,-1);block(.12,.08,27,cyan,side*13.73,5.5,-2);}
@@ -103,37 +104,39 @@ function buildBowlingChampionshipArena(){
  // Open pinsetter throat: real recessed geometry, behind the playable pin deck.
  const pitRubber=mat(0x10151a,.94),pitSteel=mat(0x435567,.42,.55),pitFrame=mat(0x273a4b,.48,.4),pitBlack=mat(0x070e16,.94),pitLight=new T.MeshBasicMaterial({color:0xcde9ff,toneMapped:false});
  // Open front from z=-12.35 to the back curtain at z=-16.35. No panel in front of the pins.
- block(4.42,.27,3.85,pitFrame,0,2.04,-14.29);
- block(4.34,.12,.29,pitSteel,0,1.87,-12.40);
+ block(4.88,.27,3.85,pitFrame,0,2.04,-14.29);
+ block(4.84,.12,.29,pitSteel,0,1.87,-12.40);
  for(const side of [-1,1]){
-  block(.38,1.86,3.87,pitFrame,side*2.02,.93,-14.29);
-  block(.12,1.71,3.60,pitBlack,side*1.80,.86,-14.43);
-  block(.06,1.71,.12,pitSteel,side*1.75,.86,-12.40);
-  block(.055,.045,2.75,pitLight,side*1.70,1.75,-13.85);
-  block(.09,.10,2.20,pitSteel,side*1.65,.105,-14.68);
-  for(let i=0;i<5;i++){block(.09,.07,.035,pitSteel,side*1.72,.26+i*.27,-12.48);block(.06,.04,.025,pitBlack,side*1.72,.26+i*.27,-12.455);}
+  block(.18,1.86,3.87,pitFrame,side*2.47,.93,-14.29);
+  block(.06,1.71,3.60,pitBlack,side*2.39,.86,-14.43);
+  block(.045,1.71,.12,pitSteel,side*2.39,.86,-12.40);
+  block(.055,.045,2.75,pitLight,side*2.38,1.75,-13.85);
+  for(let i=0;i<5;i++){block(.045,.07,.035,pitSteel,side*2.39,.26+i*.27,-12.48);}
  }
- // Recessed ball/pin pit: deck ends at -13.65; chute drops 1.10m and continues under the return tunnel.
- const pitEntry=-13.65,pitRampEnd=-15.45,pitExit=-19.55,pitDepth=-1.05;
- const rampLength=pitEntry-pitRampEnd,rampRise=.055-pitDepth,rampAngle=Math.atan2(rampRise,rampLength);
- const ramp=block(4.14,.09,Math.hypot(rampLength,rampRise),pitRubber,0,(.055+pitDepth)/2-.09/(2*Math.cos(rampAngle)),(pitEntry+pitRampEnd)/2);ramp.rotation.x=-rampAngle;
- block(4.14,.12,4.55,pitRubber,0,pitDepth-.06,-17.725);
- // Exposed steel lip, deep sidewalls, underfloor support, drainage ribs and return tunnel.
- block(3.28,.025,.055,pitSteel,0,.041,pitEntry+.0275);
+ // Open, continuous three-channel drop: center deck and both gutters share the return geometry.
+ const pitEntry=BOWL_RETURN.entry,pitRampEnd=BOWL_RETURN.rampEnd,pitDepth=BOWL_RETURN.floor;
+ const dropGroup=new T.Group();dropGroup.name='Open central and gutter ball-return drop';arena.add(dropGroup);
+ for(const [lo,hi,m,n] of [[-2.33,-1.65,pitSteel,24],[-1.65,1.65,pitRubber,32],[1.65,2.33,pitSteel,24]]){
+  const chute=buildChannelSurface(T,lo,hi,pitEntry,pitRampEnd,returnSurface,m,n,16);dropGroup.add(chute);
+ }
+ block(4.66,.12,4.30,pitRubber,0,pitDepth-.06,-17.60);
+ // Thin flush nose of the open deck; no bar or wall across a gutter.
+ block(3.28,.018,.045,pitSteel,0,.043,pitEntry+.0225);
  for(const side of [-1,1]){
-  block(.13,1.18,6.35,pitFrame,side*2.14,-.53,-16.825);
-  block(.045,1.08,6.15,pitBlack,side*2.07,-.50,-16.725);
-  block(.09,.055,6.25,pitSteel,side*2.09,.015,-16.775);
-  for(let j=0;j<7;j++)block(.035,.79,.08,pitSteel,side*2.04,-.59,-14.0-j*.82);
+  block(.11,1.40,6.25,pitFrame,side*2.40,-.57,-16.70);
+  block(.045,1.28,6.15,pitBlack,side*2.36,-.57,-16.70);
+  block(.055,.05,6.15,pitSteel,side*2.38,.115,-16.70);
+  for(let j=0;j<7;j++)block(.035,.68,.08,pitSteel,side*2.39,-.64,-14.0-j*.82);
+  // Return entrance markers outside the ball's swept volume.
+  block(.05,.045,.32,pitLight,side*2.38,.17,pitEntry+.16);
  }
- for(let j=0;j<16;j++)block(3.9,.014,.026,pitBlack,0,pitDepth+.008,-15.60-j*.245);
- // The overhead hood hides the ball naturally once it has descended and continues forward.
- block(4.16,.18,3.35,pitFrame,0,-.18,-18.15);
- block(4.16,1.72,.18,pitBlack,0,.77,-16.55);
- block(4.10,.07,.14,pitSteel,0,-.30,-16.52);
- for(let i=0;i<15;i++)block(.22,1.42,.07,pitRubber,-1.68+i*.24,.80,-16.43);
- block(4.08,.10,.14,pitSteel,0,1.59,-16.40);
- block(4.16,1.15,.15,pitBlack,0,-.48,-19.84);
+ // Recessed tunnel roof conceals the whole ball only after it has descended.
+ block(4.68,.18,3.35,pitFrame,0,-.18,-18.15);
+ block(4.68,1.72,.18,pitBlack,0,.77,-16.55);
+ block(4.60,.07,.14,pitSteel,0,-.30,-16.52);
+ for(let i=0;i<19;i++)block(.22,1.42,.07,pitRubber,-2.16+i*.24,.80,-16.43);
+ block(4.60,.10,.14,pitSteel,0,1.59,-16.40);
+ block(4.68,1.15,.15,pitBlack,0,-.48,-19.84);
  // Pinsetter sweep bar parked overhead, clear of ball and pin motion.
  block(3.34,.105,.14,pitSteel,0,1.48,-13.02);
  block(3.28,.06,.04,pitRubber,0,1.435,-12.93);
@@ -203,7 +206,7 @@ function buildBowlingChampionshipArena(){
  }
  batched(new T.BoxGeometry(1,1,1),black,fins);batched(new T.BoxGeometry(1,1,1),glow,strips);batched(new T.BoxGeometry(1,1,1),cyan,blueStrips);
  // Blue gutter accent rails outside playable collision boundaries.
- for(const x of [-4.55,0,4.55])for(const side of [-1,1])block(.025,.025,23.8,cyan,x+side*2.04,.094,-3);
+ for(const x of [-4.55,4.55])for(const side of [-1,1])block(.025,.025,23.8,cyan,x+side*2.04,.094,-3);
 
  const fill=new T.HemisphereLight(0xd9eaff,0x74675b,.75);scene.add(fill);
  for(const side of [-1,1]){const key=new T.SpotLight(0xe4edff,95,33,.64,.7,1.4);key.position.set(side*4.2,9.4,-4.8);key.target.position.set(0,.15,-9);scene.add(key,key.target);}
@@ -371,18 +374,22 @@ function buildBowlingChampionshipArena(){
 function bowling(){
  initScene(false);
  const championship=buildBowlingChampionshipArena();
- const R=.24,PR=.15,DECK=-11.2,LANE=1.65,STEP=1/120,PIN_MASS=1.55,PIT_ENTRY=-13.65,PIT_RAMP_END=-15.45,PIT_EXIT=-19.55,PIT_FLOOR=-1.05;
- let BALL_MASS=6.35,inPit=false,pitAge=0;
- function pitFloorAt(z){return .055+(PIT_FLOOR-.055)*clamp((PIT_ENTRY-z)/(PIT_ENTRY-PIT_RAMP_END),0,1);}
+ const R=.24,PR=.15,DECK=-11.2,LANE=BOWL_RETURN.lane,STEP=1/120,PIN_MASS=1.55,PIT_ENTRY=BOWL_RETURN.entry,PIT_RAMP_END=BOWL_RETURN.rampEnd,PIT_EXIT=BOWL_RETURN.exit,PIT_FLOOR=BOWL_RETURN.floor;
+ let BALL_MASS=6.35,inPit=false,pitAge=0,gutterSide=0;
+ function pitFloorAt(z){return returnSurface(0,z);}
+ function supportAt(p){return ballSupport(p.x,p.z,R,laneHeightAt);}
  // Independent standard normal impulse: equal and opposite momentum exchange, restitution models energy loss.
  function impactSpeed(closing,m1,m2,e){return Math.max(0,closing)*(1+e)/(1/m1+1/m2);}
  const wood=[0xc39a62,0xd1ad76,0xd8b781,0xc9a370,0xe0bd87].map(c=>mat(c,.39));
  const lacquer=mat(0xf2d9a6,.24),gutter=mat(0x29323d,.31,.35),trim=mat(0x71818b,.36,.55),back=mat(0x283746,.48);
- // Central polished lane is rendered by the arena; physics coordinates stay unchanged.
- for(const s of [-1,1]){
-  box(.40,.08,24,gutter,s*1.85,-.035,-3);box(.09,.13,24,trim,s*2.10,.02,-3);
-  box(.09,.04,24,lacquer,s*1.65,.065,-3);
-  for(let i=0;i<4;i++){box(.12,.12,5.8,back,s*2.18,.10,5.8-i*6);}
+ // True U-profile gutters: 0.68 wide for a 0.48 diameter ball; no flat floor under the trough.
+ const gutterRailMat=new T.MeshBasicMaterial({color:0x5ac5f3,toneMapped:false});
+ for(const side of [-1,1]){
+  const a=side*BOWL_RETURN.lane,b=side*BOWL_RETURN.outer,channel=buildChannelSurface(T,Math.min(a,b),Math.max(a,b),9,PIT_ENTRY,gutterSurface,gutter,40,1);
+  channel.name=side<0?'Left recessed gutter':'Right recessed gutter';stage.add(channel);
+  const length=9-PIT_ENTRY,z=(9+PIT_ENTRY)/2;
+  box(.10,.25,length,back,side*2.39,-.015,z);box(.045,.035,length,trim,side*2.38,.125,z);
+  box(.016,.012,length,gutterRailMat,side*2.38,.15,z);
  }
  line(0,6.95,3.3,.075,.065,M.dark);
  for(let i=-3;i<=3;i++){const x=i*.37;line(x,1,.035,.34,.063,M.dark);sphere(.037,M.dark,x,.055,5.9).scale.y=.12;}
@@ -859,7 +866,7 @@ function bowling(){
   ball.position.set(lockedShot.station*1.24,R+.055+releaseHeight,6.82);ball.visible=true;ball.rotation.set(0,0,0);
   const heading=lockedShot.angle*Math.PI/36+clamp(drift,-Math.PI/10,Math.PI/10);const speed=shotVelocity(strength,lockedShot.mass);
   shotTrace=[[lockedShot.station*1.24,6.82]];traceTime=0;shotSpeed=(speed*3.6).toFixed(1);vx=Math.sin(heading)*speed;vz=-Math.cos(heading)*speed;vertical=releaseHeight>0?.35:0;
-  phase='roll';age=0;guttered=false;inPit=false;pitAge=0;knocked=0;follow=.65;lock(true);guide.visible=false;replayFrames=[];replayTime=0;replayNext=0;impactTime=-1;replayPlayed=false;recordReplay(true);
+  phase='roll';age=0;guttered=false;gutterSide=0;inPit=false;pitAge=0;knocked=0;follow=.65;lock(true);guide.visible=false;replayFrames=[];replayTime=0;replayNext=0;impactTime=-1;replayPlayed=false;recordReplay(true);
   feedback=(strength*100|0)+'% · '+degrees(heading)+'° · '+(hook>.18?'右旋':hook<-.18?'左旋':'直球')+(releaseHeight>.25?' · 放手偏早':'');
   hud(bowlScore(rolls),frame+'/10','ROLL',feedback);sound(160,.055);
  }
@@ -872,32 +879,44 @@ function bowling(){
  function cancel(e){if(setupDrag?.id===e.pointerId)setupDrag=null;if(gesture&&gesture.id===e.pointerId)resetPull();}
  canvas.addEventListener('pointercancel',cancel);canvas.addEventListener('lostpointercapture',cancel);
  function topple(q,ix,iz){if(q.fallen)return;q.fallen=true;knocked++;if(impactTime<0){impactTime=replayTime;crowdCheer(.38,1.35);}q.axis.set(-iz,0,ix);if(q.axis.lengthSq()<.001)q.axis.set(1,0,0);q.axis.normalize();sound(410+knocked*13,.045);}
+ function enterPit(){if(inPit)return;inPit=true;pitAge=0;vertical=Math.min(0,vertical);vz=-Math.min(5.2,Math.max(2.1,Math.abs(vz)));hook=0;}
+ function settleOnSurface(p,dt,impact){const ground=supportAt(p);vertical-=9.81*dt;p.y+=vertical*dt;if(p.y<=ground){const down=vertical;p.y=ground;vertical=down<-.8?-down*.12:0;if(down<-.8&&impact)sound(impact,.05);}}
  function step(dt){
   age+=dt;
   if(phase==='roll'){
    const p=ball.position,dist=Math.max(0,6.82-p.z);
-   if(!inPit&&p.z<=PIT_ENTRY&&vz<0){inPit=true;pitAge=0;vertical=Math.min(0,vertical);vz=-Math.min(5.2,Math.max(2.1,Math.abs(vz)));hook=0;}
+   if(!inPit&&p.z<=PIT_ENTRY&&vz<0)enterPit();
    if(inPit){
-    pitAge+=dt;vx*=Math.exp(-4*dt);vz=-Math.max(2.1,Math.abs(vz)*Math.exp(-.38*dt));
-    p.x=clamp(p.x+vx*dt,-1.80,1.80);p.z+=vz*dt;
-    vertical-=9.81*dt;p.y+=vertical*dt;
-    const floorY=pitFloorAt(p.z)+R;
-    if(p.y<=floorY){p.y=floorY;if(vertical<-.75&&pitAge<.8){vertical=-vertical*.16;sound(95,.035);}else vertical=0;}
+    pitAge+=dt;vx*=Math.exp(-5*dt);vz=-Math.max(2.1,Math.abs(vz)*Math.exp(-.38*dt));
+    p.x=clamp(p.x+vx*dt,-BOWL_RETURN.maxCenter,BOWL_RETURN.maxCenter);p.z+=vz*dt;
+    settleOnSurface(p,dt,95);
    }else if(!guttered){
-    const ground=R+.055+laneHeightAt(p.x,p.z);if(p.y>ground+.006||vertical>0){vertical-=10.5*dt;p.y+=vertical*dt;if(p.y<=ground){p.y=ground;vertical=0;sound(115,.035);}}else{p.y=ground;vertical=0;}
-    [vx,vz]=laneMotion(vx,vz,dist,p.y<=R+.057+laneHeightAt(p.x,p.z)?hook:0,dt,p.x,p.z);
+    const ground=supportAt(p);
+    [vx,vz]=laneMotion(vx,vz,dist,p.y<=ground+.008?hook:0,dt,p.x,p.z);
     p.x+=vx*dt;p.z+=vz*dt;
-    p.y=Math.max(p.y,R+.055+laneHeightAt(p.x,p.z));
     if(courseMode==='challenge')for(const q of obstacleList)collideObstacle(p,q);
-    if(Math.abs(p.x)>LANE-R*.55){guttered=true;p.x=Math.sign(p.x)*1.86;vx=0;p.y=R-.045;vertical=0;feedback='GUTTER · 洗溝';}
-   }else{vz*=Math.exp(-.18*dt);p.z+=vz*dt;}
+    if(Math.abs(p.x)>LANE-R*.30){
+     guttered=true;gutterSide=Math.sign(p.x)||1;hook=0;feedback='GUTTER · 洗溝';
+     p.x=clamp(p.x,-BOWL_RETURN.maxCenter,BOWL_RETURN.maxCenter);vx=clamp(vx,-2.4,2.4);vz=-Math.max(1.2,Math.abs(vz));sound(115,.035);
+    }
+    settleOnSurface(p,dt,115);
+   }else{
+    // Damped lateral motion into the channel center. Keep the sphere within the outer wall.
+    const targetX=gutterSide*BOWL_RETURN.channelX;
+    vx+=(64*(targetX-p.x)-16*vx)*dt;
+    const nextX=p.x+vx*dt;p.x=clamp(nextX,-BOWL_RETURN.maxCenter,BOWL_RETURN.maxCenter);
+    if(nextX!==p.x)vx=0;
+    vz=-Math.max(1.2,Math.abs(vz)*Math.exp(-.16*dt));p.z+=vz*dt;
+    settleOnSurface(p,dt,105);
+   }
    ball.rotation.x+=vz*dt/R;ball.rotation.z-=vx*dt/R;if(!guttered)ball.rotation.y+=hook*dt*2.3;
    if(!inPit&&!guttered&&p.y<R+.28)for(const q of pins){if(q.removed)continue;const dx=q.p.position.x-p.x,dz=q.p.position.z-p.z,d=Math.hypot(dx,dz),min=R+PR;if(d>=min||d<.0001)continue;
     const nx=dx/d,nz=dz/d,approach=(vx-q.vx)*nx+(vz-q.vz)*nz;if(approach<=0)continue;
     const impulse=impactSpeed(approach,BALL_MASS,PIN_MASS,.27),dv=impulse/PIN_MASS;q.vx+=nx*dv;q.vz+=nz*dv;vx-=nx*impulse/BALL_MASS;vz-=nz*impulse/BALL_MASS;const correction=Math.max(0,min-d-.002)*.85;p.x-=nx*correction*PIN_MASS/(BALL_MASS+PIN_MASS);p.z-=nz*correction*PIN_MASS/(BALL_MASS+PIN_MASS);q.p.position.x+=nx*correction*BALL_MASS/(BALL_MASS+PIN_MASS);q.p.position.z+=nz*correction*BALL_MASS/(BALL_MASS+PIN_MASS);if(dv>.58)topple(q,nx,nz);
    }
-   if(!inPit&&p.z<=PIT_ENTRY&&vz<0){inPit=true;pitAge=0;vertical=Math.min(0,vertical);vz=-Math.min(5.2,Math.max(2.1,Math.abs(vz)));hook=0;}
-   if((inPit&&p.z<=PIT_EXIT)||(!inPit&&(p.z>7.15||age>25||Math.hypot(vx,vz)<.12))){if(p.z>DECK+.6&&!guttered)feedback=obstacleHits?'BLOCKED · 障礙阻擋':'SHORT · 力量不足，球未抵達球瓶';phase='settle';age=0;if(inPit)ball.visible=false;}
+   p.x=clamp(p.x,-BOWL_RETURN.maxCenter,BOWL_RETURN.maxCenter);p.y=Math.max(p.y,supportAt(p));
+   if(!inPit&&p.z<=PIT_ENTRY&&vz<0)enterPit();
+   if((inPit&&p.z<=PIT_EXIT)||(!inPit&&(p.z>7.15||(!guttered&&(age>25||Math.hypot(vx,vz)<.12))))){if(p.z>DECK+.6&&!guttered)feedback=obstacleHits?'BLOCKED · 障礙阻擋':'SHORT · 力量不足，球未抵達球瓶';phase='settle';age=0;if(inPit)ball.visible=false;}
   }
   if(phase!=='roll'&&phase!=='settle')return;
   for(const q of pins){if(q.removed)continue;q.p.position.x+=q.vx*dt;q.p.position.z+=q.vz*dt;const damp=Math.exp(-(q.fallen?2.1:4.2)*dt);q.vx*=damp;q.vz*=damp;if(q.fallen){q.tilt=Math.min(Math.PI*.49,q.tilt+dt*(3.2+Math.hypot(q.vx,q.vz)*.18));q.p.quaternion.setFromAxisAngle(q.axis,q.tilt);}}
@@ -986,7 +1005,7 @@ function bowling(){
    follow=Math.max(0,follow-dt);avatar.visible=follow>0;pose(lerp(-.50,-1.60,1-follow/.65),0,.94,false,.30);guide.visible=false;acc+=dt;
    while(acc>=STEP){if(phase==='roll'||phase==='settle'){if(phase==='roll')updateObstacles(STEP);replayTime+=STEP;step(STEP);recordReplay(phase==='result');}else if(phase==='result'){age+=STEP;if(age>.45&&!replayPlayed&&knocked>0&&beginReplay()){acc=0;break;}if(age>4.1){for(const q of pins)if(q.fallen){q.removed=true;q.p.visible=false;}advance();}}acc-=STEP;}if(phase==='replay'){rollingAudio.mute();updateReplay(0);return;}
   }
-  if(phase==='roll'&&ball.visible){const p=ball.position,ground=inPit?pitFloorAt(p.z)+R:guttered?R-.045:R+.055+laneHeightAt(p.x,p.z);rollingAudio.update(audio,Math.hypot(vx,vz),p.y<=ground+.018&&Math.abs(vertical)<.6,inPit?'pit':guttered?'gutter':'lane',p.x);}else rollingAudio.mute();
+  if(phase==='roll'&&ball.visible){const p=ball.position,ground=supportAt(p);rollingAudio.update(audio,Math.hypot(vx,vz),p.y<=ground+.018&&Math.abs(vertical)<.6,inPit?'pit':guttered?'gutter':'lane',p.x);}else rollingAudio.mute();
   const positioning=hasBall&&phase==='ready'&&setupStep==='position';guide.visible=hasBall&&['ready','armed','pull'].includes(phase)&&!positioning;
   if(guide.visible){const path=predictedPath();guide.children.forEach((o,k)=>{const p=path[k];o.visible=!!p;if(p){o.position.set(p.x,.086+laneHeightAt(p.x,p.z),p.z);o.rotation.y=-p.heading;}});}
   arrows.visible=positioning;arrows.position.set(station*1.24,.085,10.0);
@@ -998,7 +1017,7 @@ function bowling(){
    const aimingView=phase==='ready',offset=aimingView&&zoomed?3.55:4.65;
    cx=avatar.position.x;cy=portrait?3.22:2.72;cz=Math.min(16.65,avatar.position.z+offset);
    tx=avatar.position.x*.28;ty=.92;tz=avatar.position.z-5.9;
-  }else if(phase==='roll'&&inPit){cx=0;cy=portrait?3.35:2.85;cz=-7.0;tx=0;ty=.04;tz=-14.35;
+  }else if(phase==='roll'&&inPit){cx=ball.position.x*.58;cy=portrait?2.65:2.25;cz=-9.1;tx=ball.position.x*.65;ty=-.26;tz=-14.7;
   }else if(phase==='roll'||((phase==='settle'||phase==='result')&&ball.position.z>DECK+.6)){
    cx=ball.position.x*.45;cy=portrait?3.1:2.55;cz=clamp(ball.position.z+5.8,-5.7,13.4);tx=ball.position.x*.40;ty=.65;tz=Math.max(-13.2,ball.position.z-4.0);
   }else{cx=0;cy=portrait?3.25:2.8;cz=-5.9;tx=0;ty=.65;tz=-12;}
