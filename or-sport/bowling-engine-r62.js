@@ -1,5 +1,5 @@
-import {getSelected,setSelected,portrait as sharedPortrait,opponents} from './character-registry.js?v=pedestrian-3';
-import {createDanceAvatar} from '../ball/dance-avatars.js?v=pedestrian-3';
+import {getSelected,setSelected,portrait as sharedPortrait,opponents} from './character-registry.js?v=pedestrian-4';
+import {createDanceAvatar} from '../ball/dance-avatars.js?v=pedestrian-4';
 import {syncArenaAds} from './arena-ads-v13.js?v=13';
 import {previewEnabled,previewRender,previewError} from './scene-preview-v14.js?v=14';
 import * as T from 'three';
@@ -1064,7 +1064,7 @@ function bowling(){
  function portraitInto(pic,entry,lazy=false){pic.replaceChildren();pic.textContent=entry.name.slice(0,1);if(entry.portrait||entry.id==='xuweini'){const img=document.createElement('img');img.src=sharedPortrait(entry.id);img.alt='';if(lazy)img.loading='lazy';img.onerror=()=>{img.remove();pic.textContent=entry.name.slice(0,1);};pic.replaceChildren(img);}}
  function setChoice(entry){chosenCharacter=entry.id;characterName=entry.name;buttons.forEach((btn,id)=>btn.setAttribute('aria-pressed',String(id===entry.id)));selectedName.textContent=entry.name;portraitInto(selectedPic,entry);sub.textContent='已選擇 · ORCHID 角色庫';startBtn.disabled=false;refreshLobby();}
  async function loadCharacters(){try{
-  danceModule=await import('../ball/dance-avatars.js?v=pedestrian-3');let remembered='';try{remembered=getSelected()||'';}catch{}
+  danceModule=await import('../ball/dance-avatars.js?v=pedestrian-4');let remembered='';try{remembered=getSelected()||'';}catch{}
   for(const entry of danceModule.danceRoster){const btn=make('button','bl-character',rosterGrid);btn.type='button';btn.setAttribute('aria-label',entry.name);btn.setAttribute('aria-pressed','false');const pic=make('div','bl-portrait',btn);portraitInto(pic,entry,true);make('span','bl-character-name',btn,entry.name);btn.onclick=()=>setChoice(entry);buttons.set(entry.id,btn);}
   const entry=danceModule.danceRoster.find(e=>e.id===remembered)||danceModule.danceRoster[0];if(!entry)throw Error('角色名單為空');setChoice(entry);
  }catch(err){console.warn('Bowling character library',err);sub.textContent='角色載入失敗，請檢查網路後重新開始。';startBtn.disabled=true;}}
@@ -1605,7 +1605,7 @@ function tableTennisMotion(){
   })
  }
  status('MATCH UP','正在載入 ORCHID 角色庫…');
- async function loadOpponent(){try{const mod=await import('../ball/dance-avatars.js?v=pedestrian-3');const selected=await choosePlayer(mod);playerName=selected.name;
+ async function loadOpponent(){try{const mod=await import('../ball/dance-avatars.js?v=pedestrian-4');const selected=await choosePlayer(mod);playerName=selected.name;
   try{const avatar=mod.createDanceAvatar(selected.id);if(!arena.setPlayerAvatar?.(avatar))avatar.dispose()}catch(err){console.warn('Selected player fallback',err)}
   let prior='';try{prior=localStorage.getItem('orSportTTLastOpponent')||''}catch{}const options=mod.danceRoster.filter(x=>x.id!==prior&&x.id!==selected.id);const pool=options.length?options:mod.danceRoster.filter(x=>x.id!==selected.id);const shuffled=[...pool];for(let i=shuffled.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[shuffled[i],shuffled[j]]=[shuffled[j],shuffled[i]]}
   for(const entry of shuffled){try{const candidate=mod.createDanceAvatar(entry.id);danceAvatar=candidate;avatarName=entry.name;moving.add(candidate.visual);candidate.visual.position.set(0,0,-2.03);opponent.visible=false;try{localStorage.setItem('orSportTTLastOpponent',entry.id)}catch{}break}catch(err){console.warn('Dance opponent unavailable',entry.id,err)}}if(!danceAvatar)throw Error('No dance opponent could be constructed');
