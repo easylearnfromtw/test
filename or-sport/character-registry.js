@@ -29,6 +29,12 @@ export const roster=Object.freeze([
  {id:'linzhewei',name:'林哲緯',portrait:'linzhewei-portrait.svg',family:'ORCHID 路人甲家族',description:'藍色手術服、手術帽、口罩、聽診器與白色手套',isNew:true},
  {id:'yangmiemie',name:'羊咩咩',portrait:'yangmiemie-portrait.svg',family:'ORCHID 路人甲家族',description:'蓬鬆羊毛、金黃色螺旋羊角與小羊蹄',isNew:true},
  {id:'linzhekai',name:'林哲愷',portrait:'linzhekai-portrait.svg',family:'ORCHID 路人甲家族',description:'深藍連帽外套、短褲、赤腳與卡通笑臉',isNew:true}
+,
+ {id:'sanchongwangxinling',name:'三重王心凌',portrait:'sanchongwangxinling-portrait.svg',family:'ORCHID 路人甲家族',description:'黑色短髮、黑衣、粉紅內耳及左右獨立活動貓耳',isNew:true},
+ {id:'liyunxian',name:'李雲閑',portrait:'liyunxian-portrait.svg',family:'ORCHID 路人甲家族',description:'肌肉身形、粉色洋裝、黃色安全帽與紫色背包',isNew:true},
+ {id:'zhangjianguo',name:'張建國',portrait:'zhangjianguo-portrait.svg',family:'ORCHID 路人甲家族',description:'深藍高校制服、紅色蝴蝶結、格紋百褶裙與白襪',isNew:true},
+ {id:'wangmeiling',name:'王美玲',portrait:'wangmeiling-portrait.svg',family:'ORCHID 路人甲家族',description:'深藍正式西裝、直筒裙、金色胸針與低跟鞋',isNew:true},
+ {id:'newton',name:'牛頓',portrait:'newton-portrait.svg',family:'ORCHID 路人甲家族',description:'長捲髮假髮、歷史風外套與白色領巾',isNew:true}
 ].map(Object.freeze));
 const ids=new Set(roster.map(x=>x.id));
 const legacy=['orSportKendoCharacter','orSportBasketballCharacter','orGolfCharacter','orSportBowlingCharacter','orSportTTPlayer','ballAvatarV1'];

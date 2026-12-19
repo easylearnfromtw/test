@@ -1,7 +1,9 @@
 import * as T from 'three';
+import {SPECIAL,specialDetails,specialFoot,fashionSkirt} from './pedestrian-special-model.js?v=1';
 // ORCHID 路人甲家族 — four individually selectable, poseable 3D cartoon avatars.
 // Model coordinates match the common sport rig: +Z front, limb segments use local Y 0..1.
 export const FAMILY=Object.freeze({
+ ...SPECIAL,
  wangxiaoming:{name:'王小明',top:0x167bc0,bottom:0x075b94,shoe:0x104b78,sock:0x83b4db,hair:0x202527,style:'boy',collar:'round'},
  laimeiling:{name:'賴美玲',top:0xf1a016,bottom:0xb65927,shoe:0xb04e27,sock:0xf2a52b,hair:0x35282a,style:'bob',collar:'petal'},
  zhangzhihao:{name:'張志豪',top:0x75ac3d,bottom:0x806020,shoe:0x574229,sock:0xa9aaa2,hair:0x222827,style:'crop',collar:'polo'},
@@ -61,6 +63,7 @@ function face(head,spec){
 // V2 — one indexed T-shirt surface with two actual armholes. The sleeve
 // branches share boundary vertices with the torso; there are no shoulder balls.
 function continuousShirt(torso,body,arms,spec){
+ const bulk=spec.muscular?1.25:1, sleeveR=spec.muscular?.193:.143;
  const N=64,profile=[[-.13,.285,.205],[-.10,.319,.224],[0,.335,.234],[.12,.347,.241],[.24,.355,.246],[.36,.359,.248],[.48,.361,.249],[.56,.361,.249],[.62,.359,.247],[.68,.356,.244],[.74,.350,.240],[.80,.330,.224],[.86,.279,.194],[.90,.202,.153],[.925,.142,.120],[.94,.133,.114]];
  const P=[],I=[],C=[],base=new T.Color(spec.top),shade=base.clone(),rings=profile.length;
  const id=(i,j)=>i*N+(j+N)%N;
@@ -71,7 +74,7 @@ function continuousShirt(torso,body,arms,spec){
   const [y,rx,rz]=profile[i];
   for(let j=0;j<N;j++){
    const th=j/N*Math.PI*2,w=.0035*Math.sin(5*th+y*11)*Math.sin(Math.PI*i/(rings-1));
-   add(V(Math.sin(th)*(rx+w),y,Math.cos(th)*(rz+w)),1-.025*Math.cos(th*2));
+   add(V(Math.sin(th)*(rx+w)*(1+(bulk-1)*Math.sin(Math.PI*i/(rings-1))),y,Math.cos(th)*(rz+w)*(1+(bulk-1)*.64*Math.sin(Math.PI*i/(rings-1)))),1-.025*Math.cos(th*2));
   }
  }
  for(let i=0;i<rings-1;i++)for(let j=0;j<N;j++){
@@ -92,7 +95,7 @@ function continuousShirt(torso,body,arms,spec){
   for(const e of edge){
    const q=read(e.k),u=(e.j-(h.left+h.right)/2)/((h.right-h.left)/2),v=(e.i-(h.lo+h.hi)/2)/((h.hi-h.lo)/2);
    const length=Math.hypot(u,v)||1,dy=v/length,dz=-h.a.s*u/length;
-   const oval=V(h.a.s*(.329-.027*dy),center.y+.139*dy,.141*dz);
+   const oval=V(h.a.s*(.329-.027*dy)*Math.sqrt(bulk),center.y+.139*dy*Math.sqrt(bulk),.141*dz*Math.sqrt(bulk));
    q.lerp(oval,.73);put(e.k,q);rad.push(V(0,dy,dz));
   }
   h.edge=edge.map(e=>e.k);h.rest=h.edge.map(read);h.rad=rad;h.levels=[];
@@ -121,7 +124,7 @@ function continuousShirt(torso,body,arms,spec){
    const cuff=S.clone().addScaledVector(direction,Math.max(.10,length*.60));
    for(let j=0;j<h.edge.length;j++){
     const A=h.rest[j],radial=h.rad[j].clone().applyQuaternion(rot);
-    const B=cuff.clone().addScaledVector(radial,.143);
+    const B=cuff.clone().addScaledVector(radial,sleeveR);
     // Short smooth cubic handles produce a rounded deltoid and gently
     // compressed underarm instead of a hard seam in the raised-arm pose.
     const c1=A.clone().addScaledVector(side,.072);
@@ -132,9 +135,9 @@ function continuousShirt(torso,body,arms,spec){
      q.addScaledVector(radial,.007*Math.sin(Math.PI*t)*Math.sin(j*.57));
      pos.setXYZ(h.levels[i][j],q.x,q.y,q.z);
     }
-    q.copy(cuff).addScaledVector(direction,.011).addScaledVector(radial,.140);
+    q.copy(cuff).addScaledVector(direction,.011).addScaledVector(radial,sleeveR-.003);
     pos.setXYZ(h.levels[8][j],q.x,q.y,q.z);
-    q.copy(cuff).addScaledVector(direction,.006).addScaledVector(radial,.126);
+    q.copy(cuff).addScaledVector(direction,.006).addScaledVector(radial,sleeveR-.017);
     pos.setXYZ(h.levels[9][j],q.x,q.y,q.z);
    }
   }
@@ -163,7 +166,7 @@ function flexibleSkin(root,a,spec={}){
    if(i===0){normal.set(0,0,1).addScaledVector(tangent,-tangent.z);if(normal.lengthSq()<.01)normal.set(1,0,0).addScaledVector(tangent,-tangent.x);normal.normalize()}
    else{turn.setFromUnitVectors(last,tangent);normal.applyQuaternion(turn).addScaledVector(tangent,-normal.dot(tangent)).normalize()}
    last.copy(tangent);bin.crossVectors(tangent,normal).normalize();
-   const r=spec.longSleeve?(.136-.041*Math.pow(u,1.45)+.004*Math.sin(u*17)*Math.sin(Math.PI*u)):(.116-.049*Math.pow(u,1.65)+.004*Math.sin(Math.PI*u));
+   const r=spec.muscular?(.168+.044*Math.exp(-Math.pow((u-.22)/.19,2))+.035*Math.exp(-Math.pow((u-.65)/.21,2))-.066*u*u):spec.longSleeve?(.136-.041*Math.pow(u,1.45)+.004*Math.sin(u*17)*Math.sin(Math.PI*u)):(.116-.049*Math.pow(u,1.65)+.004*Math.sin(Math.PI*u));
    for(let j=0;j<M;j++){const th=j/M*Math.PI*2;q.copy(center).addScaledVector(normal,r*.94*Math.cos(th)).addScaledVector(bin,r*Math.sin(th));p.setXYZ(i*M+j,q.x,q.y,q.z)}
   }
   p.needsUpdate=true;g.computeVertexNormals();g.computeBoundingBox();g.computeBoundingSphere();
@@ -177,8 +180,8 @@ function torsoModel(torso,spec){
  }else if(spec.collar==='polo'){
   for(const s of [-1,1]){const c=oval(torso,0x568827,s*.094,.828,.176,.104,.037,.027,'Polo collar');c.rotation.z=-s*.52}
   tube(torso,0x568827,[[0,.84,.181],[0,.75,.238],[0,.67,.252]],.013,'Polo placket')
- }else{lathe(torso,0x1269a4,[[.875,.139],[.895,.151],[.925,.131]],.85,'Round collar')}
- if(spec.skirt){
+ }else if(!['school','formal','historical'].includes(spec.collar)){lathe(torso,spec.catEars?0x101b1c:0x1269a4,[[.875,.139],[.895,.151],[.925,.131]],.85,'Round collar')}
+ if(spec.school||spec.formal||spec.muscular){fashionSkirt(torso,spec)}else if(spec.skirt){
   lathe(torso,spec.bottom,[[-.44,.49],[-.39,.482],[-.10,.383],[.035,.326],[.07,.319]],.72,'A-line skirt with hem');
   lathe(torso,0xbd344b,[[-.445,.491],[-.421,.493]],.72,'Skirt hem');
  }else{lathe(torso,spec.bottom,[[-.18,.31],[-.12,.336],[.025,.338],[.068,.326]],.73,'Shorts waistband')}
@@ -292,6 +295,7 @@ export function applyPedestrian(rig,id){
  torso.scale.set(1,1,1);head.position.set(0,1.175,.02);head.scale.set(1,1,1);
  face(head,spec);torsoModel(torso,spec);
  if(spec.doctor){doctorFace(head,spec);doctorDetails(torso)}else if(spec.barefoot)hoodieDetails(torso,spec);
+ const animateExtra=specialDetails(rig,spec);
  const handColor=spec.doctor?0xf7f8fa:skin;
  const clothing=continuousShirt(torso,body,arms,spec),skinMeshes=[];
  for(const a of arms){
@@ -305,7 +309,7 @@ export function applyPedestrian(rig,id){
    lathe(l.thigh,spec.bottom,[[0,.178],[.25,.185],[.65,.17],[1.04,.153]],.94,'Scrub trouser upper');
    oval(l.calf,spec.bottom,0,0,0,.153,.13,.145,'Fabric knee');
    lathe(l.calf,spec.bottom,[[0,.151],[.42,.142],[.74,.121],[.90,.114]],.94,'Scrub trouser lower');
-   doctorBoot(l);continue;
+   if(spec.doctor)doctorBoot(l);else specialFoot(l,spec);continue;
   }
   const hem=spec.skirt?.34:spec.style==='bob'?.87:.62;
   lathe(l.thigh,spec.bottom,[[0,.171],[.23,.182],[Math.max(.27,hem-.08),.164],[hem,.165]],.90,'Individual shorts leg');
@@ -313,6 +317,7 @@ export function applyPedestrian(rig,id){
   oval(l.calf,skin,0,0,0,.121,.15,.111,'Knee');
   lathe(l.calf,skin,[[0,.116],[.32,.125],[.69,.105],[.78,.093]],.93,'Calf');
   if(spec.barefoot){lathe(l.calf,skin,[[.69,.105],[.82,.095],[1,.084]],.93,'Bare ankle');barefoot(l);continue;}
+  if(specialFoot(l,spec))continue;
   lathe(l.calf,spec.sock,[[.71,.105],[.75,.11],[.97,.094],[1,.09]],.95,'Sock cuff');
   oval(l.shoe,spec.shoe,0,.024,.088,.135,.108,.24,'Rounded shoe');
   oval(l.shoe,0xf3eee5,0,-.057,.10,.146,.042,.248,'Two-tone sneaker sole');
@@ -321,7 +326,8 @@ export function applyPedestrian(rig,id){
  const oldDispose=root.userData.orchidDispose;
  root.userData.orchidDispose=()=>{clothing.dispose();for(const x of skinMeshes)x.dispose();oldDispose?.()};
  let lastPose='';
- root.userData.caiyisuSync=()=>{
+ root.userData.caiyisuSync=(motion={},t=0)=>{
+  animateExtra?.(motion,t);
   const values=[...body.position.toArray(),...body.quaternion.toArray(),...arms.flatMap(a=>[...a.sleeve.position.toArray(),...a.fore.position.toArray(),...a.hand.position.toArray()])];
   const key=values.map(v=>Math.round(v*10000)).join(',');
   if(key===lastPose)return;lastPose=key;
