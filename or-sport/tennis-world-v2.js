@@ -13,7 +13,7 @@ const {MODES,styles,clamp,createGame,press,release,step,stats,strike,canHit,char
  function shotSector(x,y){if(Math.hypot(x,y)<.46)return null;const angle=(Math.atan2(y,x)*180/Math.PI+90+36+360)%360;return SECTORS[Math.floor(angle/72)]}
  function serveDepth(kind){return kind==='drop'?3.8:kind==='lob'?6.0:kind==='slice'?4.8:5.2}
  function serveTarget(s,kind='flat'){return {x:-Math.sign(s.ball.x||1)*(1.15+serveAim(s)*2.4),z:-s.server*serveDepth(kind)}}
- function startServe(s,q={kind:'flat',power:.7}){if(s.done||s.phase!=='ready'||s.server!==1)return;s.serveKind=q.kind;s.servePower=s.attempt===2?Math.min(q.power,.65):q.power;s.land=serveTarget(s,q.kind);s.phase='serveToss';s.age=0;s.charging=false;s.chargeTime=0;s.power=0;s.sector=null;s.aim=serveAim(s);s.message=styles[q.kind].name+'發球 · 自動拋球'}
+ function startServe(s,q={kind:'flat',power:.7}){if(s.done||s.phase!=='ready'||s.server!==1)return;s.serveKind=q.kind;s.servePower=s.attempt===2?Math.min(q.power,.65):q.power;s.land=serveTarget(s,q.kind);s.phase='serveToss';s.age=0;s.charging=false;s.chargeTime=0;s.power=0;s.sector=null;s.aim=0;s.message=styles[q.kind].name+'發球 · 自動拋球'}
  function prepare(s,again=false){s.phase='ready';s.age=0;s.flight=null;s.pending=null;s.land=null;s.charging=false;s.power=0;s.rally=0;s.stroke=null;s.aiStroke=null;s.aim=0;s.chargeTime=0;s.sector=null;s.serveKind='flat';s.servePower=.7;if(!again){s.attempt=1;s.server=s.round===0?1:Math.floor((s.round-1)/2)%2===0?-1:1;s.side=s.round%2===0?1:-1}
  s.x=s.server===1?s.side*2.1:0;s.z=s.server===1?11.85:8.2;s.ex=s.server===-1?s.side*2.1:0;s.ez=s.server===-1?-11.85:-8.2;s.ball={x:(s.server===1?s.x:s.ex)+.64,y:1.35,z:s.server*(11.85-.56)};s.land=serveTarget(s);s.message=(s.server===1?'按一下發球':'AI 準備發球')+' · 第'+s.attempt+'發'}
  function point(s,w,reason){s.audioEvents.push({kind:'point',win:w===1});s.bestRally=Math.max(s.bestRally,s.rally);if(w===1)s.score++;else s.enemy++;s.round++;s.phase='point';s.stroke=null;s.aiStroke=null;s.age=0;s.flight=null;s.pending=null;s.land=null;s.charging=false;s.power=0;s.message=(w===1?'你得分':'AI 得分')+' · '+reason;if(Math.max(s.score,s.enemy)>=7&&Math.abs(s.score-s.enemy)>=2){s.done=true;s.result=s.score>s.enemy?'勝利！':'落敗'}}
@@ -25,8 +25,12 @@ const {MODES,styles,clamp,createGame,press,release,step,stats,strike,canHit,char
  const x=side===1?s.x:s.ex,z=side===1?s.z:s.ez,st=side===1?s.stroke:s.aiStroke;
  if(s.phase==='serveToss'&&s.server===side){const k=clamp(s.age/.42,0,1);return {x:x+.64,y:1.38+.97*k,z:z-side*.56,yaw:0,side,active:k>=.90}}
  if(!st)return {x:x+.62,y:1.18,z:z-side*.26,yaw:0,side,active:false};
- const u=clamp(st.age/.38,0,1),sweep=Math.sin(Math.PI*u),cx=x+st.hand*(.88-.36*u),cz=z-side*(.22+.50*sweep),yaw=st.yaw+st.hand*(u-.5)*.28;
- return {x:cx,y:st.height+.10*Math.sin(Math.PI*u),z:cz,yaw,side,active:!st.hit&&u>=.12&&u<=.88};
+ const u=clamp(st.age/.52,0,1),contactPhase=clamp(u/.20,0,1),follow=clamp((u-.82)/.18,0,1);
+ // Guide the visible racket toward the intercept within a bounded physical reach, never move the ball.
+ const dx=st.hit?st.contactX-x:clamp(s.ball.x-x,-.99,.99),dz=st.hit?(st.contactZ-z)*side:clamp((s.ball.z-z)*side,-.94,.28),height=st.hit?st.contactY:clamp(s.ball.y,.34,2.20);
+ const cx=x+lerp(st.hand*.48,dx,contactPhase)*(1-follow*.32),cz=z+side*lerp(-.20,dz,contactPhase)-side*.19*follow;
+ const yaw=st.yaw+st.hand*(u-.5)*.12;
+ return {x:cx,y:lerp(1.18,height,contactPhase)-follow*.12,z:cz,yaw,side,active:!st.hit&&u>=.08&&u<=.90};
  }
  function contactAt(ball,p){if(!p.active)return null;const dx=ball.x-p.x,dy=ball.y-p.y,dz=ball.z-p.z,c=Math.cos(p.yaw),sn=Math.sin(p.yaw),normal=dx*sn-dz*p.side*c,u=dx*c+dz*p.side*sn;
  if(Math.abs(normal)>.145)return null;
@@ -37,24 +41,24 @@ const {MODES,styles,clamp,createGame,press,release,step,stats,strike,canHit,char
  function canHit(s){return s.phase==='incoming'&&s.flight&&(!s.flight.serve||s.flight.bounced)&&!!contactAt(s.ball,racketPose(s,1))}
  function strike(s,kind,aim,power,side=1){
  if(s.done||s.phase!==(side===1?'incoming':'outgoing'))return;
- const key=side===1?'stroke':'aiStroke';if(s[key]&&s[key].age<.38)return;
+ const key=side===1?'stroke':'aiStroke';if(s[key]&&s[key].age<.52&&!s[key].hit)return;
  const px=side===1?s.x:s.ex,pz=side===1?s.z:s.ez,b=s.ball,f=s.flight,hand=b.x>=px?1:-1;
  const depth=kind==='drop'?2.8:kind==='lob'?10.65:7.4+power*3,range=Math.max(3,Math.abs(-side*depth-b.z)),yaw=Math.atan2(aim*3.98-b.x,range);
  let vy=0;if(f&&!f.bounced){const k=clamp(f.elapsed/f.time,0,1);vy=(.13-f.from.y+4*f.arc*(1-2*k))/f.time}else if(f){const span=f.kind==='drop'?.58:f.kind==='slice'?.72:.96;vy=4*f.bounce/span*(1-2*f.bounceAge/span)}
- s[key]={age:0,hand,height:clamp(b.y+vy*.12,.40,2.15),yaw,power,kind,aim,hit:false};if(side===1){s.swing=.38;s.message='揮拍';}else s.aiSwing=.38;
+ s[key]={age:0,hand,height:clamp(b.y+vy*.12,.34,2.20),yaw,power,kind,aim,hit:false};if(side===1){s.swing=.52;s.message='揮拍';}else s.aiSwing=.52;
  }
  function resolveContact(s,side){
  const st=side===1?s.stroke:s.aiStroke,f=s.flight;if(!st||!f||st.hit||f.side===side||f.serve&&!f.bounced)return false;
  const c=contactAt(s.ball,racketPose(s,side));if(!c)return false;
- st.hit=true;launch(s,side,st.kind,st.aim,st.power,c.quality,false,c);return true;
+ const pose=racketPose(s,side);st.hit=true;st.contactX=pose.x;st.contactY=pose.y;st.contactZ=pose.z;launch(s,side,st.kind,st.aim,st.power,c.quality,false,c);return true;
  }
  function chargeShot(t,sector=null,serve=false){const power=clamp(.38+Math.max(0,t-.12)*.68,.38,1);if(sector&&styles[sector])return {kind:sector,power,label:styles[sector].name+'球'};if(serve)return {kind:'flat',power:t<.18?.7:power,label:'普通發球'};return {kind:'top',power,label:t<.18?'普通回球':'蓄力回球'}}
  function press(s,key){if(key!=='action'||s.done)return;if((s.phase==='ready'||s.phase==='incoming'||s.phase==='outgoing'||s.server===-1&&s.phase==='serveToss')&&!s.charging){s.charging=true;s.chargeTime=0;s.power=0;s.sector=null}}
- function release(s,key){if(key==='action'&&s.charging){const serving=s.phase==='ready'&&s.server===1,q=chargeShot(s.chargeTime,s.sector,serving);s.charging=false;s.chargeTime=0;s.power=0;s.sector=null;if(serving)startServe(s,q);else if(s.phase==='incoming')strike(s,q.kind,s.aim,q.power)}}
+ function release(s,key){if(key==='action'&&s.charging){const serving=s.phase==='ready'&&s.server===1,q=chargeShot(s.chargeTime,s.sector,serving);s.charging=false;s.chargeTime=0;s.power=0;s.sector=null;if(serving)startServe(s,q);else if(s.phase==='incoming')strike(s,q.kind,s.aim,q.power);else if(s.phase==='outgoing'||s.server===-1&&(s.phase==='ready'||s.phase==='serveToss'))s.pending={...q,aim:s.aim,until:s.t+.65}}}
  function move(x,z,tx,tz,v,dt){const dx=tx-x,dz=tz-z,d=Math.hypot(dx,dz);if(d<.001)return[x,z];const k=Math.min(1,v*dt/d);return[x+dx*k,z+dz*k]}
  function movePlayer(s,dt,held){let x=(held.joyX||0)+(held.right?1:0)-(held.left?1:0),z=(held.joyY||0)+(held.down?1:0)-(held.up?1:0);const len=Math.hypot(x,z);if(len>1e-6){x/=len;z/=len}else{x=0;z=0}const speed=5.2*(s.charging?.30:1);s.x=clamp(s.x+x*speed*dt,-5.5,5.5);s.z=clamp(s.z+z*speed*dt,1,12.2)}
  function substep(s,dt,held={}){
- if(s.done)return;s.t+=dt;s.age+=dt;s.swing=Math.max(0,s.swing-dt);s.aiSwing=Math.max(0,s.aiSwing-dt);for(const key of ['stroke','aiStroke']){const st=s[key];if(st){st.age+=dt;if(st.age>=.38){if(!st.hit&&key==='stroke'){s.audioEvents.push({kind:'swish',x:s.x});s.message='揮空'}s[key]=null}}}if(s.charging){s.chargeTime=Math.min(1.5,s.chargeTime+dt);s.power=clamp(s.chargeTime/1.05,0,1);if(s.phase==='ready'&&s.server===1)s.land=serveTarget(s,s.sector||'flat')}
+ if(s.done)return;s.t+=dt;s.age+=dt;s.swing=Math.max(0,s.swing-dt);s.aiSwing=Math.max(0,s.aiSwing-dt);for(const key of ['stroke','aiStroke']){const st=s[key];if(st){st.age+=dt;if(st.age>=.52){if(!st.hit&&key==='stroke'){s.audioEvents.push({kind:'swish',x:s.x});s.message='揮空'}s[key]=null}}}if(s.charging){s.chargeTime=Math.min(1.5,s.chargeTime+dt);s.power=clamp(s.chargeTime/1.05,0,1);if(s.phase==='ready'&&s.server===1)s.land=serveTarget(s,s.sector||'flat')}
  if(s.phase==='point'||s.phase==='fault'){if(s.age>1.15)prepare(s,s.phase==='fault');return}
  if(s.phase==='ready'){if(s.server===-1){movePlayer(s,dt,held);if(s.age>.9){s.phase='serveToss';s.age=0;s.message='AI 拋球'}}return}
  if(s.phase==='serveToss'){if(s.server===-1)movePlayer(s,dt,held);const k=clamp(s.age/.42,0,1);s.ball.y=1.35+Math.sin(k*Math.PI*.5);if(k===1){const c=contactAt(s.ball,racketPose(s,s.server));if(c)launch(s,s.server,s.server===1?s.serveKind:'flat',serveAim(s),s.server===1?s.servePower:s.attempt===2?.5:.7,c.quality,true);else fail(s,{serve:true,side:s.server},'揮空')}return}
@@ -69,7 +73,7 @@ const {MODES,styles,clamp,createGame,press,release,step,stats,strike,canHit,char
  const reaction=.22+f.power*.22+(f.kind==='drop'?.18:0)+(f.kind==='lob'?.04:0);if(f.side===1&&f.elapsed<reaction){ex=s.ex;ez=s.ez}
  [s.ex,s.ez]=move(s.ex,s.ez,ex,ez,(f.side===1?4.0:2.8)+Math.min(.65,s.round*.035),dt);
  if(f.side===1&&f.bounced&&!s.aiStroke&&Math.hypot(b.x-s.ex,b.z-s.ez)<1.4&&b.y>.28&&b.y<2.4){const a=clamp(-s.x*.14+Math.sin(s.rally*2.7+s.round*1.4)*.58,-.82,.82),k=s.z<4?'lob':s.z>9.5&&s.rally%4===2?'drop':s.rally%3===0?'slice':'top';strike(s,k,a,.58,-1)}
- if(resolveContact(s,1))return;if(resolveContact(s,-1))return;
+ if(s.pending){if(s.t>s.pending.until)s.pending=null;else if(s.phase==='incoming'&&Math.hypot(b.x-s.x,b.z-s.z)<2.1&&b.y<2.8){const p=s.pending;s.pending=null;strike(s,p.kind,p.aim,p.power)}}if(resolveContact(s,1))return;if(resolveContact(s,-1))return;
  }
  function step(s,dt,held={}){const n=Math.max(1,Math.ceil(dt*240));for(let i=0;i<n&&!s.done;i++)substep(s,dt/n,held)}
  function stats(s){return 'YOU '+s.score+' : '+s.enemy+' AI · '+s.rally+' 拍 · 搶七'}
