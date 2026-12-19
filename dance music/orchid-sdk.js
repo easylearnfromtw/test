@@ -1,7 +1,7 @@
 /*! ORCH-ID SDK v3 · ORCHID 蘭亭 · 一鍵登入、成就、遊玩時間（ES256 自我認證，不需後端） */
 (function (g) {
   'use strict';
-  var enc = new TextEncoder(), dec = new TextDecoder(), KEY = 'orchid.session';
+  var enc = new TextEncoder(), dec = new TextDecoder(), KEY = 'orchid.session.music-dance';
   function b2(s) { s = String(s).replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '='; var r = atob(s), b = new Uint8Array(r.length); for (var i = 0; i < r.length; i++) b[i] = r.charCodeAt(i); return b; }
   function u2(b) { b = new Uint8Array(b); var s = ''; for (var i = 0; i < b.length; i++) s += String.fromCharCode(b[i]); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
   function thumb(j) { return crypto.subtle.digest('SHA-256', enc.encode('{"crv":"' + j.crv + '","kty":"' + j.kty + '","x":"' + j.x + '","y":"' + j.y + '"}')).then(u2); }
