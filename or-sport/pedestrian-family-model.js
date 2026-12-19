@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {SPECIAL,specialDetails,specialFoot,fashionSkirt} from './pedestrian-special-model.js?v=4';
+import {SPECIAL,specialDetails,specialFoot,fashionSkirt} from './pedestrian-special-model.js?v=5';
 // ORCHID 路人甲家族 — four individually selectable, poseable 3D cartoon avatars.
 // Model coordinates match the common sport rig: +Z front, limb segments use local Y 0..1.
 export const FAMILY=Object.freeze({

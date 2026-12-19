@@ -186,12 +186,87 @@ function schoolFormal(torso,spec){
   oval(torso,0x922129,0,.817,.285,.037,.037,.028,'Bow knot');
  }else oval(torso,0xd7ac35,.183,.758,.236,.014,.018,.008,'Gold lapel pin');
 }
+// Layered original purple textile backpack, facing the rear (-Z).
+function detailedBackpack(torso){
+ const pack=new T.Group();pack.name='Liyunxian / detailed purple backpack';torso.add(pack);
+ const violet=0x7756a2,light=0x987bc0,dark=0x50396f,edge=0x634487,zip=0xbbb0c8;
+ // Rounded cross section, bevelled front, back and gusset, never a flat decal.
+ function outline(w,h,r){
+  const x=w/2,y=h/2,S=new T.Shape();
+  S.moveTo(-x+r,-y);S.lineTo(x-r,-y);S.quadraticCurveTo(x,-y,x,-y+r);
+  S.lineTo(x,y-r);S.quadraticCurveTo(x,y,x-r,y);S.lineTo(-x+r,y);
+  S.quadraticCurveTo(-x,y,-x,y-r);S.lineTo(-x,-y+r);S.quadraticCurveTo(-x,-y,-x+r,-y);return S;
+ }
+ function paddedBox(name,c,x,y,z,w,h,d,r,b=.016){
+  const g=new T.ExtrudeGeometry(outline(w,h,r),{depth:d,bevelEnabled:true,bevelSize:b,bevelThickness:b,bevelSegments:4,curveSegments:12,steps:1});
+  g.translate(0,0,-d/2);g.computeVertexNormals();
+  const o=mesh(pack,g,c,name);o.position.set(x,y,z);return o;
+ }
+ function seam(name,c,w,h,r,y,z,rad=.006){
+  const ps=outline(w,h,r).getPoints(10).map(v=>[v.x,v.y+y,z]);return tube(pack,c,ps,rad,name);
+ }
+ paddedBox('Padded breathable back panel',dark,0,.44,-.268,.49,.58,.052,.105);
+ paddedBox('Main woven backpack body',violet,0,.45,-.407,.55,.65,.22,.14,.028);
+ paddedBox('Reinforced base',dark,0,.162,-.426,.50,.085,.20,.035,.012);
+ seam('Raised outer piping',edge,.515,.61,.12,.45,-.535,.009);
+ seam('Inset stitched rear panel',light,.465,.558,.105,.45,-.543,.0035);
+ paddedBox('Raised front zip pocket',0x8263ad,0,.318,-.565,.407,.265,.072,.073,.017);
+ seam('Pocket seam',dark,.384,.24,.064,.318,-.611,.005);
+ paddedBox('Small organizer pocket',light,0,.60,-.545,.30,.125,.034,.044,.009);
+ // Zipper tracks follow the curved fabric; individual teeth and metal pull tabs.
+ function zipper(name,points,teeth){
+  tube(pack,dark,points,.010,name+' / recessed tape');
+  const path=new T.CatmullRomCurve3(points.map(v=>V(...v)));
+  const P=new T.Vector3(),D=new T.Vector3(),Q=new T.Quaternion(),axis=V(1,0,0);
+  const g=new T.BoxGeometry(.008,.014,.006),im=new T.InstancedMesh(g,meshMaterial(zip),teeth);
+  im.name=name+' / metal teeth';im.castShadow=true;pack.add(im);
+  for(let i=0;i<teeth;i++){
+   const u=(i+.5)/teeth;P.copy(path.getPointAt(u));P.z-=.008;D.copy(path.getTangentAt(u)).normalize();Q.setFromUnitVectors(axis,D);im.setMatrixAt(i,new T.Matrix4().compose(P,Q,V(1,1,1)));
+  }
+  im.instanceMatrix.needsUpdate=true;
+  const p=path.getPointAt(.78);
+  paddedBox(name+' / slider',0xa8a4b0,p.x,p.y,p.z-.015,.023,.031,.013,.006,.003);
+  const pull=new T.Mesh(new T.TorusGeometry(.018,.004,8,16),meshMaterial(zip));pull.name=name+' / pull loop';pull.scale.y=1.45;pull.position.set(p.x,p.y-.032,p.z-.022);pack.add(pull);
+ }
+ function meshMaterial(c){if(!materials.has(c))materials.set(c,new T.MeshStandardMaterial({color:c,roughness:c===zip?.38:.88,metalness:c===zip?.45:0}));return materials.get(c);}
+ zipper('Main compartment zipper',[[-.253,.49,-.475],[-.242,.656,-.48],[-.173,.758,-.48],[0,.777,-.48],[.173,.758,-.48],[.242,.656,-.48],[.253,.49,-.475]],52);
+ zipper('Front pocket zipper',[[-.172,.387,-.619],[-.105,.398,-.621],[0,.401,-.621],[.105,.398,-.621],[.172,.387,-.619]],30);
+ // Side bottle sleeves: pouch, contrasting elastic lip and mesh-like stitched ribs.
+ for(const side of [-1,1]){
+  paddedBox('Elastic side pocket',edge,side*.268,.305,-.423,.10,.24,.15,.046,.012);
+  tube(pack,light,[[side*.303,.405,-.492],[side*.322,.421,-.424],[side*.303,.405,-.354]],.010,'Side pocket elastic rim');
+  for(let j=0;j<6;j++){
+   const y=.222+j*.029;tube(pack,0x9679b8,[[side*.319,y,-.471],[side*.328,y+.012,-.423],[side*.319,y,-.375]],.003,'Side pocket woven rib');
+  }
+ }
+ // Soft carry loop, securely attached to the main shell.
+ tube(pack,dark,[[-.091,.75,-.407],[-.069,.829,-.407],[0,.853,-.407],[.069,.829,-.407],[.091,.75,-.407]],.019,'Padded top carry handle');
+ paddedBox('Small woven label',0xb5a0cf,0,.249,-.62,.107,.047,.008,.009,.003);
+ for(let i=0;i<3;i++)paddedBox('Label stitching',dark,(i-1)*.024,.249,-.628,.012,.014,.003,.003,.001);
+ // Flat padded straps wrap the shoulder and chest; small width and inset
+ // routing keep them close to the torso, away from the moving upper arms.
+ function strap(side){
+  const path=new T.CatmullRomCurve3([[side*.18,.685,-.304],[side*.19,.84,-.18],[side*.205,.90,-.032],[side*.224,.825,.142],[side*.244,.70,.232],[side*.244,.51,.261],[side*.225,.32,.237],[side*.21,.19,.18],[side*.235,.19,-.255]].map(v=>V(...v)));
+  const g=new T.BufferGeometry(),P=[],I=[],N=52,M=12;
+  const frame=(u)=>{const q=path.getPointAt(u),t=path.getTangentAt(u).normalize(),w=V(1,0,0).addScaledVector(t,-t.x).normalize(),n=new T.Vector3().crossVectors(t,w).normalize();return {q,w,n};};
+  for(let i=0;i<=N;i++){
+   const u=i/N,{q,w,n}=frame(u),width=.039-.014*Math.max(0,(u-.72)/.28);
+   for(let j=0;j<M;j++){const a=j/M*Math.PI*2,v=q.clone().addScaledVector(w,width*Math.cos(a)).addScaledVector(n,.013*Math.sin(a));P.push(...v.toArray());if(i<N){const k=i*M+j,l=i*M+(j+1)%M;I.push(k,l,k+M,l,l+M,k+M);}}
+  }
+  g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setIndex(I);g.computeVertexNormals();mesh(pack,g,violet,'Continuous padded shoulder strap');
+  for(const e of [-1,1]){const ps=[];for(let i=0;i<=30;i++){const {q,w}=frame(.05+i/30*.82);ps.push(q.addScaledVector(w,e*.032).toArray());}tube(pack,light,ps,.0027,'Strap edge seam');}
+  const {q}=frame(.65);
+  paddedBox('Strap length adjuster',dark,q.x,q.y,q.z+.018,.074,.052,.025,.012,.004);
+  paddedBox('Adjuster inset',0xa396b7,q.x,q.y,q.z+.035,.048,.015,.005,.004,.002);
+ }
+ strap(-1);strap(1);
+}
+
 function muscleDetails(torso,head){
  lathe(head,0xffce12,[[.20,.422],[.25,.428],[.34,.394],[.43,.318],[.49,.208],[.52,.02],[.524,0]],.86,'Yellow safety helmet crown');
  lathe(head,0xf2b600,[[.197,.427],[.20,.487],[.216,.496],[.232,.447]],.86,'Helmet curved brim');
  for(let s of [-1,1])tube(head,0xeab208,[[s*.27,.245,.287],[s*.213,.38,.259],[s*.115,.48,.17],[0,.525,0]],.008,'Helmet ridge');
- oval(torso,0x7756a2,0,.43,-.30,.32,.36,.15,'Purple backpack');
- for(let side of [-1,1]){tube(torso,0x7756a2,[[side*.20,.85,-.20],[side*.29,.86,.014],[side*.30,.73,.23],[side*.30,.49,.29],[side*.27,.28,.26]],.035,'Backpack shoulder strap');for(let j=0;j<4;j++)oval(torso,0x9275bc,side*.30,.68-j*.075,.28,.031,.016,.014,'Strap stitch')}
+ detailedBackpack(torso);
 }
 function matureFace(head,newton=false){
  for(const o of head.children)if(/Smiling closed eye|Open happy smile|Smile tongue/.test(o.name))o.visible=false;
