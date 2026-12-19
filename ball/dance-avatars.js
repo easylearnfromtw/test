@@ -1,4 +1,4 @@
-import {applyPedestrian,FAMILY} from '../or-sport/pedestrian-family-model.js?v=4';
+import {applyPedestrian,FAMILY} from '../or-sport/pedestrian-family-model.js?v=5';
 import {applyAuthor} from '../or-sport/author-model.js?v=14';
 import {applyNulijie} from '../or-sport/nulijie-model.js?v=12';
 import {applyZhangjiahao} from '../or-sport/zhangjiahao-model.js?v=5';
@@ -1722,7 +1722,7 @@ function makeRig(scene,side){
 
  return {root,body,head,torso,legs,arms,pony,makeTexture:image=>{const t=new T.Texture(image);t.colorSpace=T.SRGBColorSpace;t.needsUpdate=true;return t}};
 }
-export {roster as danceRoster} from '../or-sport/character-registry.js?v=pedestrian-4';
+export {roster as danceRoster} from '../or-sport/character-registry.js?v=pedestrian-5';
 function poseRig(r,p,t){if(p.bowling){poseBowling(r,p.bowling);return;}const {body,head,pony,legs,arms}=r;const active=p.act>0,kind=p.rallyAct,run=Math.min(1,Math.hypot(p.motionX||0,p.motionZ||0)/4.6),step=Math.sin(t*13),u=active?Math.max(0,Math.min(1,1-p.act/.42)):0,pulse=active?Math.sin(Math.PI*u):0,serve=p.serveStage,fall=!!p.fall,dive=!!p.dive,air=p.jump>.04;const shuffle=p.pickleShuffle&&!fall&&!dive&&!air?p.pickleShuffle:null,shuffleRun=shuffle?Math.max(0,Math.min(1,shuffle.strength||0)):0,shufflePhase=shuffle?.phase||0,shuffleStep=Math.sin(shufflePhase),crouch=shuffle?.06:fall?.30:dive?.28:p.serveReceive?.34:kind==='receive'&&active?.32*pulse:0;
  body.position.set(shuffle?.018*shuffleStep*shuffleRun:.045*step*run,1.70-(shuffle?.012*shuffleRun*Math.cos(shufflePhase*2):.035*run*Math.cos(t*26))-crouch,0);
  body.rotation.set(.05+(shuffle?.05*shuffleRun:.16*run)+.18*crouch,0,shuffle?.025*shuffleStep*shuffleRun:.05*step*run);head.rotation.set(-.03-.10*pulse,0,-.04*step*run);pony.rotation.set(.12+.12*run,0,.12*step*run);

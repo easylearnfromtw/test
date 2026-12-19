@@ -256,6 +256,86 @@ function woolSurface(p,c,x,y,z,rx,ry,rz,name){
  g.setAttribute('color',new T.Float32BufferAttribute(col,3));g.computeVertexNormals();
  const o=new T.Mesh(g,new T.MeshStandardMaterial({color:0xffffff,vertexColors:true,roughness:1}));o.name=name;o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;p.add(o);return o;
 }
+
+function sheepMuscleArm(root,body,a,faceColor){
+ const N=56,M=36,n=(N+1)*M,p=new T.Float32BufferAttribute(new Float32Array((n+2)*3),3),idx=[],colors=[];
+ p.setUsage(T.DynamicDrawUsage);
+ const base=new T.Color(faceColor),c=new T.Color(),up=V(0,1,0);
+ for(let i=0;i<=N;i++)for(let j=0;j<M;j++){
+  const u=i/N,th=j/M*Math.PI*2;c.copy(base).multiplyScalar(.96+.035*Math.cos(th)+.012*Math.sin(u*Math.PI));colors.push(c.r,c.g,c.b);
+  if(i<N){const k=i*M+j,l=i*M+(j+1)%M;idx.push(k,l,k+M,l,l+M,k+M)}
+ }
+ for(let i=0;i<2;i++)colors.push(base.r,base.g,base.b);
+ for(let j=0;j<M;j++){const k=(j+1)%M;idx.push(n,k,j,n+1,N*M+j,N*M+k)}
+ const g=new T.BufferGeometry();g.setAttribute('position',p);g.setAttribute('color',new T.Float32BufferAttribute(colors,3));g.setIndex(idx);
+ const material=new T.MeshStandardMaterial({color:0xffffff,vertexColors:true,roughness:.87,side:T.DoubleSide});
+ const m=new T.Mesh(g,material);m.name='Yang Miemie continuous deltoid biceps triceps forearm';m.castShadow=m.receiveShadow=true;m.frustumCulled=false;root.add(m);
+ const inv=new T.Quaternion(),turn=new T.Quaternion(),normal=V(0,0,1),bin=V(1,0,0),prev=V(0,1,0),q=V(0,0,0);
+ function project(q,pad){
+  const l=q.clone().sub(body.position).applyQuaternion(inv);
+  const rx=.83+pad,ry=.98+pad,rz=.68+pad,remain=1-((l.y-.36)/ry)**2;
+  if(remain<=0)return q.clone();
+  const r=Math.sqrt((l.x/rx)**2+(l.z/rz)**2);
+  if(r>=Math.sqrt(remain))return q.clone();
+  if(r<1e-5){l.x=a.s*rx*Math.sqrt(remain);l.z=0}
+  else{const factor=Math.sqrt(remain)/r;l.x*=factor;l.z*=factor}
+  return l.applyQuaternion(body.quaternion).add(body.position);
+ }
+ function aimJoint(o,A,B){const d=B.clone().sub(A),len=d.length();o.position.copy(A);o.scale.y=len;if(len>1e-7)o.quaternion.setFromUnitVectors(up,d.normalize())}
+ const bell=(u,c,w)=>Math.exp(-Math.pow((u-c)/w,2));
+ function update(){
+  inv.copy(body.quaternion).invert();
+  const S=V(a.s*.60,.73,.018).applyQuaternion(body.quaternion).add(body.position);
+  const E=project(a.fore.position,.245),W=project(a.hand.position,.17);
+  const L=S.distanceTo(E),F=E.distanceTo(W);if(L<.015||F<.015)return;
+  aimJoint(a.sleeve,S,E);aimJoint(a.fore,E,W);a.hand.position.copy(W);
+  const d=E.clone().sub(S).normalize(),e=W.clone().sub(E).normalize(),r=Math.min(.115,L*.23,F*.23);
+  const before=E.clone().addScaledVector(d,-r),after=E.clone().addScaledVector(e,r),end=W.clone().addScaledVector(e,.035);
+  const curve=new T.CurvePath();curve.add(new T.LineCurve3(S,before));curve.add(new T.QuadraticBezierCurve3(before,E,after));curve.add(new T.LineCurve3(after,end));
+  const elbow=L/(L+F),front=V(0,0,1).applyQuaternion(body.quaternion);
+  for(let i=0;i<=N;i++){
+   const t=i/N,ctr=curve.getPoint(t),axis=curve.getTangent(Math.max(.001,Math.min(.999,t))).normalize();
+   if(i===0){normal.copy(front).addScaledVector(axis,-front.dot(axis));if(normal.lengthSq()<.001)normal.set(1,0,0).addScaledVector(axis,-axis.x);normal.normalize()}
+   else{turn.setFromUnitVectors(prev,axis);normal.applyQuaternion(turn).addScaledVector(axis,-normal.dot(axis)).normalize()}
+   prev.copy(axis);bin.crossVectors(axis,normal).normalize();
+   const u=t<elbow?.5*t/elbow:.5+.5*(t-elbow)/(1-elbow);
+   const R=.18-.065*u+.135*bell(u,.105,.125)+.104*bell(u,.30,.145)+.105*bell(u,.69,.14)-.023*bell(u,.50,.065);
+   for(let j=0;j<M;j++){
+    const th=j/M*Math.PI*2,co=Math.cos(th),si=Math.sin(th);
+    const muscle=.030*bell(u,.29,.13)*Math.max(0,co)**2+.025*bell(u,.29,.16)*Math.max(0,-co)**2;
+    const separation=.008*bell(u,.27,.17)*Math.cos(th*3);
+    q.copy(ctr).addScaledVector(normal,(R+muscle+separation)*co).addScaledVector(bin,(R*.91+.011*bell(u,.68,.13))*si);p.setXYZ(i*M+j,q.x,q.y,q.z);
+   }
+  }
+  p.setXYZ(n,S.x,S.y,S.z);p.setXYZ(n+1,end.x,end.y,end.z);p.needsUpdate=true;g.computeVertexNormals();g.computeBoundingBox();g.computeBoundingSphere();
+ }
+ update();return {update,dispose(){m.removeFromParent();g.dispose();material.dispose()}};
+}
+function sheepMuscleHand(a,color){
+ const p=a.hand;oval(p,color,0,.065,.002,.142,.143,.102,'Large rounded muscular palm');
+ for(let i=0;i<4;i++){
+  const x=(i-1.5)*.059,y=.171+.018*(1-Math.abs(i-1.5)/1.5);
+  oval(p,color,x,y,.025,.039,.069,.055,'Rounded curled finger '+(i+1)).rotation.x=-.40;
+  oval(p,color,x,y-.012,.071,.038,.041,.029,'Finger knuckle');
+ }
+ oval(p,color,-a.s*.129,.075,.038,.058,.090,.061,'Opposable thumb').rotation.z=a.s*.44;
+ tube(p,0xd9a67f,[[-.083,.088,.090],[0,.073,.105],[.075,.083,.090]],.004,'Subtle palm fold');
+}
+function sheepHorn(head,side,horn){
+ const points=[],N=96,M=18;
+ for(let i=0;i<=N;i++){
+  const t=i/N,a=2.30-t*Math.PI*2.02,r=.215*(1-.80*t);
+  points.push(V(side*(.465+r*Math.cos(a)),.065+r*Math.sin(a),.095+.152*Math.sin(t*Math.PI*.70)));
+ }
+ const curve=new T.CatmullRomCurve3(points),g=new T.TubeGeometry(curve,N,.085,M,false),p=g.attributes.position,col=[],base=new T.Color(horn),c=new T.Color();
+ for(let j=0;j<=N;j++){
+  const t=j/N,ctr=curve.getPointAt(t),k=1-.64*t+.027*Math.sin(t*Math.PI*32);
+  for(let i=0;i<=M;i++){const n=j*(M+1)+i;p.setXYZ(n,ctr.x+(p.getX(n)-ctr.x)*k,ctr.y+(p.getY(n)-ctr.y)*k,ctr.z+(p.getZ(n)-ctr.z)*k);c.copy(base).multiplyScalar(.94+.06*Math.cos(t*Math.PI*32));col.push(c.r,c.g,c.b)}
+ }
+ g.setAttribute('color',new T.Float32BufferAttribute(col,3));g.computeVertexNormals();
+ const o=new T.Mesh(g,new T.MeshStandardMaterial({color:0xffffff,vertexColors:true,roughness:.87,side:T.DoubleSide}));o.name='Symmetric rooted curled ram horn';o.castShadow=o.receiveShadow=true;head.add(o);
+ const tip=points.at(-1);oval(head,horn,tip.x,tip.y,tip.z,.030,.030,.030,'Rounded horn tip');
+}
 function sheepModel(rig){
  const {root,body,torso,head,arms,legs,pony}=rig;
  const wool=0xf9f6f0,faceColor=0xf5c49a,horn=0xf4ba24,hoof=0xb5a48a;
@@ -268,18 +348,13 @@ function sheepModel(rig){
   oval(head,faceColor,side*.393,-.035,.063,.13,.074,.092,'Soft ear').rotation.z=side*.27;
   oval(head,0xf0a3a0,side*.216,-.061,.351,.066,.043,.014,'Rosy cheek').rotation.y=side*.23;
   oval(head,0x282329,side*.108,.035,.369,.023,.026,.014,'Sheep eye');
-  // Spiral sculpted in a vertical plane. Tapering golden horn with shaded growth rings.
-  const pts=[];for(let i=0;i<=72;i++){const t=i/72,r=.203*(1-t)*.97+.020,a=side*(Math.PI*.16+t*Math.PI*2.0);pts.push(V(side*.465+side*r*Math.cos(a),.06+r*Math.sin(a),.225+.04*Math.sin(Math.PI*t)))}
-  const curve=new T.CatmullRomCurve3(pts),G=new T.TubeGeometry(curve,96,.067,14,false),A=G.attributes.position;
-  for(let j=0;j<=96;j++){const t=j/96,ctr=curve.getPointAt(t),r=.95-.57*t+.045*Math.sin(t*64);for(let k=0;k<=14;k++){const i=j*15+k;A.setXYZ(i,ctr.x+(A.getX(i)-ctr.x)*r,ctr.y+(A.getY(i)-ctr.y)*r,ctr.z+(A.getZ(i)-ctr.z)*r)}}
-  G.computeVertexNormals();mesh(head,G,horn,'Tapered spiral ram horn');const e=pts.at(-1);oval(head,horn,e.x,e.y,e.z,.025,.025,.025,'Horn rounded tip');
+  sheepHorn(head,side,horn);
  }
  oval(head,0xb8264d,0,-.055,.382,.029,.020,.014,'Pink nose');
  tube(head,0xb8264d,[[-.057,-.135,.361],[-.028,-.165,.371],[0,-.169,.374],[.029,-.159,.371],[.057,-.135,.361]],.012,'Sheep smile');
- // The small woolly forelegs are compatible with the two sport grips. The rear
- // hooves use the normal lower-limb joints; the silhouette remains round.
+ // Oversized muscular arms and hands; rear hooves remain unchanged.
  const flexible=[];
- for(const a of arms){flexible.push(flexibleSkin(root,a,{longSleeve:true,top:wool}));oval(a.hand,hoof,0,.03,0,.105,.105,.083,'Front cloven hoof');tube(a.hand,0x8e7e69,[[0,.06,.079],[0,.11,.067]],.007,'Hoof cleft')}
+ for(const a of arms){flexible.push(sheepMuscleArm(root,body,a,faceColor));sheepMuscleHand(a,faceColor)}
  for(const l of legs){lathe(l.thigh,wool,[[.05,.18],[.5,.155],[1,.13]],.90,'Wool covered rear leg');lathe(l.calf,hoof,[[0,.124],[.4,.117],[.85,.09],[1,.093]],.90,'Short rear hoof leg');oval(l.shoe,hoof,0,.01,.045,.112,.096,.154,'Rear hoof');tube(l.shoe,0x8e7e69,[[0,-.013,.193],[0,.04,.178]],.007,'Rear hoof cleft')}
  root.userData.caiyisuSync=()=>{for(const a of flexible)a.update()};
  root.userData.orchidDispose=()=>{for(const a of flexible)a.dispose()};
