@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {createSharedSportRig} from '../ball/dance-avatars.js?v=pedestrian-4';
+import {createSharedSportRig} from '../ball/dance-avatars.js?v=pedestrian-4&sheepV5=1';
 const V=(...args)=>new T.Vector3(...args),up=V(0,1,0);
 const vec=(x,y,z=0)=>V(x,y,z);
 function aim(m,a,b){const delta=b.clone().sub(a);m.position.copy(a);m.scale.y=delta.length();if(delta.lengthSq()>1e-9)m.quaternion.setFromUnitVectors(up,delta.normalize());}
