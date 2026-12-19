@@ -1,4 +1,4 @@
-// OR-SPORT Figure skating V6 / free joystick movement and player-drawn jump routes.
+// OR-SPORT Figure skating V7 / trace the dashed target route.
 import * as T from 'three';
 import {getSelected} from './character-registry.js?v=pedestrian-1';
 import {createDanceAvatar} from '../ball/dance-avatars.js?v=pedestrian-2';
@@ -6,14 +6,14 @@ import {previewEnabled,previewRender,previewError} from './scene-preview-v11.js?
 const $=id=>document.getElementById(id),V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),TAU=Math.PI*2,DT=1/120,DURATION=90;
 const world=$('world'),controls=$('controls'),meter=$('meter'),prompt=$('prompt');
 let scene,camera,renderer,avatar,root,blades=[],shadow,clock=0,last=0,acc=0,running=false,paused=false,audio,camReady=false,camLook=V(),saved=false,beatNext=0;
-let joyPointer=null,drawPointer=null,joy={x:0,z:0},draft=[],plan=null,zoneLine,zoneMesh,zonePositions,trail,trailBuffer,trailCount=0;
+let joyPointer=null,drawPointer=null,joy={x:0,z:0},draft=[],plan=null,zoneLine,zoneMesh,zonePositions,trail,trailBuffer,trailCount=0,target=null,targetSerial=0,guide,guideBuffer,guideStart,guideEnd;
 const keyboard=new Set(),COOLDOWN=3,FALL_PENALTY=3,MAX_POINTS=96,MAX_LENGTH=42;
-function fresh(){return {t:0,x:0,z:0,vx:0,vz:0,v:0,yaw:0,stamina:100,score:0,cool:0,fall:0,fallYaw:0,action:null,outside:false,outsideTime:0,outsideDebt:0,outsidePenalty:0,falls:0,jumps:0,best:0,earned:0,msg:'左手滑行，右手畫出跳躍路徑',notice:3,lastCost:0,done:false}}
+function fresh(){return {t:0,x:0,z:0,vx:0,vz:0,v:0,yaw:0,stamina:100,score:0,cool:0,fall:0,fallYaw:0,action:null,outside:false,outsideTime:0,outsideDebt:0,outsidePenalty:0,falls:0,jumps:0,best:0,earned:0,msg:'左手滑行，右手描摹虛線',notice:3,lastCost:0,similaritySum:0,similarityCount:0,lastSimilarity:null,done:false}}
 let s=fresh();
 function radii(t=s.t){const u=clamp(t/DURATION,0,1);return {x:13.2-10.5*u,z:26.5-21.1*u}}
 function inside(x,z,t=s.t){const q=radii(t);return (x/q.x)**2+(z/q.z)**2<=1}
-$('name').textContent='花式滑冰';$('en').textContent='FIGURE SKATING · V6 / PATH CHALLENGE';$('title').textContent='自由路徑挑戰';
-const help='左手搖桿自由滑行，右手從圓心畫出跳躍路徑，放開後自動演出。路徑越長、轉折越多，分數及體力消耗越高。體力不足會跌倒扣3分；越界累計每秒扣1分。90秒內有效區域會不斷縮小。';
+$('name').textContent='花式滑冰';$('en').textContent='FIGURE SKATING · V7 / TRACE CHALLENGE';$('title').textContent='虛線路徑挑戰';
+const help='左手搖桿滑行，右手沿白金色虛線從起點描到終點，放開自動跳躍。越相似得分越高；亂畫不會加分。每次冷卻結束換一條新路線。體力不足跌倒扣3分，越界每秒扣1分，90秒內安全區持續縮小。';
 $('description').textContent=help;
 const css=document.createElement('style');css.textContent=`
 html,body{overscroll-behavior:none!important;overflow:hidden;touch-action:none;-webkit-text-size-adjust:100%;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}#world,#world canvas,#joy,#joy *,#routePad,#routePad *{touch-action:none!important;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}#world canvas{-webkit-user-drag:none}#overlay section{touch-action:pan-y!important;overscroll-behavior:contain} 
@@ -54,16 +54,42 @@ function analyse(points){if(points.length<2)return null;let length=0,turn=0,shar
  return {length,turn,sharp,complexity,rotations,hops,score,cost,duration:clamp(length/5.3,1.15,5.8)};
 }
 function routeLength(points){let n=0;for(let i=1;i<points.length;i++)n+=distance(points[i-1],points[i]);return n}
-function addPoint(e){if(draft.length>=MAX_POINTS)return;const p=localPoint(e),prev=draft[draft.length-1],q={x:clamp(p.x-drawPointer.origin.x,-11,11),z:clamp(p.z-drawPointer.origin.z,-11,11)};if(distance(prev,q)<.48)return;const remain=MAX_LENGTH-routeLength(draft);if(remain<=.001)return;if(distance(prev,q)>remain){const f=remain/distance(prev,q);q.x=prev.x+(q.x-prev.x)*f;q.z=prev.z+(q.z-prev.z)*f}draft.push(q);plan=analyse(draft)}
+// Target shapes use actual world metres, no size or rotation normalization that could reward shortcuts.
+const SHAPES=[
+ {name:'直線',base:7,points:[[0,0],[0,-7]]},
+ {name:'弧線',base:10,points:Array.from({length:25},(_,i)=>{const u=i/24*Math.PI;return [3.5*(1-Math.cos(u)),-3.5*Math.sin(u)]})},
+ {name:'S 型',base:13,points:Array.from({length:33},(_,i)=>{const u=i/32;return [2.5*Math.sin(u*TAU),-7*u]})},
+ {name:'小迴圈',base:16,points:Array.from({length:41},(_,i)=>{const u=i/40*TAU;return [3.0*(1-Math.cos(u)),-3.0*Math.sin(u)]})},
+ {name:'8 字',base:20,points:Array.from({length:65},(_,i)=>{const u=i/64*TAU;return [4.1*Math.sin(u),2.9*Math.sin(2*u)]})},
+ {name:'折線',base:12,points:[[0,0],[-3,-3],[2,-5],[0,-7]]}
+];
+function resample(points,n=64){const len=routeLength(points);if(len<.0001)return Array.from({length:n},()=>({...points[0]}));const out=[],cum=[0];for(let i=1;i<points.length;i++)cum.push(cum[i-1]+distance(points[i-1],points[i]));let j=1;for(let i=0;i<n;i++){const d=len*i/(n-1);while(j<points.length-1&&cum[j]<d)j++;const f=clamp((d-cum[j-1])/Math.max(1e-8,cum[j]-cum[j-1]),0,1),a=points[j-1],b=points[j];out.push({x:a.x+(b.x-a.x)*f,z:a.z+(b.z-a.z)*f})}return out}
+function curveError(a,b){let err=0,n=0;for(let i=4;i<a.length-4;i+=4){const angle=p=>{const u=p[i-4],v=p[i],w=p[i+4],ax=v.x-u.x,az=v.z-u.z,bx=w.x-v.x,bz=w.z-v.z;return Math.atan2(ax*bz-az*bx,ax*bx+az*bz)};const diff=angle(a)-angle(b);err+=Math.abs(Math.atan2(Math.sin(diff),Math.cos(diff)))/Math.PI;n++}return err/Math.max(1,n)}
+function comparePath(points,goal){if(!goal||points.length<2)return 0;const len=routeLength(points),ref=goal.length;if(len<.3)return 0;const a=resample(points),b=resample(goal.points),extent=Math.max(1.2,...goal.points.map(p=>Math.hypot(p.x,p.z))),pos=a.reduce((sum,p,i)=>sum+distance(p,b[i]),0)/a.length/extent;
+ const lengthError=Math.abs(len-ref)/ref,endpoint=distance(a[a.length-1],b[b.length-1])/extent,curve=curveError(a,b);
+ const error=.55*pos+.20*lengthError+.15*curve+.10*endpoint;const coverage=clamp(len/ref,0,1);
+ return clamp(1-error*1.8,0,1)*Math.min(1,coverage/.86);
+}
+function evaluate(points,goal){const actual=analyse(points);if(!actual||!goal)return null;const similarity=comparePath(points,goal),completion=clamp(actual.length/goal.length,0,1),score=Math.round(goal.base*similarity*similarity*Math.min(1,completion/.90)*10)/10;
+ return {...actual,similarity,score,cost:Math.round((actual.cost+Math.max(0,actual.length-goal.length)*.35)*10)/10,grade:similarity>=.90?'PERFECT':similarity>=.75?'GREAT':similarity>=.55?'GOOD':similarity>=.35?'OK':'MISS'}
+}
+function nextTarget(){const order=[0,1,2,5,3,4],shape=SHAPES[order[targetSerial++%order.length]],q=radii(),scale=clamp(q.x/7,.46,1),angle=Math.hypot(s.x,s.z)>1.2?Math.atan2(-s.x,-s.z):0;
+ // Base shapes point up (-z); rotate toward the centre, fitting both the pad and remaining rink.
+ const co=Math.cos(-angle+Math.PI),si=Math.sin(-angle+Math.PI);
+ const raw=shape.points.map(([x,z])=>({x:(x*co-z*si)*scale,z:(x*si+z*co)*scale}));
+ const m=Math.max(1,...raw.map(p=>Math.max(Math.abs(p.x)/8,Math.abs(p.z)/7.7))),points=raw.map(p=>({x:p.x/m,z:p.z/m})),length=routeLength(points),metrics=analyse(points);
+ target={name:shape.name,base:shape.base,points,length,cost:metrics?.cost||8};s.lastSimilarity=null;
+}
+function addPoint(e){if(draft.length>=MAX_POINTS)return;const p=localPoint(e),prev=draft[draft.length-1],q={x:clamp(p.x-drawPointer.origin.x,-11,11),z:clamp(p.z-drawPointer.origin.z,-11,11)};if(distance(prev,q)<.48)return;const remain=MAX_LENGTH-routeLength(draft);if(remain<=.001)return;if(distance(prev,q)>remain){const f=remain/distance(prev,q);q.x=prev.x+(q.x-prev.x)*f;q.z=prev.z+(q.z-prev.z)*f}draft.push(q);plan=evaluate(draft,target)}
 function canPlan(){return running&&!s.action&&!s.fall&&s.cool<=0&&s.t<DURATION-.8}
-pad.addEventListener('pointerdown',e=>{if(!canPlan()||drawPointer)return;e.preventDefault();const p=localPoint(e);if(Math.hypot(p.x,p.z)>4){note('從右側圓心開始畫線');return}drawPointer={id:e.pointerId,origin:p};pad.setPointerCapture(e.pointerId);draft=[{x:0,z:0}];plan=null;note('畫出路徑，放開執行',2)});
+pad.addEventListener('pointerdown',e=>{if(!canPlan()||drawPointer)return;e.preventDefault();const p=localPoint(e);if(Math.hypot(p.x,p.z)>1.65){note('從右側圓心開始畫線');return}drawPointer={id:e.pointerId,origin:{x:0,z:0}};pad.setPointerCapture(e.pointerId);draft=[{x:0,z:0}];plan=null;note('畫出路徑，放開執行',2)});
 pad.addEventListener('pointermove',e=>{if(drawPointer?.id!==e.pointerId)return;const events=e.getCoalescedEvents?.();for(const p of events?.length?events:[e])addPoint(p)});
 function cancelDraw(e){if(e&&drawPointer?.id!==e.pointerId)return;drawPointer=null;draft=[];plan=null}
-function launch(e){if(drawPointer?.id!==e.pointerId)return;addPoint(e);const p=analyse(draft);if(!p||!canPlan()){cancelDraw();note('路徑太短，請重新畫');return}
+function launch(e){if(drawPointer?.id!==e.pointerId)return;addPoint(e);const p=evaluate(draft,target);if(!p||!canPlan()){cancelDraw();note('路徑太短，請重新畫');return}
  const points=draft.map(q=>V(s.x+q.x,0,s.z+q.z));
  // Arc-length interpolation on the actual drawn polyline: preserve sharp turns and loops.
  const lengths=[0];for(let i=1;i<points.length;i++)lengths.push(lengths[i-1]+points[i].distanceTo(points[i-1]));
- s.action={...p,points,lengths,age:0,spent:0,startStamina:s.stamina};s.lastCost=p.cost;s.vx=s.vz=0;cancelDraw();note('執行跳躍 · 預估 +'+p.score.toFixed(1),p.duration);tone(690,.16);vibrate(20)}
+ s.action={...p,points,lengths,age:0,spent:0,startStamina:s.stamina,targetWorld:target.points.map(q=>V(s.x+q.x,0,s.z+q.z))};s.lastSimilarity=p.similarity;s.similaritySum+=p.similarity;s.similarityCount++;s.lastCost=p.cost;s.vx=s.vz=0;cancelDraw();note('相似度 '+Math.round(p.similarity*100)+'% · '+p.grade+' · 預估 +'+p.score.toFixed(1),p.duration);tone(690,.16);vibrate(20)}
 pad.addEventListener('pointerup',launch);for(const type of ['pointercancel','lostpointercapture'])pad.addEventListener(type,cancelDraw);
 addEventListener('keydown',e=>{if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','KeyW','KeyA','KeyS','KeyD'].includes(e.code)){e.preventDefault();keyboard.add(e.code)}});addEventListener('keyup',e=>keyboard.delete(e.code));
 // Safari gesture guard. Independent pointer IDs preserve simultaneous joystick and path drawing.
@@ -74,21 +100,22 @@ document.addEventListener('wheel',e=>{if(!previewEnabled&&running&&e.cancelable)
 window.addEventListener('pointercancel',e=>{if(e.pointerId===joyPointer)stopJoy(e);if(e.pointerId===drawPointer?.id)cancelDraw(e)},{capture:true});
 window.addEventListener('pagehide',()=>clearInput());
 function sample(a,p){const d=clamp(p,0,1)*a.length;let j=1;while(j<a.lengths.length-1&&a.lengths[j]<d)j++;const lo=a.lengths[j-1],hi=a.lengths[j],v=a.points[j].clone().sub(a.points[j-1]);return {pos:a.points[j-1].clone().lerp(a.points[j],clamp((d-lo)/Math.max(.001,hi-lo),0,1)),yaw:Math.atan2(v.x,v.z)}}
-function fall(reason){s.action=null;s.fall=1.6;s.fallYaw=s.yaw;s.falls++;s.score-=FALL_PENALTY;s.cool=COOLDOWN;s.vx=s.vz=0;s.v=0;note(reason+' · −'+FALL_PENALTY+' 分',2);tone(160,.3);vibrate(90)}
-function complete(a){s.action=null;s.cool=COOLDOWN;s.jumps++;s.earned+=a.score;s.score+=a.score;s.best=Math.max(s.best,a.score);note('完成跳躍 +'+a.score.toFixed(1)+' 分',2);tone(930,.18);vibrate(30)}
+function fall(reason){s.action=null;target=null;s.fall=1.6;s.fallYaw=s.yaw;s.falls++;s.score-=FALL_PENALTY;s.cool=COOLDOWN;s.vx=s.vz=0;s.v=0;note(reason+' · −'+FALL_PENALTY+' 分',2);tone(160,.3);vibrate(90)}
+function complete(a){s.action=null;target=null;s.cool=COOLDOWN;s.jumps++;s.earned+=a.score;s.score+=a.score;s.best=Math.max(s.best,a.score);note(a.grade+' · 相似度 '+Math.round(a.similarity*100)+'% · +'+a.score.toFixed(1)+' 分',2);tone(930,.18);vibrate(30)}
 function tick(dt){s.t=Math.min(DURATION,s.t+dt);s.notice=Math.max(0,s.notice-dt);if(!s.fall)s.cool=Math.max(0,s.cool-dt);
  if(s.action){const a=s.action;a.age=Math.min(a.duration,a.age+dt);const required=a.cost*a.age/a.duration,charge=required-a.spent;a.spent=required;s.stamina=Math.max(0,s.stamina-charge);const q=sample(a,a.age/a.duration);s.x=q.pos.x;s.z=q.pos.z;s.yaw=q.yaw;s.v=a.length/a.duration;
   if(Math.abs(s.x)>14.1||Math.abs(s.z)>28.6){s.x=clamp(s.x,-14.1,14.1);s.z=clamp(s.z,-28.6,28.6);fall('撞到護欄')}
   else if(s.stamina<=.001&&a.age<a.duration-.0001)fall('體力不足，跳躍失衡');
-  else if(a.age>=a.duration)complete(a)
+  else if(a.age>=a.duration){if(a.similarity<.35&&a.complexity>1.3)fall('路徑偏差過大，落冰失衡');else complete(a)}
  }else if(s.fall>0){s.fall=Math.max(0,s.fall-dt);s.stamina=clamp(s.stamina+dt*3,0,100)}
  else{let x=joy.x,z=joy.z;if(keyboard.has('ArrowLeft')||keyboard.has('KeyA'))x-=1;if(keyboard.has('ArrowRight')||keyboard.has('KeyD'))x+=1;if(keyboard.has('ArrowUp')||keyboard.has('KeyW'))z-=1;if(keyboard.has('ArrowDown')||keyboard.has('KeyS'))z+=1;const l=Math.max(1,Math.hypot(x,z));x/=l;z/=l;const strength=Math.hypot(x,z),max=4.0+1.8*s.stamina/100,k=1-Math.exp(-dt*5);s.vx+=(x*max-s.vx)*k;s.vz+=(z*max-s.vz)*k;s.x=clamp(s.x+s.vx*dt,-14.1,14.1);s.z=clamp(s.z+s.vz*dt,-28.6,28.6);s.v=Math.hypot(s.vx,s.vz);if(s.v>.12){const y=Math.atan2(s.vx,s.vz),diff=Math.atan2(Math.sin(y-s.yaw),Math.cos(y-s.yaw));s.yaw+=diff*Math.min(1,dt*9)}s.stamina=clamp(s.stamina+dt*(strength>.75?1.1:strength>.2?3.2:7.2),0,100)}
+ if(!target&&!s.action&&!s.fall&&s.cool<=0)nextTarget();
  s.outside=!inside(s.x,s.z);if(s.outside){s.outsideTime+=dt;s.outsideDebt+=dt;while(s.outsideDebt>=1-1e-9){s.outsideDebt-=1;s.outsidePenalty++;s.score-=1;tone(235,.08,.025)}}
  if(s.t>=beatNext){beatNext+=.55;tone([262,330,392,440,392,330,294,349][Math.floor(beatNext/.55)%8],.24,.012)}
  if(s.t>=DURATION)finish();
 }
 function clearInput(){const j=joyPointer,d=drawPointer?.id;stopJoy();cancelDraw();keyboard.clear();try{if(j!==null&&joyEl.hasPointerCapture(j))joyEl.releasePointerCapture(j);if(d!==undefined&&pad.hasPointerCapture(d))pad.releasePointerCapture(d)}catch{}}
-function finish(){if(s.done)return;s.done=true;running=false;s.action=null;clearInput();$('title').textContent='演出結束 · '+s.score.toFixed(1)+' 分';$('description').textContent='跳躍得分 '+s.earned.toFixed(1)+'｜成功 '+s.jumps+' 次｜最高單次 '+s.best.toFixed(1)+'｜跌倒 '+s.falls+' 次（−'+s.falls*FALL_PENALTY+'）｜越界 '+s.outsideTime.toFixed(1)+' 秒（−'+s.outsidePenalty+'）';$('start').textContent='再挑戰一次';$('overlay').hidden=false;controls.hidden=true;zoneStatus.hidden=true;if(!saved){saved=true;try{let h=JSON.parse(localStorage.getItem('orSportHistoryV1')||'[]');if(!Array.isArray(h))h=[];h.unshift({name:'花式滑冰',score:s.score.toFixed(1),note:$('description').textContent,date:new Date().toLocaleDateString('zh-TW')});localStorage.setItem('orSportHistoryV1',JSON.stringify(h.slice(0,100)))}catch{}}}
+function finish(){if(s.done)return;s.done=true;running=false;s.action=null;clearInput();$('title').textContent='演出結束 · '+s.score.toFixed(1)+' 分';$('description').textContent='跳躍得分 '+s.earned.toFixed(1)+'｜成功 '+s.jumps+' 次｜最高單次 '+s.best.toFixed(1)+'｜平均相似度 '+Math.round(100*s.similaritySum/Math.max(1,s.similarityCount))+'%｜跌倒 '+s.falls+' 次（−'+s.falls*FALL_PENALTY+'）｜越界 '+s.outsideTime.toFixed(1)+' 秒（−'+s.outsidePenalty+'）';$('start').textContent='再挑戰一次';$('overlay').hidden=false;controls.hidden=true;zoneStatus.hidden=true;if(!saved){saved=true;try{let h=JSON.parse(localStorage.getItem('orSportHistoryV1')||'[]');if(!Array.isArray(h))h=[];h.unshift({name:'花式滑冰',score:s.score.toFixed(1),note:$('description').textContent,date:new Date().toLocaleDateString('zh-TW')});localStorage.setItem('orSportHistoryV1',JSON.stringify(h.slice(0,100)))}catch{}}}
 const mat=(color,roughness=.6,metalness=0)=>new T.MeshStandardMaterial({color,roughness,metalness});
 const ice=mat(0xe1f3fc,.22,.08),board=mat(0xf7faff),blue=mat(0x3e77ac),navy=mat(0x16334e),steel=mat(0xb2c7d6,.22,.65),pink=mat(0xd9b6cf);
 function box(p,x,y,z,w,h,d,m){const o=new T.Mesh(new T.BoxGeometry(w,h,d),m);o.position.set(x,y,z);p.add(o);return o}
@@ -103,9 +130,16 @@ function makePlayer(){root=new T.Group();scene.add(root);avatar=createDanceAvata
 
 function makeZone(){const n=96,vertices=new Float32Array(n*2*3),idx=[];for(let i=0;i<n;i++){const j=(i+1)%n;idx.push(i*2,j*2,i*2+1,i*2+1,j*2,j*2+1)}const g=new T.BufferGeometry();zonePositions=new T.BufferAttribute(vertices,3);zonePositions.setUsage(T.DynamicDrawUsage);g.setAttribute('position',zonePositions);g.setIndex(idx);zoneMesh=new T.Mesh(g,new T.MeshBasicMaterial({color:0xcf334c,transparent:true,opacity:.20,side:T.DoubleSide,depthWrite:false}));zoneMesh.frustumCulled=false;scene.add(zoneMesh);
  const pts=Array.from({length:n},(_,i)=>V(Math.cos(i/n*TAU),.026,Math.sin(i/n*TAU)));zoneLine=new T.LineLoop(new T.BufferGeometry().setFromPoints(pts),new T.LineBasicMaterial({color:0xe94e68}));scene.add(zoneLine);
- const tg=new T.BufferGeometry();trailBuffer=new T.BufferAttribute(new Float32Array(MAX_POINTS*3),3);trailBuffer.setUsage(T.DynamicDrawUsage);tg.setAttribute('position',trailBuffer);tg.setDrawRange(0,0);trail=new T.Line(tg,new T.LineBasicMaterial({color:0x2de7cc,depthTest:false}));trail.frustumCulled=false;trail.renderOrder=6;scene.add(trail)}
+ const tg=new T.BufferGeometry();trailBuffer=new T.BufferAttribute(new Float32Array(MAX_POINTS*3),3);trailBuffer.setUsage(T.DynamicDrawUsage);tg.setAttribute('position',trailBuffer);tg.setDrawRange(0,0);trail=new T.Line(tg,new T.LineBasicMaterial({color:0x2de7cc,depthTest:false}));trail.frustumCulled=false;trail.renderOrder=6;scene.add(trail);
+ const gg=new T.BufferGeometry();guideBuffer=new T.BufferAttribute(new Float32Array(512*3),3);guideBuffer.setUsage(T.DynamicDrawUsage);gg.setAttribute('position',guideBuffer);gg.setDrawRange(0,0);guide=new T.LineSegments(gg,new T.LineBasicMaterial({color:0xffd16c,depthTest:false}));guide.renderOrder=5;guide.frustumCulled=false;scene.add(guide);
+ const marker=(color,r)=>{const o=new T.Mesh(new T.RingGeometry(r*.63,r,32),new T.MeshBasicMaterial({color,side:T.DoubleSide,depthTest:false}));o.rotation.x=-Math.PI/2;o.renderOrder=7;scene.add(o);return o};guideStart=marker(0xffffff,.28);guideEnd=marker(0xffbf4d,.34)
+}
 function updateZone(){const q=radii(),n=96;zoneLine.scale.set(q.x,1,q.z);for(let i=0;i<n;i++){const a=i/n*TAU,x=Math.cos(a),z=Math.sin(a),outer=Math.min(14.95/Math.max(.0001,Math.abs(x)),29.95/Math.max(.0001,Math.abs(z)));zonePositions.setXYZ(i*2,x*outer,.013,z*outer);zonePositions.setXYZ(i*2+1,x*q.x,.013,z*q.z)}zonePositions.needsUpdate=true;
- const pts=s.action?s.action.points:draft.map(p=>V(s.x+p.x,0,s.z+p.z));const risk=plan&&plan.cost>s.stamina;trail.material.color.setHex(risk?0xff6b55:0x16cda8);for(let i=0;i<pts.length;i++)trailBuffer.setXYZ(i,pts[i].x,.055,pts[i].z);trailBuffer.needsUpdate=true;trail.geometry.setDrawRange(0,pts.length)}
+ const pts=s.action?s.action.points:draft.map(p=>V(s.x+p.x,0,s.z+p.z));const risk=plan&&plan.cost>s.stamina;trail.material.color.setHex(risk?0xff6b55:0x16cda8);for(let i=0;i<pts.length;i++)trailBuffer.setXYZ(i,pts[i].x,.055,pts[i].z);trailBuffer.needsUpdate=true;trail.geometry.setDrawRange(0,pts.length);
+ const gp=s.action?.targetWorld||(!s.cool&&!s.fall&&target?target.points.map(p=>V(s.x+p.x,0,s.z+p.z)):[]);let count=0;
+ if(gp.length>1){const local=gp.map(p=>({x:p.x,z:p.z})),len=routeLength(local),n=Math.min(240,Math.max(2,Math.ceil(len/.24))),samples=resample(local,n+1);for(let i=0;i<n;i+=2){guideBuffer.setXYZ(count++,samples[i].x,.048,samples[i].z);guideBuffer.setXYZ(count++,samples[i+1].x,.048,samples[i+1].z)}guideStart.position.set(gp[0].x,.052,gp[0].z);guideEnd.position.set(gp[gp.length-1].x,.052,gp[gp.length-1].z)}
+ guideBuffer.needsUpdate=true;guide.geometry.setDrawRange(0,count);guideStart.visible=guideEnd.visible=count>0
+}
 function pose(){const a=s.action,stride=clamp(s.v/5,0,1),sw=Math.sin(clock*9)*stride;
  let legs=[-1,1].map(k=>({knee:V(k*(.14+.13*Math.max(0,k*sw)),.50,.08),ankle:V(k*(.15+.22*Math.max(0,k*sw)),.15,-.07-.25*Math.max(0,k*sw)),pitch:0})),arms=[-1,1].map(k=>({elbow:V(k*.29,1.09,-k*sw*.10),wrist:V(k*.43,.90,-k*sw*.17)})),rot=new T.Euler(.18*stride,0,0),down=.10,lift=0,face=0,tilt=0;
  if(a){const p=clamp(a.age/a.duration,0,1),h=p*a.hops,phase=h-Math.floor(h),air=Math.sin(Math.PI*phase),bend=Math.min(1,air*1.8);lift=(.43+.09*a.rotations)*air;face=TAU*(Math.floor(a.rotations/a.hops)+(Math.floor(h)<a.rotations%a.hops?1:0))*phase;down=.07+.10*(1-air);legs.forEach((l,i)=>{const sign=i?1:-1;l.knee.lerp(V(sign*.10,.56,.09),bend);l.ankle.lerp(V(sign*.075,.17+(i?.06:0),-.06),bend)});arms.forEach((l,i)=>{const sign=i?1:-1;l.elbow.lerp(V(sign*.24,1.18,.13),bend);l.wrist.lerp(V(sign*.10,1.10,.24),bend)});rot=new T.Euler(.12,0,.08*Math.sin(p*TAU))}
@@ -115,17 +149,18 @@ function draw(dt){updateZone();pose();if(previewEnabled){previewRender(renderer,
 function drawPad(){const r=pad.getBoundingClientRect(),W=Math.max(1,r.width),H=Math.max(1,r.height),dpr=Math.min(devicePixelRatio||1,2);if(pcv.width!==Math.round(W*dpr)||pcv.height!==Math.round(H*dpr)){pcv.width=Math.round(W*dpr);pcv.height=Math.round(H*dpr)}pc.setTransform(dpr,0,0,dpr,0,0);pc.clearRect(0,0,W,H);const k=mapScale(r),cx=W/2,cy=H/2,q=radii();
  pc.save();pc.beginPath();pc.rect(0,22,W,H-42);pc.clip();pc.fillStyle='#91394745';pc.fillRect(0,0,W,H);pc.beginPath();pc.ellipse(cx-s.x*k,cy-s.z*k,q.x*k,q.z*k,0,0,TAU);pc.fillStyle='#327087';pc.fill();pc.strokeStyle='#f28996';pc.lineWidth=1.4;pc.stroke();
  pc.strokeStyle='#c7e6f42e';pc.lineWidth=1;pc.beginPath();pc.moveTo(cx,22);pc.lineTo(cx,H-20);pc.moveTo(0,cy);pc.lineTo(W,cy);pc.stroke();
+ if(target&&!s.action&&!s.cool&&!s.fall){pc.beginPath();target.points.forEach((p,i)=>i?pc.lineTo(cx+p.x*k,cy+p.z*k):pc.moveTo(cx+p.x*k,cy+p.z*k));pc.setLineDash([5,4]);pc.strokeStyle='#ffe29a';pc.lineWidth=3;pc.lineJoin='round';pc.lineCap='round';pc.stroke();pc.setLineDash([]);const end=target.points[target.points.length-1];pc.beginPath();pc.arc(cx+end.x*k,cy+end.z*k,6,0,TAU);pc.strokeStyle='#ffcc69';pc.lineWidth=2;pc.stroke()}
  if(draft.length){pc.beginPath();pc.moveTo(cx,cy);draft.forEach(p=>pc.lineTo(cx+p.x*k,cy+p.z*k));pc.strokeStyle=plan&&plan.cost>s.stamina?'#ffad91':'#a4ffe4';pc.lineWidth=3.5;pc.lineJoin='round';pc.lineCap='round';pc.stroke()}
  pc.beginPath();pc.arc(cx,cy,drawPointer?4:10,0,TAU);pc.fillStyle='#d8fff5';pc.fill();pc.strokeStyle='#fff';pc.stroke();pc.restore();
- if(s.action){pad.dataset.state='cool';label.textContent='正在跳躍';estimate.textContent='剩餘 '+Math.max(0,s.action.duration-s.action.age).toFixed(1)+' 秒'}
+ if(s.action){pad.dataset.state='cool';label.textContent='正在跳躍 · '+s.action.grade;estimate.textContent='相似 '+Math.round(s.action.similarity*100)+'% · +'+s.action.score.toFixed(1)+' 分'}
  else if(s.fall||s.cool>0){pad.dataset.state='cool';label.textContent='冷卻中';estimate.textContent=(s.fall+s.cool).toFixed(1)+' 秒'}
- else if(drawPointer){const risk=plan&&plan.cost>s.stamina;pad.dataset.state=risk?'risk':'ready';label.textContent=risk?'體力不足，可能跌倒':'放開執行';estimate.textContent=plan?'+'+plan.score.toFixed(1)+' 分 · 體力 −'+plan.cost.toFixed(0):'繼續畫線'}
- else{pad.dataset.state='ready';label.textContent='畫出跳躍路徑';estimate.textContent='從中心開始 · 放開執行'}
+ else if(drawPointer){const risk=plan&&plan.cost>s.stamina;pad.dataset.state=risk?'risk':'ready';label.textContent=risk?'體力不足，可能跌倒':plan?'相似度 '+Math.round(plan.similarity*100)+'% · '+plan.grade:'沿虛線描摹';estimate.textContent=plan?'+'+plan.score.toFixed(1)+' 分 · 體力 −'+plan.cost.toFixed(0):'繼續畫線'}
+ else{pad.dataset.state='ready';label.textContent=target?'描摹 '+target.name:'準備路線';estimate.textContent=target?'滿分 '+target.base+' · 體力約 −'+Math.round(target.cost):'從起點開始'}
 }
-function hud(){controls.hidden=!running;zoneStatus.hidden=!running;meter.hidden=!running;if(!running)return;$('stats').textContent='剩餘 '+Math.ceil(DURATION-s.t)+' 秒　｜　'+s.score.toFixed(1)+' 分　｜　體力 '+Math.round(s.stamina)+'%';meter.firstElementChild.style.width=s.stamina+'%';meter.firstElementChild.style.background=s.stamina<25?'#f08f83':'#89e2b3';prompt.textContent=s.outside?'越界！回到安全區 · 每秒 −1 分':s.notice?s.msg:s.cool>0?'冷卻中 · 滑行或休息恢復體力':'左手控制滑行 · 右手畫線';zoneStatus.dataset.out=String(s.outside);zoneStatus.textContent=s.outside?'越界累計 '+s.outsideTime.toFixed(1)+'s　−'+s.outsidePenalty+' 分':'安全區剩餘 '+Math.round(radii().x/13.2*100)+'%';drawPad()}
+function hud(){controls.hidden=!running;zoneStatus.hidden=!running;meter.hidden=!running;if(!running)return;$('stats').textContent='剩餘 '+Math.ceil(DURATION-s.t)+' 秒　｜　'+s.score.toFixed(1)+' 分　｜　體力 '+Math.round(s.stamina)+'%';meter.firstElementChild.style.width=s.stamina+'%';meter.firstElementChild.style.background=s.stamina<25?'#f08f83':'#89e2b3';prompt.textContent=s.outside?'越界！回到安全區 · 每秒 −1 分':s.notice?s.msg:s.cool>0?'冷卻中 · 滑行或休息恢復體力':'左手滑行 · 右手沿虛線描摹';zoneStatus.dataset.out=String(s.outside);zoneStatus.textContent=s.outside?'越界累計 '+s.outsideTime.toFixed(1)+'s　−'+s.outsidePenalty+' 分':'安全區剩餘 '+Math.round(radii().x/13.2*100)+'%';drawPad()}
 function resize(){renderer.setSize(innerWidth,innerHeight,false);camera.aspect=innerWidth/Math.max(1,innerHeight);camera.fov=innerWidth<innerHeight?68:54;camera.updateProjectionMatrix()}
 function frame(now){const dt=last?Math.min(.10,(now-last)/1000):0;last=now;clock+=dt;if(running&&!previewEnabled){acc+=dt;while(acc>=DT&&running){tick(DT);acc-=DT}}if(!previewEnabled)hud();draw(dt);requestAnimationFrame(frame)}
 function pause(){if(!running)return;running=false;paused=true;clearInput();$('title').textContent='暫停';$('description').textContent=help;$('start').textContent='繼續';$('overlay').hidden=false;controls.hidden=true;zoneStatus.hidden=true}
 $('pause').onclick=pause;addEventListener('blur',pause);document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
-$('start').onclick=()=>{if(previewEnabled)return;try{audio??=new (window.AudioContext||window.webkitAudioContext)();audio.resume()}catch{}if(!paused){s=fresh();saved=false;acc=0;beatNext=0;camReady=false}paused=false;running=true;clearInput();$('overlay').hidden=true;last=0};
+$('start').onclick=()=>{if(previewEnabled)return;try{audio??=new (window.AudioContext||window.webkitAudioContext)();audio.resume()}catch{}if(!paused){s=fresh();targetSerial=0;target=null;nextTarget();saved=false;acc=0;beatNext=0;camReady=false}paused=false;running=true;clearInput();$('overlay').hidden=true;last=0};
 try{scene=new T.Scene();scene.background=new T.Color(0x263b56);scene.fog=new T.Fog(0x263b56,50,110);camera=new T.PerspectiveCamera(60,1,.1,160);renderer=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;scene.add(new T.HemisphereLight(0xf0f8ff,0x8194bb,2.4));const sun=new T.DirectionalLight(0xfff5ed,2.3);sun.position.set(-9,20,12);scene.add(sun);world.prepend(renderer.domElement);renderer.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();running=false;clearInput();previewError('圖形載入中斷');$('title').textContent='圖形載入中斷';$('start').disabled=true;$('overlay').hidden=false});rink();makeZone();makePlayer();resize();addEventListener('resize',resize);$('start').disabled=false;$('start').textContent='開始挑戰';requestAnimationFrame(frame)}catch(e){console.error(e);previewError(e.message);$('title').textContent='花式滑冰載入失敗';$('description').textContent='請重新整理或返回大廳。'}
