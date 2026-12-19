@@ -661,6 +661,13 @@ function bowling(){
  }
  function carryBall(){const p=pose(0,0,0,true);ball.position.copy(heldCenter(p,true));}
  let rolls=[],frames=Array.from({length:10},()=>[]),frame=1,inFrame=[],shotRecorded=false,phase='ready',gesture=null,station=0,angle=0,vx=0,vz=0,hook=0,age=0,acc=0,guttered=false,knocked=0,follow=0,releaseHeight=0,vertical=0,feedback='',audio=null;
+ function frameDone(f,n){return n<10?(f[0]===10||f.length===2):(f.length===3||(f.length===2&&f[0]!==10&&f[0]+f[1]<10))}
+ function needsRack(f,n){return n===10&&((f.length===1&&f[0]===10)||(f.length===2&&((f[0]!==10&&f[0]+f[1]===10)||(f[0]===10&&f[1]===10))))}
+ function nextTurn(index,count,frame){return index+1<count?{index:index+1,frame,done:false}:frame<10?{index:0,frame:frame+1,done:false}:{index,frame,done:true}}
+ const matchModes=[['solo','單人','個人十局'],['duel','1v1','玩家對 AI'],['team','2v2','雙人隊伍'],['olympic','奧運錦標賽','四人獎牌戰']];
+ let matchMode='solo',competitors=[],activeBowler=0;
+ const isCPU=()=>!!competitors[activeBowler]?.cpu;
+ const matchLabel=()=>matchModes.find(x=>x[0]===matchMode)?.[1]||'單人';
  const rollingAudio=createBowlingRollAudio();
  let shotTrace=[],shotSpeed='0.0',traceTime=0;
  let replayFrames=[],replayTime=0,replayNext=0,impactTime=-1,replayAge=0,replayPlayed=false,replayFinal=null,replayPart=-1;const REPLAY_DUR=[2.65,2.70,2.15];
@@ -685,7 +692,7 @@ function bowling(){
  const ui=$('controls'),action=$('action'),aimEl=$('aim'),powerEl=$('power'),spinEl=$('spin');
  let setupStep='position',setupDrag=null,zoomed=false,hasBall=false,pickupTaken=false,musicPanelOpen=false;
  function canBowlInput(kind,p,held,step){if(kind==='pickup')return p==='select'&&!held;if(kind==='adjust')return p==='ready'&&held;if(kind==='confirm')return p==='ready'&&held&&step==='angle';if(kind==='pull')return p==='armed'&&held;if(kind==='release')return p==='pull'&&held;if(kind==='launch')return p==='approach'&&held;return false;}
- const allowed=kind=>!characterPicking&&!finished&&!musicPanelOpen&&canBowlInput(kind,phase,hasBall,setupStep);
+ const allowed=kind=>!characterPicking&&!finished&&!musicPanelOpen&&(!isCPU()||kind==='launch')&&canBowlInput(kind,phase,hasBall,setupStep);
  controls('左右站位',false,true,false,'取球','先取球，再調整站位與角度。');
  $('scoreLabel').textContent='TOTAL';$('roundLabel').textContent='FRAME';$('gameKicker').textContent='OR-SPORT / SLINGSHOT FINALS';
  Object.assign(ui.style,{width:'min(520px,94vw)',left:'50%',right:'auto',transform:'translateX(-50%)',gridTemplateColumns:'1fr 1fr',padding:'9px 12px',gap:'6px 12px',background:'#142638dd'});
@@ -763,15 +770,16 @@ function bowling(){
  let lastDirect='',lastResult='',lastPinKey='';
  function syncDirect(){
   const setup=phase==='ready'&&hasBall,selecting=phase==='select'&&!hasBall,armed=phase==='armed'&&hasBall,pull=phase==='pull'&&hasBall,pickup=phase==='pickup';
-  const key=[phase,setupStep,zoomed,selected,Math.round(station*15),(angle*5).toFixed(1),Math.round(charge*100),degrees(pullHeading),spinMode,Math.round(pullSpin*100),finished,action.disabled,characterPicking,hasBall].join('|');
+  const key=[activeBowler,phase,setupStep,zoomed,selected,Math.round(station*15),(angle*5).toFixed(1),Math.round(charge*100),degrees(pullHeading),spinMode,Math.round(pullSpin*100),finished,action.disabled,characterPicking,hasBall].join('|');
   if(key!==lastDirect){lastDirect=key;
-   tools.style.display=!characterPicking&&(selecting||setup||armed)?'flex':'none';
+   tools.style.display=!characterPicking&&!isCPU()&&(selecting||setup||armed)?'flex':'none';
    backBtn.style.display=setup&&setupStep==='angle'?'':'none';zoomBtn.style.display='none';spinBtn.style.display=setup&&setupStep==='angle'?'':'none';spinBtn.textContent=spinModes[spinMode];spinBtn.classList.toggle('active',spinMode!==0);
    weightBtn.style.display=selecting?'':'none';weightBtn.textContent='●  '+choices[selected].lb+' lb';
    zoomBtn.classList.toggle('active',zoomed);
    confirmBtn.textContent=selecting?'取球  ›':armed?'‹ 返回角度':setupStep==='position'?'下一步  ›':'確認  ›';confirmBtn.disabled=finished||action.disabled||!(selecting||setup||armed);
    directHint.textContent=selecting?'01 / 04   選擇球重並取球':pickup?'取球中…':setup?(setupStep==='position'?'02 / 04   左右滑動 · '+Math.round(station*15)+' 板':'03 / 04   調整角度 · '+(angle*5).toFixed(1)+'°  ·  '+spinModes[spinMode]):armed?'04 / 04   向後斜拉，放手投球':pull?'04 / 04   '+Math.round(charge*100)+'%  ·  '+spinLabel(previewSpin()):'';
-   directHint.style.display=!characterPicking&&(selecting||pickup||setup||armed||pull)?'block':'none';
+   if(isCPU()&&['aiReady','approach','roll'].includes(phase))directHint.textContent=(competitors[activeBowler]?.name||'AI')+' · 電腦投球中';
+    directHint.style.display=!characterPicking&&(isCPU()?['aiReady','approach','roll'].includes(phase):(selecting||pickup||setup||armed||pull))?'block':'none';
   }
   const pinKey=pins.map(q=>q.fallen?'0':'1').join('');if(pinKey!==lastPinKey){lastPinKey=pinKey;pinIcons.forEach((el,k)=>{el.style.opacity=pins[k].fallen?'.22':'1';});}
   if(phase==='result'){const e=$('event').textContent,k=rolls.length+'|'+e;if(k!==lastResult){lastResult=k;resultMain.textContent=e==='STRIKE!'?'全倒！':e==='SPARE!'?'補中！':e==='GUTTER'?'洗溝':knocked+' 球瓶';resultSub.textContent='本球 '+knocked+' 瓶  ·  累計 '+frameLedger(frames).total+' 分';fullScore.style.display='block';resultPop.style.display='block';resultPop.classList.remove('bowl-celebrate');void resultPop.offsetWidth;resultPop.classList.add('bowl-celebrate');}}
@@ -810,7 +818,51 @@ function bowling(){
  const scoreHead=document.createElement('div');scoreHead.className='bs-head';const scorePlayer=document.createElement('span'),scoreTotal=document.createElement('span');scoreTotal.className='bs-total';scoreHead.append(scorePlayer,scoreTotal);fullScore.append(scoreHead);
  const scoreGrid=document.createElement('div');scoreGrid.className='bs-grid';fullScore.append(scoreGrid);const scoreNote=document.createElement('div');scoreNote.className='bs-note';fullScore.append(scoreNote);
  const fullCells=frames.map((_,n)=>{const cell=document.createElement('div');cell.className='bs-frame';const num=document.createElement('div');num.className='bs-number';num.textContent=n+1;const marks=document.createElement('div');marks.className='bs-marks';const slots=Array.from({length:n===9?3:2},()=>{const el=document.createElement('span');el.className='bs-mark';marks.append(el);return el;});const score=document.createElement('div');score.className='bs-score';cell.append(num,marks,score);scoreGrid.append(cell);return {cell,slots,score};});
- function scorecard(){const ledger=frameLedger(frames),from=clamp(frame-2,0,7);frames.forEach((f,i)=>{const row=ledger.out[i];cells[i].style.display=i>=from&&i<from+3?'block':'none';cells[i].textContent=(i+1)+'  '+(row.marks.join(' ')||'·')+(row.cumulative!==null?'  '+row.cumulative:'');cells[i].style.borderColor=i===frame-1?'#e5d293':'#ffffff30';const c=fullCells[i];c.cell.classList.toggle('current',i===frame-1);c.slots.forEach((slot,k)=>{slot.textContent=row.marks[k]||' ';slot.classList.toggle('bonus',row.marks[k]==='X'||row.marks[k]==='/');});c.score.textContent=row.cumulative===null?(row.pending?'…':' '):String(row.cumulative);});miniTotal.textContent='FRAME '+frame+'/10  ·  '+ledger.total+' PTS';scorePlayer.textContent=(characterName||'YOU')+'  /  SCORECARD';scoreTotal.textContent=ledger.total+' PTS';scoreNote.textContent='X 全倒  /  / 補中  /  – 0 瓶  /  … 等待加分球 · 已擊倒 '+ledger.pins+' 瓶';return ledger;}
+ function scorecard(){const ledger=frameLedger(frames),from=clamp(frame-2,0,7);frames.forEach((f,i)=>{const row=ledger.out[i];cells[i].style.display=i>=from&&i<from+3?'block':'none';cells[i].textContent=(i+1)+'  '+(row.marks.join(' ')||'·')+(row.cumulative!==null?'  '+row.cumulative:'');cells[i].style.borderColor=i===frame-1?'#e5d293':'#ffffff30';const c=fullCells[i];c.cell.classList.toggle('current',i===frame-1);c.slots.forEach((slot,k)=>{slot.textContent=row.marks[k]||' ';slot.classList.toggle('bonus',row.marks[k]==='X'||row.marks[k]==='/');});c.score.textContent=row.cumulative===null?(row.pending?'…':' '):String(row.cumulative);});miniTotal.textContent='FRAME '+frame+'/10  ·  '+ledger.total+' PTS';scorePlayer.textContent=(competitors[activeBowler]?.name||characterName||'YOU')+'  /  SCORECARD';scoreTotal.textContent=ledger.total+' PTS';scoreNote.textContent='X 全倒  /  / 補中  /  – 0 瓶  /  … 等待加分球 · 已擊倒 '+ledger.pins+' 瓶';updateMatchBoard();return ledger;}
+ const matchBoard=document.createElement('section');matchBoard.className='bowl-mini';matchBoard.setAttribute('aria-label','比賽即時排名');
+ Object.assign(matchBoard.style,{display:'none',left:'10px',bottom:'max(125px,calc(env(safe-area-inset-bottom) + 115px))',width:'min(170px,43vw)',padding:'7px',borderRadius:'12px',background:'#102944db',border:'1px solid #b6def755',color:'#edf8ff',fontSize:'11px',fontWeight:'750',boxSizing:'border-box'});gameRoot.append(matchBoard);
+ function standings(){return competitors.map((p,i)=>({i,name:p.name,team:p.team,score:frameLedger(p.frames).total,cpu:p.cpu})).sort((a,b)=>b.score-a.score||a.i-b.i);}
+ function teamScores(rows){return [0,1].map(team=>rows.filter(r=>r.team===team).reduce((n,r)=>n+r.score,0));}
+ let matchBoardKey='';
+ function updateMatchBoard(){
+  if(matchMode==='solo'||!competitors.length){matchBoard.style.display='none';return;}
+  const rows=standings(),key=JSON.stringify([activeBowler,frame,rows]);if(key===matchBoardKey)return;matchBoardKey=key;matchBoard.replaceChildren();matchBoard.style.display='block';
+  const title=document.createElement('div');title.textContent=matchLabel()+' · '+frame+'/10';title.style.color='#a9dfff';title.style.marginBottom='5px';matchBoard.append(title);
+  if(matchMode==='team'){const [a,b]=teamScores(rows);const score=document.createElement('div');score.textContent='藍隊 '+a+'  :  '+b+' 紅隊';score.style.color='#ffe29e';score.style.marginBottom='4px';matchBoard.append(score);}
+  rows.forEach((p,n)=>{const row=document.createElement('div');Object.assign(row.style,{display:'flex',justifyContent:'space-between',gap:'4px',padding:'3px 2px',borderRadius:'4px',background:p.i===activeBowler?'#89dfff30':'transparent',color:matchMode==='team'?(p.team===0?'#a7dbff':'#ffc2c2'):'#edf8ff'});const name=document.createElement('span');name.textContent=(p.i===activeBowler?'▶ ':'')+(matchMode==='team'?(p.team===0?'藍 ':'紅 '):n+1+'. ')+p.name+(p.cpu?' · AI':'');Object.assign(name.style,{overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'});const points=document.createElement('span');points.textContent=String(p.score);row.append(name,points);matchBoard.append(row);});
+ }
+ function activateBowler(index){
+  activeBowler=index;const p=competitors[index];frames=p.frames;rolls=p.rolls;inFrame=frames[frame-1];station=0;angle=0;spinMode=0;selected=1;applyBall();
+  if(!p.rig){try{p.rig=danceModule.createDanceAvatar(p.id);if(p.rig?.visual){p.rig.visual.rotation.y=Math.PI;avatar.add(p.rig.visual);}}catch(e){console.warn('AI avatar fallback',e);p.rig=null;}}
+  for(const node of avatar.children)node.visible=false;
+  dancePlayer=p.rig?.visual?p.rig:competitors[0].rig;
+  if(dancePlayer?.visual) {dancePlayer.visual.visible=true;avatar.updateMatrixWorld(true);const dim=new T.Box3().setFromObject(dancePlayer.visual).getSize(V());bodyHalfWidth=clamp(dim.x*.36,.24,.64);bodyHalfDepth=clamp(dim.z*.36,.18,.52);}
+  else for(const node of avatar.children)node.visible=true;
+  playerTag.textContent=p.name+(p.cpu?' / AI':' / YOU');$('gameKicker').textContent='ORCHID × OR-SPORT / '+matchLabel();matchBoardKey='';updateMatchBoard();
+ }
+ function startCPU(){
+  const target=pins.filter(q=>!q.fallen&&!q.removed);const first=inFrame.length===0||target.length===10;
+  // Aim at an actual standing pin, with small skill-dependent errors. No scores are generated.
+  const preferred=first?target.slice().sort((a,b)=>Math.abs(a.x-.18)-Math.abs(b.x-.18))[0]:target[Math.floor(Math.random()*target.length)];
+  const targetX=(preferred?.x??0)+(first?.16:0)+(Math.random()-.5)*.20;
+  // Search launch positions to avoid the currently visible obstacle footprints where possible.
+  const power=.90+Math.random()*.095,vel=shotVelocity(power,BALL_MASS);
+  let best=null;
+  for(let k=0;k<=10;k++){const x=-1.18+k*.236;const heading=Math.atan2(targetX-x,releaseZ-(preferred?.z??DECK));let px=x,pz=releaseZ,ux=Math.sin(heading)*vel,uz=-Math.cos(heading)*vel,cost=0;const visited=new Set();
+   for(let j=0;j<420&&pz>DECK+.15&&uz<-.1;j++){[ux,uz]=laneMotion(ux,uz,releaseZ-pz,0,1/100,px,pz);px+=ux/100;pz+=uz/100;if(Math.abs(px)>LANE-R*.30){cost+=12;break;}for(const q of obstacleList){if(!q.g.visible||visited.has(q)||Math.abs(pz-q.z)>.35)continue;const gap=Math.abs(px-q.g.position.x);if(gap<(q.type==='rotor'?.78:(q.w||.7)*.5)+R){cost+=q.type==='led'?2.1:1.4;visited.add(q);}}}
+   cost+=Math.abs(px-targetX)*3+Math.random()*.10;if(!best||cost<best.cost)best={x,heading,cost};
+  }
+  station=clamp(best.x/1.24,-1,1);angle=clamp(best.heading/(Math.PI/36),-1,1);lockedShot={station,angle,mode:1,mass:BALL_MASS};chosenShot={strength:power,spinValue:0,release:0,drift:best.heading-angle*Math.PI/36+(Math.random()-.5)*.009};hasBall=true;pickupTaken=true;ball.visible=true;rackBalls[selected].visible=false;avatar.position.set(stanceX(),0,startZ);ball.position.copy(heldCenter(pose(0,0,0,true),true));phase='approach';flowAge=0;lock(true);syncDirect();
+ }
+ function endMatch(){
+  const rows=standings(),mine=rows.find(r=>r.i===0);let result='',note='';
+  if(matchMode==='team'){const [a,b]=teamScores(rows);result=a===b?'平手':a>b?'藍隊獲勝':'紅隊獲勝';note='藍隊 '+a+' / 紅隊 '+b;}
+  else if(matchMode==='duel'){const top=rows[0];result=rows[0].score===rows[1].score?'平手':top.i===0?'你獲勝':'對手獲勝';note=rows.map(p=>p.name+' '+p.score).join(' / ');}
+  else if(matchMode==='olympic'){const rank=1+rows.filter(r=>r.score>mine.score).length;result=['','金牌','銀牌','銅牌'][rank]||'第 '+rank+' 名';note='奧運錦標賽 · 四人十局總分';}
+  else{result='十局完成';note=competitors[0].rolls.join(' / ');}
+  const human=competitors[0];activeBowler=0;frames=human.frames;rolls=human.rolls;inFrame=frames[9];frame=10;finish(String(mine.score),note,false);$('resultTitle').textContent=result;showFinalScorecard();
+  if(matchMode!=='solo'){const board=document.createElement('div');Object.assign(board.style,{display:'grid',gap:'5px',padding:'8px',background:'#102944',color:'#eaf7ff',borderRadius:'10px',textAlign:'left',margin:'8px 0',fontSize:'12px'});rows.forEach((p,n)=>{const r=document.createElement('div'),rank=1+rows.filter(x=>x.score>p.score).length;r.textContent=(matchMode==='olympic'?(['','🥇','🥈','🥉'][rank]||rank+'.'):matchMode==='team'?(p.team===0?'藍隊':'紅隊'):(rank+'.'))+'  '+p.name+(p.cpu?' (AI)':'')+'  ·  '+p.score+' 分';r.style.color=p.i===0?'#ffe29e':'#edf8ff';board.append(r);});$('resultScore').after(board);}
+ }
  function recordDelivery(){if(shotRecorded)return false;shotRecorded=true;rolls.push(knocked);inFrame.push(knocked);frames[frame-1].push(knocked);scorecard();return true;}
  function showFinalScorecard(){scorecard();const final=fullScore.cloneNode(true);final.removeAttribute('id');final.style.display='block';final.style.width='100%';final.style.margin='10px auto';const parent=$('resultScore').parentElement;parent.querySelector('.bowl-score-sheet')?.remove();$('resultScore').after(final);fullScore.style.display='none';}
 
@@ -849,15 +901,17 @@ function bowling(){
  function lock(b){const adjust=!b&&hasBall&&phase==='ready';aimEl.disabled=!adjust;angleEl.disabled=!adjust;spinEl.disabled=!adjust;action.disabled=b;pickBtns.forEach(p=>p.disabled=phase!=='select'||hasBall);}
  function showSetup(show){ui.style.setProperty('display','none','important');syncDirect();}
  function rack(){for(const q of pins){q.fallen=false;q.removed=false;q.tilt=0;q.vx=q.vz=0;q.p.rotation.set(0,0,0);q.p.position.set(q.x,.055,q.z);q.p.visible=true;}}
- function ready(){rollingAudio.mute();ball.rotation.set(0,0,0);phase='select';shotRecorded=false;fullScore.style.display='none';replayFrames=[];replayFinal=null;replayPlayed=false;replayHUD.style.display='none';replaySkip.style.display='none';hasBall=false;pickupTaken=false;setupCourse();obstacleHits=0;setupStep='position';setupDrag=null;zoomed=false;gesture=null;lockedShot=null;pullHeading=0;pullSpin=0;age=0;flowAge=0;follow=0;charge=0;ball.visible=false;avatar.visible=true;avatar.position.set(stanceX(),0,startZ);rackBalls.forEach(q=>q.visible=true);guide.visible=false;lock(false);showSetup(true);pullOverlay.style.display='none';pullHint.style.display='none';action.textContent='取球 · '+choices[selected].lb+' lb';$('help').textContent='選擇球重，先取球。';setMeter(0);scorecard();hud(bowlScore(rolls),frame+'/10','PREPARE','準備投球 · '+pins.filter(q=>!q.fallen).length+' 瓶');}
+ function ready(){rollingAudio.mute();ball.rotation.set(0,0,0);phase='select';shotRecorded=false;fullScore.style.display='none';replayFrames=[];replayFinal=null;replayPlayed=false;replayHUD.style.display='none';replaySkip.style.display='none';hasBall=false;pickupTaken=false;setupCourse();obstacleHits=0;setupStep='position';setupDrag=null;zoomed=false;gesture=null;lockedShot=null;pullHeading=0;pullSpin=0;age=0;flowAge=0;follow=0;charge=0;ball.visible=false;avatar.visible=true;avatar.position.set(stanceX(),0,startZ);rackBalls.forEach(q=>q.visible=true);guide.visible=false;lock(false);showSetup(true);pullOverlay.style.display='none';pullHint.style.display='none';action.textContent='取球 · '+choices[selected].lb+' lb';$('help').textContent='選擇球重，先取球。';setMeter(0);scorecard();hud(bowlScore(rolls),frame+'/10','PREPARE','準備投球 · '+pins.filter(q=>!q.fallen).length+' 瓶');if(isCPU()){phase='aiReady';flowAge=0;lock(true);guide.visible=false;syncDirect();}}
  function pick(){if(!allowed('pickup'))return;pickupTaken=false;unlock();applyBall();pickupStart.copy(avatar.position);phase='pickup';flowAge=0;lock(true);selector.style.display='none';action.textContent='取球中…';pickupOrigin.copy(rackBalls[selected].getWorldPosition(V()));ball.visible=false;hud(bowlScore(rolls),frame+'/10','PICK UP','取球並走向起始站位');}
  function aiming(step='position'){if(!hasBall)return;phase='ready';setupStep=step;setupDrag=null;flowAge=0;avatar.position.set(stanceX(),0,startZ);lock(false);showSetup(true);action.textContent='確認站位與角度';$('help').textContent='確認後鎖定設定，進入彈弓發球。';pullHint.style.display='none';pullOverlay.style.display='none';hud(bowlScore(rolls),frame+'/10','AIM','取球完成 · '+(step==='position'?'左右移動':'調整角度'));}
  function armSlingshot(){if(!allowed('confirm'))return;lockedShot={station,angle,mode:spinMode,mass:BALL_MASS};phase='armed';gesture=null;charge=0;pullHeading=0;pullSpin=0;lock(true);action.disabled=false;action.textContent='返回調整';showSetup(false);setMeter(0);pullHint.style.display='none';$('help').textContent='向後斜拉，放手後往反方向發球。';hud(bowlScore(rolls),frame+'/10','SLINGSHOT','往後斜拉 · 拉左向右，拉右向左');}
  function throwShot(strength){if(!allowed('release')||!lockedShot)return;const drift=pullHeading;gesture=null;chosenShot={strength:clamp(strength,0,1),spinValue:previewSpin(),release:0,drift};phase='approach';flowAge=0;lock(true);action.textContent='投球中…';guide.visible=false;pullOverlay.style.display='none';pullHint.style.display='none';setMeter(chosenShot.strength);hud(bowlScore(rolls),frame+'/10','RELEASE','力量 '+Math.round(chosenShot.strength*100)+'% · '+(shotVelocity(chosenShot.strength,lockedShot.mass)*3.6).toFixed(1)+' km/h');}
  pickBtns.forEach(btn=>btn.addEventListener('click',()=>{if(phase==='select')action.textContent='取球 · '+choices[selected].lb+' lb';}));
- function advance(){recordDelivery();fullScore.style.display='none';const a=inFrame[0],b=inFrame[1];
- if(frame<10){if(a===10||inFrame.length===2){frame++;inFrame=[];rack();}}
- else{if(inFrame.length===3||(inFrame.length===2&&a!==10&&a+b<10)){finish(String(frameLedger(frames).total),'十局完成 · '+rolls.join(' / '));showFinalScorecard();return;}if((inFrame.length===1&&a===10)||(inFrame.length===2&&((a!==10&&a+b===10)||(a===10&&b===10))))rack();}
+ function advance(){recordDelivery();fullScore.style.display='none';
+ if(frameDone(inFrame,frame)){
+  const next=nextTurn(activeBowler,competitors.length,frame);if(next.done){endMatch();return;}
+  frame=next.frame;activateBowler(next.index);rack();
+ }else if(needsRack(inFrame,frame))rack();
  ready();}
  function launch(strength,spinValue,release,drift=0){
   if(!allowed('launch')||!lockedShot)return;
@@ -932,7 +986,7 @@ function bowling(){
  const replayQ0=new T.Quaternion(),replayQ1=new T.Quaternion();
  function applySnapshot(a,b,u){let k=0;function object(o){const v=a.v,w=b.v;o.position.set(v[k]+(w[k]-v[k])*u,v[k+1]+(w[k+1]-v[k+1])*u,v[k+2]+(w[k+2]-v[k+2])*u);replayQ0.set(v[k+3],v[k+4],v[k+5],v[k+6]);replayQ1.set(w[k+3],w[k+4],w[k+5],w[k+6]);o.quaternion.copy(replayQ0).slerp(replayQ1,u);o.visible=(u<.5?v[k+7]:w[k+7])>.5;k+=8;}object(ball);for(const q of pins)object(q.p);for(const q of obstacleList){const val=i=>a.v[k+i]+(b.v[k+i]-a.v[k+i])*u;q.g.position.x=val(0);q.g.position.y=val(1);if(q.rotor)q.rotor.rotation.y=val(2);if(q.swing)q.swing.rotation.z=val(3);if(q.left){q.left.position.x=val(4);q.right.position.x=val(5);}k+=6;}}
  function playbackAt(t){let lo=0,hi=replayFrames.length-1;t=clamp(t,replayFrames[0].t,replayFrames[hi].t);while(hi-lo>1){const m=(hi+lo)>>1;if(replayFrames[m].t<=t)lo=m;else hi=m;}const a=replayFrames[lo],b=replayFrames[hi];applySnapshot(a,b,clamp((t-a.t)/Math.max(.00001,b.t-a.t),0,1));}
- function beginReplay(){if(replayPlayed||knocked<=0||replayFrames.length<2)return false;replayPlayed=true;replayFinal=snapshot();replayAge=0;replayPart=-1;phase='replay';avatar.visible=false;guide.visible=false;arrows.visible=false;lastResult='';replayHUD.style.display='block';replaySkip.style.display='block';resultPop.style.display='none';fullScore.style.display='none';return true;}
+ function beginReplay(){if(isCPU()||replayPlayed||knocked<=0||replayFrames.length<2)return false;replayPlayed=true;replayFinal=snapshot();replayAge=0;replayPart=-1;phase='replay';avatar.visible=false;guide.visible=false;arrows.visible=false;lastResult='';replayHUD.style.display='block';replaySkip.style.display='block';resultPop.style.display='none';fullScore.style.display='none';return true;}
  function endReplay(){if(replayFinal)applySnapshot(replayFinal,replayFinal,0);replayHUD.style.display='none';replaySkip.style.display='none';phase='result';age=.65;acc=0;replayFinal=null;scorecard();fullScore.style.display='block';}
  function updateReplay(dt){replayAge+=dt;const d0=REPLAY_DUR[0],d1=REPLAY_DUR[1],d2=REPLAY_DUR[2],hit=Math.max(0,impactTime),end=replayFrames[replayFrames.length-1].t;
   const part=replayAge<d0?0:replayAge<d0+d1?1:2;if(replayAge>=d0+d1+d2){endReplay();return;}
@@ -958,6 +1012,11 @@ function bowling(){
  try{const saved=localStorage.getItem('orSportBowlingMode');if(saved==='classic'||saved==='challenge')courseMode=saved;}catch{}
  const requestedMode=new URLSearchParams(location.search).get('mode');if(requestedMode==='challenge'||requestedMode==='classic')courseMode=requestedMode;
  modeButtons.get(courseMode).click();
+ const matchGrid=document.createElement('div');Object.assign(matchGrid.style,{display:'grid',gridTemplateColumns:'repeat(2,minmax(0,1fr))',gap:'5px',flexShrink:'0'});panel.append(matchGrid);
+ const matchButtons=new Map();
+ for(const [id,label,desc] of matchModes){const btn=document.createElement('button');btn.type='button';btn.className='bowl-mode';btn.innerHTML='<strong>'+label+'</strong><small>'+desc+'</small>';Object.assign(btn.style,{borderRadius:'10px',padding:'6px 8px',border:'1px solid #ffffff44',color:'#fff',background:'#ffffff0c',textAlign:'left'});btn.onclick=()=>{matchMode=id;for(const [k,el] of matchButtons){el.setAttribute('aria-pressed',String(k===id));el.classList.toggle('active',k===id);}};matchGrid.append(btn);matchButtons.set(id,btn);}
+ try{const saved=localStorage.getItem('orSportBowlingMatch');if(matchButtons.has(saved))matchMode=saved;}catch{}
+ const requestedMatch=new URLSearchParams(location.search).get('match');if(matchButtons.has(requestedMatch))matchMode=requestedMatch;matchButtons.get(matchMode).click();
  const rosterGrid=document.createElement('div');rosterGrid.className='bowl-roster-scroll';Object.assign(rosterGrid.style,{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(76px,1fr))',gap:'7px',overflowY:'auto',minHeight:'0',overscrollBehavior:'contain',touchAction:'pan-y'});panel.append(rosterGrid);
  const startBtn=document.createElement('button');startBtn.type='button';startBtn.textContent='開始比賽';startBtn.disabled=true;Object.assign(startBtn.style,{background:'#c2f1dd',color:'#123b38',border:'0',borderRadius:'13px',minHeight:'44px',fontWeight:'850',fontSize:'14px',flexShrink:'0'});panel.append(startBtn);
  let chosenCharacter='',danceModule=null;const buttons=new Map();
@@ -971,23 +1030,26 @@ function bowling(){
   const candidate=danceModule.createDanceAvatar(chosenCharacter);if(!candidate?.visual)throw Error('角色模型未建立');
   const old=[...avatar.children];for(const node of old)node.visible=false;
   candidate.visual.rotation.y=Math.PI;avatar.add(candidate.visual);dancePlayer=candidate;
+   const roster=danceModule.danceRoster.filter(e=>e.id!==chosenCharacter).slice();for(let i=roster.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[roster[i],roster[j]]=[roster[j],roster[i]];}
+   const count=matchMode==='solo'?1:matchMode==='duel'?2:4;const entries=[{id:chosenCharacter,name:characterName},...roster.slice(0,count-1)];if(entries.length!==count)throw Error('Not enough distinct competitors');competitors=entries.map((e,i)=>({id:e.id,name:e.name,cpu:i!==0,team:i<2?0:1,rig:i===0?candidate:null,frames:Array.from({length:10},()=>[]),rolls:[]}));frames=competitors[0].frames;rolls=competitors[0].rolls;inFrame=frames[0];activeBowler=0;
   avatar.updateMatrixWorld(true);const bounds=new T.Box3().setFromObject(candidate.visual);const dimensions=bounds.getSize(V());bodyHalfWidth=clamp(dimensions.x*.36,.24,.64);bodyHalfDepth=clamp(dimensions.z*.36,.18,.52);
   const cloned=new Map();danceGhostMaterials=[];candidate.visual.traverse(o=>{if(!o.isMesh)return;const clone=m=>{if(!cloned.has(m)){const x=m.clone();cloned.set(m,x);danceGhostMaterials.push({m:x,opacity:x.opacity,transparent:x.transparent,depthWrite:x.depthWrite});}return cloned.get(m);};o.material=Array.isArray(o.material)?o.material.map(clone):clone(o.material);});
-  try{setSelected(chosenCharacter);localStorage.setItem('orSportBowlingMode',courseMode);}catch{}
-  characterPicking=false;gameRoot.classList.remove('bowl-choosing');picker.remove();unlock();playerTag.textContent=characterName+' / 01';playerTag.title=courseMode==='challenge'?'CHALLENGE · 障礙球道':'CLASSIC · 標準球道';$('gameKicker').textContent='ORCHID × OR-SPORT / '+characterName;ready();pose();syncDirect();
+  try{setSelected(chosenCharacter);localStorage.setItem('orSportBowlingMode',courseMode);localStorage.setItem('orSportBowlingMatch',matchMode);}catch{}
+  characterPicking=false;gameRoot.classList.remove('bowl-choosing');picker.remove();unlock();activateBowler(0);playerTag.title=courseMode==='challenge'?'CHALLENGE · 障礙球道':'CLASSIC · 標準球道';ready();pose();syncDirect();
  }catch(err){console.error('Bowling avatar creation failed',err);sub.textContent='此角色暫時無法載入，請選擇其他角色。';startBtn.disabled=false;}};
  if(previewEnabled){picker.remove();gameRoot.classList.remove('bowl-choosing');avatar.visible=false;}else loadCharacters();
 
  let target=V(0,1.05,4.5),camPos=V();
  const smooth=x=>x*x*(3-2*x),lerp=T.MathUtils.lerp;
- return {preview(dt){updateBarrierAds();championship.updateCrowd(dt,false);championship.updateMedia();},action(){if(characterPicking||finished)return;if(allowed('pickup')){pick();}else if(allowed('adjust')){setupDrag=null;if(setupStep==='position'){setupStep='angle';syncDirect();hud(bowlScore(rolls),frame+'/10','ANGLE','左右滑動調整出球角度');}else armSlingshot();}else if(allowed('pull')){lockedShot=null;pullHeading=0;pullSpin=0;aiming('angle');}},update(dt){
+ return {preview(dt){updateBarrierAds();championship.updateCrowd(dt,false);championship.updateMedia();},action(){if(characterPicking||finished||isCPU())return;if(allowed('pickup')){pick();}else if(allowed('adjust')){setupDrag=null;if(setupStep==='position'){setupStep='angle';syncDirect();hud(bowlScore(rolls),frame+'/10','ANGLE','左右滑動調整出球角度');}else armSlingshot();}else if(allowed('pull')){lockedShot=null;pullHeading=0;pullSpin=0;aiming('angle');}},update(dt){
   updateBarrierAds();
   if(characterPicking){syncDirect();return;}
   if(musicPanelOpen){rollingAudio.mute();musicLevel();return;}
   musicLevel();if(phase==='replay'){rollingAudio.mute();updateReplay(dt);return;}
   flowAge+=dt;
   if(phase!=='roll')updateObstacles(dt);
-  if(phase==='select'){
+  if(phase==='aiReady'){avatar.visible=true;pose();guide.visible=false;if(flowAge>.65)startCPU();
+  }else if(phase==='select'){
    avatar.visible=true;const lateral=shuffle(dt);avatar.rotation.y=0;pose(0,lateral>.02?shufflePhase:0,0,false,0,0,lateral);guide.visible=true;
   }else if(phase==='pickup'){
    avatar.visible=true;const t=flowAge;
@@ -1002,18 +1064,18 @@ function bowling(){
    const hand=pose(swing,f*Math.PI*4,smooth(clamp((f-.28)/.60,0,1))*(.82+strength*.18),false,Math.pow(f,3)*(.12+strength*.17));ball.position.copy(heldCenter(hand,false));if(f>.78){const releaseT=smooth(clamp((f-.78)/.22,0,1));const targetBall=V(station*1.24,R+.055,releaseZ);ball.position.lerp(targetBall,releaseT);if(ball.position.z>avatar.position.z-bodyHalfDepth-R-.03){ball.position.x=Math.max(ball.position.x,avatar.position.x+bodyHalfWidth+R+.035);}}
    if(f>=1){const shot=chosenShot;launch(shot.strength,shot.spinValue,shot.release,shot.drift);}
   }else{
-   follow=Math.max(0,follow-dt);avatar.visible=follow>0;pose(lerp(-.50,-1.60,1-follow/.65),0,.94,false,.30);guide.visible=false;acc+=dt;
-   while(acc>=STEP){if(phase==='roll'||phase==='settle'){if(phase==='roll')updateObstacles(STEP);replayTime+=STEP;step(STEP);recordReplay(phase==='result');}else if(phase==='result'){age+=STEP;if(age>.45&&!replayPlayed&&knocked>0&&beginReplay()){acc=0;break;}if(age>4.1){for(const q of pins)if(q.fallen){q.removed=true;q.p.visible=false;}advance();}}acc-=STEP;}if(phase==='replay'){rollingAudio.mute();updateReplay(0);return;}
+   follow=Math.max(0,follow-dt);avatar.visible=follow>0;pose(lerp(-.50,-1.60,1-follow/.65),0,.94,false,.30);guide.visible=false;acc+=dt*(isCPU()?2.6:1);
+   while(acc>=STEP){if(phase==='roll'||phase==='settle'){if(phase==='roll')updateObstacles(STEP);replayTime+=STEP;step(STEP);recordReplay(phase==='result');}else if(phase==='result'){age+=STEP;if(age>.45&&!replayPlayed&&knocked>0&&beginReplay()){acc=0;break;}if(age>(isCPU()?1.15:4.1)){for(const q of pins)if(q.fallen){q.removed=true;q.p.visible=false;}advance();acc=0;break;}}acc-=STEP;}if(phase==='replay'){rollingAudio.mute();updateReplay(0);return;}
   }
   if(phase==='roll'&&ball.visible){const p=ball.position,ground=supportAt(p);rollingAudio.update(audio,Math.hypot(vx,vz),p.y<=ground+.018&&Math.abs(vertical)<.6,inPit?'pit':guttered?'gutter':'lane',p.x);}else rollingAudio.mute();
-  const positioning=hasBall&&phase==='ready'&&setupStep==='position';guide.visible=hasBall&&['ready','armed','pull'].includes(phase)&&!positioning;
+  const positioning=!isCPU()&&hasBall&&phase==='ready'&&setupStep==='position';guide.visible=hasBall&&['ready','armed','pull'].includes(phase)&&!positioning;
   if(guide.visible){const path=predictedPath();guide.children.forEach((o,k)=>{const p=path[k];o.visible=!!p;if(p){o.position.set(p.x,.086+laneHeightAt(p.x,p.z),p.z);o.rotation.y=-p.heading;}});}
   arrows.visible=positioning;arrows.position.set(station*1.24,.085,10.0);
   if(phase!=='pull')powerFloat.style.display='none';
   const portrait=innerHeight>innerWidth;
   let tx,ty,tz,cx,cy,cz;
   // All views look down-lane from behind, never at the face or through the player.
-  if(['select','pickup','ready','armed','pull','approach'].includes(phase)||(phase==='roll'&&follow>0)){
+  if(['aiReady','select','pickup','ready','armed','pull','approach'].includes(phase)||(phase==='roll'&&follow>0)){
    const aimingView=phase==='ready',offset=aimingView&&zoomed?3.55:4.65;
    cx=avatar.position.x;cy=portrait?3.22:2.72;cz=Math.min(16.65,avatar.position.z+offset);
    tx=avatar.position.x*.28;ty=.92;tz=avatar.position.z-5.9;
