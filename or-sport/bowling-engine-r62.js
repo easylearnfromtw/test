@@ -832,7 +832,7 @@ function bowling(){
   rows.forEach((p,n)=>{const row=document.createElement('div');Object.assign(row.style,{display:'flex',justifyContent:'space-between',gap:'4px',padding:'3px 2px',borderRadius:'4px',background:p.i===activeBowler?'#89dfff30':'transparent',color:matchMode==='team'?(p.team===0?'#a7dbff':'#ffc2c2'):'#edf8ff'});const name=document.createElement('span');name.textContent=(p.i===activeBowler?'▶ ':'')+(matchMode==='team'?(p.team===0?'藍 ':'紅 '):n+1+'. ')+p.name+(p.cpu?' · AI':'');Object.assign(name.style,{overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'});const points=document.createElement('span');points.textContent=String(p.score);row.append(name,points);matchBoard.append(row);});
  }
  function activateBowler(index){
-  activeBowler=index;const p=competitors[index];frames=p.frames;rolls=p.rolls;inFrame=frames[frame-1];station=0;angle=0;spinMode=0;selected=1;applyBall();
+  activeBowler=index;const p=competitors[index];frames=p.frames;rolls=p.rolls;inFrame=frames[frame-1].slice();station=0;angle=0;spinMode=0;selected=1;applyBall();
   if(!p.rig){try{p.rig=danceModule.createDanceAvatar(p.id);if(p.rig?.visual){p.rig.visual.rotation.y=Math.PI;avatar.add(p.rig.visual);}}catch(e){console.warn('AI avatar fallback',e);p.rig=null;}}
   for(const node of avatar.children)node.visible=false;
   dancePlayer=p.rig?.visual?p.rig:competitors[0].rig;
@@ -860,7 +860,7 @@ function bowling(){
   else if(matchMode==='duel'){const top=rows[0];result=rows[0].score===rows[1].score?'平手':top.i===0?'你獲勝':'對手獲勝';note=rows.map(p=>p.name+' '+p.score).join(' / ');}
   else if(matchMode==='olympic'){const rank=1+rows.filter(r=>r.score>mine.score).length;result=['','金牌','銀牌','銅牌'][rank]||'第 '+rank+' 名';note='奧運錦標賽 · 四人十局總分';}
   else{result='十局完成';note=competitors[0].rolls.join(' / ');}
-  const human=competitors[0];activeBowler=0;frames=human.frames;rolls=human.rolls;inFrame=frames[9];frame=10;finish(String(mine.score),note,false);$('resultTitle').textContent=result;showFinalScorecard();
+  const human=competitors[0];activeBowler=0;frames=human.frames;rolls=human.rolls;inFrame=frames[9].slice();frame=10;finish(String(mine.score),note,false);$('resultTitle').textContent=result;showFinalScorecard();
   if(matchMode!=='solo'){const board=document.createElement('div');Object.assign(board.style,{display:'grid',gap:'5px',padding:'8px',background:'#102944',color:'#eaf7ff',borderRadius:'10px',textAlign:'left',margin:'8px 0',fontSize:'12px'});rows.forEach((p,n)=>{const r=document.createElement('div'),rank=1+rows.filter(x=>x.score>p.score).length;r.textContent=(matchMode==='olympic'?(['','🥇','🥈','🥉'][rank]||rank+'.'):matchMode==='team'?(p.team===0?'藍隊':'紅隊'):(rank+'.'))+'  '+p.name+(p.cpu?' (AI)':'')+'  ·  '+p.score+' 分';r.style.color=p.i===0?'#ffe29e':'#edf8ff';board.append(r);});$('resultScore').after(board);}
  }
  function recordDelivery(){if(shotRecorded)return false;shotRecorded=true;rolls.push(knocked);inFrame.push(knocked);frames[frame-1].push(knocked);scorecard();return true;}
@@ -1031,7 +1031,7 @@ function bowling(){
   const old=[...avatar.children];for(const node of old)node.visible=false;
   candidate.visual.rotation.y=Math.PI;avatar.add(candidate.visual);dancePlayer=candidate;
    const roster=danceModule.danceRoster.filter(e=>e.id!==chosenCharacter).slice();for(let i=roster.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[roster[i],roster[j]]=[roster[j],roster[i]];}
-   const count=matchMode==='solo'?1:matchMode==='duel'?2:4;const entries=[{id:chosenCharacter,name:characterName},...roster.slice(0,count-1)];if(entries.length!==count)throw Error('Not enough distinct competitors');competitors=entries.map((e,i)=>({id:e.id,name:e.name,cpu:i!==0,team:i<2?0:1,rig:i===0?candidate:null,frames:Array.from({length:10},()=>[]),rolls:[]}));frames=competitors[0].frames;rolls=competitors[0].rolls;inFrame=frames[0];activeBowler=0;
+   const count=matchMode==='solo'?1:matchMode==='duel'?2:4;const entries=[{id:chosenCharacter,name:characterName},...roster.slice(0,count-1)];if(entries.length!==count)throw Error('Not enough distinct competitors');competitors=entries.map((e,i)=>({id:e.id,name:e.name,cpu:i!==0,team:i<2?0:1,rig:i===0?candidate:null,frames:Array.from({length:10},()=>[]),rolls:[]}));frames=competitors[0].frames;rolls=competitors[0].rolls;inFrame=frames[0].slice();activeBowler=0;
   avatar.updateMatrixWorld(true);const bounds=new T.Box3().setFromObject(candidate.visual);const dimensions=bounds.getSize(V());bodyHalfWidth=clamp(dimensions.x*.36,.24,.64);bodyHalfDepth=clamp(dimensions.z*.36,.18,.52);
   const cloned=new Map();danceGhostMaterials=[];candidate.visual.traverse(o=>{if(!o.isMesh)return;const clone=m=>{if(!cloned.has(m)){const x=m.clone();cloned.set(m,x);danceGhostMaterials.push({m:x,opacity:x.opacity,transparent:x.transparent,depthWrite:x.depthWrite});}return cloned.get(m);};o.material=Array.isArray(o.material)?o.material.map(clone):clone(o.material);});
   try{setSelected(chosenCharacter);localStorage.setItem('orSportBowlingMode',courseMode);localStorage.setItem('orSportBowlingMatch',matchMode);}catch{}
