@@ -1,7 +1,7 @@
 import * as T from 'three';
 // ORCHID family V4 — reference-inspired independent accessories and costumes.
 export const SPECIAL=Object.freeze({
- sanchongwangxinling:{name:'三重王心凌',top:0x172426,bottom:0x20292c,shoe:0x192226,sock:0x343e40,hair:0x151b1b,style:'crop',collar:'round',catEars:true},
+ sanchongwangxinling:{name:'三重王心凌',top:0x172426,bottom:0x20292c,shoe:0x192226,sock:0x343e40,hair:0x151b1b,style:'crop',collar:'round',catEars:true,powerLimbs:true},
  liyunxian:{name:'李雲閑',top:0xe96b82,bottom:0xb92e59,shoe:0xeff6fc,sock:0xffffff,hair:0x352a28,style:'bob',collar:'petal',skirt:true,muscular:true},
  zhangjianguo:{name:'張建國',top:0x1c3e59,bottom:0x777984,shoe:0x3c3028,sock:0xf7f7f5,hair:0x34262a,style:'bob',collar:'school',skirt:true,longSleeve:true,school:true},
  wangmeiling:{name:'王美玲',top:0x153b55,bottom:0x153b55,shoe:0x25242b,sock:0xc5a58a,hair:0x36282c,style:'bob',collar:'formal',skirt:true,longSleeve:true,formal:true},

@@ -1,4 +1,4 @@
-import {applyPedestrian,FAMILY} from '../or-sport/pedestrian-family-model.js?v=7';
+import {applyPedestrian,FAMILY} from '../or-sport/pedestrian-family-model.js?v=8';
 import {applyAuthor} from '../or-sport/author-model.js?v=14';
 import {applyNulijie} from '../or-sport/nulijie-model.js?v=12';
 import {applyZhangjiahao} from '../or-sport/zhangjiahao-model.js?v=5';
@@ -1723,17 +1723,17 @@ function makeRig(scene,side){
  return {root,body,head,torso,legs,arms,pony,makeTexture:image=>{const t=new T.Texture(image);t.colorSpace=T.SRGBColorSpace;t.needsUpdate=true;return t}};
 }
 export {roster as danceRoster} from '../or-sport/character-registry.js?v=pedestrian-5';
-function poseRig(r,p,t){if(p.bowling){poseBowling(r,p.bowling);return;}const {body,head,pony,legs,arms}=r;const active=p.act>0,kind=p.rallyAct,run=Math.min(1,Math.hypot(p.motionX||0,p.motionZ||0)/4.6),step=Math.sin(t*13),u=active?Math.max(0,Math.min(1,1-p.act/.42)):0,pulse=active?Math.sin(Math.PI*u):0,serve=p.serveStage,fall=!!p.fall,dive=!!p.dive,air=p.jump>.04;const shuffle=p.pickleShuffle&&!fall&&!dive&&!air?p.pickleShuffle:null,shuffleRun=shuffle?Math.max(0,Math.min(1,shuffle.strength||0)):0,shufflePhase=shuffle?.phase||0,shuffleStep=Math.sin(shufflePhase),crouch=shuffle?.06:fall?.30:dive?.28:p.serveReceive?.34:kind==='receive'&&active?.32*pulse:0;
+function poseRig(r,p,t){if(p.bowling){poseBowling(r,p.bowling);return;}const {body,head,pony,legs,arms}=r,power=!!r.root.userData.orchidPowerLimbs;const active=p.act>0,kind=p.rallyAct,run=Math.min(1,Math.hypot(p.motionX||0,p.motionZ||0)/4.6),step=Math.sin(t*13),u=active?Math.max(0,Math.min(1,1-p.act/.42)):0,pulse=active?Math.sin(Math.PI*u):0,serve=p.serveStage,fall=!!p.fall,dive=!!p.dive,air=p.jump>.04;const shuffle=p.pickleShuffle&&!fall&&!dive&&!air?p.pickleShuffle:null,shuffleRun=shuffle?Math.max(0,Math.min(1,shuffle.strength||0)):0,shufflePhase=shuffle?.phase||0,shuffleStep=Math.sin(shufflePhase),crouch=shuffle?.06:fall?.30:dive?.28:p.serveReceive?.34:kind==='receive'&&active?.32*pulse:0;
  body.position.set(shuffle?.018*shuffleStep*shuffleRun:.045*step*run,1.70-(shuffle?.012*shuffleRun*Math.cos(shufflePhase*2):.035*run*Math.cos(t*26))-crouch,0);
  body.rotation.set(.05+(shuffle?.05*shuffleRun:.16*run)+.18*crouch,0,shuffle?.025*shuffleStep*shuffleRun:.05*step*run);head.rotation.set(-.03-.10*pulse,0,-.04*step*run);pony.rotation.set(.12+.12*run,0,.12*step*run);
- for(const {s,thigh,calf,shoe} of legs){const hip=vec(s*.17,-.066,0).applyQuaternion(body.quaternion).add(body.position);const a=shuffle?shuffleStep*s*shuffleRun:step*s*run;let ankle;if(shuffle){
+ for(const {s,thigh,calf,shoe} of legs){const hip=vec(s*(power?.245:.17),-.066,0).applyQuaternion(body.quaternion).add(body.position);const a=shuffle?shuffleStep*s*shuffleRun:step*s*run;let ankle;if(shuffle){
  // Each foot stays on the court for its stance phase, then lifts and returns.
  const cycle=((shufflePhase/(2*Math.PI)+(s===1?0:.5))%1+1)%1,stance=.58,isSwing=cycle>=stance,u=isSwing?(cycle-stance)/(1-stance):cycle/stance;
  const stride=Math.max(0,Math.min(.27,shuffle.stride||.20)),travel=(isSwing?(-1+2*u*u*(3-2*u)):(1-2*u))*stride*shuffleRun;
  const lift=isSwing?Math.sin(Math.PI*u)*.23*shuffleRun:0;
- ankle=vec(s*.36+travel*(shuffle.x||0),.14+lift,travel*(shuffle.z||0));
- }else ankle=vec(s*(.38+.06*crouch),.14+Math.max(0,a)*.24+(air?.18:0),a*.38+(air?s*.09:0));if(dive||fall){ankle.z=-.38;ankle.y=.17}const d=ankle.clone().sub(hip),len=d.length(),axis=d.clone().normalize();const normal=vec(s*.10,0,1);normal.addScaledVector(axis,-normal.dot(axis)).normalize();const knee=hip.clone().lerp(ankle,.5).addScaledVector(normal,Math.sqrt(Math.max(.012,.89**2-len*len/4)));aim(thigh,hip,knee);aim(calf,knee,ankle);shoe.position.copy(ankle);shoe.rotation.set((shuffle?-.09:-.18)*a,s*.12,0)}
- for(const {s,sleeve,fore,hand} of arms){const shoulder=vec(s*.341,.808,0).applyQuaternion(body.quaternion).add(body.position);let upper=vec(s*.25,-.92,step*s*run*.42),lower=vec(-s*.14,-.77,.58+step*s*run*.28);
+ ankle=vec(s*(power?.48:.36)+travel*(shuffle.x||0),.14+lift,travel*(shuffle.z||0));
+ }else ankle=vec(s*((power?.49:.38)+.06*crouch),.14+Math.max(0,a)*.24+(air?.18:0),a*.38+(air?s*.09:0));if(dive||fall){ankle.z=-.38;ankle.y=.17}const d=ankle.clone().sub(hip),len=d.length(),axis=d.clone().normalize();const normal=vec(s*(power?.24:.10),0,1);normal.addScaledVector(axis,-normal.dot(axis)).normalize();const knee=hip.clone().lerp(ankle,.5).addScaledVector(normal,Math.sqrt(Math.max(.012,.89**2-len*len/4)));aim(thigh,hip,knee);aim(calf,knee,ankle);shoe.position.copy(ankle);shoe.rotation.set((shuffle?-.09:-.18)*a,s*.12,0)}
+ for(const {s,sleeve,fore,hand} of arms){const shoulder=vec(s*(power?.455:.341),.808,0).applyQuaternion(body.quaternion).add(body.position);let upper=vec(s*(power?.54:.25),-.92,step*s*run*.42),lower=vec(-s*.14,-.77,.58+step*s*run*.28);
  if(kind==='receive'&&active){upper.lerp(vec(s*.16,-.35,.91),pulse);lower.lerp(vec(-s*.29,.17,.95),pulse)}
  if(p.serveReceive&&!fall&&!dive&&!serve){upper.set(s*.10,-.48,.88);lower.set(-s*.34,-.10,.94)}
  if((kind==='set'||kind==='block')&&active){upper.lerp(vec(s*.32,.87,.32),pulse);lower.lerp(vec(-s*.16,.94,.30),pulse)}
@@ -1750,11 +1750,11 @@ function poseRig(r,p,t){if(p.bowling){poseBowling(r,p.bowling);return;}const {bo
 }
 // Optional bowling animation uses the original Dance rig and preserves every costume.
 function poseBowling(r,b){
- const {body,head,pony,legs,arms}=r,cl=(x,a,b)=>Math.max(a,Math.min(b,x)),swing=cl(b.swing||0,-1.65,1.45),walk=b.walk||0,run=b.moving?1:0,crouch=cl(b.crouch||0,0,1),lean=cl(b.lean||0,0,.4),carry=!!b.carry,reach=cl(b.reach||0,0,1),lat=cl(b.lateral||0,0,1),dir=b.lateralDir||1;
+ const {body,head,pony,legs,arms}=r,power=!!r.root.userData.orchidPowerLimbs,cl=(x,a,b)=>Math.max(a,Math.min(b,x)),swing=cl(b.swing||0,-1.65,1.45),walk=b.walk||0,run=b.moving?1:0,crouch=cl(b.crouch||0,0,1),lean=cl(b.lean||0,0,.4),carry=!!b.carry,reach=cl(b.reach||0,0,1),lat=cl(b.lateral||0,0,1),dir=b.lateralDir||1;
  body.position.set(Math.sin(walk)*.035*run,1.70-.48*crouch-.035*run*Math.cos(walk*2),0);
  body.rotation.set(-lean-.10*crouch,0,.035*Math.sin(walk)*run);head.rotation.set(lean*.30,0,0);pony.rotation.set(.10+.11*run,0,.08*Math.sin(walk)*run);
- for(const {s,thigh,calf,shoe} of legs){const hip=vec(s*.17,-.066,0).applyQuaternion(body.quaternion).add(body.position),a=Math.sin(walk+s*Math.PI*.5)*run,ankle=lat>.001?vec(s*.34-dir*.16*a*lat,.14+Math.max(0,a)*.12*lat,0):vec(s*(.34+.05*crouch),.14+Math.max(0,a)*.17*(1-crouch),a*.42*(1-crouch)+(s===1?-.48:.35)*crouch),d=ankle.clone().sub(hip),len=d.length(),axis=d.clone().normalize(),normal=vec(s*.08,0,1);normal.addScaledVector(axis,-normal.dot(axis)).normalize();const knee=hip.clone().lerp(ankle,.5).addScaledVector(normal,Math.sqrt(Math.max(.012,.89**2-len*len/4)));aim(thigh,hip,knee);aim(calf,knee,ankle);shoe.position.copy(ankle);shoe.rotation.set(-.12*a,s*.10,0);}
- for(const {s,sleeve,fore,hand} of arms){const shoulder=vec(s*.341,.808,0).applyQuaternion(body.quaternion).add(body.position);let upper,lower;
+ for(const {s,thigh,calf,shoe} of legs){const hip=vec(s*(power?.245:.17),-.066,0).applyQuaternion(body.quaternion).add(body.position),a=Math.sin(walk+s*Math.PI*.5)*run,ankle=lat>.001?vec(s*(power?.48:.34)-dir*.16*a*lat,.14+Math.max(0,a)*.12*lat,0):vec(s*((power?.48:.34)+.05*crouch),.14+Math.max(0,a)*.17*(1-crouch),a*.42*(1-crouch)+(s===1?-.48:.35)*crouch),d=ankle.clone().sub(hip),len=d.length(),axis=d.clone().normalize(),normal=vec(s*.08,0,1);normal.addScaledVector(axis,-normal.dot(axis)).normalize();const knee=hip.clone().lerp(ankle,.5).addScaledVector(normal,Math.sqrt(Math.max(.012,.89**2-len*len/4)));aim(thigh,hip,knee);aim(calf,knee,ankle);shoe.position.copy(ankle);shoe.rotation.set(-.12*a,s*.10,0);}
+ for(const {s,sleeve,fore,hand} of arms){const shoulder=vec(s*(power?.455:.341),.808,0).applyQuaternion(body.quaternion).add(body.position);let upper,lower;
   if(s===-1){if(reach>.001){upper=vec(-.78,-.55,.17);lower=vec(-.95,-.15,.19);}else if(carry){upper=vec(-.53,-.73,.45);lower=vec(-.15,-.10,.98);}else{upper=vec(-.55,-Math.cos(swing),-Math.sin(swing));lower=vec(-.28,-Math.cos(swing-.13),-Math.sin(swing-.13));}}
   else if(carry){upper=vec(.38,-.78,.48);lower=vec(.14,-.46,.88);}
   else{upper=vec(.55,-.79,.20+.30*Math.sin(swing));lower=vec(.22,-.88,.39);}
@@ -1764,6 +1764,7 @@ function poseBowling(r,b){
 // Single shared model factory for the character center and every sports adapter.
 export function createSharedSportRig(scene,id,options={}){
  const r=makeRig(scene,0),rig={...r,actorSide:0,baseballTeam:options.baseballTeam};
+ r.root.userData.orchidPowerLimbs=id==='sanchongwangxinling';
  const neutral={motionX:0,motionZ:0,act:0,jump:0};poseRig(r,neutral,0);
 
  if(Object.hasOwn(FAMILY,id))applyPedestrian(rig,id);else if(id==='author')applyAuthor(rig);else if(id==='nulijie')applyNulijie(rig);else if(id==='zhangjiahao')applyZhangjiahao(rig);else if(id==='caijiaming')applyCaijiaming(rig);else if(id==='zhangshufen')applyZhangshufen(rig);else if(id==='hanyueliang')applyHanyueliang(rig);else if(id==='caiyisu')applyCaiyisu(rig);else if(id==='milkfrog')milkfrog(rig,egg);else if(themes[id])milkfrog(rig,egg,{...themes[id],kind:id});else if(id==='banana')bananaCat(rig,egg);else if(id==='xuweini')xuWeiniSculpt(rig,egg);else if(id==='duduman')duduMan(rig,egg);else if(['ace','dailuwei','lebronbron'].includes(id))tailoredDancer(rig,egg,id);
@@ -1788,8 +1789,8 @@ export function createDanceAvatar(id,options={}){const wrapper=new T.Group(),r=c
  function driveJoints(p,t=0){const inv=baseInv(),native=q=>new T.Vector3(q.x,q.y,q.z).sub(r.root.position).multiplyScalar(inv);
   r.body.position.copy(restBody).addScaledVector(p.bodyDelta||new T.Vector3(),inv);if(p.bodyRotation)r.body.quaternion.copy(p.bodyRotation);else r.body.rotation.set(0,0,0);
   r.head.rotation.copy(restHead);if(r.pony)r.pony.rotation.set(.10,0,0);
-  for(let i=0;i<2;i++){const a=r.arms[i],j=p.arms?.[i];if(!j)continue;const shoulder=vec(a.s*.341,.808,0).applyQuaternion(r.body.quaternion).add(r.body.position),elbow=native(j.elbow),wrist=native(j.wrist);aim(a.sleeve,shoulder,elbow);aim(a.fore,elbow,wrist);a.hand.position.copy(wrist);a.hand.quaternion.copy(a.fore.quaternion)}
-  for(let i=0;i<2;i++){const l=r.legs[i],j=p.legs?.[i];if(!j)continue;const hip=vec(l.s*.17,-.066,0).applyQuaternion(r.body.quaternion).add(r.body.position),knee=native(j.knee),ankle=native(j.ankle);aim(l.thigh,hip,knee);aim(l.calf,knee,ankle);l.shoe.position.copy(ankle);l.shoe.rotation.set(j.pitch||0,l.s*.10,0)}
+  for(let i=0;i<2;i++){const a=r.arms[i],j=p.arms?.[i];if(!j)continue;const shoulder=vec(a.s*(r.root.userData.orchidPowerLimbs?.455:.341),.808,0).applyQuaternion(r.body.quaternion).add(r.body.position),elbow=native(j.elbow),wrist=native(j.wrist);aim(a.sleeve,shoulder,elbow);aim(a.fore,elbow,wrist);a.hand.position.copy(wrist);a.hand.quaternion.copy(a.fore.quaternion)}
+  for(let i=0;i<2;i++){const l=r.legs[i],j=p.legs?.[i];if(!j)continue;const hip=vec(l.s*(r.root.userData.orchidPowerLimbs?.245:.17),-.066,0).applyQuaternion(r.body.quaternion).add(r.body.position),knee=native(j.knee),ankle=native(j.ankle);aim(l.thigh,hip,knee);aim(l.calf,knee,ankle);l.shoe.position.copy(ankle);l.shoe.rotation.set(j.pitch||0,l.s*.10,0)}
   r.root.userData.caiyisuSync?.(p.motion||neutral,t);dirty=true;
  }
  let lastFall=false,lastAct=false;return {visual:wrapper,gazeHead:(id==='milkfrog'||id==='duduman'||id==='banana'||id==='xuweini'||themes[id])?null:r.head,driveJoints,update(p,t){if((p.fall||p.dive)&&!lastFall)cryStart=performance.now();lastFall=!!(p.fall||p.dive);if(p.act>0&&!lastAct&&p.rallyAct==='spike')laughStart=performance.now();lastAct=p.act>0;poseRig(r,p,t);r.root.userData.caiyisuSync?.(p,t);dirty=true},grip(target=new T.Vector3(),side=1){const h=r.arms.find(a=>a.s===side).hand;return h.getWorldPosition(target)},dispose(){r.root.userData.orchidDispose?.();wrapper.removeFromParent()}};

@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {SPECIAL,specialDetails,specialFoot,fashionSkirt} from './pedestrian-special-model.js?v=3';
+import {SPECIAL,specialDetails,specialFoot,fashionSkirt} from './pedestrian-special-model.js?v=4';
 // ORCHID 路人甲家族 — four individually selectable, poseable 3D cartoon avatars.
 // Model coordinates match the common sport rig: +Z front, limb segments use local Y 0..1.
 export const FAMILY=Object.freeze({
@@ -63,7 +63,7 @@ function face(head,spec){
 // V2 — one indexed T-shirt surface with two actual armholes. The sleeve
 // branches share boundary vertices with the torso; there are no shoulder balls.
 function continuousShirt(torso,body,arms,spec){
- const bulk=spec.muscular?1.25:1, sleeveR=spec.muscular?.193:.143;
+ const bulk=spec.powerLimbs?1.22:spec.muscular?1.25:1, sleeveR=spec.powerLimbs?.294:spec.muscular?.193:.143;
  const N=64,profile=[[-.13,.285,.205],[-.10,.319,.224],[0,.335,.234],[.12,.347,.241],[.24,.355,.246],[.36,.359,.248],[.48,.361,.249],[.56,.361,.249],[.62,.359,.247],[.68,.356,.244],[.74,.350,.240],[.80,.330,.224],[.86,.279,.194],[.90,.202,.153],[.925,.142,.120],[.94,.133,.114]];
  const P=[],I=[],C=[],base=new T.Color(spec.top),shade=base.clone(),rings=profile.length;
  const id=(i,j)=>i*N+(j+N)%N;
@@ -95,7 +95,7 @@ function continuousShirt(torso,body,arms,spec){
   for(const e of edge){
    const q=read(e.k),u=(e.j-(h.left+h.right)/2)/((h.right-h.left)/2),v=(e.i-(h.lo+h.hi)/2)/((h.hi-h.lo)/2);
    const length=Math.hypot(u,v)||1,dy=v/length,dz=-h.a.s*u/length;
-   const oval=V(h.a.s*(.329-.027*dy)*Math.sqrt(bulk),center.y+.139*dy*Math.sqrt(bulk),.141*dz*Math.sqrt(bulk));
+   const oval=V(h.a.s*(.329-.027*dy)*Math.sqrt(bulk),center.y+(spec.powerLimbs?.178:.139)*dy*Math.sqrt(bulk),(spec.powerLimbs?.187:.141)*dz*Math.sqrt(bulk));
    q.lerp(oval,.73);put(e.k,q);rad.push(V(0,dy,dz));
   }
   h.edge=edge.map(e=>e.k);h.rest=h.edge.map(read);h.rad=rad;h.levels=[];
@@ -148,8 +148,14 @@ function continuousShirt(torso,body,arms,spec){
 }
 // Continuous arm skin from inside the sleeve to the wrist. The elbow is
 // rounded along a quadratic bend; one mesh replaces separate elbow balls.
+function smoothRadius(keys,u){
+ let j=1;while(j<keys.length-1&&u>keys[j][0])j++;
+ const a=keys[j-1],b=keys[j],t=T.MathUtils.clamp((u-a[0])/(b[0]-a[0]),0,1);
+ return T.MathUtils.lerp(a[1],b[1],t*t*(3-2*t));
+}
+const powerArmRadius=u=>smoothRadius([[0,.270],[.16,.277],[.29,.302],[.43,.221],[.53,.205],[.67,.262],[.76,.237],[.90,.151],[1,.116]],u);
 function flexibleSkin(root,a,spec={}){
- const N=32,M=24,positions=new Float32Array((N+1)*M*3),indices=[];
+ const N=spec.powerLimbs?56:32,M=spec.powerLimbs?40:24,positions=new Float32Array((N+1)*M*3),indices=[];
  for(let i=0;i<N;i++)for(let j=0;j<M;j++){const k=i*M+j,n=i*M+(j+1)%M;indices.push(k,n,k+M,n,n+M,k+M)}
  const g=new T.BufferGeometry(),p=new T.BufferAttribute(positions,3);p.setUsage(T.DynamicDrawUsage);g.setAttribute('position',p);g.setIndex(indices);
  const m=mesh(root,g,spec.longSleeve?spec.top:skin,spec.longSleeve?'Continuous long sleeve / elbow':'ORCHID V2 continuous elbow and forearm');m.frustumCulled=false;
@@ -166,8 +172,8 @@ function flexibleSkin(root,a,spec={}){
    if(i===0){normal.set(0,0,1).addScaledVector(tangent,-tangent.z);if(normal.lengthSq()<.01)normal.set(1,0,0).addScaledVector(tangent,-tangent.x);normal.normalize()}
    else{turn.setFromUnitVectors(last,tangent);normal.applyQuaternion(turn).addScaledVector(tangent,-normal.dot(tangent)).normalize()}
    last.copy(tangent);bin.crossVectors(tangent,normal).normalize();
-   const r=spec.muscular?(.168+.044*Math.exp(-Math.pow((u-.22)/.19,2))+.035*Math.exp(-Math.pow((u-.65)/.21,2))-.066*u*u):spec.longSleeve?(.136-.041*Math.pow(u,1.45)+.004*Math.sin(u*17)*Math.sin(Math.PI*u)):(.116-.049*Math.pow(u,1.65)+.004*Math.sin(Math.PI*u));
-   for(let j=0;j<M;j++){const th=j/M*Math.PI*2;q.copy(center).addScaledVector(normal,r*.94*Math.cos(th)).addScaledVector(bin,r*Math.sin(th));p.setXYZ(i*M+j,q.x,q.y,q.z)}
+   const r=spec.powerLimbs?powerArmRadius(u):spec.muscular?(.168+.044*Math.exp(-Math.pow((u-.22)/.19,2))+.035*Math.exp(-Math.pow((u-.65)/.21,2))-.066*u*u):spec.longSleeve?(.136-.041*Math.pow(u,1.45)+.004*Math.sin(u*17)*Math.sin(Math.PI*u)):(.116-.049*Math.pow(u,1.65)+.004*Math.sin(Math.PI*u));
+   for(let j=0;j<M;j++){const th=j/M*Math.PI*2,relief=spec.powerLimbs?1+.055*Math.cos(2*th)*Math.sin(Math.PI*u)**2:1;q.copy(center).addScaledVector(normal,r*relief*.94*Math.cos(th)).addScaledVector(bin,r*relief*Math.sin(th));p.setXYZ(i*M+j,q.x,q.y,q.z)}
   }
   p.needsUpdate=true;g.computeVertexNormals();g.computeBoundingBox();g.computeBoundingSphere();
  }
@@ -181,7 +187,7 @@ function torsoModel(torso,spec,legs){
   for(const s of [-1,1]){const c=oval(torso,0x568827,s*.094,.828,.176,.104,.037,.027,'Polo collar');c.rotation.z=-s*.52}
   tube(torso,0x568827,[[0,.84,.181],[0,.75,.238],[0,.67,.252]],.013,'Polo placket')
  }else if(!['school','formal','historical'].includes(spec.collar)){lathe(torso,spec.catEars?0x101b1c:0x1269a4,[[.875,.139],[.895,.151],[.925,.131]],.85,'Round collar')}
- if(spec.skirt){return fashionSkirt(torso,spec,legs)}else{lathe(torso,spec.bottom,[[-.18,.31],[-.12,.336],[.025,.338],[.068,.326]],.73,'Shorts waistband')}
+ if(spec.skirt){return fashionSkirt(torso,spec,legs)}else{lathe(torso,spec.bottom,spec.powerLimbs?[[-.23,.44],[-.12,.46],[.025,.405],[.068,.35]]:[[-.18,.31],[-.12,.336],[.025,.338],[.068,.326]],.73,'Shorts waistband')}
 }
 
 // Original reference-inspired accessories, kept in the common body/head coordinate system.
@@ -361,12 +367,13 @@ function sheepModel(rig){
 // Single swept leg surface from inside the hip to the shoe. A rounded knee
 // replaces separate disconnected cylinders and joint spheres.
 function continuousLeg(root,body,l,spec){
- const N=52,M=28,g=new T.BufferGeometry(),p=new T.BufferAttribute(new Float32Array((N+1)*M*3),3),colors=new Float32Array((N+1)*M*3),indices=[];
+ const N=spec.powerLimbs?68:52,M=spec.powerLimbs?40:28,g=new T.BufferGeometry(),p=new T.BufferAttribute(new Float32Array((N+1)*M*3),3),colors=new Float32Array((N+1)*M*3),indices=[];
  p.setUsage(T.DynamicDrawUsage);g.setAttribute('position',p);g.setAttribute('color',new T.BufferAttribute(colors,3));
  const hem=spec.skirt?.34:spec.style==='bob'?.87:.62;
  const sockStart=spec.school?.27:spec.formal?.04:spec.muscular?.76:.71;
  const c=new T.Color(),shade=new T.Color();
  function radius(u){
+  if(spec.powerLimbs)return smoothRadius([[0,.203],[.12,.278],[.24,.296],[.35,.268],[.48,.195],[.55,.180],[.66,.249],[.74,.263],[.85,.190],[1,.122]],u);
   const keys=spec.longPants?[[0,.164],[.13,.185],[.43,.158],[.52,.15],[.69,.144],[.86,.124],[1,.112]]:[[0,.154],[.12,.182],[Math.max(.15,hem*.5-.025),.168],[Math.max(.17,hem*.5+.018),.133],[.48,.124],[.55,.119],[.70,.125],[.88,.098],[1,.090]];
   keys.sort((a,b)=>a[0]-b[0]);let j=1;while(j<keys.length-1&&u>keys[j][0])j++;const a=keys[j-1],b=keys[j],t=T.MathUtils.clamp((u-a[0])/Math.max(.0001,b[0]-a[0]),0,1);return T.MathUtils.lerp(a[1],b[1],t*t*(3-2*t));
  }
@@ -379,7 +386,7 @@ function continuousLeg(root,body,l,spec){
  const normal=V(0,0,1),bin=V(1,0,0),last=V(0,1,0),q=V(0,0,0),rot=new T.Quaternion();
  function update(){
   const H=l.thigh.position,K=l.calf.position,A=l.shoe.position,d=K.clone().sub(H),e=A.clone().sub(K);if(d.lengthSq()<1e-8||e.lengthSq()<1e-8)return;
-  const start=H.clone().lerp(V(l.s*.10,.06,0).applyQuaternion(body.quaternion).add(body.position),.8),end=A.clone().addScaledVector(e.clone().normalize(),.025);
+  const start=H.clone().lerp(V(l.s*(spec.powerLimbs?.20:.10),.06,0).applyQuaternion(body.quaternion).add(body.position),.8),end=A.clone().addScaledVector(e.clone().normalize(),.025);
   const before=K.clone().addScaledVector(d,-.13),after=K.clone().addScaledVector(e,.13);
   const bend=new T.QuadraticBezierCurve3(before,K,after);
   function center(u){if(u<.435)return start.clone().lerp(before,u/.435);if(u>.565)return after.clone().lerp(end,(u-.565)/.435);return bend.getPoint((u-.435)/.13);}
@@ -388,7 +395,7 @@ function continuousLeg(root,body,l,spec){
    if(!i){normal.set(0,0,1).addScaledVector(tangent,-tangent.z);if(normal.lengthSq()<.01)normal.set(1,0,0).addScaledVector(tangent,-tangent.x);normal.normalize();}
    else{rot.setFromUnitVectors(last,tangent);normal.applyQuaternion(rot).addScaledVector(tangent,-normal.dot(tangent)).normalize();}
    last.copy(tangent);bin.crossVectors(tangent,normal).normalize();const r=radius(u);
-   for(let j=0;j<M;j++){const theta=j/M*Math.PI*2;q.copy(mid).addScaledVector(normal,r*.94*Math.cos(theta)).addScaledVector(bin,r*Math.sin(theta));p.setXYZ(i*M+j,q.x,q.y,q.z);}
+   for(let j=0;j<M;j++){const theta=j/M*Math.PI*2,relief=spec.powerLimbs?1+.045*Math.cos(2*theta)*Math.sin(Math.PI*u)**2:1;q.copy(mid).addScaledVector(normal,r*relief*.94*Math.cos(theta)).addScaledVector(bin,r*relief*Math.sin(theta));p.setXYZ(i*M+j,q.x,q.y,q.z);}
   }
   p.needsUpdate=true;g.computeVertexNormals();g.computeBoundingBox();g.computeBoundingSphere();
  }
@@ -412,6 +419,7 @@ export function applyPedestrian(rig,id){
   oval(a.hand,handColor,0,.055,0,.078,.104,.048,'Palm');
   for(let i=0;i<4;i++){const x=(i-1.5)*.034,tip=oval(a.hand,handColor,x,.141+.014*(1-Math.abs(i-1.5)/1.5),.006,.018,.053,.024,'Finger');tip.rotation.z=(i-1.5)*-.11;}
   oval(a.hand,handColor,-a.s*.069,.064,.017,.026,.047,.028,'Thumb').rotation.z=a.s*.44;
+  if(spec.powerLimbs)for(const o of a.hand.children){o.position.multiplyScalar(1.50);o.scale.multiplyScalar(1.50);}
  }
  for(const l of legs){
   if(spec.longPants){
@@ -432,7 +440,7 @@ export function applyPedestrian(rig,id){
   oval(l.shoe,0xf3eee5,0,-.057,.10,.146,.042,.248,'Two-tone sneaker sole');
   for(let k=0;k<3;k++){const zz=.07+k*.044;const yy=.122-k*.014;tube(l.shoe,0xf5f0e9,[[-.066,yy-.006,zz],[0,yy+.009,zz],[.066,yy-.006,zz]],.005,'Shoe lace')}
  }
- const legMeshes=legs.map(l=>{l.thigh.clear();l.calf.clear();return continuousLeg(root,body,l,spec)});
+ const legMeshes=legs.map(l=>{l.thigh.clear();l.calf.clear();if(spec.powerLimbs)for(const o of l.shoe.children){o.position.x*=1.35;o.position.z*=1.25;o.scale.x*=1.35;o.scale.z*=1.25;}return continuousLeg(root,body,l,spec)});
  const oldDispose=root.userData.orchidDispose;
  root.userData.orchidDispose=()=>{clothing.dispose();for(const x of [...skinMeshes,...legMeshes])x.dispose();skirt?.dispose();oldDispose?.()};
  let lastPose='';
