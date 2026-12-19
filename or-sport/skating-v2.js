@@ -1,7 +1,7 @@
 // OR-SPORT / original short-track arcade simulation. No third-party game code copied.
 import * as T from 'three';
-import {getSelected,opponents} from './character-registry.js?v=pedestrian-1';
-import {createDanceAvatar} from '../ball/dance-avatars.js?v=pedestrian-2';
+import {getSelected,opponents} from './character-registry.js?v=pedestrian-3';
+import {createDanceAvatar} from '../ball/dance-avatars.js?v=pedestrian-3';
 const $=id=>document.getElementById(id), clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), mod=(v,n)=>(v%n+n)%n;
 const R=8.25,LAP=111.12,L=(LAP-2*Math.PI*R)/2,DIST=500,OFFSET=mod(-DIST,LAP),STEP=1/120;
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z);

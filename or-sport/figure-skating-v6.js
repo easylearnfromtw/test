@@ -1,7 +1,7 @@
 // OR-SPORT Figure skating V7 / trace the dashed target route.
 import * as T from 'three';
-import {getSelected} from './character-registry.js?v=pedestrian-1';
-import {createDanceAvatar} from '../ball/dance-avatars.js?v=pedestrian-2';
+import {getSelected} from './character-registry.js?v=pedestrian-3';
+import {createDanceAvatar} from '../ball/dance-avatars.js?v=pedestrian-3';
 import {previewEnabled,previewRender,previewError} from './scene-preview-v11.js?v=12';
 const $=id=>document.getElementById(id),V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),TAU=Math.PI*2,DT=1/120,DURATION=90;
 const world=$('world'),controls=$('controls'),meter=$('meter'),prompt=$('prompt');

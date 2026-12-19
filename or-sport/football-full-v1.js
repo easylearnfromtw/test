@@ -1,6 +1,6 @@
 import * as T from 'three';
-import {getSelected,roster,opponents} from './character-registry.js?v=pedestrian-1';
-import {createDanceAvatar} from '../ball/dance-avatars.js?v=pedestrian-2';
+import {getSelected,roster,opponents} from './character-registry.js?v=pedestrian-3';
+import {createDanceAvatar} from '../ball/dance-avatars.js?v=pedestrian-3';
 import {previewEnabled,previewRender,previewError} from './scene-preview-v11.js?v=11';
 const $=id=>document.getElementById(id),clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
 const L=52.5,W=34,G=3.66,R=.32,HALF=150,teams=[0x1678d9,0xd83d44],scene=new T.Scene(),camera=new T.PerspectiveCamera(50,1,.1,350);
