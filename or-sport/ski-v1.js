@@ -1,6 +1,6 @@
 import * as T from 'three';
-import {getSelected} from './character-registry.js?v=pedestrian-3';
-import {createDanceFighter} from './kendo-dance-fighters.js?v=pedestrian-3';
+import {getSelected} from './character-registry.js?v=pedestrian-4';
+import {createDanceFighter} from './kendo-dance-fighters.js?v=pedestrian-4';
 const $=id=>document.getElementById(id),params=new URLSearchParams(location.search),preview=params.has('preview'),token=params.get('previewToken'),L=800,clamp=(x,a,b)=>Math.max(a,Math.min(b,x));if(preview)document.body.classList.add('preview');
 let seed=867;const rand=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};
 const scene=new T.Scene();scene.background=new T.Color(0xb7d8eb);scene.fog=new T.FogExp2(0xc4dfec,.0021);const camera=new T.PerspectiveCamera(62,1,.1,1900);let renderer;try{renderer=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance'});}catch(e){if(preview)parent.postMessage({type:'or-sport-preview-error',token},location.origin);throw e}renderer.setPixelRatio(Math.min(devicePixelRatio,1.65));renderer.setSize(innerWidth,innerHeight);renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.23;document.body.prepend(renderer.domElement);scene.add(new T.HemisphereLight(0xeaf8ff,0x8699ad,2.5));const sun=new T.DirectionalLight(0xfff5df,2.4);sun.position.set(-90,180,55);scene.add(sun);

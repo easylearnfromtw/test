@@ -1,5 +1,5 @@
-import {opponents,getSelected,portrait,roster} from './character-registry.js?v=pedestrian-3';
-import {createDanceAvatar} from '../ball/dance-avatars.js?v=pedestrian-3';
+import {opponents,getSelected,portrait,roster} from './character-registry.js?v=pedestrian-4';
+import {createDanceAvatar} from '../ball/dance-avatars.js?v=pedestrian-4';
 import * as T from 'three';
 import {createGunViewmodel} from './hunting-gun-viewmodel-v3.js?v=3';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';

@@ -1,5 +1,5 @@
-import {getSelected,opponents} from './character-registry.js?v=pedestrian-3';
-import {createDanceAvatar} from '../ball/dance-avatars.js?v=pedestrian-3';
+import {getSelected,opponents} from './character-registry.js?v=pedestrian-4';
+import {createDanceAvatar} from '../ball/dance-avatars.js?v=pedestrian-4';
 import {previewEnabled,previewRender,previewError} from './scene-preview-v11.js?v=11';
 import * as T from 'three';
 import {buildVolleyballTennisVenue} from './tennis-volley-venue-v1.js?v=2';
