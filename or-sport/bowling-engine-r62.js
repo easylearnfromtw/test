@@ -544,7 +544,8 @@ function bowling(){
   let seed=(Math.imul(frame+11,2654435761)^challengeRunSeed)>>>0;
   function rand(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;}
   const level=Math.max(1,Math.min(10,frame));
-  const layouts=[[],[gateA],[gateA,glass],[gateA,glass,gateB],[gateA,glass,gateB,gateC],[gateA,glass,gateB,rotor],[gateA,gateB,rotor,columns,glass],[gateA,gateB,rotor,columns,glass,pendulum],[gateA,gateB,rotor,columns,pendulum,doors],[gateA,gateB,gateC,rotor,columns,pendulum,doors]];
+  // Levels 6–10: remove only the marked glass panels, column bank and level-9 rear doors / second LED barrier.
+   const layouts=[[],[gateA],[gateA,glass],[gateA,glass,gateB],[gateA,glass,gateB,gateC],[gateA,gateB,rotor],[gateA,gateB,rotor],[gateA,gateB,rotor,pendulum],[gateA,rotor,pendulum],[gateA,gateB,gateC,rotor,pendulum,doors]];
   const chosen=new Set(layouts[level-1]),side=(frame+(challengeRunSeed&1))%2===0?-1:1;
   obstacleCount=chosen.size;
   for(const q of obstacleList){
