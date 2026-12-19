@@ -66,7 +66,7 @@ function ground(group,color,ridge,basement=false){
     for(let i=0;i<g.index.count;i+=3){
       const a=g.index.getX(i),b=g.index.getX(i+1),c=g.index.getX(i+2);
       const x=(pos.getX(a)+pos.getX(b)+pos.getX(c))/3,z=(pos.getZ(a)+pos.getZ(b)+pos.getZ(c))/3;
-      if(abs(x)>16||z< -9||z>24)faces.push(a,b,c);
+      if(abs(x)>16||z< -9||z>26)faces.push(a,b,c);
     }
     g.setIndex(faces);
   }
@@ -91,22 +91,31 @@ function grove(group,points,colors){
   trunk.castShadow=leaf.castShadow=true;trunk.receiveShadow=leaf.receiveShadow=true;
   group.add(trunk,leaf);
 }
-function tileStrip(group,lane,material,half,endPad=true){
+// Never lay a second full-width strip under the playing surface. At the
+// height of the overhead camera the shared depth buffer cannot resolve it.
+function tileStrip(group,lane,material,left,right,endPad){
   const pos=[],uv=[],idx=[];
-  const t=lane.length,n=Math.ceil(t*5),base=endPad?-2.3:0,span=endPad?t+5.9:t;
-  for(let i=0;i<=n;i++){
-    const s=base+span*i/n;
-    for(const side of [-1,1]){
-      const q=lane.at(s,side*half),id=pos.length/3;
-      pos.push(q.x,q.y+.017,q.z);uv.push(s*.39,side*half*.4);
-      if(i&&side===1)idx.push(id-3,id-1,id-2,id-2,id-1,id);
+  const cuts=[0,lane.length];
+  for(const [x,,z] of lane.stage.path.slice(1,-1))cuts.push(lane.surface(x,z).s);
+  if(endPad)cuts.push(-2.3,lane.length+3.6);
+  cuts.sort((a,b)=>a-b);
+  const steps=[cuts[0]];
+  for(let i=1;i<cuts.length;i++){
+    const a=cuts[i-1],b=cuts[i],n=Math.ceil((b-a)*5);
+    for(let j=1;j<=n;j++)steps.push(a+(b-a)*j/n);
+  }
+  for(const s of steps){
+    for(const lateral of [left,right]){
+      const q=lane.at(s,lateral),id=pos.length/3;
+      pos.push(q.x,q.y+.029,q.z);uv.push(s*.39,lateral*.4);
+      if(id>=3&&lateral===right)idx.push(id-3,id-1,id-2,id-2,id-1,id);
     }
   }
   const g=new T.BufferGeometry();
   g.setAttribute('position',new T.Float32BufferAttribute(pos,3));
   g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));
   g.setIndex(idx);g.computeVertexNormals();
-  const m=new T.Mesh(g,material);m.receiveShadow=true;m.castShadow=false;group.add(m);
+  const m=new T.Mesh(g,material);m.receiveShadow=true;group.add(m);
 }
 function decorRome(group){
   ground(group,0xc7ad88);const {box,commit}=blocks(group),material=texturedStone(0xdbc19c);
@@ -150,8 +159,9 @@ function decorArc(group){
       for(let k=0;k<5;k++)box(side*5.02+(k-2)*.34,4.64,face*4.64,.13,.94,.19,0xb8a188,0,.3);
     }
   }
-  for(const [y,w,h,d,c] of [[15.2,13.6,1.1,8.9,0xc8b28f],[16.23,13.09,1.63,8.35,0xddccb0],[17.31,13.78,.51,9.05,0xf3dcc0]])
-    box(0,y,0,w,h,d,c);
+  // Step the cornice back under both diagonal ramps.
+  for(const [y,w,h,d,c,z] of [[15.2,13.6,1.1,8.9,0xc8b28f,0],[16.23,13.09,1.63,7.25,0xddccb0,.65],[17.31,13.78,.51,6.3,0xf3dcc0,1.35]])
+    box(0,y,z,w,h,d,c);
   for(let k=0;k<12;k++){
     const a=k*tau/12+.065;
     box(79*sin(a),-.08,-79*cos(a),8.2,.16,141,0x555560,-a);
@@ -190,22 +200,27 @@ function decorWall(group,lanes){
     for(let d=0;d<l.length;d+=1.68){
       const q=l.at(d),{x,y,z}=q,w=l.stage.width;
       const yaw=Math.atan2(q.ux,q.uz);
-      box(x,y-.54,z,2*w+.85,1.02,1.69,0x948475,yaw);
+      box(x,y-.7,z,2*w+.85,1.02,1.69,0x948475,yaw);
       for(const side of [-1,1]){
         const u=l.at(d,side*(w+.24));
         box(u.x,u.y+.28,u.z,.49,.86,1.69,stoneColor(),yaw);
         if(Math.floor(d/1.68)%2===0)box(u.x,u.y+.96,u.z,.63,.56,.93,0xb1a38d,yaw);
       }
     }
-    const d=i===0?-8:l.length+4;
+    const d=i===0?-11:l.length+5;
     if(i===1||i===3)continue;
     const q=l.at(d);
     const h=5.3+i*.33;
     for(const side of [-1,1])box(q.x+side*3.31,q.y+h*.28,q.z,2.28,h,7,0xa69886);
-    box(q.x,q.y+h*.81,q.z,8.9,3.9,6.7,0xa39887);
-    for(const side of [-1,1])arch(q.x,q.y-.1,q.z+side*3.22,3.55,4.18,.69,1, walls,0,group);
-    box(q.x,q.y+h*1.12,q.z,9.34,.5,7.48,0xb7a88f);
-    for(let j=-3;j<=3;j++)for(const s of [-1,1])box(q.x+j*1.31,q.y+h*1.18,q.z+s*3.74,.72,.74,.52,stoneColor());
+    // Open the crossbeam over the active drill, keeping its side towers.
+    const gate=new T.Group(),lintel=blocks(gate);
+    group.add(gate);
+    if(i===2)group.userData.gate=gate;
+    lintel.box(q.x,q.y+h*.81,q.z,8.9,3.9,6.7,0xa39887);
+    for(const side of [-1,1])arch(q.x,q.y-.1,q.z+side*3.22,3.55,4.18,.69,1, walls,0,gate);
+    lintel.box(q.x,q.y+h*1.12,q.z,9.34,.5,7.48,0xb7a88f);
+    for(let j=-3;j<=3;j++)for(const s of [-1,1])lintel.box(q.x+j*1.31,q.y+h*1.18,q.z+s*3.74,.72,.74,.52,stoneColor());
+    lintel.commit();
   }
   // Distant sections wind up surrounding ridges beyond the five drills.
   for(let t=0;t<155;t+=2.1){
@@ -222,7 +237,7 @@ function decorWall(group,lanes){
   grove(group,points,[0x394b33,0x725c37,0x55713e,0x8a713f,0x4a533d]);
   commit();
 }
-function imperialHall(box,x,z,w,d,y){
+function imperialHall(box,x,z,w,d,y,roofScale=1){
   box(x,y/2-.35,z,w,y+.7,d,brick);
   box(x,y-.32,z,w+.35,1.05,d+.49,0x315e58);
   box(x,.32,z,w+1.5,1.32,d+2.2,0xc2b099);
@@ -231,15 +246,15 @@ function imperialHall(box,x,z,w,d,y){
     box(x+a+.8,y*.42,z+d*.5+.04,1.91,3.7,.14,0x4b4134);
   }
   for(let tier=0;tier<2;tier++){
-    const a=w+3-9*tier,b=d+4-5*tier,base=y+tier*2.9;
+    const a=w+3-9*tier,b=d+4-5*tier,base=y+tier*2.9*roofScale;
     for(let k=0;k<15;k++){
-      const t=k/15,level=base+t*2.82;
+      const t=k/15,level=base+t*2.82*roofScale;
       box(x,level,z,a-7*t,.19,b-(b-1.1)*t**.82,k%4?gold:0xd5a442);
     }
     for(const s of [-1,1]){
       for(let k=0;k<7;k++){
         const r=k/7;
-        box(x+(a*.46+r*1.32)*s,base+2.55+r*r*1.54,z,.28,.37,.55,0xdab052);
+        box(x+(a*.46+r*1.32)*s,base+(2.55+r*r*1.54)*roofScale,z,.28,.37,.55,0xdab052);
       }
       box(x,base+.15,z+s*(b/2),a+.23,.37,.38,0x906126);
     }
@@ -247,8 +262,8 @@ function imperialHall(box,x,z,w,d,y){
 }
 function decorPalace(group){
   ground(group,0xc5b6a1);const {box,commit}=blocks(group);
-  imperialHall(box,0,0,35,17,4.8);
-  imperialHall(box,0,-34,29,12,3.8);
+  imperialHall(box,0,0,35,17,4.8,.65);
+  imperialHall(box,0,-34,29,12,3.8,.74);
   imperialHall(box,0,-62,35,17,4.3);
   for(let i=0;i<8;i++)for(const side of [-1,1])
     imperialHall(box,side*(31+i%2*8),29-i*15,17,10,4.15);
@@ -301,11 +316,29 @@ function decorLouvre(group){
     }
   }
   const instance=new T.InstancedMesh(rail,frame,bars.length),d=new T.Object3D();
-  bars.forEach(([a,b],i)=>{
+  const frames=bars.map(([a,b])=>{
     const direction=b.clone().sub(a);
     d.position.copy(a).lerp(b,.5);d.quaternion.setFromUnitVectors(three,direction.clone().normalize());
-    d.scale.set(1,direction.length(),1);d.updateMatrix();instance.setMatrixAt(i,d.matrix);
+    d.scale.set(1,direction.length(),1);d.updateMatrix();
+    return {mid:d.position.clone(),matrix:d.matrix.clone()};
   });
+  // Leave a skylight over the current ramp. Repack this single instance
+  // buffer only when changing levels or entering/leaving the scenic tour.
+  group.userData.skylight=lane=>{
+    let count=0;
+    for(const {mid,matrix} of frames){
+      if(lane){
+        const q=lane.surface(mid.x,mid.z);
+        if(q.dist<lane.stage.width+1.25&&mid.y>q.y-.9)continue;
+      }
+      instance.setMatrixAt(count++,matrix);
+    }
+    instance.count=count;
+    instance.instanceMatrix.needsUpdate=true;
+    instance.computeBoundingSphere();
+    glass.opacity=lane?.09:.24;
+  };
+  group.userData.skylight(null);
   group.add(instance);
   box(0,-3.19,9,34,.47,37,0xc7aea0);
   for(const side of [-1,1]){
@@ -373,14 +406,13 @@ export function trainingLane(venue,lane,inactive=false){
   const slab=venue==='wall'?0xa5a28e:venue==='palace'?0xad7842:venue==='louvre'?0xa1b8b4:0xaca88d;
   const texture=texturedStone(slab);
   texture.side=T.DoubleSide;
-  const axis=lane.segments;
-  const palette=axis?.[0]?.ux<-.2?0xbd3d53:axis?.[0]?.ux>.2?0xdec34e:0x78bdbc;
+  const palette=lane.start.ux<-.2?0xbd3d53:lane.start.ux>.2?0xdec34e:0x78bdbc;
   const border=M(venue==='louvre'?0x8baab0:venue==='arc'?palette:0xd8c79a,{side:T.DoubleSide});
-  tileStrip(group,lane,border,lane.stage.width+(venue==='arc'?.27:.15),!inactive);
-  if(inactive)group.position.y=-.047;
-  // The inlay shares the playable mesh. Lift it by only a few millimetres.
-  const playing=new T.Group();tileStrip(playing,lane,texture,lane.stage.width,!inactive);
-  playing.position.y=.012;group.add(playing);
+  const w=lane.stage.width,outer=w+(venue==='arc'?.27:.15);
+  tileStrip(group,lane,border,-outer,-w,!inactive);
+  tileStrip(group,lane,border,w,outer,!inactive);
+  tileStrip(group,lane,texture,-w,w,!inactive);
+  if(inactive)group.position.y=-.13;
   const edge=blocks(group);
   const sample=Math.ceil(lane.length/.62);
   for(let i=0;i<sample;i++){
@@ -394,14 +426,26 @@ export function trainingLane(venue,lane,inactive=false){
   edge.commit();
   if(inactive)return group;
   const radius=lane.stage.radius;
-  const ring=new T.Mesh(new T.RingGeometry(radius-.085,radius,72),
-    new T.MeshBasicMaterial({color:0xe9f39d,side:T.DoubleSide}));
-  ring.rotation.x=-PI/2;ring.position.set(lane.goal.x,lane.goal.y+.12,lane.goal.z);
-  group.add(ring);
-  const marker=new T.Mesh(new T.CylinderGeometry(.06,.074,1.28,8),M(0xe7d383));
-  marker.position.set(lane.goal.x+radius+.34,lane.goal.y+.65,lane.goal.z);group.add(marker);
-  const fin=new T.Mesh(new T.BoxGeometry(.37,.234,.038),M(0x955238));
-  fin.position.set(marker.position.x+.15,marker.position.y+.482,marker.position.z);group.add(fin);
+  // Conform the paint to the bank and to the change of grade at the goal.
+  // Each half of the fan lies entirely on one side of that break.
+  function paint(inner,outer,color){
+    const g=new T.RingGeometry(inner,outer,72);
+    const pos=g.attributes.position;
+    for(let i=0;i<pos.count;i++){
+      const p=lane.at(lane.length+pos.getY(i),pos.getX(i));
+      pos.setXYZ(i,p.x,p.y+.054,p.z);
+    }
+    group.add(new T.Mesh(g,new T.MeshBasicMaterial({color,side:T.DoubleSide,toneMapped:false})));
+  }
+  paint(0,radius*.79,0x176558);
+  paint(radius*.79,radius*.94,0xfff193);
+  paint(radius*.94,radius,0x113938);
+  const post=lane.at(lane.length,-radius-.28),yaw=Math.atan2(-post.ux,-post.uz);
+  const marker=new T.Mesh(new T.CylinderGeometry(.046,.057,1.5,8),M(0xf6edcb));
+  marker.position.set(post.x,post.y+.75,post.z);group.add(marker);
+  const fin=new T.Mesh(new T.BoxGeometry(.53,.31,.045),M(0xe74228));
+  fin.position.set(post.x+.26*cos(yaw),post.y+1.34,post.z-.26*sin(yaw));
+  fin.rotation.y=yaw;group.add(fin);
   return group;
 }
 
@@ -411,18 +455,42 @@ export function createPuttingScene(scene,stage,course){
   const backdrop=trainingBackdrop(course.id,lanes);
   const sky=trainingSky();
   scene.add(sky);stage.add(backdrop);
+  // The actual ball can project to just two pixels on the long Paris
+  // ramps. In overhead view, add a screen-facing locator at its centre.
+  const locator=new T.Group();
+  for(const [radius,color] of [[1,0x163a41],[.7,0xffffff]]){
+    const dot=new T.Mesh(new T.CircleGeometry(radius,32),
+      new T.MeshBasicMaterial({color,depthTest:false,depthWrite:false,toneMapped:false,transparent:true}));
+    dot.renderOrder=radius===1?8:9;
+    locator.add(dot);
+  }
+  locator.visible=false;stage.add(locator);
   const active=lanes.map(lane=>trainingLane(course.id,lane));
   const supports=['louvre','wall','arc'].includes(course.id)?
     lanes.map(lane=>trainingLane(course.id,lane,true)):[];
   stage.add(...supports,...active);
-  function select(index){
+  let selected=-1,touring=false;
+  function select(index,survey=touring){
+    if(selected===index&&touring===survey)return;
+    selected=index;touring=survey;
     active.forEach((mesh,i)=>{mesh.visible=i===index});
-    supports.forEach((mesh,i)=>{mesh.visible=i!==index});
+    supports.forEach((mesh,i)=>{mesh.visible=i!==index&&(survey||course.id==='wall')});
+    if(backdrop.userData.gate)backdrop.userData.gate.visible=survey||index!==3;
+    backdrop.userData.skylight?.(survey?null:lanes[index]);
   }
   select(0);
   return {
     select,
-    update(camera){sky.position.copy(camera.position)},
+    update(camera,survey,overheadBall){
+      select(selected,survey);
+      locator.visible=!!overheadBall;
+      if(overheadBall){
+        locator.position.copy(overheadBall);
+        locator.quaternion.copy(camera.quaternion);
+        locator.scale.setScalar(camera.position.distanceTo(overheadBall)*.0057);
+      }
+      sky.position.copy(camera.position);
+    },
     dispose(){stage.traverse(o=>{if(o.isInstancedMesh)o.dispose()})}
   };
 }

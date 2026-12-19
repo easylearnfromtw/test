@@ -368,7 +368,7 @@ html:has(#game:not([hidden])),body:has(#game:not([hidden])){overflow:hidden;over
 #game #pasture{position:absolute;z-index:5;left:calc(env(safe-area-inset-left,0px) + 12px);bottom:calc(env(safe-area-inset-bottom,0px) + 72px);min-height:36px}
 #game.in-flight #pasture{display:none!important}
 
-/* The putting courses use the same cards, camera and controls as the tour. */
+/* The putting courses use the same cards and controls as the tour. */
 #training{margin:26px 0 18px;scroll-margin-top:12px}
 #trainingTitle{margin:0 0 12px;font-size:clamp(21px,3.2vw,30px);letter-spacing:-.025em}
 #lobby #trainingCourses{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:13px}
@@ -389,7 +389,8 @@ html:has(#game:not([hidden])),body:has(#game:not([hidden])){overflow:hidden;over
 #game.putting-training #clubImageToggle .clubChevron{display:none}
 #game.putting-training #world #arcControl{
   inset:auto clamp(61px,19vw,135px) calc(env(safe-area-inset-bottom,0px) + 65px) auto;
-  width:clamp(48px,10vw,82px);height:auto;
+  width:clamp(62px,10vw,82px);height:auto;
+  border-radius:16px;background:#10272ea6;backdrop-filter:blur(7px);
 }
 #game.putting-training #world #arcMeter{height:auto;width:100%}
 @media(max-width:680px){
@@ -397,3 +398,26 @@ html:has(#game:not([hidden])),body:has(#game:not([hidden])){overflow:hidden;over
   #lobby #trainingCourses .course{grid-column:span 1}
   #lobby #trainingCourses .course:first-child{grid-column:span 2}
 }
+#game #puttingView:not([hidden]){
+  position:absolute;z-index:5;display:flex;align-items:center;justify-content:center;gap:5px;
+  bottom:calc(env(safe-area-inset-bottom,0px) + 25px);
+  left:calc(env(safe-area-inset-left,0px) + 244px);
+  height:38px;padding:0 10px;font-size:12px;border-radius:14px;
+  color:#f6faf5;background:#10272ed9;border:1px solid #f3fff34a;
+  backdrop-filter:blur(12px);box-shadow:0 2px 12px #10242d26
+}
+#puttingView svg{color:#d8efae}
+#puttingView:focus-visible{outline:2px solid #d8efae;outline-offset:2px}
+#game.in-flight #puttingView,.charging #game #puttingView,#game .surveying #puttingView{display:none!important}
+@media(max-width:415px){
+  #game.putting-training #musicDisc{width:38px;padding:0}
+  #game.putting-training #musicDisc span{display:none}
+  #game #puttingView:not([hidden]){left:calc(env(safe-area-inset-left,0px) + 186px)}
+}
+@media(max-width:345px){
+  #game #puttingView:not([hidden]){padding:0 6px}
+  #game #puttingView svg{display:none}
+}
+#game.putting-training #shotInfo #windCompass{display:none}
+#game.putting-training #shotInfo #condition{display:block;font-size:9px}
+#game.putting-training #shotInfo #aimHud{border-right:1px solid #f3fff34a;padding-right:8px;margin-right:3px}

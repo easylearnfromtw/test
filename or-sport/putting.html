@@ -8,7 +8,7 @@
 const params=new URLSearchParams(location.search);
 const url=new URL('./golf.html',location.href);
 const venue=params.get('venue');
-url.searchParams.set('v','197');
+url.searchParams.set('v','198');
 if(['rome','arc','wall','palace','louvre'].includes(venue)){
   url.searchParams.set('training',venue);
   if(params.has('hole'))url.searchParams.set('hole',params.get('hole'));
@@ -16,5 +16,5 @@ if(['rome','arc','wall','palace','louvre'].includes(venue)){
 location.replace(url.href);
 </script>
 </head>
-<body><p><a href="./golf.html?v=197#training">開啟高爾夫大廳的推桿訓練</a></p></body>
+<body><p><a href="./golf.html?v=198#training">開啟高爾夫大廳的推桿訓練</a></p></body>
 </html>

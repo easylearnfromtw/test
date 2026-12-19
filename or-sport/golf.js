@@ -4,12 +4,20 @@ import {mountAtlas} from './engine/tokyo-atlas.js?v=191';
 import {loadRegion,makeRegionalTerrain} from './engine/regional-terrain.js?v=197';
 import {PUTTING_COURSES,puttingHeading,puttingOut,startPuttingShot,stepPuttingShot} from './engine/putting-course.js?v=192';
 import {PUTT_DT} from './engine/putting-physics.js?v=192';
-import {createPuttingScene} from './engine/putting-scene.js?v=192';
+import {createPuttingScene} from './engine/putting-scene.js?v=198';
+import {createPuttingCamera} from './engine/putting-camera.js?v=198';
 import {findRelief} from './engine/relief.js?v=191';
 import {createShotCamera,terrainViewLimit} from './engine/golf-camera.js?v=196';
 import {createTokyo,drawTokyo} from './engine/tokyo-scene.js?v=197';
 let tokyoScene=null,puttingScene=null,trainingRetry=false,singleHole=null;
 const shotCamera=createShotCamera(),cameraAnchor=new T.Vector3();
+const puttingCamera=createPuttingCamera();
+const puttingViews={line:'球後',overhead:'俯瞰',low:'低角'};
+let puttingView='line';
+try{
+  const mode=localStorage.getItem('orGolfPuttingView');
+  if(Object.hasOwn(puttingViews,mode))puttingView=mode;
+}catch{}
 const GSI_URL='https://maps.gsi.go.jp/development/vt.html';
 import {syncArenaAds} from './arena-ads-v13.js?v=164';
 import {previewEnabled,previewRender,previewError} from './scene-preview-v11.js?v=11';
@@ -52,9 +60,9 @@ const COURSES=venues.map(c=>['central','alps'].includes(c.id)?mountainCourse(c):
 const tourHoles=COURSES.reduce((sum,c)=>sum+c.holes.length,0);
 const trainingHole=()=>course?.training?course.holes[hole]:null;
 function golfURL(c){
-  if(!c)return '?v=197';
+  if(!c)return '?v=198';
   const mode=c.training?'training':'course',id=c.tokyo?'tokyo':c.id;
-  return '?'+mode+'='+id+(singleHole!==null?'&hole='+(singleHole+1):'')+(tour?'&tour=1':'')+'&v=197';
+  return '?'+mode+'='+id+(singleHole!==null?'&hole='+(singleHole+1):'')+(tour?'&tour=1':'')+'&v=198';
 }
 function cameraPose(aspect,charge=0){
   const pose=addressCamera(aspect,charge);
@@ -71,13 +79,6 @@ function cameraPose(aspect,charge=0){
     pose.behind=aspect<.9?7.7:7.1;
     pose.lookHeight=course.id==='ginza'?2.68:2.08;
     pose.fov=aspect<.9?64:60;
-  }
-  if(course?.training){
-    pose.behind=course.id==='wall'?4.4:course.id==='louvre'?4.9:pose.behind;
-    pose.side=aspect<.9?.95:1.65;
-    pose.elevation=course.id==='arc'?5.25:3.65;
-    pose.lookHeight=course.id==='arc'?-1.05:.69;
-    pose.lookAhead=aspect<.9?2.1:3.2;
   }
   if(course?.tower&&hole===0&&ball&&ball.position.y>300){
     pose.elevation=7.5;pose.lookHeight=-2.35;pose.lookAhead=5.7;
@@ -196,7 +197,7 @@ function makeFlag(){flag=new T.Group();stage.add(flag);if(course.training)return
  const floor=mesh(new T.CircleGeometry(CUP_RADIUS,64),new T.MeshBasicMaterial({color:0x101b22}),0,-CUP_DEPTH,0,flag);
  floor.rotation.x=-Math.PI/2;floor.castShadow=false;
 }
-function makeBall(){const tex=document.createElement('canvas');tex.width=tex.height=128;const ctx=tex.getContext('2d');ctx.fillStyle='#c3c3c3';ctx.fillRect(0,0,128,128);for(let y=0;y<128;y+=9)for(let x=0;x<128;x+=9){ctx.fillStyle='#898989';ctx.beginPath();ctx.arc(x+(y%18?4:0),y,2.6,0,7);ctx.fill()}const t=new T.CanvasTexture(tex);ball=mesh(new T.SphereGeometry(radius,32,24),new T.MeshStandardMaterial({color:0xf6f5e9,roughness:.34,bumpMap:t,bumpScale:.004}),0,0,0);const marker=mesh(new T.SphereGeometry(.022,8,6),material(0x29526b),0,0,radius,ball);const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(new Float32Array(161*3),3).setUsage(T.DynamicDrawUsage));g.setDrawRange(0,0);aimLine=new T.Line(g,new T.LineDashedMaterial({color:0xb7e6ff,dashSize:1.1,gapSize:.35,transparent:true,opacity:.94}));scene.add(aimLine);aimLine.frustumCulled=false;ghost=mesh(new T.RingGeometry(.6,.75,40),new T.MeshBasicMaterial({color:0xffefbb,transparent:true,opacity:.7,side:T.DoubleSide}),0,0,0);ghost.rotation.x=-Math.PI/2;ghost.castShadow=false;ghost.visible=false}
+function makeBall(){const tex=document.createElement('canvas');tex.width=tex.height=128;const ctx=tex.getContext('2d');ctx.fillStyle='#c3c3c3';ctx.fillRect(0,0,128,128);for(let y=0;y<128;y+=9)for(let x=0;x<128;x+=9){ctx.fillStyle='#898989';ctx.beginPath();ctx.arc(x+(y%18?4:0),y,2.6,0,7);ctx.fill()}const t=new T.CanvasTexture(tex);ball=mesh(new T.SphereGeometry(radius,32,24),new T.MeshStandardMaterial({color:0xf6f5e9,roughness:.34,bumpMap:t,bumpScale:.004}),0,0,0);const marker=mesh(new T.SphereGeometry(.022,8,6),material(0x29526b),0,0,radius,ball);const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(new Float32Array(161*3),3).setUsage(T.DynamicDrawUsage));g.setDrawRange(0,0);aimLine=new T.Line(g,new T.LineDashedMaterial({color:course.training?0x0a4746:0xb7e6ff,dashSize:1.1,gapSize:.35,transparent:true,opacity:.94}));scene.add(aimLine);aimLine.frustumCulled=false;ghost=mesh(new T.RingGeometry(.6,.75,40),new T.MeshBasicMaterial({color:0xffefbb,transparent:true,opacity:.7,side:T.DoubleSide}),0,0,0);ghost.rotation.x=-Math.PI/2;ghost.castShadow=false;ghost.visible=false}
 function makePrecip(){const n=mobile?160:340,arr=new Float32Array(n*3),rnd=seedRand(908);for(let i=0;i<n;i++){arr[i*3]=(rnd()-.5)*74;arr[i*3+1]=rnd()*35;arr[i*3+2]=60-rnd()*160}const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(arr,3));precip=new T.Points(g,new T.PointsMaterial({color:0xcce5e8,size:.12,transparent:true,opacity:.54,depthWrite:false}));scene.add(precip);precip.visible=false}
 let worldDetail=null,villaResort=null;
 function dispose(){puttingScene?.dispose();puttingScene=null;swallows?.dispose();swallows=null;wildlife?.dispose();wildlife=null;$('pasture').hidden=true;$('pastureDialog').close();migratoryBirds?.dispose();migratoryBirds=null;groundMeter?.dispose();groundMeter=null;groundMeterUnavailable=false;stopHighlights(false);highlightClips=[];closeSurvey();tokyoScene?.dispose();tokyoScene=null;villaResort=null;worldDetail?.dispose();worldDetail=null;golferDetail?.dispose();golferDetail=null;coastRockPlacements=[];shotFX?.dispose();shotFX=null;realism?.dispose();realism=null;impacts?.dispose();impacts=null;treeField=null;clubModels?.dispose();clubModels=null;urbanEnvironment?.dispose();urbanEnvironment=null;natureEnvironment?.dispose();natureEnvironment=null;natureFallback=null;natureTrees=[];oceanEnvironment?.dispose();oceanEnvironment=null;terrainEnvironment?.cancel();terrainEnvironment=null;terrainFallback=[];if(!scene)return;const geos=new Set(),mats=new Set(),textures=new Set();scene.traverse(o=>{if(o.geometry)geos.add(o.geometry);if(o.material)for(const m of Array.isArray(o.material)?o.material:[o.material])mats.add(m)});for(const g of geos)g.dispose();for(const m of mats){for(const v of Object.values(m))if(v?.isTexture)textures.add(v);for(const t of m.userData.adMaps||[])textures.add(t);if(m.userData.glazingDepth)textures.add(m.userData.glazingDepth);m.dispose()}for(const t of textures)t.dispose();scene=null}
@@ -373,6 +374,11 @@ function showLie(kind){
   hint.textContent=name+buried+' · 力量上限 '+limit+'%';
 }
 function shotNotice(text,secs=2){$('notice').textContent=text;noticeUntil=clock+secs}
+function trainingSlope(lane){
+  const rise=lane.goal.y-(ball.position.y-radius);
+  if(Math.abs(rise)<.005)return '與定點同高';
+  return (rise>0?'上坡 ':'下坡 ')+Math.abs(rise).toFixed(2)+' m';
+}
 function updatePuttingHUD(){
   const h=trainingHole(),hud=$('trainingHUD');
   hud.hidden=!h;
@@ -382,7 +388,7 @@ function updatePuttingHUD(){
   if($('trainingProgress').textContent!==progress)$('trainingProgress').textContent=progress;
   $('trainingRadius').textContent='停球圈半徑 '+h.lane.stage.radius.toFixed(2)+' m';
 }
-function updateHUD(){if(!course||!ball||!weather)return;const h=course.holes[hole],w=windAt(),s=playSurface(ball.position.x,ball.position.z,ball.position.y+radius);showLie(s);updatePuttingHUD();$('hole').textContent=(hole+1)+' / '+course.holes.length+(course.training?' · 限 '+h.par+' 桿':' · P'+h.par);$('hole').title=h.name||'';const playedPar=singleHole!==null?0:course.holes.slice(0,hole).reduce((s,h)=>s+h.par,0),playedStrokes=scores.slice(0,hole).reduce((a,b)=>a+b,0);$('broadcastScore').textContent=scoreRelative(playedStrokes,playedPar);$('toPlay').textContent=String(tour?tourHoles-tourTotals(tour).holes-hole:singleHole!==null?1:course.holes.length-hole);$('strokes').textContent=strokes;$('total').textContent=total;$('distance').textContent=Math.hypot(ball.position.x-h.cup[0],ball.position.z-h.cup[1]).toFixed(1)+' m';$('wind').textContent=w.mag.toFixed(1)+' m/s';$('gust').textContent='陣風 '+Math.max(0,w.mag-windBase).toFixed(1)+' m/s';$('condition').textContent=weather.label+' · '+course.temp+'°C · '+(course.regional?Math.round(ball.position.y):course.alt)+'m';$('windArrow').style.transform='rotate('+((w.a-heading)*180/Math.PI)+'deg)';$('lie').textContent=({tee:'開球台',fairway:'球道',green:'果嶺',rough:'長草',deepRough:'深草',jungle:'密林',sand:'沙坑',rock:'岩地',street:'鋪面',deck:course.regional?'橋面':'木棧道',roof:course.regional?'建築平台':'Villa 屋頂',water:'水域'}[s]||s)+' · '+CLUBS[$('club').value].name;$('angle').textContent=Math.round(((heading*180/Math.PI)%360+540)%360-180)+'°';$('shotShape').textContent=Math.abs(curveInput)>.12?(curveInput>0?'FADE':'DRAW'):'STRAIGHT';$('powerLimit').style.width=(1-powerLimit(s,$('club').value))*100+'%';$('speed').textContent=shot&&shot.status==='live'?Math.round(Math.hypot(shot.vx,shot.vy,shot.vz)*3.6)+' km/h':'0 km/h';syncClubPicker()}
+function updateHUD(){if(!course||!ball||!weather)return;const h=course.holes[hole],w=windAt(),s=playSurface(ball.position.x,ball.position.z,ball.position.y+radius);showLie(s);updatePuttingHUD();$('hole').textContent=(hole+1)+' / '+course.holes.length+(course.training?' · 限 '+h.par+' 桿':' · P'+h.par);$('hole').title=h.name||'';const playedPar=singleHole!==null?0:course.holes.slice(0,hole).reduce((s,h)=>s+h.par,0),playedStrokes=scores.slice(0,hole).reduce((a,b)=>a+b,0);$('broadcastScore').textContent=scoreRelative(playedStrokes,playedPar);$('toPlay').textContent=String(tour?tourHoles-tourTotals(tour).holes-hole:singleHole!==null?1:course.holes.length-hole);$('strokes').textContent=strokes;$('total').textContent=total;$('distance').textContent=Math.hypot(ball.position.x-h.cup[0],ball.position.z-h.cup[1]).toFixed(1)+' m';$('wind').textContent=course.training?'距定點 '+$('distance').textContent:w.mag.toFixed(1)+' m/s';$('gust').textContent='陣風 '+Math.max(0,w.mag-windBase).toFixed(1)+' m/s';$('condition').textContent=course.training?trainingSlope(h.lane):weather.label+' · '+course.temp+'°C · '+(course.regional?Math.round(ball.position.y):course.alt)+'m';$('windArrow').style.transform='rotate('+((w.a-heading)*180/Math.PI)+'deg)';$('lie').textContent=({tee:'開球台',fairway:'球道',green:'果嶺',rough:'長草',deepRough:'深草',jungle:'密林',sand:'沙坑',rock:'岩地',street:'鋪面',deck:course.regional?'橋面':'木棧道',roof:course.regional?'建築平台':'Villa 屋頂',water:'水域'}[s]||s)+' · '+CLUBS[$('club').value].name;$('angle').textContent=Math.round(((heading*180/Math.PI)%360+540)%360-180)+'°';$('shotShape').textContent=course.training?'方向':Math.abs(curveInput)>.12?(curveInput>0?'FADE':'DRAW'):'STRAIGHT';$('powerLimit').style.width=(1-powerLimit(s,$('club').value))*100+'%';$('speed').textContent=shot&&shot.status==='live'?Math.round(Math.hypot(shot.vx,shot.vy,shot.vz)*3.6)+' km/h':'0 km/h';syncClubPicker()}
 function autoClub(){
  if(course.training){$('club').value='putter';$('club').disabled=true;previewKey='';return}
  const h=course.holes[hole],d=Math.hypot(ball.position.x-h.cup[0],ball.position.z-h.cup[1]),s=playSurface(ball.position.x,ball.position.z,ball.position.y+radius);$('club').disabled=false;$('club').value=s==='green'&&d<25?'putter':s==='sand'||s==='jungle'||s==='deepRough'||d<40?'wedge':d<80?'iron9':d<120?'iron':d<155?'iron5':d<190?'iron3':d<225?'wood':'driver';previewKey=''}
@@ -400,6 +406,11 @@ function faceCup(){
 }
 function resetAddressView(){
   shotCamera.reset(heading);
+  if(course.training){
+    puttingCamera.reset();
+    updatePuttingView(heading,0);
+    return;
+  }
   const pose=cameraPose(camera.aspect),s=Math.sin(heading),c=Math.cos(heading);
   camera.position.copy(ball.position).add(V(-s*pose.behind+c*pose.side,pose.elevation,c*pose.behind+s*pose.side));
   smoothLook.copy(ball.position).add(V(s*pose.lookAhead,pose.lookHeight,-c*pose.lookAhead));
@@ -473,7 +484,8 @@ function launch(){
   shot=course.training?startPuttingShot(trainingHole().lane,previous,s.heading,s.power,radius):
     startShot(previous,s.heading,s.power,s.club,kind,s.curve);
   shotCamera.begin(s.heading);shot.origin=previous.clone();shot.club=s.club;shot.peak=0;shot.highlightPoints=[previous.clone()];shot.highlightAt=0;
-  if(!course.training){
+  if(course.training)$('trainingFeedback').textContent='';
+  else{
     shot.env=environment(shot.origin,clock-(s.age-SWING_DURATION));
     shot.env.impact=onImpact;
   }
@@ -516,7 +528,8 @@ function resolvePuttingShot(s){
       shotNotice(off?'球離開路線 · 回上一球位':'球未停在圈內 · 剩 '+(h.par-strokes)+' 桿',3);
     }
   }
-  if(s.status==='rest'&&!trainingRetry)shotCamera.settle(heading);
+  if(off)resetAddressView();
+  else if(s.status==='rest'&&!trainingRetry)shotCamera.settle(heading);
   updateHUD();drawCourseMap();
 }
 function restartPuttingStage(){
@@ -632,7 +645,11 @@ function aimPreview(){
   }
   aimLine.geometry.setDrawRange(0,n);p.needsUpdate=true;aimLine.computeLineDistances();aimLine.visible=true;
   const y=s.env?.support?s.env.support(s.x,s.z,s.y+radius):height(s.x,s.z);
-  ghost.position.set(s.x,y+.035,s.z);
+  ghost.position.set(s.x,y+(h?.07:.035),s.z);
+  if(h){
+    const {gx,gz}=h.lane.surface(s.x,s.z);
+    ghost.quaternion.setFromUnitVectors(V(0,0,1),V(-gx,1,-gz).normalize());
+  }
   const diameter=h?.lane.stage.radius??2;
   ghost.scale.setScalar(diameter*.5);
   ghost.material.color.setHex(h&&s.status==='target'?0xdce88d:0xffefbb);
@@ -673,31 +690,66 @@ function keepGolferInFrame(viewportAspect){
  }
 }
 
+function nextPuttingView(){
+  const modes=Object.keys(puttingViews);
+  return modes[(modes.indexOf(puttingView)+1)%modes.length];
+}
+function syncPuttingView(){
+  const button=$('puttingView');
+  button.hidden=!course.training;
+  if(!course.training)return;
+  button.querySelector('span').textContent=puttingViews[puttingView];
+  button.title='目前為'+puttingViews[puttingView]+'視角，切換至'+puttingViews[nextPuttingView()]+'（V）';
+  button.setAttribute('aria-label',button.title);
+}
+function changePuttingView(){
+  if(!course?.training||!canSwing()||gestureState||keyHold!==null||meterMode!=='idle')return;
+  puttingView=nextPuttingView();
+  try{localStorage.setItem('orGolfPuttingView',puttingView)}catch{}
+  syncPuttingView();
+  resetAddressView();
+  positionPullMeter();
+}
+$('puttingView').onclick=changePuttingView;
+
+function updatePuttingView(angle,dt){
+  const pose=puttingCamera.frame(trainingHole().lane,ball.position,angle,camera.aspect,puttingView,dt);
+  camera.position.set(pose.x,pose.y,pose.z);
+  camera.rotation.set(-pose.pitch,-pose.angle,0,'YXZ');
+  camera.fov=pose.fov;
+  camera.updateProjectionMatrix();
+}
 function updateView(dt){
-  const live=!!shot,pose=cameraPose(camera.aspect,charging),p=ball.position;
+  const live=!!shot;
   const {angle,speed,weight,landing}=shotCamera.follow(shot,heading,dt,cameraMode==='cinematic'&&!reduce,
     !!(overview||swing||charging||gestureState),!!between);
+  if(course.training)updatePuttingView(angle,dt);
+  else updateCourseView(dt,live,angle,speed,weight,landing);
+  shotFX?.update(dt,live);$('game').classList.toggle('in-flight',live);positionPullMeter();
+}
+function updateCourseView(dt,live,angle,speed,weight,landing){
+  const pose=cameraPose(camera.aspect,charging),p=ball.position;
   const s=Math.sin(angle),c=Math.cos(angle);
   const targetFov=mix(pose.fov-(reduce?0:pose.zoom),54,weight);
   // Only a confirmed cup capture uses the close view. A ball rolling
   // past the flag continues to use the same chase camera.
   const close=between||shot?.phase==='cup';
-  const chase=Math.min(course.training?10:27,speed*.36+(course.training?5:9));
+  const chase=Math.min(27,speed*.36+9);
   const lead=landing?clamp(speed*.19,.9,4.8):9;
   const lift=landing?5.2:Math.min(10,6+Math.max(0,shot?.vy||0)*.11);
   const follow=close?2.15:mix(pose.behind,chase,weight);
   const side=close?.85:mix(pose.side,2.8,weight),ahead=close?0:mix(pose.lookAhead,lead,weight);
   const elevation=close?1.68:mix(pose.elevation,lift,weight);
-  const focus=close&&!course.training?flag.position:p;
+  const focus=close?flag.position:p;
   cameraTarget.set(focus.x-s*follow+c*side,focus.y+elevation,focus.z+c*follow+s*side);
   look.set(focus.x+s*ahead,focus.y+(close?0:mix(pose.lookHeight,landing?.75:1.1,weight)),focus.z-c*ahead);
   if(overview&&!live&&!swing&&!between){
     const {cup:[x,z]}=course.holes[hole],mx=(x+p.x)/2,mz=(z+p.z)/2;
     cameraTarget.set(mx,Math.max(18,Math.hypot(x-p.x,z-p.z)*.94)+height(mx,mz),mz+4);
-    look.set(mx,course.training?height(mx,mz):course.regional?groundWorld(mx,mz):0,mz);
+    look.set(mx,course.regional?groundWorld(mx,mz):0,mz);
   }else{
     const ground=course.regional?groundWorld:height;
-    const chaseView=weight>0&&!course.training&&!close;
+    const chaseView=weight>0&&!close;
     if(!chaseView){
       cameraTarget.y=Math.max(cameraTarget.y,ground(cameraTarget.x,cameraTarget.z)+(close?.65:1.9));
       if(!close&&!live&&!weight)keepGolferInFrame(camera.aspect);
@@ -713,7 +765,6 @@ function updateView(dt){
   smoothLook.lerp(look,1-Math.exp(-dt*7));
   camera.lookAt(smoothLook);
   camera.fov=mix(camera.fov,close?47:targetFov,1-Math.exp(-dt*7));camera.updateProjectionMatrix();
-  shotFX?.update(dt,live);$('game').classList.toggle('in-flight',live);positionPullMeter();
 }
 
 // The sports campus embeds a read-only view with its own orbit controls.
@@ -771,7 +822,8 @@ function runFrame(t){if(!course)return;if(!canSwing()||overview)groundMeter?.hid
  worldDetail?.update(activeCamera,qualityMode,course.mountain&&!reduce?clock:0);
  course.worldScenery?.design?.update(clock,course.weather[weatherIndex],activeCamera);
  const currentHole=course.holes[hole];
- puttingScene?.update(activeCamera);
+ puttingScene?.update(activeCamera,!!surveyCamera,
+   activeCamera===camera&&puttingView==='overhead'?ball.position:null);
  const showAds=!course.training&&!course.regional&&!(hole===0&&['maldives','central','alps'].includes(course.id));
  if(showAds)syncArenaAds(scene,'golf',t/1000,{tee:currentHole.tee,cup:currentHole.cup,ground:height});
  const oldAds=scene.getObjectByName('OR-AD · architectural LED walls');if(oldAds)oldAds.visible=showAds;
@@ -919,6 +971,7 @@ function hidePullMeter(){$('arcControl').hidden=true;groundMeter?.hide()}
 function positionPullMeter(){
  $('arcControl').hidden=true;
  if(!canSwing()||!golfer?.visible||overview){groundMeter?.hide();return}
+ if(course.training&&puttingView!=='line'){groundMeter?.hide();$('arcControl').hidden=false;return}
  if(groundMeterUnavailable){if(course.training)$('arcControl').hidden=false;return}
  try{
   if(!groundMeter)groundMeter=createGroundMeter(stage);
@@ -931,7 +984,13 @@ function positionPullMeter(){
 }
 function cancelGesture(){hidePullMeter();gestureState=null;keyHold=null;arcPointer=null;resetMeter();curveInput=0;setPower(0);previewKey=''}
 $('cancelShot').onclick=cancelGesture;$('center').onclick=()=>{if(canSwing()){cancelGesture();faceCup()}};$('club').onchange=()=>{if(!canSwing()||course.training)return;cancelGesture();clubModels?.select($('club').value);setPower(0);previewKey='';updateHUD()};$('clubImport').onclick=()=>{if(course&&!course.training&&!shot&&!swing&&!finished)$('clubFile').click()};$('clubFile').onchange=async()=>{const f=$('clubFile').files?.[0],active=clubModels;if(!f||!active)return;$('clubFile').value='';try{if(f.size>12*1024*1024)throw Error('Too large');const ok=await active.importBytes(await f.arrayBuffer());if(ok&&active===clubModels&&!course.training){$('club').value='wedge';active.select('wedge');updateHUD();shotNotice('已匯入沙坑桿',2)}}catch(e){console.warn(e);if(active===clubModels)shotNotice('GLB 無法載入，保留原球桿',3)}};$('drop').onclick=()=>{if(!canSwing())return;cancelGesture();if(course.training){restartPuttingStage();return}total++;strokes++;const h=course.holes[hole];ball.position.set(h.tee[0],height(...h.tee)+radius,h.tee[1]);autoClub();faceCup();updateHUD();shotNotice('罰一桿 · 返回開球台',2)};
-addEventListener('keydown',e=>{if(!course||['SELECT','BUTTON','INPUT','TEXTAREA'].includes(e.target.tagName)||!canSwing()||meterMode!=='idle')return;if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();heading+=(e.key==='ArrowRight'?1:-1)*(course.training?Math.PI/360:.045);previewKey=''}if(e.code==='Space'){e.preventDefault();if(!keyHold){keyHold=performance.now();setPower(.12)}else setPower(clamp((performance.now()-keyHold)/1000,.12,1))}});addEventListener('keyup',e=>{if(e.code==='Space'&&keyHold!==null){e.preventDefault();const p=clamp((performance.now()-keyHold)/1000,.12,1);keyHold=null;beginShot(p)}});addEventListener('blur',cancelGesture);document.addEventListener('visibilitychange',()=>{if(document.hidden)cancelGesture()});
+addEventListener('keydown',e=>{
+ if(e.code==='KeyV'&&course?.training&&!e.repeat&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!['SELECT','INPUT','TEXTAREA'].includes(e.target.tagName)){
+   changePuttingView();return;
+ }
+ if(!course||!canSwing()||meterMode!=='idle')return;
+ if(e.target!==$('puttingView')&&['SELECT','BUTTON','INPUT','TEXTAREA'].includes(e.target.tagName))return;
+ if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();heading+=(e.key==='ArrowRight'?1:-1)*(course.training?Math.PI/360:.045);previewKey=''}if(e.code==='Space'){e.preventDefault();if(!keyHold){keyHold=performance.now();setPower(.12)}else setPower(clamp((performance.now()-keyHold)/1000,.12,1))}});addEventListener('keyup',e=>{if(e.code==='Space'&&keyHold!==null){e.preventDefault();const p=clamp((performance.now()-keyHold)/1000,.12,1);keyHold=null;beginShot(p)}});addEventListener('blur',cancelGesture);document.addEventListener('visibilitychange',()=>{if(document.hidden)cancelGesture()});
 
 let holeWindow;
 function mapBounds(){
@@ -1044,6 +1103,7 @@ async function start(c,keepTour=false){
 async function startRound(c,keepTour=false){if(!keepTour)tour=null;roundSaved=false;renderFailed=false;try{cancelAnimationFrame(raf);geoToken++;geoBusy=false;course=c;activeCourse=c;populateDistricts(c);
   $('game').classList.toggle('putting-training',!!c.training);
   $('trainingHUD').hidden=!c.training;
+  syncPuttingView();
   $('clubImport').disabled=!!c.training;
   $('drop').textContent=c.training?'重練本關':'重置 +1';
   const credit=document.querySelector('.osmCredit');
