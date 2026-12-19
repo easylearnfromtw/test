@@ -1,21 +1,56 @@
 
-#orchidAccount{display:flex;align-items:center;gap:7px;pointer-events:auto;touch-action:manipulation;max-width:180px;margin-top:8px;padding:5px 10px 5px 5px;border-radius:999px;background:linear-gradient(145deg,#fffffffa,#e5f4eff5);border:1px solid #fff;box-shadow:0 4px 15px #193a4924,inset 0 1px 0 #fff;color:#173c43;text-align:left;min-height:36px}
-#orchidAccount img{width:26px;height:26px;border-radius:50%;background:white;object-fit:contain}
-#orchidAccount span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:11px;font-weight:800}
-#orchidPanel{box-sizing:border-box;position:fixed;width:min(380px,calc(100vw - 32px));max-height:calc(100dvh - 32px);margin:auto;padding:22px;border-radius:28px;border:1px solid #fff;background:linear-gradient(155deg,#fff,#edf5f5);color:#17383d;box-shadow:0 24px 80px #071e4350;overflow:auto;text-align:left;touch-action:pan-y}
-#orchidPanel::backdrop{background:#142c426b}
+/* iOS-inspired account controls. Scoped to avoid altering sport scenes. */
+.campusPage #orchidAccount{--glass-ink:#182c3c;box-sizing:border-box;display:flex;align-items:center;gap:9px;pointer-events:auto;touch-action:manipulation;max-width:180px;margin-top:9px;padding:5px 10px 5px 5px;border-radius:999px;min-height:44px;background:linear-gradient(170deg,#fffffff5,#eaf5fbd9);border:1px solid #ffffffdb;box-shadow:inset 0 1px 1px #fff,0 3px 14px #133a5520,0 0 0 .5px #12395412;color:var(--glass-ink);text-align:left;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang TC",system-ui,sans-serif;transition:transform .18s ease,box-shadow .18s ease;backdrop-filter:none}
+#orchidAccount .orchidChipAvatar{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:#fff;flex:none;box-shadow:0 1px 4px #102c4215}
+#orchidAccount img{width:30px;height:30px;border-radius:50%;object-fit:contain}
+#orchidAccount img:not([src]){visibility:hidden}
+#orchidAccount .orchidChipText{min-width:0;display:grid;gap:1px;flex:1}
+#orchidAccountLabel,#orchidAccountSub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.2}
+#orchidAccountLabel{font-size:12px;font-weight:650;letter-spacing:-.02em}
+#orchidAccountSub{font-size:10px;color:#526b7c;font-weight:500}
+#orchidAccount .orchidChevron{flex:none;color:#6a8192}
+#orchidAccount:active{transform:scale(.96)}
+#orchidPanel{--label:#18212d;--secondary:#526174;--blue:#0063d7;box-sizing:border-box;position:fixed;inset:0;width:min(414px,calc(100vw - 36px));max-width:none;max-height:calc(100dvh - 36px);margin:auto;padding:0;border-radius:34px;border:1px solid #ffffffd9;background:#f5f8fcf5;color:var(--label);font:15px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang TC",system-ui,sans-serif;box-shadow:inset 0 1px 0 #fff,0 25px 88px #081b4047,0 0 0 .5px #10294a12;overflow:auto;overscroll-behavior:contain;touch-action:pan-y;text-align:left;isolation:isolate}
+#orchidPanel[open]{animation:orchidOpen .27s cubic-bezier(.2,.8,.2,1) both}
+#orchidPanel::backdrop{background:#11273c66}
+#orchidPanel .orchidSheet{padding:23px 25px 22px;background:radial-gradient(ellipse at 15% 0%,#e0edffb5,transparent 42%),radial-gradient(ellipse at 100% 4%,#e6f5f2aa,transparent 35%),linear-gradient(180deg,#ffffff74,#f7f9fce8 55%);min-width:0}
 #orchidPanel .orchidTop{display:flex;align-items:center;justify-content:space-between;gap:12px}
-#orchidPanel .orchidTop small{color:#53727b;font-size:10px;letter-spacing:.16em;font-weight:800}
-#orchidPanel .orchidClose{width:36px;height:36px;padding:0;display:grid;place-items:center;border:1px solid #d8e7e7;border-radius:50%;background:#fff;color:#28474c;font-size:23px}
-#orchidPanel .orchidBrand{width:64px;height:64px;border-radius:22px;background:#fff;object-fit:contain;margin:15px 0 8px;box-shadow:0 8px 22px #24485216;border:1px solid #e7efef}
-#orchidPanel h2{font-size:26px;letter-spacing:-.04em;line-height:1.2;margin:5px 0 8px}
-#orchidPanel p{color:#57717a;font-size:13px;line-height:1.65;margin:0 0 16px}
-#orchidPanel .orchidActions{display:grid;gap:9px;margin-top:18px}
-#orchidPanel .orchidActions>a,#orchidPanel .orchidActions>button{width:100%;min-height:48px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:9px;border-radius:15px!important;font:750 14px/1.4 system-ui,-apple-system,sans-serif!important;text-decoration:none;touch-action:manipulation}
-#orchidPanel .orchidActions>a{color:#fff!important;background:linear-gradient(135deg,#1e575d,#12383e)!important;border:1px solid #28656a!important;box-shadow:0 6px 16px #20545c25!important;backdrop-filter:none!important}
-#orchidPanel .orchidActions>button{color:#23484c;background:#fff;border:1px solid #d6e6e7}
-#orchidPanel .orchidInfo{display:grid;gap:5px;background:#e3efee;border:1px solid #d6e5e3;padding:12px 14px;border-radius:15px;overflow-wrap:anywhere}
-#orchidPanel .orchidInfo small{color:#527079;letter-spacing:.05em}
-#orchidPanel .orchidStatus{font-size:12px;color:#8b3a26;margin-top:10px;overflow-wrap:anywhere}
-#orchidPanel .orchidNote{font-size:11px;color:#627b80;text-align:center;margin:12px 0 0}
-@media(max-width:480px){#orchidAccount{max-width:132px;padding:4px 8px 4px 4px;min-height:32px}#orchidAccount img{width:23px;height:23px}#orchidAccount span{font-size:10px}}
+#orchidPanel .orchidHandle{display:none}
+#orchidPanel .orchidEyebrow{color:#566578;font-size:10px;font-weight:700;letter-spacing:.13em}
+#orchidPanel .orchidEyebrow span{padding:0 3px;color:#8a9bab}
+#orchidPanel .orchidClose{display:grid;place-items:center;width:44px;height:44px;border:0;border-radius:50%;background:transparent;color:#657284;padding:0;position:relative;flex:none;isolation:isolate}
+#orchidPanel .orchidClose::before{content:"";position:absolute;inset:6px;border-radius:50%;background:#e3e8efc9;z-index:-1}
+#orchidPanel .orchidHero{text-align:center;padding:5px 0 20px}
+#orchidPanel .orchidBrandFrame{display:grid;place-items:center;width:84px;height:84px;border-radius:25px;margin:0 auto 17px;background:linear-gradient(145deg,#fff,#edf3f8);border:1px solid #fff;box-shadow:inset 0 1px 1px #fff,0 8px 25px #28436418,0 0 0 .5px #0e23400f}
+#orchidPanel .orchidBrand{width:74px;height:74px;border-radius:20px;object-fit:contain}
+#orchidPanel .orchidBrand:not([src]){visibility:hidden}
+#orchidPanel h2{font-size:clamp(23px,6.7vw,29px);line-height:1.15;letter-spacing:-.035em;font-weight:720;margin:0 0 10px;overflow-wrap:anywhere}
+#orchidPanel .orchidHero p{color:var(--secondary);font-size:14px;line-height:1.65;margin:0 auto;max-width:280px}
+#orchidPanel .orchidInfo{background:#ffffffd9;border-radius:18px;padding:0 16px;box-shadow:0 0 0 .5px #142f4b12;margin-bottom:17px}
+#orchidPanel .orchidInfoRow{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;font-size:14px}
+#orchidPanel .orchidInfoRow+.orchidInfoRow{border-top:1px solid #162d4514}
+#orchidPanel .orchidInfoRow>span{color:var(--secondary);flex:none}
+#orchidPanel .orchidInfoRow strong{color:var(--label);font-weight:650;overflow-wrap:anywhere;text-align:right}
+#orchidPanel .orchidActions{display:grid;gap:10px}
+#orchidPanel .orchidActions>a,#orchidPanel .orchidActions>button{box-sizing:border-box;display:flex!important;align-items:center!important;justify-content:center!important;gap:10px!important;width:100%;min-height:52px;height:auto!important;margin:0;padding:12px 16px!important;border-radius:17px!important;letter-spacing:-.01em!important;font:650 16px/1.35 -apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang TC",system-ui,sans-serif!important;text-decoration:none!important;touch-action:manipulation;transition:transform .17s ease!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+#orchidPanel .orchidActions>a{color:#fff!important;background:linear-gradient(180deg,#2686f5,#0865db)!important;border:1px solid #1476ed!important;box-shadow:inset 0 1px 0 #ffffff40,0 5px 14px #0066db28!important}
+#orchidPanel .orchidActions>a img{width:29px!important;height:29px!important;border-radius:50%;box-shadow:none!important;background:#fff}
+#orchidPanel .orchidActions>button{color:var(--blue);background:#e8eff9;border:1px solid #e0eaf7}
+#orchidPanel .orchidActions>.orchidLogout{color:#c23135;background:transparent;border:0;min-height:44px;font-size:14px!important;box-shadow:none}
+#orchidPanel .orchidActions>button:active,#orchidPanel .orchidActions>a:active{transform:scale(.975)}
+#orchidPanel .orchidStatus{padding:10px 13px;margin-top:12px;background:#fff1e9;border:1px solid #e7c5b7;border-radius:12px;font-size:12px;line-height:1.55;color:#87412d;overflow-wrap:anywhere}
+#orchidPanel .orchidPrivacy{display:flex;align-items:flex-start;justify-content:center;gap:7px;color:#647487;padding-top:18px}
+#orchidPanel .orchidPrivacy svg{flex:none;margin-top:2px}
+#orchidPanel .orchidPrivacy p{margin:0;text-align:left;line-height:1.55;font-size:11px}
+#orchidPanel button:focus-visible,#orchidPanel a:focus-visible,#orchidAccount:focus-visible{outline:3px solid #1682fc;outline-offset:3px}
+@keyframes orchidOpen{from{opacity:0;transform:translateY(14px) scale(.985)}to{opacity:1;transform:none}}
+@media(max-width:600px) and (orientation:portrait){
+#orchidPanel{inset:auto 0 0;width:100%;max-height:calc(100dvh - env(safe-area-inset-top,0px) - 12px);margin:0;border-radius:32px 32px 0 0;border-bottom:0}
+#orchidPanel .orchidSheet{padding:10px max(24px,env(safe-area-inset-right,0px)) calc(20px + env(safe-area-inset-bottom,0px)) max(24px,env(safe-area-inset-left,0px))}
+#orchidPanel .orchidHandle{display:block;width:34px;height:5px;border-radius:6px;background:#a9b5c1a0;margin:0 auto 6px}
+#orchidPanel[open]{animation:orchidSheetIn .3s cubic-bezier(.2,.85,.2,1) both}
+}
+@keyframes orchidSheetIn{from{opacity:0;transform:translateY(45px)}to{opacity:1;transform:none}}
+@media(max-width:480px){.campusPage #orchidAccount{max-width:145px;gap:6px;padding:5px 8px 5px 5px}.campusPage #orchidAccountLabel{font-size:11px}.campusPage #orchidAccountSub{font-size:9px}.campusPage #orchidAccount .orchidChipAvatar{width:30px;height:30px}.campusPage #orchidAccount img{width:28px;height:28px}}
+@media(max-height:480px) and (orientation:landscape){#orchidPanel .orchidSheet{padding:12px 22px}#orchidPanel .orchidHero{padding:0 0 12px}#orchidPanel .orchidBrandFrame{width:52px;height:52px;border-radius:16px;margin-bottom:8px}#orchidPanel .orchidBrand{width:46px;height:46px;border-radius:13px}#orchidPanel h2{font-size:22px}#orchidPanel .orchidPrivacy{padding-top:10px}}
+@media(prefers-reduced-motion:reduce){#orchidPanel[open]{animation:none}#orchidAccount,#orchidPanel .orchidActions>*{transition:none!important}}
