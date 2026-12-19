@@ -103,6 +103,7 @@ export function createGroundMeter(stage){
    pos.needsUpdate=true;geo.computeBoundingSphere();mesh.visible=true;
   }
   if(mesh.visible)paint({value,limit,mode,locked});
+  return mesh.visible;
  }
  return {update,hide,dispose(){if(dead)return;dead=true;mesh.removeFromParent();geo.dispose();mat.dispose();tex.dispose()}};
 }

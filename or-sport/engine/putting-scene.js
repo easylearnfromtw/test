@@ -404,3 +404,25 @@ export function trainingLane(venue,lane,inactive=false){
   fin.position.set(marker.position.x+.15,marker.position.y+.482,marker.position.z);group.add(fin);
   return group;
 }
+
+
+export function createPuttingScene(scene,stage,course){
+  const lanes=course.holes.map(h=>h.lane);
+  const backdrop=trainingBackdrop(course.id,lanes);
+  const sky=trainingSky();
+  scene.add(sky);stage.add(backdrop);
+  const active=lanes.map(lane=>trainingLane(course.id,lane));
+  const supports=['louvre','wall','arc'].includes(course.id)?
+    lanes.map(lane=>trainingLane(course.id,lane,true)):[];
+  stage.add(...supports,...active);
+  function select(index){
+    active.forEach((mesh,i)=>{mesh.visible=i===index});
+    supports.forEach((mesh,i)=>{mesh.visible=i!==index});
+  }
+  select(0);
+  return {
+    select,
+    update(camera){sky.position.copy(camera.position)},
+    dispose(){stage.traverse(o=>{if(o.isInstancedMesh)o.dispose()})}
+  };
+}

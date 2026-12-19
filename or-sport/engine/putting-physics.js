@@ -41,7 +41,8 @@ export function prepareLane(stage){
     }
     return best;
   }
-  return {stage,at,surface,length,start:at(0),goal:at(length)};
+  const outside=q=>q.dist>stage.width||q.s< -2.1||q.s>length+3.35;
+  return {stage,at,surface,outside,length,start:at(0),goal:at(length)};
 }
 
 export function newPutt(lane,from,theta,power){
@@ -61,7 +62,7 @@ export function advancePutt(s,lane,step=dt){
   s.x+=s.vx*step;s.z+=s.vz*step;s.age+=step;
   const next=lane.surface(s.x,s.z);
   s.y=next.y;
-  if(next.dist>lane.stage.width||next.s< -2.1||next.s>lane.length+3.35){
+  if(lane.outside(next)){
     s.state='off';return s.state;
   }
   const distance=hypot(s.x-lane.goal.x,s.z-lane.goal.z);

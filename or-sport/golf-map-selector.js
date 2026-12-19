@@ -85,7 +85,7 @@ function mount(){
   if(drills.length){
     const list=el('div','gm-planned-list');
     for(const [name,id] of drills){
-      const card=el('a','gm-planned-card gm-drill-card');card.href='./putting?venue='+id+'&v=191';
+      const card=el('a','gm-planned-card gm-drill-card');card.href='./golf?training='+id+'&v=192';
       card.append(el('small','','推桿訓練'),el('strong','',name));list.append(card);
     }
     plannedPanel.append(list);

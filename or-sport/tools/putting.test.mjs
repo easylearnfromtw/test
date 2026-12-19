@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {PUTTING_VENUES} from '../engine/putting-layouts.js';
-import {advancePutt,newPutt,prepareLane} from '../engine/putting-physics.js';
+import {PUTTING_COURSES,puttingHeading,startPuttingShot,stepPuttingShot} from '../engine/putting-course.js';
+import {PUTT_DT,advancePutt,newPutt,prepareLane} from '../engine/putting-physics.js';
 
 function roll(lane,heading,power){
   const putt=newPutt(lane,lane.start,heading,power);
@@ -10,18 +11,24 @@ function roll(lane,heading,power){
 }
 test('all twenty precision drills can be completed using the player controls',()=>{
   assert.deepEqual(PUTTING_VENUES.map(v=>v.stages.length),[5,3,5,3,4]);
-  for(const venue of PUTTING_VENUES)for(const stage of venue.stages){
-    const lane=prepareLane(stage);
-    const target=lane.at(Math.min(lane.length,Math.max(6,lane.length*.56)));
-    const angle=Math.atan2(target.x-lane.start.x,lane.start.z-target.z);
+  for(const course of PUTTING_COURSES)for(const h of course.holes){
+    const {lane}=h,offset=.115;
+    const from={...lane.start,y:lane.start.y+offset};
+    const angle=puttingHeading(lane,from.x,from.z);
+    function shoot(heading,power){
+      const shot=startPuttingShot(lane,from,heading,power,offset);
+      for(let i=0;i<2600&&shot.status==='live';i++)stepPuttingShot(shot,PUTT_DT);
+      assert.equal(shot.y,lane.surface(shot.x,shot.z).y+offset);
+      return shot;
+    }
     let solution=false;
     for(let steps=-12;steps<=12&&!solution;steps++){
       for(let power=.22;power<=1.00001;power+=.01){
-        if(roll(lane,angle+steps*Math.PI/360,power).state==='success'){solution=true;break}
+        if(shoot(angle+steps*Math.PI/360,power).status==='target'){solution=true;break}
       }
     }
-    assert.ok(solution,venue.name+' · '+stage.name);
-    assert.ok(roll(lane,angle+Math.PI/2,.9).state==='off');
+    assert.ok(solution,course.name+' · '+h.name);
+    assert.equal(shoot(angle+Math.PI/2,.9).status,'lane-exit');
   }
 });
 test('a ball entering the target at speed only scores if it stops in the ring',()=>{
