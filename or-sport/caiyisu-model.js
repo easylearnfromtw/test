@@ -1,5 +1,6 @@
 import * as T from 'three'
 import {garmentShell,garmentPatch,garmentLimb} from './garment-mesh.js?v=1'
+import {radialGarmentClearance} from './pedestrian-special-model.js?v=2';
 import * as K from './refined-kit.js?v=3'
 const V=(...args)=>new T.Vector3(...args),up=V(0,1,0)
 const vec=(x,y,z=0)=>V(x,y,z)
@@ -343,51 +344,7 @@ function createCaiyisuHair(head){
 /* Dynamic leg/coat collision response in the coat's own local coordinate system.
    Clone the shared template mesh first: moving a shared geometry would deform every actor. */
 function skirtCollisionDeformer(skirt,garment,legs){
- garment.geometry=garment.geometry.clone();
- garment.frustumCulled=false;
- const geometry=garment.geometry,position=geometry.attributes.position,rest=position.array.slice();
- const worldToSkirt=new T.Matrix4(),a=new T.Vector3(),b=new T.Vector3(),p=new T.Vector3(),
-   closest=new T.Vector3(),diff=new T.Vector3(),radial=new T.Vector3();
- const capsules=legs.flatMap(leg=>[{part:leg.thigh,radius:.192},{part:leg.calf,radius:.156}]);
- function update(motion=0,time=0){
-  skirt.updateWorldMatrix(true,false);
-  worldToSkirt.copy(skirt.matrixWorld).invert();
-  const segments=capsules.map(({part,radius})=>{
-   part.updateWorldMatrix(true,false);
-   const start=new T.Vector3().setFromMatrixPosition(part.matrixWorld).applyMatrix4(worldToSkirt);
-   const finish=new T.Vector3(0,part.scale.y,0).applyMatrix4(part.matrixWorld).applyMatrix4(worldToSkirt);
-   return {start,finish,radius,lengthSq:start.distanceToSquared(finish)};
-  });
-  const breeze=Math.min(.018,motion*.012);
-  for(let i=0;i<position.count;i++){
-   const k=i*3,x=rest[k],y=rest[k+1],z=rest[k+2];
-   p.set(x,y,z);
-   let pushX=0,pushZ=0,maxPen=0;
-   for(const seg of segments){
-    const ab=seg.finish.clone().sub(seg.start);
-    const t=seg.lengthSq>1e-9?T.MathUtils.clamp(p.clone().sub(seg.start).dot(ab)/seg.lengthSq,0,1):0;
-    closest.copy(seg.start).addScaledVector(ab,t);
-    diff.copy(p).sub(closest);
-    const dist=diff.length();
-    // Clearance prevents the lower hem from entering either moving leg capsule.
-    const penetration=seg.radius+.045-dist;
-    if(penetration>0){
-     radial.set(x-closest.x,0,z-closest.z);
-     if(radial.lengthSq()<.0004)radial.set(x||.01,0,z||.01);
-     radial.normalize();
-     if(penetration>maxPen){maxPen=penetration;pushX=radial.x;pushZ=radial.z;}
-    }
-   }
-   const amount=Math.min(.25,Math.max(0,maxPen));
-   const hem=Math.max(0,Math.min(1,(-y-.12)/.49));
-   const flutter=breeze*hem*hem*Math.sin(Math.atan2(x,z)*4+time*5);
-   const normalLength=Math.hypot(x,z)||1;
-   position.setXYZ(i,x+pushX*amount+flutter*x/normalLength,y,z+pushZ*amount+flutter*z/normalLength);
-  }
-  position.needsUpdate=true;
-  geometry.computeVertexNormals();
- }
- return {update,dispose(){geometry.dispose()}};
+ return radialGarmentClearance(garment,legs,{thigh:.205,calf:.165,margin:.04});
 }
 
 function attachJoints(root,body,torso,arms,legs,coatSkirt,coat,coatColor,pantsColor,skirtCollision){

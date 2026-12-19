@@ -35,7 +35,7 @@ export const roster=Object.freeze([
  {id:'zhangjianguo',name:'張建國',portrait:'zhangjianguo-portrait.svg',family:'ORCHID 路人甲家族',description:'深藍高校制服、紅色蝴蝶結、格紋百褶裙與白襪',isNew:true},
  {id:'wangmeiling',name:'王美玲',portrait:'wangmeiling-portrait.svg',family:'ORCHID 路人甲家族',description:'深藍正式西裝、直筒裙、金色胸針與低跟鞋',isNew:true},
  {id:'newton',name:'牛頓',portrait:'newton-portrait.svg',family:'ORCHID 路人甲家族',description:'長捲髮假髮、歷史風外套與白色領巾',isNew:true}
-].map(Object.freeze));
+].map(c=>Object.freeze({...c,series:c.family||(['caiyisu','hanyueliang','zhangshufen','caijiaming','zhangjiahao','nulijie','author'].includes(c.id)?'OR-SPORT ORIGINAL':'OR-トウォソ ORIGINAL')})));
 const ids=new Set(roster.map(x=>x.id));
 const legacy=['orSportKendoCharacter','orSportBasketballCharacter','orGolfCharacter','orSportBowlingCharacter','orSportTTPlayer','ballAvatarV1'];
 let memory='default';

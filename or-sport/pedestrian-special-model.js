@@ -18,13 +18,53 @@ function panel(p,color,points,name){
  for(let i=0;i<a.count;i++){const x=a.getX(i),y=a.getY(i);a.setZ(i,.247*Math.sqrt(Math.max(.15,1-(x/.367)**2))-.032*Math.max(0,(y-.73)/.2)+.019)}
  g.computeVertexNormals();return mesh(p,g,color,name)
 }
-export function fashionSkirt(torso,spec){
+// Pose-driven radial cloth clearance: the leg transforms already contain their length.
+// Sample both complete leg capsules in garment-local space; never apply scale.y twice.
+export function radialGarmentClearance(mesh,legs,{thigh=.215,calf=.17,margin=.035}={}){
+ const g=mesh.geometry,p=g.attributes.position,rest=p.array.slice();
+ p.setUsage(T.DynamicDrawUsage);mesh.frustumCulled=false;
+ const inv=new T.Matrix4(),a=new T.Vector3(),b=new T.Vector3();
+ const cell=.025,step=.045;
+ function update(){
+  mesh.updateWorldMatrix(true,false);inv.copy(mesh.matrixWorld).invert();
+  const buckets=new Map(),samples=[];
+  for(const leg of legs)for(const [part,radius] of [[leg.thigh,thigh],[leg.calf,calf]]){
+   part.updateWorldMatrix(true,false);
+   a.set(0,0,0).applyMatrix4(part.matrixWorld).applyMatrix4(inv);
+   b.set(0,1,0).applyMatrix4(part.matrixWorld).applyMatrix4(inv);
+   const n=Math.max(1,Math.ceil(a.distanceTo(b)/step)),r=radius+margin+step*.5+cell*.5;
+   for(let j=0;j<=n;j++){const t=j/n;samples.push({x:T.MathUtils.lerp(a.x,b.x,t),y:T.MathUtils.lerp(a.y,b.y,t),z:T.MathUtils.lerp(a.z,b.z,t),r});}
+  }
+  function section(y){
+   const k=Math.round(y/cell);if(buckets.has(k))return buckets.get(k);
+   const yy=k*cell,out=[];
+   for(const s of samples){const d=s.y-yy,rr=s.r*s.r-d*d;if(rr>0)out.push({x:s.x,z:s.z,rr});}
+   buckets.set(k,out);return out;
+  }
+  for(let i=0;i<p.count;i++){
+   const k=i*3,x=rest[k],y=rest[k+1],z=rest[k+2],r=Math.hypot(x,z);
+   if(r<1e-7)continue;
+   const ux=x/r,uz=z/r;let target=r;
+   for(const c of section(y)){
+    const along=c.x*ux+c.z*uz,perp=c.x*uz-c.z*ux,disc=c.rr-perp*perp;
+    if(disc>0)target=Math.max(target,along+Math.sqrt(disc));
+   }
+   // No inward flutter or fixed cap: wide lunges can actually open the fabric.
+   p.setXYZ(i,ux*target,y,uz*target);
+  }
+  p.needsUpdate=true;g.computeVertexNormals();g.computeBoundingBox();g.computeBoundingSphere();
+ }
+ return {update,dispose(){g.dispose();}};
+}
+
+export function fashionSkirt(torso,spec,legs){
  const N=144,M=30,P=[],C=[],I=[],base=new T.Color(spec.bottom),c=new T.Color();
- const length=spec.formal?.87:spec.school?.66:.52;
+ const length=spec.formal?.87:spec.school?.66:spec.muscular?.52:.495;
  for(let i=0;i<=M;i++)for(let j=0;j<=N;j++){
   const t=i/M,a=j/N*Math.PI*2,r=.325+(spec.formal?.045:.17)*t,fold=(spec.school?.026:spec.muscular?.016:.004)*Math.cos(a*(spec.school?12:8))*Math.sin(t*Math.PI*.5);
   P.push(Math.sin(a)*(r+fold),.055-length*t+(spec.muscular?.016*Math.cos(a*7)*t*t:0),Math.cos(a)*(r+fold)*.76);
   let k=1+.08*Math.cos(a*(spec.school?12:8))*t;
+  if(!spec.school&&!spec.formal&&!spec.muscular&&t>.94)k*=.88;
   if(spec.school){const av=Math.floor(j/6)%4,yv=Math.floor(i/3)%4;k*=((av<2)?1.16:.86)*((yv<2)?1.12:.84)}
   c.copy(base).multiplyScalar(k);C.push(c.r,c.g,c.b);
   if(i&&j){const v=i*(N+1)+j;I.push(v,v-1,v-N-1,v-1,v-N-2,v-N-1)}
@@ -32,6 +72,8 @@ export function fashionSkirt(torso,spec){
  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('color',new T.Float32BufferAttribute(C,3));g.setIndex(I);g.computeVertexNormals();
  const o=new T.Mesh(g,new T.MeshStandardMaterial({color:0xffffff,vertexColors:true,side:T.DoubleSide,roughness:.91}));o.name=spec.school?'Pleated plaid skirt':spec.formal?'Tailored straight skirt':'Scalloped athletic skirt';o.castShadow=o.receiveShadow=true;torso.add(o);
  lathe(torso,spec.bottom,[[.005,.326],[.05,.329],[.075,.321]],.76,'Separate skirt waistband');
+ const clearance=radialGarmentClearance(o,legs);clearance.update();
+ return {update:clearance.update,dispose(){o.removeFromParent();clearance.dispose();o.material.dispose();}};
 }
 function catEarRig(head){
  const ears=[];
