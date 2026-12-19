@@ -50,9 +50,9 @@ const COURSES=venues.map(c=>['central','alps'].includes(c.id)?mountainCourse(c):
 const tourHoles=COURSES.reduce((sum,c)=>sum+c.holes.length,0);
 const trainingHole=()=>course?.training?course.holes[hole]:null;
 function golfURL(c){
-  if(!c)return '?v=192';
+  if(!c)return '?v=193';
   const mode=c.training?'training':'course',id=c.tokyo?'tokyo':c.id;
-  return '?'+mode+'='+id+(singleHole!==null?'&hole='+(singleHole+1):'')+(tour?'&tour=1':'')+'&v=192';
+  return '?'+mode+'='+id+(singleHole!==null?'&hole='+(singleHole+1):'')+(tour?'&tour=1':'')+'&v=193';
 }
 function cameraPose(aspect,charge=0){
   const pose=addressCamera(aspect,charge);
@@ -514,7 +514,7 @@ function startHighlights(){
 }
 function highlightCamera(t){
  const r=highlightReplay;if(!r)return null;
- const elapsed=(t-r.start)/1000,index=Math.floor(Math.max(0,elapsed)/5);
+ const elapsed=Math.max(0,(t-r.start)/1000),index=Math.floor(elapsed/5);
  if(index>=r.clips.length){stopHighlights();return null}
  const clip=r.clips[index],u=Math.min(1,(elapsed-index*5)/4.6),points=clip.points;
  const f=u*(points.length-1),i=Math.floor(f),p=points[i].clone().lerp(points[Math.min(i+1,points.length-1)],f-i);
