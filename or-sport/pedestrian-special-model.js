@@ -57,7 +57,85 @@ export function radialGarmentClearance(mesh,legs,{thigh=.215,calf=.17,margin=.03
  return {update,dispose(){g.dispose();}};
 }
 
+// Tailored skirt: coherent elliptical cross-sections follow the combined leg
+// envelope, not separate vertex impulses that create two artificial bulges.
+function tailoredStraightSkirt(torso,spec,legs){
+ const N=96,M=40,length=.75,top=.055,stride=N+1;
+ const g=new T.BufferGeometry(),pos=new T.BufferAttribute(new Float32Array((M+1)*stride*3),3),idx=[],cols=[];
+ pos.setUsage(T.DynamicDrawUsage);g.setAttribute('position',pos);
+ const color=new T.Color(spec.bottom);
+ for(let i=0;i<=M;i++)for(let j=0;j<=N;j++){
+  const t=i/M,shade=t<.065?.91:t>.98?.96:1;
+  cols.push(color.r*shade,color.g*shade,color.b*shade);
+  if(i<M&&j<N){const k=i*stride+j;idx.push(k,k+1,k+stride,k+1,k+stride+1,k+stride);}
+ }
+ g.setAttribute('color',new T.Float32BufferAttribute(cols,3));g.setIndex(idx);
+ const o=new T.Mesh(g,new T.MeshStandardMaterial({vertexColors:true,roughness:.91,side:T.DoubleSide}));
+ o.name='Tailored continuous straight skirt';o.castShadow=o.receiveShadow=true;o.frustumCulled=false;torso.add(o);
+ const inv=new T.Matrix4(),a=new T.Vector3(),b=new T.Vector3(),q=new T.Vector3();
+ const smooth=x=>{x=T.MathUtils.clamp(x,0,1);return x*x*(3-2*x);};
+ const angular=Array.from({length:48},(_,j)=>[Math.cos(j*Math.PI/24),Math.sin(j*Math.PI/24)]);
+ let prev='';
+ function update(){
+  o.updateWorldMatrix(true,false);inv.copy(o.matrixWorld).invert();
+  const samples=[],key=[];
+  for(const leg of legs)for(const [part,r0,r1] of [[leg.thigh,.184,.133],[leg.calf,.133,.102]]){
+   part.updateWorldMatrix(true,false);
+   a.set(0,0,0).applyMatrix4(part.matrixWorld).applyMatrix4(inv);
+   b.set(0,1,0).applyMatrix4(part.matrixWorld).applyMatrix4(inv);
+   key.push(...a.toArray(),...b.toArray());
+   const n=Math.max(1,Math.ceil(a.distanceTo(b)/.025));
+   for(let j=0;j<=n;j++){
+    const u=j/n;q.copy(a).lerp(b,u);
+    samples.push({x:q.x,y:q.y,z:q.z,r:T.MathUtils.lerp(r0,r1,u)+.024});
+   }
+  }
+  const pose=key.map(v=>Math.round(v*10000)).join(',');if(pose===prev)return;prev=pose;
+  const rows=[];
+  for(let i=0;i<=M;i++){
+   const t=i/M,y=top-length*t;
+   // The neutral outline has a fitted waist, broad hip and restrained hem.
+   const rx=.326+.054*smooth(t/.38)-.012*smooth((t-.50)/.50);
+   const rz=.248+.029*smooth(t/.36)-.005*smooth((t-.55)/.45);
+   const disks=[];let xmin=Infinity,xmax=-Infinity,zmin=Infinity,zmax=-Infinity;
+   for(const s of samples){
+    const d=y-s.y,rr=s.r*s.r-d*d;if(rr<=0)continue;
+    const r=Math.sqrt(rr);disks.push({x:s.x,z:s.z,r});
+    xmin=Math.min(xmin,s.x-r);xmax=Math.max(xmax,s.x+r);
+    zmin=Math.min(zmin,s.z-r);zmax=Math.max(zmax,s.z+r);
+   }
+   const weight=smooth(t/.20);
+   const cx=disks.length?(xmin+xmax)*.5*weight:0,cz=disks.length?(zmin+zmax)*.5*weight:0;
+   rows.push({t,y,rx,rz,cx,cz,disks});
+  }
+  // Smooth the shared center line before sizing the ellipse to contain both legs.
+  const centers=rows.map((r,i)=>{
+   let x=0,z=0,w=0;for(let k=-4;k<=4;k++){const j=Math.max(0,Math.min(M,i+k)),v=5-Math.abs(k);x+=rows[j].cx*v;z+=rows[j].cz*v;w+=v;}
+   const hold=smooth(r.t/.14);return {x:x/w*hold,z:z/w*hold};
+  });
+  const factors=rows.map((r,i)=>{
+   const c=centers[i];let fit=1;
+   for(const d of r.disks)for(const [u,v] of angular){
+    fit=Math.max(fit,Math.hypot((d.x+d.r*u-c.x)/r.rx,(d.z+d.r*v-c.z)/r.rz)*1.012);
+   }
+   return fit;
+  });
+  for(let i=0;i<=M;i++){
+   const r=rows[i],c=centers[i];let scale=factors[i];
+   // Spread expansions across adjacent rows without ever reducing the clearance.
+   for(let k=-5;k<=5;k++){const j=Math.max(0,Math.min(M,i+k));scale=Math.max(scale,1+(factors[j]-1)*Math.exp(-k*k/12));}
+   for(let j=0;j<=N;j++){const th=j/N*Math.PI*2;pos.setXYZ(i*stride+j,c.x+Math.sin(th)*r.rx*scale,r.y,c.z+Math.cos(th)*r.rz*scale);}
+  }
+  pos.needsUpdate=true;g.computeVertexNormals();
+  const n=g.attributes.normal;
+  for(let i=0;i<=M;i++){const a=i*stride,b=a+N;q.set(n.getX(a)+n.getX(b),n.getY(a)+n.getY(b),n.getZ(a)+n.getZ(b)).normalize();n.setXYZ(a,q.x,q.y,q.z);n.setXYZ(b,q.x,q.y,q.z);}
+  n.needsUpdate=true;g.computeBoundingBox();g.computeBoundingSphere();
+ }
+ update();return {update,dispose(){o.removeFromParent();g.dispose();o.material.dispose();}};
+}
+
 export function fashionSkirt(torso,spec,legs){
+ if(spec.formal)return tailoredStraightSkirt(torso,spec,legs);
  const N=144,M=30,P=[],C=[],I=[],base=new T.Color(spec.bottom),c=new T.Color();
  const length=spec.formal?.87:spec.school?.66:spec.muscular?.52:.495;
  for(let i=0;i<=M;i++)for(let j=0;j<=N;j++){
