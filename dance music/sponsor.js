@@ -67,12 +67,12 @@
   function tick(){
    timer=null;
    if(active!==el||!clicked||!armed||ready)return;
-   if(document.hidden){last=null;return}
+   if(document.hidden||!document.hasFocus()){last=null;timer=setTimeout(tick,80);return}
    const now=performance.now();
    if(last!==null)elapsed+=Math.min(250,Math.max(0,now-last));
    last=now;
-   const remain=Math.max(0,3000-elapsed),digit=Math.max(1,Math.ceil(remain/1000));
-   link.style.setProperty('--sponsor-fill',Math.min(100,elapsed/30)+'%');
+   const remain=Math.max(0,5000-elapsed),digit=Math.max(1,Math.ceil(remain/1000));
+   link.style.setProperty('--sponsor-fill',Math.min(100,elapsed/50)+'%');
    const text=digit+' 秒後可繼續';
    if(label.textContent!==text)label.textContent=text;
    if(remain<=0){
@@ -83,7 +83,7 @@
   }
   function resumeWhenVisible(){
    if(active!==el||!clicked||!armed||ready)return;
-   if(document.hidden){pauseClock();return}
+   if(document.hidden||!document.hasFocus()){pauseClock();return}
    if(timer===null){last=null;link.dataset.phase='counting';status.textContent='';tick()}
   }
   function handleOfferClick(event){
@@ -123,6 +123,7 @@
   clearPause:()=>{needsResume=false},
   recordStart:()=>{needsResume=false;controller.recordStart()},
   clickStats:()=>controller.clickStats(),
+  nextRewardOffer:()=>{const offer=controller.next();return offer?{name:offer.name,url:offer.url,recordClick:()=>controller.recordClick(offer)}:null},
   createController
  };
 })();
