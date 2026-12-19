@@ -74,7 +74,7 @@ function tint(c,s,x,y,z,n) {
 // long-range colour variation in metres (the close-up textures mip out).
 export function dressMountainMaterial(material,course) {
   const base=material.onBeforeCompile;
-  material.customProgramCacheKey=()=> 'or-mountain-195-'+course.id;
+  material.customProgramCacheKey=()=> 'or-mountain-197-'+course.id;
   material.onBeforeCompile=function(shader,renderer){
     base.call(this,shader,renderer);
     if(course.id==='taroko'){
@@ -94,7 +94,7 @@ export function dressMountainMaterial(material,course) {
       vec2 rockUv = vec2(pR.x + pR.z * .57,pR.y + pR.z*.18 - pR.x*.075);
       float gritR = texture2D(orGrit,rockUv/48.).g;
       float field = texture2D(orForest,pR.xz/120.).g;
-      float layers = sin(rockUv.y*.63 + .8*sin(pR.z*.09)+gritR*4.);
+      float layers = filteredSine(rockUv.y*.63 + .8*sin(pR.z*.09)+gritR*4.);
       float stripes = smoothstep(.48,.95,layers) * .085 - smoothstep(.78,1.,-layers)*.09;
       float ridge = smoothstep(30.,165.,distR);
       float gravel = clamp(orWeights.y,0.,1.);
@@ -115,7 +115,7 @@ export function dressMountainMaterial(material,course) {
           float shoreR=smoothstep(-9.,-1.,vBank+2.*gritR);
           float wetR=smoothstep(-widthR,widthR,vBank)*levelBed;
           float current=texture2D(orGrit,(pR.xz+vec2(-orGrassPhase,orGrassPhase*.47))/14.).g;
-          float waveR=sin(pR.x*.43+pR.z*.32-orGrassPhase*.68+13.*current+9.*field);
+          float waveR=filteredSine(pR.x*.43+pR.z*.32-orGrassPhase*.68+13.*current+9.*field);
           float rapids=smoothstep(.2,.49,current+.078*waveR+.07*gritR)
             *smoothstep(.1,1.8,vBank)*(1.-smoothstep(4.,16.,vBank));
           vec3 channelR=mix(vec3(.086,.294,.254),vec3(.013,.147,.164),smoothstep(.3,11.,vBank));

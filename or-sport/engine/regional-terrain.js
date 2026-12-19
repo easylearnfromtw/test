@@ -3,9 +3,10 @@ import {coastSampler,riverSampler} from './hydrography.js?v=191';
 import {bridgeRise,makeBridge} from './bridge.js?v=191';
 import {makeBuddha} from './buddha.js?v=191';
 import {sculptCollider} from './sculpt-collision.js?v=191';
-import {addLandmarks} from './regional-landmarks.js?v=194';
+import {addLandmarks} from './regional-landmarks.js?v=197';
 import {noise, smooth} from './mountain-terrain.js?v=167';
 import {marbleBelt,marbleExposure,marbleRelief} from './taroko-marble.js?v=195';
+import {roofParapets,withRoofEdges} from './building-edges.js?v=197';
 import {spatialGrid, polygonBounds, segmentDistance, traceWalls, inside, hash} from './tokyo-field.js?v=191';
 
 const {abs, floor, round, min, max, hypot} = Math;
@@ -280,7 +281,7 @@ export function makeRegionalTerrain(course,data) {
       if(hypot(x-l.h.tee[0],z-l.h.tee[1])<7)return 'tee';
       if(y>sea&&l.h.traps.some(trap=>ellipse(x,z,trap)<1))return 'sand';
       if(!onTerrain&&l.bridge&&d<l.h.width)return 'deck';
-      if(y>sea&&d<l.h.width&&(!l.bridge||min(q.u,1-q.u)*l.h.length<25))return l.bridge?'deck':l.h.roadPlay?'street':'fairway';
+      if(y>sea&&d<l.h.width&&(!l.bridge||min(q.u,1-q.u)*l.h.length<25))return l.bridge?'deck':l.h.roadPlay||roadDistance(x,z)<0?'street':'fairway';
     }
     const bank=channel?readTile(x,z,true):-50;
     if(y<=sea||bank>0)return 'water';
@@ -301,6 +302,12 @@ export function makeRegionalTerrain(course,data) {
   }
 
   function rectangle(x,z,w,d){return [x-w/2,z-d/2,x+w/2,z-d/2,x+w/2,z+d/2,x-w/2,z+d/2]}
+  function addBuilding(lot,pitched=false){
+    if(!pitched&&lot.top-lot.base>4&&min(lot.x1-lot.x0,lot.z1-lot.z0)>3){
+      lot.parapets=roofParapets(lot,lot.top-lot.base>32?1.03:.74);
+    }
+    blocks.add(lot);
+  }
   const reserves=holes.length?addLandmarks(course,ground,blocks,rectangle):[];
   for(const [index,item] of data.blocks.entries()){
     const p=course.tokyo?item:item.slice(1),height=course.tokyo?0:item[0];
@@ -322,7 +329,7 @@ export function makeRegionalTerrain(course,data) {
     const local=cityDetail?cityLot(course,x,z,radius,height,data.city?.buildings[index],k):null;
     const top=hi+(local?.height??(height>3?height:floors*3.25));
     const roofColor=[0xf5f5ec,0xafd2d1,0xbfc1b7,0xa9b2b8,0xe1c1a1][floor(hash(round(z*31),round(x*37))*5)];
-    blocks.add({...b,p,base:lo-1,top,style:floor(k*8),roofColor,...local});
+    addBuilding({...b,p,base:lo-1,top,style:floor(k*8),roofColor,...local},data.city?.buildings[index]?.[4]);
     if((city||id==='hongkong')&&radius>11&&q&&k>.29&&top>hi+12){
       // Setback rooftop equipment has its own contact surface.
       const vent=rectangle(x,z,6,4);
@@ -360,7 +367,7 @@ export function makeRegionalTerrain(course,data) {
         }
         if(lo<1||hi-lo>3||hi>150)continue;
         const stories=city?4+floor(seed*12):2+floor(seed*3);
-        blocks.add({...polygonBounds(poly),p:poly,base:lo-1,top:hi+stories*3.1,style:floor(seed*11)%8});
+        addBuilding({...polygonBounds(poly),p:poly,base:lo-1,top:hi+stories*3.1,style:floor(seed*11)%8});
       }
     }
   }
@@ -400,7 +407,7 @@ export function makeRegionalTerrain(course,data) {
           if(lo<.8||hi-lo>2.5)continue;
           const options=cityLot(course,x,z,hypot(width,depth)*.5,0,[seed>.35?3:1],seed);
           const lot={...polygonBounds(poly),...options,p:poly,base:lo-.35,top:hi+options.height};
-          blocks.add(lot);occupancy.add(lot);
+          addBuilding(lot);occupancy.add(lot);
         }
       }
     }
@@ -430,7 +437,13 @@ export function makeRegionalTerrain(course,data) {
       const q=laneAt(x,z);
       if(q?.l.bridge&&q.d<9)ceiling=q.l.h.grade(q.u*q.l.h.length)+1;
     }
-    for(const q of blocks.near(x,z))if(q.top>y&&q.base<=ceiling&&inside(q.p,x,z))y=q.top;
+    for(const q of blocks.near(x,z)){
+      if(q.base>ceiling||q.top<=y&&!(q.parapets?.[0]?.top>y)||!inside(q.p,x,z))continue;
+      y=max(y,q.top);
+      if(q.top<=ceiling&&q.parapets)for(const edge of q.parapets){
+        if(edge.top>y&&inside(edge.p,x,z))y=edge.top;
+      }
+    }
     if(streetSolids)for(const q of streetSolids.near(x,z))if(q.top>y&&q.base<=ceiling&&inside(q.p,x,z))y=q.top;
     for(const sculpture of structures)y=sculpture.height(x,z,y,ceiling);
     return y;
@@ -476,7 +489,8 @@ export function makeRegionalTerrain(course,data) {
     const area=[min(s.x,old.x)-r,min(s.z,old.z)-r,max(s.x,old.x)+r,max(s.z,old.z)+r];
     const lots=abs(s.x-old.x)+abs(s.z-old.z)+r<=2?blocks.near(old.x,old.z):blocks.range(...area);
     const furniture=streetSolids?.range(...area);
-    const nearby=furniture?.size?[...lots,...furniture]:lots;
+    const low=min(s.y,old.y)-r,high=max(s.y,old.y)+r;
+    const nearby=withRoofEdges(furniture?.size?[...lots,...furniture]:lots,low,high);
     if(s.phase==='flight'&&s.y>old.y){
       let underside=Infinity;
       for(const q of nearby){
@@ -502,8 +516,9 @@ export function makeRegionalTerrain(course,data) {
   }
   function cameraLimit(p,q){
     const area=[min(p.x,q.x)-.3,min(p.z,q.z)-.3,max(p.x,q.x)+.3,max(p.z,q.z)+.3];
-    const candidates=blocks.range(...area);
-    if(streetSolids)for(const f of streetSolids.range(...area))candidates.add(f);
+    const lots=blocks.range(...area);
+    if(streetSolids)for(const f of streetSolids.range(...area))lots.add(f);
+    const candidates=withRoofEdges(lots,min(p.y,q.y)-.3,max(p.y,q.y)+.3);
     const hit=traceWalls(candidates,p,q,.3);
     let limit=hit?hit.t-.02:1;
     if(q.y!==p.y)for(const item of candidates){

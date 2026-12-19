@@ -127,3 +127,18 @@ test('Parked street furniture stops a low ball and supplies its top surface',()=
   field.collide(s,a,.115);
   assert.ok(s.vx<0&&s.vz>0&&s.x<0);
 });
+
+test('a flat roof has a clear centre and collidable parapets at the edge',()=>{
+  const course={id:'shanghai',width:1000,depth:1000,holes:[]};
+  const p=[-6,-5,6,-5,6,5,-6,5];
+  const field=makeRegionalTerrain(course,{roads:[],blocks:[[12,...p]],parks:[],water:[],nx:1,nz:1,
+    heights:new Int16Array([24,24,24,24])});
+  const [lot]=field.blocks.near(0,0);
+  assert.equal(lot.parapets.length,4);
+  assert.equal(field.support(0,0,100),lot.top);
+  assert.equal(field.support(5.9,0,100),lot.top+.74);
+  assert.ok(field.cameraLimit({x:0,y:lot.top+.4,z:0},{x:9,y:lot.top+.4,z:0})<.68);
+  const a={x:3,y:lot.top+.115,z:0},s={x:9,y:a.y,z:0,vx:70,vy:0,vz:0,phase:'roll'};
+  field.collide(s,a,.115);
+  assert.ok(s.vx<0&&s.x<5.73);
+});

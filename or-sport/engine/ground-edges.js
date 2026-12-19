@@ -24,7 +24,10 @@ export function groundEdges(course,terrain){
     uniforms.orLegs={value:Array.from({length:8},()=>new T.Vector4())};
     uniforms.orTraps={value:Array.from({length:5},()=>new T.Vector4())};
     uniforms.orPavement={value:street.road};
-    uniforms.orWindow={value:street.window};
+    uniforms.orRoadCells={value:street.cells};
+    uniforms.orRoadOrigin={value:street.origin};
+    uniforms.orRoadAtlas={value:street.atlas};
+    uniforms.orRoadGrid={value:street.grid};
     uniforms.orCloseRoad={value:street.detail};
     uniforms.orCloseBounds={value:street.near};
   }else{
@@ -37,7 +40,7 @@ export function groundEdges(course,terrain){
     varying float orElevation;
     uniform vec2 orPin;
     uniform vec4 orLine;
-    ${street?'uniform sampler2D orPavement,orCloseRoad; uniform vec4 orCloseBounds,orWindow,orTraps[5],orLegs[8]; uniform float orWidth,orBridge,orRoadPlay;':
+    ${street?'uniform sampler2D orPavement,orRoadCells,orCloseRoad; uniform vec4 orCloseBounds,orRoadAtlas,orTraps[5],orLegs[8]; uniform vec3 orRoadOrigin; uniform vec2 orRoadGrid; uniform float orWidth,orBridge,orRoadPlay;':
       'uniform vec4 orGreen[3],orLane[3],orBunker['+course.sand.length+']; uniform vec3 orBend;'}
     float ovalMargin(vec2 p,vec4 q){
       return (length((p-q.xy)/q.zw)-1.)*min(q.z,q.w);
@@ -47,17 +50,28 @@ export function groundEdges(course,terrain){
       return length(a-u*clamp(dot(a,u)/max(.001,dot(u,u)),0.,1.));
     }
     float edgeCover(float d,float w){return 1.-smoothstep(-w,w,d);}
+    float filteredSine(float phase){return sin(phase)*(1.-smoothstep(.48,2.95,fwidth(phase)));}
   `;
   const layout=street?`
-    vec2 roadUV=(gpw-orWindow.xy)/orWindow.zw;
-    vec4 asphalt=texture2D(orPavement,vec2(roadUV.x,1.-roadUV.y));
+    vec2 worldTile=(gpw-orRoadOrigin.xy)/orRoadOrigin.z;
+    vec2 cell=floor(worldTile);
+    vec2 insideGrid=step(vec2(0.),cell)*(1.-step(orRoadGrid,cell));
+    vec3 slot=texture2D(orRoadCells,(cell+.5)/orRoadGrid).rgb;
+    float padding=orRoadAtlas.w;
+    float core=orRoadAtlas.z-2.*padding;
+    vec2 atlasUV=(floor(slot.rg*255.+.5)*orRoadAtlas.z+padding+fract(worldTile)*core)/orRoadAtlas.xy;
+    vec2 atlasScale=vec2(core,-core)/orRoadAtlas.xy;
+    vec2 footprint=vec2(padding)/orRoadAtlas.xy;
+    vec2 ddx=clamp(dFdx(worldTile)*atlasScale,-footprint,footprint);
+    vec2 ddy=clamp(dFdy(worldTile)*atlasScale,-footprint,footprint);
+    vec4 asphalt=textureGrad(orPavement,vec2(atlasUV.x,1.-atlasUV.y),ddx,ddy);
+    asphalt.a*=slot.b*insideGrid.x*insideGrid.y*(1.-smoothstep(16.,55.,pixel));
     vec2 localUV=(gpw-orCloseBounds.xy)/orCloseBounds.zw;
-    float nearMask=1.-smoothstep(.37,.48,max(abs(localUV.x-.5),abs(localUV.y-.5)));
+    float nearMask=1.-smoothstep(.21,.48,max(abs(localUV.x-.5),abs(localUV.y-.5)));
     vec4 closeRoad=texture2D(orCloseRoad,vec2(localUV.x,1.-localUV.y));
     asphalt=mix(asphalt,closeRoad,nearMask);
     asphalt.rgb*=1.+.12*fibre;
-    float outside=max(abs(roadUV.x-.5),abs(roadUV.y-.5));
-    float pavement=asphalt.a*(1.-smoothstep(.46,.5,outside));
+    float pavement=asphalt.a;
     pavement*=smoothstep(.6,1.8,orElevation);
     float bankWet=1.-smoothstep(.07,1.65,orElevation+.22*fibre);
     groundColor=mix(groundColor,groundColor*vec3(.51,.65,.69),bankWet);
@@ -92,37 +106,27 @@ export function groundEdges(course,terrain){
   const paint=`
     vec2 gpw=vOrGrassPos;
     vec2 toPin=gpw-orPin;
-    if(dot(toPin,toPin)<${CUP_RADIUS*CUP_RADIUS})discard;
-    float pixel=clamp(.52*length(fwidth(gpw)),.018,2.4);
+
+    float pixel=max(.018,.52*length(fwidth(gpw)));
+    float edgePixel=min(pixel,2.4);
     float fibre=clamp((forestLum-.16)*2.5+(gritLum-.28)*1.8,-1.,1.);
     float laneD=90000.,greenD=90000.,teeD=90000.,sandD=90000.;
     vec3 groundColor=vColor.rgb;
     vec3 orWeights=vOrSurface;
     float orWindMask=vOrGrassMask;
     ${layout}
-    float shade=.935+.04*sin(gpw.x*.19+gpw.y*.13)+.085*fibre;
-    float lane=edgeCover(laneD+fibre*.12,pixel+.42);
-    float cut=edgeCover(laneD-1.8+fibre*.24,pixel+.72);
-    float stripe=.052*sin(gpw.y*.58+gpw.x*.15)*(1.-smoothstep(.5,2.,pixel));
+    float shade=.935+.04*filteredSine(gpw.x*.19+gpw.y*.13)+.085*fibre;
+    float lane=edgeCover(laneD+fibre*.12,edgePixel+.42);
+    float cut=edgeCover(laneD-1.8+fibre*.24,edgePixel+.72);
+    float stripe=.027*filteredSine(gpw.y*.58+gpw.x*.15);
     ${street?`
       ${course.tokyo?`
         float plaza=1.-smoothstep(22.5,23.,length(gpw-vec2(${course.holes[0].tee.join(',')})));
         lane*=1.-plaza;cut*=1.-plaza;
       `:''}
       float streetPlay=step(.5,orRoadPlay);
-      // Continue the paved corridor through plazas and short approaches.
-      // Asphalt and stone travel in the same terrain and collision space.
-      float stonePlay=step(1.5,orRoadPlay);
-      vec2 slab=(gpw+vec2(.29*floor(gpw.y/.56),0.))/vec2(.58,.56);
-      vec2 tile=min(fract(slab),1.-fract(slab));
-      float grout=1.-smoothstep(.012,.044+pixel*.8,min(tile.x,tile.y));
-      grout*=1.-smoothstep(.06,.27,pixel);
-      vec3 roadFill=mix(vec3(.116,.124,.127),vec3(.34,.321,.29)*(1.-.20*grout),stonePlay)*(.94+.14*fibre);
-      float routePavement=lane*streetPlay;
-      groundColor=mix(groundColor,roadFill,routePavement*(1.-pavement*.96));
-      orWeights=mix(orWeights,vec3(0.,1.,1.),routePavement);
-      orWindMask*=1.-routePavement;
-      lane*=1.-streetPlay;cut*=1.-streetPlay;
+      float grassLane=(1.-streetPlay)*(1.-pavement*(1.-orBridge));
+      lane*=grassLane;cut*=grassLane;
       vec3 cutGrass=vec3(.145,.306,.062)*(shade+stripe);
       vec3 deck=vec3(.13,.14,.156)+vec3(.55,.45,.25)*edgeCover(abs(laneD+1.)-.14,pixel);
       groundColor=mix(groundColor,vec3(.102,.204,.057)*shade,cut*(1.-orBridge)*.73);
@@ -131,24 +135,25 @@ export function groundEdges(course,terrain){
       groundColor=mix(groundColor,vec3(.116,.223,.047)*shade,cut*.78*dryLand);
       groundColor=mix(groundColor,vec3(.187,.338,.060)*(shade+stripe),lane*dryLand);
     `}
-    float lip=edgeCover(sandD+fibre*.09,pixel+.13);
-    float bank=edgeCover(sandD-.36+fibre*.16,pixel+.28);
+    float lip=edgeCover(sandD+fibre*.09,edgePixel+.13);
+    float bank=edgeCover(sandD-.36+fibre*.16,edgePixel+.28);
     groundColor=mix(groundColor,vec3(.14,.125,.045)*shade,bank*.82);
     vec3 sand=mix(vec3(.57,.361,.158),vec3(.91,.712,.407),smoothstep(0.,1.3,-sandD));
     groundColor=mix(groundColor,sand*(shade+.105*fibre),lip);
-    float tee=edgeCover(teeD,pixel+.21);
+    float tee=edgeCover(teeD,edgePixel+.21);
     ${course.tokyo?`tee*=1.-plaza*(1.-edgeCover(teeD+1.,pixel+.11));`:''}
-    groundColor=mix(groundColor,vec3(.198,.37,.103)*(shade+.044*sin(gpw.x*2.)),tee);
-    float apron=edgeCover(greenD-1.18+fibre*.07,pixel+.28);
-    float green=edgeCover(greenD,pixel+.105);
+    groundColor=mix(groundColor,vec3(.198,.37,.103)*(shade+.028*filteredSine(gpw.x*2.)),tee);
+    float apron=edgeCover(greenD-1.18+fibre*.07,edgePixel+.28);
+    float green=edgeCover(greenD,edgePixel+.105);
     groundColor=mix(groundColor,vec3(.114,.268,.063)*shade,apron*.95);
-    float mow=sin(gpw.y*1.75+gpw.x*.52)*(1.-smoothstep(.25,.95,pixel));
-    groundColor=mix(groundColor,vec3(.337,.558,.161)*(.976+.053*mow+.021*fibre),green);
+    float mow=filteredSine(gpw.y*1.75+gpw.x*.52);
+    groundColor=mix(groundColor,vec3(.337,.558,.161)*(.976+.028*mow+.021*fibre),green);
     float turf=max(lane,max(apron,tee));
     orWeights=mix(orWeights,vec3(0.),turf);
     orWeights=mix(orWeights,vec3(0.,.94,0.),lip*(1.-green));
     orWindMask=mix(orWindMask,.75,turf)*(1.-lip)*(1.-.68*green);
     diffuseColor.rgb*=groundColor/max(vColor.rgb,vec3(.00001));
+    if(dot(toPin,toPin)<${CUP_RADIUS*CUP_RADIUS})discard;
   `;
   return {head,paint,uniforms};
 }

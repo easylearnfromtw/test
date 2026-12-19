@@ -1,5 +1,6 @@
 import * as T from 'three';
 import {hash} from './tokyo-field.js?v=191';
+import {glazingDepth} from './recessed-glazing.js?v=197';
 
 // Each facade slot corresponds to a run of two, three or four window bays.
 // One vertical repeat covers thirty-two storeys.
@@ -7,9 +8,9 @@ const TILE=256,LEVEL=32;
 const facadeStyles=[
   {base:'#e4ddce',joint:'#bfb4a0',trim:'#f2eadd',glass:'#657373',bays:4,arch:true},
   {base:'#b69988',joint:'#836d62',trim:'#d2c2ac',glass:'#5a6162',bays:3,brick:true},
-  {base:'#abb4b4',joint:'#727e82',trim:'#6e7a80',glass:'#7d929c',bays:3,glassWall:true},
+  {base:'#abb4b4',joint:'#727e82',trim:'#bac1bf',glass:'#7d929c',bays:3,office:true},
   {base:'#ded6c9',joint:'#b4a79d',trim:'#eee5d7',glass:'#6d7777',bays:3,balcony:true},
-  {base:'#879ba6',joint:'#626f76',trim:'#5a6a74',glass:'#8da9b1',bays:4,glassWall:true},
+  {base:'#879ba6',joint:'#626f76',trim:'#a5afaf',glass:'#8da9b1',bays:4,office:true},
   {base:'#ccc5b8',joint:'#a9a296',trim:'#dfd7c4',glass:'#647473',bays:3},
   {base:'#d9d6c8',joint:'#a9a89f',trim:'#ede9df',glass:'#798d8f',bays:3,balcony:true},
   {base:'#cfcbc0',joint:'#92918a',trim:'#dcd8cb',glass:'#687d86',bays:4}
@@ -37,7 +38,7 @@ function glazedShape(ctx,x,y,w,h,arched){
     ctx.arc(x+r,y+r,r,Math.PI,0);ctx.lineTo(x+w,y+h);ctx.closePath();
   }else ctx.rect(x,y,w,h);
 }
-function drawStorefront(ctx,n,labels,brick){
+function drawStorefront(ctx,depth,n,labels,brick){
   const base=n*TILE;
   ctx.save();ctx.translate(base,0);
   ctx.fillStyle=brick?'#99887b':'#b4aca0';ctx.fillRect(0,0,TILE,TILE);
@@ -50,6 +51,9 @@ function drawStorefront(ctx,n,labels,brick){
     const x=unit*128+6,w=116;
     const signY=36+unit*3;
     ctx.fillStyle='#414641';ctx.fillRect(x,114,w,109);
+    depth.fillStyle='#505050';depth.fillRect(base+x,114,w,109);
+    depth.fillStyle='#f0f0f0';depth.fillRect(base+x+7,121,w-14,94);
+    ctx.fillStyle='#b5b0a2';ctx.fillRect(x-2,114,4,109);ctx.fillRect(x+w-2,114,4,109);
     ctx.fillStyle='#706d63';ctx.fillRect(x+2,218,w-3,5);
     const panes=ctx.createLinearGradient(x,113,x+w,221);
     panes.addColorStop(0,'#8b9d9c');panes.addColorStop(.4,'#495a5e');panes.addColorStop(1,'#322e29');
@@ -76,6 +80,7 @@ function drawStorefront(ctx,n,labels,brick){
 
 export function paintCityFacades(course){
   const walls=context(TILE*8,LEVEL*32),shops=context(TILE*8,TILE);
+  const recess=glazingDepth(TILE*8,LEVEL*32,true),shopRecess=glazingDepth(TILE*8,TILE);
   const glow=context(TILE*8,LEVEL*32);
   glow.fillStyle='#000';glow.fillRect(0,0,glow.canvas.width,glow.canvas.height);
   for(const [style,preset] of facadeStyles.entries()){
@@ -98,14 +103,14 @@ export function paintCityFacades(course){
     for(let floor=0;floor<32;floor++){
       const y=floor*LEVEL;
       const stained=hash(37*style+4,18647+floor*9781);
-      walls.fillStyle=preset.glassWall?'#46545c':'#776d582e';walls.fillRect(0,y,TILE,preset.glassWall?4.2:1.1);
-      if(floor%4===0&&!preset.glassWall&&!preset.brick){
+      walls.fillStyle=preset.office?'#69797f':'#776d582e';walls.fillRect(0,y,TILE,preset.office?3.5:1.1);
+      if(floor%4===0&&!preset.office&&!preset.brick){
         walls.fillStyle=preset.trim;walls.fillRect(0,y+1,TILE,1.4);
       }
       for(let bay=0;bay<preset.bays;bay++){
         const seed=hash(6127+floor*782+bay*1397,style*27037+bay*4213);
-        const w=panel*(preset.glassWall?.87:preset.arch?.46:style===6?.67:.57);
-        const x=bay*panel+(panel-w)/2,r=y+(preset.glassWall?4.8:5.3),h=preset.glassWall?24:21.5;
+        const w=panel*(preset.office?.72:preset.arch?.46:style===6?.67:.57);
+        const x=bay*panel+(panel-w)/2,r=y+(preset.office?5.6:5.3),h=preset.office?20.8:21.5;
         const arched=preset.arch&&(floor%4!==2);
         if(preset.arch||preset.brick){
           glazedShape(walls,x-2.4,r-1.8,w+4.8,h+3.2,arched);
@@ -116,10 +121,16 @@ export function paintCityFacades(course){
             walls.fillRect(cx-1.45,r-2.85,2.9,3.6);
           }
         }
+        glazedShape(walls,x-.85,r-.62,w+1.7,h+1.18,arched);
+        walls.fillStyle=preset.office?preset.trim:'#554f4790';walls.fill();
+        glazedShape(recess.ctx,offset+x,r,w,h,arched);
+        recess.ctx.fillStyle='#686868';recess.ctx.fill();
+        glazedShape(recess.ctx,offset+x+1.7,r+1.7,w-3.4,h-3.4,arched);
+        recess.ctx.fillStyle='#ededed';recess.ctx.fill();
         glazedShape(walls,x,r,w,h,arched);
         const frame=walls.createLinearGradient(x,r,x+w*.55,r+h);
         frame.addColorStop(0,seed>.7?'#a0b0b2':preset.glass);
-        frame.addColorStop(.58,preset.glassWall?'#506575':'#485454');
+        frame.addColorStop(.58,preset.office?'#506575':'#485454');
         frame.addColorStop(1,seed<.3?'#777268':'#323b3b');
         walls.fillStyle=frame;walls.fill();
         walls.save();walls.clip();
@@ -130,7 +141,7 @@ export function paintCityFacades(course){
             walls.fillStyle='#4b535675';
             for(let i=4;i<h;i+=2)walls.fillRect(x,r+i,w,1);
           }
-        }else if(preset.glassWall){
+        }else if(preset.office){
           walls.fillStyle='#cad8d526';
           const d=w*(.18+.31*seed);
           walls.beginPath();walls.moveTo(x+d,r);walls.lineTo(x+d+w*.17,r);
@@ -141,22 +152,23 @@ export function paintCityFacades(course){
         walls.fillRect(x,r+h*.49,w,.74);
         if(style===7)walls.fillRect(x+w*.74,r,.79,h);
         walls.restore();
-        if(!preset.glassWall){
+        walls.fillStyle='#242b2b69';walls.fillRect(x+1,r+h*.20,w-2,1.25);
+        if(!preset.office){
           walls.fillStyle='#4d483e43';walls.fillRect(x-2,r+h+.35,w+4,1.6);
           walls.fillStyle=preset.trim;walls.fillRect(x-2,r+h-.7,w+4,1.0);
         }
         if(preset.balcony&&seed>.29){
           const a=bay*panel+4,w0=panel-8,b=r+h-6;
           walls.fillStyle='#433e3794';walls.fillRect(a,b+6,w0,2.9);
-          walls.fillStyle='#b8b4a5';walls.fillRect(a,b+4,w0,2.5);
-          walls.fillStyle='#686b63';walls.fillRect(a,b-2,w0,.9);
-          for(let j=2;j<w0;j+=4)walls.fillRect(a+j,b-2,.7,6.4);
+          walls.fillStyle='#a39e90';walls.fillRect(a,b-2,w0,8.3);
+          walls.fillStyle='#d4cbbc';walls.fillRect(a,b-2,w0,1.25);
+          recess.ctx.fillStyle='#000';recess.ctx.fillRect(offset+a,b-2,w0,8.3);
           if(seed>.65){
             walls.fillStyle='#d9d1bf';walls.fillRect(a+w0-8,b-8,7.3,4.8);
             walls.fillStyle='#757a73';walls.fillRect(a+w0-7,b-7,4.8,3.2);
           }
         }
-        if(seed>.88||preset.glassWall&&stained>.82){
+        if(seed>.88||preset.office&&stained>.82){
           glow.fillStyle=seed>.91?'#ffd8a0':'#96a6a3';
           glazedShape(glow,offset+x+.75,r+.7,w-1.5,h-1.5,arched);glow.fill();
           glow.fillStyle='#281a17';glow.fillRect(offset+x+w*.49,r,.97,h);
@@ -169,7 +181,7 @@ export function paintCityFacades(course){
       walls.fillStyle=n%2?'#1c252219':'#fff7d229';walls.fillRect(x,y,1.1,1.0);
     }
     walls.restore();
-    drawStorefront(shops,style,signs[course.id],preset.brick);
+    drawStorefront(shops,shopRecess.ctx,style,signs[course.id],preset.brick);
   }
-  return {tex:texture(walls,true),emission:texture(glow,true),shops:texture(shops)};
+  return {tex:texture(walls,true),emission:texture(glow,true),shops:texture(shops),depth:recess.map,shopDepth:shopRecess.map};
 }

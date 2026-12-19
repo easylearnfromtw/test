@@ -1,7 +1,8 @@
 // Grounded prisms share their footprint with the wall and roof tests.
 // Rounded details use horizontal collision slices and a smooth outer skin.
 import {polygonBounds} from './tokyo-field.js?v=191';
-import {addEastAsianLandmarks} from './east-asia-landmarks.js?v=194';
+import {addEastAsianLandmarks} from './east-asia-landmarks.js?v=197';
+import {roofParapets} from './building-edges.js?v=197';
 import {project} from './world-sites.js?v=191';
 const {cos,sin,PI,hypot,max,sqrt}=Math;
 function ring(x,z,w,d,n=32){
@@ -16,7 +17,9 @@ export function addLandmarks(course,ground,blocks,rect){
     reserves.push({x,z,radius});
     const y=ground(x,z);
     function add(p,b,h,color,options){
-      blocks.add({...polygonBounds(p),p,base:y+b,top:y+b+h,landmark:name,color,...options});
+      const lot={...polygonBounds(p),p,base:y+b,top:y+b+h,landmark:name,color,...options};
+      if(options?.parapet)lot.parapets=roofParapets(lot,options.parapet,.29);
+      blocks.add(lot);
     }
     const box=(a,b,w,d,base,h,color,options)=>add(rect(x+a,z+b,w,d),base,h,color,options);
     const rotated=(a,b,w,d,base,h,angle,color,options)=>{
@@ -43,6 +46,18 @@ export function addLandmarks(course,ground,blocks,rect){
     function plaque(a,b,w,base,h,sign,side=false){
       box(a,b,side?.26:w,side?w:.26,base,h,slate,{sign});
     }
+    function insetWindow(a,b,w,base,h,glass,frame=ivory,side=false){
+      // The pane is behind the projecting jambs and sill. The mass behind
+      // the window remains a closed building for ball collisions.
+      function part(u,n,width,depth,y,height,color){
+        box(a+(side?n:u),b+(side?u:n),side?depth:width,side?width:depth,y,height,color);
+      }
+      part(0,.034,w,.059,base,h,glass);
+      for(const sign of [-1,1])part(sign*(w*.5+.075),.141,.15,.282,base-.14,h+.28,frame);
+      part(0,.151,w+.30,.302,base-.14,.14,frame);
+      part(0,.115,w+.30,.23,base+h,.14,frame);
+      part(0,.084,.07,.07,base,h,frame);
+    }
     function roof(a,b,w,d,base,tile=0x804137){
       for(let i=0;i<8;i++){
         const span=w*(1-.046*i);
@@ -60,13 +75,13 @@ export function addLandmarks(course,ground,blocks,rect){
         }
       }
     }
-    return {box,rotated,drum,oval,roof,plaque,rail};
+    return {box,rotated,drum,oval,roof,plaque,rail,insetWindow};
   }
   function tower(name,p,w,d,h,style){
     const {box}=site(name,p,hypot(w,d)*.56);
     box(0,0,w,d,-5,h+5,null,{style});
     for(let i=1;i<6;i++)box(0,0,w+.46,d+.46,i*h/6,1.15,slate);
-    box(0,0,w+.18,d+.18,h-2,2.01,ivory);
+    box(0,0,w+.18,d+.18,h-2,2.01,ivory,{parapet:1.08});
   }
   if(id==='taipei'){
     const [x,z]=first,{width,depth,height,companion}=course.tower;
@@ -93,9 +108,6 @@ export function addLandmarks(course,ground,blocks,rect){
       if(h===height){
         box(-20,0,16,15,h+.01,.08,0x689355);
         for(const side of [-1,1]){
-          box(0,side*(d/2-.2),w,.37,h,1.2,slate);
-          for(let j=0;j<=5;j++)box(-w*.5+.35,side*(9+j*3.8),.16,.14,h,1.29,slate);
-          box(-w*.5+.35,side*18.5,.16,19,h+1.24,.09,ivory);
           for(let j=0;j<5;j++)box(-27+j*3.36,side*7.24,2.85,.13,h+.09,.032,ivory);
           box(-23,side*1.91,.58,.14,h+.09,.105,ivory);
         }
@@ -185,7 +197,7 @@ export function addLandmarks(course,ground,blocks,rect){
     const [a,b]=first;
     // The illuminated curved corner faces the diagonal scramble crossing.
     const corner=site('澀谷站前街角',[a+35,b-42],24);
-    corner.box(0,0,31,32,-6,62,null,{style:3});
+    corner.box(0,0,31,32,-6,62,null,{style:3,parapet:1.05});
     corner.drum(-11,12,11,-5,49,0x325263);
     for(let k=0;k<9;k++)corner.drum(-11,12,11.24,k*4.7,1.1,ivory);
     corner.plaque(-11,23.33,20,12,9.4,1);corner.plaque(-22.41,12,18,12,9.4,1,true);
@@ -199,7 +211,7 @@ export function addLandmarks(course,ground,blocks,rect){
       signal.plaque(0,.21,3.2,3.46,1.13,0);
     }
     const mall=site('池袋東口百貨',holes[8].at(80,51),35);
-    mall.box(0,0,48,42,-6,57,null,{style:1});mall.plaque(0,21.2,37,31,13,3);
+    mall.box(0,0,48,42,-6,57,null,{style:1,parapet:1.03});mall.plaque(0,21.2,37,31,13,3);
     mall.plaque(-24.26,0,29,24,12,4,true);
     tower('澀谷 Scramble Square',project(course,35.65846,139.7021),55,71,230,4);
     tower('池袋 Sunshine 60',project(course,35.72948,139.71786),53,65,240,0);
@@ -231,16 +243,14 @@ export function addLandmarks(course,ground,blocks,rect){
     quay.box(0,0,132,24,-5,6.5,0xa99a7f);
     quay.box(0,12,134,.7,1.33,.62,0xd7c9b2);
     for(let i=0;i<13;i++){
-      const {box,plaque}=site('正濱漁港',[port[0]+32+9*i,port[1]-30],9);
+      const {box,plaque,insetWindow}=site('正濱漁港',[port[0]+32+9*i,port[1]-30],9);
       box(0,0,8.8,13,0,10+i%3*2,[0xefb43b,0xad5556,0x65bdb7,0xf19b75,0xa9b767][i%5]);
       for(let j=0;j<3;j++)for(let a of [-2,2]){
-        box(a,6.55,2.62,.18,1+j*3,1.88,slate);
-        box(a,6.72,.098,.14,1+j*3,1.89,ivory);
-        box(a,6.82,2.89,.46,.79+j*3,.19,ivory);
+        insetWindow(a,6.5,2.62,1+j*3,1.88,slate);
       }
       box(0,7.54,8.94,2.4,2.93,.23,i%2?brick:0x438d9d);
       if(i%3===0)plaque(0,6.88,7.9,7.92,2,4+i%4);
-      box(0,0,8.95,13.21,10+i%3*2,.27,ivory);
+      box(0,0,8.95,13.21,10+i%3*2,.27,ivory,{parapet:.66});
       for(const side of [-1,1])box(side*3.46,8.42,.22,.24,-4,7.03,ivory);
     }
   }

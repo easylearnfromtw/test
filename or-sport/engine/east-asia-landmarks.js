@@ -93,20 +93,16 @@ export function addEastAsianLandmarks(course, site) {
       building.box(0,0,w+.58,d+.48,5,.58,0xd0c1a8);
       building.box(0,0,w+.88,d+.73,h-1.19,.18,0x8e8272);
       building.box(0,0,w+1.2,d+.94,h-.78,.58,0xd4c6b0);
-      building.box(0,0,w-.51,d-.38,h-.15,.62,0xa89c87);
+      building.box(0,0,w-.51,d-.38,h-.15,.62,0xa89c87,{parapet:.68});
       for(let floor=0;floor<Math.min(5,Math.floor((h-4)/3.8));floor++){
         const y=3.3+floor*3.76,stained=floor%2?0x5f6969:0x4b5b60;
         for(let j=0;j<n;j++){
           const b=(j-(n-1)*.5)*bay,width=floor===0?2.7:2.28;
-          building.box(x+.08,b,.24,width+1.05,y-.27,2.88,0xcebfaa);
-          building.box(x+.23,b,.16,width,y+.02,2.19,stained);
-          if(floor===0)building.oval(x+.18,b,y+2.2,.11,width*.50,width*.34,stained);
-          building.box(x+.32,b,.18,width+1.06,y-.19,.18,0xdfd1bd);
-          building.box(x+.35,b,.12,.096,y+.08,1.99,0x999589);
+          building.insetWindow(x,b,width,y+.02,2.19,stained,0xcebfaa,true);
           if(floor===1&&j%2===0){
             building.box(x+.45,b,1.08,width+1.2,y-.26,.21,0xb6ab98);
-            building.box(x+.94,b,.15,width+1.2,y+.36,.135,0x827968);
-            for(const side of [-1,1])building.box(x+.94,b+side*(width*.5+.54),.14,.14,y-.07,.57,0x827968);
+            building.box(x+.94,b,.18,width+1.2,y-.08,.60,0xb7a890);
+            for(const side of [-1,1])building.box(x+.49,b+side*(width*.5+.54),1.05,.14,y-.08,.60,0xb7a890);
           }
         }
       }
@@ -155,7 +151,7 @@ export function addEastAsianLandmarks(course, site) {
     for(let i=0;i<25;i++){
       const t=i/25,size=33*(1-.38*t),angle=t*1.84;
       spiral.rotated(-2*t,1.3*t,size,size*.86,-4+i*14.4,14.48,angle,null,
-        {style:4,wallColor:0x9aafba,levelScale:.82});
+        {style:4,wallColor:0x9aafba,levelScale:.82,parapet:i===24?.98:0});
     }
     const swfc=site('上海環球金融中心',project(course,31.23657,121.50311),32);
     for(let i=0;i<17;i++){
@@ -164,12 +160,12 @@ export function addEastAsianLandmarks(course, site) {
     }
     // The upper aperture is open between the shaft and the header.
     for(const side of [-1,1])swfc.box(side*6.7,0,3.0,13.8,258,21.4,0x7b919b);
-    swfc.box(0,0,16.6,13.8,276,10.1,0x9aaeb5);
+    swfc.box(0,0,16.6,13.8,276,10.1,0x9aaeb5,{parapet:.92});
     const jinmao=site('金茂大廈',project(course,31.23715,121.50144),18);
     for(let i=0;i<13;i++){
       const d=25*(1-i*.053),y=-3+i*18;
       jinmao.box(0,0,d,d,y,17.9,null,{style:2,wallColor:0x8e9ba0});
-      jinmao.box(0,0,d+.64,d+.64,y+17.6,.7,0xacaaa6);
+      jinmao.box(0,0,d+.64,d+.64,y+17.6,.7,0xacaaa6,{parapet:.65});
     }
     jinmao.drum(0,0,.58,231,12.2,0x8a9192);
     const temple=site('靜安寺',[endX-32,endZ-29],32);
@@ -187,7 +183,7 @@ export function addEastAsianLandmarks(course, site) {
       if(!p)continue;
       const shop=site('上海石庫門街屋',p,9);
       shop.box(0,0,13,12,-4,15,null,{style:1,wallColor:i%2?0xad9581:0xb28b76,storefront:true,levelScale:.75});
-      shop.box(0,0,13.2,12.3,10.8,.58,0x6c6460);
+      shop.box(0,0,13.2,12.3,10.8,.58,0x6c6460,{parapet:.62});
       shop.box(0,0,13.3,12.1,7.09,.25,0xd2c1ab);
       shop.box(0,6.09,4,.18,-.2,5,stone);
       shop.box(0,6.22,2.9,.18,.1,4.3,dark);

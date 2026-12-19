@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {groundEdges} from './ground-edges.js?v=194';
+import {groundEdges} from './ground-edges.js?v=197';
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),mix=(a,b,t)=>a+(b-a)*t;
 export const SKY_PROFILES={
  sun:{top:0x458fce,horizon:0xd4e8e9,cloud:0xf4f5ef,cover:.22,elevation:56,azimuth:225,exposure:1.12,ambient:1.75,stars:0},
@@ -59,7 +59,7 @@ function groundDetail(terrain,surface,renderer,course){
  vec3 orBase=texture2D(map,vMapUv).rgb;
  vec2 gw=normalize(orGrassWind+vec2(.00001));vec2 gs=vec2(-gw.y,gw.x);
  float gp=dot(vOrGrassPos,gw)*.62-orGrassPhase;
- float gustWave=.56*sin(gp+sin(dot(vOrGrassPos,gs)*.24)*1.25)+.27*sin(gp*2.17+dot(vOrGrassPos,gs)*.69)+.17*sin(gp*4.1);
+ float gustWave=.64*filteredSine(gp+sin(dot(vOrGrassPos,gs)*.24)*1.25)+.36*filteredSine(gp*2.17+dot(vOrGrassPos,gs)*.69);
 
 
  vec3 forest=texture2D(orForest,vMapUv*.58).rgb;
@@ -73,7 +73,7 @@ function groundDetail(terrain,surface,renderer,course){
  diffuseColor.rgb*=1.+orWindMask*(clamp((bladeLight-.23)*.88,-.22,.24)+gustWave*.016);
  diffuseColor.rgb*=1.+clamp((forestLum-.16)*.64,-.12,.2)*f;
  vec3 detail=mix(vec3(1.),vec3(.64+gritLum*.68),r*.35);
- vec2 cp=(vOrGrassPos-orCloudOffset)*.012; float cloudField=.5+.23*sin(cp.x+sin(cp.y*.63))+.16*cos(cp.y*.87+sin(cp.x*.71))+.09*sin(cp.x*.47+cp.y*.52); float cloudShadow=smoothstep(.64-orCloudCover*.28,.86-orCloudCover*.28,cloudField); diffuseColor.rgb*=1.-cloudShadow*orCloudShade;\n float macro=.97+.018*sin(vOrGrassPos.x*.037+vOrGrassPos.y*.051)+.012*cos(vOrGrassPos.x*.071-vOrGrassPos.y*.063);diffuseColor.rgb*=mix(vec3(1.),detail,orDetail*(1.-smoothstep(.08,.7,length(fwidth(vOrGrassPos)))))*mix(1.,macro,orWindMask)*(1.-orWet*(.09+.14*orWeights.z))*(1.+gustWave*grassMotion*.065);
+ vec2 cp=(vOrGrassPos-orCloudOffset)*.012; float cloudField=.5+.23*sin(cp.x+sin(cp.y*.63))+.16*cos(cp.y*.87+sin(cp.x*.71))+.09*sin(cp.x*.47+cp.y*.52); float cloudShadow=smoothstep(.64-orCloudCover*.28,.86-orCloudCover*.28,cloudField); diffuseColor.rgb*=1.-cloudShadow*orCloudShade;\n float macro=.97+.018*filteredSine(vOrGrassPos.x*.037+vOrGrassPos.y*.051)+.012*filteredSine(vOrGrassPos.x*.071-vOrGrassPos.y*.063+1.5708);diffuseColor.rgb*=mix(vec3(1.),detail,orDetail*(1.-smoothstep(.08,.7,length(fwidth(vOrGrassPos)))))*mix(1.,macro,orWindMask)*(1.-orWet*(.09+.14*orWeights.z))*(1.+gustWave*grassMotion*.065);
  #endif`);
  s.fragmentShader=s.fragmentShader.replace('#include <roughnessmap_fragment>',`
  float roughnessFactor=roughness;
@@ -89,8 +89,8 @@ function groundDetail(terrain,surface,renderer,course){
  mapN=mix(vec3(0.,0.,1.),rN,clamp(orWeights.y,0.,1.)*.35);mapN.xy*=normalScale*orDetail*(1.-smoothstep(.08,.7,length(fwidth(vOrGrassPos))));
  vec2 gdir=normalize(orGrassWind+vec2(.00001));
  float gphase=dot(vOrGrassPos,gdir)*.62-orGrassPhase;
- float lean=.25+.75*sin(gphase+sin(dot(vOrGrassPos,vec2(-gdir.y,gdir.x))*.24)*1.25);
- mapN.xy+=vec2(gdir.x,-gdir.y)*lean*orWindMask*orGrassStrength*.035;
+ float lean=filteredSine(gphase+sin(dot(vOrGrassPos,vec2(-gdir.y,gdir.x))*.24)*1.25);
+ mapN.xy+=vec2(gdir.x,-gdir.y)*lean*orWindMask*orGrassStrength*.018*(1.-smoothstep(.035,.31,length(fwidth(vOrGrassPos))));
  normal=normalize(tbn*mapN);
  #endif`);};mat.customProgramCacheKey=()=> 'or-ground-180-'+course.id;mat.needsUpdate=true;
  return{u,count:()=>loaded,dispose(){disposed=true;mat.map=null;mat.normalMap=null;for(const t of owned)t.dispose()}}}
