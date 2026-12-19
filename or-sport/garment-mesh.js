@@ -92,15 +92,25 @@ export function garmentLimb(root,name,radii,paintFn,{thickness=.009,rows=36,cols
  if(buttons){const bg=new T.SphereGeometry(1,12,8),bm=new T.MeshStandardMaterial({color:0x17171a,roughness:.48});
   for(let i=0;i<4;i++){const m=new T.Mesh(bg,bm);m.scale.set(.009,.009,.004);m.name=name+' sleeve button';root.add(m);studs.push(m);}
  }
- const tmp=new T.Vector3(),normal=new T.Vector3(),bin=new T.Vector3();
+ const tmp=new T.Vector3(),normal=new T.Vector3(),bin=new T.Vector3(),lastAxis=new T.Vector3(),transport=new T.Quaternion();
  function update(points){
-  const path=new T.CatmullRomCurve3(points,false,'centripetal');
+  // Seat the cloth into its adjoining hand/shoe rather than stopping at the joint plane.
+  const controls=points.map(q=>q.clone());
+  const last=controls.length-1,tail=controls[last].clone().sub(controls[last-1]);
+  if(tail.lengthSq()>1e-8)controls[last].addScaledVector(tail.normalize(),.026);
+  const path=new T.CatmullRomCurve3(controls,false,'centripetal');
   for(let i=0;i<=rows;i++){
    const u=i/rows,t=T.MathUtils.clamp(u,.001,.999),q=path.getPoint(u),axis=path.getTangent(t);
    if(axis.lengthSq()<.00001)axis.set(0,-1,0);
-   normal.set(0,0,1).addScaledVector(axis,-axis.z);
-   if(normal.lengthSq()<.01)normal.set(1,0,0).addScaledVector(axis,-axis.x);
-   normal.normalize();bin.crossVectors(axis,normal).normalize();
+   if(i===0){
+    normal.set(0,0,1).addScaledVector(axis,-axis.z);
+    if(normal.lengthSq()<.01)normal.set(1,0,0).addScaledVector(axis,-axis.x);
+    normal.normalize();
+   }else{
+    transport.setFromUnitVectors(lastAxis,axis);normal.applyQuaternion(transport);
+    normal.addScaledVector(axis,-normal.dot(axis)).normalize();
+   }
+   lastAxis.copy(axis);bin.crossVectors(axis,normal).normalize();
    const f=u*(radii.length-1),h=Math.min(radii.length-2,Math.floor(f)),r=T.MathUtils.lerp(radii[h],radii[h+1],f-h);
    const prev=path.getTangent(Math.max(.001,t-.025)),next=path.getTangent(Math.min(.999,t+.025)),bend=T.MathUtils.clamp(1-prev.dot(next),0,.5);
    const envelope=Math.sin(Math.PI*u),crease=fold*(.40+2*bend)*envelope;
@@ -120,7 +130,7 @@ export function garmentLimb(root,name,radii,paintFn,{thickness=.009,rows=36,cols
     studs[j].quaternion.setFromUnitVectors(new T.Vector3(0,0,1),outward);
    }}
   }
-  a.g.attributes.position.needsUpdate=true;a.g.computeVertexNormals();
+  a.g.attributes.position.needsUpdate=true;a.g.computeVertexNormals();a.g.computeBoundingBox();a.g.computeBoundingSphere();
  }
  return {g:a.g,material:mat,update,dispose(){a.g.dispose();mat.dispose();for(const m of studs)m.removeFromParent();if(studs.length){studs[0].geometry.dispose();studs[0].material.dispose();}}};
 }
