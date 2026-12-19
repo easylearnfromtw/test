@@ -1,4 +1,4 @@
-import {roster as sharedRoster,getSelected,setSelected} from './character-registry.js?v=pedestrian-1';
+import {roster as sharedRoster,getSelected,setSelected} from './character-registry.js?v=pedestrian-3';
 import * as T from 'three';
 import {mountAtlas} from './engine/tokyo-atlas.js?v=191';
 import {loadRegion,makeRegionalTerrain} from './engine/regional-terrain.js?v=195';
@@ -20,7 +20,7 @@ import {createOcean} from './engine/ocean.js?v=194';
 import {createNature} from './engine/nature.js?v=169';
 import {createUrban,roadWidth,buildingHeight} from './engine/urban.js?v=8';
 import {createClubModels} from './engine/clubs.js?v=142';
-import {createDanceFighter} from './kendo-dance-fighters.js?v=pedestrian-2';
+import {createDanceFighter} from './kendo-dance-fighters.js?v=pedestrian-3';
 import {buildRidge,createGolferRig} from './engine/model-detail.js?v=135';
 import {arcPoint,arcPower,timingResult,scoreRelative,addressCamera,MAX_POWER} from './engine/broadcast.js?v=124';
 import {contours} from './engine/glass-hud.js?v=20261218-meter2';
