@@ -46,7 +46,7 @@ const music=new Audio();music.preload='none';music.volume=.22;let musicIndex=0,m
 try{musicEnabled=localStorage.getItem('orFigureMusic')!=='off';sfxOn=localStorage.getItem('orFigureSfx')!=='off'}catch{}
 const audioButtons=document.createElement('div');audioButtons.id='figureSound';audioButtons.innerHTML='<button type="button" id="figureMusic" aria-label="Citymus 音樂">♫</button><button type="button" id="figureSfx" aria-label="音效">音效</button>';document.querySelector('#world header').insertBefore(audioButtons,$('pause'));const ast=document.createElement('style');ast.textContent='#figureSound{display:flex;gap:4px;align-items:center}#world #figureSound button{padding:7px 8px;min-height:34px;font-size:11px;white-space:nowrap}#figureSound button[aria-pressed=false]{opacity:.55}@media(max-width:400px){#world header{gap:4px;left:8px;right:8px}#world header a,#world header #pause{padding:8px;font-size:11px}#world header h1{font-size:16px}#world header small{font-size:7px}}';document.head.append(ast);
 function musicUI(){const b=$('figureMusic'),f=$('figureSfx'),t=musicOrder[musicIndex];b.textContent=musicEnabled?'♫':'♪';b.title='Citymus · '+t.title+' · '+t.artist;b.setAttribute('aria-pressed',String(musicEnabled));f.textContent=sfxOn?'音效':'靜音';f.setAttribute('aria-pressed',String(sfxOn));musicPanel?.sync()}
-function musicLevel(){const level=musicEnabled?(performance.now()<duckUntil?.10:.22):0;if(Math.abs(music.volume-level)>.001)music.volume=level}
+function musicLevel(){const level=musicEnabled?(performance.now()<duckUntil?.10:.22):0;if(Math.abs(music.volume-level)>.001){try{music.volume=level}catch{}}}
 function duck(seconds=.4){duckUntil=Math.max(duckUntil,performance.now()+seconds*1000);musicLevel()}
 function startMusic(){if(previewEnabled||!musicEnabled||document.hidden)return;if(!musicLoaded){music.src='../dance%20music/'+musicOrder[musicIndex].id+'.mp3';musicLoaded=true}musicLevel();if(music.paused)music.play().catch(()=>{});musicUI()}
 function unlockAudio(){if(previewEnabled||document.hidden)return;try{const AC=window.AudioContext||window.webkitAudioContext;if(AC){audio??=new AC();if(audio.state!=='running')audio.resume().catch(()=>{})}}catch{}if(musicEnabled&&music.paused)startMusic()}
@@ -119,7 +119,7 @@ addEventListener('keydown',e=>{if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight
 // Safari gesture guard. Independent pointer IDs preserve simultaneous joystick and path drawing.
 const cancelNative=e=>{if(!previewEnabled&&e.cancelable)e.preventDefault()};
 for(const k of ['gesturestart','gesturechange','gestureend','contextmenu','dragstart','selectstart','dblclick'])document.addEventListener(k,cancelNative,{capture:true,passive:false});
-for(const k of ['touchstart','touchmove','touchend'])document.addEventListener(k,e=>{if(!previewEnabled&&running&&e.cancelable)e.preventDefault()},{capture:true,passive:false});
+for(const k of ['touchstart','touchmove','touchend'])document.addEventListener(k,e=>{if(!previewEnabled&&running&&e.cancelable&&!e.target.closest?.('#world header, #overlay, #orchid-disc-detail'))e.preventDefault()},{capture:true,passive:false});
 document.addEventListener('wheel',e=>{if(!previewEnabled&&running&&e.cancelable)e.preventDefault()},{capture:true,passive:false});
 window.addEventListener('pointercancel',e=>{if(e.pointerId===joyPointer)stopJoy(e);if(e.pointerId===drawPointer?.id)cancelDraw(e)},{capture:true});
 window.addEventListener('pagehide',()=>clearInput());
