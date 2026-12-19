@@ -12,3 +12,6 @@ Open each game on iPhone Safari and desktop, compare render performance, check s
 
 ## PCG V3 verification mode
 Append `?pcgcheck=1` (or `&pcgcheck=1`) to the campus, ski, hunting or kendo game URL. The diagnostic panel reports registered PCG groups, meshes and instance counts and toggles generated geometry. It confirms module execution and object creation, not visible pixels or rendering correctness; terrain material changes are not toggled. The central promenade now has two scenic woodland belts. The panel is absent in ordinary gameplay. Vision PCG official exports are still unavailable.
+
+## V4 direct venue overhaul
+Huashan adds granite formations on both ends outside the fight corridor and a translucent cloud sea. The official kendo entry supports `?venue=huashan&v=pcg4` and its wide lobby preview looks toward the new peaks. Central Park, Fishing and Rowing receive scenic forest and shore landscapes. All are original procedural geometry, not Vision PCG exports. Browser rendering remains unverified.
