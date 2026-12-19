@@ -5,7 +5,10 @@ export const FAMILY=Object.freeze({
  wangxiaoming:{name:'王小明',top:0x167bc0,bottom:0x075b94,shoe:0x104b78,sock:0x83b4db,hair:0x202527,style:'boy',collar:'round'},
  laimeiling:{name:'賴美玲',top:0xf1a016,bottom:0xb65927,shoe:0xb04e27,sock:0xf2a52b,hair:0x35282a,style:'bob',collar:'petal'},
  zhangzhihao:{name:'張志豪',top:0x75ac3d,bottom:0x806020,shoe:0x574229,sock:0xa9aaa2,hair:0x222827,style:'crop',collar:'polo'},
- chenshihan:{name:'陳詩涵',top:0xe67987,bottom:0xce3e56,shoe:0xb92e48,sock:0xee858e,hair:0x38272e,style:'bob',collar:'petal',skirt:true}
+ chenshihan:{name:'陳詩涵',top:0xe67987,bottom:0xce3e56,shoe:0xb92e48,sock:0xee858e,hair:0x38272e,style:'bob',collar:'petal',skirt:true},
+ linzhewei:{name:'林哲緯',top:0x397fca,bottom:0x377fc9,shoe:0xf4f5f6,sock:0xf4f5f6,hair:0x222527,style:'crop',collar:'doctor',longSleeve:true,longPants:true,doctor:true},
+ yangmiemie:{name:'羊咩咩',top:0xf9f6ed,bottom:0xb3a38a,shoe:0x9b8a70,sock:0xb3a38a,hair:0xf9f6ed,style:'sheep',sheep:true},
+ linzhekai:{name:'林哲愷',top:0x102e58,bottom:0x142e52,shoe:0xffc692,sock:0xffc692,hair:0x202726,style:'crop',collar:'hoodie',longSleeve:true,barefoot:true}
 });
 const skin=0xffc692,ear=0xf5b382,blush=0xf2a28b,ink=0x30272d;
 const sphere=new T.SphereGeometry(1,48,32),mats=new Map();
@@ -142,11 +145,11 @@ function continuousShirt(torso,body,arms,spec){
 }
 // Continuous arm skin from inside the sleeve to the wrist. The elbow is
 // rounded along a quadratic bend; one mesh replaces separate elbow balls.
-function flexibleSkin(root,a){
+function flexibleSkin(root,a,spec={}){
  const N=32,M=24,positions=new Float32Array((N+1)*M*3),indices=[];
  for(let i=0;i<N;i++)for(let j=0;j<M;j++){const k=i*M+j,n=i*M+(j+1)%M;indices.push(k,n,k+M,n,n+M,k+M)}
  const g=new T.BufferGeometry(),p=new T.BufferAttribute(positions,3);p.setUsage(T.DynamicDrawUsage);g.setAttribute('position',p);g.setIndex(indices);
- const m=mesh(root,g,skin,'ORCHID V2 continuous elbow and forearm');m.frustumCulled=false;
+ const m=mesh(root,g,spec.longSleeve?spec.top:skin,spec.longSleeve?'Continuous long sleeve / elbow':'ORCHID V2 continuous elbow and forearm');m.frustumCulled=false;
  const q=V(0,0,0),normal=V(0,0,1),bin=V(1,0,0),last=V(0,1,0),turn=new T.Quaternion();
  function update(){
   const S=a.sleeve.position,E=a.fore.position,W=a.hand.position;
@@ -160,7 +163,7 @@ function flexibleSkin(root,a){
    if(i===0){normal.set(0,0,1).addScaledVector(tangent,-tangent.z);if(normal.lengthSq()<.01)normal.set(1,0,0).addScaledVector(tangent,-tangent.x);normal.normalize()}
    else{turn.setFromUnitVectors(last,tangent);normal.applyQuaternion(turn).addScaledVector(tangent,-normal.dot(tangent)).normalize()}
    last.copy(tangent);bin.crossVectors(tangent,normal).normalize();
-   const r=.116-.049*Math.pow(u,1.65)+.004*Math.sin(Math.PI*u);
+   const r=spec.longSleeve?(.136-.041*Math.pow(u,1.45)+.004*Math.sin(u*17)*Math.sin(Math.PI*u)):(.116-.049*Math.pow(u,1.65)+.004*Math.sin(Math.PI*u));
    for(let j=0;j<M;j++){const th=j/M*Math.PI*2;q.copy(center).addScaledVector(normal,r*.94*Math.cos(th)).addScaledVector(bin,r*Math.sin(th));p.setXYZ(i*M+j,q.x,q.y,q.z)}
   }
   p.needsUpdate=true;g.computeVertexNormals();g.computeBoundingBox();g.computeBoundingSphere();
@@ -180,26 +183,136 @@ function torsoModel(torso,spec){
   lathe(torso,0xbd344b,[[-.445,.491],[-.421,.493]],.72,'Skirt hem');
  }else{lathe(torso,spec.bottom,[[-.18,.31],[-.12,.336],[.025,.338],[.068,.326]],.73,'Shorts waistband')}
 }
+
+// Original reference-inspired accessories, kept in the common body/head coordinate system.
+function doctorFace(head,spec){
+ for(const o of head.children)if(/Smiling closed eye|Open happy smile|Smile tongue/.test(o.name))o.visible=false;
+ const z=(x,y)=>.326*Math.sqrt(Math.max(.08,1-(x/.396)**2-(y/.363)**2));
+ for(const side of [-1,1])oval(head,ink,side*.145,.015,z(side*.145,.015)+.011,.025,.031,.016,'Doctor dot eye');
+ // Rounded surgical cap, subtly wrinkled crown and sewn lower edge.
+ const cap=lathe(head,0x68b7e5,[[.135,.397],[.15,.419],[.24,.420],[.32,.406],[.39,.36],[.43,.28],[.45,.16],[.455,0]],.86,'Surgical cap rounded crown');
+ cap.position.z=-.009;
+ lathe(head,0x5ca7d9,[[.135,.397],[.153,.416],[.169,.420]],.86,'Surgical cap folded edge').position.z=-.009;
+ for(const side of [-1,1])tube(head,0x509acb,[[side*.294,.256,.267],[side*.319,.269,.244],[side*.337,.284,.215]],.007,'Cap side crease');
+ // Mask conforms to the lower face, with four pleated folds, edge binding and straps.
+ const P=[],I=[],N=40,M=24;
+ const maskZ=(x,y)=>z(x,y)+.036+.024*(1-(x/.253)**2)+.003*Math.cos((y+.16)*Math.PI*32);
+ for(let j=0;j<=M;j++)for(let i=0;i<=N;i++){
+  const u=i/N*2-1,v=j/M,x=u*(.244-.036*v*v),y=.005-.295*v-.019*u*u+.038*v*u*u;
+  P.push(x,y,maskZ(x,y));if(i&&j){const a=j*(N+1)+i;I.push(a,a-1,a-N-1,a-1,a-N-2,a-N-1)}
+ }
+ const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setIndex(I);g.computeVertexNormals();mesh(head,g,0xf8fbfd,'Curved pleated medical mask');
+ const edge=[];for(let i=0;i<=N;i++){const k=i*3;edge.push(P.slice(k,k+3))}for(let j=1;j<=M;j++){const k=(j*(N+1)+N)*3;edge.push(P.slice(k,k+3))}for(let i=N-1;i>=0;i--){const k=(M*(N+1)+i)*3;edge.push(P.slice(k,k+3))}for(let j=M-1;j>=0;j--){const k=j*(N+1)*3;edge.push(P.slice(k,k+3))}
+ tube(head,0xd2d9dd,edge,.009,'Mask reinforced border');
+ for(let j=1;j<=4;j++){const y=-.045-j*.050;const pts=Array.from({length:15},(_,i)=>{const x=(i/14*2-1)*.192,yy=y-.011*(1-(x/.192)**2);return [x,yy,maskZ(x,yy)+.006]});tube(head,0xdce1e4,pts,.006,'Mask pleat')}
+ for(const side of [-1,1]){tube(head,0xc9d1d6,[[side*.23,-.03,.23],[side*.33,-.016,.17],[side*.406,-.035,.043],[side*.402,-.115,.04],[side*.32,-.20,.17],[side*.21,-.25,.22]],.010,'Elastic ear loop')}
+}
+function doctorDetails(torso){
+ const seam=0x2867a7;
+ for(const side of [-1,1]){
+  const shape=new T.Shape();shape.moveTo(side*.015,.87);shape.lineTo(side*.117,.94);shape.lineTo(side*.236,.804);shape.lineTo(side*.144,.723);shape.closePath();
+  const g=new T.ShapeGeometry(shape);const p=g.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i);p.setZ(i,.198+.038*(1-Math.abs(x)/.25)+.038*(.87-y))}g.computeVertexNormals();mesh(torso,g,0x3475b8,'Scrub lapel');
+  const pocket=oval(torso,0x3679be,side*.166,.44,.215,.102,.117,.036,'Chest pocket pouch');
+  pocket.rotation.y=side*.22;
+  tube(torso,seam,[[side*.075,.53,.243],[side*.075,.344,.249],[side*.17,.325,.243],[side*.25,.35,.215],[side*.25,.53,.215],[side*.075,.53,.243]],.009,'Pocket stitched outline');
+ }
+ tube(torso,seam,[[0,.825,.22],[0,.65,.253],[0,.35,.257],[0,.05,.244],[0,-.105,.226]],.010,'Scrub center seam');
+ // Real 3D tubing over the shoulders and behind the neck, metal ear tubes and diaphragm.
+ tube(torso,0x20272e,[[-.18,.89,.19],[-.16,.975,-.04],[0,.97,-.158],[.16,.975,-.04],[.18,.89,.19],[.252,.70,.255],[.255,.52,.287],[.21,.425,.29]],.024,'Stethoscope rubber tube');
+ tube(torso,0x20272e,[[-.18,.89,.19],[-.253,.73,.24],[-.264,.62,.278],[-.21,.567,.295]],.023,'Stethoscope branch');
+ for(const side of [-1,1])tube(torso,0xc7cdd2,[[-.21+side*.039,.57,.295],[-.21+side*.071,.50,.31],[-.21+side*.067,.365,.302],[-.21+side*.035,.314,.297],[-.21+side*.014,.319,.30]],.015,'Stethoscope metal binaural');
+ oval(torso,0xf7f9fb,-.21,.319,.3,.041,.018,.02,'Ear tip pair');
+ oval(torso,0x20262b,.21,.425,.29,.052,.056,.028,'Stethoscope diaphragm');
+ oval(torso,0x454b50,.21,.425,.316,.039,.041,.008,'Diaphragm face');
+}
+function hoodieDetails(torso,spec){
+ const hood=oval(torso,0x0b2549,0,.83,-.19,.205,.15,.115,'Folded hood');hood.rotation.x=-.12;
+ for(const side of [-1,1])tube(torso,0x0a2345,[[side*.10,.87,.151],[side*.049,.822,.21],[0,.80,.24]],.012,'Hood opening seam');
+ tube(torso,0x0a2242,[[0,.80,.244],[0,.57,.253],[0,.23,.251],[0,-.11,.228]],.008,'Zip track');
+ for(let j=0;j<24;j++){const y=.76-j*.034;oval(torso,0x253e5e,0,y,.258,.009,.006,.008,'Zipper tooth')}
+ oval(torso,0x354e6b,0,.76,.268,.015,.028,.010,'Zipper pull');
+ for(const side of [-1,1]){tube(torso,0x0c2547,[[side*.07,.19,.245],[side*.17,.26,.235],[side*.24,.32,.203]],.009,'Slanted hand pocket');}
+}
+function barefoot(l){
+ const p=l.shoe;
+ oval(p,skin,0,.016,.071,.109,.070,.183,'Barefoot instep');
+ oval(p,skin,0,-.034,.098,.122,.038,.212,'Barefoot sole');
+ for(let i=0;i<5;i++){const medial=l.s<0?1:-1,x=medial*(.074-i*.036),z=.238-i*.009,rr=.033-i*.003;oval(p,skin,x,-.018,z,rr,.033,rr*1.20,'Toe '+(i+1))}
+}
+function doctorBoot(l){
+ const p=l.shoe;
+ lathe(p,0xf4f6f7,[[-.045,.137],[.04,.142],[.15,.124],[.29,.131],[.32,.128]],.92,'White boot shaft');
+ lathe(p,0xdde4e8,[[.30,.129],[.325,.134]],.94,'Boot turned rim');
+ oval(p,0xf6f7f8,0,.016,.10,.142,.105,.245,'Rounded white boot toe');
+ oval(p,0xdce0e4,0,-.064,.10,.148,.033,.251,'Boot sole');
+}
+// Fleece surface is a single scalloped high-resolution mesh, not hundreds of separate spheres.
+function woolSurface(p,c,x,y,z,rx,ry,rz,name){
+ const g=new T.SphereGeometry(1,112,72),a=g.attributes.position,col=[],color=new T.Color(c),v=new T.Color();
+ for(let i=0;i<a.count;i++){const X=a.getX(i),Y=a.getY(i),Z=a.getZ(i),f=1+.025*Math.sin(19*X+4*Y)*Math.sin(21*Y-5*Z)*Math.cos(19*Z+3*X)+.012*Math.sin(38*X+23*Y+7*Z);a.setXYZ(i,X*rx*f,Y*ry*f,Z*rz*f);v.copy(color).multiplyScalar(.98+.022*Math.sin(21*X+31*Y+7*Z));col.push(v.r,v.g,v.b)}
+ g.setAttribute('color',new T.Float32BufferAttribute(col,3));g.computeVertexNormals();
+ const o=new T.Mesh(g,new T.MeshStandardMaterial({color:0xffffff,vertexColors:true,roughness:1}));o.name=name;o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;p.add(o);return o;
+}
+function sheepModel(rig){
+ const {root,body,torso,head,arms,legs,pony}=rig;
+ const wool=0xf9f6f0,faceColor=0xf5c49a,horn=0xf4ba24,hoof=0xb5a48a;
+ torso.scale.set(1,1,1);head.position.set(0,.85,.43);head.scale.set(1,1,1);if(pony)pony.visible=false;
+ woolSurface(torso,wool,0,.36,0,.83,.98,.68,'Scalloped full-body sheep fleece');
+ // Small overlapping fleece ridges along the crown frame the flat peach face.
+ woolSurface(head,wool,0,.09,-.04,.57,.49,.34,'Wool crown');
+ oval(head,faceColor,-.035,-.015,.258,.34,.255,.112,'Peach face inset');
+ for(const side of [-1,1]){
+  oval(head,faceColor,side*.393,-.035,.063,.13,.074,.092,'Soft ear').rotation.z=side*.27;
+  oval(head,0xf0a3a0,side*.216,-.061,.351,.066,.043,.014,'Rosy cheek').rotation.y=side*.23;
+  oval(head,0x282329,side*.108,.035,.369,.023,.026,.014,'Sheep eye');
+  // Spiral sculpted in a vertical plane. Tapering golden horn with shaded growth rings.
+  const pts=[];for(let i=0;i<=72;i++){const t=i/72,r=.203*(1-t)*.97+.020,a=side*(Math.PI*.16+t*Math.PI*2.0);pts.push(V(side*.465+side*r*Math.cos(a),.06+r*Math.sin(a),.225+.04*Math.sin(Math.PI*t)))}
+  const curve=new T.CatmullRomCurve3(pts),G=new T.TubeGeometry(curve,96,.067,14,false),A=G.attributes.position;
+  for(let j=0;j<=96;j++){const t=j/96,ctr=curve.getPointAt(t),r=.95-.57*t+.045*Math.sin(t*64);for(let k=0;k<=14;k++){const i=j*15+k;A.setXYZ(i,ctr.x+(A.getX(i)-ctr.x)*r,ctr.y+(A.getY(i)-ctr.y)*r,ctr.z+(A.getZ(i)-ctr.z)*r)}}
+  G.computeVertexNormals();mesh(head,G,horn,'Tapered spiral ram horn');const e=pts.at(-1);oval(head,horn,e.x,e.y,e.z,.025,.025,.025,'Horn rounded tip');
+ }
+ oval(head,0xb8264d,0,-.055,.382,.029,.020,.014,'Pink nose');
+ tube(head,0xb8264d,[[-.057,-.135,.361],[-.028,-.165,.371],[0,-.169,.374],[.029,-.159,.371],[.057,-.135,.361]],.012,'Sheep smile');
+ // The small woolly forelegs are compatible with the two sport grips. The rear
+ // hooves use the normal lower-limb joints; the silhouette remains round.
+ const flexible=[];
+ for(const a of arms){flexible.push(flexibleSkin(root,a,{longSleeve:true,top:wool}));oval(a.hand,hoof,0,.03,0,.105,.105,.083,'Front cloven hoof');tube(a.hand,0x8e7e69,[[0,.06,.079],[0,.11,.067]],.007,'Hoof cleft')}
+ for(const l of legs){lathe(l.thigh,wool,[[.05,.18],[.5,.155],[1,.13]],.90,'Wool covered rear leg');lathe(l.calf,hoof,[[0,.124],[.4,.117],[.85,.09],[1,.093]],.90,'Short rear hoof leg');oval(l.shoe,hoof,0,.01,.045,.112,.096,.154,'Rear hoof');tube(l.shoe,0x8e7e69,[[0,-.013,.193],[0,.04,.178]],.007,'Rear hoof cleft')}
+ root.userData.caiyisuSync=()=>{for(const a of flexible)a.update()};
+ root.userData.orchidDispose=()=>{for(const a of flexible)a.dispose()};
+ root.userData.caiyisuSync();root.userData.orchidOutfit='yangmiemie';root.userData.orchidFamily='ORCHID 路人甲家族';return true;
+}
+
 export function applyPedestrian(rig,id){
  const spec=FAMILY[id];if(!spec)return false;
  const {root,body,torso,head,arms,legs,pony}=rig;
  for(const p of [torso,head,...arms.flatMap(a=>[a.sleeve,a.fore,a.hand]),...legs.flatMap(l=>[l.thigh,l.calf,l.shoe])])p.clear();
  if(pony)pony.visible=false;
+ if(spec.sheep)return sheepModel(rig);
  torso.scale.set(1,1,1);head.position.set(0,1.175,.02);head.scale.set(1,1,1);
  face(head,spec);torsoModel(torso,spec);
+ if(spec.doctor){doctorFace(head,spec);doctorDetails(torso)}else if(spec.barefoot)hoodieDetails(torso,spec);
+ const handColor=spec.doctor?0xf7f8fa:skin;
  const clothing=continuousShirt(torso,body,arms,spec),skinMeshes=[];
  for(const a of arms){
-  skinMeshes.push(flexibleSkin(root,a));
-  oval(a.hand,skin,0,.055,0,.078,.104,.048,'Palm');
-  for(let i=0;i<4;i++){const x=(i-1.5)*.034,tip=oval(a.hand,skin,x,.141+.014*(1-Math.abs(i-1.5)/1.5),.006,.018,.053,.024,'Finger');tip.rotation.z=(i-1.5)*-.11;}
-  oval(a.hand,skin,-a.s*.069,.064,.017,.026,.047,.028,'Thumb').rotation.z=a.s*.44;
+  skinMeshes.push(flexibleSkin(root,a,spec));
+  oval(a.hand,handColor,0,.055,0,.078,.104,.048,'Palm');
+  for(let i=0;i<4;i++){const x=(i-1.5)*.034,tip=oval(a.hand,handColor,x,.141+.014*(1-Math.abs(i-1.5)/1.5),.006,.018,.053,.024,'Finger');tip.rotation.z=(i-1.5)*-.11;}
+  oval(a.hand,handColor,-a.s*.069,.064,.017,.026,.047,.028,'Thumb').rotation.z=a.s*.44;
  }
  for(const l of legs){
+  if(spec.longPants){
+   lathe(l.thigh,spec.bottom,[[0,.178],[.25,.185],[.65,.17],[1.04,.153]],.94,'Scrub trouser upper');
+   oval(l.calf,spec.bottom,0,0,0,.153,.13,.145,'Fabric knee');
+   lathe(l.calf,spec.bottom,[[0,.151],[.42,.142],[.74,.121],[.90,.114]],.94,'Scrub trouser lower');
+   doctorBoot(l);continue;
+  }
   const hem=spec.skirt?.34:spec.style==='bob'?.87:.62;
   lathe(l.thigh,spec.bottom,[[0,.171],[.23,.182],[Math.max(.27,hem-.08),.164],[hem,.165]],.90,'Individual shorts leg');
   lathe(l.thigh,skin,[[hem,.134],[Math.min(.99,hem+.10),.133],[1,.121]],.94,'Thigh');
   oval(l.calf,skin,0,0,0,.121,.15,.111,'Knee');
   lathe(l.calf,skin,[[0,.116],[.32,.125],[.69,.105],[.78,.093]],.93,'Calf');
+  if(spec.barefoot){lathe(l.calf,skin,[[.69,.105],[.82,.095],[1,.084]],.93,'Bare ankle');barefoot(l);continue;}
   lathe(l.calf,spec.sock,[[.71,.105],[.75,.11],[.97,.094],[1,.09]],.95,'Sock cuff');
   oval(l.shoe,spec.shoe,0,.024,.088,.135,.108,.24,'Rounded shoe');
   oval(l.shoe,0xf3eee5,0,-.057,.10,.146,.042,.248,'Two-tone sneaker sole');

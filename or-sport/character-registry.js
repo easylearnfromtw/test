@@ -25,7 +25,10 @@ export const roster=Object.freeze([
  {id:'wangxiaoming',name:'王小明',portrait:'wangxiaoming-portrait.svg',family:'ORCHID 路人甲家族',isNew:true},
  {id:'laimeiling',name:'賴美玲',portrait:'laimeiling-portrait.svg',family:'ORCHID 路人甲家族',isNew:true},
  {id:'zhangzhihao',name:'張志豪',portrait:'zhangzhihao-portrait.svg',family:'ORCHID 路人甲家族',isNew:true},
- {id:'chenshihan',name:'陳詩涵',portrait:'chenshihan-portrait.svg',family:'ORCHID 路人甲家族',isNew:true}
+ {id:'chenshihan',name:'陳詩涵',portrait:'chenshihan-portrait.svg',family:'ORCHID 路人甲家族',isNew:true},
+ {id:'linzhewei',name:'林哲緯',portrait:'linzhewei-portrait.svg',family:'ORCHID 路人甲家族',description:'藍色手術服、手術帽、口罩、聽診器與白色手套',isNew:true},
+ {id:'yangmiemie',name:'羊咩咩',portrait:'yangmiemie-portrait.svg',family:'ORCHID 路人甲家族',description:'蓬鬆羊毛、金黃色螺旋羊角與小羊蹄',isNew:true},
+ {id:'linzhekai',name:'林哲愷',portrait:'linzhekai-portrait.svg',family:'ORCHID 路人甲家族',description:'深藍連帽外套、短褲、赤腳與卡通笑臉',isNew:true}
 ].map(Object.freeze));
 const ids=new Set(roster.map(x=>x.id));
 const legacy=['orSportKendoCharacter','orSportBasketballCharacter','orGolfCharacter','orSportBowlingCharacter','orSportTTPlayer','ballAvatarV1'];
