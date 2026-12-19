@@ -42,6 +42,19 @@ test('all putting views frame the tee and the whole target on phones and wide sc
   }
 });
 
+test('both edges of all twenty overhead routes stay visible between tee and target',()=>{
+  for(const {lane,name} of holes)for(const aspect of aspects){
+    const camera=createPuttingCamera().frame(lane,ballAt(lane,0),0,aspect,'overhead',0);
+    for(let i=0;i<=48;i++){
+      for(const side of [-1,1]){
+        const edge=lane.at(lane.length*i/48,side*(lane.stage.width+.15));
+        const p=project(camera,edge,aspect);
+        assert.ok(Math.abs(p.x)<.95&&Math.abs(p.y)<.8,name+' '+aspect);
+      }
+    }
+  }
+});
+
 test('the overhead camera stays on the lane even while aiming, reversing and rolling',()=>{
   for(const {lane} of holes){
     const camera=createPuttingCamera();

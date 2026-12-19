@@ -4,8 +4,8 @@ import {mountAtlas} from './engine/tokyo-atlas.js?v=191';
 import {loadRegion,makeRegionalTerrain} from './engine/regional-terrain.js?v=197';
 import {PUTTING_COURSES,puttingHeading,puttingOut,startPuttingShot,stepPuttingShot} from './engine/putting-course.js?v=192';
 import {PUTT_DT} from './engine/putting-physics.js?v=192';
-import {createPuttingScene} from './engine/putting-scene.js?v=198';
-import {createPuttingCamera} from './engine/putting-camera.js?v=198';
+import {createPuttingScene} from './engine/putting-scene.js?v=199';
+import {createPuttingCamera} from './engine/putting-camera.js?v=199';
 import {findRelief} from './engine/relief.js?v=191';
 import {createShotCamera,terrainViewLimit} from './engine/golf-camera.js?v=196';
 import {createTokyo,drawTokyo} from './engine/tokyo-scene.js?v=197';
@@ -13,7 +13,7 @@ let tokyoScene=null,puttingScene=null,trainingRetry=false,singleHole=null;
 const shotCamera=createShotCamera(),cameraAnchor=new T.Vector3();
 const puttingCamera=createPuttingCamera();
 const puttingViews={line:'球後',overhead:'俯瞰',low:'低角'};
-let puttingView='line';
+let puttingView='overhead';
 try{
   const mode=localStorage.getItem('orGolfPuttingView');
   if(Object.hasOwn(puttingViews,mode))puttingView=mode;
@@ -60,9 +60,9 @@ const COURSES=venues.map(c=>['central','alps'].includes(c.id)?mountainCourse(c):
 const tourHoles=COURSES.reduce((sum,c)=>sum+c.holes.length,0);
 const trainingHole=()=>course?.training?course.holes[hole]:null;
 function golfURL(c){
-  if(!c)return '?v=198';
+  if(!c)return '?v=199';
   const mode=c.training?'training':'course',id=c.tokyo?'tokyo':c.id;
-  return '?'+mode+'='+id+(singleHole!==null?'&hole='+(singleHole+1):'')+(tour?'&tour=1':'')+'&v=198';
+  return '?'+mode+'='+id+(singleHole!==null?'&hole='+(singleHole+1):'')+(tour?'&tour=1':'')+'&v=199';
 }
 function cameraPose(aspect,charge=0){
   const pose=addressCamera(aspect,charge);
@@ -197,7 +197,7 @@ function makeFlag(){flag=new T.Group();stage.add(flag);if(course.training)return
  const floor=mesh(new T.CircleGeometry(CUP_RADIUS,64),new T.MeshBasicMaterial({color:0x101b22}),0,-CUP_DEPTH,0,flag);
  floor.rotation.x=-Math.PI/2;floor.castShadow=false;
 }
-function makeBall(){const tex=document.createElement('canvas');tex.width=tex.height=128;const ctx=tex.getContext('2d');ctx.fillStyle='#c3c3c3';ctx.fillRect(0,0,128,128);for(let y=0;y<128;y+=9)for(let x=0;x<128;x+=9){ctx.fillStyle='#898989';ctx.beginPath();ctx.arc(x+(y%18?4:0),y,2.6,0,7);ctx.fill()}const t=new T.CanvasTexture(tex);ball=mesh(new T.SphereGeometry(radius,32,24),new T.MeshStandardMaterial({color:0xf6f5e9,roughness:.34,bumpMap:t,bumpScale:.004}),0,0,0);const marker=mesh(new T.SphereGeometry(.022,8,6),material(0x29526b),0,0,radius,ball);const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(new Float32Array(161*3),3).setUsage(T.DynamicDrawUsage));g.setDrawRange(0,0);aimLine=new T.Line(g,new T.LineDashedMaterial({color:course.training?0x0a4746:0xb7e6ff,dashSize:1.1,gapSize:.35,transparent:true,opacity:.94}));scene.add(aimLine);aimLine.frustumCulled=false;ghost=mesh(new T.RingGeometry(.6,.75,40),new T.MeshBasicMaterial({color:0xffefbb,transparent:true,opacity:.7,side:T.DoubleSide}),0,0,0);ghost.rotation.x=-Math.PI/2;ghost.castShadow=false;ghost.visible=false}
+function makeBall(){const tex=document.createElement('canvas');tex.width=tex.height=128;const ctx=tex.getContext('2d');ctx.fillStyle='#c3c3c3';ctx.fillRect(0,0,128,128);for(let y=0;y<128;y+=9)for(let x=0;x<128;x+=9){ctx.fillStyle='#898989';ctx.beginPath();ctx.arc(x+(y%18?4:0),y,2.6,0,7);ctx.fill()}const t=new T.CanvasTexture(tex);ball=mesh(new T.SphereGeometry(radius,32,24),new T.MeshStandardMaterial({color:0xf6f5e9,roughness:.34,bumpMap:t,bumpScale:.004}),0,0,0);const marker=mesh(new T.SphereGeometry(.022,8,6),material(0x29526b),0,0,radius,ball);const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(new Float32Array(161*3),3).setUsage(T.DynamicDrawUsage));g.setDrawRange(0,0);aimLine=new T.Line(g,new T.LineDashedMaterial({color:course.training?(['arc','palace'].includes(course.id)?0xfff6be:0x083937):0xb7e6ff,dashSize:1.1,gapSize:.35,transparent:true,opacity:.94}));scene.add(aimLine);aimLine.frustumCulled=false;ghost=mesh(new T.RingGeometry(.6,.75,40),new T.MeshBasicMaterial({color:0xffefbb,transparent:true,opacity:.7,side:T.DoubleSide}),0,0,0);ghost.rotation.x=-Math.PI/2;ghost.castShadow=false;ghost.visible=false}
 function makePrecip(){const n=mobile?160:340,arr=new Float32Array(n*3),rnd=seedRand(908);for(let i=0;i<n;i++){arr[i*3]=(rnd()-.5)*74;arr[i*3+1]=rnd()*35;arr[i*3+2]=60-rnd()*160}const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(arr,3));precip=new T.Points(g,new T.PointsMaterial({color:0xcce5e8,size:.12,transparent:true,opacity:.54,depthWrite:false}));scene.add(precip);precip.visible=false}
 let worldDetail=null,villaResort=null;
 function dispose(){puttingScene?.dispose();puttingScene=null;swallows?.dispose();swallows=null;wildlife?.dispose();wildlife=null;$('pasture').hidden=true;$('pastureDialog').close();migratoryBirds?.dispose();migratoryBirds=null;groundMeter?.dispose();groundMeter=null;groundMeterUnavailable=false;stopHighlights(false);highlightClips=[];closeSurvey();tokyoScene?.dispose();tokyoScene=null;villaResort=null;worldDetail?.dispose();worldDetail=null;golferDetail?.dispose();golferDetail=null;coastRockPlacements=[];shotFX?.dispose();shotFX=null;realism?.dispose();realism=null;impacts?.dispose();impacts=null;treeField=null;clubModels?.dispose();clubModels=null;urbanEnvironment?.dispose();urbanEnvironment=null;natureEnvironment?.dispose();natureEnvironment=null;natureFallback=null;natureTrees=[];oceanEnvironment?.dispose();oceanEnvironment=null;terrainEnvironment?.cancel();terrainEnvironment=null;terrainFallback=[];if(!scene)return;const geos=new Set(),mats=new Set(),textures=new Set();scene.traverse(o=>{if(o.geometry)geos.add(o.geometry);if(o.material)for(const m of Array.isArray(o.material)?o.material:[o.material])mats.add(m)});for(const g of geos)g.dispose();for(const m of mats){for(const v of Object.values(m))if(v?.isTexture)textures.add(v);for(const t of m.userData.adMaps||[])textures.add(t);if(m.userData.glazingDepth)textures.add(m.userData.glazingDepth);m.dispose()}for(const t of textures)t.dispose();scene=null}
@@ -322,6 +322,10 @@ function stabilizeShadows(anchor){
 function resize(){if(!renderer||!camera)return;const w=$('world').clientWidth,h=$('world').clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}
 addEventListener('resize',resize);if(typeof ResizeObserver!=='undefined')new ResizeObserver(resize).observe($('world'));
 function chooseWeather(i){weatherIndex=(i+course.weather.length)%course.weather.length;weather=WEATHER[course.weather[weatherIndex]];const r=seedRand((hole+1)*813+weatherIndex*109+course.id.length*37);windBase=mix(course.wind[0],course.wind[1],r());if(course.weather[weatherIndex]==='wind')windBase=course.wind[1];windAngle=r()*Math.PI*2;scene.background.setHex(weather.color);scene.fog.color.setHex(weather.color);scene.fog.density=1.12/(weather.fog*(course.world?4.5:1));sun.intensity=weather.light;sun.color.setHex(course.weather[weatherIndex]==='sunset'?0xffbf83:0xffeed8);hemi.intensity=course.weather[weatherIndex]==='night'?1.25:1.95;if(terrain)terrain.material.roughness=.94-weather.wet*.29;precip.visible=['rain','snow'].includes(course.weather[weatherIndex]);precip.material.size=course.weather[weatherIndex]==='snow'?.16:.075;realism?.weather(course.weather[weatherIndex],weather);
+if(course.training){
+  hemi.intensity=1.38;
+  sun.color.setHex(course.id==='louvre'?0xfff3e7:course.id==='rome'?0xffdaac:0xffe5c0);
+}
 if(course.regional)scene.fog.density=course.id==='taroko'?.00034:course.id==='penghu'?.00042:course.id==='hongkong'?.00052:course.weather[weatherIndex]==='rain'?.0021:course.id==='taipei'?.00072:.0011;
 if(course.mountain){
   scene.fog.density=({mist:.00064,rain:.00052,snow:.00042})[course.weather[weatherIndex]]||.00031;
@@ -1134,7 +1138,7 @@ function createCourseCard(c){
   button.className='course';button.type='button';button.dataset.course=c.id;
   button.style.setProperty('--tone','#'+c.color.toString(16).padStart(6,'0'));
   const image=new Image();
-  image.src='./assets/course-views/'+(c.tokyo?'tokyo':c.id)+'.jpg?v=195';
+  image.src='./assets/course-views/'+(c.tokyo?'tokyo':c.id)+'.jpg?v='+(c.training?199:195);
   image.alt='';
   image.onerror=()=>image.remove();
   const tag=document.createElement('span');
