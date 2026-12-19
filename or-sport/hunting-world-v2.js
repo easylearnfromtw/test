@@ -1,6 +1,7 @@
 import {opponents,getSelected,portrait,roster} from './character-registry.js?v=pedestrian-4';
 import {createDanceAvatar} from '../ball/dance-avatars.js?v=pedestrian-4';
 import * as T from 'three';
+import {scatterEnvironment} from './engine/environment-pcg-v1.js?v=1';
 import {createGunViewmodel} from './hunting-gun-viewmodel-v3.js?v=3';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {clone as cloneSkinned} from 'three/addons/utils/SkeletonUtils.js';
@@ -49,6 +50,8 @@ const water=new T.Mesh(wg,new T.ShaderMaterial({uniforms:{time:{value:0},sun:{va
 const trunks=[],treePos={pine:[],palm:[],'common-tree':[]};for(let i=0;i<(mobile?950:1450);i++){const x=(rand()-.5)*SIZE*.93,z=(rand()-.5)*SIZE*.93,y=ground(x,z),w=weights(x,z);if(y<1.1||y>63||Math.hypot(x,z-spawnZ)<10||Math.abs(ground(x+2,z)-y)>2.5||Math.abs(ground(x,z+2)-y)>2.5)continue;const type=w.south>.72?'palm':w.north>.5||w.east>.62?'pine':'common-tree';const h=type==='palm'?5+rand()*5:4+rand()*8;treePos[type].push({x,y,z,h,a:rand()*6.28});trunks.push({x,z,r:.45})}
 function fallbackTrees(type,points){const palm=type==='palm',g=new T.Group(),trunk=new T.InstancedMesh(new T.CylinderGeometry(.13,.27,1,7),M(0x78614a),points.length),leaves=new T.InstancedMesh(palm?new T.SphereGeometry(1,7,5):new T.ConeGeometry(1,1,8),M(palm?0x40854b:0x2f5d39),points.length),o=new T.Object3D();points.forEach((q,i)=>{o.position.set(q.x,q.y+q.h*.35,q.z);o.scale.set(1,q.h*.7,1);o.updateMatrix();trunk.setMatrixAt(i,o.matrix);o.position.y=q.y+q.h*.78;o.scale.set(q.h*.24,q.h*(palm?.21:.58),q.h*.24);o.updateMatrix();leaves.setMatrixAt(i,o.matrix)});g.add(trunk,leaves);stage.add(g);return g}
 for(const [type,points] of Object.entries(treePos)){if(!points.length)continue;const fallback=fallbackTrees(type,points);loader.load('./assets/vegetation/'+type+'.glb',g=>{const root=g.scene;root.updateMatrixWorld(true);const b=new T.Box3().setFromObject(root),size=b.getSize(V()),center=b.getCenter(V());if(size.y<.01)return;const group=new T.Group(),o=new T.Object3D(),base=new T.Matrix4();root.traverse(m=>{if(!m.isMesh)return;const inst=new T.InstancedMesh(m.geometry,m.material,points.length);points.forEach((q,i)=>{const k=q.h/size.y;o.position.set(q.x,q.y,q.z);o.rotation.set(0,q.a,0);o.scale.setScalar(k);o.updateMatrix();base.makeTranslation(-center.x,-b.min.y,-center.z);inst.setMatrixAt(i,o.matrix.clone().multiply(base).multiply(m.matrixWorld))});group.add(inst)});stage.add(group);fallback.visible=false},undefined,()=>{})}
+// Original PCG ground cover: decorative only; preserve the existing ground and navigation.
+scatterEnvironment(stage,{profile:'forest',seed:991,bounds:[-HALF+8,HALF-8,-HALF+8,HALF-8],ground,accept:(x,z)=>ground(x,z)>1.1&&Math.hypot(x,z-spawnZ)>12,count:1550,scale:1.25,chunk:240,mobile});
 // Precision wildlife meshes: lathed profiles, tapered anatomy, discrete feather and wool surfaces.
 const animals=[],speciesNames={deer:'鹿',bird:'鳥',swallow:'燕子',boar:'野豬',chicken:'雞',cow:'牛',sheep:'羊'};
 const mat={deer:[M(0x99744f),M(0xd1ad83),M(0x2b221e)],boar:[M(0x504033),M(0x7c6350),M(0xc6b69a)],cow:[M(0xe6dfcc),M(0x51483f),M(0xc9bcb0)],sheep:[M(0xd7cfb7),M(0xf0e9d6),M(0x47403b)],chicken:[M(0x967046),M(0xd9b58d),M(0xc33e32)],bird:[M(0x49637a),M(0xb5c2bd),M(0xdab15d)],swallow:[M(0x243c48),M(0xe7e9e3),M(0x19262d)]};

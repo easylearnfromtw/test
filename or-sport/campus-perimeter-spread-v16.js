@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {scatterEnvironment} from './engine/environment-pcg-v1.js?v=1';
 const smooth=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t)};
 import {riverX,ROAD} from './campus-layout-spread-v16.js';
 export function terrainHeight(x,z){const r=Math.hypot(x*.94,z*.91),a=Math.atan2(z*.91,x*.94),edge=smooth(440,610,r);const ridgeline=630+65*Math.sin(a*3+.7)+45*Math.cos(a*7-1.5),outer=935+100*Math.sin(a*4+1.5)+65*Math.cos(a*9);const first=Math.exp(-Math.pow((r-ridgeline)/145,2))*(110+42*Math.sin(a*6)+23*Math.cos(a*11));const second=Math.exp(-Math.pow((r-outer)/230,2))*(225+68*Math.sin(a*5+.5)+40*Math.cos(a*9));const third=Math.exp(-Math.pow((r-1410)/270,2))*(270+65*Math.sin(a*8)+40*Math.cos(a*13));const detail=(Math.sin(x*.035+z*.021)*7+Math.cos(x*.049-z*.031)*5+Math.sin((x+z)*.082)*2)*smooth(450,650,r);const valley=.65+.35*smooth(30,170,Math.abs(x-riverX(z)));const flat=-.05+edge*Math.max(0,(first+second+third+detail)*valley);const channel=1-smooth(23,38,Math.abs(x-riverX(z)));return flat*(1-channel)+(-4.2)*channel}
@@ -31,5 +32,6 @@ export function buildPerimeter(K){const {M,V,geometry,box,ball,rod,slab,tree,mat
  for(let i=0;i<4;i++){const z=48+i*14,x=riverX(z)-23;box(x,-.55,z,16,.28,3.3,M.wood);for(const a of [-6,6])rod(V(x+a,-3.9,z),V(x+a,-.37,z),.13,M.steel);ball(x+5,-1.04,z+3.4,.8,.33,2.7,i%2?M.blue:M.white);box(x+5,-.79,z+3.4,.6,.23,1.2,M.dark)}
  // Outer tree belts; light low-poly foliage in distant zones.
  for(let i=0;i<(mobile?90:150);i++){const a=i*2.39996,r=510+rnd()*650,x=Math.cos(a)*r,z=Math.sin(a)*r;if(Math.abs(x-riverX(z))<43||x>225&&Math.abs(z)<150||z<-135&&z>-200&&Math.abs(x)<135)continue;const y=terrainHeight(x,z),sz=1.1+rnd()*1.6;rod(V(x,y,z),V(x,y+2.5*sz,z),.16*sz,M.bark);ball(x,y+3.0*sz,z,1.25*sz,1.6*sz,1.25*sz,[M.leaf,M.leaf2,M.leaf3][i%3])}
+ scatterEnvironment(stage,{profile:'campus',seed:193,bounds:[-1380,1380,-1380,1380],ground:terrainHeight,accept:(x,z)=>Math.hypot(x*.94,z*.91)>530&&Math.abs(x-riverX(z))>65,count:1800,scale:7,chunk:550,mobile});
  return {terrainTiles:144,cityBlocks:49,riverLength:3600,mountainRings:3,terrainWidth:3600};
 }
