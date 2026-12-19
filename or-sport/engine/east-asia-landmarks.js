@@ -3,7 +3,7 @@ import {segmentDistance} from './tokyo-field.js?v=191';
 
 const vermilion=0xab3726, slate=0x333b42, stone=0xd1c3ab, gold=0xe3ad54, dark=0x403933;
 
-export function addEastAsianLandmarks(course, site, tower) {
+export function addEastAsianLandmarks(course, site) {
   const {id,holes}=course;
   const [x,z]=holes[0].tee, [endX,endZ]=holes.at(-1).cup;
   function clear(point,margin){
@@ -72,44 +72,75 @@ export function addEastAsianLandmarks(course, site, tower) {
     for(let i=0;i<7;i++)pagoda.drum(0,0,.84-i*.074,33+i*.88,.28,gold);
   }
   if(id==='shanghai'){
-    for(let i=0;i<8;i++){
-      const p=holes[0].at(29+i*22,-33+3*Math.sin(i)),h=17+4*(i%3);
-      const palace=site('外灘歷史建築',p,16);
-      palace.box(0,0,25,22,-3,h+3,0xab9582);
-      palace.box(0,0,25.8,22.6,h,.86,stone);
-      palace.box(0,0,24,21,4,1.23,stone);
-      for(let floor=1;floor<=4;floor++){
-        const level=3+(h-4)*floor/5;
-        palace.box(0,0,25.25,22.26,level,.44,0xcbb8a0);
-        for(let j=0;j<5;j++)for(const side of [-1,1]){
-          const b=(j-2)*3.6;
-          palace.box(side*12.59,b,.22,1.68,level+.43,1.83,0x535966);
-          palace.box(side*12.78,b,.31,2.12,level+.18,.20,0xd6c4ab);
+    // The river-facing elevation uses separate masonry courses,
+    // carved surrounds, shadowed window bays and roof profiles.
+    const frontage=[
+      ['外灘和平飯店',52,31,31,22,0xb4a490,'pyramid'],
+      ['外灘沿江街屋',82,23,22,16,0xa3917d,'flat'],
+      ['外灘海關大樓',112,36,29,25,0xb7a891,'clock'],
+      ['外灘匯豐銀行大樓',149,37,32,25.5,0xc3b5a1,'dome'],
+      ['外灘日清大樓',183,24,21,20,0xa79783,'mansard'],
+      ['外灘三號',212,27,24,18,0xa98b77,'mansard']
+    ];
+    for(const [name,along,w,d,h,tone,roofType] of frontage){
+      const place=holes[0].at(along,-36-(w-25)*.4);
+      if(!clear(place,Math.hypot(w,d)*.35))continue;
+      // At this bend the Bund faces east, toward Pudong.
+      const building=site(name,place,Math.hypot(w,d)*.51);
+      const x=w*.5,bay=5,n=Math.floor(d/bay);
+      building.box(0,0,w,d,-3,h+3,null,{style:0,wallColor:tone,levelScale:.77});
+      building.box(0,0,w+.55,d+.55,0,1.15,0x9f9584);
+      building.box(0,0,w+.58,d+.48,5,.58,0xd0c1a8);
+      building.box(0,0,w+.88,d+.73,h-1.19,.18,0x8e8272);
+      building.box(0,0,w+1.2,d+.94,h-.78,.58,0xd4c6b0);
+      building.box(0,0,w-.51,d-.38,h-.15,.62,0xa89c87);
+      for(let floor=0;floor<Math.min(5,Math.floor((h-4)/3.8));floor++){
+        const y=3.3+floor*3.76,stained=floor%2?0x5f6969:0x4b5b60;
+        for(let j=0;j<n;j++){
+          const b=(j-(n-1)*.5)*bay,width=floor===0?2.7:2.28;
+          building.box(x+.08,b,.24,width+1.05,y-.27,2.88,0xcebfaa);
+          building.box(x+.23,b,.16,width,y+.02,2.19,stained);
+          if(floor===0)building.oval(x+.18,b,y+2.2,.11,width*.50,width*.34,stained);
+          building.box(x+.32,b,.18,width+1.06,y-.19,.18,0xdfd1bd);
+          building.box(x+.35,b,.12,.096,y+.08,1.99,0x999589);
+          if(floor===1&&j%2===0){
+            building.box(x+.45,b,1.08,width+1.2,y-.26,.21,0xb6ab98);
+            building.box(x+.94,b,.15,width+1.2,y+.36,.135,0x827968);
+            for(const side of [-1,1])building.box(x+.94,b+side*(width*.5+.54),.14,.14,y-.07,.57,0x827968);
+          }
         }
       }
-      for(let j=0;j<6;j++){
-        const u=(j-2.5)*3.8;
+      for(let j=0;j<=n;j++){
+        const b=(j-n*.5)*bay;
+        if(j%2===0||roofType==='clock'||roofType==='dome'){
+          building.box(x+.37,b,.73,.54,1.25,h-2.7,0xc8baa4);
+          building.box(x+.39,b,.92,.77,1.19,.43,0xc0b29d);
+          building.box(x+.41,b,.91,.76,h-1.98,.51,0xd8cab6);
+        }
+      }
+      if(roofType==='clock'){
+        building.box(x-10,0,9.6,10.1,h-1,17.8,0xb7a994);
+        building.box(x-10,0,10.3,10.8,h+15.8,1.22,0xccbda7);
+        building.box(x-10,0,7.8,8.0,h+17.1,2.3,0x6d6b66);
         for(const side of [-1,1]){
-          palace.box(u,side*11.06,1.92,.19,4.5,h-6.5,slate);
-          palace.box(u-1.25,side*11.28,.46,.39,1.1,h-1.1,stone);
-          palace.oval(u,side*11.18,h-2.44,.98,.13,1.23,slate);
+          const a=x-10+side*4.9;
+          building.oval(a,0,h+12.39,.12,2.24,2.24,0x423f39);
+          building.oval(a+.15*side,0,h+12.39,.09,1.91,1.91,0xe4dac7);
+          building.box(a+.25*side,0,.11,.079,h+12.32,1.58,0x363c3d);
+          building.box(a+.25*side,.53,.11,.99,h+12.29,.095,0x363c3d);
         }
-      }
-      if(i===1){
-        palace.box(0,0,9,8,h,13,stone);
-        palace.drum(0,0,3.5,h+12.7,6,0x4b7466);
-        palace.oval(0,0,h+18.6,3.54,3.54,2.4,0x4b7466);
-        palace.drum(0,0,.18,h+20.75,4,gold);
-      }
-      if(i===3){
-        palace.box(0,0,10,9,h,25,0xb6a38b);
-        for(const side of [-1,1]){
-          palace.oval(0,side*4.62,h+20.5,3.25,.17,3.25,0xe4d6bc);
-          palace.box(0,side*4.8,.12,.13,h+20.4,2.4,slate);
-          palace.box(1,side*4.8,1.9,.13,h+20.4,.14,slate);
+      }else if(roofType==='dome'){
+        building.drum(x-9,0,5.65,h+.13,2.8,0xbeb09b);
+        building.oval(x-9,0,h+3.15,5.2,5.2,4.5,0x578278);
+        building.drum(x-9,0,.19,h+7.2,1.4,0x7b7666);
+      }else if(roofType==='pyramid'||roofType==='mansard'){
+        const n=roofType==='pyramid'?14:5,height=roofType==='pyramid'?10.5:2.7;
+        for(let i=0;i<n;i++){
+          const u=i/n;
+          building.box(x-6,0,(roofType==='pyramid'?13:21)*(1-.89*u),d*.72*(1-.9*u),
+            h+.1+height*u,height/n+.025,roofType==='pyramid'?0x59786a:0x5d6362);
         }
-        palace.box(0,0,12,11,h+25,2.4,stone);
-        palace.roof(0,0,11,9,h+27.4,slate);
+        if(roofType==='pyramid')building.drum(x-6,0,.23,h+height,2,0xa89b7b);
       }
     }
     const pearl=site('東方明珠',project(course,31.23972,121.49530),36);
@@ -119,7 +150,28 @@ export function addEastAsianLandmarks(course, site, tower) {
     pearl.oval(0,0,145,16,16,14,0xa25571);
     pearl.oval(0,0,200,7.7,7.7,7.6,0xb56b83);
     pearl.drum(0,0,.82,200,39,0xda6e69);
-    tower('浦東上海中心',project(course,31.23354,121.50154),27,25,345,4);
+    // These three separate silhouettes anchor the view across Huangpu.
+    const spiral=site('浦東上海中心',project(course,31.23559,121.50148),26);
+    for(let i=0;i<25;i++){
+      const t=i/25,size=33*(1-.38*t),angle=t*1.84;
+      spiral.rotated(-2*t,1.3*t,size,size*.86,-4+i*14.4,14.48,angle,null,
+        {style:4,wallColor:0x9aafba,levelScale:.82});
+    }
+    const swfc=site('上海環球金融中心',project(course,31.23657,121.50311),32);
+    for(let i=0;i<17;i++){
+      const t=i/17,d=29-i*.69,w=33-i*.93,y=-4+i*15.4;
+      swfc.box(0,0,w,d,y,15.46,null,{style:4,wallColor:0x8e9ea7});
+    }
+    // The upper aperture is open between the shaft and the header.
+    for(const side of [-1,1])swfc.box(side*6.7,0,3.0,13.8,258,21.4,0x7b919b);
+    swfc.box(0,0,16.6,13.8,276,10.1,0x9aaeb5);
+    const jinmao=site('金茂大廈',project(course,31.23715,121.50144),18);
+    for(let i=0;i<13;i++){
+      const d=25*(1-i*.053),y=-3+i*18;
+      jinmao.box(0,0,d,d,y,17.9,null,{style:2,wallColor:0x8e9ba0});
+      jinmao.box(0,0,d+.64,d+.64,y+17.6,.7,0xacaaa6);
+    }
+    jinmao.drum(0,0,.58,231,12.2,0x8a9192);
     const temple=site('靜安寺',[endX-32,endZ-29],32);
     temple.box(0,0,34,25,-3,6,0xb99f76);
     temple.box(0,0,29,20,3,10,0xcac3a2);
@@ -134,7 +186,9 @@ export function addEastAsianLandmarks(course, site, tower) {
       const p=[-37,37,-52,52].map(s=>h.at(d,s)).find(p=>clear(p,9));
       if(!p)continue;
       const shop=site('上海石庫門街屋',p,9);
-      shop.box(0,0,13,12,-4,15, i%2?0x7e7165:0x8e6256);
+      shop.box(0,0,13,12,-4,15,null,{style:1,wallColor:i%2?0xad9581:0xb28b76,storefront:true,levelScale:.75});
+      shop.box(0,0,13.2,12.3,10.8,.58,0x6c6460);
+      shop.box(0,0,13.3,12.1,7.09,.25,0xd2c1ab);
       shop.box(0,6.09,4,.18,-.2,5,stone);
       shop.box(0,6.22,2.9,.18,.1,4.3,dark);
       shop.plaque(0,6.38,6.9,5.12,1.62,3+i%3);
@@ -187,14 +241,52 @@ export function addEastAsianLandmarks(course, site, tower) {
   }
   if(id==='nanjing'){
     const palace=site('原中華民國總統府',[x-31,z-1],31);
-    palace.box(0,0,46,18,-3,18,0x9a9290);
-    palace.box(0,0,48,19,14.8,2.3,stone);
-    palace.box(0,0,15,19.6,0,21,0xaaa198);
-    palace.box(0,0,15.9,20,20.7,2.25,stone);
-    palace.plaque(0,10.14,9,13.1,3.1,0);
-    for(const a of [-20,-14,-8,8,14,20]){
-      palace.box(a,9.1,3.4,.2,6,5,slate);
-      palace.box(a,9.29,3.7,.33,5.65,.3,stone);
+    const grey=0x9b9991,white=0xc3bfb2,roof=0x514a42;
+    for(const side of [-1,1]){
+      palace.box(side*15.3,0,15.6,17,-3,15.7,null,{style:0,wallColor:grey,levelScale:.83});
+      palace.box(side*15.3,0,16.1,17.4,12.5,.47,white);
+      palace.box(side*15.3,-.2,14.5,15.85,13.4,1.2,roof);
+      for(const i of [-1,0,1]){
+        const u=side*15.3+i*4.16;
+        palace.box(u,8.55,2.14,.14,4.45,3.01,0x485552);
+        palace.box(u,8.75,2.67,.31,4.08,.22,white);
+        palace.box(u,8.61,.155,.18,4.45,2.98,0xacac9c);
+        palace.box(u,8.58,2.20,.13,4.46,1.46,0x7f8477);
+        palace.box(u,8.64,2.27,.16,8.47,2.45,0x565d54);
+        palace.oval(u,8.56,10.9,1.16,.11,.72,0x565d54);
+      }
+    }
+    // The three entrance bays have real gaps below the lintels.
+    for(const u of [-6.9,-2.35,2.35,6.9]){
+      palace.box(u,1,2.05,16,-3,11.1,grey);
+      palace.box(u,9.4,2.34,.84,.14,7.43,white);
+      palace.box(u,9.82,2.52,.69,.12,.74,0xb0aba0);
+      palace.box(u,9.70,2.48,.95,6.85,.57,white);
+    }
+    palace.box(0,0,15.8,17.6,7.1,9.8,null,{style:0,wallColor:0xb1ac9c,levelScale:.88});
+    palace.box(0,0,16.6,18,15.9,1.14,white);
+    palace.box(0,0,15.5,17.1,16.94,.74,roof);
+    palace.box(0,0,9.9,15.8,17.63,.83,0x71695c);
+    palace.box(0,.3,6.4,13.5,18.38,.72,roof);
+    palace.plaque(0,8.96,6.75,12.18,2.23,0);
+    for(let u=-3;u<=3;u++){
+      const a=u*1.04;
+      palace.box(a,8.94,.46,.15,8.78,2.32,0x4e5450);
+      palace.box(a,9.05,.59,.17,8.69,.10,white);
+    }
+    for(let j=0;j<4;j++)palace.box(0,9.6+j*.37,16+j*.19,.41,.03,.61-j*.125,0xaaa493);
+    const gateEnd=holes[2].cup;
+    const gatePos=[[-36,-31],[35,31],[36,-33],[-40,21]].map(([a,b])=>[gateEnd[0]+a,gateEnd[1]+b]).find(p=>clear(p,20));
+    if(gatePos){
+      const gate=site('南京中山門',gatePos,24);
+      for(const u of [-13,-4.3,4.3,13]){
+        gate.box(u,0,4.1,12,-3,12.7,null,{style:1,wallColor:0x8d8a7e,levelScale:.83});
+      }
+      gate.box(0,0,31.2,14,6.8,4.45,null,{style:1,wallColor:0x8a887d});
+      gate.box(0,0,31.8,14.7,11.07,.60,0xa7a499);
+      for(const side of [-1,1])for(let k=-9;k<=9;k++){
+        gate.box(k*1.62,side*7.12,1.02,.52,11.64,1.16,0xa49e91);
+      }
     }
     const garden=holes.find(h=>h.name.startsWith('南京中山植物園'));
     const pavilion=site('中山植物園',[garden.tee[0]+25,garden.tee[1]-20],20);

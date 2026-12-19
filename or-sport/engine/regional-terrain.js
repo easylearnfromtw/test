@@ -1,8 +1,9 @@
+import {cityLot,hasCityDetail,neighbourhood,overlapsCorridor,streetCourse} from './city-districts.js?v=194';
 import {coastSampler,riverSampler} from './hydrography.js?v=191';
 import {bridgeRise,makeBridge} from './bridge.js?v=191';
 import {makeBuddha} from './buddha.js?v=191';
 import {sculptCollider} from './sculpt-collision.js?v=191';
-import {addLandmarks} from './regional-landmarks.js?v=191';
+import {addLandmarks} from './regional-landmarks.js?v=194';
 import {noise, smooth} from './mountain-terrain.js?v=167';
 import {spatialGrid, polygonBounds, segmentDistance, traceWalls, inside, hash} from './tokyo-field.js?v=191';
 
@@ -16,7 +17,7 @@ const ellipse = (x,z,q) => hypot((x-q[0])/q[2],(z-q[1])/q[3]);
 export async function loadRegion(id) {
   const folder = new URL(id==='ginza'?'../assets/tokyo/':'../assets/regions/'+id+'/',import.meta.url);
   const [geometry,dem] = await Promise.all([id==='ginza'?'streets.json':'street.json','elevation.bin'].map(async file => {
-    const response = await fetch(new URL(file+'?v=191',folder));
+    const response = await fetch(new URL(file+(id==='shanghai'||id==='nanjing'?'?v=194':'?v=191'),folder));
     if(!response.ok)throw new Error(file+' HTTP '+response.status);
     return file.endsWith('.json')?response.json():response.arrayBuffer();
   }));
@@ -29,11 +30,12 @@ export function makeRegionalTerrain(course,data) {
   const {width,depth,holes,id}=course, {heights,nx,nz}=data;
   const left=-width/2, top=-depth/2;
   const [harbourX,harbourZ]=holes.at(-1)?.cup||[];
-  const mountain=id==='taroko';
+  const mountain=id==='taroko',cityDetail=hasCityDetail(course);
   const city=course.urban||course.tokyo||id==='taipei';
   const coast=!city;
   const shoreline=data.coast?coastSampler(data.coast):null;
   const channel=data.river?riverSampler(data.river):null;
+  const streetSolids=cityDetail?spatialGrid(48):null;
   const parks=spatialGrid(150),roadIndex=spatialGrid(128), playing=spatialGrid(250), water=spatialGrid(150), blocks=spatialGrid(48);
 
   function elevation(x,z){
@@ -51,14 +53,17 @@ export function makeRegionalTerrain(course,data) {
   }
   for(const p of data.parks||[])parks.add({...polygonBounds(p),p});
   for(const p of data.water)water.add({...polygonBounds(p),p});
-  for(const p of data.roads){
-    const b=polygonBounds(p,1),pad=p[0]/2+3;
-    roadIndex.add({p,x0:b.x0-pad,z0:b.z0-pad,x1:b.x1+pad,z1:b.z1+pad});
+  const streetNames=data.city?.names??[];
+  for(const [index,p] of data.roads.entries()){
+    const b=polygonBounds(p,1),pad=p[0]/2+3,meta=data.city?.roads[index];
+    // Geometry, width and mapped road class remain available to the
+    // pavement painter, furniture placement and the playable surface.
+    roadIndex.add({p,index,meta,name:streetNames[meta?.[2]],x0:b.x0-pad,z0:b.z0-pad,x1:b.x1+pad,z1:b.z1+pad});
   }
-  function roadDistance(x,z){
+  function roadDistance(x,z,sidewalk=0){
     let d=Infinity;
     for(const {p} of roadIndex.near(x,z))for(let i=1;i<p.length-2;i+=2)
-      d=min(d,segmentDistance(x,z,p[i],p[i+1],p[i+2],p[i+3])-p[0]*.5);
+      d=min(d,segmentDistance(x,z,p[i],p[i+1],p[i+2],p[i+3])-p[0]*.5-sidewalk);
     return d;
   }
   // Route legs follow mapped streets where possible. On a mountain or a
@@ -78,7 +83,8 @@ export function makeRegionalTerrain(course,data) {
     }
     h.path=[h.tee,...bends,h.cup];
     h.bridge=bridge;
-    h.width=bridge?9:city?10+i%4:mountain?18+i%5:14+i%5;
+    h.roadPlay=streetCourse(course,i);
+    h.width=bridge?9:h.roadPlay?8+i%3:city?10+i%4:mountain?18+i%5:14+i%5;
     const legs=[];
     let length=0;
     for(let j=1;j<h.path.length;j++){
@@ -95,7 +101,7 @@ export function makeRegionalTerrain(course,data) {
       return [l.a+l.dx*t+l.dz/l.L*offset,l.b+l.dz*t-l.dx/l.L*offset];
     };
     h.traps=[];
-    if(!bridge){
+    if(!bridge&&!h.roadPlay){
       for(let n=0;n<(city?1:2+i%3);n++){
         const t=(.85-.215*n+.036*Math.sin(i+n))*length;
         const p=h.at(t,side*(n%2?1:-1)*(h.width-2));
@@ -156,7 +162,7 @@ export function makeRegionalTerrain(course,data) {
     let raw=elevation(x,z);
     const nearPier=id==='hongkong'&&abs(x-harbourX)<490&&z-harbourZ>-18&&z-harbourZ<530;
     if(shoreline&&!nearPier)raw=shoreline(x,z,raw);
-    const wet=raw<=.2||raw<6&&water.near(x,z).some(q=>inside(q.p,x,z));
+    const wet=raw<=.2||(id==='shanghai'||raw<6)&&water.near(x,z).some(q=>inside(q.p,x,z));
     const grain=noise(x/37,z/41)*.9+noise(x/11,z/10)*.28;
     let y=wet?-1.2:raw+grain*(mountain?2.45:.7);
     const q=laneAt(x,z);
@@ -191,9 +197,9 @@ export function makeRegionalTerrain(course,data) {
       y=base;
     }
     const gentle=l.bridge?0:smooth(24,76,t);
-    const shaped=grade+gentle*(.3*grain+sinusoidal(u));
+    const shaped=grade+gentle*(l.h.roadPlay?.045*grain:.3*grain+sinusoidal(u));
     // Use short fairway embankments on tidal flats and the bridge alignment.
-    const width=l.bridge?22:wet?32:city?41:87;
+    const width=l.bridge?22:wet?32:l.h.roadPlay?35:city?41:87;
     const bank=channel?1-smooth(-30,0,flow.bank):1;
     const transition=smooth(l.h.width+2,mix(l.h.width+4,width,bank),d);
     y=mix(shaped,y,l.bridge?max(transition,smooth(19,44,t)):transition);
@@ -268,13 +274,14 @@ export function makeRegionalTerrain(course,data) {
       if(hypot(x-l.h.tee[0],z-l.h.tee[1])<7)return 'tee';
       if(y>sea&&l.h.traps.some(trap=>ellipse(x,z,trap)<1))return 'sand';
       if(!onTerrain&&l.bridge&&d<l.h.width)return 'deck';
-      if(y>sea&&d<l.h.width&&(!l.bridge||min(q.u,1-q.u)*l.h.length<25))return l.bridge?'deck':'fairway';
+      if(y>sea&&d<l.h.width&&(!l.bridge||min(q.u,1-q.u)*l.h.length<25))return l.bridge?'deck':l.h.roadPlay?'street':'fairway';
     }
     if(y<=sea||channel&&readTile(x,z,true)>0)return 'water';
     if(id==='penghu'&&hypot(x-holes[0].tee[0],z-holes[0].tee[1])<130)return 'sand';
-    if(roadDistance(x,z)<0)return 'street';
+    if(roadDistance(x,z,cityDetail?.9:0)<0)return 'street';
     if(parks.near(x,z).some(p=>inside(p.p,x,z)))return 'deepRough';
     const patch=noise(x/77,z/59)+.22*noise(x/16,z/18);
+    if(cityDetail&&neighbourhood(course,x,z)!=='garden')return 'rough';
     if(city)return 'rough';
     if(!mountain&&coast&&y<1.9)return id==='heping'?'rock':'sand';
     const grade=abs(ground(x+4,z)-ground(x-4,z))+abs(ground(x,z+4)-ground(x,z-4));
@@ -285,11 +292,14 @@ export function makeRegionalTerrain(course,data) {
 
   function rectangle(x,z,w,d){return [x-w/2,z-d/2,x+w/2,z-d/2,x+w/2,z+d/2,x-w/2,z+d/2]}
   const reserves=holes.length?addLandmarks(course,ground,blocks,rectangle):[];
-  for(const item of data.blocks){
+  for(const [index,item] of data.blocks.entries()){
     const p=course.tokyo?item:item.slice(1),height=course.tokyo?0:item[0];
     const b=polygonBounds(p),x=(b.x0+b.x1)*.5,z=(b.z0+b.z1)*.5,q=laneAt(x,z);
     const radius=hypot(b.x1-b.x0,b.z1-b.z0)*.5;
-    if(q&&q.d<radius+max(15,q.l.h.width+1))continue;
+    if(cityDetail){
+      const paths=playing.range(b.x0-15,b.z0-15,b.x1+15,b.z1+15);
+      if([...paths].some(l=>overlapsCorridor(p,[l.a,l.b],[l.x,l.z],l.h.width+1.6)))continue;
+    }else if(q&&q.d<radius+max(15,q.l.h.width+1))continue;
     if(reserves.some(r=>hypot(r.x-x,r.z-z)<r.radius+radius))continue;
     let lo=Infinity,hi=-Infinity;
     for(let i=0;i<p.length;i+=2){
@@ -299,9 +309,10 @@ export function makeRegionalTerrain(course,data) {
     const k=hash(round(x*13),round(z*13));
     const rural=id==='hongkong'&&x<-12000||mountain||id==='penghu';
     const floors=rural?2+2*k:city?clamp(4+radius*(.2+k*.5),3,44):id==='hongkong'?3+min(42,k*radius*.9):2+min(9,radius*k*.27);
-    const top=hi+(height>3?height:floors*3.25);
+    const local=cityDetail?cityLot(course,x,z,radius,height,data.city?.buildings[index],k):null;
+    const top=hi+(local?.height??(height>3?height:floors*3.25));
     const roofColor=[0xf5f5ec,0xafd2d1,0xbfc1b7,0xa9b2b8,0xe1c1a1][floor(hash(round(z*31),round(x*37))*5)];
-    blocks.add({...b,p,base:lo-1,top,style:floor(k*8),roofColor});
+    blocks.add({...b,p,base:lo-1,top,style:floor(k*8),roofColor,...local});
     if((city||id==='hongkong')&&radius>11&&q&&k>.29&&top>hi+12){
       // Setback rooftop equipment has its own contact surface.
       const vent=rectangle(x,z,6,4);
@@ -316,7 +327,7 @@ export function makeRegionalTerrain(course,data) {
   }
   // Fill sparse roadside frontages in town with small, setback lots.
   // Reject footprints that overlap the mapped objects or any playing area.
-  if(!course.tokyo)for(const {p} of roadIndex.range(left,top,-left,-top)){
+  if(!course.tokyo&&!cityDetail)for(const {p} of roadIndex.range(left,top,-left,-top)){
     if(p[0]<5||p[0]>16)continue;
     for(let i=3;i<p.length;i+=2){
       const dx=p[i]-p[i-2],dz=p[i+1]-p[i-1],len=hypot(dx,dz);
@@ -343,6 +354,47 @@ export function makeRegionalTerrain(course,data) {
       }
     }
   }
+  if(cityDetail){
+    // Local gap filling along mapped streets. Limit it to established
+    // built-up districts and anchor lots to the actual street orientation.
+    const occupancy=spatialGrid(45);
+    const namedRoads=roadIndex.range(left,top,-left,-top);
+    for(const road of namedRoads){
+      const {p,index,name}=road,w=p[0];
+      if(w<4.1||w>18||!name)continue;
+      for(let i=3;i<p.length;i+=2){
+        const x0=p[i-2],z0=p[i-1],dx=p[i]-x0,dz=p[i+1]-z0,length=hypot(dx,dz);
+        if(length<20)continue;
+        const ux=dx/length,uz=dz/length;
+        for(let d=10;d<length-7;d+=15)for(const side of [-1,1]){
+          const seed=hash(index*7549+i*709+round(d*3),42835+side*783);
+          if(seed>(id==='nanjing'?.73:.44))continue;
+          const width=6+seed*8,depth=9+seed*9;
+          const off=side*(w*.5+5.8+depth*.5+(seed>.58?4:0));
+          const x=x0+d*ux-uz*off,z=z0+d*uz+ux*off;
+          if(id==='nanjing'&&x>600||id==='shanghai'&&x>1330)continue;
+          const lane=laneAt(x,z);
+          if(!lane||lane.d>170||lane.d<lane.l.h.width+depth+1.5)continue;
+          const margin=width*.57+2.9;
+          if(occupancy.range(x-margin,z-margin,x+margin,z+margin).size||
+            blocks.range(x-margin,z-margin,x+margin,z+margin).size||
+            parks.near(x,z).some(q=>inside(q.p,x,z)))continue;
+          const poly=[];
+          let lo=Infinity,hi=-Infinity;
+          for(const [a,b] of [[-1,-1],[1,-1],[1,1],[-1,1]]){
+            const u=x+ux*a*width*.5-uz*b*depth*.5,v=z+uz*a*width*.5+ux*b*depth*.5;
+            const y=ground(u,v);
+            if(y<.8||roadDistance(u,v,1)<.2){lo=-Infinity;break}
+            lo=min(lo,y);hi=max(hi,y);poly.push(u,v);
+          }
+          if(lo<.8||hi-lo>2.5)continue;
+          const options=cityLot(course,x,z,hypot(width,depth)*.5,0,[seed>.35?3:1],seed);
+          const lot={...polygonBounds(poly),...options,p:poly,base:lo-.35,top:hi+options.height};
+          blocks.add(lot);occupancy.add(lot);
+        }
+      }
+    }
+  }
   const structures=[];
   for(const h of holes)if(h.bridge){
     const mesh=makeBridge(h);
@@ -352,6 +404,15 @@ export function makeRegionalTerrain(course,data) {
     const x=holes[0].tee[0]+5.15,z=holes[0].tee[1]+4.65;
     structures.push(sculptCollider(makeBuddha(),x,ground(x,z),z));
   }
+  function addStreetSolid(x,y,z,width,depth,height,angle){
+    if(!streetSolids)return;
+    const {sin,cos}=Math,ux=sin(angle),uz=cos(angle);
+    const p=[];
+    for(const [a,b] of [[-1,-1],[1,-1],[1,1],[-1,1]]){
+      p.push(x+uz*a*width*.5+ux*b*depth*.5,z-ux*a*width*.5+uz*b*depth*.5);
+    }
+    streetSolids.add({...polygonBounds(p),p,base:y,top:y+height});
+  }
   function solidHeight(x,z,y=ground(x,z),ceiling=Infinity){
     // Route queries (e.g. relief) refer to the road under a crossbeam.
     // For a moving ball the previous centre supplies an explicit ceiling.
@@ -360,6 +421,7 @@ export function makeRegionalTerrain(course,data) {
       if(q?.l.bridge&&q.d<9)ceiling=q.l.h.grade(q.u*q.l.h.length)+1;
     }
     for(const q of blocks.near(x,z))if(q.top>y&&q.base<=ceiling&&inside(q.p,x,z))y=q.top;
+    if(streetSolids)for(const q of streetSolids.near(x,z))if(q.top>y&&q.base<=ceiling&&inside(q.p,x,z))y=q.top;
     for(const sculpture of structures)y=sculpture.height(x,z,y,ceiling);
     return y;
   }
@@ -401,8 +463,10 @@ export function makeRegionalTerrain(course,data) {
           return;
         }
     }
-    const nearby=abs(s.x-old.x)+abs(s.z-old.z)+r<=2?blocks.near(old.x,old.z):
-      blocks.range(min(s.x,old.x)-r,min(s.z,old.z)-r,max(s.x,old.x)+r,max(s.z,old.z)+r);
+    const area=[min(s.x,old.x)-r,min(s.z,old.z)-r,max(s.x,old.x)+r,max(s.z,old.z)+r];
+    const lots=abs(s.x-old.x)+abs(s.z-old.z)+r<=2?blocks.near(old.x,old.z):blocks.range(...area);
+    const furniture=streetSolids?.range(...area);
+    const nearby=furniture?.size?[...lots,...furniture]:lots;
     if(s.phase==='flight'&&s.y>old.y){
       let underside=Infinity;
       for(const q of nearby){
@@ -427,7 +491,9 @@ export function makeRegionalTerrain(course,data) {
     impact?.(s,'wall',abs(dot));
   }
   function cameraLimit(p,q){
-    const candidates=blocks.range(min(p.x,q.x)-.3,min(p.z,q.z)-.3,max(p.x,q.x)+.3,max(p.z,q.z)+.3);
+    const area=[min(p.x,q.x)-.3,min(p.z,q.z)-.3,max(p.x,q.x)+.3,max(p.z,q.z)+.3];
+    const candidates=blocks.range(...area);
+    if(streetSolids)for(const f of streetSolids.range(...area))candidates.add(f);
     const hit=traceWalls(candidates,p,q,.3);
     let limit=hit?hit.t-.02:1;
     if(q.y!==p.y)for(const item of candidates){
@@ -446,5 +512,6 @@ export function makeRegionalTerrain(course,data) {
     return true;
   }
   const support=(x,z,ceiling)=>solidHeight(x,z,ground(x,z),ceiling);
-  return {support,structures,outside,ground,surface,solidHeight,lie,tiles,blocks,roads:roadIndex,water,lanes,laneAt,collide,cameraLimit,followTerrain:true};
+  return {support,structures,outside,ground,surface,solidHeight,lie,tiles,blocks,roads:roadIndex,water,parks,
+    roadDistance,addStreetSolid,crossings:data.city?.crossings??[],lanes,laneAt,collide,cameraLimit,followTerrain:true};
 }

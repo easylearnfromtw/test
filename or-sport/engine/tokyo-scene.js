@@ -1,3 +1,6 @@
+import {hasCityDetail} from './city-districts.js?v=194';
+import {cityCrossings,paintCityRoads,addCityFurniture} from './city-roads.js?v=194';
+import {paintCityFacades} from './city-facades.js?v=194';
 import {canopyGeometry} from './roadside-trees.js?v=191';
 import {districtSigns} from './district-signs.js?v=191';
 import {firGeometry} from './mountain-scene.js?v=191';
@@ -16,10 +19,14 @@ function path(ctx,p,first=0){
 
 // One continuous road surface: asphalt, curbs, intersections, crosswalks and
 // approach markings are painted into the same layer, never coplanar meshes.
-export function drawTokyo(ctx,c,field,x0,z0,x1,z1,map=false){
+export function drawTokyo(ctx,c,field,x0,z0,x1,z1,map=false,close=false){
   const roads=field.roads.range(x0,z0,x1,z1);
   ctx.save();
   if(!map)ctx.clearRect(x0,z0,x1-x0,z1-z0);
+  if(!map&&hasCityDetail(c)){
+    paintCityRoads(ctx,c,field,roads,[x0,z0,x1,z1],close);
+    ctx.restore();return;
+  }
   ctx.lineJoin='round';ctx.lineCap='round';
   for(const margin of (map?[3,0]:[3.25,2.86,.52,0])){
     ctx.strokeStyle=map?(margin?'#79858c':'#424d58'):margin>3?'#8c8b81':margin>2?'#b9b4a9':margin?'#ddd7c9':'#474c53';
@@ -124,15 +131,20 @@ function facadeAtlas(course){
   }
   const roof=new T.CanvasTexture(tiles.canvas);
   roof.wrapS=roof.wrapT=T.RepeatWrapping;roof.colorSpace=T.SRGBColorSpace;
+  if(hasCityDetail(course)){
+    const detail=paintCityFacades(course);
+    tex.dispose();
+    return {sign,plaque,roof,...detail};
+  }
   return {tex,sign,plaque,roof};
 }
 
 // Group the lots into spatial batches. Roof and wall triangles use exactly
 // the same vertex pairs and top elevation as the swept sphere collision test.
 function buildings(lots,materials,distant=false){
-  const pos=[],uv=[],colors=[],faces=[[],[],[],[],[],[]],ink=new T.Color();
+  const pos=[],uv=[],colors=[],faces=materials.map(()=>[]),ink=new T.Color();
   function point(x,y,z,u,v){pos.push(x,y,z);uv.push(u,v);colors.push(ink.r,ink.g,ink.b)}
-  for(const {p,top,base,style=0,color,landmark,rounded,sign,roofColor} of lots){
+  for(const {p,top,base,style=0,color,landmark,rounded,sign,roofColor,wallColor,storefront,levelScale=1} of lots){
     if(rounded)continue;
     const solid=color!=null;
     ink.setHex(color??0xffffff);
@@ -144,9 +156,10 @@ function buildings(lots,materials,distant=false){
     for(const f of T.ShapeUtils.triangulateShape(ring,[]))faces[solid?3:1].push(offset+f[2],offset+f[1],offset+f[0]);
 
     const random=hash(round(p[0]*41),round(p[1]*37));
-    if(!solid)ink.setHex([0xf6ede0,0xb9ccdc,0xadbfc7,0xe5e4df,0xf1d1ad,0xdbc6b3,0xc5cdd8,0xfff7ed][floor(random*8)]);
+    if(!solid)ink.setHex(wallColor??[0xf6ede0,0xb9ccdc,0xadbfc7,0xe5e4df,0xf1d1ad,0xdbc6b3,0xc5cdd8,0xfff7ed][floor(random*8)]);
     for(let i=0,j=ring.length-1;i<ring.length;j=i++){
-      const a=ring[j],b=ring[i],length=b.distanceTo(a),n=max(1,round(length/(distant?32:14)));
+      const a=ring[j],b=ring[i],length=b.distanceTo(a);
+      const n=max(1,round(length/(wallColor?(distant?17:10.4):(distant?32:14))));
       if(sign!=null&&length>1.1){
         const k=pos.length/3,u=sign%2*.5+.004,step=256/materials[5].map.image.height;
         const v=1-(sign>>1)*step-.004,low=v-step+.008;
@@ -160,14 +173,31 @@ function buildings(lots,materials,distant=false){
       for(let s=0;s<n;s++){
         const x=a.x+(b.x-a.x)*s/n,z=a.y+(b.y-a.y)*s/n;
         const xx=x+(b.x-a.x)/n,zz=z+(b.y-a.y)/n;
+        const height=top-base;
+        const sidewalk=wallColor&&storefront&&!distant&&height>7;
+        const groundFloor=sidewalk?min(4.3*levelScale,height*.41):0;
         const id=pos.length/3;
-        const h=(top-base)/108.8;
-        ink.multiplyScalar(solid?1:.59);
-        point(x,base,z,u,0);point(xx,base,zz,v,0);
-        ink.multiplyScalar(solid?1:1/.59);
-        point(xx,top,zz,v,h);point(x,top,z,u,h);
+        if(wallColor){
+          const tint=1-.105*random;
+          ink.multiplyScalar(tint);
+          point(x,base+groundFloor,z,u,0);point(xx,base+groundFloor,zz,v,0);
+          point(xx,top,zz,v,(height-groundFloor)/(102.4*levelScale));
+          point(x,top,z,u,(height-groundFloor)/(102.4*levelScale));
+          ink.multiplyScalar(1/tint);
+        }else{
+          ink.multiplyScalar(solid?1:.59);
+          point(x,base,z,u,0);point(xx,base,zz,v,0);
+          ink.multiplyScalar(solid?1:1/.59);
+          point(xx,top,zz,v,height/108.8);point(x,top,z,u,height/108.8);
+        }
         faces[solid?3:0].push(id,id+1,id+2,id,id+2,id+3);
-        if(!distant&&!landmark&&!board&&i%2===1&&length>7&&top-base>13&&style!==2&&random>.27){
+        if(sidewalk){
+          const k=pos.length/3;ink.setHex(0xeee9df);
+          point(x,base,z,u,.004);point(xx,base,zz,v,.004);
+          point(xx,base+groundFloor,zz,v,.996);point(x,base+groundFloor,z,u,.996);
+          faces[6].push(k,k+1,k+2,k,k+2,k+3);ink.setHex(wallColor);
+        }
+        if(!wallColor&&!distant&&!landmark&&!board&&i%2===1&&length>7&&top-base>13&&style!==2&&random>.27){
           const k=pos.length/3,ratio=min(.6,4.8*n/length);
           const dx=(xx-x)*ratio,dz=(zz-z)*ratio;
           point(x,base+4,z,u,.008);point(x+dx,base+4,z+dz,v,.008);point(x+dx,base+13,z+dz,v,.992);point(x,base+13,z,u,.992);
@@ -211,14 +241,15 @@ function avenues(stage,c,field,trees){
   for(const [id,h] of c.holes.entries()){
     const leaves=[],posts=[],lanterns=[],bands=[],woods=[];
     chunks.set(id,[leaves,posts,bands,lanterns,woods]);
-    const city=c.urban||c.tokyo||c.id==='taipei'||c.id==='heping'&&id<=1||c.id==='hongkong'&&(id===4||id>=18);
+    const city=h.roadPlay||c.urban||c.tokyo||c.id==='taipei'||c.id==='heping'&&id<=1||c.id==='hongkong'&&(id===4||id>=18);
     const palette=c.id==='kyoto'?(id%3!==2?[0xe8a2a9,0xffcad3,0xb87d98]:[0xa94528,0xc8692c,0xdc9c35]):
-      c.id==='nanjing'?(id%2===0?[0xb5811d,0xd9aa2f,0xecc246]:[0xeeadbb,0xefc9cd,0xa66479]):
+      c.id==='nanjing'?(id<3?[0x64734a,0x8a8a47,0xa19347]:id%2===0?[0xac8530,0xc8a13d,0xd8ae46]:[0xdcafb1,0xe6c7c4,0xa97882]):
+      c.id==='shanghai'?[0x4b6944,0x637548,0x7f8b51]:
       c.id==='taroko'?[0x254436,0x315743,0x527642]:
       c.tokyo&&id<4?[0xe7a6a5,0xf1c3bb,0xbe8689]:
       c.tokyo&&id<10?[0xc39932,0xe8b546,0xa96420]:[0x3d673b,0x4d8438,0x688936];
     // Cluster conifers on the valley slopes, leaving the exposed ridge bare.
-    const ornamental=c.id==='kyoto'||c.id==='nanjing';
+    const ornamental=c.id==='kyoto'||c.id==='nanjing'&&id>=3;
     if(ornamental&&!h.bridge){
       // Colourful copses behind the roadside trees. Keep their trunks out
       // of the playing corridor and use the same collision index as scenery.
@@ -317,6 +348,9 @@ function avenues(stage,c,field,trees){
   return groups;
 }
 export function createTokyo(stage,c,field,terrain,mobile,trees){
+  const detailed=hasCityDetail(c);
+  if(detailed)field.cityCrossings=cityCrossings(field);
+  const streetFurniture=detailed?addCityFurniture(stage,c,field,trees):null;
   const furniture=avenues(stage,c,field,trees);
   for(const {mesh,x,y,z} of field.structures){
     const g=new T.BufferGeometry();
@@ -329,15 +363,16 @@ export function createTokyo(stage,c,field,terrain,mobile,trees){
   }
   const ground=[terrain,...terrain.userData.detailMeshes];
   for(const mesh of ground)mesh.geometry.computeBoundingSphere();
-  const {tex,sign,plaque,roof}=facadeAtlas(c),side=T.DoubleSide;
+  const {tex,sign,plaque,roof,emission,shops}=facadeAtlas(c),side=T.DoubleSide;
   const materials=[
-    new T.MeshStandardMaterial({side,map:tex,vertexColors:true,roughness:.46,metalness:.18,emissiveMap:tex,emissive:0xffffff,emissiveIntensity:.12}),
+    new T.MeshStandardMaterial({side,map:tex,vertexColors:true,roughness:detailed?.63:.46,metalness:detailed?.07:.18,emissiveMap:emission??tex,emissive:0xffffff,emissiveIntensity:detailed?0:.12}),
     new T.MeshStandardMaterial({side,vertexColors:true,map:roof,roughness:.94}),
     new T.MeshBasicMaterial({side,map:sign,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}),
     new T.MeshStandardMaterial({side,vertexColors:true,roughness:.74}),
     new T.MeshStandardMaterial({side,roughness:.54,metalness:.32}),
     new T.MeshBasicMaterial({side,map:plaque,toneMapped:false})
   ];
+  if(shops)materials.push(new T.MeshStandardMaterial({side,map:shops,vertexColors:true,roughness:.73}));
   const size=mobile?1536:2048,ctx=canvas(size,size),road=new T.CanvasTexture(ctx.canvas);
   road.colorSpace=T.SRGBColorSpace;road.anisotropy=4;
   const window=new T.Vector4();
@@ -419,9 +454,9 @@ export function createTokyo(stage,c,field,terrain,mobile,trees){
     if(!survey&&(Math.abs(x-near.x-96)>48||Math.abs(z-near.y-96)>48)){
       const a=round(x/64)*64-96,b=round(z/64)*64-96,k=closeSize/192;
       near.set(a,b,192,192);closeCtx.setTransform(k,0,0,k,-a*k,-b*k);
-      drawTokyo(closeCtx,c,field,a,b,a+192,b+192);detail.needsUpdate=true;
+      drawTokyo(closeCtx,c,field,a,b,a+192,b+192,false,true);detail.needsUpdate=true;
     }
-    materials[0].emissiveIntensity=weather==='night'?.85:weather==='sunset'?.35:.1;
+    materials[0].emissiveIntensity=weather==='night'?.85:weather==='sunset'?.20:detailed?0:.1;
     // A small dead band prevents rebuilding the same two street tiles
     // repeatedly if a ball rolls back and forth across a tile boundary.
     if(!survey&&window.z===1280&&Math.abs(x-lastU)<200&&Math.abs(z-lastV)<200)return;
@@ -470,11 +505,12 @@ export function createTokyo(stage,c,field,terrain,mobile,trees){
     }
   }
   return {focus,dispose(){
+    streetFurniture?.dispose();
     for(const mesh of furniture)mesh.dispose();
     furniture.detail.dispose();
     for(const id of batches.keys())remove(id);
     for(const m of materials)m.dispose();
     adGroup.removeFromParent();adGroup.children.forEach(m=>m.geometry.dispose());adMat.userData.wipe?.maps.forEach(t=>t.dispose());adMat.dispose();adTex.dispose();
-    road.dispose();detail.dispose();tex.dispose();sign.dispose();plaque.dispose();roof.dispose();
+    road.dispose();detail.dispose();tex.dispose();sign.dispose();plaque.dispose();roof.dispose();emission?.dispose();shops?.dispose();
   }};
 }

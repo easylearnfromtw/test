@@ -1,7 +1,7 @@
 // Grounded prisms share their footprint with the wall and roof tests.
 // Rounded details use horizontal collision slices and a smooth outer skin.
 import {polygonBounds} from './tokyo-field.js?v=191';
-import {addEastAsianLandmarks} from './east-asia-landmarks.js?v=191';
+import {addEastAsianLandmarks} from './east-asia-landmarks.js?v=194';
 import {project} from './world-sites.js?v=191';
 const {cos,sin,PI,hypot,max,sqrt}=Math;
 function ring(x,z,w,d,n=32){
@@ -19,6 +19,14 @@ export function addLandmarks(course,ground,blocks,rect){
       blocks.add({...polygonBounds(p),p,base:y+b,top:y+b+h,landmark:name,color,...options});
     }
     const box=(a,b,w,d,base,h,color,options)=>add(rect(x+a,z+b,w,d),base,h,color,options);
+    const rotated=(a,b,w,d,base,h,angle,color,options)=>{
+      const p=rect(0,0,w,d),u=cos(angle),v=sin(angle);
+      for(let i=0;i<p.length;i+=2){
+        const [px,pz]=[p[i],p[i+1]];
+        p[i]=x+a+u*px-v*pz;p[i+1]=z+b+v*px+u*pz;
+      }
+      add(p,base,h,color,options);
+    };
     const drum=(a,b,r,base,h,color)=>add(ring(x+a,z+b,r,r),base,h,color);
     function oval(a,b,c,w,d,h,color){
       const steps=h>.8?12:4;
@@ -52,7 +60,7 @@ export function addLandmarks(course,ground,blocks,rect){
         }
       }
     }
-    return {box,drum,oval,roof,plaque,rail};
+    return {box,rotated,drum,oval,roof,plaque,rail};
   }
   function tower(name,p,w,d,h,style){
     const {box}=site(name,p,hypot(w,d)*.56);
@@ -278,6 +286,6 @@ export function addLandmarks(course,ground,blocks,rect){
       for(const side of [-1,1])sign.box(side*3.8,0,.19,.31,-5,9.2,slate);
     }
   }
-  addEastAsianLandmarks(course,site,tower);
+  addEastAsianLandmarks(course,site);
   return reserves;
 }

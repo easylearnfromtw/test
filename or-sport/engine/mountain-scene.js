@@ -33,6 +33,12 @@ function tint(c,s,x,y,z,n) {
       paint.lerp(ice,.107*face*smooth(.13,.95,strata));
       return paint.multiplyScalar((.93+.26*cloud+.13*patch+.11*fleck)*(.76+.24*n.y));
     }
+    if(c.id==='shanghai'||c.id==='nanjing'){
+      const city=c.id==='shanghai'||x<840;
+      const base=s==='street'?0x6c6e70:s==='deepRough'?0x667a54:s==='rock'?0x938c7f:
+        city?0x9e9986:s==='jungle'?0x3d6050:0x849958;
+      return paint.setHex(base).multiplyScalar(.93+.17*cloud+.075*fleck);
+    }
     const urban=c.urban||c.tokyo||c.id==='taipei';
     const base=s==='rock'?0x96918a:s==='deck'||s==='street'?0x777b80:
       urban?0x858f79:s==='jungle'?0x315f45:s==='deepRough'?0x51733f:

@@ -4,6 +4,7 @@ import {readFileSync} from 'node:fs';
 import {COURSES} from '../golf-courses.js';
 import {unproject,project} from '../engine/world-sites.js';
 import {makeRegionalTerrain} from '../engine/regional-terrain.js';
+import {hasCityDetail,overlapsCorridor} from '../engine/city-districts.js';
 import {findRelief} from '../engine/relief.js';
 import {startShot,stepBall} from '../golf-physics.js';
 
@@ -19,9 +20,21 @@ for(const c of regions)test(c.name+' · real scale, routed holes, colliders and 
   assert.ok(data.blocks.length>100&&data.roads.length>500);
   assert.equal(c.holes.length,count[c.id]);
   const field=makeRegionalTerrain(c,data);
+  if(hasCityDetail(c)){
+    const street=c.id==='shanghai'?'南京东路':'长江路';
+    assert.ok(data.city.names.includes(street));
+    assert.ok(field.crossings.length>20);
+    assert.ok(Object.keys(data.city.buildings).length>1500);
+    assert.ok(field.roads.range(-c.width/2,-c.depth/2,c.width/2,c.depth/2).size>1000);
+  }
   let total=0;
   for(const [i,h] of c.holes.entries()){
     const [x,z]=h.tee,[a,b]=h.cup;
+    if(h.roadPlay){
+      const [u,v]=h.at(h.length*.5);
+      assert.equal(field.lie(u,v),'street',h.name);
+      assert.equal(h.traps.length,0);
+    }
     if(i)assert.deepEqual(h.tee,c.holes[i-1].cup);
     for(const [k,p] of [h.tee,h.cup].entries()){
       const [lat,lon]=unproject(c,...p);
@@ -85,4 +98,25 @@ test('OB records the crossing. Relief is legal, no closer and never on a roof',(
   assert.ok(drop.x<=-3&&drop.penalty===2&&drop.distance>=120);
   assert.equal(findRelief(env,s.crossing,true).penalty,1);
   assert.equal(findRelief({...env,surface:()=> 'water'},s.crossing),null);
+});
+
+
+test('City lots beside streets stay visible without crossing a playing corridor',()=>{
+  const lot=[-45,7,45,7,45,24,-45,24];
+  assert.equal(overlapsCorridor(lot,[-25,0],[25,0],6),false);
+  assert.equal(overlapsCorridor(lot,[-25,0],[25,0],8),true);
+  assert.equal(overlapsCorridor(lot,[0,0],[0,35],1),true);
+});
+
+test('Parked street furniture stops a low ball and supplies its top surface',()=>{
+  const c={id:'shanghai',width:1000,depth:1000,holes:[]};
+  const field=makeRegionalTerrain(c,{roads:[],blocks:[],parks:[],water:[],nx:1,nz:1,heights:new Int16Array([24,24,24,24])});
+  field.addStreetSolid(0,6,0,1.5,4,1.3,Math.PI/4);
+  assert.equal(field.support(0,0,9),7.3);
+  assert.ok(field.cameraLimit({x:-5,y:6.7,z:0},{x:5,y:6.7,z:0})<.5);
+  const q=Math.SQRT1_2;
+  const a={x:-2.2*q,y:6.5,z:2.2*q};
+  const s={x:q,y:6.5,z:-q,vx:70*q,vy:0,vz:-70*q,phase:'flight'};
+  field.collide(s,a,.115);
+  assert.ok(s.vx<0&&s.vz>0&&s.x<0);
 });

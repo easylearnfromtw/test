@@ -1,20 +1,20 @@
 import {roster as sharedRoster,getSelected,setSelected} from './character-registry.js?v=pedestrian-1';
 import * as T from 'three';
 import {mountAtlas} from './engine/tokyo-atlas.js?v=191';
-import {loadRegion,makeRegionalTerrain} from './engine/regional-terrain.js?v=191';
+import {loadRegion,makeRegionalTerrain} from './engine/regional-terrain.js?v=194';
 import {PUTTING_COURSES,puttingHeading,puttingOut,startPuttingShot,stepPuttingShot} from './engine/putting-course.js?v=192';
 import {PUTT_DT} from './engine/putting-physics.js?v=192';
 import {createPuttingScene} from './engine/putting-scene.js?v=192';
 import {findRelief} from './engine/relief.js?v=191';
-import {createTokyo,drawTokyo} from './engine/tokyo-scene.js?v=191';
+import {createTokyo,drawTokyo} from './engine/tokyo-scene.js?v=194';
 let tokyoScene=null,puttingScene=null,trainingRetry=false,followAngle=0,singleHole=null;
 const GSI_URL='https://maps.gsi.go.jp/development/vt.html';
 import {syncArenaAds} from './arena-ads-v13.js?v=164';
 import {previewEnabled,previewRender,previewError} from './scene-preview-v11.js?v=11';
-import {createMapLoader,paintStage} from './engine/map-loader.js?v=192';
+import {createMapLoader,paintStage} from './engine/map-loader.js?v=194';
 import {prepareWorld,makeWorldSurface,buildWorldScenery} from './engine/large-world.js?v=140';
 import {createEnvironment} from './engine/asset-loader.js?v=11';
-import {createOcean} from './engine/ocean.js?v=191';
+import {createOcean} from './engine/ocean.js?v=194';
 import {createNature} from './engine/nature.js?v=169';
 import {createUrban,roadWidth,buildingHeight} from './engine/urban.js?v=8';
 import {createClubModels} from './engine/clubs.js?v=142';
@@ -31,7 +31,7 @@ let groundMeter=null,groundMeterUnavailable=false;
 import {playableHeight,undulation} from './engine/rolling-terrain.js?v=125';
 let meterMode='idle',meterCursor=0,meterLocked=0,meterDir=1,arcPointer=null,lastMeterLimit=1,mapContour=false;
 let golferDetail=null,coastRockPlacements=[];
-import {createRealism} from './engine/realism.js?v=191';
+import {createRealism} from './engine/realism.js?v=194';
 import {createTreeField,terrainWind} from './engine/golf-environment.js?v=136';
 import {createImpacts} from './engine/golf-impacts.js?v=136';
 import {createGolfAudio} from './engine/golf-audio.js?v=191';
@@ -44,15 +44,15 @@ let clubModels=null;
 import {COURSES as venues} from './golf-courses.js?v=191';
 import {dressCourse} from './engine/destination-terrain.js?v=191';
 import {mountainCourse, makeMountainSurface} from './engine/mountain-terrain.js?v=167';
-import {makeMountainGround, dressMountainMaterial, buildMountainScenery} from './engine/mountain-scene.js?v=191';
+import {makeMountainGround, dressMountainMaterial, buildMountainScenery} from './engine/mountain-scene.js?v=194';
 
 const COURSES=venues.map(c=>['central','alps'].includes(c.id)?mountainCourse(c):dressCourse(c));
 const tourHoles=COURSES.reduce((sum,c)=>sum+c.holes.length,0);
 const trainingHole=()=>course?.training?course.holes[hole]:null;
 function golfURL(c){
-  if(!c)return '?v=193';
+  if(!c)return '?v=194';
   const mode=c.training?'training':'course',id=c.tokyo?'tokyo':c.id;
-  return '?'+mode+'='+id+(singleHole!==null?'&hole='+(singleHole+1):'')+(tour?'&tour=1':'')+'&v=193';
+  return '?'+mode+'='+id+(singleHole!==null?'&hole='+(singleHole+1):'')+(tour?'&tour=1':'')+'&v=194';
 }
 function cameraPose(aspect,charge=0){
   const pose=addressCamera(aspect,charge);
@@ -1002,7 +1002,7 @@ function createCourseCard(c){
   button.className='course';button.type='button';button.dataset.course=c.id;
   button.style.setProperty('--tone','#'+c.color.toString(16).padStart(6,'0'));
   const image=new Image();
-  image.src='./assets/course-views/'+(c.tokyo?'tokyo':c.id)+'.jpg?v=192';
+  image.src='./assets/course-views/'+(c.tokyo?'tokyo':c.id)+'.jpg?v=194';
   image.alt='';
   image.onerror=()=>image.remove();
   const tag=document.createElement('span');

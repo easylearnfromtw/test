@@ -13,13 +13,14 @@ export function groundEdges(course,terrain){
     if(street){
       uniforms.orWidth.value=h.width;
       uniforms.orBridge.value=Number(h.bridge);
+      uniforms.orRoadPlay.value=h.roadPlay||0;
       for(let i=0;i<8;i++)uniforms.orLegs.value[i].set(...(h.path[i]||h.cup),...(h.path[i+1]||h.cup));
       for(let i=0;i<5;i++)uniforms.orTraps.value[i].set(...(h.traps[i]||[1e5,1e5,1,1]));
     }
   };
   const uniforms={orPin:{value:cup},orLine:{value:target}};
   if(street){
-    uniforms.orWidth={value:14};uniforms.orBridge={value:0};
+    uniforms.orWidth={value:14};uniforms.orBridge={value:0};uniforms.orRoadPlay={value:0};
     uniforms.orLegs={value:Array.from({length:8},()=>new T.Vector4())};
     uniforms.orTraps={value:Array.from({length:5},()=>new T.Vector4())};
     uniforms.orPavement={value:street.road};
@@ -36,7 +37,7 @@ export function groundEdges(course,terrain){
     varying float orElevation;
     uniform vec2 orPin;
     uniform vec4 orLine;
-    ${street?'uniform sampler2D orPavement,orCloseRoad; uniform vec4 orCloseBounds,orWindow,orTraps[5],orLegs[8]; uniform float orWidth,orBridge;':
+    ${street?'uniform sampler2D orPavement,orCloseRoad; uniform vec4 orCloseBounds,orWindow,orTraps[5],orLegs[8]; uniform float orWidth,orBridge,orRoadPlay;':
       'uniform vec4 orGreen[3],orLane[3],orBunker['+course.sand.length+']; uniform vec3 orBend;'}
     float ovalMargin(vec2 p,vec4 q){
       return (length((p-q.xy)/q.zw)-1.)*min(q.z,q.w);
@@ -108,6 +109,20 @@ export function groundEdges(course,terrain){
         float plaza=1.-smoothstep(22.5,23.,length(gpw-vec2(${course.holes[0].tee.join(',')})));
         lane*=1.-plaza;cut*=1.-plaza;
       `:''}
+      float streetPlay=step(.5,orRoadPlay);
+      // Continue the paved corridor through plazas and short approaches.
+      // Asphalt and stone travel in the same terrain and collision space.
+      float stonePlay=step(1.5,orRoadPlay);
+      vec2 slab=(gpw+vec2(.29*floor(gpw.y/.56),0.))/vec2(.58,.56);
+      vec2 tile=min(fract(slab),1.-fract(slab));
+      float grout=1.-smoothstep(.012,.044+pixel*.8,min(tile.x,tile.y));
+      grout*=1.-smoothstep(.06,.27,pixel);
+      vec3 roadFill=mix(vec3(.116,.124,.127),vec3(.34,.321,.29)*(1.-.20*grout),stonePlay)*(.94+.14*fibre);
+      float routePavement=lane*streetPlay;
+      groundColor=mix(groundColor,roadFill,routePavement*(1.-pavement*.96));
+      orWeights=mix(orWeights,vec3(0.,1.,1.),routePavement);
+      orWindMask*=1.-routePavement;
+      lane*=1.-streetPlay;cut*=1.-streetPlay;
       vec3 cutGrass=vec3(.145,.306,.062)*(shade+stripe);
       vec3 deck=vec3(.13,.14,.156)+vec3(.55,.45,.25)*edgeCover(abs(laneD+1.)-.14,pixel);
       groundColor=mix(groundColor,vec3(.102,.204,.057)*shade,cut*(1.-orBridge)*.73);
