@@ -16,12 +16,14 @@ $('name').textContent='花式滑冰';$('en').textContent='FIGURE SKATING · V6 /
 const help='左手搖桿自由滑行，右手從圓心畫出跳躍路徑，放開後自動演出。路徑越長、轉折越多，分數及體力消耗越高。體力不足會跌倒扣3分；越界累計每秒扣1分。90秒內有效區域會不斷縮小。';
 $('description').textContent=help;
 const css=document.createElement('style');css.textContent=`
+html,body{overscroll-behavior:none!important;overflow:hidden;touch-action:none;-webkit-text-size-adjust:100%;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}#world,#world canvas,#joy,#joy *,#routePad,#routePad *{touch-action:none!important;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}#world canvas{-webkit-user-drag:none}#overlay section{touch-action:pan-y!important;overscroll-behavior:contain} 
+
 #world #controls{position:absolute;left:0;right:0;bottom:0;max-width:none;height:0;display:block;pointer-events:none;z-index:4}#world #controls[hidden]{display:none!important}
-#joy,#routePad{position:absolute;bottom:calc(env(safe-area-inset-bottom) + 15px);pointer-events:auto;touch-action:none;-webkit-tap-highlight-color:transparent;user-select:none}
-#joy{left:calc(env(safe-area-inset-left) + 16px);width:132px;height:132px;border:2px solid #d7f1ff9c;border-radius:50%;background:#17384c9c;box-shadow:0 5px 18px #06182744}
+#joy,#routePad{position:absolute;bottom:calc(env(safe-area-inset-bottom) + 21px);pointer-events:auto;touch-action:none;-webkit-tap-highlight-color:transparent;user-select:none}
+#joy{left:calc(env(safe-area-inset-left) + 23px);width:132px;height:132px;border:2px solid #d7f1ff9c;border-radius:50%;background:#17384c9c;box-shadow:0 5px 18px #06182744}
 #joyKnob{position:absolute;left:50%;top:50%;width:49px;height:49px;border-radius:50%;background:#d0edf4d9;border:2px solid white;transform:translate(-50%,-50%);pointer-events:none;box-shadow:0 3px 10px #0003}
 #joy:after{content:'方向';position:absolute;left:0;right:0;bottom:8px;text-align:center;color:#d7eef9;font-size:11px;pointer-events:none}
-#routePad{right:calc(env(safe-area-inset-right) + 14px);width:172px;height:172px;background:#18374deb;border:2px solid #c7f2ffae;border-radius:24px;overflow:hidden;box-shadow:0 5px 18px #06182755}
+#routePad{right:calc(env(safe-area-inset-right) + 23px);width:172px;height:172px;background:#18374deb;border:2px solid #c7f2ffae;border-radius:24px;overflow:hidden;box-shadow:0 5px 18px #06182755}
 #routePad[data-state=ready]{border-color:#a9efd1}#routePad[data-state=risk]{border-color:#ffb18d}#routePad[data-state=cool]{border-color:#abc1d2;opacity:.83}
 #routePad canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}#routeLabel{position:absolute;top:5px;left:0;right:0;text-align:center;font-size:12px;font-weight:800;pointer-events:none;color:#eafaff}
 #routeEstimate{position:absolute;bottom:5px;left:2px;right:2px;text-align:center;font-size:11px;font-weight:750;pointer-events:none;color:#d8efff;white-space:normal}
@@ -64,7 +66,13 @@ function launch(e){if(drawPointer?.id!==e.pointerId)return;addPoint(e);const p=a
  s.action={...p,points,lengths,age:0,spent:0,startStamina:s.stamina};s.lastCost=p.cost;s.vx=s.vz=0;cancelDraw();note('執行跳躍 · 預估 +'+p.score.toFixed(1),p.duration);tone(690,.16);vibrate(20)}
 pad.addEventListener('pointerup',launch);for(const type of ['pointercancel','lostpointercapture'])pad.addEventListener(type,cancelDraw);
 addEventListener('keydown',e=>{if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','KeyW','KeyA','KeyS','KeyD'].includes(e.code)){e.preventDefault();keyboard.add(e.code)}});addEventListener('keyup',e=>keyboard.delete(e.code));
-for(const k of ['gesturestart','gesturechange','gestureend','contextmenu','dragstart','selectstart','dblclick'])world.addEventListener(k,e=>e.preventDefault(),{passive:false});
+// Safari gesture guard. Independent pointer IDs preserve simultaneous joystick and path drawing.
+const cancelNative=e=>{if(!previewEnabled&&e.cancelable)e.preventDefault()};
+for(const k of ['gesturestart','gesturechange','gestureend','contextmenu','dragstart','selectstart','dblclick'])document.addEventListener(k,cancelNative,{capture:true,passive:false});
+for(const k of ['touchstart','touchmove','touchend'])document.addEventListener(k,e=>{if(!previewEnabled&&running&&e.cancelable)e.preventDefault()},{capture:true,passive:false});
+document.addEventListener('wheel',e=>{if(!previewEnabled&&running&&e.cancelable)e.preventDefault()},{capture:true,passive:false});
+window.addEventListener('pointercancel',e=>{if(e.pointerId===joyPointer)stopJoy(e);if(e.pointerId===drawPointer?.id)cancelDraw(e)},{capture:true});
+window.addEventListener('pagehide',()=>clearInput());
 function sample(a,p){const d=clamp(p,0,1)*a.length;let j=1;while(j<a.lengths.length-1&&a.lengths[j]<d)j++;const lo=a.lengths[j-1],hi=a.lengths[j],v=a.points[j].clone().sub(a.points[j-1]);return {pos:a.points[j-1].clone().lerp(a.points[j],clamp((d-lo)/Math.max(.001,hi-lo),0,1)),yaw:Math.atan2(v.x,v.z)}}
 function fall(reason){s.action=null;s.fall=1.6;s.fallYaw=s.yaw;s.falls++;s.score-=FALL_PENALTY;s.cool=COOLDOWN;s.vx=s.vz=0;s.v=0;note(reason+' · −'+FALL_PENALTY+' 分',2);tone(160,.3);vibrate(90)}
 function complete(a){s.action=null;s.cool=COOLDOWN;s.jumps++;s.earned+=a.score;s.score+=a.score;s.best=Math.max(s.best,a.score);note('完成跳躍 +'+a.score.toFixed(1)+' 分',2);tone(930,.18);vibrate(30)}
@@ -79,7 +87,7 @@ function tick(dt){s.t=Math.min(DURATION,s.t+dt);s.notice=Math.max(0,s.notice-dt)
  if(s.t>=beatNext){beatNext+=.55;tone([262,330,392,440,392,330,294,349][Math.floor(beatNext/.55)%8],.24,.012)}
  if(s.t>=DURATION)finish();
 }
-function clearInput(){stopJoy();cancelDraw();keyboard.clear()}
+function clearInput(){const j=joyPointer,d=drawPointer?.id;stopJoy();cancelDraw();keyboard.clear();try{if(j!==null&&joyEl.hasPointerCapture(j))joyEl.releasePointerCapture(j);if(d!==undefined&&pad.hasPointerCapture(d))pad.releasePointerCapture(d)}catch{}}
 function finish(){if(s.done)return;s.done=true;running=false;s.action=null;clearInput();$('title').textContent='演出結束 · '+s.score.toFixed(1)+' 分';$('description').textContent='跳躍得分 '+s.earned.toFixed(1)+'｜成功 '+s.jumps+' 次｜最高單次 '+s.best.toFixed(1)+'｜跌倒 '+s.falls+' 次（−'+s.falls*FALL_PENALTY+'）｜越界 '+s.outsideTime.toFixed(1)+' 秒（−'+s.outsidePenalty+'）';$('start').textContent='再挑戰一次';$('overlay').hidden=false;controls.hidden=true;zoneStatus.hidden=true;if(!saved){saved=true;try{let h=JSON.parse(localStorage.getItem('orSportHistoryV1')||'[]');if(!Array.isArray(h))h=[];h.unshift({name:'花式滑冰',score:s.score.toFixed(1),note:$('description').textContent,date:new Date().toLocaleDateString('zh-TW')});localStorage.setItem('orSportHistoryV1',JSON.stringify(h.slice(0,100)))}catch{}}}
 const mat=(color,roughness=.6,metalness=0)=>new T.MeshStandardMaterial({color,roughness,metalness});
 const ice=mat(0xe1f3fc,.22,.08),board=mat(0xf7faff),blue=mat(0x3e77ac),navy=mat(0x16334e),steel=mat(0xb2c7d6,.22,.65),pink=mat(0xd9b6cf);
