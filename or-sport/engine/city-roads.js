@@ -131,8 +131,8 @@ export function paintCityRoads(ctx,course,field,roads,bounds,close){
   ctx.restore();
 }
 
-const signColor={shanghai:'#274d6e',nanjing:'#235749'};
-const lampColor={shanghai:0x384545,nanjing:0x464849};
+const signColor={newyork:'#146341',detroit:'#16593c',shanghai:'#274d6e',nanjing:'#235749'};
+const lampColor={newyork:0x39454d,detroit:0x374041,shanghai:0x384545,nanjing:0x464849};
 function streetBoards(course,labels){
   const canvas=document.createElement('canvas');canvas.width=1024;canvas.height=512;
   const ctx=canvas.getContext('2d');
@@ -145,7 +145,7 @@ function streetBoards(course,labels){
       ctx.strokeStyle='#e7e8d7';ctx.lineWidth=2;ctx.strokeRect(x+2,y+2,252,60);
       ctx.fillStyle='#e7eedf';ctx.font='750 28px "Noto Sans CJK SC", sans-serif';ctx.textAlign='center';
       ctx.fillText(label,x+128,y+36,218);
-      ctx.font='500 10px sans-serif';ctx.fillText(course.id==='shanghai'?'← 東　EAST          WEST　西 →':'← 東　EAST         WEST　西 →',x+128,y+52,218);
+      ctx.font='500 10px sans-serif';ctx.fillText(course.usCity?(course.id==='newyork'?'MANHATTAN':'CITY OF DETROIT'):'← 東　EAST         WEST　西 →',x+128,y+52,218);
     });
     map.needsUpdate=true;
   }
@@ -253,7 +253,7 @@ export function addCityFurniture(stage,course,field,trees){
     }
   }
   // Parked cars are confined to street shoulders outside the playing route.
-  const cars=shanghai?[0x8b8e89,0x354652,0xb8b6ae,0x6d5651]:[0x76858b,0xc8c1af,0x59564e,0x7d7b6c];
+  const cars=course.id==='newyork'?[0xeab213,0x202931,0xf1af19,0xd1d5d6]:course.id==='detroit'?[0x992e2a,0x38576c,0x4e4742,0xaeb1ad]:shanghai?[0x8b8e89,0x354652,0xb8b6ae,0x6d5651]:[0x76858b,0xc8c1af,0x59564e,0x7d7b6c];
   let parked=0;
   for(const {p,meta,index} of field.roads.range(-course.width/2,-course.depth/2,course.width/2,course.depth/2)){
     if(parked>=34||p[0]<4.5||p[0]>10.5||meta?.[0]<4||meta?.[0]>8)continue;

@@ -29,3 +29,11 @@
 兩地的 `street.json` 保留同一批 OpenStreetMap 摘錄中的道路名稱、類型、車道數、路面、路口和建築標籤，資料收在 `city` 欄位。道路及建築標籤依各自陣列的索引對應。`crossings` 為路口與行人穿越點的投影座標。主要鋪面與路標由這批資料定位，門面、車輛和部分沿街街屋為場景建模。
 
 兩地的都市高程經鄰域低分位數與平滑處理，以減少高程網格中的屋頂凸起，保留南京鐘山外圍的地形。上海水面依河道輪廓分隔，場地仍沿原有比例與前後洞路線。
+
+### 冰島南岸、紐約與底特律
+
+三地使用公尺投影，起點、各洞銜接位置與地圖範圍見 [atlantic-routes.js](../../engine/atlantic-routes.js)。長度按實際球道折線計算。建築與街道集中在球道周圍，為擊球保留通道。地標以遊戲模型重建，缺少樓層或高度的建物按周圍街區估算。
+
+- 道路、街名、水體、綠地和建築輪廓 © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright)，取自 Geofabrik 的[冰島](https://download.geofabrik.de/europe/iceland.html)、[密西根州](https://download.geofabrik.de/north-america/us/michigan.html)及 BBBike 的[紐約](https://download.bbbike.org/osm/bbbike/NewYork/)摘錄。三地的 `street.json` 衍生資料庫依 [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) 提供。
+- 高程使用上述 Mapzen Terrarium 第 12 級資料，重採樣至約 32 公尺格距。紐約及底特律平滑都市屋頂雜訊。底特律以約海拔 175 公尺的河面作為場內零點，計算空氣密度時加回海拔。冰島南岸校正海岸基準並局部重塑燈塔海岬和斯科加瀑布的落差。
+- 麥克阿瑟橋的橋面和橋下河道分開判定。瀑布、玄武岩柱、冰舌、海拱、世貿一號樓塔身與大使橋使用同一套三角網格渲染和計算碰撞。

@@ -1,9 +1,10 @@
+import {atlanticSites} from './atlantic-landmarks.js?v=200';
 // Grounded prisms share their footprint with the wall and roof tests.
 // Rounded details use horizontal collision slices and a smooth outer skin.
 import {polygonBounds} from './tokyo-field.js?v=191';
 import {addEastAsianLandmarks} from './east-asia-landmarks.js?v=197';
 import {roofParapets} from './building-edges.js?v=197';
-import {project} from './world-sites.js?v=191';
+import {project} from './world-sites.js?v=200';
 const {cos,sin,PI,hypot,max,sqrt}=Math;
 function ring(x,z,w,d,n=32){
   const p=[];
@@ -46,10 +47,11 @@ export function addLandmarks(course,ground,blocks,rect){
     function plaque(a,b,w,base,h,sign,side=false){
       box(a,b,side?.26:w,side?w:.26,base,h,slate,{sign});
     }
-    function insetWindow(a,b,w,base,h,glass,frame=ivory,side=false){
+    function insetWindow(a,b,w,base,h,glass,frame=ivory,side=false,normal=1){
       // The pane is behind the projecting jambs and sill. The mass behind
       // the window remains a closed building for ball collisions.
       function part(u,n,width,depth,y,height,color){
+        n*=normal;
         box(a+(side?n:u),b+(side?u:n),side?depth:width,side?width:depth,y,height,color);
       }
       part(0,.034,w,.059,base,h,glass);
@@ -75,7 +77,7 @@ export function addLandmarks(course,ground,blocks,rect){
         }
       }
     }
-    return {box,rotated,drum,oval,roof,plaque,rail,insetWindow};
+    return {add,box,rotated,drum,oval,roof,plaque,rail,insetWindow};
   }
   function tower(name,p,w,d,h,style){
     const {box}=site(name,p,hypot(w,d)*.56);
@@ -297,5 +299,6 @@ export function addLandmarks(course,ground,blocks,rect){
     }
   }
   addEastAsianLandmarks(course,site);
+  atlanticSites(course,site);
   return reserves;
 }

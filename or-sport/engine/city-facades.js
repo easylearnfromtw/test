@@ -16,6 +16,8 @@ const facadeStyles=[
   {base:'#cfcbc0',joint:'#92918a',trim:'#dcd8cb',glass:'#687d86',bays:4}
 ];
 const signs={
+  newyork:['PIZZA','DELI','BAGELS','COFFEE','NEWS','DINER','BOOKS','MARKET'],
+  detroit:['GARAGE','RECORDS','DETROIT','DINER','PARTS','CYCLES','BAKERY','MOTORS'],
   shanghai:['上海糕团','弄堂茶馆','南京东路','老字号','海派书局','咖啡','便民商店','花店'],
   nanjing:['长江路书店','金陵茶社','老城南','鸭血粉丝','钟山茶铺','社区商店','金陵糕团','修表']
 };

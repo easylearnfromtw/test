@@ -12,7 +12,7 @@ const settings={
 
 export function dressCourse(c){
   if(c.regional){
-    const water={heping:0x27798a,taipei:0x529493,taroko:0x387e94,penghu:0x1ca6a9,hongkong:0x277986,ginza:0x46788a};
+    const water={iceland:0x276578,newyork:0x395c74,detroit:0x2b7782,heping:0x27798a,taipei:0x529493,taroko:0x387e94,penghu:0x1ca6a9,hongkong:0x277986,ginza:0x46788a};
     return {...c,designed:true,water:water[c.id],waterLevel:0,sky:0x99cbe4,
       weather:c.tokyo?['sun','sunset','night','cloud']:c.weather};
   }

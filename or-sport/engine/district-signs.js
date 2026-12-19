@@ -1,6 +1,10 @@
 // Local shopfronts and station nameplates. The 2 x 4 atlas serves a whole
 // district, including the signs placed directly on landmark facades.
 const titles={
+  iceland:[['SKÓGAR','SKÓGAFOSS'],['VÍK','VÍK Í MÝRDAL'],['ÍS','SÓLHEIMAJÖKULL'],['SANDUR','SÓLHEIMASANDUR'],['DYRHÓLAEY','LIGHTHOUSE'],['REYNISFJARA','BLACK SAND BEACH'],['KAFFI','BAKARÍ'],['SUÐURLAND','ROUTE 1']],
+  newyork:[['NYC','NEW YORK CITY'],['BROADWAY','THEATRE DISTRICT'],['MIDTOWN','MANHATTAN'],['JAZZ','LIVE TONIGHT'],['FIFTH AVE','EMPIRE STATE'],['SOHO','CAST IRON DISTRICT'],['DOWNTOWN','LOWER MANHATTAN'],['TIMES SQ','BROADWAY  •  7 AV']],
+  detroit:[['DETROIT','MOTOR CITY'],['BELLE ISLE','JAMES SCOTT FOUNTAIN'],['RIVERWALK','DETROIT RIVER'],['WOODWARD','MICHIGAN'],['FOX','THEATRE'],['MICHIGAN','CENTRAL STATION'],['CORKTOWN','MICHIGAN AVE'],['BASEBALL','DETROIT']],
+
   shanghai:[['外灘','THE BUND'],['南京東路','NANJING ROAD'],['人民廣場','PEOPLE’S SQUARE'],['上海','SHANGHAI'],['石庫門','SHIKUMEN'],['老茶館','TEA HOUSE'],['黃浦江','HUANGPU RIVER'],['靜安寺','JING’AN TEMPLE']],
   kyoto:[['伏見稻荷','FUSHIMI INARI'],['宇治川','UJI RIVER'],['背割堤','SEWARI BANK'],['山崎','YAMAZAKI'],['島本','SHIMAMOTO'],['高槻','TAKATSUKI'],['茨木','IBARAKI'],['萬博紀念館','EXPO ’70 PAVILION']],
   nanjing:[['總統府','PRESIDENTIAL PALACE'],['大行宮','DAXINGGONG'],['明故宮','MING PALACE'],['中山門','ZHONGSHAN GATE'],['中山植物園','BOTANICAL GARDEN'],['鐘山','PURPLE MOUNTAIN'],['銀杏路','GINKGO WALK'],['石象路','STONE ELEPHANT ROAD']],
@@ -14,7 +18,7 @@ const titles={
 export function districtSigns(c,g){
   const labels=titles[c.id];
   const base=['#193b56','#a51c32','#174869','#135049','#78402a','#cf391a','#226c74','#4c2948'];
-  const urban=c.tokyo||c.id==='taipei'||c.id==='hongkong';
+  const urban=c.usCity||c.tokyo||c.id==='taipei'||c.id==='hongkong';
   for(let i=0;i<labels.length;i++){
     const x=i%2*768,y=(i>>1)*256;
     g.save();g.translate(x,y);g.beginPath();g.rect(0,0,768,256);g.clip();

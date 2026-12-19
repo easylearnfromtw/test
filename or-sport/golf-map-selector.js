@@ -1,5 +1,5 @@
 
-import {COURSES} from './golf-courses.js?v=191';
+import {COURSES} from './golf-courses.js?v=200';
 import {WORLD_SHAPES} from './golf-world-shapes.js?v=2';
 const NS='http://www.w3.org/2000/svg';
 
@@ -13,8 +13,8 @@ const regions=[
  {id:'FRA',name:'法國',en:'FRANCE',lon:2.35,lat:48.86,ids:[],training:[['羅浮宮','louvre'],['巴黎凱旋門','arc']]},
  {id:'ITA',name:'義大利',en:'ITALY',lon:12.49,lat:41.89,ids:[],training:[['羅馬競技場','rome']]},
  {id:'GBR',name:'英國',en:'UNITED KINGDOM',lon:-0.12,lat:51.5,ids:[],planned:[['倫敦','英國大笨鐘']]},
- {id:'ISL',name:'冰島',en:'ICELAND',lon:-19,lat:65,ids:[],planned:[['冰島','場地細節待定']]},
- {id:'USA',name:'美國',en:'UNITED STATES',lon:-87,lat:40,ids:[],planned:[['紐約','時代廣場'],['底特律','場地細節待定']]},
+ {id:'ISL',name:'冰島',en:'ICELAND',lon:-19,lat:65,ids:['iceland']},
+ {id:'USA',name:'美國',en:'UNITED STATES',lon:-87,lat:40,ids:['newyork','detroit']},
  {id:'EGY',name:'埃及',en:'EGYPT',lon:31.13,lat:29.98,ids:[],planned:[['吉薩','古夫金字塔']]},
  {id:'THA',name:'泰國',en:'THAILAND',lon:100.5,lat:13.75,ids:[],planned:[['曼谷','場地細節待定']]}
 ];
@@ -85,7 +85,7 @@ function mount(){
   if(drills.length){
     const list=el('div','gm-planned-list');
     for(const [name,id] of drills){
-      const card=el('a','gm-planned-card gm-drill-card');card.href='./golf?training='+id+'&v=199';
+      const card=el('a','gm-planned-card gm-drill-card');card.href='./golf?training='+id+'&v=200';
       card.append(el('small','','推桿訓練'),el('strong','',name));list.append(card);
     }
     plannedPanel.append(list);

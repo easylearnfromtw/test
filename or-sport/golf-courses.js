@@ -1,4 +1,4 @@
-import {expandCourse} from './engine/world-sites.js?v=195';
+import {expandCourse} from './engine/world-sites.js?v=200';
 export const COURSES=[
   {
     "id": "maldives",
@@ -454,5 +454,8 @@ export const COURSES=[
   {id:'hongkong',color:0x408080,tag:'山海／都會',temp:25,wind:[3,9],weather:['sun','cloud','wind','sunset','night']},
   {id:'shanghai',color:0x5b7986,tag:'江岸／都市',temp:23,wind:[2,7],weather:['sun','cloud','sunset','night']},
   {id:'kyoto',color:0x967b65,tag:'櫻花／楓林',temp:18,wind:[1,6],weather:['sun','cloud','sunset','mist']},
-  {id:'nanjing',color:0x958357,tag:'銀杏／鐘山',temp:21,wind:[1,6],weather:['sun','cloud','sunset','mist']}
+  {id:'nanjing',color:0x958357,tag:'銀杏／鐘山',temp:21,wind:[1,6],weather:['sun','cloud','sunset','mist']},
+  {id:'iceland',color:0x517275,tag:'冰川／黑沙海岸',temp:8,wind:[5,14],weather:['sun','wind','mist','rain','sunset','snow']},
+  {id:'newyork',color:0x40698a,tag:'公園／摩天樓',temp:18,wind:[2,8],weather:['sun','sunset','night','cloud','rain']},
+  {id:'detroit',color:0x96593c,tag:'河岸／汽車城',temp:15,wind:[3,10],weather:['sun','wind','sunset','cloud','night']}
 ].map(expandCourse);

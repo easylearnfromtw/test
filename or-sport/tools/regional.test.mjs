@@ -9,7 +9,7 @@ import {findRelief} from '../engine/relief.js';
 import {startShot,stepBall} from '../golf-physics.js';
 
 const regions=COURSES.filter(c=>c.regional);
-const count={ginza:23,heping:6,taipei:4,taroko:34,penghu:26,hongkong:26,shanghai:8,kyoto:20,nanjing:7};
+const count={iceland:28,newyork:18,detroit:20,ginza:23,heping:6,taipei:4,taroko:34,penghu:26,hongkong:26,shanghai:8,kyoto:20,nanjing:7};
 
 for(const c of regions)test(c.name+' · real scale, routed holes, colliders and greens',()=>{
   const dir=new URL('../assets/'+(c.tokyo?'tokyo/':'regions/'+c.id+'/'),import.meta.url);
@@ -21,7 +21,7 @@ for(const c of regions)test(c.name+' · real scale, routed holes, colliders and 
   assert.equal(c.holes.length,count[c.id]);
   const field=makeRegionalTerrain(c,data);
   if(hasCityDetail(c)){
-    const street=c.id==='shanghai'?'南京东路':'长江路';
+    const street={shanghai:'南京东路',nanjing:'长江路',newyork:'Broadway',detroit:'Woodward Avenue'}[c.id];
     assert.ok(data.city.names.includes(street));
     assert.ok(field.crossings.length>20);
     assert.ok(Object.keys(data.city.buildings).length>1500);
@@ -67,6 +67,48 @@ for(const c of regions)test(c.name+' · real scale, routed holes, colliders and 
     while(drive.status==='live')stepBall(drive,1/120,env);
     assert.ok(Number.isFinite(drive.x+drive.y+drive.z));
     assert.ok(Math.hypot(drive.x-x,drive.z-z)>8,h.name);
+  }
+  const minimum={iceland:40000,newyork:11000,detroit:13000}[c.id];
+  if(minimum){
+    assert.ok(total>minimum);
+    for(const h of c.holes){
+      for(let d=0;d<=h.length;d+=3)for(const edge of [-1,-.5,0,.5,1]){
+        const lie=field.lie(...h.at(d,h.width*edge));
+        if(lie==='water'||lie==='roof')assert.fail(h.name+' at '+d+' m, offset '+edge+' × width hits '+lie);
+      }
+    }
+    const riseAt=(lat,lon)=>{
+      const p=project(c,lat,lon);
+      return field.solidHeight(...p)-field.ground(...p);
+    };
+    const structures=field.structures.map(item=>item.mesh.name);
+    if(c.id==='iceland'){
+      for(const name of ['斯科加瀑布','索爾黑馬冰舌','飛機殘骸','迪霍拉里海拱','玄武岩柱']){
+        assert.ok(structures.includes(name));
+      }
+      assert.ok(riseAt(63.40471,-19.04642)>24);
+      assert.equal(field.lie(-12496,-7035),'water');
+      assert.equal(field.lie(-5000,1200),'sand');
+    }
+    if(c.id==='newyork'){
+      assert.equal(riseAt(40.74846,-73.98631),443);
+      assert.equal(riseAt(40.712743,-74.01338),541);
+      // A high ball must also hit the sloping glass shell above the podium.
+      const [x,z]=project(c,40.712743,-74.01338),y=field.ground(x,z)+190;
+      const s={x:x-28,y,z,vx:70,vy:0,vz:0,phase:'flight'};
+      field.collide(s,{x:x-34,y,z},.115);
+      assert.ok(s.vx<0&&s.x<x-30.5);
+    }
+    if(c.id==='detroit'){
+      assert.ok(riseAt(42.328989,-83.039767)>226);
+      assert.ok(structures.includes('大使橋'));
+      const bridge=c.holes[2],d=bridge.length*.5;
+      const mid=bridge.at(d);
+      assert.equal(field.lie(...mid),'deck');
+      assert.ok(field.solidHeight(...mid)>6);
+      assert.ok(field.support(...mid,1)<0);
+      for(const side of [-32,32])assert.equal(field.lie(...bridge.at(d,side)),'water');
+    }
   }
   if(c.tokyo){
     assert.ok(total>18000);

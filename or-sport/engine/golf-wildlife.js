@@ -7,7 +7,7 @@ const catalog = {
   sheep:{body:1.38,walk:.68},
   chicken:{body:.54,walk:.48}
 };
-const farmHoles={central:1,alps:1,kyoto:2,nanjing:4,taroko:17};
+const farmHoles={iceland:2,central:1,alps:1,kyoto:2,nanjing:4,taroko:17};
 const mountainHoles={central:0,alps:0,taroko:0,hongkong:0,kyoto:4,nanjing:3};
 const key=(course)=>'orGolfPasture:'+course;
 const safeSave=(course,s)=>{try{localStorage.setItem(key(course),JSON.stringify(s))}catch{}};

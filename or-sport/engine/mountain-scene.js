@@ -19,12 +19,26 @@ function tint(c,s,x,y,z,n) {
     paint.copy(shale).lerp(granite,.48+.24*strata).lerp(moss,growth*ledge*.72).lerp(fern,growth*ledge*.25);
     return paint.multiplyScalar(.94+.12*strata);
   }
+  if(c.id==='iceland'&&s==='sand'){
+    return paint.setHex(0x393b41).multiplyScalar(.93+cloud*.39+fleck*.18);
+  }
   if(turf[s]){
     paint.setHex(turf[s]);
     const stripe=0;
     return paint.multiplyScalar(.91+.05*fleck+stripe+cloud*.17);
   }
   if(c.regional){
+    if(c.id==='iceland'){
+      if(s==='street')return paint.setHex(0x676a6f);
+      const tuft=noise(x/35,z/29)+.45*cloud;
+      const crag=smooth(.08,.42,1-n.y+.08*tuft),ash=s==='rock'?.68:.04;
+      paint.copy(fern).lerp(moss,smooth(-.72,.62,tuft)).lerp(shale,max(ash,crag));
+      // Glacial tongue descending from Mýrdalsjökull, inland of stop 8.
+      const channel=Math.abs(x+5140+.52*(z+6900));
+      const icefield=smooth(0,165,-z-6830+tuft*38)*(1-smooth(175,480,channel+tuft*52));
+      paint.lerp(ice,max(icefield,smooth(385,580,y+tuft*69)*smooth(.39,.79,n.y)));
+      return paint.multiplyScalar((.9+.18*tuft+.11*fleck)*(.77+.23*n.y));
+    }
     if(c.id==='taroko'){
       const patch=noise(x/53,z/46)+.52*noise(x/15,z/25)+.21*fleck;
       const face=smooth(.11,.38,1-n.y+patch*.091);
@@ -35,8 +49,8 @@ function tint(c,s,x,y,z,n) {
       paint.lerp(ice,.107*face*smooth(.13,.95,strata));
       return paint.multiplyScalar((.93+.26*cloud+.13*patch+.11*fleck)*(.76+.24*n.y));
     }
-    if(c.id==='shanghai'||c.id==='nanjing'){
-      const city=c.id==='shanghai'||x<840;
+    if(c.usCity||c.id==='shanghai'||c.id==='nanjing'){
+      const city=c.usCity||c.id==='shanghai'||x<840;
       const base=s==='street'?0x6c6e70:s==='deepRough'?0x667a54:s==='rock'?0x938c7f:
         city?0x9e9986:s==='jungle'?0x3d6050:0x849958;
       return paint.setHex(base).multiplyScalar(.93+.17*cloud+.075*fleck);
