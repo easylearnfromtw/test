@@ -63,7 +63,7 @@ function face(head,spec){
 // V2 — one indexed T-shirt surface with two actual armholes. The sleeve
 // branches share boundary vertices with the torso; there are no shoulder balls.
 function continuousShirt(torso,body,arms,spec){
- const bulk=spec.powerLimbs?1.22:spec.muscular?1.25:1, sleeveR=spec.powerLimbs?.294:spec.muscular?.193:.143;
+ const bulk=spec.powerLimbs?1.22:spec.muscular?1.25:1, sleeveR=spec.powerLimbs?.309:spec.muscular?.193:.143;
  const N=64,profile=[[-.13,.285,.205],[-.10,.319,.224],[0,.335,.234],[.12,.347,.241],[.24,.355,.246],[.36,.359,.248],[.48,.361,.249],[.56,.361,.249],[.62,.359,.247],[.68,.356,.244],[.74,.350,.240],[.80,.330,.224],[.86,.279,.194],[.90,.202,.153],[.925,.142,.120],[.94,.133,.114]];
  const P=[],I=[],C=[],base=new T.Color(spec.top),shade=base.clone(),rings=profile.length;
  const id=(i,j)=>i*N+(j+N)%N;
@@ -121,7 +121,7 @@ function continuousShirt(torso,body,arms,spec){
    const side=V(a.s,0,0);
    // Parallel-transport the oval section from the chest toward the arm.
    rot.setFromUnitVectors(side,direction);
-   const cuff=S.clone().addScaledVector(direction,Math.max(.10,length*.60));
+   const cuff=S.clone().addScaledVector(direction,Math.max(.10,length*(spec.powerLimbs?.37:.60)));
    for(let j=0;j<h.edge.length;j++){
     const A=h.rest[j],radial=h.rad[j].clone().applyQuaternion(rot);
     const B=cuff.clone().addScaledVector(radial,sleeveR);
@@ -366,6 +366,71 @@ function sheepModel(rig){
 
 // Single swept leg surface from inside the hip to the shoe. A rounded knee
 // replaces separate disconnected cylinders and joint spheres.
+// Power cat: adapt Yang Miemie's continuous, anatomically lobed muscle sweep
+// to the human skeleton. Keep sport grip and foot positions unchanged.
+function sculptedPowerLimb(root,body,limb,spec,arm){
+ const N=96,M=64,n=(N+1)*M,positions=new T.BufferAttribute(new Float32Array((n+2)*3),3),colors=[],ix=[];
+ positions.setUsage(T.DynamicDrawUsage);
+ const base=new T.Color(),c=new T.Color(),skinColor=new T.Color(skin),shortColor=new T.Color(spec.bottom),sockColor=new T.Color(spec.sock);
+ const bell=(u,at,w)=>Math.exp(-Math.pow((u-at)/w,2));
+ const ease=x=>{x=T.MathUtils.clamp(x,0,1);return x*x*(3-2*x)};
+ for(let i=0;i<=N;i++)for(let j=0;j<M;j++){
+  const u=i/N,th=j/M*Math.PI*2;
+  base.copy(skinColor);
+  if(!arm){base.lerp(shortColor,1-ease((u-.30)/.022));base.lerp(sockColor,ease((u-.85)/.018));}
+  // Subtle tonal relief follows the anatomy, without painted black grooves.
+  c.copy(base).multiplyScalar(.98+.018*Math.cos(th)+.009*Math.sin(u*Math.PI));colors.push(c.r,c.g,c.b);
+  if(i<N){const k=i*M+j,l=i*M+(j+1)%M;ix.push(k,l,k+M,l,l+M,k+M);}
+ }
+ colors.push(...(arm?skinColor:shortColor).toArray(),...(arm?skinColor:sockColor).toArray());
+ for(let j=0;j<M;j++){const k=(j+1)%M;ix.push(n,k,j,n+1,N*M+j,N*M+k);}
+ const g=new T.BufferGeometry();g.setAttribute('position',positions);g.setAttribute('color',new T.Float32BufferAttribute(colors,3));g.setIndex(ix);
+ const material=new T.MeshStandardMaterial({vertexColors:true,roughness:.77,side:T.DoubleSide});
+ const m=new T.Mesh(g,material);m.name=arm?'Power cat / sculpted deltoid biceps triceps brachioradialis':'Power cat / sculpted quadriceps hamstrings gastrocnemius';m.castShadow=m.receiveShadow=true;m.frustumCulled=false;root.add(m);
+ const normal=V(0,0,1),bin=V(1,0,0),prev=V(0,1,0),q=V(0,0,0),rot=new T.Quaternion();
+ function update(){
+  const S=arm?limb.sleeve.position.clone().lerp(V(limb.s*.35,.78,0).applyQuaternion(body.quaternion).add(body.position),.65):limb.thigh.position.clone().lerp(V(limb.s*.20,.06,0).applyQuaternion(body.quaternion).add(body.position),.8);
+  const E=arm?limb.fore.position:limb.calf.position,W=arm?limb.hand.position:limb.shoe.position;
+  const L=S.distanceTo(E),F=E.distanceTo(W);if(L<.015||F<.015)return;
+  const d=E.clone().sub(S).normalize(),e=W.clone().sub(E).normalize(),bendR=Math.min(arm?.115:.15,L*.24,F*.24);
+  const before=E.clone().addScaledVector(d,-bendR),after=E.clone().addScaledVector(e,bendR),end=W.clone().addScaledVector(e,arm?.048:.035);
+  const curve=new T.CurvePath();curve.add(new T.LineCurve3(S,before));curve.add(new T.QuadraticBezierCurve3(before,E,after));curve.add(new T.LineCurve3(after,end));
+  const joint=L/(L+F),front=V(0,0,1).applyQuaternion(body.quaternion);
+  for(let i=0;i<=N;i++){
+   const t=i/N,ctr=curve.getPoint(t),axis=curve.getTangent(Math.max(.001,Math.min(.999,t))).normalize();
+   if(!i){normal.copy(front).addScaledVector(axis,-front.dot(axis));if(normal.lengthSq()<.001)normal.set(1,0,0).addScaledVector(axis,-axis.x);normal.normalize();}
+   else{rot.setFromUnitVectors(prev,axis);normal.applyQuaternion(rot).addScaledVector(axis,-normal.dot(axis)).normalize();}
+   prev.copy(axis);bin.crossVectors(axis,normal).normalize();
+   const u=t<joint?.5*t/joint:.5+.5*(t-joint)/(1-joint);
+   // Gaussian muscular volumes, not a stack of spheres or piecewise cylinders.
+   const R=arm?.153-.044*u+.112*bell(u,.12,.13)+.112*bell(u,.30,.145)+.102*bell(u,.68,.145)-.013*bell(u,.50,.07):
+    .187-.067*u+.096*bell(u,.17,.17)+.083*bell(u,.32,.15)+.107*bell(u,.71,.14)-.019*bell(u,.51,.07);
+   for(let j=0;j<M;j++){
+    const th=j/M*Math.PI*2,co=Math.cos(th),si=Math.sin(th),f=Math.max(0,co),back=Math.max(0,-co),inner=Math.max(0,si*limb.s),outer=Math.max(0,-si*limb.s);
+    let radial,sideRadius;
+    if(arm){
+     const biceps=.044*bell(u,.29,.135)*f**3,triceps=.040*bell(u,.27,.16)*back**3;
+     const deltoid=.025*bell(u,.12,.13)*outer**2,brachio=.032*bell(u,.66,.12)*(.45*f+.55*outer)**2;
+     const groove=.009*bell(u,.27,.15)*Math.cos(th*3);
+     radial=R+biceps+triceps+brachio+groove;sideRadius=R*.93+deltoid+.016*bell(u,.70,.12)*inner**2;
+    }else{
+     const rectus=.039*bell(u,.27,.15)*f**4,medial=.044*bell(u,.37,.11)*(.55*f+.45*inner)**3,lateral=.039*bell(u,.23,.17)*outer**2;
+     const ham=.034*bell(u,.29,.16)*back**3,patella=.015*bell(u,.49,.045)*f**4;
+     const calf=(.046*bell(u,.68,.12)*inner**2+.036*bell(u,.74,.13)*outer**2)*back;
+     radial=R+rectus+medial+ham+patella+calf;sideRadius=R*.93+lateral+.024*bell(u,.71,.13)*inner**2;
+    }
+    // Smooth wrist/ankle taper exactly where the hand or shoe starts.
+    const taper=ease((u-.89)/.11),tip=arm?.109:.114;
+    radial=T.MathUtils.lerp(radial,tip,taper);sideRadius=T.MathUtils.lerp(sideRadius,tip*.94,taper);
+    q.copy(ctr).addScaledVector(normal,radial*co).addScaledVector(bin,sideRadius*si);positions.setXYZ(i*M+j,q.x,q.y,q.z);
+   }
+  }
+  positions.setXYZ(n,S.x,S.y,S.z);positions.setXYZ(n+1,end.x,end.y,end.z);
+  positions.needsUpdate=true;g.computeVertexNormals();g.computeBoundingBox();g.computeBoundingSphere();
+ }
+ update();return {update,dispose(){m.removeFromParent();g.dispose();material.dispose();}};
+}
+
 function continuousLeg(root,body,l,spec){
  const N=spec.powerLimbs?68:52,M=spec.powerLimbs?40:28,g=new T.BufferGeometry(),p=new T.BufferAttribute(new Float32Array((N+1)*M*3),3),colors=new Float32Array((N+1)*M*3),indices=[];
  p.setUsage(T.DynamicDrawUsage);g.setAttribute('position',p);g.setAttribute('color',new T.BufferAttribute(colors,3));
@@ -415,6 +480,7 @@ export function applyPedestrian(rig,id){
  const handColor=spec.doctor?0xf7f8fa:skin;
  const clothing=continuousShirt(torso,body,arms,spec),skinMeshes=[];
  for(const a of arms){
+  if(spec.powerLimbs){skinMeshes.push(sculptedPowerLimb(root,body,a,spec,true));sheepMuscleHand(a,handColor);continue;}
   skinMeshes.push(flexibleSkin(root,a,spec));
   oval(a.hand,handColor,0,.055,0,.078,.104,.048,'Palm');
   for(let i=0;i<4;i++){const x=(i-1.5)*.034,tip=oval(a.hand,handColor,x,.141+.014*(1-Math.abs(i-1.5)/1.5),.006,.018,.053,.024,'Finger');tip.rotation.z=(i-1.5)*-.11;}
@@ -440,7 +506,7 @@ export function applyPedestrian(rig,id){
   oval(l.shoe,0xf3eee5,0,-.057,.10,.146,.042,.248,'Two-tone sneaker sole');
   for(let k=0;k<3;k++){const zz=.07+k*.044;const yy=.122-k*.014;tube(l.shoe,0xf5f0e9,[[-.066,yy-.006,zz],[0,yy+.009,zz],[.066,yy-.006,zz]],.005,'Shoe lace')}
  }
- const legMeshes=legs.map(l=>{l.thigh.clear();l.calf.clear();if(spec.powerLimbs)for(const o of l.shoe.children){o.position.x*=1.35;o.position.z*=1.25;o.scale.x*=1.35;o.scale.z*=1.25;}return continuousLeg(root,body,l,spec)});
+ const legMeshes=legs.map(l=>{l.thigh.clear();l.calf.clear();if(spec.powerLimbs)for(const o of l.shoe.children){o.position.x*=1.35;o.position.z*=1.25;o.scale.x*=1.35;o.scale.z*=1.25;}return spec.powerLimbs?sculptedPowerLimb(root,body,l,spec,false):continuousLeg(root,body,l,spec)});
  const oldDispose=root.userData.orchidDispose;
  root.userData.orchidDispose=()=>{clothing.dispose();for(const x of [...skinMeshes,...legMeshes])x.dispose();skirt?.dispose();oldDispose?.()};
  let lastPose='';
