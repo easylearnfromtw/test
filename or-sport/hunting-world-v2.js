@@ -1,7 +1,7 @@
 import {opponents,getSelected,portrait,roster} from './character-registry.js?v=pedestrian-4';
 import {createDanceAvatar} from '../ball/dance-avatars.js?v=pedestrian-4';
 import * as T from 'three';
-import {scatterEnvironment} from './engine/environment-pcg-v1.js?v=1';
+import {scatterEnvironment} from './engine/environment-pcg-v1.js?v=2';
 import {createGunViewmodel} from './hunting-gun-viewmodel-v3.js?v=3';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {clone as cloneSkinned} from 'three/addons/utils/SkeletonUtils.js';
@@ -40,7 +40,7 @@ function rawHeight(x,z){const {south,east,north}=weights(x,z);
 const N=mobile?240:320,geo=new T.PlaneGeometry(SIZE,SIZE,N,N);geo.rotateX(-Math.PI/2);const p=geo.attributes.position, heights=new Float32Array(p.count),cols=new Float32Array(p.count*3),c=new T.Color(),green=new T.Color(0x527f45),sand=new T.Color(0xe8d6aa),rock=new T.Color(0x747d80),snow=new T.Color(0xe7edf2),sea=new T.Color(0x4caa9e);
 for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i),y=rawHeight(x,z);p.setY(i,y);heights[i]=y}
 geo.computeVertexNormals();const normals=geo.attributes.normal;
-for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i),y=p.getY(i),w=weights(x,z),slope=1-normals.getY(i);c.copy(green).lerp(rock,smooth(.1,.5,slope)+0.0).lerp(snow,w.east*smooth(45,90,y));c.lerp(sand,w.south*(1-smooth(1,5,y)));if(y<0)c.copy(sea).lerp(sand,.25);c.multiplyScalar(.9+.17*noise(x*.17,z*.17));cols.set([c.r,c.g,c.b],i*3)}
+for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i),y=p.getY(i),w=weights(x,z),slope=1-normals.getY(i);c.copy(green).lerp(rock,smooth(.1,.5,slope)+0.0).lerp(snow,w.east*smooth(45,90,y));c.lerp(sand,w.south*(1-smooth(1,5,y)));if(y<0)c.copy(sea).lerp(sand,.25);const patch=.5+.5*Math.sin(x*.071+Math.sin(z*.045)*2)*Math.cos(z*.078);if(y>1.3&&y<42&&w.south<.55)c.lerp(new T.Color(0x8e9a54),patch*.38*(1-smooth(.15,.65,slope)));c.multiplyScalar(.82+.25*noise(x*.17,z*.17));cols.set([c.r,c.g,c.b],i*3)}
 geo.setAttribute('color',new T.BufferAttribute(cols,3));const groundMesh=new T.Mesh(geo,new T.MeshStandardMaterial({vertexColors:true,roughness:.98}));stage.add(groundMesh);
 // Match the actual triangulated visual heightfield.
 function ground(x,z){const u=clamp((x+HALF)/SIZE*N,0,N-.00001),v=clamp((z+HALF)/SIZE*N,0,N-.00001),i=Math.floor(u),j=Math.floor(v),a=u-i,b=v-j,k=j*(N+1)+i,l=N+1;return a+b<=1?heights[k]*(1-a-b)+heights[k+1]*a+heights[k+l]*b:heights[k+l+1]*(a+b-1)+heights[k+1]*(1-b)+heights[k+l]*(1-a)}
@@ -52,6 +52,7 @@ function fallbackTrees(type,points){const palm=type==='palm',g=new T.Group(),tru
 for(const [type,points] of Object.entries(treePos)){if(!points.length)continue;const fallback=fallbackTrees(type,points);loader.load('./assets/vegetation/'+type+'.glb',g=>{const root=g.scene;root.updateMatrixWorld(true);const b=new T.Box3().setFromObject(root),size=b.getSize(V()),center=b.getCenter(V());if(size.y<.01)return;const group=new T.Group(),o=new T.Object3D(),base=new T.Matrix4();root.traverse(m=>{if(!m.isMesh)return;const inst=new T.InstancedMesh(m.geometry,m.material,points.length);points.forEach((q,i)=>{const k=q.h/size.y;o.position.set(q.x,q.y,q.z);o.rotation.set(0,q.a,0);o.scale.setScalar(k);o.updateMatrix();base.makeTranslation(-center.x,-b.min.y,-center.z);inst.setMatrixAt(i,o.matrix.clone().multiply(base).multiply(m.matrixWorld))});group.add(inst)});stage.add(group);fallback.visible=false},undefined,()=>{})}
 // Original PCG ground cover: decorative only; preserve the existing ground and navigation.
 scatterEnvironment(stage,{profile:'forest',seed:991,bounds:[-HALF+8,HALF-8,-HALF+8,HALF-8],ground,accept:(x,z)=>ground(x,z)>1.1&&Math.hypot(x,z-spawnZ)>12,count:1550,scale:1.25,chunk:240,mobile});
+scatterEnvironment(stage,{profile:'forest',seed:981,bounds:[-75,75,spawnZ-85,spawnZ+65],ground,accept:(x,z)=>ground(x,z)>1.1&&Math.hypot(x,z-spawnZ)>4,count:1700,scale:1.9,chunk:70,mobile});
 // Precision wildlife meshes: lathed profiles, tapered anatomy, discrete feather and wool surfaces.
 const animals=[],speciesNames={deer:'鹿',bird:'鳥',swallow:'燕子',boar:'野豬',chicken:'雞',cow:'牛',sheep:'羊'};
 const mat={deer:[M(0x99744f),M(0xd1ad83),M(0x2b221e)],boar:[M(0x504033),M(0x7c6350),M(0xc6b69a)],cow:[M(0xe6dfcc),M(0x51483f),M(0xc9bcb0)],sheep:[M(0xd7cfb7),M(0xf0e9d6),M(0x47403b)],chicken:[M(0x967046),M(0xd9b58d),M(0xc33e32)],bird:[M(0x49637a),M(0xb5c2bd),M(0xdab15d)],swallow:[M(0x243c48),M(0xe7e9e3),M(0x19262d)]};

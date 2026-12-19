@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {scatterEnvironment} from './engine/environment-pcg-v1.js?v=1';
+import {scatterEnvironment,forestBelt} from './engine/environment-pcg-v1.js?v=2';
 import {firGeometry} from './engine/mountain-scene.js?v=20261219-shared-fir';
 import {mountainCourse,sampleMountainHeight,noise,smooth} from './engine/mountain-terrain.js?v=20261218-kendo';
 import {GLTFLoader} from 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/loaders/GLTFLoader.js';
@@ -148,6 +148,7 @@ export function buildVenue(scene,id){
  function cliff(x,z,w,d,h,top){const n=18,levels=15,vs=[],colors=[],idx=[];const phase=rnd()*6;for(let j=0;j<=levels;j++){const t=j/levels,y=top-h+t*h;for(let i=0;i<n;i++){const a=i/n*Math.PI*2;const r=(1-.37*t)*(1+.15*Math.sin(a*5+phase)+.09*Math.cos(a*9+t*8)+.055*Math.sin(j*2+i*3));vs.push(x+Math.cos(a)*w*r+t*w*.12,y+Math.sin(a*3+phase)*w*.12*(j===levels?1:.4),z+Math.sin(a)*d*r);const c=new T.Color(0xc5b59b);c.multiplyScalar(.73+.22*rnd()+.14*Math.sin(a*7+phase));colors.push(c.r,c.g,c.b)}}for(let j=0;j<levels;j++)for(let i=0;i<n;i++){const a=j*n+i,b=j*n+(i+1)%n;idx.push(a,b,a+n,b,b+n,a+n)}for(let i=1;i<n-1;i++)idx.push(levels*n,levels*n+i,levels*n+i+1);const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(vs,3));g.setAttribute('color',new T.Float32BufferAttribute(colors,3));g.setIndex(idx);g.computeVertexNormals();const m=new T.Mesh(g,new T.MeshStandardMaterial({vertexColors:true,roughness:.98,side:T.DoubleSide}));root.add(m)}
  cliff(0,0,5.9,7.5,23,-1.05);B(0xb9aa91,0,-.10,0,8,.20,10);for(let x=-3.75;x<4;x+=.75)for(let z=-4.75;z<5;z+=.75)B([0xb8ab94,0xc1b49e,0xafa18b][Math.floor(rnd()*3)],x,.005,z,.735,.025,.735);
  const mountain=addCentralRange(root);addHuashanForest(root,mountain,rnd);
+ forestBelt(root,{style:'mountain',seed:823,bounds:[-75,75,-105,-15],ground:(x,z)=>mountain.height(x,z),accept:(x,z)=>Math.max(Math.abs(x),Math.abs(z))>24,count:150,minHeight:2.8,maxHeight:6.5,chunk:65});
  scatterEnvironment(root,{profile:'mountain',seed:811,bounds:[-90,90,-110,45],ground:(x,z)=>mountain.height(x,z),accept:(x,z)=>Math.max(Math.abs(x),Math.abs(z))>16,count:560,scale:.85,chunk:75});
  function temple(x,y,z){B(0x8e7960,x,y+.13,z,3.6,.26,2.8);B(0x9b4835,x,y+1,z,3.1,1.7,2.25);for(const dx of [-1.4,-.47,.47,1.4]){B(0x682d25,x+dx,y+1,z+1.15,.14,1.7,.14);B(0x3b3530,x+dx*.78,y+1,z+1.17,.55,.85,.05)}for(let k=0;k<7;k++){const w=3.9-k*.48;B(0x605b4e,x,y+1.95+k*.12,z,w,.15,2.95-k*.29);B(0x827664,x,y+2.02+k*.12,z+1.48-k*.145,w,.06,.12)}B(0x554b3e,x,y+2.83,z,1.1,.13,.19)}
  // Legacy floating decoration removed; golf mountains replace the old backdrop.

@@ -65,3 +65,20 @@ export function attachImportedEnvironment(parent,object,{source,position=[0,0,0]
  if(!object?.isObject3D||!source?.license||!source?.url||!Number.isFinite(scale)||scale<=0)throw Error('Verified imported environment metadata required');
  const root=new T.Group();root.name='Imported scenery';root.userData.source={url:source.url,license:source.license};root.userData.sceneryOnly=true;root.position.fromArray(position);root.scale.setScalar(scale);root.rotation.y=rotationY;root.add(object);parent.add(root);return root;
 }
+
+/** Large, deliberately visible scenery trees; no collision or navigation change. */
+export function forestBelt(parent,{seed=87,bounds,ground,accept=()=>true,count=400,minHeight=9,maxHeight=18,chunk=160,mobile=matchMedia('(any-pointer:coarse)').matches,style='forest'}){
+ const r=rng(seed),[a,b,c,d]=bounds,groups=new Map(),limit=Math.floor(count*(mobile?.65:1));let n=0;
+ for(let i=0;i<limit*12&&n<limit;i++){const x=lerp(a,b,r()),z=lerp(c,d,r());if(!accept(x,z))continue;const y=ground(x,z);if(!Number.isFinite(y)||Math.hypot(ground(x+1,z)-y,ground(x,z+1)-y)>.9)continue;
+ if(r()>.35+.65*fbm(x/38,z/38,seed))continue;
+ const h=lerp(minHeight,maxHeight,r()),key=Math.floor(x/chunk)+':'+Math.floor(z/chunk);if(!groups.has(key))groups.set(key,[]);groups.get(key).push({x,y,z,h,a:r()*6.283,t:r()});n++}
+ const root=new T.Group();root.name='PCG2 / visible forest belt';root.userData.sceneryOnly=true;
+ const g=[new T.CylinderGeometry(.09,.16,1,6),new T.ConeGeometry(1,1,9),new T.IcosahedronGeometry(1,1)],m=[new T.MeshStandardMaterial({color:0x695344,roughness:1}),new T.MeshStandardMaterial({color:0xffffff,roughness:1})],o=new T.Object3D(),col=new T.Color();
+ for(const pts of groups.values()){
+ const trunk=new T.InstancedMesh(g[0],m[0],pts.length),pine=new T.InstancedMesh(style==='alpine'||style==='mountain'?g[1]:g[2],m[1],pts.length*3);
+ pts.forEach((q,i)=>{const h=q.h;o.position.set(q.x,q.y+h*.34,q.z);o.scale.set(h*.12,h*.74,h*.12);o.rotation.set(0,q.a,0);o.updateMatrix();trunk.setMatrixAt(i,o.matrix);
+ for(let k=0;k<3;k++){const conifer=style==='alpine'||style==='mountain',w=h*(conifer?.27-k*.057:.22-k*.025);o.position.set(q.x+(conifer?0:Math.cos(q.a+k*2.4)*h*.12),q.y+h*(.54+k*.17),q.z+(conifer?0:Math.sin(q.a+k*2.4)*h*.12));o.scale.set(w,h*(conifer?.50:.27),w);o.updateMatrix();pine.setMatrixAt(i*3+k,o.matrix);col.setHex(style==='alpine'?[0x234c4a,0x406a62,0xc4d9dd][k]:[0x244c37,0x46754b,0x72955c][k]).multiplyScalar(.87+q.t*.25);pine.setColorAt(i*3+k,col)}});
+ for(const o of [trunk,pine]){o.instanceMatrix.needsUpdate=true;if(o.instanceColor)o.instanceColor.needsUpdate=true;o.computeBoundingSphere();o.raycast=()=>{};root.add(o)}
+ }
+ parent.add(root);return root;
+}
