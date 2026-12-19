@@ -277,7 +277,7 @@ function athleteLimbPose(p,name,x,z,w){const b=p.serveBones[name];if(!b?.node?.p
 function servePose(p,stage,t=0){if(!p.visual)return;const s=serveState,side=p.side;let left=0,right=0,twist=0,lean=0,leg=0;if(stage==='ready'){left=-.95;right=-.55;lean=.08;leg=.08}else if(stage==='toss'){let u=clamp(t/.22,0,1);left=-.95-1.75*u;right=.3+1.05*Math.sin(Math.PI*clamp(t/(s.ideal+.12),0,1));twist=-.28*u;lean=-.18*u;leg=.35*Math.sin(Math.PI*clamp(t/.4,0,1))}else if(stage==='swing'){let u=clamp(t,0,1);left=-1.3*(1-u);right=-2.85+2.5*u;twist=.45*(1-u);lean=.30*(1-u)}bonePose(p,'torso',lean,twist,0,.95);bonePose(p,'arm-left',left,0,-.14,.97);bonePose(p,'arm-right',right,0,.14,.97);bonePose(p,'head',-.12,0,0,.65);bonePose(p,'leg-left',leg,0,0,.8);bonePose(p,'leg-right',-leg*.65,0,0,.8);if(!p.serveBones)p.visual.rotation.x=lean}
 function server(){return players.find(p=>p.side===serving&&p.index<mode&&(mode!==3?p.index===0:p.slot===0))}
 function serve(side){clearReplayBuffer();offCourtServe(side);resetCombo();serving=side;phase='serve';flight=null;touches=0;lastSide=0;history=[];resetPositions();for(const q of players){q.serveSwing=0;if(q.visual)q.visual.rotation.x=0}const p=server();p.root.position.set(mode===1?0:mode===3?0:-1.65,0,side*10.15);p.ring.position.set(p.root.position.x,.105,p.root.position.z);p.root.rotation.y=side===1?Math.PI:0;viewYaw=0;serveState={style:p.controlled?serveStyle:(rnd()<.65?'jump':'float'),readyAt:elapsed,t:0,duration:1,ideal:.55,x:p.root.position.x,z:p.root.position.z,manualAim:false,guide:null,target:null,guideNext:0};ballGroup.position.set(p.root.position.x-.23*side,1.30,p.root.position.z-.34*side);$('status').textContent=p.controlled?'你的發球 · 底線外準備':side===1?'隊友發球 · 準備站位':'對方發球 · 準備接球';next=elapsed+2.0;vvRefreshServeGuide(true);serveUI.hit.dataset.label='';serveUIUpdate()}
-function beginToss(p){if(phase!=='serve'||p!==server())return;const s=serveState;s.t=0;s.duration=s.style==='jump'?1.13:.88;s.ideal=s.style==='jump'?.72:.49;s.x=p.root.position.x;s.z=p.root.position.z;s.ballStart=ballGroup.position.clone();vvRefreshServeGuide(true);s.target=(s.manualAim?s.target:s.guide)?.clone()||V(0,.23,-p.side*6);const errorRoll=rnd();s.aiTiming=clamp(s.ideal+(rnd()-.5)*(errorRoll<.16?.60:.20),s.style==='jump'?.43:.14,s.duration-.045);phase='serveToss';$('status').textContent=p.controlled?'拋球 · 等待最佳擊球點':'對手拋球';tone(480,.05);serveUIUpdate()}
+function beginToss(p){if(phase!=='serve'||p!==server())return;const s=serveState;s.t=0;s.duration=s.style==='jump'?1.13:.88;s.ideal=s.style==='jump'?.72:.49;s.x=p.root.position.x;s.z=p.root.position.z;s.ballStart=ballGroup.position.clone();vvRefreshServeGuide(true);s.target=(s.manualAim?s.target:s.guide)?.clone()||V(0,.23,-p.side*6);const errorRoll=rnd();s.aiTiming=clamp(s.ideal+(rnd()-.5)*(errorRoll<.03?.30:.16),s.style==='jump'?.43:.14,s.duration-.045);phase='serveToss';$('status').textContent=p.controlled?'拋球 · 等待最佳擊球點':'對手拋球';tone(480,.05);serveUIUpdate()}
 function strikeServe(p){if(phase!=='serveToss'||p!==server())return;const s=serveState;if(s.t<(s.style==='jump'?.42:.12)){if(p.controlled)notify(s.style==='jump'?'助跑起跳 · 等待擊球':'等待拋球上升');return}const err=Math.abs(s.t-s.ideal),quality=clamp(1-err/.40,0,1),perfect=err<=.09,good=err<=.20;if(quality<.12){point(-p.side,'發球失誤 · 擊球時機');return}vvRefreshServeGuide(true);const target=(s.target||s.guide||V(0,.23,-p.side*6)).clone();target.y=.23;if(!perfect){const spread=(1-quality)*3.5;target.x+=(rnd()-.5)*spread;target.z-=p.side*(1-quality)*2.4*(s.t<s.ideal?1:-1)}const servePower=s.style==='jump'?(perfect?1.65:good?1.35:1):1;let T=(s.style==='jump'?1.52/servePower:1.65)+(1-quality)*.38;const from=ballGroup.position.clone();const ratio=-from.z/(target.z-from.z);if(ratio>0&&ratio<1){
  const desired=perfect?3.04:good?2.94:2.94-(1-quality)*1.12;
  const minT=Math.sqrt(Math.max(0,(desired-from.y-(target.y-from.y)*ratio)/(4.9*ratio*(1-ratio))));
@@ -303,7 +303,14 @@ function vvPlayerHitHaptic(actor,kind,strength=1){
  try{if(typeof navigator.vibrate==='function'){if(navigator.vibrate(duration)!==false)vvLastHaptic=now;return}}catch{}
  try{const h=globalThis.Capacitor?.Plugins?.Haptics;if(h&&typeof h.impact==='function'){vvLastHaptic=now;Promise.resolve(h.impact({style:duration>=38?'HEAVY':duration>=24?'MEDIUM':'LIGHT'})).catch(()=>{})}}catch{}
 }
-function launch(from,to,T,hitter,kind='return',actor=null,receiver=null,hitStrength=1){if(kind==='serve')rallyHits=0;else rallyHits++;$('rallyNum').textContent=rallyHits;let start=from.clone(),end=to.clone();let gravity=9.8,velocity=end.clone().sub(start).divideScalar(T);velocity.y+=gravity*T/2;flight={id:++flightSerial,launchedAt:elapsed,start,end,velocity,T,t:0,side:hitter,kind,actor,receiver};phase='rally';if(kind==='serve'){lastSide=hitter;touches=0}else if(kind==='block'){lastSide=hitter;touches=0}else if(lastSide===hitter)touches++;else{lastSide=hitter;touches=1}if(touches>3){point(-hitter,'四次觸球');return}history=[];vvBallHitAudio(kind,start,kind==='spike'?1.2:1);vvPlayerHitHaptic(actor,kind,hitStrength);$('status').textContent=(hitter===1?'HOME':'AWAY')+'  ·  '+touches+'/3 觸球'}
+const VV_AI_NET_SUCCESS=.97;
+function vvAIOverNet(actor,from,to,T){
+ if(!actor||actor.controlled||from.z*actor.side<=.001||to.z*actor.side>=-.001)return {T,netHeight:null};
+ const r=-from.z/(to.z-from.z),success=rnd()<VV_AI_NET_SUCCESS,netHeight=success?3.18:2.30;
+ const linear=from.y+(to.y-from.y)*r,needed=Math.sqrt(Math.max(0,(netHeight-linear)/(4.9*r*(1-r))));
+ return {T:success?Math.max(T,needed+.035):Math.max(.18,needed),netHeight};
+}
+function launch(from,to,T,hitter,kind='return',actor=null,receiver=null,hitStrength=1){if(kind==='serve')rallyHits=0;else rallyHits++;$('rallyNum').textContent=rallyHits;let start=from.clone(),end=to.clone();const netPlan=vvAIOverNet(actor,start,end,T);T=netPlan.T;let gravity=9.8,velocity=end.clone().sub(start).divideScalar(T);velocity.y+=gravity*T/2;flight={id:++flightSerial,launchedAt:elapsed,start,end,velocity,T,t:0,side:hitter,kind,actor,receiver,aiNetHeight:netPlan.netHeight};phase='rally';if(kind==='serve'){lastSide=hitter;touches=0}else if(kind==='block'){lastSide=hitter;touches=0}else if(lastSide===hitter)touches++;else{lastSide=hitter;touches=1}if(touches>3){point(-hitter,'四次觸球');return}history=[];vvBallHitAudio(kind,start,kind==='spike'?1.2:1);vvPlayerHitHaptic(actor,kind,hitStrength);$('status').textContent=(hitter===1?'HOME':'AWAY')+'  ·  '+touches+'/3 觸球'}
 function vvBallContactHeight(p){
  const inCourt=Math.abs(p.x)<=4.5&&Math.abs(p.z)<=9;
  if(inCourt){
@@ -314,7 +321,22 @@ function vvBallContactHeight(p){
  if(venue!=='indoor'&&Math.abs(p.x)<=6.825&&Math.abs(p.z)<=11.675)return .2855;
  return .23;
 }
-function posAt(f,t){const p=f.start.clone().addScaledVector(f.velocity,t).add(V(0,-4.9*t*t,0));const u=clamp(t/f.T,0,1),envelope=Math.sin(Math.PI*u)**2;if(f.serveStyle==='float'){p.x+=.38*envelope*Math.sin(u*15+f.start.x);p.z+=.13*envelope*Math.sin(u*19)}else{p.x+=(f.curveX||0)*envelope;p.y+=(f.curveY||0)*envelope}return p}
+function posAt(f,t){
+ const p=f.start.clone().addScaledVector(f.velocity,t).add(V(0,-4.9*t*t,0));const u=clamp(t/f.T,0,1),envelope=Math.sin(Math.PI*u)**2;
+ if(f.serveStyle==='float'){p.x+=.38*envelope*Math.sin(u*15+f.start.x);p.z+=.13*envelope*Math.sin(u*19)}else{p.x+=(f.curveX||0)*envelope;p.y+=(f.curveY||0)*envelope}
+ if(f.aiNetHeight!=null){
+  if(!f.aiNetCurve){
+   let lo=0,hi=1;const sign=Math.sign(f.start.z);
+   for(let i=0;i<18;i++){const m=(lo+hi)*.5,z=f.start.z+(f.end.z-f.start.z)*m+(f.serveStyle==='float'?.13*Math.sin(Math.PI*m)**2*Math.sin(m*19):0);if(z*sign>0)lo=m;else hi=m}
+   const r=clamp((lo+hi)*.5,.000001,.999999),env=Math.sin(Math.PI*r)**2;
+   const y=f.start.y+(f.end.y-f.start.y)*r+4.9*f.T*f.T*r*(1-r)+(f.serveStyle==='float'?0:(f.curveY||0)*env);
+   const delta=f.aiNetHeight>2.91?Math.max(0,f.aiNetHeight-y):f.aiNetHeight-y;
+   f.aiNetCurve={r,delta};
+  }
+  const {r,delta}=f.aiNetCurve,w=u<=r?u/r:(1-u)/(1-r);p.y+=delta*clamp(w,0,1);
+ }
+ return p
+}
 function point(side,reason){
  if(phase==='point'||ended||replayActive||vvPendingPoint)return;
  const f=flight,grounded=!!vvReplayImpact&&(reason==='球落地'||reason==='出界'),v=f?f.velocity.clone().add(V(0,-9.8*Math.min(f.t,f.T),0)):V(0,0,0);
