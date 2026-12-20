@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {COURSES} from '../golf-courses.js';
+import {PUTTING_COURSES} from '../engine/putting-course.js';
 import {unproject,project} from '../engine/world-sites.js';
 import {makeRegionalTerrain} from '../engine/regional-terrain.js';
 import {hasCityDetail,overlapsCorridor} from '../engine/city-districts.js';
@@ -9,7 +10,16 @@ import {findRelief} from '../engine/relief.js';
 import {startShot,stepBall} from '../golf-physics.js';
 
 const regions=COURSES.filter(c=>c.regional);
-const count={iceland:28,newyork:18,detroit:20,ginza:23,heping:6,taipei:4,taroko:34,penghu:26,hongkong:26,shanghai:8,kyoto:20,nanjing:7};
+const count={colosseum:18,etoile:18,mutianyu:18,forbidden:18,pyramid:18,iceland:28,newyork:18,detroit:20,ginza:23,heping:6,taipei:4,taroko:34,penghu:26,hongkong:26,shanghai:8,kyoto:20,nanjing:7};
+
+test('Every drill has a distinct full-size course with all clubs and 18 linked holes',()=>{
+  const full=regions.filter(c=>c.trainingId);
+  assert.deepEqual(full.map(c=>c.trainingId).sort(),PUTTING_COURSES.map(c=>c.id).sort());
+  for(const course of full){
+    assert.ok(!course.training&&course.holes.length===18);
+    assert.ok(!PUTTING_COURSES.some(t=>t.id===course.id));
+  }
+});
 
 for(const c of regions)test(c.name+' · real scale, routed holes, colliders and greens',()=>{
   const dir=new URL('../assets/'+(c.tokyo?'tokyo/':'regions/'+c.id+'/'),import.meta.url);
@@ -21,7 +31,8 @@ for(const c of regions)test(c.name+' · real scale, routed holes, colliders and 
   assert.equal(c.holes.length,count[c.id]);
   const field=makeRegionalTerrain(c,data);
   if(hasCityDetail(c)){
-    const street={shanghai:'南京东路',nanjing:'长江路',newyork:'Broadway',detroit:'Woodward Avenue'}[c.id];
+    const street={colosseum:'Via dei Fori Imperiali',etoile:'Avenue de Wagram',pyramid:'Rue de Rivoli',
+      forbidden:'景山西街',shanghai:'南京东路',nanjing:'长江路',newyork:'Broadway',detroit:'Woodward Avenue'}[c.id];
     assert.ok(data.city.names.includes(street));
     assert.ok(field.crossings.length>20);
     assert.ok(Object.keys(data.city.buildings).length>1500);
@@ -68,12 +79,16 @@ for(const c of regions)test(c.name+' · real scale, routed holes, colliders and 
     assert.ok(Number.isFinite(drive.x+drive.y+drive.z));
     assert.ok(Math.hypot(drive.x-x,drive.z-z)>8,h.name);
   }
-  const minimum={iceland:40000,newyork:11000,detroit:13000}[c.id];
+  const minimum={colosseum:9500,etoile:8500,mutianyu:13000,forbidden:8000,pyramid:9300,
+    iceland:40000,newyork:11000,detroit:13000}[c.id];
   if(minimum){
     assert.ok(total>minimum);
+    if(c.heritageCity||c.rampart)assert.equal(c.routeKm,Math.round(total/100)/10);
     for(const h of c.holes){
       for(let d=0;d<=h.length;d+=3)for(const edge of [-1,-.5,0,.5,1]){
         const lie=field.lie(...h.at(d,h.width*edge));
+        // Paris and Beijing launch from a solid roof on the first hole.
+        if(c.highTee&&h===c.holes[0]&&d<18&&lie==='roof')continue;
         if(lie==='water'||lie==='roof')assert.fail(h.name+' at '+d+' m, offset '+edge+' × width hits '+lie);
       }
     }
@@ -82,6 +97,44 @@ for(const c of regions)test(c.name+' · real scale, routed holes, colliders and 
       return field.solidHeight(...p)-field.ground(...p);
     };
     const structures=field.structures.map(item=>item.mesh.name);
+    const first=c.holes[0],last=c.holes.at(-1);
+    if(c.id==='colosseum'||c.id==='pyramid'){
+      const bridge=c.holes.find(h=>h.bridge);
+      const mid=bridge.at(bridge.length/2);
+      assert.equal(field.lie(...mid),'deck');
+      assert.ok(field.support(...mid,1)<0);
+    }
+    if(c.id==='colosseum'){
+      assert.ok(structures.includes('羅馬競技場拱廊'));
+      const [x,z]=first.tee;
+      assert.ok(field.solidHeight(x+60,z)>field.ground(x,z)+5);
+    }
+    if(c.highTee){
+      const height=field.solidHeight(...first.tee)-field.ground(...first.tee);
+      assert.ok(height>(c.id==='etoile'?49:13));
+      assert.equal(field.lie(...first.tee),'tee');
+      const [x,z]=first.tee,y=field.solidHeight(x,z)+.115,[a,b]=first.at(208);
+      const heading=Math.atan2(a-x,z-b);
+      for(const offset of [-.22,0,.22]){
+        const s=Math.sin(heading+offset),v=Math.cos(heading+offset);
+        const camera={x:x-7.7*s+.72*v,y:y+5.3,z:z+7.7*v+.72*s};
+        assert.equal(field.cameraLimit({x,y:y+.32,z},camera),1,'roof must not hide tee');
+      }
+    }
+    if(c.rampart){
+      assert.equal(structures.length,18);
+      const [x,z]=first.at(100),[u,v]=first.at(100,12),y=field.ground(x,z)+.44;
+      const hit=field.structures[0].sweep({x,y,z},{x:u,y,z:v},.115);
+      assert.ok(hit&&hit.t>0&&hit.t<1,'lateral shot caught by parapet');
+      assert.ok(Math.max(...c.holes.map(h=>field.ground(...h.tee)))-
+        Math.min(...c.holes.map(h=>field.ground(...h.cup)))>450);
+    }
+    if(c.id==='pyramid'){
+      assert.ok(riseAt(48.86061,2.33764)>21);
+      const [x,z]=last.cup;
+      assert.equal(field.solidHeight(x,z),field.ground(x,z));
+      assert.ok(field.support(x,z,500)>300,'upper tower still catches a high shot');
+    }
     if(c.id==='iceland'){
       for(const name of ['斯科加瀑布','索爾黑馬冰舌','飛機殘骸','迪霍拉里海拱','玄武岩柱']){
         assert.ok(structures.includes(name));
@@ -92,6 +145,7 @@ for(const c of regions)test(c.name+' · real scale, routed holes, colliders and 
     }
     if(c.id==='newyork'){
       assert.equal(riseAt(40.74846,-73.98631),443);
+      assert.ok(riseAt(40.741,-73.98999)>84,'Flatiron at its projected site');
       assert.equal(riseAt(40.712743,-74.01338),541);
       // A high ball must also hit the sloping glass shell above the podium.
       const [x,z]=project(c,40.712743,-74.01338),y=field.ground(x,z)+190;

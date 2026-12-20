@@ -1,11 +1,11 @@
-import {hasCityDetail} from './city-districts.js?v=200';
-import {cityCrossings,paintCityRoads,addCityFurniture} from './city-roads.js?v=200';
-import {paintCityFacades} from './city-facades.js?v=200';
+import {hasCityDetail} from './city-districts.js?v=201';
+import {cityCrossings,paintCityRoads,addCityFurniture} from './city-roads.js?v=201';
+import {paintCityFacades} from './city-facades.js?v=201';
 import {glazingDepth,insetGlazing} from './recessed-glazing.js?v=197';
-import {bakeRoadAtlas} from './road-atlas.js?v=197';
+import {bakeRoadAtlas} from './road-atlas.js?v=201';
 import {canopyGeometry} from './roadside-trees.js?v=191';
-import {districtSigns} from './district-signs.js?v=200';
-import {firGeometry} from './mountain-scene.js?v=200';
+import {districtSigns} from './district-signs.js?v=201';
+import {firGeometry} from './mountain-scene.js?v=201';
 import * as T from 'three';
 import {hash,segmentDistance} from './tokyo-field.js?v=191';
 
@@ -25,6 +25,30 @@ export function drawTokyo(ctx,c,field,x0,z0,x1,z1,map=false,close=false){
   const roads=[...field.roads.range(x0,z0,x1,z1)].sort((a,b)=>a.index-b.index);
   ctx.save();
   if(!map)ctx.clearRect(x0,z0,x1-x0,z1-z0);
+  if(!map&&c.rampart){
+    ctx.lineJoin='round';ctx.lineCap='round';
+    for(const h of c.holes){
+      path(ctx,h.path.flat());ctx.lineWidth=14.5;ctx.strokeStyle='#817b6c';ctx.stroke();
+      ctx.lineWidth=12.6;ctx.strokeStyle='#b7ac99';ctx.stroke();
+      if(close){
+        // Joints are part of the same mipmapped paint layer as paving.
+        ctx.strokeStyle='#83796e';ctx.lineCap='butt';ctx.lineWidth=.074;
+        for(let d=1;d<h.length;d+=1.14){
+          const [x,z]=h.at(d);
+          if(x<x0-9||x>x1+9||z<z0-9||z>z1+9)continue;
+          ctx.beginPath();ctx.moveTo(...h.at(d,-6.2));ctx.lineTo(...h.at(d,6.2));ctx.stroke();
+        }
+        ctx.lineCap='round';
+      }
+      // Leave the turf visible on the shared tees and greens.
+      ctx.save();ctx.globalCompositeOperation='destination-out';
+      for(const [x,z] of [h.tee,h.cup]){
+        ctx.beginPath();ctx.arc(x,z,11,0,Math.PI*2);ctx.fill();
+      }
+      ctx.restore();
+    }
+    ctx.restore();return;
+  }
   if(!map&&hasCityDetail(c)){
     ctx.lineJoin='round';ctx.lineCap='round';
     for(const h of c.holes)if(h.roadPlay){
@@ -87,6 +111,11 @@ function facadeAtlas(course){
   const recess=glazingDepth(2048,1024,true);
   const trims=['#a7a9ac','#343f52','#7992a3','#705958','#91afb2','#ddd2bd','#37485a','#cbcaca'];
   const brands={
+    etoile:['ART','CAF','PAR','VIN','THÉ','BAG','BIO','MUS'],
+    pyramid:['ART','CAF','PAR','VIN','THÉ','BAG','BIO','MUS'],
+    colosseum:['BAR','ROM','VIA','ARTE','TRE','FOR','VIT','GEL'],
+    forbidden:['京城','茶館','故宮','北海','鼓樓','書店','胡同','花坊'],
+    mutianyu:['長城','山居','山莊','客棧','驛站','箭扣','步道','茶室'],
     iceland:['VÍK','ÍS','N1','LYF','BAR','INN','BÍL','CAF'],
     newyork:['NYC','BAR','ART','NEW','JAZ','POP','AV','NY'],
     detroit:['MOT','FOX','DET','CAR','BAR','GAS','USA','313'],
@@ -259,9 +288,12 @@ function avenues(stage,c,field,trees){
     chunks.set(id,[leaves,posts,bands,lanterns,woods]);
     // Sparse lava plains in Iceland. Street forest is confined to actual parks in Manhattan.
     if(c.id==='iceland')continue;
-    const urbanPark=c.usCity&&id<=1;
+    const urbanPark=c.usCity&&id<=1||c.heritageCity&&!h.roadPlay&&!h.bridge;
     const city=!urbanPark&&(h.roadPlay||c.urban||c.tokyo||c.id==='taipei'||c.id==='heping'&&id<=1||c.id==='hongkong'&&(id===4||id>=18));
-    const palette=c.id==='detroit'?[0xb25121,0xc18931,0x698044]:
+    const palette=c.style==='rome'?[0x4c6334,0x6f813e,0x36513d]:
+      c.style==='paris'?[0x647a36,0x9b903b,0x3f6239]:
+      c.id==='forbidden'||c.rampart?[0xc7932e,0x932d1d,0x4b683a]:
+      c.id==='detroit'?[0xb25121,0xc18931,0x698044]:
       c.id==='newyork'?[0x436634,0x6d8438,0x334a32]:
       c.id==='kyoto'?(id%3!==2?[0xe8a2a9,0xffcad3,0xb87d98]:[0xa94528,0xc8692c,0xdc9c35]):
       c.id==='nanjing'?(id<3?[0x64734a,0x8a8a47,0xa19347]:id%2===0?[0xac8530,0xc8a13d,0xd8ae46]:[0xdcafb1,0xe6c7c4,0xa97882]):
@@ -281,7 +313,7 @@ function avenues(stage,c,field,trees){
           const near=field.laneAt(x,z);
           if(near&&near.d<near.l.h.width+5)continue;
         }
-        if(segmentDistance(x,z,...h.tee,...h.at(208))<7)continue;
+        if(field.openPlaza(x,z)||segmentDistance(x,z,...h.tee,...h.at(208))<7)continue;
         const base=field.ground(x,z),s=urbanPark?1.12+.98*hash(round(x),round(z)):.88+k*.73;
         if(!['rough','deepRough','jungle'].includes(field.lie(x,z)))continue;
         trees.add(x,base,z,8*s,.20*s,.18,1);
@@ -291,14 +323,14 @@ function avenues(stage,c,field,trees){
       }
     }
     if(!ornamental&&!city&&!h.bridge&&c.id!=='penghu'){
-      const pitch=c.id==='taroko'?23:17;
+      const pitch=c.rampart?30:c.id==='taroko'?23:17;
       for(let t=0;t<h.length;t+=pitch)for(let d=-380;d<380;d+=pitch){
         const seed=hash(round(t*463),round(d*725));
         const [u,v]=h.at(t,d),x=u+seed*pitch,z=v+pitch*hash(round(d*601),round(t*791));
         const y=field.ground(x,z);
         if(y<1||y>3150||seed<.1||Math.abs(y-field.ground(x+5,z))>5)continue;
         const near=field.laneAt(x,z);
-        if(near&&near.d<near.l.h.width+6)continue;
+        if(near&&near.d<near.l.h.width+(c.rampart?12:6))continue;
         const kind=field.lie(x,z);
         if(!['deepRough','rough','jungle'].includes(kind)||kind==='rough'&&seed<.68)continue;
         const size=(c.id==='taroko'?16:12)*(.58+.81*seed)*(y>2700?.51:1);
@@ -306,6 +338,7 @@ function avenues(stage,c,field,trees){
         add(woods,x,y-size*.05,z,size,size,size,[0x294f39,0x1d4538,0x346148,0x416733][floor(seed*4)],6*seed);
       }
     }
+    if(c.rampart)continue;
     const interval=city?19:c.id==='penghu'?41:13;
     for(let j=0;j*interval<h.length-36;j++)for(const side of [-1,1]){
       const t=13+j*interval,seed=hash(id*190361+j*7777,78951+side*8657);
@@ -316,7 +349,7 @@ function avenues(stage,c,field,trees){
       const lane=field.laneAt(x,z);
       if(lane&&lane.d<lane.l.h.width+1.7)continue;
       if(t<240&&segmentDistance(x,z,...h.tee,...h.at(208))<6)continue;
-      if(h.bridge||['roof','water','street','green','tee','sand','fairway'].includes(kind)||base>3100)continue;
+      if(h.bridge||field.openPlaza(x,z)||['roof','water','street','green','tee','sand','fairway'].includes(kind)||base>3100)continue;
       if(c.id==='taroko'&&kind==='rock')continue;
       if(city&&j%3===0){
         trees.add(x,base,z,8,.105,.12,1);
@@ -490,7 +523,7 @@ export function createTokyo(stage,c,field,terrain,mobile,trees){
     const span=survey?1200:640,id=[u,v,span].join(':');
     if(key===id)return;
     key=id;lastU=u;lastV=v;spanCurrent=span;
-    const reach=c.id==='iceland'?7150:c.id==='taroko'?6800:c.id==='hongkong'?4600:3000;
+    const reach=c.rampart?4900:c.id==='iceland'?7150:c.id==='taroko'?6800:c.id==='hongkong'?4600:3000;
     for(const mesh of ground){
       const {center,radius}=mesh.geometry.boundingSphere;
       mesh.visible=hypot(center.x-u,center.z-v)<reach+radius;
@@ -503,7 +536,7 @@ export function createTokyo(stage,c,field,terrain,mobile,trees){
     const groups=new Map();
     // A facade uses the same geometry as it moves between the skyline and
     // the near view. Retain the outer cells for one more step at the boundary.
-    const radius=c.id==='iceland'?1600:c.id==='newyork'?870:c.id==='detroit'?1380:c.id==='shanghai'?1800:c.id==='hongkong'?2180:c.id==='taipei'?2010:c.tokyo?1260:c.id==='heping'?1380:span;
+    const radius=c.heritageCity?920:c.rampart?2050:c.id==='iceland'?1600:c.id==='newyork'?870:c.id==='detroit'?1380:c.id==='shanghai'?1800:c.id==='hongkong'?2180:c.id==='taipei'?2010:c.tokyo?1260:c.id==='heping'?1380:span;
     const geoSpan=max(radius,span);
     const nearX=floor((u-geoSpan)/320),nearZ=floor((v-geoSpan)/320),farX=Math.ceil((u+geoSpan)/320),farZ=Math.ceil((v+geoSpan)/320);
     for(const lot of field.blocks.range(nearX*320,nearZ*320,farX*320,farZ*320)){

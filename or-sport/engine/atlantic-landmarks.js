@@ -1,8 +1,7 @@
 // The prisms below use the regional renderer's own wall and roof footprints.
 // The larger sculpture meshes are also their own swept-ball collision shells.
-import {project} from './world-sites.js?v=200';
-import {structure} from './bridge.js?v=191';
-import {sculptCollider} from './sculpt-collision.js?v=191';
+import {project} from './world-sites.js?v=201';
+import {solid} from './scenery-solid.js?v=201';
 const {PI,cos,sin,hypot}=Math;
 const ivory=0xe1d8bd,brass=0xb08042,steel=0x496070,slate=0x353e45,brick=0x964f37;
 const glass={style:4,wallColor:0x8eacbd,roofColor:steel};
@@ -67,8 +66,8 @@ function manhattan(site){
   const flat=site('熨斗大廈',40.741,-73.98989,41);
   for(const [j,y] of [-3,14,68].entries()){
     const p=[-16,-32,14,25,-18,29];
-    flat.add(p,y,[17,54,17][j],null,stone);
-    flat.add(p.map(n=>n*1.06),[13,67,84][j],1.28,ivory);
+    flat.polygon(p,y,[17,54,17][j],null,stone);
+    flat.polygon(p.map(n=>n*1.06),[13,67,84][j],1.28,ivory);
   }
   const arch=site('華盛頓廣場拱門',40.7311,-73.99759,14);
   for(const sign of [-1,1]){
@@ -172,31 +171,6 @@ export function atlanticSites(c,create){
   if(c.id==='newyork')manhattan(site);
   if(c.id==='detroit')motorCity(site);
   if(c.id==='iceland')southCoast(site);
-}
-
-// Loft successive horizontal rings. Sloping faces, caps, beams and gaps are
-// identical for rendering, landing queries and camera/ball sweeps.
-function solid(name,x,y,z,build,cell=6){
-  const mesh=structure(name,0,0,0);
-  function loft(rings,colors,caps=true){
-    const n=rings[0].length;
-    for(let j=1;j<rings.length;j++)for(let i=0;i<n;i++){
-      const k=(i+1)%n,a=rings[j-1],b=rings[j];
-      mesh.quad(a[i],b[i],b[k],a[k],colors[(i+3*j)%colors.length]);
-    }
-    if(!caps)return;
-    for(const end of [rings[0],rings.at(-1)])for(let i=1;i<n-1;i++){
-      mesh.quad(end[0],end[i],end[i+1],end[0],colors[0]);
-    }
-  }
-  function ring(u,h,v,w,d,n=8,rotation=0){
-    return Array.from({length:n},(_,i)=>{
-      const a=rotation+i*2*PI/n;
-      return [u+w*cos(a),h,v+d*sin(a)];
-    });
-  }
-  build({...mesh,loft,ring});
-  return sculptCollider(mesh.finish(),x,y,z,cell);
 }
 
 function glacier({loft,ring}){

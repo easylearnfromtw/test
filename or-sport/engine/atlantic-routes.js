@@ -1,6 +1,6 @@
 // Pins are original playing locations in WGS84, near the named landmarks.
 // One stop serves as both the current green and the next tee.
-function route(stops){
+export function route(stops){
   return stops.slice(1).map(([lat,lon,label,par,bridge],i)=>{
     const leg=[stops[i].slice(0,2),[lat,lon],par,stops[i][2]+' → '+label];
     if(bridge)leg.push(true);

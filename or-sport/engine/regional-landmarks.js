@@ -1,10 +1,11 @@
-import {atlanticSites} from './atlantic-landmarks.js?v=200';
+import {heritageSites} from './heritage-landmarks.js?v=201';
+import {atlanticSites} from './atlantic-landmarks.js?v=201';
 // Grounded prisms share their footprint with the wall and roof tests.
 // Rounded details use horizontal collision slices and a smooth outer skin.
 import {polygonBounds} from './tokyo-field.js?v=191';
 import {addEastAsianLandmarks} from './east-asia-landmarks.js?v=197';
 import {roofParapets} from './building-edges.js?v=197';
-import {project} from './world-sites.js?v=200';
+import {project} from './world-sites.js?v=201';
 const {cos,sin,PI,hypot,max,sqrt}=Math;
 function ring(x,z,w,d,n=32){
   const p=[];
@@ -77,7 +78,9 @@ export function addLandmarks(course,ground,blocks,rect){
         }
       }
     }
-    return {add,box,rotated,drum,oval,roof,plaque,rail,insetWindow};
+    // Match the other site helpers: polygon vertices are local metres.
+    const polygon=(points,...args)=>add(points.map((u,i)=>u+(i%2?z:x)),...args);
+    return {polygon,box,rotated,drum,oval,roof,plaque,rail,insetWindow};
   }
   function tower(name,p,w,d,h,style){
     const {box}=site(name,p,hypot(w,d)*.56);
@@ -300,5 +303,6 @@ export function addLandmarks(course,ground,blocks,rect){
   }
   addEastAsianLandmarks(course,site);
   atlanticSites(course,site);
+  heritageSites(course,site);
   return reserves;
 }

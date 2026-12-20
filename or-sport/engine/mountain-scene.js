@@ -49,8 +49,15 @@ function tint(c,s,x,y,z,n) {
       paint.lerp(ice,.107*face*smooth(.13,.95,strata));
       return paint.multiplyScalar((.93+.26*cloud+.13*patch+.11*fleck)*(.76+.24*n.y));
     }
-    if(c.usCity||c.id==='shanghai'||c.id==='nanjing'){
-      const city=c.usCity||c.id==='shanghai'||x<840;
+    if(c.rampart){
+      if(s==='street')return paint.setHex(0xb3a592);
+      const leaf=noise(x/63,z/84)+.48*cloud+.15*fleck;
+      paint.copy(fir).lerp(fern,smooth(-.5,.13,leaf));
+      paint.lerp(ochre,.59*smooth(.15,.57,leaf)).lerp(shale,smooth(.19,.52,1-n.y));
+      return paint.multiplyScalar((.82+.14*cloud+.11*fleck)*(.6+.4*n.y));
+    }
+    if(c.heritageCity||c.usCity||c.id==='shanghai'||c.id==='nanjing'){
+      const city=c.heritageCity||c.usCity||c.id==='shanghai'||x<840;
       const base=s==='street'?0x6c6e70:s==='deepRough'?0x667a54:s==='rock'?0x938c7f:
         city?0x9e9986:s==='jungle'?0x3d6050:0x849958;
       return paint.setHex(base).multiplyScalar(.93+.17*cloud+.075*fleck);

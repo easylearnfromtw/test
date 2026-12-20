@@ -5,7 +5,7 @@ import * as T from 'three';
 export function bakeRoadAtlas(course,field,mobile,paint){
   const x0=-course.width/2,z0=-course.depth/2,margin=18;
   const roads=[...field.roads.range(x0,z0,-x0,-z0)];
-  for(const h of course.holes)if(h.roadPlay)roads.push({p:[h.width*2,...h.path.flat()]});
+  for(const h of course.holes)if(h.roadPlay||course.rampart)roads.push({p:[h.width*2,...h.path.flat()]});
   let size=960,nx,nz,tiles;
   do{
     nx=Math.ceil(course.width/size);nz=Math.ceil(course.depth/size);

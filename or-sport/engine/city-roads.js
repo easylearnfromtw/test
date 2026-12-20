@@ -131,8 +131,8 @@ export function paintCityRoads(ctx,course,field,roads,bounds,close){
   ctx.restore();
 }
 
-const signColor={newyork:'#146341',detroit:'#16593c',shanghai:'#274d6e',nanjing:'#235749'};
-const lampColor={newyork:0x39454d,detroit:0x374041,shanghai:0x384545,nanjing:0x464849};
+const signColor={colosseum:'#735948',etoile:'#193d65',pyramid:'#193d65',forbidden:'#344e7a',newyork:'#146341',detroit:'#16593c',shanghai:'#274d6e',nanjing:'#235749'};
+const lampColor={colosseum:0x50453e,etoile:0x2d423c,pyramid:0x2d423c,forbidden:0x493b35,newyork:0x39454d,detroit:0x374041,shanghai:0x384545,nanjing:0x464849};
 function streetBoards(course,labels){
   const canvas=document.createElement('canvas');canvas.width=1024;canvas.height=512;
   const ctx=canvas.getContext('2d');
@@ -145,7 +145,7 @@ function streetBoards(course,labels){
       ctx.strokeStyle='#e7e8d7';ctx.lineWidth=2;ctx.strokeRect(x+2,y+2,252,60);
       ctx.fillStyle='#e7eedf';ctx.font='750 28px "Noto Sans CJK SC", sans-serif';ctx.textAlign='center';
       ctx.fillText(label,x+128,y+36,218);
-      ctx.font='500 10px sans-serif';ctx.fillText(course.usCity?(course.id==='newyork'?'MANHATTAN':'CITY OF DETROIT'):'← 東　EAST         WEST　西 →',x+128,y+52,218);
+      ctx.font='500 10px sans-serif';ctx.fillText(course.style==='paris'?'VILLE DE PARIS':course.style==='rome'?'ROMA':course.usCity?(course.id==='newyork'?'MANHATTAN':'CITY OF DETROIT'):'← 東　EAST         WEST　西 →',x+128,y+52,218);
     });
     map.needsUpdate=true;
   }
@@ -171,7 +171,7 @@ export function addCityFurniture(stage,course,field,trees){
   }
   function available(x,z,buffer=.7){
     const y=field.ground(x,z);
-    if(y<.15||field.surface(x,z,y)==='water')return false;
+    if(field.openPlaza(x,z)||y<.15||field.surface(x,z,y)==='water')return false;
     if(field.laneAt(x,z)?.d<8.5)return false;
     return ![...field.blocks.range(x-buffer,z-buffer,x+buffer,z+buffer)]
       .some(b=>inside(b.p,x,z)||inside(b.p,x+buffer,z)||inside(b.p,x,z+buffer));

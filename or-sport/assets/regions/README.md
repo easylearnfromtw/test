@@ -37,3 +37,19 @@
 - 道路、街名、水體、綠地和建築輪廓 © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright)，取自 Geofabrik 的[冰島](https://download.geofabrik.de/europe/iceland.html)、[密西根州](https://download.geofabrik.de/north-america/us/michigan.html)及 BBBike 的[紐約](https://download.bbbike.org/osm/bbbike/NewYork/)摘錄。三地的 `street.json` 衍生資料庫依 [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) 提供。
 - 高程使用上述 Mapzen Terrarium 第 12 級資料，重採樣至約 32 公尺格距。紐約及底特律平滑都市屋頂雜訊。底特律以約海拔 175 公尺的河面作為場內零點，計算空氣密度時加回海拔。冰島南岸校正海岸基準並局部重塑燈塔海岬和斯科加瀑布的落差。
 - 麥克阿瑟橋的橋面和橋下河道分開判定。瀑布、玄武岩柱、冰舌、海拱、世貿一號樓塔身與大使橋使用同一套三角網格渲染和計算碰撞。
+
+### 五座地標長線球場
+
+每座長線球場有 18 洞。一般賽事採公尺投影，前一洞果嶺接下一洞發球點。地標起訖位置與場地範圍見 [heritage-routes.js](../../engine/heritage-routes.js)。推桿訓練沿用獨立的局部場景、限桿和停球目標。
+
+| 球場 | 長線識別碼 | 推桿識別碼 | 路線 |
+| --- | --- | --- | --- |
+| 羅馬競技場 | colosseum | rome | 內場、台伯河、老城、聖彼得廣場 |
+| 巴黎凱旋門 | etoile | arc | 凱旋門頂、蒙梭公園、歌劇院、蒙馬特 |
+| 萬里長城 | mutianyu | wall | 慕田峪至箭扣一帶山脊 |
+| 北京故宮 | forbidden | palace | 太和殿南簷、景山、北海、什剎海、雍和宮 |
+| 羅浮宮玻璃金字塔 | pyramid | louvre | 拿破崙庭院、塞納河、左岸、艾菲爾鐵塔 |
+
+街道、建物外框、綠地、水系與長城走向 © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright)。資料取自 Geofabrik 的[義大利中部](https://download.geofabrik.de/europe/italy/centro.html)、[北京](https://download.geofabrik.de/asia/china/beijing.html)和 BBBike 的[巴黎](https://download.bbbike.org/osm/bbbike/Paris/)摘錄。各區的 `street.json` 為簡化、投影與篩選後的衍生資料庫，依 [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) 提供。塞納河與台伯河部分岸線依水道中心線和估計寬度重建。
+
+高程使用上述 Mapzen Terrarium 第 12 級資料，格距約 32 公尺。城市平滑屋頂雜訊後，以當地水面近似高度為零點，計算空氣密度與顯示海拔時加回基準。競技場出入口、宮殿屋頂、橋面和塔下果嶺均為遊戲設計。長城以圖資中的城牆折線取樣，簡化急彎並調整寬度及坡度，敵樓依擊球安全距離配置。沿途建築、樹木和地標為程式化重建。

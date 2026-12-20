@@ -15,7 +15,11 @@ const facadeStyles=[
   {base:'#d9d6c8',joint:'#a9a89f',trim:'#ede9df',glass:'#798d8f',bays:3,balcony:true},
   {base:'#cfcbc0',joint:'#92918a',trim:'#dcd8cb',glass:'#687d86',bays:4}
 ];
+const paris=['CAFÉ','FLEURS','PÂTISSERIE','LIBRAIRIE','MODE','BISTROT','HÔTEL','THÉ'];
 const signs={
+  etoile:paris,pyramid:paris,
+  colosseum:['CAFFÈ','FORNO','TRATTORIA','GELATO','ROMA','LIBRI','VINO','PASTA'],
+  forbidden:['茶楼','京华','文房','老字号','书局','糕点','瓷器','茶庄'],
   newyork:['PIZZA','DELI','BAGELS','COFFEE','NEWS','DINER','BOOKS','MARKET'],
   detroit:['GARAGE','RECORDS','DETROIT','DINER','PARTS','CYCLES','BAKERY','MOTORS'],
   shanghai:['上海糕团','弄堂茶馆','南京东路','老字号','海派书局','咖啡','便民商店','花店'],

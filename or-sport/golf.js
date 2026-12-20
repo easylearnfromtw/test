@@ -1,14 +1,14 @@
 import {roster as sharedRoster,getSelected,setSelected} from './character-registry.js?v=pedestrian-4&sheepV5=1';
 import * as T from 'three';
 import {mountAtlas} from './engine/tokyo-atlas.js?v=191';
-import {loadRegion,makeRegionalTerrain} from './engine/regional-terrain.js?v=200';
+import {loadRegion,makeRegionalTerrain} from './engine/regional-terrain.js?v=201';
 import {PUTTING_COURSES,puttingHeading,puttingOut,startPuttingShot,stepPuttingShot} from './engine/putting-course.js?v=192';
 import {PUTT_DT} from './engine/putting-physics.js?v=192';
 import {createPuttingScene} from './engine/putting-scene.js?v=199';
 import {createPuttingCamera} from './engine/putting-camera.js?v=199';
 import {findRelief} from './engine/relief.js?v=191';
 import {createShotCamera,terrainViewLimit} from './engine/golf-camera.js?v=196';
-import {createTokyo,drawTokyo} from './engine/tokyo-scene.js?v=200';
+import {createTokyo,drawTokyo} from './engine/tokyo-scene.js?v=201';
 let tokyoScene=null,puttingScene=null,trainingRetry=false,singleHole=null;
 const shotCamera=createShotCamera(),cameraAnchor=new T.Vector3();
 const puttingCamera=createPuttingCamera();
@@ -51,18 +51,18 @@ let realism=null,qualityMode='auto',treeField=null,impacts=null,discOpen=false;
 try{qualityMode=localStorage.getItem('orGolfQuality')||'auto'}catch{}
 const golfAudio=createGolfAudio(previewEnabled);
 let clubModels=null;
-import {COURSES as venues} from './golf-courses.js?v=200';
-import {dressCourse} from './engine/destination-terrain.js?v=200';
+import {COURSES as venues} from './golf-courses.js?v=201';
+import {dressCourse} from './engine/destination-terrain.js?v=201';
 import {mountainCourse, makeMountainSurface} from './engine/mountain-terrain.js?v=167';
-import {makeMountainGround, dressMountainMaterial, buildMountainScenery} from './engine/mountain-scene.js?v=200';
+import {makeMountainGround, dressMountainMaterial, buildMountainScenery} from './engine/mountain-scene.js?v=201';
 
 const COURSES=venues.map(c=>['central','alps'].includes(c.id)?mountainCourse(c):dressCourse(c));
 const tourHoles=COURSES.reduce((sum,c)=>sum+c.holes.length,0);
 const trainingHole=()=>course?.training?course.holes[hole]:null;
 function golfURL(c){
-  if(!c)return '?v=200';
+  if(!c)return '?v=201';
   const mode=c.training?'training':'course',id=c.tokyo?'tokyo':c.id;
-  return '?'+mode+'='+id+(singleHole!==null?'&hole='+(singleHole+1):'')+(tour?'&tour=1':'')+'&v=200';
+  return '?'+mode+'='+id+(singleHole!==null?'&hole='+(singleHole+1):'')+(tour?'&tour=1':'')+'&v=201';
 }
 function cameraPose(aspect,charge=0){
   const pose=addressCamera(aspect,charge);
@@ -79,6 +79,9 @@ function cameraPose(aspect,charge=0){
     pose.behind=aspect<.9?7.7:7.1;
     pose.lookHeight=course.id==='ginza'?2.68:2.08;
     pose.fov=aspect<.9?64:60;
+  }
+  if(course?.highTee&&hole===0&&ball&&Math.hypot(ball.position.x-course.holes[0].tee[0],ball.position.z-course.holes[0].tee[1])<8){
+    pose.elevation=5.3;pose.lookHeight=.16;pose.lookAhead=5.1;
   }
   if(course?.tower&&hole===0&&ball&&ball.position.y>300){
     pose.elevation=7.5;pose.lookHeight=-2.35;pose.lookAhead=5.7;
@@ -270,7 +273,7 @@ function makeMaldivesSecondAd(){
 async function setupScene(){maldivesBillboard=null;dispose();treeField=createTreeField();greenGrid=null;mapBase=null;mapHole=-1;scene=new T.Scene();stage=new T.Group();scene.add(stage);camera=new T.PerspectiveCamera(54,innerWidth/innerHeight,course.regional?.46:course.world?.25:.08,course.regional?35000:course.world?12000:750);sun=new T.DirectionalLight(0xffeed8,2.7);sun.position.set(-35,65,24);sun.castShadow=true;sun.shadow.mapSize.set(mobile?1536:3072,mobile?1536:3072);Object.assign(sun.shadow.camera,{left:-55,right:55,top:55,bottom:-55,near:1,far:190});sun.shadow.bias=-.00025;sun.shadow.normalBias=.018;sun.target.position.set(0,0,-12);scene.add(sun,sun.target);hemi=new T.HemisphereLight(0xe7f2ff,0x657c58,2.0);scene.add(hemi);scene.fog=new T.FogExp2(course.sky,.004);scene.background=new T.Color(course.sky);obstacles=[];mapLoader?.row('scene','地形生成','active');await loadPhase(52,'生成地形',course.training?'建立推桿坡面與目標區':'建立地表、球道、果嶺及沙坑');
 if(course.training){terrain=waterMesh=null;worldGrid=null}
 else makeGround();await loadPhase(66,'建立 3D 場景',course.mountain?'塑造山脊、林帶與水系':course.id==='maldives'?'生成水上 Villa、棧道與島嶼地物':'生成建築、道路與地形地物');if(!previewEnabled&&!course.training){
-  const hasSwallows=['newyork','detroit','heping','central','taroko','penghu','hongkong','kyoto','nanjing','shanghai'].includes(course.id);
+  const hasSwallows=['colosseum','etoile','mutianyu','forbidden','pyramid','newyork','detroit','heping','central','taroko','penghu','hongkong','kyoto','nanjing','shanghai'].includes(course.id);
   if(hasSwallows)swallows=createSwallows(stage,{mobile,reduce,height,onCall:info=>golfAudio.birdCall(info)});
   wildlife=createGolfWildlife(stage,{course,ground:groundWorld,surface,solid:height,obstacles,mobile,reduce});
 }
@@ -326,7 +329,7 @@ if(course.training){
   hemi.intensity=1.38;
   sun.color.setHex(course.id==='louvre'?0xfff3e7:course.id==='rome'?0xffdaac:0xffe5c0);
 }
-if(course.regional)scene.fog.density=course.id==='iceland'?(weather===WEATHER.mist?.0015:.00036):course.id==='taroko'?.00034:course.id==='penghu'?.00042:course.id==='hongkong'?.00052:course.weather[weatherIndex]==='rain'?.0021:course.id==='taipei'?.00072:.0011;
+if(course.regional)scene.fog.density=course.rampart?(weather===WEATHER.mist?.0018:.00052):course.id==='iceland'?(weather===WEATHER.mist?.0015:.00036):course.id==='taroko'?.00034:course.id==='penghu'?.00042:course.id==='hongkong'?.00052:course.weather[weatherIndex]==='rain'?.0021:course.id==='taipei'?.00072:.0011;
 if(course.mountain){
   scene.fog.density=({mist:.00064,rain:.00052,snow:.00042})[course.weather[weatherIndex]]||.00031;
   scene.fog.color.setHex(course.weather[weatherIndex]==='sunset'?0xffc7ad:0x96bcdf);
@@ -1128,8 +1131,13 @@ if(c.training){
   $('urbanSource').textContent=(c.tokyo?'日本國土地理院':'OpenStreetMap')+' · 道路與建築輪廓加工';
   geoMessage($('urbanSource').textContent);
 }else if(c.world){const s=c.worldScenery;geoMessage((worldData?.dem?'DEM 高程':'模擬地形')+' · '+(s?.count||0)+' OSM 建築 · '+(s?.roads||0)+' 道路');$('sourceLink').hidden=!worldData?.geo;$('mapLoad').hidden=true;$('terrainSource').textContent=worldData?.dem?'地理 DEM 高程':'原創地形備援';$('urbanSource').textContent=s?.count?'OSM '+s.count+' 棟':'地物備援'}else if(c.type==='geo')loadGeo();return true}catch(e){golfAudio.end();previewError('無法建立球場');console.error(e);$('notice').textContent='無法建立 3D 場館，請返回球場大廳重試。';$('lobby').hidden=false;$('game').hidden=true;return false}}
-function back(){const wasTraining=course?.training;clearStartError();clearRelief();singleHole=null;golfAudio.end();resetMapGesture();worldStartToken++;mapLoader?.close();tour=null;greenGrid=null;mapBase=null;cancelAnimationFrame(raf);geoToken++;geoBusy=false;cancelGesture();course=null;dispose();worldSurface=worldGrid=worldData=null;$('lobby').hidden=false;$('game').hidden=true;$('overlay').hidden=true;$('photoPanel').hidden=true;history.replaceState(null,'',location.pathname+golfURL(null)+(wasTraining?'#training':''));
- if(wasTraining)$('training').scrollIntoView();
+function back(){
+ const landmarkMode=course?.training?'#training':course?.trainingId&&!tour?'#long':'';
+ clearStartError();clearRelief();singleHole=null;golfAudio.end();resetMapGesture();worldStartToken++;mapLoader?.close();tour=null;greenGrid=null;mapBase=null;cancelAnimationFrame(raf);geoToken++;geoBusy=false;cancelGesture();course=null;dispose();worldSurface=worldGrid=worldData=null;$('lobby').hidden=false;$('game').hidden=true;$('overlay').hidden=true;$('photoPanel').hidden=true;history.replaceState(null,'',location.pathname+golfURL(null)+landmarkMode);
+ if(landmarkMode){
+   showLandmarkMode(landmarkMode==='#long');
+   $('training').scrollIntoView();
+ }
 }
 $('qualitySelect').value=['auto','eco','high'].includes(qualityMode)?qualityMode:'auto';$('qualitySelect').onchange=()=>{qualityMode=$('qualitySelect').value;try{localStorage.setItem('orGolfQuality',qualityMode)}catch{}realism?.setQuality(qualityMode);applyPuttingQuality()};$('back').onclick=back;$('return').onclick=back;$('restart').onclick=()=>{if(worldLoading||!activeCourse)return;if(course?.training&&!finished&&(trainingRetry||paused&&!shot&&!swing)){restartPuttingStage();return}if(tour&&tour.cards.length===tour.ids.length){tour=makeTour(COURSES);start(COURSES[0],true)}else if(tour){if(tour.cards.length>tour.index)tour.cards.pop();start(activeCourse,true)}else start(activeCourse)};$('nextVenue').onclick=()=>{if(!tour||!finished||tour.cards.length!==tour.index+1||tour.index+1>=tour.ids.length)return;tour.index++;start(COURSES.find(c=>c.id===tour.ids[tour.index]),true)};$('tourStart').onclick=()=>{singleHole=null;tour=makeTour(COURSES);start(COURSES[0],true)};$('cameraSelect').value=cameraMode;$('cameraSelect').onchange=()=>{cameraMode=$('cameraSelect').value;try{localStorage.setItem('orGolfCamera',cameraMode)}catch{}};$('pause').onclick=()=>{if(!course||finished||worldLoading)return;cancelMapTap();cancelGesture();paused=true;golfAudio.setActive(false);$('nextVenue').hidden=true;$('scoreCard').hidden=true;$('resultRestartLabel').textContent=course.training&&!shot&&!swing?'重練本關':tour?'重打本場':'重新開始';$('resultTitle').textContent='PAUSED';$('resultScore').textContent=total+' 桿';$('resultNote').textContent=course.name+' · 第 '+(hole+1)+' / '+course.holes.length+(course.training?' 關 · 本關 ':' 洞 · 本洞 ')+strokes+' 桿 · '+(course.training?'距定點 ':'距旗 ')+Math.hypot(ball.position.x-course.holes[hole].cup[0],ball.position.z-course.holes[hole].cup[1]).toFixed(1)+' m';$('resume').hidden=false;$('overlay').hidden=false};$('resume').onclick=()=>{paused=false;golfAudio.setActive(true);golfAudio.unlock();$('overlay').hidden=true;resize()};$('mapLoad').onclick=loadGeo;$('photoToggle').onclick=()=>{cancelGesture();$('photoPanel').hidden=false};$('photoClose').onclick=()=>{$('photoPanel').hidden=true};
 $('tourCount').textContent='WORLD TOUR · '+tourHoles+' HOLES';
@@ -1138,12 +1146,12 @@ function createCourseCard(c){
   button.className='course';button.type='button';button.dataset.course=c.id;
   button.style.setProperty('--tone','#'+c.color.toString(16).padStart(6,'0'));
   const image=new Image();
-  image.src='./assets/course-views/'+(c.tokyo?'tokyo':c.id)+'.jpg?v='+(c.training?199:c.usCity||c.id==='iceland'?200:195);
+  image.src='./assets/course-views/'+(c.tokyo?'tokyo':c.id)+'.jpg?v='+(c.training?199:c.heritageCity||c.rampart?201:c.usCity||c.id==='iceland'?200:195);
   image.alt='';
   image.onerror=()=>image.remove();
   const tag=document.createElement('span');
   tag.className='tag';
-  tag.textContent=c.training?c.holes.length+' 關 · '+c.tag:c.regional?c.holes.length+' 洞 · '+c.width/1000+' × '+c.depth/1000+' km'+(c.scale?' · 微縮':''):c.mountain?'原創山區 · '+(c.width*c.depth/1e6).toFixed(1)+' km²':'地理參考 · 原創景觀';
+  tag.textContent=c.routeKm?c.holes.length+' 洞長線 · 約 '+c.routeKm+' km':c.training?c.holes.length+' 關 · '+c.tag:c.regional?c.holes.length+' 洞 · '+c.width/1000+' × '+c.depth/1000+' km'+(c.scale?' · 微縮':''):c.mountain?'原創山區 · '+(c.width*c.depth/1e6).toFixed(1)+' km²':'地理參考 · 原創景觀';
   const en=document.createElement('small');
   en.textContent=c.en;
   const name=document.createElement('strong');
@@ -1155,7 +1163,20 @@ function createCourseCard(c){
   return button;
 }
 $('courses').append(...COURSES.map(createCourseCard));
-$('trainingCourses').append(...PUTTING_COURSES.map(createCourseCard));
+function showLandmarkMode(long){
+  const list=long?COURSES.filter(c=>c.trainingId):PUTTING_COURSES;
+  $('trainingTitle').textContent=long?'地標長線球場':'推桿訓練場';
+  $('showLong').setAttribute('aria-pressed',String(long));
+  $('showDrills').setAttribute('aria-pressed',String(!long));
+  $('trainingCourses').replaceChildren(...list.map(createCourseCard));
+}
+function selectLandmarkMode(long){
+  showLandmarkMode(long);
+  history.replaceState(null,'',long?'#long':'#training');
+}
+$('showLong').onclick=()=>selectLandmarkMode(true);
+$('showDrills').onclick=()=>selectLandmarkMode(false);
+showLandmarkMode(location.hash==='#long');
 
 /* V1.2.6: original 2D club artwork, image-first selector. */
 const CLUB_ART={
@@ -1199,12 +1220,12 @@ installNativeGestureGuard();
 const params=new URLSearchParams(location.search),requested=params.get('course');
 const training=params.get('training');
 const chosen=(!previewEnabled?PUTTING_COURSES.find(c=>c.id===training):null)||
-  COURSES.find(c=>c.id===(requested==='tokyo'?'ginza':requested==='keelung'?'heping':requested));
+  COURSES.find(c=>c.trainingId===requested||c.id===(requested==='tokyo'?'ginza':requested==='keelung'?'heping':requested));
 const requestHole=Number(params.get('hole'));
 if((chosen?.regional||chosen?.training)&&Number.isInteger(requestHole)&&requestHole>=1&&requestHole<=chosen.holes.length)singleHole=requestHole-1;
 if(chosen||previewEnabled){
   if(chosen&&!chosen.training&&params.get('tour')==='1'){singleHole=null;tour=makeTour(COURSES);start(COURSES[0],true)}
   else start(chosen||COURSES[0]);
-}else if(location.hash==='#training'){
+}else if(location.hash==='#training'||location.hash==='#long'){
   requestAnimationFrame(()=>$('training').scrollIntoView());
 }
