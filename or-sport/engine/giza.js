@@ -1,3 +1,4 @@
+import {processionalCourts} from './giza-procession.js?v=207';
 import {solid} from './scenery-solid.js?v=201';
 import {polygonBounds,hash} from './tokyo-field.js?v=191';
 
@@ -109,7 +110,8 @@ function temple(ground,[name,x,z,w,d]){
   });
 }
 
-export function gizaMonuments(ground,structures,blocks,ruins){
+export function gizaMonuments(ground,structures,blocks,ruins,holes){
+  processionalCourts(holes,ground,structures);
   pyramids.forEach((spec,i)=>structures.push(pyramid(ground,spec,i)));
   structures.push(sphinx(ground));
   for(const plan of [
@@ -129,7 +131,39 @@ export function gizaMonuments(ground,structures,blocks,ruins){
   }
 }
 
-export function drawGiza(ctx){
+// Cache a small plan view of each collider, including projecting ledges.
+// Survey, mini-map and gameplay all use the same world-space alignment.
+const outlines=new WeakMap();
+function footprint(mesh){
+  if(outlines.has(mesh))return outlines.get(mesh);
+  const points=[],p=mesh.position;
+  for(let i=0;i<16;i++){
+    const ux=Math.cos(i*Math.PI/8),uz=Math.sin(i*Math.PI/8);
+    let best=-Infinity,index=0;
+    for(let j=0;j<p.length;j+=3){
+      const extent=p[j]*ux+p[j+2]*uz;
+      if(extent>best){best=extent;index=j}
+    }
+    points.push([p[index],p[index+2]]);
+  }
+  outlines.set(mesh,points);
+  return points;
+}
+
+export function drawGiza(ctx,field){
+  for(const {x,z,mesh} of field.structures){
+    const cliff=mesh.name==='赤砂岩峽谷';
+    if(!cliff&&!mesh.ornament)continue;
+    ctx.fillStyle=cliff?'#a95e36':'#71472d';
+    ctx.beginPath();
+    for(const [u,v] of footprint(mesh))ctx.lineTo(x+u,z+v);
+    ctx.closePath();ctx.fill();
+    if(cliff){
+      ctx.fillStyle='#d99354';ctx.beginPath();
+      for(const [u,v] of footprint(mesh))ctx.lineTo(x+u*.58,z+v*.58);
+      ctx.closePath();ctx.fill();
+    }
+  }
   for(const [,x,z,w] of pyramids){
     const corners=square(w/2,0,x,z);
     for(const [i,color] of ['#945933','#c48144','#ffe7a9','#f0b966'].entries()){

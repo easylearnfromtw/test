@@ -1,4 +1,5 @@
-import {gizaMonuments} from './giza.js?v=206';
+import {carveCanyon} from './giza-canyon.js?v=207';
+import {gizaMonuments} from './giza.js?v=207';
 import {riverfrontHouses} from './detroit-streets.js?v=205';
 import {districtRoofs} from './district-roofs.js?v=202';
 import {heritageStructures} from './heritage-landmarks.js?v=202';
@@ -119,7 +120,7 @@ export function makeRegionalTerrain(course,data) {
     h.path=[h.tee,...bends,h.cup];
     h.bridge=bridge;
     h.roadPlay=streetCourse(course,i);
-    h.width=course.rampart?5:bridge?9:h.roadPlay?8+i%3:city?10+i%4:mountain?18+i%5:14+i%5;
+    h.width=course.desert&&i===0?9:course.rampart?5:bridge?9:h.roadPlay?8+i%3:city?10+i%4:mountain?18+i%5:14+i%5;
     const legs=[];
     let length=0;
     for(let j=1;j<h.path.length;j++){
@@ -508,7 +509,10 @@ export function makeRegionalTerrain(course,data) {
     }
   }
   if(id==='detroit')riverfrontHouses({ground,blocks,lanes,roadDistance},addBuilding);
-  if(course.desert)gizaMonuments(ground,structures,blocks,data.ruins);
+  if(course.desert){
+    gizaMonuments(ground,structures,blocks,data.ruins,holes);
+    carveCanyon(holes,ground,laneAt,structures);
+  }
   atlanticStructures(course,ground,structures);
   heritageStructures(course,ground,structures,laneAt);
   roofs?.finish(structures);

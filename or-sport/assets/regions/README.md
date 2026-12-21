@@ -58,3 +58,10 @@
 
 範圍約 6.2 × 5.4 公里，以古夫金字塔為中心。道路、建築、遺址外框（`ruins`）等取自 © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright)，經 [BBBike Cairo](https://download.bbbike.org/osm/bbbike/Cairo/) 取得，裁切、簡化並移除與球道或地標重疊的建物及遺址。`giza/street.json` 衍生資料庫以 [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) 提供。
 高程來自 [Mapzen Terrain Tiles](https://registry.opendata.aws/terrain-tiles/)（Terrarium，約 32 公尺取樣），已修平塔基以免重複計算建物高度。金字塔、獅身人面像及神殿為遊戲近似模型。18 洞球道和沙丘起伏是原創設計。
+
+### 月夜與柱廊
+
+柱廊、阿努比斯守像、王座、駝隊與西側砂岩峽谷屬於球場創作。柱身字形用於裝飾，無特定文意。滿月的視直徑為配合開球構圖而放大。
+
+- `giza/moon.jpg` 取自 [NASA Scientific Visualization Studio, Moon Phase and Libration, 2024](https://svs.gsfc.nasa.gov/5187/) 第 610 幀。製作為 NASA’s Scientific Visualization Studio, Ernie Wright，月球資料來自 Lunar Reconnaissance Orbiter。
+- `giza/signs.ttf` 是 [Noto Sans Egyptian Hieroglyphs](https://github.com/google/fonts/tree/main/ofl/notosansegyptianhieroglyphs) 的字形子集。Copyright 2022 The Noto Project Authors，使用 [SIL Open Font License 1.1](giza/OFL.txt)。

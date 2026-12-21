@@ -13,6 +13,7 @@ export function fieldManifest(course){
   for(const name of ['turf',wall,paving,...(course.rampart?[]:['asphalt'])]){
     textures.add(name);textures.add(name+'-n');
   }
+  if(course.desert)textures.add('lava');
   if(course.id==='forbidden')textures.add('roof');
   if(city)textures.add('broadleaf');
   if(course.rampart)textures.add('fir');

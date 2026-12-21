@@ -8,7 +8,7 @@ export function architectureFinish(mat,kit,kind,course){
   if(!base||!bump)return;
   const textured=kind==='facade'||kind==='shops',water=kind==='falls';
   const tiles=!!t.roof&&kind==='landmark',cliff=wall==='lava'&&!textured;
-  const pyramid=kind==='pyramid';
+  const pyramid=kind==='pyramid',sandstone=kind==='sandstone';
   const metal=kind==='iron',glass=kind==='glass';
   const inherited=mat.onBeforeCompile,cache=mat.customProgramCacheKey();
   const size=course.rampart?'3.40':wall==='ancient'?'6.90':wall==='stone'?'6.0':cliff?'13.0':'3.1';
@@ -17,7 +17,7 @@ export function architectureFinish(mat,kit,kind,course){
   mat.onBeforeCompile=function(s,renderer){
     inherited.call(this,s,renderer);
     Object.assign(s.uniforms,{
-      fieldStone:{value:base},fieldRelief:{value:bump},
+      fieldStone:{value:sandstone?(t.lava||base):base},fieldRelief:{value:bump},
       fieldRoof:{value:t.roof},fieldDome:kit.dome,fieldSkyMix:kit.skyMix,fieldTime:kit.time
     });
     const shared='varying vec3 site,siteNormal;\n'+(pyramid?'varying vec3 stonePos;\n':'');
@@ -45,10 +45,22 @@ export function architectureFinish(mat,kit,kind,course){
       `:''}
       vec3 axis=abs(outward);
       vec2 blockUV=(axis.y>.69?site.xz:vec2(axis.x>axis.z?site.z:site.x,site.y))/${size};
+      ${sandstone?`
+        vec2 bedding=vec2((site.x+site.z*.54)*.024,(site.y+.069*site.x-.03*site.z)*.078);
+        float gust=orSample(fieldStone,bedding*.24).r;
+        blockUV=bedding+vec2(gust*.135,.03*sin(bedding.x*7.)+.08*gust);
+      `:''}
       vec3 stone=orSample(fieldStone,blockUV).rgb;
       vec2 irregular=orSample(fieldRelief,blockUV).xy*2.-1.;
       float weathering=orSample(fieldStone,blockUV*.107).g;
       float grain=clamp(${gain.toFixed(3)}*(stone.g*.82+weathering*.18),.29,1.51);
+      ${sandstone?`
+        float fine=orSample(fieldStone,blockUV*4.7).r;
+        float layer=filteredSine(blockUV.y*47.+gust*11.);
+        grain=clamp(.54+stone.r*1.92+fine*.82+.1*layer,.43,1.42);
+        float foot=smoothstep(74.,167.,site.y);
+        diffuseColor.rgb*=mix(vec3(.5,.41,.38),vec3(1.1,1.03,.95),foot);
+      `:''}
       float blockSpan=orSpan(blockUV);
       grain=mix(grain,1.,smoothstep(.035,.27,blockSpan));
       float glazing=${textured?'smoothstep(.29,.65,depth)':glass?'smoothstep(.035,.16,diffuseColor.b-diffuseColor.r)':'0.'};
@@ -113,6 +125,6 @@ export function structureFinish(name,kit,course){
   const glass=/玻璃/.test(name),iron=/鐵塔|大使橋|飛機/.test(name);
   const mat=new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,
     roughness:kit?(iron?.46:.78):.68,metalness:kit?(glass?.22:iron?.59:0):0});
-  architectureFinish(mat,kit,course.desert&&name.includes('塔')?'pyramid':glass?'glass':iron?'iron':name==='斯科加瀑布'?'falls':'landmark',course);
+  architectureFinish(mat,kit,name==='赤砂岩峽谷'?'sandstone':course.desert&&name.includes('塔')?'pyramid':glass?'glass':iron?'iron':name==='斯科加瀑布'?'falls':'landmark',course);
   return mat;
 }

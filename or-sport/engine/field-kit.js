@@ -5,7 +5,7 @@ import * as T from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {sculptCollider} from './sculpt-collision.js?v=191';
 
-import {fieldManifest} from './field-manifest.js?v=206';
+import {fieldManifest} from './field-manifest.js?v=207';
 
 export async function loadFieldKit(course){
   const plan=fieldManifest(course);
@@ -14,6 +14,7 @@ export async function loadFieldKit(course){
   const loader=new GLTFLoader(),imageLoader=new T.TextureLoader();
   const base=new URL('../assets/field/',import.meta.url);
   const files=[...plan.models.map(k=>k+'.glb'),...plan.textures.map(k=>k+'.webp')];
+  const art=plan.desert?import('./giza-finish.js?v=207').then(m=>m.loadGizaArt(textures)):null;
   await Promise.all(files.map(async file=>{
     const [key,ext]=file.split('.');
     try{
@@ -38,6 +39,7 @@ export async function loadFieldKit(course){
     }catch(error){console.warn('Local scenery fallback',file,error.message)}
   }));
   clearTimeout(timer);
+  if(art)await art;
   const aurora=course.id==='iceland'?{value:new T.Vector2()}:null;
   return {textures,models,plan,aurora,dome:{value:textures.day||null},skyMix:{value:new T.Vector2(0,0)},time:{value:0},dispose(){
     const maps=new Set(Object.values(textures));

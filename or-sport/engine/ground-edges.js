@@ -132,7 +132,7 @@ export function groundEdges(course,terrain){
       float streetPlay=step(.5,orRoadPlay);
       float grassLane=(1.-streetPlay)*(1.-pavement*(1.-orBridge));
       lane*=grassLane;cut*=grassLane;
-      vec3 cutGrass=vec3(${course.desert?'.185,.36,.081':'.145,.306,.062'})*(shade+stripe);
+      vec3 cutGrass=vec3(${course.desert?'.197,.283,.082':'.145,.306,.062'})*(shade+stripe);
       vec3 deck=vec3(.13,.14,.156)+vec3(.55,.45,.25)*edgeCover(abs(laneD+1.)-.14,pixel);
       groundColor=mix(groundColor,vec3(.102,.204,.057)*shade,cut*(1.-orBridge)*.73);
       groundColor=mix(groundColor,mix(cutGrass,deck,orBridge),lane);
@@ -157,6 +157,25 @@ export function groundEdges(course,terrain){
     orWeights=mix(orWeights,vec3(0.),turf);
     orWeights=mix(orWeights,vec3(0.,.94,0.),lip*(1.-green));
     orWindMask=mix(orWindMask,.75,turf)*(1.-lip)*(1.-.68*green);
+    ${course.desert?`
+      // Inlaid turquoise edging and slabs share the existing terrain surface.
+      vec2 forecourt=gpw-vec2(282.,318.);
+      float aisle=abs(dot(forecourt,vec2(.7096,-.7046)));
+      float progress=dot(forecourt,vec2(-.7046,-.7096));
+      float apronMask=(1.-smoothstep(109.,123.,progress))*smoothstep(-16.,-8.,progress);
+      float edging=edgeCover(abs(aisle-10.6)-.61,edgePixel);
+      float trim=edgeCover(abs(abs(aisle-10.6)-.64)-.094,edgePixel);
+      float flank=smoothstep(9.,10.2,aisle)*(1.-smoothstep(26.,32.,aisle));
+      vec2 tile=vec2(aisle*.44,progress*.6);
+      float grout=1.-smoothstep(.45,.5,max(abs(fract(tile.x)-.5),abs(fract(tile.y)-.5)));
+      float seams=mix(.68,1.,grout)*(1.-smoothstep(.05,.45,groundSpan));
+      vec3 paving=vec3(.48,.258,.127)*(.95+.08*fibre-.32*(1.-grout)*seams);
+      paving=mix(paving,vec3(.035,.23,.205),edging);
+      paving=mix(paving,vec3(.89,.55,.14),trim);
+      float pool=exp(-abs(aisle-12.)*.26)*(.5+.5*cos((progress-48.)*.26));
+      groundColor=mix(groundColor,paving,flank*apronMask*(1.-green));
+      groundColor+=vec3(.73,.34,.075)*pool*apronMask;
+    `:''}
     diffuseColor.rgb*=groundColor/max(vColor.rgb,vec3(.00001));
     if(dot(toPin,toPin)<${CUP_RADIUS*CUP_RADIUS})discard;
   `;

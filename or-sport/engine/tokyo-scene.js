@@ -1,10 +1,11 @@
-import {drawGiza,pyramidShadows} from './giza.js?v=206';
-import {dateGroves} from './giza-scenery.js?v=206';
+import {courtMaterial,courtLamps} from './giza-finish.js?v=207';
+import {drawGiza,pyramidShadows} from './giza.js?v=207';
+import {dateGroves} from './giza-scenery.js?v=207';
 import {districtShadows} from './district-shadows.js?v=206';
 import {skyline} from './field-skyline.js?v=202';
-import {addCoast} from './field-kit.js?v=206';
+import {addCoast} from './field-kit.js?v=207';
 import {treeCrown,fieldProps} from './field-planting.js?v=204';
-import {architectureFinish,structureFinish} from './field-surfaces.js?v=206';
+import {architectureFinish,structureFinish} from './field-surfaces.js?v=207';
 import {hasCityDetail} from './city-districts.js?v=201';
 import {cityCrossings,paintCityRoads,addCityFurniture} from './city-roads.js?v=202a';
 import {paintCityFacades} from './city-facades.js?v=202';
@@ -104,7 +105,7 @@ export function drawTokyo(ctx,c,field,x0,z0,x1,z1,map=false,close=false){
     }
   }
   if(map){
-    if(c.desert)drawGiza(ctx);
+    if(c.desert)drawGiza(ctx,field);
     ctx.fillStyle=c.desert?'#a67554':'#283a48';
     for(const q of field.blocks.range(x0,z0,x1,z1)){
       if(q.rounded)continue;
@@ -480,13 +481,16 @@ export function createTokyo(stage,c,field,terrain,mobile,trees){
     const palms=dateGroves(stage,c,field,trees,mobile,furniture);
     if(kit)kit.shade=districtShadows(field,kit,palms,mobile,pyramidShadows);
   }
+  const regalia=c.desert?courtMaterial(kit):null;
+  if(regalia)courtLamps(stage,field.structures);
   for(const {mesh,x,y,z} of field.structures){
     if(mesh.batched)continue;
     const g=new T.BufferGeometry();
     g.setIndex(new T.BufferAttribute(mesh.index,1));
     for(const key of ['position','color'])g.setAttribute(key,new T.BufferAttribute(mesh[key],3));
     g.computeVertexNormals();
-    const statue=new T.Mesh(g,structureFinish(mesh.name,kit,c));
+    if(mesh.ornament)g.setAttribute('ornament',new T.BufferAttribute(mesh.ornament,3));
+    const statue=new T.Mesh(g,mesh.ornament?regalia:structureFinish(mesh.name,kit,c));
     statue.name=mesh.name||'昂坪 · 天壇大佛';statue.position.set(x,y,z);
     statue.castShadow=statue.receiveShadow=true;stage.add(statue);
   }

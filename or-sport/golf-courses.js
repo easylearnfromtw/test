@@ -1,4 +1,4 @@
-import {expandCourse} from './engine/world-sites.js?v=206';
+import {expandCourse} from './engine/world-sites.js?v=207';
 export const COURSES=[
   {
     "id": "maldives",
@@ -458,7 +458,7 @@ export const COURSES=[
   {id:'iceland',color:0x517275,tag:'極光／冰川／黑沙海岸',temp:8,wind:[5,14],weather:['sun','wind','mist','rain','sunset','snow']},
   {id:'newyork',color:0x40698a,tag:'公園／摩天樓',temp:18,wind:[2,8],weather:['sun','sunset','night','cloud','rain']},
   {id:'detroit',color:0x96593c,tag:'河岸／汽車城',temp:15,wind:[3,10],weather:['sun','wind','sunset','cloud','night']},
-  {id:'giza',color:0xc4833d,tag:'沙漠／金字塔群',temp:32,wind:[2,9],weather:['sun','wind','sunset','cloud']},
+  {id:'giza',color:0xc4833d,tag:'月夜／神殿／砂岩峽谷',temp:32,wind:[2,9],weather:['night','sun','wind','sunset','cloud']},
   {id:'colosseum',color:0xb87443,tag:'競技場／台伯河',temp:24,wind:[2,7],weather:['sun','sunset','cloud','rain']},
   {id:'etoile',color:0x717c9f,tag:'門頂／蒙馬特',temp:16,wind:[3,9],weather:['sun','wind','sunset','night']},
   {id:'mutianyu',color:0x68764a,tag:'山脊／烽火臺',temp:11,wind:[4,12],weather:['sun','mist','wind','sunset','snow']},

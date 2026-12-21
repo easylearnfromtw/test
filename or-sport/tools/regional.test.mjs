@@ -108,6 +108,22 @@ for(const c of regions)test(c.name+' · real scale, routed holes, colliders and 
     if(c.desert){
       assert.equal(c.routeKm,Math.round(total/100)/10);
       assert.ok(data.ruins.length>200);
+      assert.equal(c.weather[0],'night');
+      assert.equal(c.weather[c.startWeather[13]],'night');
+      assert.equal(structures.filter(n=>n==='阿努比斯守像').length,4);
+      assert.equal(structures.filter(n=>n==='月下駝隊').length,3);
+      assert.ok(structures.includes('法老王座'));
+      assert.ok(structures.filter(n=>n==='赤砂岩峽谷').length>55);
+      for(const {mesh,x,y,z,sweep} of field.structures){
+        if(mesh.ornament){
+          assert.equal(mesh.ornament.length,mesh.position.length);
+          assert.ok(mesh.ornament.every(Number.isFinite));
+        }
+        if(mesh.name==='阿努比斯守像'||mesh.name==='金蓮柱'||mesh.name==='赤砂岩峽谷'){
+          const hit=sweep({x,y:y+220,z},{x,y:y-3,z},.115);
+          assert.ok(hit&&hit.t>0&&hit.t<1,mesh.name+' has a playable collision surface');
+        }
+      }
       assert.equal(field.lie(-1420,850),'sand');
       for(const [name,x,z,rise] of [['古夫金字塔',0,0,138.5],['卡夫拉金字塔',-334,358,136.4],
         ['孟卡拉金字塔',-572,743,63],['獅身人面像',340.6,437,20]]){

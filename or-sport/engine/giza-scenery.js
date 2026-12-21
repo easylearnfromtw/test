@@ -39,17 +39,24 @@ function datePalm(mobile){
 
 export function dateGroves(stage,c,field,trees,mobile,batches){
   const items=[],m=new T.Object3D();
-  function plant(x,z,k){
+  function plant(x,z,k,terrace=false){
     const q=field.laneAt(x,z);
     if((q&&q.d<q.l.h.width+4)||field.roadDistance(x,z)<2)return;
-    const y=field.ground(x,z);
+    const y=terrace?field.solidHeight(x,z):field.ground(x,z);
     if(field.solidHeight(x,z)>y||items.some(p=>Math.hypot(p.x-x,p.z-z)<4.3))return;
     items.push({x,y,z,k});
     trees.add(x,y,z,10.5*k,.26*k,2.37*k,.68);
   }
-  for(const [x,z,k] of [[274,278,1.12],[279,276,.79],[243,314,1.24],[248,318,.92]])plant(x,z,k);
+  // Leave the axis clear for the moon and keep the crowns outside the capitals.
+  const approach=c.holes[0];
+  for(const s of [-1,1]){
+    for(const [d,u,k] of [[35,37,1.89],[43,40,1.47],[51,44,1.23],[58,36,1.62],[74,37,1.95],[90,39,1.38]]){
+      plant(...approach.at(d,-s*u),k);
+    }
+    for(const [x,k] of [[308,1.24],[327,1.74],[337,1.16]])plant(x,843+s*10,k,true);
+  }
   for(const [i,h] of c.holes.entries()){
-    if(i>=3&&i<=9)continue;
+    if(i===0||i>=3&&i<=10)continue;
     for(const sign of [-1,1]){
       const side=sign*(h.width+10+hash(i*137,sign)*8);
       for(let j=0;j<4;j++)plant(...h.at(23+j*6+hash(i*23,j)*8,side+sin(i*5+j*2)*5),.7+.64*hash(i*41,j*217+sign));

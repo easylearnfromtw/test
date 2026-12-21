@@ -1,7 +1,8 @@
+import {gizaMoon} from './giza-finish.js?v=207';
 import {auroraShader} from './aurora.js?v=203';
 import {domeShader,setDome,dressField} from './field-light.js?v=206';
 import * as T from 'three';
-import {groundEdges} from './ground-edges.js?v=206';
+import {groundEdges} from './ground-edges.js?v=207';
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),mix=(a,b,t)=>a+(b-a)*t;
 export const SKY_PROFILES={
  sun:{top:0x458fce,horizon:0xd4e8e9,cloud:0xf4f5ef,cover:.22,elevation:56,azimuth:225,exposure:1.12,ambient:1.75,stars:0},
@@ -31,6 +32,9 @@ const frag=`
  #endif
  #ifdef FIELD_DOME
  ${domeShader}
+ #endif
+ #ifdef GIZA_MOON
+ uniform sampler2D lunarMap;
  #endif
  varying vec3 vWorld;
  uniform vec3 topColor,horizonColor,cloudColor,sunDir;
@@ -78,12 +82,16 @@ const frag=`
    col=nightSky+(northernLights(dir,width)+vec3(.72,.87,1.)*sparkle)*(1.-.72*cloud);
  }
  #endif
+ #ifdef GIZA_MOON
+ ${gizaMoon}
+ #endif
  gl_FragColor=vec4(col,1.);
  #include <tonemapping_fragment>
  #include <colorspace_fragment>
  }
 `;
 function makeSky(scene,wide,kit){const u={orMeridian:{value:0},orDome:{value:null},orPhoto:{value:0},topColor:{value:new T.Color(0x458fce)},horizonColor:{value:new T.Color(0xd4e8e9)},cloudColor:{value:new T.Color(0xf4f5ef)},sunDir:{value:new T.Vector3(-.4,.8,-.4)},time:{value:0},cover:{value:.3},stars:{value:0},cloudDrift:{value:new T.Vector2()}};const defines=kit?{FIELD_DOME:1}:wide?{WIDE_VIEW:1}:{};
+ if(kit?.textures.moon){u.lunarMap={value:kit.textures.moon};defines.GIZA_MOON=1}
  if(kit?.aurora){u.polar=kit.aurora;defines.POLAR_SKY=1}
  const mesh=new T.Mesh(new T.SphereGeometry(11000,32,20),new T.ShaderMaterial({uniforms:u,vertexShader:vert,fragmentShader:frag,defines,side:T.BackSide,depthWrite:false,depthTest:false,fog:false}));mesh.frustumCulled=false;mesh.renderOrder=-100;mesh.name='OR atmospheric sky';scene.add(mesh);return{mesh,u}}
 function setSunDirection(u,p,course){const az=(p.azimuth+(course.desert?76:course.mountain?75:course.id==='maldives'?15:course.id==='ginza'?-12:0))*Math.PI/180,e=p.elevation*Math.PI/180;u.sunDir.value.set(Math.sin(az)*Math.cos(e),Math.sin(e),Math.cos(az)*Math.cos(e));return u.sunDir.value}
@@ -158,12 +166,20 @@ export function createRealism({windAxis,scene,renderer,course,terrain,surface,su
       sun.position.copy(sun.target.position).addScaledVector(dir,92);
     }
     if(course.desert){
-      const dust=key==='sunset'?0xffb175:0xecd0a4;
+      const dust=key==='night'?0x975134:key==='sunset'?0xffad5c:0xecd0a4;
       scene.fog.color.setHex(dust);u.horizonColor.value.setHex(dust);
     }
     kit.light=dir;
     hemi.intensity*=.83;hemi.groundColor.setHex(0x736654);
-    if(course.desert){hemi.intensity*=.81;sun.intensity*=1.25}
+    if(course.desert){
+      hemi.intensity*=.81;sun.intensity*=1.25;
+      if(key==='night'){
+        hemi.color.setHex(0xf4b283);hemi.intensity=.74;hemi.groundColor.setHex(0x925541);
+        sun.color.setHex(0xffc384);sun.intensity=1.03;
+        dir.set(-.82,.51,.46).normalize();
+        sun.position.copy(sun.target.position).addScaledVector(dir,92);
+      }
+    }
     if(key==='aurora'){
       // Cool directional light keeps the flag, terrain contours and ball readable.
       sun.intensity=1.04;sun.color.setHex(0xb6d8ff);
