@@ -84,6 +84,28 @@ function drawStorefront(ctx,depth,n,labels,brick){
   ctx.restore();
 }
 
+// Timber screens and painted beams occupy one complete storey on the
+// smaller palace courtyards. Recesses also drive the parallax glass shader.
+function palacePanel(walls,depth,offset){
+  const h=walls.canvas.height;
+  walls.fillStyle='#9f3827';walls.fillRect(0,0,TILE,h);
+  depth.fillStyle='#000';depth.fillRect(offset,0,TILE,h);
+  for(let y=0;y<h;y+=LEVEL){
+    for(const [start,width,tone] of [[0,4,'#234942'],[4,1,'#d59f52'],[5,2,'#2b4a5e'],[28,4,'#c7b999']]){
+      walls.fillStyle=tone;walls.fillRect(0,y+start,TILE,width);
+    }
+    for(let x=0;x<TILE;x+=64){
+      walls.fillStyle='#60201e';walls.fillRect(x+5,y+7,54,21);
+      walls.fillStyle='#c0974e';walls.fillRect(x+8,y+8,48,10);
+      walls.fillStyle='#362a29';walls.fillRect(x+9,y+9,46,8);
+      depth.fillStyle='#aaa';depth.fillRect(offset+x+9,y+9,46,8);
+      walls.fillStyle='#b65d38';
+      for(let k=12;k<56;k+=4)walls.fillRect(x+k,y+9,1,8);
+      for(let k=0;k<4;k++)walls.fillRect(x+9+12*k,y+19,10,7);
+      walls.fillStyle='#ffdb85';walls.fillRect(x+29,y+1,6,1.5);
+    }
+  }
+}
 export function paintCityFacades(course){
   const walls=context(TILE*8,LEVEL*32),shops=context(TILE*8,TILE);
   const recess=glazingDepth(TILE*8,LEVEL*32,true),shopRecess=glazingDepth(TILE*8,TILE);
@@ -186,6 +208,7 @@ export function paintCityFacades(course){
       const x=hash(n*921,style*379+3)*TILE,y=hash(n*493+3,style*891+153)*1024;
       walls.fillStyle=n%2?'#1c252219':'#fff7d229';walls.fillRect(x,y,1.1,1.0);
     }
+    if(course.id==='forbidden'&&style===7)palacePanel(walls,recess.ctx,offset);
     walls.restore();
     drawStorefront(shops,shopRecess.ctx,style,signs[course.id],preset.brick);
   }

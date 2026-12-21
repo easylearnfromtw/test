@@ -152,7 +152,7 @@ function streetBoards(course,labels){
   return {map,dirty:()=>{dirty=true},finish(){if(dirty)draw()}};
 }
 
-export function addCityFurniture(stage,course,field,trees){
+export function addCityFurniture(stage,course,field,trees,props){
   const shanghai=course.id==='shanghai',chunks=new Map(),labels=[],used=new Set(),cluster=200;
   const strokeTint=lampColor[course.id],postTone=shanghai?0x4b544f:0x565851;
   const xyz=new T.Object3D(),boards=streetBoards(course,labels);
@@ -191,7 +191,14 @@ export function addCityFurniture(stage,course,field,trees){
   }
   function furniture(x,z,angle,type,seed){
     const y=field.ground(x,z),ux=sin(angle),uz=cos(angle),set=cell(x,z),side=seed>.5?1:-1;
-    if(type===0){
+    if(type===0&&props?.add('lantern',x,y,z,angle,1.23,1.23,1.23)){
+      trees.add(x,y,z,4.76,.096,.35,.82);
+    }else if(type===1&&props?.add('bench',x,y,z,angle+Math.PI/2,1.42,1.08,1.13)){
+      field.addStreetSolid(x,y,z,.56,1.65,.64,angle);
+      field.addStreetSolid(x+uz*.20,y+.61,z-ux*.20,.16,1.65,.36,angle);
+    }else if(type===2&&props?.add('hydrant',x,y,z,angle,1.13)){
+      field.addStreetSolid(x,y,z,.33,.34,.90,angle);
+    }else if(type===0){
       const h=shanghai?5.5:7.2;
       pole(x,y,z,h,.095,strokeTint);
       part(set.box,x+uz*side*.6,y+h-.1,z-ux*side*.6,1.47,.15,.15,strokeTint,angle);

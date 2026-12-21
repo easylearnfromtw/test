@@ -62,3 +62,7 @@ Existing Quaternius athlete reused from ../ball/assets/athlete-quaternius.glb; o
 上海、京都大阪、南京的圖資來源與比例列在 [區域地圖資料](assets/regions/README.md)。東京新增本鄉到淺草的道路及建築同樣採用國土地理院 Vector。景觀地標為遊戲建模。
 
 [動物模型清單](assets/wildlife-cc0/README.md)列出飛燕、鹿、綿羊和雞的原始作者、來源及 CC0 授權。推桿訓練場的建築與遊戲路線由程式建模。
+
+## Golf V2.0.2 長線球場景觀
+
+[場景素材清單](assets/field/README.md)列出 Poly Haven 的六個模型、兩種樹木、九組地表與建築材質、四組天空的原始作者、來源、CC0 授權與加工方式。街道和建築輪廓的資料來源見[區域圖資與授權](assets/regions/README.md)。

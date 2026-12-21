@@ -10,6 +10,8 @@ export function groundEdges(course,terrain){
   terrain.userData.setPin=(h)=>{
     cup.set(...h.cup);
     target.set(...h.tee,...h.cup);
+    // A rooftop tee has no grass circle on the street underneath it.
+    if(course.highTee&&h===course.holes[0])target.x=1e6;
     if(street){
       uniforms.orWidth.value=h.width;
       uniforms.orBridge.value=Number(h.bridge);

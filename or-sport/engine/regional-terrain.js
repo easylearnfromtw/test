@@ -1,11 +1,12 @@
-import {heritageStructures} from './heritage-landmarks.js?v=201';
+import {districtRoofs} from './district-roofs.js?v=202';
+import {heritageStructures} from './heritage-landmarks.js?v=202';
 import {atlanticStructures} from './atlantic-landmarks.js?v=201';
 import {cityLot,hasCityDetail,neighbourhood,overlapsCorridor,streetCourse} from './city-districts.js?v=201';
 import {coastSampler,riverSampler} from './hydrography.js?v=191';
 import {bridgeRise,makeBridge} from './bridge.js?v=191';
 import {makeBuddha} from './buddha.js?v=191';
 import {sculptCollider} from './sculpt-collision.js?v=191';
-import {addLandmarks} from './regional-landmarks.js?v=201';
+import {addLandmarks} from './regional-landmarks.js?v=202';
 import {noise, smooth} from './mountain-terrain.js?v=167';
 import {marbleBelt,marbleExposure,marbleRelief} from './taroko-marble.js?v=195';
 import {roofParapets,withRoofEdges} from './building-edges.js?v=197';
@@ -43,10 +44,31 @@ export function makeRegionalTerrain(course,data) {
   const streetSolids=cityDetail?spatialGrid(48):null;
   const parks=spatialGrid(150),roadIndex=spatialGrid(128), playing=spatialGrid(250), water=spatialGrid(150), blocks=spatialGrid(48);
 
+  // Detroit's height grid stores a binary river mask at 32 m spacing.
+  // Filter the mask, without smoothing buildings, roads or the inland relief.
+  const riverBank=id==='detroit'?new Float32Array(heights.length):null;
+  if(riverBank){
+    const kernel=[1,4,6,4,1];
+    for(let j=0;j<=nz;j++)for(let i=0;i<=nx;i++){
+      let dry=0;
+      for(let a=-2;a<=2;a++)for(let b=-2;b<=2;b++){
+        if(heights[clamp(j+b,0,nz)*(nx+1)+clamp(i+a,0,nx)]>0)dry+=kernel[a+2]*kernel[b+2];
+      }
+      riverBank[j*(nx+1)+i]=dry/256;
+    }
+  }
   function elevation(x,z){
     const sx=clamp((x-left)/width,0,1)*nx, sz=clamp((z-top)/depth,0,1)*nz;
     const i=min(nx-1,floor(sx)),j=min(nz-1,floor(sz)),k=j*(nx+1)+i;
     const raw=mix(mix(heights[k],heights[k+1],sx-i),mix(heights[k+nx+1],heights[k+nx+2],sx-i),sz-j)*.25;
+    if(riverBank){
+      const v=riverBank;
+      const bank=mix(mix(v[k],v[k+1],sx-i),mix(v[k+nx+1],v[k+nx+2],sx-i),sz-j);
+      if(bank<.81){
+        const quay=clamp((bank-.5)*9,-1.75,2);
+        return mix(quay,raw,smooth(.68,.81,bank));
+      }
+    }
     // Correct the 45 m raster near seawalls. Urban DEMs include roof returns
     // where the promenade is only a few metres above high tide.
     if(id==='hongkong'){
@@ -172,6 +194,7 @@ export function makeRegionalTerrain(course,data) {
     const wet=raw<=.2||(course.heritageCity||id==='shanghai'||raw<6)&&water.near(x,z).some(q=>inside(q.p,x,z));
     const grain=noise(x/37,z/41)*.9+noise(x/11,z/10)*.28;
     let y=wet?-1.2:raw+grain*(mountain?2.45:.7);
+    if(riverBank&&raw<1.9&&raw> -1.75)y=raw+grain*.12;
     const q=laneAt(x,z);
     const marble=mountain&&!wet?marbleBelt(x,z,y):0;
     if(iceland&&!wet){
@@ -243,6 +266,16 @@ export function makeRegionalTerrain(course,data) {
       if(d<900)n=max(n,16);
       if(d<395)n=max(n,course.rampart?96:48);
       if(min(hypot(cx-l.h.tee[0],cz-l.h.tee[1]),hypot(cx-l.h.cup[0],cz-l.h.cup[1]))<370)n=96;
+    }
+    if(riverBank&&n<48){
+      // Keep the river's diagonal embankment smooth beyond the detailed lane.
+      let wet=false,dry=false;
+      for(let a=0;a<=4;a++)for(let b=0;b<=4;b++){
+        const y=elevation(x0+a*spanX/4,z0+b*spanZ/4);
+        if(y<1.7)wet=true;
+        if(y> -1.6)dry=true;
+      }
+      if(wet&&dry)n=48;
     }
     // Every shared edge is sampled at the coarser tile's spacing.
     if(n===16)n=24;
@@ -327,7 +360,9 @@ export function makeRegionalTerrain(course,data) {
     }
     blocks.add(lot);
   }
-  const reserves=holes.length?addLandmarks(course,ground,blocks,rectangle):[];
+  const roofs=course.heritageCity?districtRoofs(course):null;
+  const structures=[];
+  const reserves=holes.length?addLandmarks(course,ground,blocks,rectangle,structures):[];
   for(const [index,item] of data.blocks.entries()){
     const p=course.tokyo?item:item.slice(1),height=course.tokyo?0:item[0];
     const b=polygonBounds(p),x=(b.x0+b.x1)*.5,z=(b.z0+b.z1)*.5,q=laneAt(x,z);
@@ -346,6 +381,15 @@ export function makeRegionalTerrain(course,data) {
     const rural=course.rampart||iceland||id==='hongkong'&&x<-12000||mountain||id==='penghu';
     const floors=iceland?1+.72*k:rural?2+2*k:city?clamp(4+radius*(.2+k*.5),3,44):id==='hongkong'?3+min(42,k*radius*.9):2+min(9,radius*k*.27);
     const local=cityDetail?cityLot(course,x,z,radius,height,data.city?.buildings[index],k):null;
+    const palace=id==='forbidden'&&abs(x-holes[0].tee[0])<360&&abs(z-holes[0].tee[1])<465;
+    if(palace){
+      local.height=4.3+2.4*k;
+      local.style=7;
+      local.wallColor=0xf5e8dd;
+      local.roofColor=k>.38?0xb87630:0x5e5a53;
+      local.levelScale=(hi+local.height-lo+1)/3.20;
+      local.storefront=false;
+    }
     const top=hi+(local?.height??(height>3?height:floors*3.25));
     const roofColor=[0xf5f5ec,0xafd2d1,0xbfc1b7,0xa9b2b8,0xe1c1a1][floor(hash(round(z*31),round(x*37))*5)];
     if(iceland&&p.length===8&&radius>3&&radius<23){
@@ -364,7 +408,8 @@ export function makeRegionalTerrain(course,data) {
       }
       continue;
     }
-    addBuilding({...b,p,base:lo-1,top,style:floor(k*8),roofColor,...local},data.city?.buildings[index]?.[4]);
+    const pitched=roofs&&radius<62&&top-hi<38&&roofs.add(p,top,k,palace);
+    addBuilding({...b,p,base:lo-1,top,style:floor(k*8),roofColor,hip:pitched,...local},pitched||data.city?.buildings[index]?.[4]);
     if((city||id==='hongkong')&&radius>11&&q&&k>.29&&top>hi+12){
       // Setback rooftop equipment has its own contact surface.
       const vent=rectangle(x,z,6,4);
@@ -447,9 +492,9 @@ export function makeRegionalTerrain(course,data) {
       }
     }
   }
-  const structures=[];
   atlanticStructures(course,ground,structures);
   heritageStructures(course,ground,structures,laneAt);
+  roofs?.finish(structures);
   for(const h of holes)if(h.bridge){
     const mesh=makeBridge(h);
     structures.push(sculptCollider(mesh,h.tee[0],0,h.tee[1],12));

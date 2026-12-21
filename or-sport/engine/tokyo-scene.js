@@ -1,6 +1,11 @@
+import {districtShadows} from './district-shadows.js?v=202';
+import {skyline} from './field-skyline.js?v=202';
+import {addCoast} from './field-kit.js?v=202';
+import {treeCrown,fieldProps} from './field-planting.js?v=202';
+import {architectureFinish,structureFinish} from './field-surfaces.js?v=202';
 import {hasCityDetail} from './city-districts.js?v=201';
-import {cityCrossings,paintCityRoads,addCityFurniture} from './city-roads.js?v=201';
-import {paintCityFacades} from './city-facades.js?v=201';
+import {cityCrossings,paintCityRoads,addCityFurniture} from './city-roads.js?v=202';
+import {paintCityFacades} from './city-facades.js?v=202';
 import {glazingDepth,insetGlazing} from './recessed-glazing.js?v=197';
 import {bakeRoadAtlas} from './road-atlas.js?v=201';
 import {canopyGeometry} from './roadside-trees.js?v=191';
@@ -188,6 +193,14 @@ function facadeAtlas(course){
 function buildings(lots,materials){
   const pos=[],uv=[],colors=[],faces=materials.map(()=>[]),ink=new T.Color();
   function point(x,y,z,u,v){pos.push(x,y,z);uv.push(u,v);colors.push(ink.r,ink.g,ink.b)}
+  for(const {hip} of lots)if(hip){
+    const start=pos.length/3;
+    pos.push(...hip.vertices);colors.push(...hip.colors);
+    for(let i=0;i<hip.vertices.length/3;i+=4){
+      const k=start+i;
+      uv.push(0,0,1,0,1,1,0,1);faces[3].push(k,k+1,k+2,k,k+2,k+3);
+    }
+  }
   const architecture=lots.flatMap(lot=>lot.parapets?.length?[lot,...lot.parapets]:[lot]);
   for(const {p,top,base,style=0,color,landmark,rounded,sign,roofColor,wallColor,storefront,levelScale=1} of architecture){
     if(rounded)continue;
@@ -274,7 +287,9 @@ function buildings(lots,materials){
 
 // Instanced street furniture and trees. Register the exact trunk and lamp
 // positions once so changing the camera never changes what a shot can hit.
-function avenues(stage,c,field,trees){
+function avenues(stage,c,field,trees,kit,props,mobile){
+  const broad=kit?.textures.broadleaf?treeCrown(kit.textures.broadleaf,false):null;
+  const fir=kit?.textures.fir?treeCrown(kit.textures.fir,true):null;
   const chunks=new Map(),nearby=[];
   const up=new T.Vector3(0,1,0),mat=new T.Matrix4(),q=new T.Quaternion();
   const add=(batch,x,y,z,w,h,d,color,angle=0)=>{
@@ -303,6 +318,20 @@ function avenues(stage,c,field,trees){
       c.tokyo&&id<10?[0xc39932,0xe8b546,0xa96420]:[0x3d673b,0x4d8438,0x688936];
     // Cluster conifers on the valley slopes, leaving the exposed ridge bare.
     const ornamental=urbanPark||c.id==='kyoto'||c.id==='nanjing'&&id>=3;
+    if(urbanPark&&c.usCity&&!h.bridge&&props){
+      for(let d=16;d<h.length-14;d+=24)for(const sign of [-1,1]){
+        const [x,z]=h.at(d,sign*(h.width+4.2));
+        const [a,b]=h.at(d-1),[u,v]=h.at(d+1);
+        const angle=Math.atan2(u-a,v-b),base=field.ground(x,z);
+        if(!['rough','deepRough'].includes(field.lie(x,z))||field.roadDistance(x,z)<1.3)continue;
+        if(field.laneAt(x,z)?.d<h.width+2.4)continue;
+        if(sign>0&&d%48===16&&props.add('bench',x,base,z,angle+Math.PI/2,1.45,1.08,1.12)){
+          field.addStreetSolid(x,base,z,.56,1.68,.95,angle);
+        }else if(props.add('lantern',x,base,z,angle,1.05)){
+          trees.add(x,base,z,4.06,.09,.31,.79);
+        }
+      }
+    }
     if(ornamental&&!h.bridge){
       // Colourful copses behind the roadside trees. Keep their trunks out
       // of the playing corridor and use the same collision index as scenery.
@@ -317,13 +346,13 @@ function avenues(stage,c,field,trees){
         const base=field.ground(x,z),s=urbanPark?1.12+.98*hash(round(x),round(z)):.88+k*.73;
         if(!['rough','deepRough','jungle'].includes(field.lie(x,z)))continue;
         trees.add(x,base,z,8*s,.20*s,.18,1);
-        add(posts,x,base+1.8*s,z,.36*s,3.6*s,.37*s,0x5d443a);
+        if(!broad)add(posts,x,base+1.8*s,z,.36*s,3.6*s,.37*s,0x5d443a);
         const mat=add(leaves,x,base,z,s,s,s,palette[floor(k*3)],k*7);
         if(mat)nearby.push({x,z,item:mat});
       }
     }
     if(!ornamental&&!city&&!h.bridge&&c.id!=='penghu'){
-      const pitch=c.rampart?30:c.id==='taroko'?23:17;
+      const pitch=c.rampart?(fir?13:30):c.id==='taroko'?23:17;
       for(let t=0;t<h.length;t+=pitch)for(let d=-380;d<380;d+=pitch){
         const seed=hash(round(t*463),round(d*725));
         const [u,v]=h.at(t,d),x=u+seed*pitch,z=v+pitch*hash(round(d*601),round(t*791));
@@ -352,6 +381,9 @@ function avenues(stage,c,field,trees){
       if(h.bridge||field.openPlaza(x,z)||['roof','water','street','green','tee','sand','fairway'].includes(kind)||base>3100)continue;
       if(c.id==='taroko'&&kind==='rock')continue;
       if(city&&j%3===0){
+        if(props?.add('lantern',x,base,z,angle,1.16)){
+          trees.add(x,base,z,4.48,.098,.31,.83);continue;
+        }
         trees.add(x,base,z,8,.105,.12,1);
         add(posts,x,base+4,z,.18,8,.18,0x39434b);
         add(posts,x-uz*side*.88,base+7.95,z+ux*side*.88,2,.13,.16,0x384554,angle);
@@ -361,10 +393,11 @@ function avenues(stage,c,field,trees){
       }
       const scale=(.67+seed*.67)*(c.id==='penghu'?.65:1);
       trees.add(x,base,z,7.8*scale,.21*scale,2.52*scale,.38);
-      add(posts,x,base+2*scale,z,.43,4*scale,.43,0x624437);
+      if(!broad)add(posts,x,base+2*scale,z,.43,4*scale,.43,0x624437);
       const tone=palette[(j+(side<0?1:2))%3];
       add(leaves,x,base,z,scale,scale,scale,tone,seed*6);
       nearby.push({x,z,item:leaves.at(-1)});
+      if(broad)continue;
       for(let k=0;k<3;k++){
         const turn=seed*6+k*2.09;
         const direction=new T.Vector3(.75*Math.sin(turn),1.56,.75*Math.cos(turn));
@@ -381,8 +414,9 @@ function avenues(stage,c,field,trees){
   const groups=[];
   for(const chunk of chunks.values())chunk.forEach((items,k)=>{
     if(!items.length)return;
-    const batch=new T.InstancedMesh(shapes[k],k===4||k===0?pine:k===3?bright:dark,items.length);
-    items.forEach(([m,t],i)=>{batch.setMatrixAt(i,m);batch.setColorAt(i,t)});
+    const crown=k===4?fir:k===0?broad:null;
+    const batch=new T.InstancedMesh(crown?.geometry||shapes[k],crown?.material||(k===4||k===0?pine:k===3?bright:dark),items.length);
+    items.forEach(([m,t],i)=>{batch.setMatrixAt(i,m);batch.setColorAt(i,crown?new T.Color(.60+t.r*1.12,.60+t.g*.93,.48+t.b):t)});
     batch.castShadow=k!==3&&k!==4;batch.receiveShadow=k!==3;batch.computeBoundingSphere();
     stage.add(batch);groups.push(batch);
   });
@@ -392,7 +426,7 @@ function avenues(stage,c,field,trees){
   detail.castShadow=true;detail.receiveShadow=true;detail.count=0;stage.add(detail);
   let oldX=Infinity,oldZ=Infinity;
   groups.focus=(u,v)=>{
-    if(hypot(u-oldX,v-oldZ)<81)return;
+    if(broad||hypot(u-oldX,v-oldZ)<81)return;
     oldX=u;oldZ=v;
     let count=0;
     for(const {x,z,item} of nearby){
@@ -404,23 +438,28 @@ function avenues(stage,c,field,trees){
     if(count)detail.instanceColor.needsUpdate=true;
     detail.computeBoundingSphere();
   };
+  if(broad)kit.shade=districtShadows(field,kit,nearby,mobile);
   groups.detail=detail;
   return groups;
 }
 export function createTokyo(stage,c,field,terrain,mobile,trees){
   const detailed=hasCityDetail(c);
   if(detailed)field.cityCrossings=cityCrossings(field);
-  const streetFurniture=detailed?addCityFurniture(stage,c,field,trees):null;
-  const furniture=avenues(stage,c,field,trees);
+  const kit=terrain.userData.fieldKit;
+  const props=fieldProps(stage,c,field,kit,mobile,trees);
+  const streetFurniture=detailed?addCityFurniture(stage,c,field,trees,props):null;
+  const furniture=avenues(stage,c,field,trees,kit,props,mobile);
   for(const {mesh,x,y,z} of field.structures){
+    if(mesh.batched)continue;
     const g=new T.BufferGeometry();
     g.setIndex(new T.BufferAttribute(mesh.index,1));
     for(const key of ['position','color'])g.setAttribute(key,new T.BufferAttribute(mesh[key],3));
     g.computeVertexNormals();
-    const statue=new T.Mesh(g,new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:.68}));
+    const statue=new T.Mesh(g,structureFinish(mesh.name,kit,c));
     statue.name=mesh.name||'昂坪 · 天壇大佛';statue.position.set(x,y,z);
     statue.castShadow=statue.receiveShadow=true;stage.add(statue);
   }
+  if(kit?.models.cliff)addCoast(stage,field,kit);
   const ground=[terrain,...terrain.userData.detailMeshes];
   for(const mesh of ground)mesh.geometry.computeBoundingSphere();
   const {tex,sign,plaque,roof,emission,shops,depth,shopDepth}=facadeAtlas(c),side=T.DoubleSide;
@@ -434,11 +473,19 @@ export function createTokyo(stage,c,field,terrain,mobile,trees){
   ];
   insetGlazing(materials[0],depth);
   if(shops)materials.push(insetGlazing(new T.MeshStandardMaterial({side,map:shops,vertexColors:true,roughness:.73}),shopDepth,8,.37));
+  if(kit){
+    architectureFinish(materials[3],kit,'landmark',c);
+    architectureFinish(materials[0],kit,'facade',c);
+    if(shops)architectureFinish(materials[6],kit,'shops',c);
+  }
   const pavement=bakeRoadAtlas(c,field,mobile,(ctx,bounds)=>drawTokyo(ctx,c,field,...bounds));
   // A separate high-resolution patch resolves 15 cm road paint around the
   // player. Its origin moves in whole cells to avoid texture shimmer.
-  const closeSize=mobile?1024:1536,closeCtx=canvas(closeSize,closeSize);
-  const detail=new T.CanvasTexture(closeCtx.canvas),near=new T.Vector4(1e6,1e6,192,192);
+  const wideRoads=!!kit&&c.heritageCity;
+  const extent=wideRoads?320:192,half=extent/2;
+  const closeSize=wideRoads?(mobile?1536:2048):(mobile?1024:1536);
+  const closeCtx=canvas(closeSize,closeSize);
+  const detail=new T.CanvasTexture(closeCtx.canvas),near=new T.Vector4(1e6,1e6,extent,extent);
   detail.colorSpace=T.SRGBColorSpace;detail.anisotropy=8;
   terrain.userData.street={...pavement,near,detail};
 
@@ -501,6 +548,7 @@ export function createTokyo(stage,c,field,terrain,mobile,trees){
     const {maps,u}=adMat.userData.wipe;u.oldAd.value=maps[k===0?0:1-k%2];u.newAd.value=maps[k%2];u.adWipe.value=wipe;
   }
 
+  const distanceView=skyline(stage,c,field);
   const batches=new Map();
   let key='',lastU=Infinity,lastV=Infinity,spanCurrent=0;
   function remove(id){
@@ -509,11 +557,13 @@ export function createTokyo(stage,c,field,terrain,mobile,trees){
   }
   function focus(h,x,z,survey,weather){
     updateCornerAd(h);
+    kit?.shade?.focus(x,z,weather);
+    props?.focus(x,z);
     furniture.focus(x,z);
-    if(!survey&&(Math.abs(x-near.x-96)>48||Math.abs(z-near.y-96)>48)){
-      const a=round(x/64)*64-96,b=round(z/64)*64-96,k=closeSize/192;
-      near.set(a,b,192,192);closeCtx.setTransform(k,0,0,k,-a*k,-b*k);
-      drawTokyo(closeCtx,c,field,a,b,a+192,b+192,false,true);detail.needsUpdate=true;
+    if(!survey&&(Math.abs(x-near.x-half)>48||Math.abs(z-near.y-half)>48)){
+      const a=round(x/64)*64-half,b=round(z/64)*64-half,k=closeSize/extent;
+      near.set(a,b,extent,extent);closeCtx.setTransform(k,0,0,k,-a*k,-b*k);
+      drawTokyo(closeCtx,c,field,a,b,a+extent,b+extent,false,true);detail.needsUpdate=true;
     }
     materials[0].emissiveIntensity=weather==='night'?.85:weather==='sunset'?.20:detailed?0:.1;
     // Keep scenery batches stable as a ball rolls across a cell boundary.
@@ -556,8 +606,11 @@ export function createTokyo(stage,c,field,terrain,mobile,trees){
       if(batches.has(id))continue;
       const b=buildings(lots,materials);stage.add(b);batches.set(id,b);
     }
+    distanceView?.focus(u,v,batches);
   }
   return {focus,dispose(){
+    distanceView?.dispose();
+    props?.dispose();kit?.shade?.dispose();kit?.dispose();
     streetFurniture?.dispose();
     for(const mesh of furniture)mesh.dispose();
     furniture.detail.dispose();

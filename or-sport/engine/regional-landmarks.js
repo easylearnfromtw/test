@@ -1,4 +1,4 @@
-import {heritageSites} from './heritage-landmarks.js?v=201';
+import {heritageSites} from './heritage-landmarks.js?v=202';
 import {atlanticSites} from './atlantic-landmarks.js?v=201';
 // Grounded prisms share their footprint with the wall and roof tests.
 // Rounded details use horizontal collision slices and a smooth outer skin.
@@ -12,7 +12,7 @@ function ring(x,z,w,d,n=32){
   for(let i=0;i<n;i++)p.push(x+w*cos(2*PI*i/n),z+d*sin(2*PI*i/n));
   return p;
 }
-export function addLandmarks(course,ground,blocks,rect){
+export function addLandmarks(course,ground,blocks,rect,structures){
   const {id,holes}=course,reserves=[],first=holes[0].tee,last=holes.at(-1).cup;
   const ivory=0xede6d4,brick=0xb34834,slate=0x394552,gold=0xf4b952;
   function site(name,[x,z],radius){
@@ -80,7 +80,7 @@ export function addLandmarks(course,ground,blocks,rect){
     }
     // Match the other site helpers: polygon vertices are local metres.
     const polygon=(points,...args)=>add(points.map((u,i)=>u+(i%2?z:x)),...args);
-    return {polygon,box,rotated,drum,oval,roof,plaque,rail,insetWindow};
+    return {x,y,z,structures,polygon,box,rotated,drum,oval,roof,plaque,rail,insetWindow};
   }
   function tower(name,p,w,d,h,style){
     const {box}=site(name,p,hypot(w,d)*.56);

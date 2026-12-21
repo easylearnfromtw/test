@@ -108,6 +108,25 @@ function triumph(s){
     }
     s.box(x,b*1.9,15.22,3.8,18.31,13.74,stone);
   }
+  // Projecting limestone voussoirs frame both openings. Recessed stone
+  // coffers follow the barrel vault down the passage.
+  s.structures.push(solid('凱旋門拱券',s.x,s.y,s.z,({join,beam})=>{
+    const polar=(a,r,z)=>[r*cos(a),22.9+r*sin(a),z];
+    for(let i=0;i<29;i++){
+      const a=(i+.03)*PI/29,b=(i+.97)*PI/29;
+      for(const side of [-1,1]){
+        const arch=t=>[polar(t,6.34,11.41*side),polar(t,7.37,11.41*side),
+          polar(t,7.37,11.97*side),polar(t,6.34,11.97*side)];
+        join(arch(a),arch(b),i===14?0xe6c598:i%2===0?ivory:0xe5d3b5);
+      }
+      if(i%2===0)beam(polar(a,6.37,-11.52),polar(a,6.37,11.52),.18,.15,shade);
+      for(let k=-4;k<=4;k++)beam(polar(a,6.37,k*2.42),polar(b,6.37,k*2.42),.16,.15,shade);
+    }
+  },6));
+  for(const side of [-1,1])for(const k of [-1,1]){
+    s.box(side*6.93,k*11.6,1.12,.57,.2,22.85,ivory);
+    s.box(side*7.2,k*11.6,2.1,.85,22.26,.64,stone);
+  }
   s.box(0,0,43.42,23.06,29.89,18.6,stone);
   for(const y of [31.6,35.2,40.8,47.5])s.box(0,0,44.96,24.12,y,.81,ivory);
   for(let i=-10;i<=10;i++)for(const side of [-1,1]){
@@ -189,19 +208,41 @@ function eiffel({beam,loft,ring}){
 
 function louvre(site){
   const palace=site('羅浮宮拿破崙庭院',48.86061,2.33764,165);
-  // Mansard roofs above the gallery windows on each wing.
+  // Continuous slate mansards, dormers and projecting limestone cornices.
+  const wings=[];
   for(const [x,z,n] of [[0,94,7],[0,-94,5],[103,0,3]]){
     for(let i=-n;i<=n;i++){
       const pavilion=i%3===0,w=pavilion?25:22,h=pavilion?26:19;
       const u=x+i*22;
       palace.box(u,z,w,26,-7,h+7,null,limestone);
-      for(let j=0;j<6;j++)palace.box(u,z,w+1-j*.9,28-2.7*j,h+j*1.13,1.15,slate);
+      wings.push({u,z,w,h,pavilion});
       for(const k of [-1,1]){
         palace.box(u,z+k*13.33,w,.93,h-.31,.6,stone);
         for(let a=-2;a<=2;a++)palace.box(u+a*4.6,z+k*13.18,.53,.79,-3,h+3,ivory);
       }
     }
   }
+  palace.structures.push(solid('羅浮宮閣樓',palace.x,palace.y,palace.z,({loft,beam})=>{
+    for(const {u,z,w,h,pavilion} of wings){
+      const layer=(a,b,y)=>[[u-a,h+y,z-b],[u+a,h+y,z-b],[u+a,h+y,z+b],[u-a,h+y,z+b]];
+      loft([layer(w/2+.43,13.87,0),layer(w/2-1.28,11.9,4.75),layer(w/2-2.9,7.1,6.72)],[slate,0x414e61,0x48556b]);
+      for(const sign of [-1,1]){
+        const v=z+sign*13.26;
+        for(let j=-2;j<=2;j++){
+          const x=u+j*4.11,y=h+.41;
+          beam([x,y,v],[x,y+1.98,v],1.39,.85,0x2f3f52);
+          for(const a of [-1,1]){
+            beam([x+a*.79,y,v],[x+a*.79,y+2.17,v],.23,1.1,stone);
+            beam([x+a*1.06,y+2.13,v],[x,y+2.94,v],.34,1.1,ivory);
+          }
+        }
+        if(pavilion)for(const a of [-1,1]){
+          const x=u+a*7.8;
+          beam([x,h+5,z+sign*7],[x,h+8.42,z+sign*7],1.36,1.5,stone);
+        }
+      }
+    }
+  },11));
   const basilica=site('巴黎聖母院',48.85296,2.34978,68);
   basilica.box(0,0,114,44,-7,36,null,limestone);
   for(const sign of [-1,1]){
@@ -241,16 +282,49 @@ function hall(s,w,d,h){
     }
     s.box(0,d*.5*side,w+1,1.4,h-1,.44,0x334f63);
   }
-  for(const [y,width,depth] of [[h,w+7,d+8],[h+6,w,d]]){
-    for(let k=0;k<11;k++){
-      const span=width*(1-k*.035);
-      s.box(0,0,span,depth*(1-k*.086),y+k*.49,.51,k%2?tile:gold);
-      if(k<5)for(const u of [-1,1])for(const v of [-1,1]){
-        s.box(u*(width/2+k*.52),v*(depth/2-.4),2.83-k*.38,2.4,y+k*.47,.54,tile);
+  // A painted clerestory between the two tiers, and three marble stairs.
+  s.box(0,0,w*.84,d*.57,h+1,5.3,0x932821);
+  for(const side of [-1,1])for(let i=-1;i<=1;i++)for(let j=0;j<10;j++){
+    s.box(w*.29*i,side*(d/2+6.9-j*.59),w*.115,.61,-4,4.32+j*.32,j%2?ivory:stone);
+  }
+  s.structures.push(solid('琉璃重簷',s.x,s.y,s.z,({quad,beam})=>{
+    for(const [y,width,depth] of [[h,w+7,d+8],[h+6,w,d]]){
+      // Curved hip roof. Each of the four hips meets its neighbour at
+      // precisely the same upturned corner, including the underside.
+      const n=16,levels=8,ridge=width*.33;
+      function section(t){
+        const x=width*.5*(1-t)+ridge*t,z=depth*.5*(1-t)+.26*t;
+        const corners=[[-x,-z],[x,-z],[x,z],[-x,z]];
+        const loop=[];
+        for(let k=0;k<4;k++){
+          const [u,v]=corners[k],[a,b]=corners[(k+1)%4];
+          for(let j=0;j<n;j++){
+            const f=j/n,wing=Math.pow(abs(2*f-1),5)*Math.pow(1-t,3);
+            const rise=5.6*(.36*t+.64*t*t)+wing*1.7;
+            loop.push([(u+(a-u)*f)*(1+.055*wing),y+rise,(v+(b-v)*f)*(1+.107*wing)]);
+          }
+        }
+        return loop;
+      }
+      const under=([x,y,z])=>[x,y-.42,z];
+      let prev=section(0);
+      for(let k=1;k<=levels;k++){
+        const row=section(k/levels);
+        for(let i=0;i<row.length;i++){
+          const j=(i+1)%row.length;
+          quad(prev[i],row[i],row[j],prev[j],tile);
+          quad(under(prev[j]),under(row[j]),under(row[i]),under(prev[i]),0x763a22);
+          if(k===1)quad(prev[i],prev[j],under(prev[j]),under(prev[i]),gold);
+          if(i%n===0)beam(prev[i],row[i],.56,.61,0xf4b843);
+        }
+        prev=row;
+      }
+      beam([-ridge,y+5.64,0],[ridge,y+5.64,0],1.03,.78,0xf0ac34);
+      for(const sign of [-1,1]){
+        beam([ridge*sign,y+5.64,0],[(ridge+.79)*sign,y+6.88,0],1.04,.86,0xda8e2b);
       }
     }
-    s.box(0,0,width*.72,1.54,y+5.38,.82,tile);
-  }
+  },8));
 }
 
 function beijing(site){
