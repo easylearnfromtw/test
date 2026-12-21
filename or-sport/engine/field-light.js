@@ -43,7 +43,7 @@ export function dressField(shader,kit,rampart){
     #include <color_fragment>
     float onTurf=clamp(max(turf,orWindMask)*(1.-lip),0.,1.);
     float onStreet=clamp(max(pavement,orWeights.z)*(1.-turf)*(1.-lip),0.,1.);
-    float onStone=${nature?'0.':'(1.-turf)*(1.-onStreet)*(1.-lip)*smoothstep(.3,1.4,orElevation)*smoothstep(.136,.225,groundColor.r)'};
+    float onStone=${nature||kit.plan.desert?'0.':'(1.-turf)*(1.-onStreet)*(1.-lip)*smoothstep(.3,1.4,orElevation)*smoothstep(.136,.225,groundColor.r)'};
     onTurf*=1.-onStone;
     ${kit.shade?`
       vec2 around=(gpw-neighbourCentre)/768.;

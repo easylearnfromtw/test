@@ -9,7 +9,7 @@ import {districtRoofs} from '../engine/district-roofs.js';
 const root=new URL('../assets/field/',import.meta.url);
 const read=file=>readFileSync(new URL(file,root));
 
-test('the eight scenery packs stay local, credited and under 2 MB per course',()=>{
+test('scenery packs stay local, credited and under 2 MB per course',()=>{
   const venues=[],used=new Set(),credits=read('README.md').toString();
   for(const c of COURSES){
     const pack=fieldManifest(c);
@@ -30,7 +30,7 @@ test('the eight scenery packs stay local, credited and under 2 MB per course',()
     }
     assert.ok(bytes<2_000_000,c.id);
   }
-  assert.deepEqual(venues.sort(),['colosseum','detroit','etoile','forbidden','iceland','mutianyu','newyork','pyramid']);
+  assert.deepEqual(venues.sort(),['colosseum','detroit','etoile','forbidden','giza','iceland','mutianyu','newyork','pyramid']);
   assert.deepEqual([...used].sort(),readdirSync(root).filter(f=>f!=='README.md').sort());
 });
 

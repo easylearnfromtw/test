@@ -8,6 +8,7 @@ export function architectureFinish(mat,kit,kind,course){
   if(!base||!bump)return;
   const textured=kind==='facade'||kind==='shops',water=kind==='falls';
   const tiles=!!t.roof&&kind==='landmark',cliff=wall==='lava'&&!textured;
+  const pyramid=kind==='pyramid';
   const metal=kind==='iron',glass=kind==='glass';
   const inherited=mat.onBeforeCompile,cache=mat.customProgramCacheKey();
   const size=course.rampart?'3.40':wall==='ancient'?'6.90':wall==='stone'?'6.0':cliff?'13.0':'3.1';
@@ -19,11 +20,12 @@ export function architectureFinish(mat,kit,kind,course){
       fieldStone:{value:base},fieldRelief:{value:bump},
       fieldRoof:{value:t.roof},fieldDome:kit.dome,fieldSkyMix:kit.skyMix,fieldTime:kit.time
     });
-    const shared='varying vec3 site,siteNormal;\n';
+    const shared='varying vec3 site,siteNormal;\n'+(pyramid?'varying vec3 stonePos;\n':'');
     s.vertexShader=shared+s.vertexShader.replace('#include <begin_vertex>',`
       #include <begin_vertex>
       site=(modelMatrix*vec4(position,1.)).xyz;
       siteNormal=normal;
+      ${pyramid?'stonePos=position;':''}
     `);
     s.fragmentShader=shared+surfaceFilter+`
       uniform sampler2D fieldStone,fieldRelief,fieldRoof,fieldDome;
@@ -33,6 +35,14 @@ export function architectureFinish(mat,kit,kind,course){
     s.fragmentShader=s.fragmentShader.replace('#include <color_fragment>',`
       #include <color_fragment>
       vec3 outward=normalize(siteNormal);
+      ${pyramid?`
+        // Below a pixel per step, shade the whole pyramid face continuously
+        // instead of alternating normals on individual treads and risers.
+        vec3 face=abs(stonePos.x)>abs(stonePos.z)?
+          vec3(sign(stonePos.x),.79,0.):vec3(0.,.79,sign(stonePos.z));
+        float merge=smoothstep(54.,210.,distance(cameraPosition,site));
+        outward=mix(outward,normalize(face),merge);
+      `:''}
       vec3 axis=abs(outward);
       vec2 blockUV=(axis.y>.69?site.xz:vec2(axis.x>axis.z?site.z:site.x,site.y))/${size};
       vec3 stone=orSample(fieldStone,blockUV).rgb;
@@ -44,6 +54,21 @@ export function architectureFinish(mat,kit,kind,course){
       float glazing=${textured?'smoothstep(.29,.65,depth)':glass?'smoothstep(.035,.16,diffuseColor.b-diffuseColor.r)':'0.'};
       float strength=${textured?'.44':metal?'.17':'.86'}*(1.-glazing);
       diffuseColor.rgb*=mix(1.,grain,strength);
+      ${pyramid?`
+        float stoneU=axis.x>axis.z?site.z:site.x;
+        vec2 coursing=vec2(stoneU*.51,stonePos.y*1.43);
+        float breadth=orSpan(coursing);
+        coursing.x+=.46*floor(coursing.y)+.08*sin(stoneU*.86);
+        vec2 joint=abs(fract(coursing)-.5);
+        float seam=smoothstep(.455,.494,max(joint.x,joint.y));
+        float block=fract(sin(dot(floor(coursing),vec2(3.17,27.572)))*435.64);
+        vec2 worn=vec2(stoneU*.018,site.y*.033);
+        worn+=.11*sin(worn.yx*vec2(2.1,3.6)+.65*sin(worn*8.));
+        float aged=orSample(fieldStone,worn).g;
+        float ochre=orSample(fieldStone,site.xz*.007+site.y*.006).g;
+        diffuseColor.rgb*=1.+(.23*(block-.5)-.31*seam)*(1.-smoothstep(.036,.44,breadth));
+        diffuseColor.rgb*=clamp(.54+aged*.72+ochre*.48,.65,1.2);
+      `:''}
       ${tiles?`
         float glazeTile=smoothstep(.30,.54,diffuseColor.r)*smoothstep(.13,.27,diffuseColor.g)
             *(1.-smoothstep(.07,.22,diffuseColor.b));
@@ -78,6 +103,7 @@ export function architectureFinish(mat,kit,kind,course){
       vec3 binormalSite=axis.y>.69?vec3(0.,0.,1.):vec3(0.,1.,0.);
       vec3 reliefSite=mat3(viewMatrix)*(irregular.x*tangentSite+irregular.y*binormalSite);
       float fadeRelief=1.-smoothstep(.012,.105,blockSpan);
+      ${pyramid?'normal=normalize(mix(normal,mat3(viewMatrix)*outward,merge));':''}
       normal=normalize(normal+reliefSite*strength*fadeRelief*.66);
     `);
   };
@@ -87,6 +113,6 @@ export function structureFinish(name,kit,course){
   const glass=/玻璃/.test(name),iron=/鐵塔|大使橋|飛機/.test(name);
   const mat=new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,
     roughness:kit?(iron?.46:.78):.68,metalness:kit?(glass?.22:iron?.59:0):0});
-  architectureFinish(mat,kit,glass?'glass':iron?'iron':name==='斯科加瀑布'?'falls':'landmark',course);
+  architectureFinish(mat,kit,course.desert&&name.includes('塔')?'pyramid':glass?'glass':iron?'iron':name==='斯科加瀑布'?'falls':'landmark',course);
   return mat;
 }

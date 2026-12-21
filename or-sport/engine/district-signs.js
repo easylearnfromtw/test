@@ -1,6 +1,7 @@
 // Local shopfronts and station nameplates. The 2 x 4 atlas serves a whole
 // district, including the signs placed directly on landmark facades.
 const titles={
+  giza:[["الجيزة","GIZA"],["خوفو","KHUFU"],["خفرع","KHAFRE"],["منقرع","MENKAURE"],["أبو الهول","GREAT SPHINX"],["الأهرامات","PYRAMIDS"],["مصر","EGYPT"],["القاهرة","CAIRO"]],
   colosseum:[['ROMA','COLOSSEO'],['FORO','FORO ROMANO'],['TEVERE','PONTE SISTO'],['PANTHEON','PIAZZA DELLA ROTONDA'],['TREVI','FONTANA'],['SPAGNA','PIAZZA'],['CASTELLO','SANT’ANGELO'],['VATICANO','SAN PIETRO']],
   etoile:[['ÉTOILE','ARC DE TRIOMPHE'],['TERNES','AVENUE'],['MONCEAU','PARC'],['OPÉRA','GARNIER'],['PARIS','MONTMARTRE'],['VENDÔME','PLACE'],['CLICHY','PLACE'],['SACRÉ-CŒUR','BASILIQUE']],
   pyramid:[['LOUVRE','PYRAMIDE'],['PARIS','MUSÉE'],['SEINE','RIVE GAUCHE'],['ORSAY','MUSÉE'],['ARTS','PONT DES ARTS'],['CITÉ','NOTRE-DAME'],['INVALIDES','HÔTEL'],['EIFFEL','CHAMP DE MARS']],

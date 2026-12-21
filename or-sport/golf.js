@@ -1,16 +1,16 @@
 import {auroraStrength} from './engine/aurora.js?v=203';
-import {loadFieldKit} from './engine/field-kit.js?v=204';
+import {loadFieldKit} from './engine/field-kit.js?v=206';
 import {roster as sharedRoster,getSelected,setSelected} from './character-registry.js?v=pedestrian-4&sheepV5=1';
 import * as T from 'three';
 import {mountAtlas} from './engine/tokyo-atlas.js?v=191';
-import {loadRegion,makeRegionalTerrain} from './engine/regional-terrain.js?v=205';
+import {loadRegion,makeRegionalTerrain} from './engine/regional-terrain.js?v=206';
 import {PUTTING_COURSES,puttingHeading,puttingOut,startPuttingShot,stepPuttingShot} from './engine/putting-course.js?v=192';
 import {PUTT_DT} from './engine/putting-physics.js?v=192';
 import {createPuttingScene} from './engine/putting-scene.js?v=204';
 import {createPuttingCamera} from './engine/putting-camera.js?v=199';
 import {findRelief} from './engine/relief.js?v=191';
 import {createShotCamera,terrainViewLimit} from './engine/golf-camera.js?v=196';
-import {createTokyo,drawTokyo} from './engine/tokyo-scene.js?v=205';
+import {createTokyo,drawTokyo} from './engine/tokyo-scene.js?v=206';
 let tokyoScene=null,puttingScene=null,trainingRetry=false,singleHole=null;
 const shotCamera=createShotCamera(),cameraAnchor=new T.Vector3();
 const puttingCamera=createPuttingCamera();
@@ -43,7 +43,7 @@ let groundMeter=null,groundMeterUnavailable=false;
 import {playableHeight,undulation} from './engine/rolling-terrain.js?v=125';
 let meterMode='idle',meterCursor=0,meterLocked=0,meterDir=1,arcPointer=null,lastMeterLimit=1,mapContour=false;
 let golferDetail=null,coastRockPlacements=[];
-import {createRealism} from './engine/realism.js?v=204';
+import {createRealism} from './engine/realism.js?v=206';
 import {createTreeField,terrainWind} from './engine/golf-environment.js?v=136';
 import {createImpacts} from './engine/golf-impacts.js?v=136';
 import {createGolfAudio} from './engine/golf-audio.js?v=205';
@@ -57,18 +57,18 @@ let realism=null,qualityMode='auto',treeField=null,impacts=null,discOpen=false;
 try{qualityMode=localStorage.getItem('orGolfQuality')||'auto'}catch{}
 const golfAudio=createGolfAudio(previewEnabled);
 let clubModels=null;
-import {COURSES as venues} from './golf-courses.js?v=203';
-import {dressCourse} from './engine/destination-terrain.js?v=201';
+import {COURSES as venues} from './golf-courses.js?v=206';
+import {dressCourse} from './engine/destination-terrain.js?v=206';
 import {mountainCourse, makeMountainSurface} from './engine/mountain-terrain.js?v=167';
-import {makeMountainGround, dressMountainMaterial, buildMountainScenery} from './engine/mountain-scene.js?v=204';
+import {makeMountainGround, dressMountainMaterial, buildMountainScenery} from './engine/mountain-scene.js?v=206';
 
 const COURSES=venues.map(c=>['central','alps'].includes(c.id)?mountainCourse(c):dressCourse(c));
 const tourHoles=COURSES.reduce((sum,c)=>sum+c.holes.length,0);
 const trainingHole=()=>course?.training?course.holes[hole]:null;
 function golfURL(c){
-  if(!c)return '?v=205';
+  if(!c)return '?v=206';
   const mode=c.training?'training':'course',id=c.tokyo?'tokyo':c.id;
-  return '?'+mode+'='+id+(singleHole!==null?'&hole='+(singleHole+1):'')+(tour?'&tour=1':'')+'&v=205';
+  return '?'+mode+'='+id+(singleHole!==null?'&hole='+(singleHole+1):'')+(tour?'&tour=1':'')+'&v=206';
 }
 function cameraPose(aspect,charge=0){
   const pose=addressCamera(aspect,charge);
@@ -85,6 +85,9 @@ function cameraPose(aspect,charge=0){
     pose.behind=aspect<.9?7.7:7.1;
     pose.lookHeight=course.id==='ginza'?2.68:2.08;
     pose.fov=aspect<.9?64:60;
+  }
+  if(course?.desert){
+    pose.elevation=2.85;pose.lookHeight=2.85;pose.fov=aspect<.9?68:61;
   }
   if(course?.highTee&&hole===0&&ball&&Math.hypot(ball.position.x-course.holes[0].tee[0],ball.position.z-course.holes[0].tee[1])<8){
     pose.elevation=5.3;pose.lookHeight=.16;pose.lookAhead=5.1;
@@ -363,7 +366,7 @@ if(course.training){
   hemi.intensity=1.38;
   sun.color.setHex(course.id==='louvre'?0xfff3e7:course.id==='rome'?0xffdaac:0xffe5c0);
 }
-if(course.regional)scene.fog.density=course.rampart?(weather===WEATHER.mist?.0018:.00052):course.id==='iceland'?(weather===WEATHER.mist?.0015:.00036):course.id==='taroko'?.00034:course.id==='penghu'?.00042:course.id==='hongkong'?.00052:course.weather[weatherIndex]==='rain'?.0021:course.id==='taipei'?.00072:course.usCity?.00061:.0011;
+if(course.regional)scene.fog.density=course.desert?.00054:course.rampart?(weather===WEATHER.mist?.0018:.00052):course.id==='iceland'?(weather===WEATHER.mist?.0015:.00036):course.id==='taroko'?.00034:course.id==='penghu'?.00042:course.id==='hongkong'?.00052:course.weather[weatherIndex]==='rain'?.0021:course.id==='taipei'?.00072:course.usCity?.00061:.0011;
 if(course.mountain){
   scene.fog.density=({mist:.00064,rain:.00052,snow:.00042})[course.weather[weatherIndex]]||.00031;
   scene.fog.color.setHex(course.weather[weatherIndex]==='sunset'?0xffc7ad:0x96bcdf);

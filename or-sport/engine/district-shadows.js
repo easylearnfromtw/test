@@ -2,7 +2,7 @@ import * as T from 'three';
 
 // Extend the small, high-resolution shadow camera with a stable soft shadow
 // on the ground. The grid origin moves by whole texels, never with aim.
-export function districtShadows(field,kit,trees,mobile){
+export function districtShadows(field,kit,trees,mobile,landmarks){
   const side=mobile?512:1024,extent=768;
   const canvas=document.createElement('canvas');
   canvas.width=canvas.height=side;
@@ -38,11 +38,12 @@ export function districtShadows(field,kit,trees,mobile){
         ctx.closePath();ctx.fill();ctx.stroke();
       }
     }
+    landmarks?.(ctx,dx,dz);
     ctx.globalCompositeOperation='darken';
     ctx.fillStyle=day?'#979797':'#d3d3d3';
-    for(const {x,z,item} of trees){
+    for(const {x,z,item,k:scale} of trees){
       if(x<x0-30||z<z0-30||x>x0+extent+30||z>z0+extent+30)continue;
-      const k=item[0].elements[5];
+      const k=scale??item[0].elements[5];
       ctx.beginPath();ctx.ellipse(x+5.8*k*dx,z+5.8*k*dz,3.1*k,2.55*k,Math.atan2(dz,dx),0,Math.PI*2);ctx.fill();
     }
     ctx.globalCompositeOperation='source-over';mask.needsUpdate=true;

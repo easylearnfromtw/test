@@ -1,3 +1,4 @@
+import {gizaMonuments} from './giza.js?v=206';
 import {riverfrontHouses} from './detroit-streets.js?v=205';
 import {districtRoofs} from './district-roofs.js?v=202';
 import {heritageStructures} from './heritage-landmarks.js?v=202';
@@ -22,7 +23,7 @@ const ellipse = (x,z,q) => hypot((x-q[0])/q[2],(z-q[1])/q[3]);
 
 export async function loadRegion(id) {
   const folder = new URL(id==='ginza'?'../assets/tokyo/':'../assets/regions/'+id+'/',import.meta.url);
-  const version=['colosseum','etoile','mutianyu','forbidden','pyramid'].includes(id)?201:['iceland','newyork','detroit'].includes(id)?200:id==='shanghai'||id==='nanjing'?194:191;
+  const version=id==='giza'?206:['colosseum','etoile','mutianyu','forbidden','pyramid'].includes(id)?201:['iceland','newyork','detroit'].includes(id)?200:id==='shanghai'||id==='nanjing'?194:191;
   const [geometry,dem] = await Promise.all([id==='ginza'?'streets.json':'street.json','elevation.bin'].map(async file => {
     const response = await fetch(new URL(file+'?v='+version,folder));
     if(!response.ok)throw new Error(file+' HTTP '+response.status);
@@ -201,6 +202,12 @@ export function makeRegionalTerrain(course,data) {
     const wet=raw<=.2||(course.heritageCity||id==='shanghai'||raw<6)&&water.near(x,z).some(q=>inside(q.p,x,z));
     const grain=noise(x/37,z/41)*.9+noise(x/11,z/10)*.28;
     let y=wet?-1.2:raw+grain*(mountain?2.45:.7);
+    if(course.desert){
+      // Leeward dunes beyond the plateau. Fairways blend back to the surveyed grade below.
+      const rim=smooth(0,470,max(-x-660,z-960,-z-370));
+      const crest=Math.sin(x*.048+z*.024+noise(x/146,z/178)*2.5);
+      y+=rim*(crest*(2.2+.85*crest)+noise(x/73,z/116)*3.7);
+    }
     if(riverBank&&raw<1.9&&raw> -1.75)y=raw+grain*.12;
     const q=laneAt(x,z);
     const marble=mountain&&!wet?marbleBelt(x,z,y):0;
@@ -341,6 +348,7 @@ export function makeRegionalTerrain(course,data) {
     if(y<=sea||bank>0||iceland&&pool(x,z)<1)return 'water';
     if(id==='penghu'&&hypot(x-holes[0].tee[0],z-holes[0].tee[1])<130)return 'sand';
     if(roadDistance(x,z,cityDetail?.9:0)<0)return 'street';
+    if(course.desert)return 'sand';
     if(iceland){
       if(y<4.1||y<29&&z>240&&x< -2000)return 'sand';
       if(y>370||abs(ground(x+6,z)-ground(x-6,z))+abs(ground(x,z+6)-ground(x,z-6))>5.4)return 'rock';
@@ -431,7 +439,7 @@ export function makeRegionalTerrain(course,data) {
   }
   // Fill sparse roadside frontages in town with small, setback lots.
   // Reject footprints that overlap the mapped objects or any playing area.
-  if(!course.tokyo&&!cityDetail&&!iceland&&!course.rampart)for(const {p} of roadIndex.range(left,top,-left,-top)){
+  if(!course.tokyo&&!cityDetail&&!iceland&&!course.rampart&&!course.desert)for(const {p} of roadIndex.range(left,top,-left,-top)){
     if(p[0]<5||p[0]>16)continue;
     for(let i=3;i<p.length;i+=2){
       const dx=p[i]-p[i-2],dz=p[i+1]-p[i-1],len=hypot(dx,dz);
@@ -500,6 +508,7 @@ export function makeRegionalTerrain(course,data) {
     }
   }
   if(id==='detroit')riverfrontHouses({ground,blocks,lanes,roadDistance},addBuilding);
+  if(course.desert)gizaMonuments(ground,structures,blocks,data.ruins);
   atlanticStructures(course,ground,structures);
   heritageStructures(course,ground,structures,laneAt);
   roofs?.finish(structures);

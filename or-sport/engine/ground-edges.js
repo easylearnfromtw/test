@@ -132,7 +132,7 @@ export function groundEdges(course,terrain){
       float streetPlay=step(.5,orRoadPlay);
       float grassLane=(1.-streetPlay)*(1.-pavement*(1.-orBridge));
       lane*=grassLane;cut*=grassLane;
-      vec3 cutGrass=vec3(.145,.306,.062)*(shade+stripe);
+      vec3 cutGrass=vec3(${course.desert?'.185,.36,.081':'.145,.306,.062'})*(shade+stripe);
       vec3 deck=vec3(.13,.14,.156)+vec3(.55,.45,.25)*edgeCover(abs(laneD+1.)-.14,pixel);
       groundColor=mix(groundColor,vec3(.102,.204,.057)*shade,cut*(1.-orBridge)*.73);
       groundColor=mix(groundColor,mix(cutGrass,deck,orBridge),lane);

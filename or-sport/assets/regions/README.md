@@ -53,3 +53,8 @@
 街道、建物外框、綠地、水系與長城走向 © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright)。資料取自 Geofabrik 的[義大利中部](https://download.geofabrik.de/europe/italy/centro.html)、[北京](https://download.geofabrik.de/asia/china/beijing.html)和 BBBike 的[巴黎](https://download.bbbike.org/osm/bbbike/Paris/)摘錄。各區的 `street.json` 為簡化、投影與篩選後的衍生資料庫，依 [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) 提供。塞納河與台伯河部分岸線依水道中心線和估計寬度重建。
 
 高程使用上述 Mapzen Terrarium 第 12 級資料，格距約 32 公尺。城市平滑屋頂雜訊後，以當地水面近似高度為零點，計算空氣密度與顯示海拔時加回基準。競技場出入口、宮殿屋頂、橋面和塔下果嶺均為遊戲設計。長城以圖資中的城牆折線取樣，簡化急彎並調整寬度及坡度，敵樓依擊球安全距離配置。沿途建築、樹木和地標為程式化重建。
+
+## 吉薩・古夫金字塔
+
+範圍約 6.2 × 5.4 公里，以古夫金字塔為中心。道路、建築、遺址外框（`ruins`）等取自 © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright)，經 [BBBike Cairo](https://download.bbbike.org/osm/bbbike/Cairo/) 取得，裁切、簡化並移除與球道或地標重疊的建物及遺址。`giza/street.json` 衍生資料庫以 [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) 提供。
+高程來自 [Mapzen Terrain Tiles](https://registry.opendata.aws/terrain-tiles/)（Terrarium，約 32 公尺取樣），已修平塔基以免重複計算建物高度。金字塔、獅身人面像及神殿為遊戲近似模型。18 洞球道和沙丘起伏是原創設計。

@@ -1,5 +1,5 @@
 
-import {COURSES} from './golf-courses.js?v=203';
+import {COURSES} from './golf-courses.js?v=206';
 import {WORLD_SHAPES} from './golf-world-shapes.js?v=2';
 const NS='http://www.w3.org/2000/svg';
 
@@ -15,7 +15,7 @@ const regions=[
  {id:'GBR',name:'英國',en:'UNITED KINGDOM',lon:-0.12,lat:51.5,ids:[],planned:[['倫敦','英國大笨鐘']]},
  {id:'ISL',name:'冰島',en:'ICELAND',lon:-19,lat:65,ids:['iceland']},
  {id:'USA',name:'美國',en:'UNITED STATES',lon:-87,lat:40,ids:['newyork','detroit']},
- {id:'EGY',name:'埃及',en:'EGYPT',lon:31.13,lat:29.98,ids:[],planned:[['吉薩','古夫金字塔']]},
+ {id:'EGY',name:'埃及',en:'EGYPT',lon:31.13,lat:29.98,ids:['giza']},
  {id:'THA',name:'泰國',en:'THAILAND',lon:100.5,lat:13.75,ids:[],planned:[['曼谷','場地細節待定']]}
 ];
 const byId=new Map(regions.map(r=>[r.id,r]));
@@ -85,7 +85,7 @@ function mount(){
   if(drills.length){
     const list=el('div','gm-planned-list');
     for(const [name,id] of drills){
-      const card=el('a','gm-planned-card gm-drill-card');card.href='./golf?training='+id+'&v=205';
+      const card=el('a','gm-planned-card gm-drill-card');card.href='./golf?training='+id+'&v=206';
       card.append(el('small','','推桿訓練'),el('strong','',name));list.append(card);
     }
     plannedPanel.append(list);

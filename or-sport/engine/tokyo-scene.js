@@ -1,16 +1,18 @@
-import {districtShadows} from './district-shadows.js?v=202';
+import {drawGiza,pyramidShadows} from './giza.js?v=206';
+import {dateGroves} from './giza-scenery.js?v=206';
+import {districtShadows} from './district-shadows.js?v=206';
 import {skyline} from './field-skyline.js?v=202';
-import {addCoast} from './field-kit.js?v=204';
+import {addCoast} from './field-kit.js?v=206';
 import {treeCrown,fieldProps} from './field-planting.js?v=204';
-import {architectureFinish,structureFinish} from './field-surfaces.js?v=204';
+import {architectureFinish,structureFinish} from './field-surfaces.js?v=206';
 import {hasCityDetail} from './city-districts.js?v=201';
 import {cityCrossings,paintCityRoads,addCityFurniture} from './city-roads.js?v=202a';
 import {paintCityFacades} from './city-facades.js?v=202';
 import {glazingDepth,insetGlazing} from './recessed-glazing.js?v=204';
 import {bakeRoadAtlas} from './road-atlas.js?v=201';
 import {canopyGeometry} from './roadside-trees.js?v=191';
-import {districtSigns} from './district-signs.js?v=201';
-import {firGeometry} from './mountain-scene.js?v=204';
+import {districtSigns} from './district-signs.js?v=206';
+import {firGeometry} from './mountain-scene.js?v=206';
 import * as T from 'three';
 import {hash,segmentDistance} from './tokyo-field.js?v=191';
 
@@ -30,6 +32,14 @@ export function drawTokyo(ctx,c,field,x0,z0,x1,z1,map=false,close=false){
   const roads=[...field.roads.range(x0,z0,x1,z1)].sort((a,b)=>a.index-b.index);
   ctx.save();
   if(!map)ctx.clearRect(x0,z0,x1-x0,z1-z0);
+  if(!map&&c.desert){
+    ctx.lineJoin='round';ctx.lineCap='round';
+    for(const {p} of roads){
+      path(ctx,p,1);ctx.lineWidth=p[0];
+      ctx.strokeStyle=p[0]>7?'#99816a':'#c49d72';ctx.stroke();
+    }
+    ctx.restore();return;
+  }
   if(!map&&c.rampart){
     ctx.lineJoin='round';ctx.lineCap='round';
     for(const h of c.holes){
@@ -94,7 +104,8 @@ export function drawTokyo(ctx,c,field,x0,z0,x1,z1,map=false,close=false){
     }
   }
   if(map){
-    ctx.fillStyle='#283a48';
+    if(c.desert)drawGiza(ctx);
+    ctx.fillStyle=c.desert?'#a67554':'#283a48';
     for(const q of field.blocks.range(x0,z0,x1,z1)){
       if(q.rounded)continue;
       path(ctx,q.p);ctx.fill();
@@ -116,6 +127,7 @@ function facadeAtlas(course){
   const recess=glazingDepth(2048,1024,true);
   const trims=['#a7a9ac','#343f52','#7992a3','#705958','#91afb2','#ddd2bd','#37485a','#cbcaca'];
   const brands={
+    giza:["GIZ","NIL","EGY","CAF","ART","SUN","TEA","INN"],
     etoile:['ART','CAF','PAR','VIN','THÉ','BAG','BIO','MUS'],
     pyramid:['ART','CAF','PAR','VIN','THÉ','BAG','BIO','MUS'],
     colosseum:['BAR','ROM','VIA','ARTE','TRE','FOR','VIT','GEL'],
@@ -316,7 +328,7 @@ function avenues(stage,c,field,trees,kit,props,mobile){
     const leaves=[],posts=[],lanterns=[],bands=[],woods=[];
     chunks.set(id,[leaves,posts,bands,lanterns,woods]);
     // Sparse lava plains in Iceland. Street forest is confined to actual parks in Manhattan.
-    if(c.id==='iceland')continue;
+    if(c.id==='iceland'||c.desert)continue;
     const urbanPark=c.usCity&&id<=1||c.heritageCity&&!h.roadPlay&&!h.bridge;
     const city=!urbanPark&&(h.roadPlay||c.urban||c.tokyo||c.id==='taipei'||c.id==='heping'&&id<=1||c.id==='hongkong'&&(id===4||id>=18));
     const palette=c.style==='rome'?[0x4c6334,0x6f813e,0x36513d]:
@@ -464,6 +476,10 @@ export function createTokyo(stage,c,field,terrain,mobile,trees){
   const props=fieldProps(stage,c,field,kit,mobile,trees);
   const streetFurniture=detailed?addCityFurniture(stage,c,field,trees,props):null;
   const furniture=avenues(stage,c,field,trees,kit,props,mobile);
+  if(c.desert){
+    const palms=dateGroves(stage,c,field,trees,mobile,furniture);
+    if(kit)kit.shade=districtShadows(field,kit,palms,mobile,pyramidShadows);
+  }
   for(const {mesh,x,y,z} of field.structures){
     if(mesh.batched)continue;
     const g=new T.BufferGeometry();
@@ -582,10 +598,10 @@ export function createTokyo(stage,c,field,terrain,mobile,trees){
     }
     materials[0].emissiveIntensity=weather==='night'?.85:weather==='sunset'?.20:detailed?0:.1;
     // Keep scenery batches stable as a ball rolls across a cell boundary.
-    if(!survey&&spanCurrent===640&&Math.abs(x-lastU)<200&&Math.abs(z-lastV)<200)return;
+    if(!survey&&spanCurrent===(c.desert?1800:640)&&Math.abs(x-lastU)<200&&Math.abs(z-lastV)<200)return;
     const u=survey?(h.tee[0]+h.cup[0])/2:round(x/320)*320;
     const v=survey?(h.tee[1]+h.cup[1])/2:round(z/320)*320;
-    const span=survey?1200:640,id=[u,v,span].join(':');
+    const span=c.desert?1800:survey?1200:640,id=[u,v,span].join(':');
     if(key===id)return;
     key=id;lastU=u;lastV=v;spanCurrent=span;
     const reach=c.rampart?4900:c.id==='iceland'?7150:c.id==='taroko'?6800:c.id==='hongkong'?4600:3000;

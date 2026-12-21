@@ -1,6 +1,6 @@
 import {surfaceFilter} from './surface-filter.js?v=204';
 import * as T from 'three';
-import {surfaceWeights} from './realism.js?v=204';
+import {surfaceWeights} from './realism.js?v=206';
 import {noise, smooth} from './mountain-terrain.js?v=167';
 import {marbleBelt,marbleExposure,marbleShader} from './taroko-marble.js?v=204';
 
@@ -22,6 +22,10 @@ function tint(c,s,x,y,z,n) {
   }
   if(c.id==='iceland'&&s==='sand'){
     return paint.setHex(0x393b41).multiplyScalar(.93+cloud*.39+fleck*.18);
+  }
+  if(c.desert){
+    const wind=sin(.033*x+.016*z+cloud*3),face=smooth(.05,.31,1-n.y);
+    return paint.setHex(0xe2b87a).lerp(ochre,face*.68).multiplyScalar(.94+.11*cloud+.055*fleck+.049*wind-.17*face);
   }
   if(turf[s]){
     paint.setHex(turf[s]);
@@ -122,6 +126,12 @@ export function dressMountainMaterial(material,course) {
       float gravel = clamp(orWeights.y,0.,1.);
       float ridgeGrain=1.-smoothstep(.55,5.,orSpan(rockUv));
       diffuseColor.rgb *= 1.+ridge*ridgeGrain*clamp((field-.14)*.68+(gritR-.26)*.86*gravel,-.28,.38);
+      ${course.desert?`
+        float ripple=filteredSine(dot(pR.xz,vec2(13.2,8.3))+1.4*sin(.62*pR.z)+sin(2.1*pR.x));
+        float drift=orSample(orGrit,pR.xz*.019).g;
+        float sandMask=(1.-turf)*(1.-pavement);
+        diffuseColor.rgb*=1.+sandMask*(.048*ripple+clamp((drift-.27)*.84,-.14,.15));
+      `:''}
       float mountainRock=orSample(orGrit,rockUv/vec2(124.,340.)).r;
       float stoneMask=ridge*gravel;
       float detailR=(mountainRock-.25)*1.65+(gritR-.25)*.78+(field-.12)*.95;

@@ -10,7 +10,7 @@ import {findRelief} from '../engine/relief.js';
 import {startShot,stepBall} from '../golf-physics.js';
 
 const regions=COURSES.filter(c=>c.regional);
-const count={colosseum:18,etoile:18,mutianyu:18,forbidden:18,pyramid:18,iceland:28,newyork:18,detroit:20,ginza:23,heping:6,taipei:4,taroko:34,penghu:26,hongkong:26,shanghai:8,kyoto:20,nanjing:7};
+const count={giza:18,colosseum:18,etoile:18,mutianyu:18,forbidden:18,pyramid:18,iceland:28,newyork:18,detroit:20,ginza:23,heping:6,taipei:4,taroko:34,penghu:26,hongkong:26,shanghai:8,kyoto:20,nanjing:7};
 
 test('Every drill has a distinct full-size course with all clubs and 18 linked holes',()=>{
   const full=regions.filter(c=>c.trainingId);
@@ -86,7 +86,7 @@ for(const c of regions)test(c.name+' · real scale, routed holes, colliders and 
     assert.ok(Number.isFinite(drive.x+drive.y+drive.z));
     assert.ok(Math.hypot(drive.x-x,drive.z-z)>8,h.name);
   }
-  const minimum={colosseum:9500,etoile:8500,mutianyu:13000,forbidden:8000,pyramid:9300,
+  const minimum={giza:7200,colosseum:9500,etoile:8500,mutianyu:13000,forbidden:8000,pyramid:9300,
     iceland:40000,newyork:11000,detroit:13000}[c.id];
   if(minimum){
     assert.ok(total>minimum);
@@ -105,6 +105,19 @@ for(const c of regions)test(c.name+' · real scale, routed holes, colliders and 
     };
     const structures=field.structures.map(item=>item.mesh.name);
     const first=c.holes[0],last=c.holes.at(-1);
+    if(c.desert){
+      assert.equal(c.routeKm,Math.round(total/100)/10);
+      assert.ok(data.ruins.length>200);
+      assert.equal(field.lie(-1420,850),'sand');
+      for(const [name,x,z,rise] of [['古夫金字塔',0,0,138.5],['卡夫拉金字塔',-334,358,136.4],
+        ['孟卡拉金字塔',-572,743,63],['獅身人面像',340.6,437,20]]){
+        const monument=field.structures.find(s=>s.mesh.name===name);
+        const y=field.ground(x,z)+6;
+        assert.ok(monument);
+        assert.ok(monument.sweep({x:x+135,y,z},{x:x-135,y,z},.115),name+' catches fast drives');
+        assert.ok(Math.abs(field.solidHeight(x,z)-monument.y-rise)<.05,name);
+      }
+    }
     if(c.id==='colosseum'||c.id==='pyramid'){
       const bridge=c.holes.find(h=>h.bridge);
       const mid=bridge.at(bridge.length/2);
