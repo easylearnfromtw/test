@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#09131e" />
+    <title>校園爭霸｜台灣領土戰</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230d1b28'/%3E%3Cpath d='M50 16l8 24 26 10-26 10-8 24-8-24-26-10 26-10z' fill='%236ee4ff'/%3E%3C/svg%3E" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Noto+Sans+TC:wght@400;500;700;800;900&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="styles.css" />
+    <script defer src="game.js"></script>
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <div class="brand-lockup">
+          <div class="brand-mark">✦</div>
+          <div>
+            <div class="brand-name">校園爭霸</div>
+            <div class="brand-sub">TAIWAN TERRITORY LEAGUE</div>
+          </div>
+        </div>
+
+        <div class="top-actions">
+          <div class="season-chip"><span class="live-dot"></span>SEASON 01 <b>04:32:18</b></div>
+          <div class="top-stat"><span class="stat-icon energy-icon">ϟ</span><strong id="energyValue">78</strong><small>行動力</small></div>
+          <div class="top-stat"><span class="stat-icon star-icon">★</span><strong id="renownValue">1,240</strong><small>聲望</small></div>
+          <button class="round-button" id="menuButton" aria-label="開啟選單">☰</button>
+        </div>
+      </header>
+
+      <main class="game-layout">
+        <section class="map-column">
+          <div class="map-toolbar">
+            <div class="map-heading">
+              <span class="eyebrow">LIVE FRONTLINE</span>
+              <h1>全台戰區 <span>／</span> 今日版圖</h1>
+            </div>
+            <div class="toolbar-actions">
+              <div class="online-pill"><span class="online-dot"></span><b id="onlineValue">2,486</b> 人在線</div>
+              <div class="zoom-controls">
+                <button id="zoomOut" aria-label="縮小地圖">−</button>
+                <button id="zoomReset" aria-label="重設地圖">⌖</button>
+                <button id="zoomIn" aria-label="放大地圖">＋</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="map-stage" id="mapStage">
+            <div class="map-glow"></div>
+            <div class="map-grid"></div>
+            <svg id="territoryMap" viewBox="0 0 900 1000" role="img" aria-label="台灣校園領土戰地圖">
+              <defs>
+                <linearGradient id="islandFill" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0" stop-color="#14283a" />
+                  <stop offset="0.5" stop-color="#102437" />
+                  <stop offset="1" stop-color="#0d1c2c" />
+                </linearGradient>
+                <linearGradient id="coastGlow" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0" stop-color="#74e6ff" stop-opacity=".8" />
+                  <stop offset="1" stop-color="#3274a8" stop-opacity=".25" />
+                </linearGradient>
+                <filter id="softGlow" x="-100%" y="-100%" width="300%" height="300%">
+                  <feGaussianBlur stdDeviation="5" result="blur" />
+                  <feMerge><feMergeNode in="blur" /><feMergeNode in="SourceGraphic" /></feMerge>
+                </filter>
+                <filter id="nodeGlow" x="-100%" y="-100%" width="300%" height="300%">
+                  <feGaussianBlur stdDeviation="3" result="blur" />
+                  <feMerge><feMergeNode in="blur" /><feMergeNode in="SourceGraphic" /></feMerge>
+                </filter>
+                <path id="taiwanShape" d="M505 78 C548 105 577 151 579 202 C581 242 604 272 602 316 C600 366 628 412 620 459 C613 503 590 535 584 580 C576 637 562 694 537 752 C516 802 492 861 447 907 C421 933 393 928 378 900 C356 859 362 819 347 780 C332 740 310 708 302 665 C292 613 304 569 311 526 C318 482 304 441 320 398 C338 350 359 313 363 269 C368 224 382 179 409 140 C436 100 473 73 505 78 Z" />
+                <clipPath id="taiwanClip"><use href="#taiwanShape" /></clipPath>
+              </defs>
+
+              <g class="ocean-labels" aria-hidden="true">
+                <text x="142" y="492">TAIWAN STRAIT</text>
+                <text x="706" y="500">PACIFIC OCEAN</text>
+              </g>
+              <use href="#taiwanShape" class="island-shadow" />
+              <use href="#taiwanShape" class="island-body" />
+              <use href="#taiwanShape" class="island-coast" />
+              <g class="county-lines" clip-path="url(#taiwanClip)">
+                <path d="M350 250 C420 280 520 300 604 264" />
+                <path d="M329 365 C415 390 540 402 618 360" />
+                <path d="M311 475 C407 500 528 490 610 455" />
+                <path d="M304 595 C380 580 508 620 585 575" />
+                <path d="M318 704 C399 670 491 738 552 700" />
+                <path d="M378 819 C430 776 500 805 532 780" />
+                <path d="M430 120 C438 250 417 380 440 512 C460 640 440 775 405 900" />
+                <path d="M535 125 C509 255 540 385 521 490 C501 625 514 755 462 900" />
+              </g>
+              <g id="roadLayer"></g>
+              <g id="territoryLayer"></g>
+              <g id="nodeLayer"></g>
+            </svg>
+
+            <div class="map-key">
+              <span><i class="key-dot player-key"></i>我方勢力</span>
+              <span><i class="key-dot enemy-key"></i>敵方勢力</span>
+              <span><i class="key-dot neutral-key"></i>中立據點</span>
+            </div>
+            <div class="map-tip" id="mapTip">點擊據點查看詳情</div>
+          </div>
+
+          <div class="map-status-bar">
+            <div class="capture-progress">
+              <div class="progress-copy"><span>我方版圖</span><strong id="territoryPercent">18%</strong></div>
+              <div class="progress-track"><span id="territoryBar"></span></div>
+            </div>
+            <div class="status-note"><span class="pulse-ring"></span><span id="frontlineNote">北線出現突破口</span></div>
+          </div>
+        </section>
+
+        <aside class="command-panel">
+          <div class="panel-title-row">
+            <div><span class="eyebrow">COMMAND CENTER</span><h2>戰場指揮</h2></div>
+            <span class="connection-state"><i></i>已連線</span>
+          </div>
+
+          <section class="player-card">
+            <div class="faction-emblem" id="factionEmblem">北</div>
+            <div class="player-copy">
+              <div class="player-school" id="playerSchool">選擇你的學校</div>
+              <div class="player-faction" id="playerFaction">尚未加入戰局</div>
+              <div class="player-meta"><span>指揮官</span><b id="commanderName">未命名</b><button id="renameButton">編輯</button></div>
+            </div>
+            <div class="rank-badge"><span>RANK</span><strong id="rankValue">#04</strong></div>
+          </section>
+
+          <section class="target-card is-empty" id="targetCard">
+            <div class="empty-target" id="emptyTarget">
+              <div class="crosshair">⌖</div>
+              <strong>選擇一個據點</strong>
+              <span>點擊地圖上的節點，查看它是否在攻擊範圍內</span>
+            </div>
+            <div class="selected-target" id="selectedTarget" hidden>
+              <div class="target-heading">
+                <div><span class="eyebrow">SELECTED NODE</span><h3 id="targetName">臺中城</h3></div>
+                <span class="target-status" id="targetStatus">可進攻</span>
+              </div>
+              <div class="owner-line"><span class="owner-dot" id="targetOwnerDot"></span><span id="targetOwner">中原同盟</span><span class="target-type" id="targetType">交通樞紐</span></div>
+              <div class="hp-copy"><span>據點耐久</span><strong id="targetHpValue">80 / 100</strong></div>
+              <div class="hp-track"><span id="targetHpBar"></span></div>
+              <div class="target-facts"><span id="targetConnection">◉ 已連接我方領地</span><span id="targetDefenders">守軍 8</span></div>
+              <div class="action-row">
+                <button class="attack-button" id="attackButton"><span>⚔</span><b>發動攻擊</b><small>消耗 8 行動力</small></button>
+                <button class="support-button" id="supportButton" aria-label="支援據點">✚</button>
+              </div>
+              <div class="action-hint" id="actionHint">連點攻擊，耐久歸零即可插旗</div>
+            </div>
+          </section>
+
+          <section class="mission-card" id="missionCard">
+            <div class="section-heading"><span>本局任務</span><span class="mission-count" id="missionCount">0 / 3</span></div>
+            <div class="mission-item"><span class="mission-check" id="missionCheck1">✓</span><div><b>佔領 3 個據點</b><small>每次成功插旗 +180 聲望</small></div><strong id="missionProgress">0</strong></div>
+            <div class="mission-item"><span class="mission-check pending" id="missionCheck2">×</span><div><b>守住你的主城</b><small>主城耐久維持在 50% 以上</small></div><strong id="capitalHealth">100%</strong></div>
+          </section>
+
+          <section class="feed-card">
+            <div class="section-heading"><span>即時戰報</span><button id="clearFeed">清除</button></div>
+            <div class="feed-list" id="feedList"></div>
+          </section>
+
+          <button class="leaderboard-button" id="leaderboardButton"><span>▤</span> 查看全台排行榜 <i>→</i></button>
+        </aside>
+      </main>
+
+      <nav class="mobile-nav" aria-label="遊戲導覽">
+        <button class="active"><span>⌂</span>戰場</button>
+        <button id="mobileRank"><span>▤</span>排行</button>
+        <button id="mobileMission"><span>✦</span>任務</button>
+        <button id="mobileHelp"><span>?</span>玩法</button>
+      </nav>
+    </div>
+
+    <div class="modal-backdrop" id="schoolModal">
+      <div class="modal-card onboarding-card">
+        <div class="modal-kicker">WELCOME TO THE FRONTLINE</div>
+        <h2>選擇你的學校勢力</h2>
+        <p>與同校玩家一起連線佔領據點。這是一場快節奏的單機戰局原型，先從你的主城開始。</p>
+        <div class="faction-grid" id="factionGrid"></div>
+        <div class="modal-footnote"><span>⌁</span> 選擇後仍可在戰場上切換指揮官名稱</div>
+      </div>
+    </div>
+
+    <div class="modal-backdrop hidden" id="leaderboardModal">
+      <div class="modal-card leaderboard-card">
+        <button class="modal-close" id="leaderboardClose">×</button>
+        <div class="modal-kicker">NATIONWIDE RANKING</div>
+        <h2>全台勢力排行</h2>
+        <p>依據目前佔領的據點數與戰場聲望計算。</p>
+        <div class="leaderboard-list" id="leaderboardList"></div>
+        <button class="modal-secondary" id="leaderboardBack">回到戰場</button>
+      </div>
+    </div>
+
+    <div class="modal-backdrop hidden" id="helpModal">
+      <div class="modal-card help-card">
+        <button class="modal-close" id="helpClose">×</button>
+        <div class="modal-kicker">FIELD MANUAL</div>
+        <h2>三分鐘上手</h2>
+        <div class="help-steps">
+          <div><span>01</span><p><b>選擇據點</b><small>有道路連到我方領地的敵方節點，才可以發動攻擊。</small></p></div>
+          <div><span>02</span><p><b>消耗行動力</b><small>每次攻擊消耗 8 點，行動力會隨時間緩慢恢復。</small></p></div>
+          <div><span>03</span><p><b>歸零插旗</b><small>把耐久打到 0 就能佔領據點，取得聲望並擴張前線。</small></p></div>
+        </div>
+        <button class="modal-secondary" id="helpBack">知道了</button>
+      </div>
+    </div>
+
+    <div class="toast" id="toast" role="status"></div>
+  </body>
+</html>
