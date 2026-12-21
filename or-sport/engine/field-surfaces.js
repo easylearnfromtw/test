@@ -1,3 +1,4 @@
+import {surfaceFilter} from './surface-filter.js?v=204';
 // The same material is shared across the spatial building batches. Project
 // courses of brick in metres, independent of facade UVs or triangle size.
 import * as T from 'three';
@@ -24,7 +25,7 @@ export function architectureFinish(mat,kit,kind,course){
       site=(modelMatrix*vec4(position,1.)).xyz;
       siteNormal=normal;
     `);
-    s.fragmentShader=shared+`
+    s.fragmentShader=shared+surfaceFilter+`
       uniform sampler2D fieldStone,fieldRelief,fieldRoof,fieldDome;
       uniform float fieldTime;
       uniform vec2 fieldSkyMix;
@@ -34,19 +35,21 @@ export function architectureFinish(mat,kit,kind,course){
       vec3 outward=normalize(siteNormal);
       vec3 axis=abs(outward);
       vec2 blockUV=(axis.y>.69?site.xz:vec2(axis.x>axis.z?site.z:site.x,site.y))/${size};
-      vec3 stone=texture2D(fieldStone,blockUV).rgb;
-      vec2 irregular=texture2D(fieldRelief,blockUV).xy*2.-1.;
-      float weathering=texture2D(fieldStone,blockUV*.107).g;
+      vec3 stone=orSample(fieldStone,blockUV).rgb;
+      vec2 irregular=orSample(fieldRelief,blockUV).xy*2.-1.;
+      float weathering=orSample(fieldStone,blockUV*.107).g;
       float grain=clamp(${gain.toFixed(3)}*(stone.g*.82+weathering*.18),.29,1.51);
+      float blockSpan=orSpan(blockUV);
+      grain=mix(grain,1.,smoothstep(.035,.27,blockSpan));
       float glazing=${textured?'smoothstep(.29,.65,depth)':glass?'smoothstep(.035,.16,diffuseColor.b-diffuseColor.r)':'0.'};
       float strength=${textured?'.44':metal?'.17':'.86'}*(1.-glazing);
       diffuseColor.rgb*=mix(1.,grain,strength);
       ${tiles?`
         float glazeTile=smoothstep(.30,.54,diffuseColor.r)*smoothstep(.13,.27,diffuseColor.g)
             *(1.-smoothstep(.07,.22,diffuseColor.b));
-        vec3 tile=texture2D(fieldRoof,site.xz/vec2(2.8,3.1)).rgb;
+        vec3 tile=orSample(fieldRoof,site.xz/vec2(2.8,3.1)).rgb;
         float tileShade=clamp(tile.g*8.6,.36,1.45);
-        float flute=sin(site.x*25.6)*(1.-smoothstep(.035,.14,fwidth(site.x)));
+        float flute=filteredSine(site.x*25.6);
         diffuseColor.rgb*=mix(vec3(1.),vec3(.94,.71,.56)*(tileShade+.14*flute),glazeTile);
       `:''}
       ${textured||glass?`
@@ -62,7 +65,7 @@ export function architectureFinish(mat,kit,kind,course){
       ${water?`
         float whiteWater=smoothstep(.43,.61,vColor.b);
         vec2 cascade=vec2(site.x*.119+site.z*.025,(site.y+fieldTime*13.)*.027);
-        float streak=texture2D(fieldRelief,cascade).r;
+        float streak=orSample(fieldRelief,cascade).r;
         float foam=smoothstep(.32,.76,streak+sin(site.y*.93+fieldTime*6.)*.065);
         diffuseColor.rgb=mix(diffuseColor.rgb,mix(vec3(.36,.57,.66),vec3(.98),foam),whiteWater);
       `:''}
@@ -74,7 +77,7 @@ export function architectureFinish(mat,kit,kind,course){
       vec3 tangentSite=axis.y>.69||axis.z>=axis.x?vec3(1.,0.,0.):vec3(0.,0.,1.);
       vec3 binormalSite=axis.y>.69?vec3(0.,0.,1.):vec3(0.,1.,0.);
       vec3 reliefSite=mat3(viewMatrix)*(irregular.x*tangentSite+irregular.y*binormalSite);
-      float fadeRelief=1.-smoothstep(.018,.34,length(fwidth(blockUV)));
+      float fadeRelief=1.-smoothstep(.012,.105,blockSpan);
       normal=normalize(normal+reliefSite*strength*fadeRelief*.66);
     `);
   };

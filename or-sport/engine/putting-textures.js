@@ -1,3 +1,4 @@
+import {filterMappedSurface} from './surface-filter.js?v=204';
 import * as T from 'three';
 
 // Paint once at load time. Mipmaps carry the same surface from a low shot
@@ -99,8 +100,8 @@ export function laneMaterial(id){
     for(const [t,c] of [[0,'#050c278a'],[.14,'#15151e05'],[.5,'#ffffff0d'],[.86,'#15151e05'],[1,'#050c278a']])fade.addColorStop(t,c);
     g.fillStyle=fade;g.fillRect(0,0,768,768);
   },id==='louvre'?5:id==='wall'?27:16);
-  return new T.MeshStandardMaterial({map,side:T.DoubleSide,roughness:id==='louvre'?.32:.82,
-    metalness:id==='louvre'?.19:.04,bumpMap:map,bumpScale:id==='louvre'?.014:.045});
+  return filterMappedSurface(new T.MeshStandardMaterial({map,side:T.DoubleSide,roughness:id==='louvre'?.32:.82,
+    metalness:id==='louvre'?.19:.04,bumpMap:map,bumpScale:id==='louvre'?.014:.045}));
 }
 
 // North is up in this plan. The three playable streets leave the roundabout

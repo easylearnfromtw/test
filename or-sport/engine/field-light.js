@@ -54,14 +54,19 @@ export function dressField(shader,kit,rampart){
     `:''}
     vec2 plazaUV=gpw*${p==='cobble'?'.39':'.27'};
     vec2 roadUV=gpw*${rampart?'.39':'.25'};
-    vec3 tread=texture2D(orAsphalt,roadUV).rgb;
-    vec3 slab=texture2D(orPavers,plazaUV).rgb;
+    vec3 tread=orSample(orAsphalt,roadUV).rgb;
+    vec3 slab=orSample(orPavers,plazaUV).rgb;
     float slabGrain=clamp(slab.g*${p==='cobble'?'3.65':'4.92'},.37,1.55);
     float streetGrain=clamp(tread.g*${rampart?'3.65':'9.10'},.34,1.65);
+    slabGrain=mix(slabGrain,1.,smoothstep(.021,.15,orSpan(plazaUV)));
+    streetGrain=mix(streetGrain,1.,smoothstep(.018,.12,orSpan(roadUV)));
     streetGrain=mix(streetGrain,slabGrain,smoothstep(.27,.39,asphalt.r));
     float clipped=clamp(max(tee,green),0.,1.);
-    float macroTurf=texture2D(map,gpw*.059).g;
-    float turfLight=clamp((orBase.g-.12)*3.4+(macroTurf-.12)*1.68,-.37,.35);
+    // A rotated, broader pass keeps the tint without repeating the blade pattern.
+    vec2 turfUV=mat2(.8,.6,-.6,.8)*gpw*.059;
+    float macroTurf=orSample(map,turfUV).g;
+    float turfLight=clamp((orBase.g-.12)*2.65*(1.-smoothstep(.012,.17,groundSpan))
+        +(macroTurf-.12)*1.32*(1.-smoothstep(.16,2.2,groundSpan)),-.37,.35);
     diffuseColor.rgb*=mix(vec3(1.),vec3(.93,.96,.84)*(1.+turfLight*(1.-clipped*.32)),onTurf);
     diffuseColor.rgb*=mix(1.,mix(.96,slabGrain,.83),onStone);
     diffuseColor.rgb*=mix(1.,streetGrain,onStreet*.83);
@@ -70,18 +75,18 @@ export function dressField(shader,kit,rampart){
     `:''}
     ${nature?`
       float slopeRock=clamp(orWeights.y*(1.-onStreet)*(1.-lip),0.,1.);
-      float ridgeLight=texture2D(orPavers,(gpw+vec2(orElevation*.19,orElevation*.87))*.041).g;
+      float ridgeLight=orSample(orPavers,(gpw+vec2(orElevation*.19,orElevation*.87))*.041).g;
       diffuseColor.rgb*=1.+(1.-turf)*(1.-onStreet)*clamp((ridgeLight-${rampart?'.27':'.15'})*2.3,-.28,.29);
       diffuseColor.rgb*=1.+slopeRock*clamp((slab.g-${rampart?'.27':'.15'})*3.,-.26,.32);
     `:''}
   `).replace('normal=normalize(tbn*mapN);',`
-    vec3 pavingN=texture2D(orPaversN,plazaUV).xyz*2.-1.;
-    vec3 streetN=texture2D(orAsphaltN,roadUV).xyz*2.-1.;
-    vec3 turfN=texture2D(normalMap,vNormalMapUv).xyz*2.-1.;
+    vec3 pavingN=orSample(orPaversN,plazaUV).xyz*2.-1.;
+    vec3 streetN=orSample(orAsphaltN,roadUV).xyz*2.-1.;
+    vec3 turfN=orSample(normalMap,vNormalMapUv).xyz*2.-1.;
     vec3 relief=mix(mapN,vec3(turfN.xy*.38,1.),onTurf);
     relief=mix(relief,vec3(pavingN.xy*.61,1.),onStone);
     relief=mix(relief,vec3(streetN.xy*.46,1.),onStreet);
-    relief.xy*=orDetail*(1.-smoothstep(.033,.45,length(fwidth(gpw))));
+    relief.xy*=orDetail*(1.-smoothstep(.02,.16,groundSpan));
     normal=normalize(tbn*relief);
   `);
 }

@@ -37,23 +37,25 @@ export function marbleRelief(belt,x,y,z,grade){
 export const marbleShader=`
   // Work in world metres so folds cross adjacent terrain tiles seamlessly.
   // Antialias the thin seams separately from the wide mineral bands.
-  if(vMarble>.002){
+  {
     vec2 fault=vec2(pR.x*.82-pR.z*.57,pR.y+pR.x*.36+pR.z*.25);
-    float powder=texture2D(orGrit,fault/vec2(19.,26.)).g;
-    float weathering=texture2D(orForest,fault/vec2(166.,221.)).g;
+    float powder=orSample(orGrit,fault/vec2(19.,26.)).g;
+    float weathering=orSample(orForest,fault/vec2(166.,221.)).g;
     float warp=2.1*sin(fault.x*.021+pR.z*.013+6.*weathering)
       +.62*sin(fault.x*.078-pR.y*.036);
     float fold=fault.y*.143+warp+(powder-.18)*.94;
-    float bands=.66*sin(fold)+.24*sin(fold*2.18-fault.x*.041)+.14*cos(fold*4.4);
+    float bands=.66*filteredSine(fold)+.24*filteredSine(fold*2.18-fault.x*.041)+.14*filteredSine(fold*4.4+1.5708);
     float calcite=smoothstep(-.8,.52,bands);
     vec3 marble=mix(vec3(.181,.207,.213),vec3(.665,.665,.612),calcite);
-    float seam=abs(sin(fold*1.61+powder*1.9+.53*sin(fault.x*.092)));
-    float aa=clamp(.6*fwidth(fold),.013,.38);
-    float veins=(1.-smoothstep(.02,.078+aa,seam))*(1.-smoothstep(.13,.54,aa));
-    float seamColor=smoothstep(-.4,.73,sin(fold*.72+fault.x*.026))*smoothstep(.08,.29,powder);
+    float seam=fold*1.61+powder*1.9+.53*sin(fault.x*.092);
+    float aa=fwidth(seam);
+    float veins=(1.-smoothstep(.02,.078+.3*aa,abs(sin(seam))))*(1.-smoothstep(.08,.55,aa));
+    float seamColor=smoothstep(-.4,.73,filteredSine(fold*.72+fault.x*.026))*smoothstep(.08,.29,powder);
     marble=mix(marble,mix(vec3(.141,.164,.173),vec3(.86,.843,.762),seamColor),veins*.75);
-    float joint=abs(sin(fault.x*.081+pR.y*.020+powder*.7));
-    float cracks=(1.-smoothstep(.017,.068+aa,joint))*smoothstep(.08,.75,bands);
+    float joint=fault.x*.081+pR.y*.020+powder*.7;
+    float jointWidth=fwidth(joint);
+    float cracks=(1.-smoothstep(.017,.068+.3*jointWidth,abs(sin(joint))))
+        *(1.-smoothstep(.07,.5,jointWidth))*smoothstep(.08,.75,bands);
     marble*=clamp(.88+1.24*(powder-.15)+.81*(weathering-.095)-.23*cracks,.62,1.31);
     float patina=smoothstep(.14,.33,weathering)*smoothstep(.19,.33,powder);
     marble=mix(marble,marble*vec3(.66,.65,.54),patina*.85);

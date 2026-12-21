@@ -1,3 +1,4 @@
+import {surfaceFilter} from './surface-filter.js?v=204';
 // Local CC0 assets. Everything is resolved before scene assembly: no late
 // geometry swaps during a shot and no dependency on a third-party asset host.
 import * as T from 'three';
@@ -62,11 +63,11 @@ function rockFace(material,lava){
       #include <begin_vertex>
       cliffSite=(modelMatrix*vec4(position,1.)).xyz;
     `);
-    s.fragmentShader='uniform sampler2D lavaRock; varying vec3 cliffSite;\n'+s.fragmentShader.replace('#include <color_fragment>',`
+    s.fragmentShader=surfaceFilter+'uniform sampler2D lavaRock; varying vec3 cliffSite;\n'+s.fragmentShader.replace('#include <color_fragment>',`
       #include <color_fragment>
       vec2 uvFace=cliffSite.xy+vec2(.41,.23)*cliffSite.z;
-      vec3 rock=texture2D(lavaRock,uvFace/vec2(15.,10.)).rgb;
-      float bands=texture2D(lavaRock,uvFace/vec2(41.,7.)).g;
+      vec3 rock=orSample(lavaRock,uvFace/vec2(15.,10.)).rgb;
+      float bands=orSample(lavaRock,uvFace/vec2(41.,7.)).g;
       diffuseColor.rgb=mix(diffuseColor.rgb,rock*vec3(.68,.76,.81),.64)*clamp(.62+bands*2.55,.69,1.3);
     `);
   };

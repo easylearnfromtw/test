@@ -1,3 +1,4 @@
+import {surfaceFilter} from './surface-filter.js?v=204';
 import * as T from 'three';
 import {CUP_RADIUS} from '../golf-physics.js?v=191';
 
@@ -52,7 +53,7 @@ export function groundEdges(course,terrain){
       return length(a-u*clamp(dot(a,u)/max(.001,dot(u,u)),0.,1.));
     }
     float edgeCover(float d,float w){return 1.-smoothstep(-w,w,d);}
-    float filteredSine(float phase){return sin(phase)*(1.-smoothstep(.48,2.95,fwidth(phase)));}
+    ${surfaceFilter}
   `;
   const layout=street?`
     vec2 worldTile=(gpw-orRoadOrigin.xy)/orRoadOrigin.z;
@@ -64,13 +65,13 @@ export function groundEdges(course,terrain){
     vec2 atlasUV=(floor(slot.rg*255.+.5)*orRoadAtlas.z+padding+fract(worldTile)*core)/orRoadAtlas.xy;
     vec2 atlasScale=vec2(core,-core)/orRoadAtlas.xy;
     vec2 footprint=vec2(padding)/orRoadAtlas.xy;
-    vec2 ddx=clamp(dFdx(worldTile)*atlasScale,-footprint,footprint);
-    vec2 ddy=clamp(dFdy(worldTile)*atlasScale,-footprint,footprint);
+    vec2 ddx=clamp(dFdx(worldTile)*atlasScale*1.35,-footprint,footprint);
+    vec2 ddy=clamp(dFdy(worldTile)*atlasScale*1.35,-footprint,footprint);
     vec4 asphalt=textureGrad(orPavement,vec2(atlasUV.x,1.-atlasUV.y),ddx,ddy);
     asphalt.a*=slot.b*insideGrid.x*insideGrid.y*(1.-smoothstep(16.,55.,pixel));
     vec2 localUV=(gpw-orCloseBounds.xy)/orCloseBounds.zw;
     float nearMask=1.-smoothstep(.21,.48,max(abs(localUV.x-.5),abs(localUV.y-.5)));
-    vec4 closeRoad=texture2D(orCloseRoad,vec2(localUV.x,1.-localUV.y));
+    vec4 closeRoad=orSample(orCloseRoad,vec2(localUV.x,1.-localUV.y));
     asphalt=mix(asphalt,closeRoad,nearMask);
     asphalt.rgb*=1.+.12*fibre;
     float pavement=asphalt.a;
@@ -111,7 +112,9 @@ export function groundEdges(course,terrain){
 
     float pixel=max(.018,.52*length(fwidth(gpw)));
     float edgePixel=min(pixel,2.4);
-    float fibre=clamp((forestLum-.16)*2.5+(gritLum-.28)*1.8,-1.,1.);
+    float groundSpan=orSpan(gpw);
+    float grainWeight=1.-smoothstep(.028,.29,groundSpan);
+    float fibre=grainWeight*clamp((forestLum-.16)*2.5+(gritLum-.28)*1.8,-1.,1.);
     float laneD=90000.,greenD=90000.,teeD=90000.,sandD=90000.;
     vec3 groundColor=vColor.rgb;
     vec3 orWeights=vOrSurface;

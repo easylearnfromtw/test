@@ -1,16 +1,16 @@
 import {districtShadows} from './district-shadows.js?v=202';
 import {skyline} from './field-skyline.js?v=202';
-import {addCoast} from './field-kit.js?v=203';
-import {treeCrown,fieldProps} from './field-planting.js?v=202';
-import {architectureFinish,structureFinish} from './field-surfaces.js?v=202';
+import {addCoast} from './field-kit.js?v=204';
+import {treeCrown,fieldProps} from './field-planting.js?v=204';
+import {architectureFinish,structureFinish} from './field-surfaces.js?v=204';
 import {hasCityDetail} from './city-districts.js?v=201';
 import {cityCrossings,paintCityRoads,addCityFurniture} from './city-roads.js?v=202a';
 import {paintCityFacades} from './city-facades.js?v=202';
-import {glazingDepth,insetGlazing} from './recessed-glazing.js?v=197';
+import {glazingDepth,insetGlazing} from './recessed-glazing.js?v=204';
 import {bakeRoadAtlas} from './road-atlas.js?v=201';
 import {canopyGeometry} from './roadside-trees.js?v=191';
 import {districtSigns} from './district-signs.js?v=201';
-import {firGeometry} from './mountain-scene.js?v=201';
+import {firGeometry} from './mountain-scene.js?v=204';
 import * as T from 'three';
 import {hash,segmentDistance} from './tokyo-field.js?v=191';
 
@@ -490,7 +490,7 @@ export function createTokyo(stage,c,field,terrain,mobile,trees){
   terrain.userData.street={...pavement,near,detail};
 
   const adCanvas=canvas(1176,894),adTex=new T.CanvasTexture(adCanvas.canvas);
-  adTex.colorSpace=T.SRGBColorSpace;adTex.generateMipmaps=false;adTex.minFilter=T.LinearFilter;adTex.magFilter=T.LinearFilter;adTex.anisotropy=4;
+  adTex.colorSpace=T.SRGBColorSpace;adTex.generateMipmaps=true;adTex.minFilter=T.LinearMipmapLinearFilter;adTex.anisotropy=4;adTex.magFilter=T.LinearFilter;
   const adMat=new T.MeshBasicMaterial({map:adTex,side:T.FrontSide,toneMapped:false,fog:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-4});
   const adGroup=new T.Group();stage.add(adGroup);
   const adHole=c.tokyo?c.holes.at(-1):null;
@@ -542,7 +542,7 @@ export function createTokyo(stage,c,field,terrain,mobile,trees){
     const now=performance.now();if(adStart===null)adStart=now;
     const t=now-adStart,k=Math.floor(t/3000),wipe=k===0?1:Math.min(1,t%3000/450);
     if(!adMat.userData.wipe){
-      const maps=imgs.map(im=>{const cv=document.createElement('canvas');cv.width=adCanvas.canvas.width;cv.height=adCanvas.canvas.height;const ctx=cv.getContext('2d'),W=cv.width,H=cv.height,s=Math.min(W/im.naturalWidth,H/im.naturalHeight);ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);ctx.drawImage(im,(W-im.naturalWidth*s)/2,(H-im.naturalHeight*s)/2,im.naturalWidth*s,im.naturalHeight*s);const tex=new T.CanvasTexture(cv);tex.colorSpace=T.SRGBColorSpace;tex.generateMipmaps=false;tex.minFilter=T.LinearFilter;return tex});
+      const maps=imgs.map(im=>{const cv=document.createElement('canvas');cv.width=adCanvas.canvas.width;cv.height=adCanvas.canvas.height;const ctx=cv.getContext('2d'),W=cv.width,H=cv.height,s=Math.min(W/im.naturalWidth,H/im.naturalHeight);ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);ctx.drawImage(im,(W-im.naturalWidth*s)/2,(H-im.naturalHeight*s)/2,im.naturalWidth*s,im.naturalHeight*s);const tex=new T.CanvasTexture(cv);tex.colorSpace=T.SRGBColorSpace;tex.generateMipmaps=true;tex.minFilter=T.LinearMipmapLinearFilter;tex.anisotropy=4;return tex});
       const u={oldAd:{value:maps[0]},newAd:{value:maps[0]},adWipe:{value:1}};adMat.map=maps[0];adMat.onBeforeCompile=s=>{Object.assign(s.uniforms,u);s.fragmentShader='uniform sampler2D oldAd,newAd; uniform float adWipe;\n'+s.fragmentShader;s.fragmentShader=s.fragmentShader.replace('#include <map_fragment>','diffuseColor *= mix(texture2D(oldAd,vMapUv),texture2D(newAd,vMapUv),step(1.0-vMapUv.y,adWipe));');};adMat.userData.wipe={maps,u};adMat.needsUpdate=true;
     }
     const {maps,u}=adMat.userData.wipe;u.oldAd.value=maps[k===0?0:1-k%2];u.newAd.value=maps[k%2];u.adWipe.value=wipe;

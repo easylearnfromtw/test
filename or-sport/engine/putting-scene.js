@@ -1,9 +1,10 @@
+import {filterMappedSurface} from './surface-filter.js?v=204';
 import * as T from 'three';
-import {atlas,atriumMosaic,avenues,courtyardPaving,laneMaterial,parisPlan,pyramidGlass} from './putting-textures.js?v=199';
+import {atlas,atriumMosaic,avenues,courtyardPaving,laneMaterial,parisPlan,pyramidGlass} from './putting-textures.js?v=204';
 
 const {sin,cos,PI,abs,hypot,max,min}=Math;
 const tau=PI*2;
-const M=(color,props={})=>new T.MeshStandardMaterial({color,roughness:.87,...props});
+const M=(color,props={})=>filterMappedSurface(new T.MeshStandardMaterial({color,roughness:.87,...props}));
 const pebble=0xc4b096,gold=0xca9833,brick=0x913e34,roofGrey=0x545762;
 let rand;
 function randomSeed(){

@@ -1,3 +1,4 @@
+import {filterMappedSurface} from './surface-filter.js?v=204';
 import * as T from 'three';
 import {hash,segmentDistance} from './tokyo-field.js?v=191';
 
@@ -18,8 +19,12 @@ export function treeCrown(tex,fir){
   geometry.setAttribute('uv',new T.Float32BufferAttribute(uv,2));
   geometry.setIndex(indices);geometry.computeVertexNormals();
   const material=new T.MeshLambertMaterial({map:tex,alphaTest:.25,side:T.DoubleSide});
+  // Prefilter opacity before the cutout. Screen-space dithering breaks up
+  // the silhouette when several layers overlap against a bright sky.
+  const filterCrown=filterMappedSurface(material).onBeforeCompile;
   // Foliage lighting comes from the crown, not each card's back face.
   material.onBeforeCompile=s=>{
+    filterCrown(s);
     s.fragmentShader=s.fragmentShader.replace('#include <normal_fragment_begin>',
       '#include <normal_fragment_begin>\n normal=normalize(mat3(viewMatrix)*vec3(0.,1.,0.));');
   };
@@ -41,6 +46,7 @@ export function fieldProps(stage,course,field,kit,mobile,trees){
       material.roughness=name==='hydrant'?.55:.88;
       material.metalness=name==='hydrant'||name==='lantern'?.33:0;
       if(name==='grass'||name==='shrub'){
+        filterMappedSurface(material);
         material.color.setHex(name==='grass'?0x97a652:0x9ea77b);
         material.transparent=false;material.alphaTest=.28;material.depthWrite=true;
       }

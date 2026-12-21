@@ -1,7 +1,8 @@
+import {surfaceFilter} from './surface-filter.js?v=204';
 import * as T from 'three';
-import {surfaceWeights} from './realism.js?v=191';
+import {surfaceWeights} from './realism.js?v=204';
 import {noise, smooth} from './mountain-terrain.js?v=167';
-import {marbleBelt,marbleExposure,marbleShader} from './taroko-marble.js?v=195';
+import {marbleBelt,marbleExposure,marbleShader} from './taroko-marble.js?v=204';
 
 const {sin,cos,abs,min,max,PI} = Math;
 const color = hex => new T.Color(hex);
@@ -113,17 +114,18 @@ export function dressMountainMaterial(material,course) {
       float redCliff = ${course.id==='central'?'smoothstep(1280.,1500.,pR.x)':'0.'};
       float distR = length(cameraPosition - pR);
       vec2 rockUv = vec2(pR.x + pR.z * .57,pR.y + pR.z*.18 - pR.x*.075);
-      float gritR = texture2D(orGrit,rockUv/48.).g;
-      float field = texture2D(orForest,pR.xz/120.).g;
+      float gritR = orSample(orGrit,rockUv/48.).g;
+      float field = orSample(orForest,pR.xz/120.).g;
       float layers = filteredSine(rockUv.y*.63 + .8*sin(pR.z*.09)+gritR*4.);
       float stripes = smoothstep(.48,.95,layers) * .085 - smoothstep(.78,1.,-layers)*.09;
       float ridge = smoothstep(30.,165.,distR);
       float gravel = clamp(orWeights.y,0.,1.);
-      diffuseColor.rgb *= 1.+ridge*clamp((field-.14)*.78+(gritR-.26)*.96,-.28,.38);
-      float mountainRock=texture2D(orGrit,rockUv/vec2(124.,340.)).r;
+      float ridgeGrain=1.-smoothstep(.55,5.,orSpan(rockUv));
+      diffuseColor.rgb *= 1.+ridge*ridgeGrain*clamp((field-.14)*.68+(gritR-.26)*.86*gravel,-.28,.38);
+      float mountainRock=orSample(orGrit,rockUv/vec2(124.,340.)).r;
       float stoneMask=ridge*gravel;
       float detailR=(mountainRock-.25)*1.65+(gritR-.25)*.78+(field-.12)*.95;
-      diffuseColor.rgb*=1.+stoneMask*clamp(detailR,-.39,.42);
+      diffuseColor.rgb*=1.+stoneMask*ridgeGrain*clamp(detailR,-.39,.42);
       diffuseColor.rgb *= 1.+gravel*(.14+redCliff)*stripes*ridge;
       ${course.id==='taroko'?`
         ${marbleShader}
@@ -135,13 +137,13 @@ export function dressMountainMaterial(material,course) {
           float widthR=max(.12,.48*fwidth(vBank));
           float shoreR=smoothstep(-9.,-1.,vBank+2.*gritR);
           float wetR=smoothstep(-widthR,widthR,vBank)*levelBed;
-          float current=texture2D(orGrit,(pR.xz+vec2(-orGrassPhase,orGrassPhase*.47))/14.).g;
+          float current=orSample(orGrit,(pR.xz+vec2(-orGrassPhase,orGrassPhase*.47))/14.).g;
           float waveR=filteredSine(pR.x*.43+pR.z*.32-orGrassPhase*.68+13.*current+9.*field);
           float rapids=smoothstep(.2,.49,current+.078*waveR+.07*gritR)
             *smoothstep(.1,1.8,vBank)*(1.-smoothstep(4.,16.,vBank));
           vec3 channelR=mix(vec3(.086,.294,.254),vec3(.013,.147,.164),smoothstep(.3,11.,vBank));
           channelR=(.89+.62*current+.032*waveR)*channelR+vec3(.33,.40,.39)*rapids;
-          float cobble=texture2D(orGrit,pR.xz/4.8).r;
+          float cobble=orSample(orGrit,pR.xz/4.8).r;
           vec3 shoreColor=mix(vec3(.36,.342,.318),vec3(.61,.63,.591),vMarble);
           diffuseColor.rgb=mix(diffuseColor.rgb,shoreColor*(.65+cobble*1.72),shoreR*.88*levelBed);
           diffuseColor.rgb=mix(diffuseColor.rgb,channelR,wetR);
@@ -497,7 +499,7 @@ function mistTexture(){
     buf.set([245,250,255,Math.round(255*smooth(0,.94,a)*w)],4*i);
   }
   const map=new T.DataTexture(buf,n,n);
-  map.magFilter=map.minFilter=T.LinearFilter;
+  map.magFilter=T.LinearFilter;map.minFilter=T.LinearMipmapLinearFilter;
   map.needsUpdate=true;
   return map;
 }
@@ -534,14 +536,17 @@ function stoneMaterial(red){
   m.onBeforeCompile=s=>{
     s.vertexShader='varying vec3 rockXYZ;\n'+s.vertexShader.replace('#include <begin_vertex>',
       '#include <begin_vertex>\nrockXYZ=position;');
-    s.fragmentShader='varying vec3 rockXYZ;\n'+s.fragmentShader.replace('#include <alphamap_fragment>',`
+    s.fragmentShader=surfaceFilter+'varying vec3 rockXYZ;\n'+s.fragmentShader.replace('#include <alphamap_fragment>',`
       vec2 panel=vec2(rockXYZ.x+.53*rockXYZ.z,rockXYZ.y+rockXYZ.x*.11-.09*rockXYZ.z);
-      float blockNoise=texture2D(alphaMap,panel/184.).r-.5;
+      float blockNoise=orSample(alphaMap,panel/184.).r-.5;
       vec2 uvBed=panel+vec2(rockXYZ.y*.105,blockNoise*14.);
-      float strata=texture2D(alphaMap,uvBed/vec2(175.,43.)).r-.5;
-      float cracks=texture2D(alphaMap,uvBed/vec2(49.,164.)).r-.5;
-      float fine=texture2D(alphaMap,panel/37.).r-.5;
-      float grit=texture2D(alphaMap,panel/8.).r-.5;
+      float strata=orSample(alphaMap,uvBed/vec2(175.,43.)).r-.5;
+      float cracks=orSample(alphaMap,uvBed/vec2(49.,164.)).r-.5;
+      float fine=orSample(alphaMap,panel/37.).r-.5;
+      float grit=orSample(alphaMap,panel/8.).r-.5;
+      float rockSpan=orSpan(panel);
+      grit*=1.-smoothstep(.16,1.6,rockSpan);
+      fine*=1.-smoothstep(.65,6.,rockSpan);
       float v = blockNoise*.6+strata*${red?'1.54':'1.06'}+cracks*1.5+fine*.93+grit*.6;
       float seam=smoothstep(-.18,-.1,min(cracks,strata));
       diffuseColor.rgb*=clamp(1.06+v+.26*(seam-1.),.31,1.88);

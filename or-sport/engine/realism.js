@@ -1,7 +1,7 @@
 import {auroraShader} from './aurora.js?v=203';
-import {domeShader,setDome,dressField} from './field-light.js?v=202';
+import {domeShader,setDome,dressField} from './field-light.js?v=204';
 import * as T from 'three';
-import {groundEdges} from './ground-edges.js?v=202';
+import {groundEdges} from './ground-edges.js?v=204';
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),mix=(a,b,t)=>a+(b-a)*t;
 export const SKY_PROFILES={
  sun:{top:0x458fce,horizon:0xd4e8e9,cloud:0xf4f5ef,cover:.22,elevation:56,azimuth:225,exposure:1.12,ambient:1.75,stars:0},
@@ -34,11 +34,19 @@ const frag=`
  #endif
  varying vec3 vWorld;
  uniform vec3 topColor,horizonColor,cloudColor,sunDir;
- uniform float time,cover,stars,cloudSpeed;
- uniform vec2 windDir;
+ uniform float time,cover,stars;
+ uniform vec2 cloudDrift;
  float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
  float noise2(vec2 p){vec2 i=floor(p),f=fract(p);vec2 u=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1.,0.)),u.x),mix(hash(i+vec2(0.,1.)),hash(i+1.),u.x),u.y);}
- float fbm(vec2 p){float n=0.,a=.55;for(int i=0;i<4;i++){n+=noise2(p)*a;p=mat2(1.6,-1.2,1.2,1.6)*p;a*=.47;}return n;}
+ float fbm(vec2 p){
+   float n=0.,a=.55,span=length(fwidth(p));
+   for(int i=0;i<4;i++){
+     n+=mix(noise2(p),.5,smoothstep(.22,1.,span))*a;
+     p=mat2(1.6,-1.2,1.2,1.6)*p;
+     span*=2.;a*=.47;
+   }
+   return n;
+ }
  void main(){vec3 dir=normalize(vWorld-cameraPosition);float y=max(0.,dir.y);
  #ifdef WIDE_VIEW
  vec3 col=mix(horizonColor,topColor,pow(smoothstep(0.,1.,y),.16));
@@ -48,8 +56,12 @@ const frag=`
  vec2 cloudUV=dir.xz/(max(dir.y,.07)+.18)*2.3;
  #endif
  float solar=max(dot(dir,sunDir),0.);float day=1.-stars;col+=vec3(1.,.76,.43)*pow(solar,15.)*.12*day;col+=vec3(1.,.91,.76)*smoothstep(.99945,.99985,solar)*3.0*day;
- if(stars>.01){vec2 cell=vec2(atan(dir.z,dir.x),asin(clamp(dir.y,-1.,1.)))*190.;float s=step(.996,hash(floor(cell)))*(1.-smoothstep(.04,.30,length(fract(cell)-.5)));col+=vec3(.55,.65,.84)*s*stars*smoothstep(.04,.25,y);col+=vec3(.67,.76,.89)*smoothstep(.99965,.99990,solar)*stars;}
- vec2 p=cloudUV+windDir*time*cloudSpeed*.022;float n=fbm(p),threshold=mix(.77,.32,cover);float cloud=smoothstep(threshold,threshold+.18,n)*smoothstep(.015,.13,y);vec3 cc=cloudColor*(.79+.27*noise2(p*.72+2.1));col=mix(col,cc,cloud*.91);
+ if(stars>.01){vec2 cell=vec2(atan(dir.z,dir.x),asin(clamp(dir.y,-1.,1.)))*190.;float span=length(fwidth(cell));
+   float radius=clamp(.30+.29*span,.30,.5);
+   float s=step(.996,hash(floor(cell)))*(1.-smoothstep(.04,radius,length(fract(cell)-.5)))
+     *(.30/radius)*(1.-smoothstep(.44,1.15,span));
+   col+=vec3(.55,.65,.84)*s*stars*smoothstep(.04,.25,y);col+=vec3(.67,.76,.89)*smoothstep(.99965,.99990,solar)*stars;}
+ vec2 p=cloudUV+cloudDrift;float n=fbm(p),threshold=mix(.77,.32,cover);float cloud=smoothstep(threshold,threshold+.18,n)*smoothstep(.015,.13,y);vec3 cc=cloudColor*(.79+.27*noise2(p*.72+2.1));col=mix(col,cc,cloud*.91);
  #ifdef FIELD_DOME
  col=skyLight(dir,sunDir,horizonColor,col);
  #endif
@@ -71,7 +83,7 @@ const frag=`
  #include <colorspace_fragment>
  }
 `;
-function makeSky(scene,wide,kit){const u={orMeridian:{value:0},orDome:{value:null},orPhoto:{value:0},topColor:{value:new T.Color(0x458fce)},horizonColor:{value:new T.Color(0xd4e8e9)},cloudColor:{value:new T.Color(0xf4f5ef)},sunDir:{value:new T.Vector3(-.4,.8,-.4)},time:{value:0},cover:{value:.3},stars:{value:0},windDir:{value:new T.Vector2(1,0)},cloudSpeed:{value:1}};const defines=kit?{FIELD_DOME:1}:wide?{WIDE_VIEW:1}:{};
+function makeSky(scene,wide,kit){const u={orMeridian:{value:0},orDome:{value:null},orPhoto:{value:0},topColor:{value:new T.Color(0x458fce)},horizonColor:{value:new T.Color(0xd4e8e9)},cloudColor:{value:new T.Color(0xf4f5ef)},sunDir:{value:new T.Vector3(-.4,.8,-.4)},time:{value:0},cover:{value:.3},stars:{value:0},cloudDrift:{value:new T.Vector2()}};const defines=kit?{FIELD_DOME:1}:wide?{WIDE_VIEW:1}:{};
  if(kit?.aurora){u.polar=kit.aurora;defines.POLAR_SKY=1}
  const mesh=new T.Mesh(new T.SphereGeometry(11000,32,20),new T.ShaderMaterial({uniforms:u,vertexShader:vert,fragmentShader:frag,defines,side:T.BackSide,depthWrite:false,depthTest:false,fog:false}));mesh.frustumCulled=false;mesh.renderOrder=-100;mesh.name='OR atmospheric sky';scene.add(mesh);return{mesh,u}}
 function setSunDirection(u,p,course){const az=(p.azimuth+(course.mountain?75:course.id==='maldives'?15:course.id==='ginza'?-12:0))*Math.PI/180,e=p.elevation*Math.PI/180;u.sunDir.value.set(Math.sin(az)*Math.cos(e),Math.sin(e),Math.cos(az)*Math.cos(e));return u.sunDir.value}
@@ -84,14 +96,14 @@ function groundDetail(terrain,surface,renderer,course){
  mat.onBeforeCompile=s=>{Object.assign(s.uniforms,u,edges.uniforms);s.vertexShader='varying float orElevation;attribute vec3 orSurface;attribute float orGrassMask;varying vec3 vOrSurface;varying float vOrGrassMask;varying vec2 vOrGrassPos;\n'+s.vertexShader;s.vertexShader=s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\norElevation=position.y;vOrSurface=orSurface;vOrGrassMask=orGrassMask;vOrGrassPos=(modelMatrix*vec4(position,1.)).xz;');s.fragmentShader=edges.head+'varying vec3 vOrSurface;varying float vOrGrassMask;varying vec2 vOrGrassPos;uniform vec2 orGrassWind;uniform float orGrassPhase,orGrassStrength;uniform sampler2D orForest,orForestN,orGrit,orGritN,orGritORM;uniform float orWet,orDetail; uniform vec2 orCloudOffset; uniform float orCloudCover,orCloudShade;\n'+s.fragmentShader;
  s.fragmentShader=s.fragmentShader.replace('#include <map_fragment>',`
  #ifdef USE_MAP
- vec3 orBase=texture2D(map,vMapUv).rgb;
+ vec3 orBase=orSample(map,vMapUv).rgb;
  vec2 gw=normalize(orGrassWind+vec2(.00001));vec2 gs=vec2(-gw.y,gw.x);
  float gp=dot(vOrGrassPos,gw)*.62-orGrassPhase;
  float gustWave=.64*filteredSine(gp+sin(dot(vOrGrassPos,gs)*.24)*1.25)+.36*filteredSine(gp*2.17+dot(vOrGrassPos,gs)*.69);
 
 
- vec3 forest=texture2D(orForest,vMapUv*.58).rgb;
- vec3 grit=texture2D(orGrit,vMapUv*.73).rgb;
+ vec3 forest=orSample(orForest,vMapUv*.58).rgb;
+ vec3 grit=orSample(orGrit,vMapUv*.73).rgb;
 
  float forestLum=dot(forest,vec3(.299,.587,.114)),gritLum=dot(grit,vec3(.299,.587,.114));
  ${edges.paint}
@@ -99,30 +111,29 @@ function groundDetail(terrain,surface,renderer,course){
  float grassMotion=orWindMask*orGrassStrength;
  float bladeLight=${kit?".23":"dot(orBase,vec3(.28,.56,.16))"};
  diffuseColor.rgb*=1.+orWindMask*(clamp((bladeLight-.23)*.88,-.22,.24)+gustWave*.016);
- diffuseColor.rgb*=1.+clamp((forestLum-.16)*.64,-.12,.2)*f;
- vec3 detail=mix(vec3(1.),vec3(.64+gritLum*.68),r*.35);
- vec2 cp=(vOrGrassPos-orCloudOffset)*.012; float cloudField=.5+.23*sin(cp.x+sin(cp.y*.63))+.16*cos(cp.y*.87+sin(cp.x*.71))+.09*sin(cp.x*.47+cp.y*.52); float cloudShadow=smoothstep(.64-orCloudCover*.28,.86-orCloudCover*.28,cloudField); diffuseColor.rgb*=1.-cloudShadow*orCloudShade;\n float macro=.97+.018*filteredSine(vOrGrassPos.x*.037+vOrGrassPos.y*.051)+.012*filteredSine(vOrGrassPos.x*.071-vOrGrassPos.y*.063+1.5708);diffuseColor.rgb*=mix(vec3(1.),detail,orDetail*(1.-smoothstep(.08,.7,length(fwidth(vOrGrassPos)))))*mix(1.,macro,orWindMask)*(1.-orWet*(.09+.14*orWeights.z))*(1.+gustWave*grassMotion*.065);
+ diffuseColor.rgb*=1.+clamp((forestLum-.16)*.64,-.12,.2)*f*grainWeight;
+ vec3 detail=mix(vec3(1.),vec3(.64+mix(.28,gritLum,grainWeight)*.68),r*.35);
+ vec2 cp=(vOrGrassPos-orCloudOffset)*.012; float cloudField=.5+.23*sin(cp.x+sin(cp.y*.63))+.16*cos(cp.y*.87+sin(cp.x*.71))+.09*sin(cp.x*.47+cp.y*.52); float cloudShadow=smoothstep(.64-orCloudCover*.28,.86-orCloudCover*.28,cloudField); diffuseColor.rgb*=1.-cloudShadow*orCloudShade;\n float macro=.97+.018*filteredSine(vOrGrassPos.x*.037+vOrGrassPos.y*.051)+.012*filteredSine(vOrGrassPos.x*.071-vOrGrassPos.y*.063+1.5708);diffuseColor.rgb*=mix(vec3(1.),detail,orDetail*(1.-smoothstep(.035,.19,groundSpan)))*mix(1.,macro,orWindMask)*(1.-orWet*(.09+.14*orWeights.z))*(1.+gustWave*grassMotion*.065);
  #endif`);
  s.fragmentShader=s.fragmentShader.replace('#include <roughnessmap_fragment>',`
  float roughnessFactor=roughness;
- float orStoneRough=texture2D(orGritORM,vMapUv*.73).g;
- roughnessFactor=mix(roughnessFactor,clamp(orStoneRough,.42,.97),clamp(orWeights.y,0.,1.)*.46*orDetail);
+ float orStoneRough=orSample(orGritORM,vMapUv*.73).g;
+ roughnessFactor=mix(roughnessFactor,clamp(mix(.78,orStoneRough,grainWeight),.42,.97),clamp(orWeights.y,0.,1.)*.46*orDetail);
  roughnessFactor=mix(roughnessFactor,.38,orWet*clamp(orWeights.z,0.,1.)*.92);
  `);
  s.fragmentShader=s.fragmentShader.replace('#include <normal_fragment_maps>',`
  #ifdef USE_NORMALMAP_TANGENTSPACE
- vec3 mapN=texture2D(normalMap,vNormalMapUv).xyz*2.-1.;
- vec3 fN=texture2D(orForestN,vNormalMapUv*.58).xyz*2.-1.;
- vec3 rN=texture2D(orGritN,vNormalMapUv*.73).xyz*2.-1.;
- mapN=mix(vec3(0.,0.,1.),rN,clamp(orWeights.y,0.,1.)*.35);mapN.xy*=normalScale*orDetail*(1.-smoothstep(.08,.7,length(fwidth(vOrGrassPos))));
+ vec3 rN=orSample(orGritN,vNormalMapUv*.73).xyz*2.-1.;
+ vec3 mapN=mix(vec3(0.,0.,1.),rN,clamp(orWeights.y,0.,1.)*.35);mapN.xy*=normalScale*orDetail*(1.-smoothstep(.035,.19,groundSpan));
  vec2 gdir=normalize(orGrassWind+vec2(.00001));
  float gphase=dot(vOrGrassPos,gdir)*.62-orGrassPhase;
  float lean=filteredSine(gphase+sin(dot(vOrGrassPos,vec2(-gdir.y,gdir.x))*.24)*1.25);
- mapN.xy+=vec2(gdir.x,-gdir.y)*lean*orWindMask*orGrassStrength*.018*(1.-smoothstep(.035,.31,length(fwidth(vOrGrassPos))));
+ mapN.xy+=vec2(gdir.x,-gdir.y)*lean*orWindMask*orGrassStrength*.018*(1.-smoothstep(.035,.31,groundSpan));
  normal=normalize(tbn*mapN);
  #endif`);if(kit)dressField(s,kit,course.rampart);};mat.customProgramCacheKey=()=> 'or-ground-180-'+course.id;mat.needsUpdate=true;
  return{u,count:()=>loaded,dispose(){disposed=true;mat.map=null;mat.normalMap=null;for(const t of owned)t.dispose()}}}
-export function createRealism({scene,renderer,course,terrain,surface,sun,hemi,mobile,reduce,onQuality,onAssets}){const kit=terrain.userData.fieldKit,sky=makeSky(scene,course.mountain||course.designed,kit),ground=groundDetail(terrain,surface,renderer,course);let mode='auto',scale=qualityBounds(mode,mobile,devicePixelRatio||1).max,pmrem=null,env=null,lastWeather='',frames=0,sum=0,lastSample=0,disposed=false,pendingPMREM=false,reportedAssets=-1;
+export function createRealism({windAxis,scene,renderer,course,terrain,surface,sun,hemi,mobile,reduce,onQuality,onAssets}){const kit=terrain.userData.fieldKit,sky=makeSky(scene,course.mountain||course.designed,kit),ground=groundDetail(terrain,surface,renderer,course);let mode='auto',scale=qualityBounds(mode,mobile,devicePixelRatio||1).max,pmrem=null,env=null,lastWeather='',frames=0,sum=0,lastSample=0,disposed=false,pendingPMREM=false,reportedAssets=-1;
+ if(windAxis)ground.u.orGrassWind.value=windAxis;
  function setScale(v){scale=v;renderer.setPixelRatio(scale);onQuality?.(mode,scale)}
  function setQuality(m){mode=['auto','eco','high'].includes(m)?m:'auto';const b=qualityBounds(mode,mobile,devicePixelRatio||1);setScale(b.max);ground.u.orDetail.value=mode==='eco'?.65:1;sum=frames=0}
  function weather(key,w,strength=0){
@@ -159,7 +170,11 @@ export function createRealism({scene,renderer,course,terrain,surface,sun,hemi,mo
   }
   ground.u.orWet.value=w.wet;lastWeather=key;pendingPMREM=true}
  function refreshEnv(){if(!pendingPMREM||disposed)return;pendingPMREM=false;let tex;try{pmrem ||= new T.PMREMGenerator(renderer);const p=SKY_PROFILES[lastWeather]||SKY_PROFILES.sun;tex=makeEnvironmentTexture(p,sky.u.sunDir.value);const next=pmrem.fromEquirectangular(tex);scene.environment=next.texture;scene.environmentIntensity=lastWeather==='night'?.30:.52;env?.dispose();env=next}catch(e){console.warn('Sky environment fallback',e)}finally{tex?.dispose()}}
- function update(dt,w,clock,rawMs){const u=sky.u;u.time.value=clock;if(kit)kit.time.value=clock;if(kit?.aurora)kit.aurora.value.y=reduce?0:clock;u.cloudSpeed.value=.35+w.mag*.12;const gu=ground.u;gu.orCloudOffset.value.x+=w.x*dt*.65;gu.orCloudOffset.value.y+=w.z*dt*.65;gu.orCloudCover.value=u.cover.value;gu.orCloudShade.value=(1-u.stars.value)*(.34-.17*u.cover.value);gu.orGrassPhase.value+=dt*(.35+w.mag*.38);gu.orGrassStrength.value=T.MathUtils.lerp(gu.orGrassStrength.value,clamp(w.mag/8,0,1.25),1-Math.exp(-dt*4));if(w.mag>.01){u.windDir.value.set(w.x/w.mag,w.z/w.mag);gu.orGrassWind.value.lerp(u.windDir.value,1-Math.exp(-dt*4));}if(pendingPMREM)refreshEnv();if(mode==='auto'&&rawMs>0&&rawMs<150){frames++;sum+=rawMs;if(clock-lastSample>3&&frames>=30){const next=nextScale(scale,sum/frames,qualityBounds(mode,mobile,devicePixelRatio||1));if(Math.abs(next-scale)>.015)setScale(next);sum=frames=0;lastSample=clock}}if(ground.count()!==reportedAssets){reportedAssets=ground.count();onAssets?.(reportedAssets)}}
+ function update(dt,w,clock,rawMs){const u=sky.u;u.time.value=clock;if(kit)kit.time.value=clock;if(kit?.aurora)kit.aurora.value.y=reduce?0:clock;const gu=ground.u;gu.orCloudOffset.value.x+=w.x*dt*.65;gu.orCloudOffset.value.y+=w.z*dt*.65;gu.orCloudCover.value=u.cover.value;gu.orCloudShade.value=(1-u.stars.value)*(.34-.17*u.cover.value);gu.orGrassPhase.value+=dt*(.35+w.mag*.38);gu.orGrassStrength.value=T.MathUtils.lerp(gu.orGrassStrength.value,clamp(w.mag/8,0,1.25),1-Math.exp(-dt*4));if(w.mag>.01){
+   const delta=.022*dt*(.35/w.mag+.12);
+   u.cloudDrift.value.x+=w.x*delta;u.cloudDrift.value.y+=w.z*delta;
+  }
+  if(pendingPMREM)refreshEnv();if(mode==='auto'&&rawMs>0&&rawMs<150){frames++;sum+=rawMs;if(clock-lastSample>3&&frames>=30){const next=nextScale(scale,sum/frames,qualityBounds(mode,mobile,devicePixelRatio||1));if(Math.abs(next-scale)>.015)setScale(next);sum=frames=0;lastSample=clock}}if(ground.count()!==reportedAssets){reportedAssets=ground.count();onAssets?.(reportedAssets)}}
  return{weather,update,setQuality,dispose(){disposed=true;scene.environment=null;env?.dispose();pmrem?.dispose();sky.mesh.removeFromParent();sky.mesh.geometry.dispose();sky.mesh.material.dispose();ground.dispose()}}}
 export function createAmbience(context){const sampleRate=context.sampleRate,buffer=context.createBuffer(1,sampleRate*3,sampleRate),a=buffer.getChannelData(0),r=random(958);let prev=0;for(let i=0;i<a.length;i++){prev=.72*prev+.28*(r()*2-1);a[i]=prev*.85}const master=context.createGain();master.gain.value=0;master.connect(context.destination);const nodes=[['lowpass',430],['lowpass',260],['highpass',1250],['bandpass',150]].map(([type,f])=>{const src=context.createBufferSource(),filter=context.createBiquadFilter(),g=context.createGain();src.buffer=buffer;src.loop=true;filter.type=type;filter.frequency.value=f;filter.Q.value=.65;g.gain.value=0;src.connect(filter).connect(g).connect(master);src.start();return{src,filter,g}});let enabled=false,nextBird=5,lastClock=-1;
  function setEnabled(v){enabled=!!v;if(!enabled)master.gain.setTargetAtTime(0,context.currentTime,.12)}
