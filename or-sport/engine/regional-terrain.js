@@ -80,6 +80,12 @@ export function makeRegionalTerrain(course,data) {
   }
   for(const p of data.parks||[])parks.add({...polygonBounds(p),p});
   for(const p of data.water)water.add({...polygonBounds(p),p});
+  // The projected palace walls enclose pedestrian courts. Keep the mapped
+  // paths and hard surface, excluding motor traffic and its street furniture.
+  const court=id==='forbidden'&&holes.length?{
+    x:holes[0].tee[0]-360,z:holes[0].tee[1]-535,w:720,d:918
+  }:null;
+  const inCourt=(x,z)=>!!court&&x>=court.x&&x<=court.x+court.w&&z>=court.z&&z<=court.z+court.d;
   const streetNames=data.city?.names??[];
   for(const [index,p] of data.roads.entries()){
     const b=polygonBounds(p,1),pad=p[0]/2+3,meta=data.city?.roads[index];
@@ -381,7 +387,7 @@ export function makeRegionalTerrain(course,data) {
     const rural=course.rampart||iceland||id==='hongkong'&&x<-12000||mountain||id==='penghu';
     const floors=iceland?1+.72*k:rural?2+2*k:city?clamp(4+radius*(.2+k*.5),3,44):id==='hongkong'?3+min(42,k*radius*.9):2+min(9,radius*k*.27);
     const local=cityDetail?cityLot(course,x,z,radius,height,data.city?.buildings[index],k):null;
-    const palace=id==='forbidden'&&abs(x-holes[0].tee[0])<360&&abs(z-holes[0].tee[1])<465;
+    const palace=inCourt(x,z);
     if(palace){
       local.height=4.3+2.4*k;
       local.style=7;
@@ -509,7 +515,7 @@ export function makeRegionalTerrain(course,data) {
     if(!course.heritageCity)return false;
     const [a,b]=holes[0].tee;
     const radius=id==='colosseum'?108:id==='etoile'?104:id==='pyramid'?154:113;
-    return hypot(x-a,z-b)<radius||id==='pyramid'&&hypot(x-harbourX,z-harbourZ)<100;
+    return inCourt(x,z)||hypot(x-a,z-b)<radius||id==='pyramid'&&hypot(x-harbourX,z-harbourZ)<100;
   }
   function addStreetSolid(x,y,z,width,depth,height,angle){
     if(!streetSolids)return;
@@ -630,6 +636,6 @@ export function makeRegionalTerrain(course,data) {
     return true;
   }
   const support=(x,z,ceiling)=>solidHeight(x,z,ground(x,z),ceiling);
-  return {support,structures,outside,openPlaza,ground,surface,solidHeight,lie,tiles,blocks,roads:roadIndex,water,parks,
+  return {support,structures,outside,openPlaza,court,ground,surface,solidHeight,lie,tiles,blocks,roads:roadIndex,water,parks,
     roadDistance,addStreetSolid,crossings:data.city?.crossings??[],lanes,laneAt,collide,cameraLimit,followTerrain:true};
 }

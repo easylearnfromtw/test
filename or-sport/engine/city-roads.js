@@ -51,6 +51,27 @@ export function cityCrossings(field){
 export function paintCityRoads(ctx,course,field,roads,bounds,close){
   const shanghai=course.id==='shanghai';
   ctx.save();ctx.lineJoin='round';ctx.lineCap='round';
+  const court=field.court;
+  if(court&&court.x<bounds[2]&&court.z<bounds[3]&&court.x+court.w>bounds[0]&&court.z+court.d>bounds[1]){
+    // Clip the paint itself so a street passing through a gate changes
+    // treatment there, independent of the tile, map zoom or polyline length.
+    const {x,z,w,d}=court;
+    ctx.save();ctx.beginPath();ctx.rect(x,z,w,d);ctx.clip();
+    for(const {p} of roads){
+      shape(ctx,p);
+      ctx.lineWidth=p[0]+.62;ctx.strokeStyle='#948c80';ctx.stroke();
+      ctx.lineWidth=p[0];ctx.strokeStyle='#bcb3a2';ctx.stroke();
+    }
+    // Pale flagstones and paired edging on the central processional way.
+    const h=course.holes[0];
+    for(const [width,color] of [[5.8,'#8a8274'],[5.32,'#d1c7b5'],[3.95,'#a9a191'],[3.64,'#c8c0b1']]){
+      ctx.beginPath();ctx.moveTo(...h.tee);ctx.lineTo(...h.cup);
+      ctx.lineWidth=width;ctx.strokeStyle=color;ctx.stroke();
+    }
+    ctx.restore();
+    ctx.beginPath();ctx.rect(-course.width,-course.depth,2*course.width,2*course.depth);
+    ctx.rect(x,z,w,d);ctx.clip('evenodd');
+  }
   for(const step of [1,.86,.14,0]){
     for(const road of roads){
       const {p,index}=road,w=p[0],side=kerb(road);

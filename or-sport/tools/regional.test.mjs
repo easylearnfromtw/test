@@ -38,6 +38,13 @@ for(const c of regions)test(c.name+' · real scale, routed holes, colliders and 
     assert.ok(Object.keys(data.city.buildings).length>1500);
     assert.ok(field.roads.range(-c.width/2,-c.depth/2,c.width/2,c.depth/2).size>1000);
   }
+  if(c.id==='forbidden'){
+    const [x,z]=c.holes[0].tee;
+    assert.ok(field.court&&field.openPlaza(x+210,z+90),'reserve the east courtyard');
+    assert.equal(field.openPlaza(x+480,z+90),false,'keep street life outside the moat');
+    assert.equal(field.lie(...c.holes[0].at(157)),'street','stone paving supports a rolling ball');
+    assert.ok(field.structures.some(s=>s.mesh.name==='琉璃重簷'));
+  }
   let total=0;
   for(const [i,h] of c.holes.entries()){
     const [x,z]=h.tee,[a,b]=h.cup;

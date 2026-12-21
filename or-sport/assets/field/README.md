@@ -12,7 +12,7 @@
 | **紐約 · 時代廣場** | **底特律 · 文藝復興中心** |
 | [![時代廣場](../course-views/newyork.jpg)](https://easylearnfromtw.github.io/test/or-sport/golf?course=newyork&hole=6&v=202) | [![文藝復興中心](../course-views/detroit.jpg)](https://easylearnfromtw.github.io/test/or-sport/golf?course=detroit&hole=9&v=202) |
 | **北京故宮 · 太和殿** | **羅馬 · 競技場** |
-| [![太和殿](../course-views/forbidden.jpg)](https://easylearnfromtw.github.io/test/or-sport/golf?course=forbidden&v=202) | [![競技場](../course-views/colosseum.jpg)](https://easylearnfromtw.github.io/test/or-sport/golf?course=colosseum&v=202) |
+| [![太和殿](../course-views/forbidden.jpg)](https://easylearnfromtw.github.io/test/or-sport/golf?course=forbidden&v=202a) | [![競技場](../course-views/colosseum.jpg)](https://easylearnfromtw.github.io/test/or-sport/golf?course=colosseum&v=202) |
 | **巴黎 · 凱旋門** | **巴黎 · 羅浮宮** |
 | [![凱旋門](../course-views/etoile.jpg)](https://easylearnfromtw.github.io/test/or-sport/golf?course=etoile&v=202) | [![羅浮宮](../course-views/pyramid.jpg)](https://easylearnfromtw.github.io/test/or-sport/golf?course=pyramid&v=202) |
 
