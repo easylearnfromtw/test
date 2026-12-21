@@ -10,7 +10,7 @@ export function route(stops){
 export const ATLANTIC={
   iceland:{
     name:'冰島',en:'ICELAND · SOUTH COAST',lat:63.468,lon:-19.26,width:36000,depth:22000,alt:55,
-    description:'從斯科加瀑布下方出發，繞行冰舌、黑沙荒原與迪霍拉里海岬，越過玄武岩山脊抵達維克紅頂教堂。',
+    description:'在斯科加瀑布的極光下開球，繞行冰舌、黑沙荒原與迪霍拉里海岬，越過玄武岩山脊抵達維克紅頂教堂。',
     route:route([
       [63.52945,-19.5138,'斯科加瀑布'],
       [63.5269,-19.49475,'斯科加草頂村',6],

@@ -1,5 +1,5 @@
 
-import {COURSES} from './golf-courses.js?v=201';
+import {COURSES} from './golf-courses.js?v=203';
 import {WORLD_SHAPES} from './golf-world-shapes.js?v=2';
 const NS='http://www.w3.org/2000/svg';
 
@@ -85,7 +85,7 @@ function mount(){
   if(drills.length){
     const list=el('div','gm-planned-list');
     for(const [name,id] of drills){
-      const card=el('a','gm-planned-card gm-drill-card');card.href='./golf?training='+id+'&v=202';
+      const card=el('a','gm-planned-card gm-drill-card');card.href='./golf?training='+id+'&v=203';
       card.append(el('small','','推桿訓練'),el('strong','',name));list.append(card);
     }
     plannedPanel.append(list);

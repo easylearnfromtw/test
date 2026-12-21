@@ -4,7 +4,7 @@ import * as T from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {sculptCollider} from './sculpt-collision.js?v=191';
 
-import {fieldManifest} from './field-manifest.js?v=202';
+import {fieldManifest} from './field-manifest.js?v=203';
 
 export async function loadFieldKit(course){
   const plan=fieldManifest(course);
@@ -37,7 +37,8 @@ export async function loadFieldKit(course){
     }catch(error){console.warn('Local scenery fallback',file,error.message)}
   }));
   clearTimeout(timer);
-  return {textures,models,plan,dome:{value:textures.day||null},skyMix:{value:new T.Vector2(0,0)},time:{value:0},dispose(){
+  const aurora=course.id==='iceland'?{value:new T.Vector2()}:null;
+  return {textures,models,plan,aurora,dome:{value:textures.day||null},skyMix:{value:new T.Vector2(0,0)},time:{value:0},dispose(){
     const maps=new Set(Object.values(textures));
     for(const root of Object.values(models))root.traverse(o=>{
       if(!o.isMesh)return;

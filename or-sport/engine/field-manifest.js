@@ -8,7 +8,7 @@ export function fieldManifest(course){
   if(!pair)return null;
   const [wall,paving]=pair,city=course.heritageCity||course.usCity;
   const textures=new Set(['day','dusk','overcast']);
-  if(course.weather.includes('night'))textures.add('night');
+  if(course.id==='iceland'||course.weather.includes('night'))textures.add('night');
   for(const name of ['turf',wall,paving,...(course.rampart?[]:['asphalt'])]){
     textures.add(name);textures.add(name+'-n');
   }

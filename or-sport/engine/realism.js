@@ -1,3 +1,4 @@
+import {auroraShader} from './aurora.js?v=203';
 import {domeShader,setDome,dressField} from './field-light.js?v=202';
 import * as T from 'three';
 import {groundEdges} from './ground-edges.js?v=202';
@@ -10,6 +11,7 @@ export const SKY_PROFILES={
  rain:{top:0x435a72,horizon:0x8eabb6,cloud:0x8799a4,cover:.97,elevation:28,azimuth:215,exposure:1.03,ambient:1.28,stars:0},
  snow:{top:0x8ca9c1,horizon:0xe2e8e9,cloud:0xe6ebef,cover:.85,elevation:27,azimuth:220,exposure:1.13,ambient:1.9,stars:0},
  sunset:{top:0x47577e,horizon:0xf3ae80,cloud:0xf2b7a0,cover:.38,elevation:6,azimuth:260,exposure:1.05,ambient:1.45,stars:.1},
+ aurora:{top:0x040f27,horizon:0x274960,cloud:0x23364e,cover:.09,elevation:32,azimuth:299,exposure:1.08,ambient:1.13,stars:1},
  night:{top:0x101b36,horizon:0x354c62,cloud:0x344459,cover:.23,elevation:23,azimuth:110,exposure:1.15,ambient:.80,stars:1}
 };
 export function qualityBounds(mode,mobile,dpr=1){const max=Math.min(Math.max(1,dpr),mode==='eco'?1.25:mode==='high'?(mobile?2:2.5):(mobile?1.75:2));return{min:mode==='auto'?Math.min(max,1.25):max,max}}
@@ -24,6 +26,9 @@ const vert=`
  void main(){vWorld=cameraPosition+position;gl_Position=projectionMatrix*viewMatrix*vec4(vWorld,1.);}
 `;
 const frag=`
+ #ifdef POLAR_SKY
+ ${auroraShader}
+ #endif
  #ifdef FIELD_DOME
  ${domeShader}
  #endif
@@ -48,12 +53,27 @@ const frag=`
  #ifdef FIELD_DOME
  col=skyLight(dir,sunDir,horizonColor,col);
  #endif
+ #ifdef POLAR_SKY
+ if(polar.x>0.){
+   float width=min(.035,length(fwidth(dir)));
+   vec3 nightSky=min(col,vec3(.06))*vec3(.063,.13,.38)+vec3(.002,.005,.015);
+   vec2 starUV=vec2(atan(dir.z,dir.x)*85.94367,asin(clamp(dir.y,-1.,1.))*86.);
+   vec2 tile=mod(floor(starUV),540.);
+   vec2 centre=.24+.52*vec2(hash(tile+3.2),hash(tile-41.));
+   float radius=clamp(width*26.,.088,.235);
+   float point=1.-smoothstep(.012,radius,length(fract(starUV)-centre));
+   float sparkle=point*smoothstep(.943,1.,hash(tile))*smoothstep(.04,.22,y)*(.10/radius);
+   col=nightSky+(northernLights(dir,width)+vec3(.72,.87,1.)*sparkle)*(1.-.72*cloud);
+ }
+ #endif
  gl_FragColor=vec4(col,1.);
  #include <tonemapping_fragment>
  #include <colorspace_fragment>
  }
 `;
-function makeSky(scene,wide,kit){const u={orMeridian:{value:0},orDome:{value:null},orPhoto:{value:0},topColor:{value:new T.Color(0x458fce)},horizonColor:{value:new T.Color(0xd4e8e9)},cloudColor:{value:new T.Color(0xf4f5ef)},sunDir:{value:new T.Vector3(-.4,.8,-.4)},time:{value:0},cover:{value:.3},stars:{value:0},windDir:{value:new T.Vector2(1,0)},cloudSpeed:{value:1}};const mesh=new T.Mesh(new T.SphereGeometry(11000,32,20),new T.ShaderMaterial({uniforms:u,vertexShader:vert,fragmentShader:frag,defines:kit?{FIELD_DOME:1}:wide?{WIDE_VIEW:1}:{},side:T.BackSide,depthWrite:false,depthTest:false,fog:false}));mesh.frustumCulled=false;mesh.renderOrder=-100;mesh.name='OR atmospheric sky';scene.add(mesh);return{mesh,u}}
+function makeSky(scene,wide,kit){const u={orMeridian:{value:0},orDome:{value:null},orPhoto:{value:0},topColor:{value:new T.Color(0x458fce)},horizonColor:{value:new T.Color(0xd4e8e9)},cloudColor:{value:new T.Color(0xf4f5ef)},sunDir:{value:new T.Vector3(-.4,.8,-.4)},time:{value:0},cover:{value:.3},stars:{value:0},windDir:{value:new T.Vector2(1,0)},cloudSpeed:{value:1}};const defines=kit?{FIELD_DOME:1}:wide?{WIDE_VIEW:1}:{};
+ if(kit?.aurora){u.polar=kit.aurora;defines.POLAR_SKY=1}
+ const mesh=new T.Mesh(new T.SphereGeometry(11000,32,20),new T.ShaderMaterial({uniforms:u,vertexShader:vert,fragmentShader:frag,defines,side:T.BackSide,depthWrite:false,depthTest:false,fog:false}));mesh.frustumCulled=false;mesh.renderOrder=-100;mesh.name='OR atmospheric sky';scene.add(mesh);return{mesh,u}}
 function setSunDirection(u,p,course){const az=(p.azimuth+(course.mountain?75:course.id==='maldives'?15:course.id==='ginza'?-12:0))*Math.PI/180,e=p.elevation*Math.PI/180;u.sunDir.value.set(Math.sin(az)*Math.cos(e),Math.sin(e),Math.cos(az)*Math.cos(e));return u.sunDir.value}
 function makeEnvironmentTexture(p,dir){const w=256,h=128,a=new Uint8Array(w*h*4),top=new T.Color(p.top),hor=new T.Color(p.horizon),col=new T.Color();for(let y=0;y<h;y++)for(let x=0;x<w;x++){const theta=(x+.5)/w*Math.PI*2,phi=(y+.5)/h*Math.PI,vy=Math.cos(phi),sx=-Math.cos(theta)*Math.sin(phi),sz=Math.sin(theta)*Math.sin(phi),solar=Math.max(0,sx*dir.x+vy*dir.y+sz*dir.z);col.copy(hor).lerp(top,Math.pow(Math.max(vy,0),.47));if(vy<0)col.lerp(new T.Color(0x535947),Math.min(1,-vy*1.8));const k=(y*w+x)*4,light=Math.pow(solar,90)*(1-p.stars)*.28;a[k]=Math.round(clamp(col.r+light,0,1)*255);a[k+1]=Math.round(clamp(col.g+light*.85,0,1)*255);a[k+2]=Math.round(clamp(col.b+light*.6,0,1)*255);a[k+3]=255}const tex=new T.DataTexture(a,w,h);tex.mapping=T.EquirectangularReflectionMapping;tex.minFilter=tex.magFilter=T.LinearFilter;tex.needsUpdate=true;return tex}
 function groundDetail(terrain,surface,renderer,course){
@@ -102,10 +122,14 @@ function groundDetail(terrain,surface,renderer,course){
  normal=normalize(tbn*mapN);
  #endif`);if(kit)dressField(s,kit,course.rampart);};mat.customProgramCacheKey=()=> 'or-ground-180-'+course.id;mat.needsUpdate=true;
  return{u,count:()=>loaded,dispose(){disposed=true;mat.map=null;mat.normalMap=null;for(const t of owned)t.dispose()}}}
-export function createRealism({scene,renderer,course,terrain,surface,sun,hemi,mobile,onQuality,onAssets}){const kit=terrain.userData.fieldKit,sky=makeSky(scene,course.mountain||course.designed,kit),ground=groundDetail(terrain,surface,renderer,course);let mode='auto',scale=qualityBounds(mode,mobile,devicePixelRatio||1).max,pmrem=null,env=null,lastWeather='',frames=0,sum=0,lastSample=0,disposed=false,pendingPMREM=false,reportedAssets=-1;
+export function createRealism({scene,renderer,course,terrain,surface,sun,hemi,mobile,reduce,onQuality,onAssets}){const kit=terrain.userData.fieldKit,sky=makeSky(scene,course.mountain||course.designed,kit),ground=groundDetail(terrain,surface,renderer,course);let mode='auto',scale=qualityBounds(mode,mobile,devicePixelRatio||1).max,pmrem=null,env=null,lastWeather='',frames=0,sum=0,lastSample=0,disposed=false,pendingPMREM=false,reportedAssets=-1;
  function setScale(v){scale=v;renderer.setPixelRatio(scale);onQuality?.(mode,scale)}
  function setQuality(m){mode=['auto','eco','high'].includes(m)?m:'auto';const b=qualityBounds(mode,mobile,devicePixelRatio||1);setScale(b.max);ground.u.orDetail.value=mode==='eco'?.65:1;sum=frames=0}
- function weather(key,w){if(disposed)return;const p=SKY_PROFILES[key]||SKY_PROFILES.sun,u=sky.u;u.topColor.value.setHex(p.top);u.horizonColor.value.setHex(p.horizon);u.cloudColor.value.setHex(p.cloud);u.cover.value=p.cover;
+ function weather(key,w,strength=0){
+ if(disposed)return;
+ if(kit?.aurora)kit.aurora.value.x=strength;
+ if(strength)key='aurora';
+ const p=SKY_PROFILES[key]||SKY_PROFILES.sun,u=sky.u;u.topColor.value.setHex(p.top);u.horizonColor.value.setHex(p.horizon);u.cloudColor.value.setHex(p.cloud);u.cover.value=p.cover;
  if(course.mountain||course.designed){
    if(key==='sun'||key==='wind'){
      u.topColor.value.setHex(0x125cb6);
@@ -115,7 +139,7 @@ export function createRealism({scene,renderer,course,terrain,surface,sun,hemi,mo
    }
    if(key==='sunset')u.cover.value=.5;
  }
- if(kit){setDome(u,kit,key);kit.dome.value=u.orDome.value;kit.skyMix.value.set(u.orMeridian.value-p.azimuth/360,u.orPhoto.value)}
+ if(kit){setDome(u,kit,key==='aurora'?'night':key);kit.dome.value=u.orDome.value;kit.skyMix.value.set(u.orMeridian.value-p.azimuth/360,u.orPhoto.value)}
  u.stars.value=p.stars;const dir=setSunDirection(u,p,course);sun.position.copy(sun.target.position).addScaledVector(dir,92);sun.intensity=w.light;sun.color.setHex(key==='sunset'?0xffbc87:key==='night'?0xb3c8f2:0xffeed8);hemi.intensity=p.ambient;hemi.color.setHex(key==='night'?0x839abd:0xe6f0ff);scene.fog.color.copy(u.horizonColor.value);renderer.toneMappingExposure=p.exposure;if(kit){
     if(key==='sun'||key==='wind'||key==='sunset'){
       const alt=(key==='sunset'?3:48)*Math.PI/180;
@@ -124,12 +148,18 @@ export function createRealism({scene,renderer,course,terrain,surface,sun,hemi,mo
     }
     kit.light=dir;
     hemi.intensity*=.83;hemi.groundColor.setHex(0x736654);
+    if(key==='aurora'){
+      // Cool directional light keeps the flag, terrain contours and ball readable.
+      sun.intensity=1.04;sun.color.setHex(0xb6d8ff);
+      u.cover.value+=(1-strength)*.68;
+      hemi.color.setHex(0x87bed5);hemi.groundColor.setHex(0x3b5366);
+    }
     if(key==='sun')sun.intensity*=1.18;
     if(key==='sunset'){sun.color.setHex(0xffb274);hemi.color.setHex(0xffdfd5)}
   }
   ground.u.orWet.value=w.wet;lastWeather=key;pendingPMREM=true}
  function refreshEnv(){if(!pendingPMREM||disposed)return;pendingPMREM=false;let tex;try{pmrem ||= new T.PMREMGenerator(renderer);const p=SKY_PROFILES[lastWeather]||SKY_PROFILES.sun;tex=makeEnvironmentTexture(p,sky.u.sunDir.value);const next=pmrem.fromEquirectangular(tex);scene.environment=next.texture;scene.environmentIntensity=lastWeather==='night'?.30:.52;env?.dispose();env=next}catch(e){console.warn('Sky environment fallback',e)}finally{tex?.dispose()}}
- function update(dt,w,clock,rawMs){const u=sky.u;u.time.value=clock;if(kit)kit.time.value=clock;u.cloudSpeed.value=.35+w.mag*.12;const gu=ground.u;gu.orCloudOffset.value.x+=w.x*dt*.65;gu.orCloudOffset.value.y+=w.z*dt*.65;gu.orCloudCover.value=u.cover.value;gu.orCloudShade.value=(1-u.stars.value)*(.34-.17*u.cover.value);gu.orGrassPhase.value+=dt*(.35+w.mag*.38);gu.orGrassStrength.value=T.MathUtils.lerp(gu.orGrassStrength.value,clamp(w.mag/8,0,1.25),1-Math.exp(-dt*4));if(w.mag>.01){u.windDir.value.set(w.x/w.mag,w.z/w.mag);gu.orGrassWind.value.lerp(u.windDir.value,1-Math.exp(-dt*4));}if(pendingPMREM)refreshEnv();if(mode==='auto'&&rawMs>0&&rawMs<150){frames++;sum+=rawMs;if(clock-lastSample>3&&frames>=30){const next=nextScale(scale,sum/frames,qualityBounds(mode,mobile,devicePixelRatio||1));if(Math.abs(next-scale)>.015)setScale(next);sum=frames=0;lastSample=clock}}if(ground.count()!==reportedAssets){reportedAssets=ground.count();onAssets?.(reportedAssets)}}
+ function update(dt,w,clock,rawMs){const u=sky.u;u.time.value=clock;if(kit)kit.time.value=clock;if(kit?.aurora)kit.aurora.value.y=reduce?0:clock;u.cloudSpeed.value=.35+w.mag*.12;const gu=ground.u;gu.orCloudOffset.value.x+=w.x*dt*.65;gu.orCloudOffset.value.y+=w.z*dt*.65;gu.orCloudCover.value=u.cover.value;gu.orCloudShade.value=(1-u.stars.value)*(.34-.17*u.cover.value);gu.orGrassPhase.value+=dt*(.35+w.mag*.38);gu.orGrassStrength.value=T.MathUtils.lerp(gu.orGrassStrength.value,clamp(w.mag/8,0,1.25),1-Math.exp(-dt*4));if(w.mag>.01){u.windDir.value.set(w.x/w.mag,w.z/w.mag);gu.orGrassWind.value.lerp(u.windDir.value,1-Math.exp(-dt*4));}if(pendingPMREM)refreshEnv();if(mode==='auto'&&rawMs>0&&rawMs<150){frames++;sum+=rawMs;if(clock-lastSample>3&&frames>=30){const next=nextScale(scale,sum/frames,qualityBounds(mode,mobile,devicePixelRatio||1));if(Math.abs(next-scale)>.015)setScale(next);sum=frames=0;lastSample=clock}}if(ground.count()!==reportedAssets){reportedAssets=ground.count();onAssets?.(reportedAssets)}}
  return{weather,update,setQuality,dispose(){disposed=true;scene.environment=null;env?.dispose();pmrem?.dispose();sky.mesh.removeFromParent();sky.mesh.geometry.dispose();sky.mesh.material.dispose();ground.dispose()}}}
 export function createAmbience(context){const sampleRate=context.sampleRate,buffer=context.createBuffer(1,sampleRate*3,sampleRate),a=buffer.getChannelData(0),r=random(958);let prev=0;for(let i=0;i<a.length;i++){prev=.72*prev+.28*(r()*2-1);a[i]=prev*.85}const master=context.createGain();master.gain.value=0;master.connect(context.destination);const nodes=[['lowpass',430],['lowpass',260],['highpass',1250],['bandpass',150]].map(([type,f])=>{const src=context.createBufferSource(),filter=context.createBiquadFilter(),g=context.createGain();src.buffer=buffer;src.loop=true;filter.type=type;filter.frequency.value=f;filter.Q.value=.65;g.gain.value=0;src.connect(filter).connect(g).connect(master);src.start();return{src,filter,g}});let enabled=false,nextBird=5,lastClock=-1;
  function setEnabled(v){enabled=!!v;if(!enabled)master.gain.setTargetAtTime(0,context.currentTime,.12)}

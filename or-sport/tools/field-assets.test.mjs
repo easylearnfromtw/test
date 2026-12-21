@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync,readdirSync} from 'node:fs';
 import {COURSES} from '../golf-courses.js';
 import {fieldManifest} from '../engine/field-manifest.js';
+import {auroraStrength} from '../engine/aurora.js';
 import {districtRoofs} from '../engine/district-roofs.js';
 
 const root=new URL('../assets/field/',import.meta.url);
@@ -15,7 +16,7 @@ test('the eight scenery packs stay local, credited and under 2 MB per course',()
     if(!pack)continue;
     venues.push(c.id);
     let bytes=0;
-    assert.equal(pack.textures.includes('night'),c.weather.includes('night'));
+    assert.equal(pack.textures.includes('night'),c.id==='iceland'||c.weather.includes('night'));
     for(const file of [...pack.textures.map(t=>t+'.webp'),...pack.models.map(m=>m+'.glb')]){
       used.add(file);
       const data=read(file);
@@ -72,5 +73,21 @@ test('pitched roof batches share collision triangles and stop a fast descending 
     assert.equal(body.height(16,0,0),0);
     const hit=body.sweep({x:0,y:25,z:4},{x:0,y:2,z:4},.115);
     assert.ok(hit&&hit.t>0&&hit.t<.65&&hit.ny>0&&Math.abs(hit.nz)>.01);
+  }
+});
+
+test('Iceland opens under auroras and the sky setting never affects other courses',()=>{
+  const ice=COURSES.find(c=>c.id==='iceland');
+  const auto=ice.holes.flatMap((_,i)=>
+    auroraStrength(ice.id,ice.weather[i%ice.weather.length],'auto')?[i+1]:[]);
+  assert.deepEqual(auto,[1,7,13,19,25]);
+  for(const w of ice.weather){
+    assert.equal(auroraStrength(ice.id,w,'off'),0);
+    const glow=auroraStrength(ice.id,w,'always');
+    assert.ok(glow>0&&glow<=1);
+    if(['rain','snow','mist'].includes(w))assert.ok(glow<1);
+  }
+  for(const c of COURSES)if(c!==ice){
+    for(const w of c.weather)assert.equal(auroraStrength(c.id,w,'always'),0);
   }
 });

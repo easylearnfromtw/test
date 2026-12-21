@@ -1,6 +1,6 @@
 import {districtShadows} from './district-shadows.js?v=202';
 import {skyline} from './field-skyline.js?v=202';
-import {addCoast} from './field-kit.js?v=202';
+import {addCoast} from './field-kit.js?v=203';
 import {treeCrown,fieldProps} from './field-planting.js?v=202';
 import {architectureFinish,structureFinish} from './field-surfaces.js?v=202';
 import {hasCityDetail} from './city-districts.js?v=201';

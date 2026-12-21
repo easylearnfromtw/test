@@ -1,3 +1,4 @@
+import {auroraShader} from './aurora.js?v=203';
 import * as T from 'three';
 import {Reflector} from 'three/addons/objects/Reflector.js';
 
@@ -80,6 +81,15 @@ const fragmentShader=`
    base*=1.+ripple*detail*clamp(waveAmplitude*1.1,.025,.22)*gustBand;
    vec2 refUV=vProj.xy/max(.001,vProj.w);
    vec3 reflection=skyColor;
+   #ifdef POLAR_SKY
+   if(polar.x>0.){
+     // This coast does not use a second render pass. Sample the same curtains
+     // along the reflection vector, broadened by the normal of the swell.
+     vec3 reflected=reflect(-V,normalize(mix(vec3(0.,1.,0.),N,.36)));
+     reflection+=northernLights(reflected,.025)*.62;
+     base*=vec3(.28,.35,.48);
+   }
+   #endif
    if(reflectStrength>.001&&vProj.w>0.){
      vec2 edge=clamp(refUV,vec2(.002),vec2(.998));
      vec2 distort=grad*.021*(1.-lake*.55);
@@ -114,7 +124,7 @@ const fragmentShader=`
    #include <colorspace_fragment>
  }`;
 function createWaterShader(course,texture){const mode=course.id,lagoon=mode==='maldives',lake=mode==='alps'||course.mountain,river=mode==='shanghai';return{name:'OR Ocean v0.7 wind',uniforms:{color:{value:new T.Color(course.water)},tDiffuse:{value:texture},textureMatrix:{value:new T.Matrix4()},shoreMap:{value:texture},shallowColor:{value:new T.Color(lagoon?0x56d8ca:river?0x938c70:lake?0x6399a0:0x5695a0)},deepColor:{value:new T.Color(lagoon?0x126c91:river?0x48585a:lake?0x315f78:0x254f65)},skyColor:{value:new T.Color(course.sky)},sunColor:{value:new T.Color(0xffecd0)},sunDir:{value:new T.Vector3(-.4,.8,.4)},windDir:{value:new T.Vector2(1,0)},shoreBounds:{value:new T.Vector4(WATER_BOUNDS.left,WATER_BOUNDS.top,WATER_BOUNDS.right-WATER_BOUNDS.left,WATER_BOUNDS.bottom-WATER_BOUNDS.top)},time:{value:0},waveAmplitude:{value:.15},waveSpeed:{value:1},foamStrength:{value:.5},reflectStrength:{value:0},lake:{value:lake?1:0},lagoon:{value:lagoon?1:0},fogDensity:{value:.004},sunStrength:{value:1}},vertexShader,fragmentShader}}
-export function createOcean({scene,stage,renderer,course,mobile,surface}){if(!course.water)return null;
+export function createOcean({scene,stage,renderer,course,mobile,surface,aurora}){if(!course.water)return null;
  const isLake=course.id==='alps'||course.mountain,canReflect=!course.regional&&!!renderer.extensions.has('EXT_color_buffer_float'),profile=waterProfile(isLake?'alps':course.id,mobile,canReflect),n=course.regional?180:course.world?(mobile?320:512):(mobile?144:224),wb=course.world?{left:course.bounds.x0,right:course.bounds.x1,top:course.bounds.z0,bottom:course.bounds.z1,world:true}:WATER_BOUNDS,field=shoreField(surface,n,wb),mask=new T.DataTexture(field.rgba,n,n,T.RGBAFormat);mask.minFilter=T.LinearFilter;mask.magFilter=T.LinearFilter;mask.generateMipmaps=false;mask.needsUpdate=true;
  const group=new T.Group();group.name='OR Ocean Engine v0.6';stage.add(group);
  const areas=course.waterAreas||[];const bounds=isLake&&areas.length?{x0:Math.min(...areas.map(q=>q[0]-q[2]))-1,x1:Math.max(...areas.map(q=>q[0]+q[2]))+1,z0:Math.min(...areas.map(q=>q[1]-q[3]))-1,z1:Math.max(...areas.map(q=>q[1]+q[3]))+1}:null;const geometry=bounds?new T.PlaneGeometry(bounds.x1-bounds.x0,bounds.z1-bounds.z0,mobile?48:80,mobile?64:100):new T.PlaneGeometry(course.designed&&!course.regional?11000:course.world?course.width*1.8:700,course.designed&&!course.regional?11000:course.world?course.depth*1.8:700,mobile?80:128,mobile?80:128);
@@ -126,6 +136,10 @@ export function createOcean({scene,stage,renderer,course,mobile,surface}){if(!co
  if(course.mountain){
    shader.fragmentShader='#define VALLEY\n'+fragmentShader;
    profile.interval=mobile?5:2;
+ }
+ if(aurora){
+   shader.uniforms.polar=aurora;
+   shader.fragmentShader='#define POLAR_SKY\n'+auroraShader+shader.fragmentShader;
  }
  let water,reflection=false;
  try{if(profile.reflect){water=new Reflector(geometry,{shader,textureWidth:profile.size,textureHeight:profile.size,clipBias:.002,multisample:2,color:course.water});reflection=true}}catch(e){console.warn('Planar reflection unavailable',e)}
