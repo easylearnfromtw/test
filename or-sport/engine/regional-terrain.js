@@ -1,3 +1,4 @@
+import {riverfrontHouses} from './detroit-streets.js?v=205';
 import {districtRoofs} from './district-roofs.js?v=202';
 import {heritageStructures} from './heritage-landmarks.js?v=202';
 import {atlanticStructures} from './atlantic-landmarks.js?v=201';
@@ -498,6 +499,7 @@ export function makeRegionalTerrain(course,data) {
       }
     }
   }
+  if(id==='detroit')riverfrontHouses({ground,blocks,lanes,roadDistance},addBuilding);
   atlanticStructures(course,ground,structures);
   heritageStructures(course,ground,structures,laneAt);
   roofs?.finish(structures);

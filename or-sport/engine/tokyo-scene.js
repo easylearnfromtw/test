@@ -190,7 +190,7 @@ function facadeAtlas(course){
 
 // Group the lots into spatial batches. Roof and wall triangles use exactly
 // the same vertex pairs and top elevation as the swept sphere collision test.
-function buildings(lots,materials){
+function buildings(lots,materials,detroit){
   const pos=[],uv=[],colors=[],faces=materials.map(()=>[]),ink=new T.Color();
   function point(x,y,z,u,v){pos.push(x,y,z);uv.push(u,v);colors.push(ink.r,ink.g,ink.b)}
   for(const {hip} of lots)if(hip){
@@ -209,6 +209,9 @@ function buildings(lots,materials){
     const ring=[];
     for(let i=0;i<p.length;i+=2)ring.push(new T.Vector2(p[i],p[i+1]));
     const offset=pos.length/3;
+    // Detroit storefront lettering must read from the street for either
+    // winding of the mapped building footprint.
+    const flipShop=detroit&&storefront&&!T.ShapeUtils.isClockWise(ring);
     if(!solid)ink.setHex(roofColor??0xffffff);
     for(const a of ring)point(a.x,top,a.y,a.x/12,a.y/12);
     for(const f of T.ShapeUtils.triangulateShape(ring,[]))faces[solid?3:1].push(offset+f[2],offset+f[1],offset+f[0]);
@@ -251,8 +254,9 @@ function buildings(lots,materials){
         faces[solid?3:0].push(id,id+1,id+2,id,id+2,id+3);
         if(sidewalk){
           const k=pos.length/3;ink.setHex(0xeee9df);
-          point(x,base,z,u,.004);point(xx,base,zz,v,.004);
-          point(xx,base+groundFloor,zz,v,.996);point(x,base+groundFloor,z,u,.996);
+          const left=flipShop?v:u,right=flipShop?u:v;
+          point(x,base,z,left,.004);point(xx,base,zz,right,.004);
+          point(xx,base+groundFloor,zz,right,.996);point(x,base+groundFloor,z,left,.996);
           faces[6].push(k,k+1,k+2,k,k+2,k+3);ink.setHex(wallColor);
         }
         if(!solid&&!wallColor&&!landmark&&!board&&i%2===1&&length>7&&top-base>13&&style!==2&&random>.27){
@@ -291,6 +295,16 @@ function avenues(stage,c,field,trees,kit,props,mobile){
   const broad=kit?.textures.broadleaf?treeCrown(kit.textures.broadleaf,false):null;
   const fir=kit?.textures.fir?treeCrown(kit.textures.fir,true):null;
   const chunks=new Map(),nearby=[];
+  // Keep the windows of the riverfront service houses visible from the tee.
+  // Exclude a tree before adding either its model or its trunk collider.
+  const views=[];
+  if(c.id==='detroit')for(const index of [0,1,18]){
+    const [x,z]=c.holes[index].tee;
+    for(const lot of field.blocks.range(x-210,z-210,x+210,z+210)){
+      if(lot.serviceHouse)views.push([x,z,(lot.x0+lot.x1)/2,(lot.z0+lot.z1)/2]);
+    }
+  }
+  const inView=(x,z)=>views.some(line=>segmentDistance(x,z,...line)<6.3);
   const up=new T.Vector3(0,1,0),mat=new T.Matrix4(),q=new T.Quaternion();
   const add=(batch,x,y,z,w,h,d,color,angle=0)=>{
     q.setFromAxisAngle(up,angle);
@@ -342,7 +356,7 @@ function avenues(stage,c,field,trees,kit,props,mobile){
           const near=field.laneAt(x,z);
           if(near&&near.d<near.l.h.width+5)continue;
         }
-        if(field.openPlaza(x,z)||segmentDistance(x,z,...h.tee,...h.at(208))<7)continue;
+        if(field.openPlaza(x,z)||segmentDistance(x,z,...h.tee,...h.at(208))<7||inView(x,z))continue;
         const base=field.ground(x,z),s=urbanPark?1.12+.98*hash(round(x),round(z)):.88+k*.73;
         if(!['rough','deepRough','jungle'].includes(field.lie(x,z)))continue;
         trees.add(x,base,z,8*s,.20*s,.18,1);
@@ -391,6 +405,7 @@ function avenues(stage,c,field,trees,kit,props,mobile){
         add(bands,x+ux*.55,base+5,z+uz*.55,.09,2.4,1,side<0?0xe45b40:0x249287,angle);
         continue;
       }
+      if(inView(x,z))continue;
       const scale=(.67+seed*.67)*(c.id==='penghu'?.65:1);
       trees.add(x,base,z,7.8*scale,.21*scale,2.52*scale,.38);
       if(!broad)add(posts,x,base+2*scale,z,.43,4*scale,.43,0x624437);
@@ -604,11 +619,11 @@ export function createTokyo(stage,c,field,terrain,mobile,trees){
 
     for(const [id,lots] of groups){
       if(batches.has(id))continue;
-      const b=buildings(lots,materials);stage.add(b);batches.set(id,b);
+      const b=buildings(lots,materials,c.id==='detroit');stage.add(b);batches.set(id,b);
     }
     distanceView?.focus(u,v,batches);
   }
-  return {focus,dispose(){
+  return {focus,facade:tex,dispose(){
     distanceView?.dispose();
     props?.dispose();kit?.shade?.dispose();kit?.dispose();
     streetFurniture?.dispose();

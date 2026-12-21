@@ -155,6 +155,7 @@ export function createGolfAudio(preview){
       fx?.roll(shot,kind);
     },
     birdCall(info){if(active&&natural&&!document.hidden&&!preview)birdVoice?.call(info)},
+    blast(distance){if(active&&effects&&!document.hidden&&!preview)fx?.blast(distance)},
     swing(power){fx?.swing(power)},
     hit(club,power){if(effects)level(true);fx?.hit(club,power)},
     impact(kind,speed){
@@ -200,6 +201,13 @@ function makeEffects(ctx){
       enabled=v;
       master.gain.setTargetAtTime(v?1:0,ctx.currentTime,.012);
       if(!v)rumble.gain.setTargetAtTime(0,ctx.currentTime,.015);
+    },
+    blast(distance){
+      const gain=.32/(1+distance/95);
+      sound('noise',510,73,gain,1.12);
+      sound('sine',104,29,gain*.68,.89,.023,.015);
+      sound('noise',155,70,gain*.56,1.44,.19,.063);
+      for(let i=0;i<7;i++)sound('noise',3300-i*190,660,gain*.26,.19,.29+i*.086);
     },
     swing(power){sound('noise',340,2800,.075+.17*power,.26,0,.125)},
     hit(club,power){
