@@ -1,0 +1,11 @@
+# OR 共用 3D 建模素材庫
+
+- packages/：已確認可重用的模型、材質、貼圖和授權原檔，保留相對路徑及 Git blob SHA。
+- source-snapshots/：程序式建模或場景來源的原始碼快照（.txt 防止誤執行），不是獨立 GLB，須拆分 factory 與依賴。
+- catalog.json：完整索引；現有 OR 素材就地引用。
+- restricted-reference：EXODUS 專案限定授權，僅索引，不可跨遊戲使用，需另取得作者許可。
+- source-reference / review-reference：混合來源或待授權審查。
+
+不另授予第三方權利。原專案保持不變；未生成新 GLB 或完成實機渲染、骨架、尺寸與引擎相容性測試。私有專案未掃描。程序式檔案為候選來源，並非逐一抽取其中每個模型。外部專案來源 SHA 記錄於索引。
+
+[素材目錄](index.html) · [VFX](../vfx/00gamedevs/catalog.html)

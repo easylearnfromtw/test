@@ -1,0 +1,155 @@
+{
+  "ph.utility_box_01": {
+    "file": "assets/taipei/utility_box_01.glb",
+    "bytes": 702592,
+    "sha256": "4bbad577bf8f899f4baf71ae91adcb4524df9ad4ff24cd0c0b772399ce66cbda",
+    "source": "https://polyhaven.com/a/utility_box_01",
+    "triangles": 4404,
+    "license": "CC0-1.0",
+    "commit": "0e4ff51af25465b7b3d5b769d5bd92c4112177b3"
+  },
+  "ph.hand_truck": {
+    "file": "assets/taipei/hand_truck.glb",
+    "bytes": 1339412,
+    "sha256": "8a5f111751faea38fa2481f4e95dc7de21f2dd5ba2fba3a45eb963d18f51f471",
+    "source": "https://polyhaven.com/a/hand_truck",
+    "triangles": 13220,
+    "license": "CC0-1.0",
+    "commit": "0e4ff51af25465b7b3d5b769d5bd92c4112177b3"
+  },
+  "ph.barrel_03": {
+    "file": "assets/taipei/barrel_03.glb",
+    "bytes": 196176,
+    "sha256": "18c0ffc3f2528a865528158323b378c5f1e3d07ca053f9b3ae9592fe1c5a2d34",
+    "source": "https://polyhaven.com/a/barrel_03",
+    "triangles": 1473,
+    "license": "CC0-1.0",
+    "commit": "0e4ff51af25465b7b3d5b769d5bd92c4112177b3"
+  },
+  "ph.painted_wooden_bench": {
+    "file": "assets/taipei/painted_wooden_bench.glb",
+    "bytes": 572036,
+    "sha256": "31b9e7d92397d1ab0be7ffb00d129a2e8a406b419d4288b82d27823c7f39ed1c",
+    "source": "https://polyhaven.com/a/painted_wooden_bench",
+    "triangles": 630,
+    "license": "CC0-1.0",
+    "commit": "0e4ff51af25465b7b3d5b769d5bd92c4112177b3"
+  },
+  "ph.cardboard_box_01": {
+    "file": "assets/taipei/cardboard_box_01.glb",
+    "bytes": 951112,
+    "sha256": "f56b803a6581c6d0fe2b1f11f16b56da4f89a6b2f158cc0a3c8bf22b1c5a5de2",
+    "source": "https://polyhaven.com/a/cardboard_box_01",
+    "triangles": 16952,
+    "license": "CC0-1.0",
+    "commit": "0e4ff51af25465b7b3d5b769d5bd92c4112177b3"
+  },
+  "ph.plastic_crate_01": {
+    "file": "assets/taipei/plastic_crate_01.glb",
+    "bytes": 1309576,
+    "sha256": "42c3f8dbe54cacb98b62aa2ab2676bf15d4ac13bcc915d81b282e1d6b7e16dba",
+    "source": "https://polyhaven.com/a/plastic_crate_01",
+    "triangles": 18320,
+    "license": "CC0-1.0",
+    "commit": "0e4ff51af25465b7b3d5b769d5bd92c4112177b3"
+  },
+  "ph.medical_box": {
+    "file": "assets/taipei/medical_box.glb",
+    "bytes": 807292,
+    "sha256": "4e979ddc5bafea3abeefdea1926958672187d914b0db2ec40069c784423b1f21",
+    "source": "https://polyhaven.com/a/medical_box",
+    "triangles": 3718,
+    "license": "CC0-1.0",
+    "commit": "0e4ff51af25465b7b3d5b769d5bd92c4112177b3"
+  },
+  "ph.ammo_box": {
+    "file": "assets/taipei/ammo_box.glb",
+    "bytes": 619488,
+    "sha256": "3804bc2cd1eda026263a5b4c1186e0d1ec52cd8c9c66828d9eace8712012cc1e",
+    "source": "https://polyhaven.com/a/ammo_box",
+    "triangles": 4382,
+    "license": "CC0-1.0",
+    "commit": "0e4ff51af25465b7b3d5b769d5bd92c4112177b3"
+  },
+  "ph.metal_toolbox": {
+    "file": "assets/taipei/metal_toolbox.glb",
+    "bytes": 1136720,
+    "sha256": "5a657ca331dea8425ecdcb9b44120c50a7290bb55e0a403327e5df8185babad5",
+    "source": "https://polyhaven.com/a/metal_toolbox",
+    "triangles": 14228,
+    "license": "CC0-1.0",
+    "commit": "0e4ff51af25465b7b3d5b769d5bd92c4112177b3"
+  },
+  "view.hands-fitted": {
+    "file": "assets/viewmodel/hands-fitted.glb",
+    "bytes": 934324,
+    "sha256": "90402f9e3209b7ff51493f887a9b13e538f8cb791156a41db44fe87260bbeb5b",
+    "triangles": 33744,
+    "source": "assets/viewmodel/hands-skin.glb",
+    "license": "project-authorized",
+    "commit": "0e4ff51af25465b7b3d5b769d5bd92c4112177b3"
+  },
+  "view.iris-halo": {
+    "file": "assets/viewmodel/iris-halo.glb",
+    "bytes": 1857088,
+    "sha256": "142316c8a9ff0aeb124d814c6013ec2b5e0224f1cf5c71ded9d3de2ee8e5ba5d",
+    "triangles": 48892,
+    "source": "tools/iris.py",
+    "license": "project-original",
+    "commit": "5f374984e5ec8d2684cbc3517964a9e3ccb06bc0"
+  },
+  "view.iris-lily": {
+    "file": "assets/viewmodel/iris-lily.glb",
+    "bytes": 185772,
+    "sha256": "e7c41410f186a98a3d1b226fd7bdd47c8cd5307e80a4904bc921a2fe3ebdef86",
+    "triangles": 4332,
+    "source": "tools/iris.py",
+    "license": "project-original",
+    "commit": "93d8ab75608c5df16a0679a428feffb150b20aff"
+  },
+  "view.iris-reed": {
+    "file": "assets/viewmodel/iris-reed.glb",
+    "bytes": 277040,
+    "sha256": "5aaa6fe733a3e70b60ffb5f8c94c7b86c51253da2bb1deb1569b1a2b81b09c57",
+    "triangles": 6416,
+    "source": "tools/iris.py",
+    "license": "project-original",
+    "commit": "93d8ab75608c5df16a0679a428feffb150b20aff"
+  },
+  "ph.brass_pan_01": {
+    "file": "assets/taipei/brass_pan_01.glb",
+    "bytes": 705736,
+    "sha256": "d3094941a86aa28cc3f0425dab91b65d34191489508e41c0765a01deb367fec9",
+    "triangles": 4340,
+    "source": "https://polyhaven.com/a/brass_pan_01",
+    "license": "CC0-1.0",
+    "commit": "93d8ab75608c5df16a0679a428feffb150b20aff"
+  },
+  "view.iris-aegis": {
+    "file": "assets/viewmodel/iris-aegis.glb",
+    "bytes": 1275904,
+    "sha256": "c8bdeef07af1b36190ef4cad07983279e3a27f4c062417dacfa5876f1205b55b",
+    "triangles": 37656,
+    "source": "tools/iris.py",
+    "license": "project-original",
+    "commit": "116c5d914f65caed4c07dd5747cc116db293015a"
+  },
+  "view.iris-servo": {
+    "file": "assets/viewmodel/iris-servo.glb",
+    "bytes": 493572,
+    "sha256": "143b221c289af3c8e272cf799b03f0faa3b60521be4f5f7eb39acb7c7b746559",
+    "triangles": 14768,
+    "source": "tools/iris.py",
+    "license": "project-original",
+    "commit": "116c5d914f65caed4c07dd5747cc116db293015a"
+  },
+  "view.iris-talon": {
+    "file": "assets/viewmodel/iris-talon.glb",
+    "bytes": 103152,
+    "sha256": "68d2782bc50f76de5ff4751ff31565a12ea6c7456682cddc6eb7b361c27429a0",
+    "triangles": 2764,
+    "source": "tools/iris.py",
+    "license": "project-original",
+    "commit": "116c5d914f65caed4c07dd5747cc116db293015a"
+  }
+}
