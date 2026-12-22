@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "packs": [
+    {
+      "key": "kenney",
+      "repo": "Hidencod/tge-assets",
+      "ref": "910146fb1a9e598f9eafd3bf0fa6ef8294d5f693",
+      "licensePath": "LICENSE",
+      "sourceLicense": "CC0-1.0",
+      "author": "Kenney",
+      "base": "packs",
+      "groups": [
+        "animated-characters-protagonists",
+        "animated-characters-retro",
+        "animated-characters-survivors",
+        "blocky-characters",
+        "mini-characters",
+        "city-kit-commercial",
+        "city-kit-industrial",
+        "city-kit-roads",
+        "city-kit-suburban",
+        "modular-buildings",
+        "retro-urban-kit",
+        "car-kit"
+      ],
+      "expected": 552,
+      "sourceUrl": "https://kenney.nl/assets"
+    },
+    {
+      "key": "kaykit",
+      "repo": "KayKit-Game-Assets/KayKit-Character-Pack-Adventures-1.0",
+      "ref": "672074b73ba276876a19e8816ecdc5241817ab47",
+      "licensePath": "LICENSE.txt",
+      "sourceLicense": "CC0-1.0",
+      "author": "Kay Lousberg",
+      "base": "addons/kaykit_character_pack_adventures/Characters/gltf",
+      "groups": [],
+      "expected": 5,
+      "sourceUrl": "https://kaylousberg.itch.io/kaykit-adventurers"
+    }
+  ],
+  "expectedGLB": 557
+}

@@ -93,3 +93,7 @@ Mixamo 非 CC0。可用於符合 Adobe 條款的成品遊戲；不得將原始�
 ## 00GameDevs 官網匯出物件與 Shader
 
 [來源與匯入流程](assets/model-library/packages/00gamedevs-web/README.md)。原始匯出程式 MIT，保留原始授權及第三方聲明。官網 UI、品牌不屬授權範圍。已登錄但未校驗下載的項目不得當作本地素材使用。
+
+## AAA 人物與街景 CC0 套件
+
+[來源及匯入規格](assets/model-library/aaa/packages/people-streets/README.md)：Kenney 與 Kay Lousberg 的 CC0 模型保留原始授權和來源，按固定 Git SHA 校驗。材質／骨架修改及遊戲整合另行 QA。Mixamo 規則不變。
