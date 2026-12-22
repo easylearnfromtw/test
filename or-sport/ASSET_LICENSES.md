@@ -80,3 +80,8 @@ Existing Quaternius athlete reused from ../ball/assets/athlete-quaternius.glb; o
 ## OR Humanoid CC0
 
 [Humanoid package](assets/model-library/packages/or-humanoid/README.md)：Quaternius CC0 65-joint base + 3 material derivatives; KayKit CC0 mannequin and eight animation groups. Original notices retained. Mixamo is not CC0; only semantic mapping is published, not Adobe raw files. Actual retargeting and device QA pending.
+
+## Mixamo 受限來源
+
+Mixamo 非 CC0。可用於符合 Adobe 條款的成品遊戲；不得將原始角色或動畫作為公開可下載素材庫重新散布。請使用自己的 Adobe 帳號下載，於私有工作區管理，發佈前審查。
+[Adobe FAQ](https://helpx.adobe.com/tw/creative-cloud/faq/mixamo-faq.html) · [OR 使用規則](assets/model-library/packages/mixamo-restricted/README.md)

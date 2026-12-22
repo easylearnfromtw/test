@@ -1,0 +1,3 @@
+# OR restricted source assets — never commit raw Mixamo downloads
+/local-assets/mixamo/
+/or-sport/assets/model-library/packages/mixamo-restricted/local-assets/

@@ -9,3 +9,7 @@
 不另授予第三方權利。原專案保持不變；未生成新 GLB 或完成實機渲染、骨架、尺寸與引擎相容性測試。私有專案未掃描。程序式檔案為候選來源，並非逐一抽取其中每個模型。外部專案來源 SHA 記錄於索引。
 
 [素材目錄](index.html) · [VFX](../vfx/00gamedevs/catalog.html)
+
+## 授權提醒
+
+[Mixamo 受限區](packages/mixamo-restricted/README.md)：非 CC0 素材使用前必須提醒並核對授權；共用載入器拒絕直接載入受限檔案。
