@@ -356,14 +356,26 @@
     "sourceSnapshot": "ffc254dcc5d8f34398cc941f4dd0c7996c1198dc",
     "stats": {
       "source-snapshot": 44,
-      "local-copy": 53,
+      "local-copy": 66,
       "source-reference": 13,
       "restricted-reference": 33,
       "existing-source": 228,
       "existing-local": 104
     },
-    "projectCount": 17,
-    "totalEntries": 475,
-    "notes": "Verified reusable model copies; restricted sources indexed only; procedural sources require extraction."
+    "projectCount": 18,
+    "totalEntries": 488,
+    "notes": "Verified reusable model copies; restricted sources indexed only; procedural sources require extraction.",
+    "humanoid": {
+      "path": "or-sport/assets/model-library/packages/or-humanoid",
+      "models": 4,
+      "referenceRigs": 1,
+      "animationGroups": 8,
+      "clipEntries": 139,
+      "distinctClipNames": 132,
+      "mixamoMapping": "or-sport/assets/model-library/packages/or-humanoid/mixamo-map.mjs",
+      "mixamoRawFiles": 0,
+      "license": "CC0-1.0 for assets; Mixamo raw files excluded",
+      "status": "asset copies and material derivatives verified; retarget/render QA pending"
+    }
   }
 }
