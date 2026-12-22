@@ -355,7 +355,7 @@
     "module": "or-sport/assets/model-library/model-library.js",
     "sourceSnapshot": "ffc254dcc5d8f34398cc941f4dd0c7996c1198dc",
     "stats": {
-      "local-copy": 154,
+      "local-copy": 703,
       "source-snapshot": 44,
       "provider-reference": 43,
       "restricted-reference": 39,
@@ -363,8 +363,8 @@
       "existing-source": 228,
       "existing-local": 104
     },
-    "projectCount": 25,
-    "totalEntries": 625,
+    "projectCount": 26,
+    "totalEntries": 1174,
     "notes": "Verified reusable model copies; restricted sources indexed only; procedural sources require extraction.",
     "humanoid": {
       "path": "or-sport/assets/model-library/packages/or-humanoid",
@@ -422,8 +422,8 @@
       "path": "or-sport/assets/model-library/aaa/packages/people-streets",
       "sourceRegistry": "or-sport/assets/model-library/aaa/packages/people-streets/sources.json",
       "expectedGLB": 557,
-      "verifiedModels": 8,
-      "status": "8 local GLBs verified; remaining pinned batch pending",
+      "verifiedModels": 557,
+      "status": "complete; rendering QA pending",
       "license": "CC0-1.0",
       "sourcePacks": 13
     }
