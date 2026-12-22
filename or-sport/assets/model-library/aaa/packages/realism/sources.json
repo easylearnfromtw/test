@@ -1,0 +1,218 @@
+{
+  "version": 1,
+  "expectedFiles": 58,
+  "sources": [
+    {
+      "key": "characters",
+      "repo": "kblood/CharacterCreator",
+      "ref": "e41b9b4368fe923ea2d83e4e635b898ce233d815",
+      "files": [
+        "output/base_body.glb",
+        "output/base_body_anim.glb",
+        "output/clothing_boots.glb",
+        "output/clothing_bra.glb",
+        "output/clothing_briefs.glb",
+        "output/clothing_dress.glb",
+        "output/clothing_hoodie.glb",
+        "output/clothing_jacket.glb",
+        "output/clothing_jeans.glb",
+        "output/clothing_panties.glb",
+        "output/clothing_shirt.glb",
+        "output/clothing_shoes.glb",
+        "output/clothing_shorts.glb",
+        "output/clothing_skirt.glb",
+        "output/clothing_trenchcoat.glb",
+        "output/clothing_tshirt.glb",
+        "output/hair_afro01.glb",
+        "output/hair_bob01.glb",
+        "output/hair_bob02.glb",
+        "output/hair_braid01.glb",
+        "output/hair_long01.glb",
+        "output/hair_ponytail01.glb",
+        "output/hair_short02.glb",
+        "output/hair_short04.glb"
+      ],
+      "notices": [
+        "LICENSE-NOTES.md",
+        "output/asset_licenses.json"
+      ],
+      "license": "CC0-1.0",
+      "author": "MakeHuman community / Kasper Olesen",
+      "kind": "mesh"
+    },
+    {
+      "key": "rigs",
+      "repo": "makehumancommunity/mpfb2",
+      "ref": "30c159e4632ce72a6c0c6ec9650987cf432608cc",
+      "files": [
+        "src/mpfb/data/3dobjs/base.obj",
+        "src/mpfb/data/rigs/standard/rig.mixamo.json",
+        "src/mpfb/data/rigs/standard/rig.game_engine.json",
+        "src/mpfb/data/rigs/standard/weights.mixamo.json",
+        "src/mpfb/data/rigs/standard/weights.game_engine.json"
+      ],
+      "notices": [
+        "LICENSE.md",
+        "LICENSE.ASSETS.md"
+      ],
+      "license": "CC0-1.0",
+      "author": "MakeHuman community",
+      "kind": "rig"
+    },
+    {
+      "key": "props/AnisotropyBarnLamp",
+      "repo": "KhronosGroup/glTF-Sample-Assets",
+      "ref": "6927e3f720516e33929f0361d564a2c075f4b3d2",
+      "files": [
+        "Models/AnisotropyBarnLamp/glTF-Binary/AnisotropyBarnLamp.glb"
+      ],
+      "notices": [
+        "Models/AnisotropyBarnLamp/LICENSE.md",
+        "Models/AnisotropyBarnLamp/metadata.json"
+      ],
+      "license": "CC-BY-4.0",
+      "author": "Eric Chadwick / Wayfair, LLC (2023)",
+      "kind": "mesh"
+    },
+    {
+      "key": "props/CommercialRefrigerator",
+      "repo": "KhronosGroup/glTF-Sample-Assets",
+      "ref": "6927e3f720516e33929f0361d564a2c075f4b3d2",
+      "files": [
+        "Models/CommercialRefrigerator/glTF-Binary/CommercialRefrigerator.glb"
+      ],
+      "notices": [
+        "Models/CommercialRefrigerator/LICENSE.md",
+        "Models/CommercialRefrigerator/metadata.json"
+      ],
+      "license": "CC-BY-4.0",
+      "author": "Eric Chadwick / Darmstadt Graphics Group GmbH and Sean Thomas (2025)",
+      "kind": "mesh"
+    },
+    {
+      "key": "props/GlamVelvetSofa",
+      "repo": "KhronosGroup/glTF-Sample-Assets",
+      "ref": "6927e3f720516e33929f0361d564a2c075f4b3d2",
+      "files": [
+        "Models/GlamVelvetSofa/glTF-Binary/GlamVelvetSofa.glb"
+      ],
+      "notices": [
+        "Models/GlamVelvetSofa/LICENSE.md",
+        "Models/GlamVelvetSofa/metadata.json"
+      ],
+      "license": "CC-BY-4.0",
+      "author": "Eric Chadwick / Wayfair, LLC (2021)",
+      "kind": "mesh"
+    },
+    {
+      "key": "props/Lantern",
+      "repo": "KhronosGroup/glTF-Sample-Assets",
+      "ref": "6927e3f720516e33929f0361d564a2c075f4b3d2",
+      "files": [
+        "Models/Lantern/glTF-Binary/Lantern.glb"
+      ],
+      "notices": [
+        "Models/Lantern/LICENSE.md",
+        "Models/Lantern/metadata.json"
+      ],
+      "license": "CC0-1.0",
+      "author": "sbtron / Microsoft; Frank Galligan",
+      "kind": "mesh"
+    },
+    {
+      "key": "props/SheenChair",
+      "repo": "KhronosGroup/glTF-Sample-Assets",
+      "ref": "6927e3f720516e33929f0361d564a2c075f4b3d2",
+      "files": [
+        "Models/SheenChair/glTF-Binary/SheenChair.glb"
+      ],
+      "notices": [
+        "Models/SheenChair/LICENSE.md",
+        "Models/SheenChair/metadata.json"
+      ],
+      "license": "CC0-1.0",
+      "author": "Eric Chadwick / Wayfair, LLC (2020)",
+      "kind": "mesh"
+    },
+    {
+      "key": "pbr/asphalt",
+      "repo": "zuujis-cc0/ambientcg-materials-asphalt",
+      "ref": "0b3aaed053f6d3e0f4cdd450841546e9e6c470a7",
+      "files": [
+        "Asphalt001/1K-JPG/Asphalt001_1K-JPG_Color.jpg",
+        "Asphalt001/1K-JPG/Asphalt001_1K-JPG_NormalGL.jpg",
+        "Asphalt001/1K-JPG/Asphalt001_1K-JPG_Roughness.jpg",
+        "Asphalt002/1K-JPG/Asphalt002_1K-JPG_Color.jpg",
+        "Asphalt002/1K-JPG/Asphalt002_1K-JPG_NormalGL.jpg",
+        "Asphalt002/1K-JPG/Asphalt002_1K-JPG_Roughness.jpg"
+      ],
+      "notices": [
+        "LICENSE",
+        "MANIFEST.tsv"
+      ],
+      "license": "CC0-1.0",
+      "author": "ambientCG",
+      "kind": "texture"
+    },
+    {
+      "key": "pbr/bricks",
+      "repo": "zuujis-cc0/ambientcg-materials-bricks",
+      "ref": "a5bb36915503b5c6656a1e9131c101b70493b43f",
+      "files": [
+        "Bricks001/1K-JPG/Bricks001_1K-JPG_Color.jpg",
+        "Bricks001/1K-JPG/Bricks001_1K-JPG_NormalGL.jpg",
+        "Bricks001/1K-JPG/Bricks001_1K-JPG_Roughness.jpg",
+        "Bricks002/1K-JPG/Bricks002_1K-JPG_Color.jpg",
+        "Bricks002/1K-JPG/Bricks002_1K-JPG_NormalGL.jpg",
+        "Bricks002/1K-JPG/Bricks002_1K-JPG_Roughness.jpg"
+      ],
+      "notices": [
+        "LICENSE",
+        "MANIFEST.tsv"
+      ],
+      "license": "CC0-1.0",
+      "author": "ambientCG",
+      "kind": "texture"
+    },
+    {
+      "key": "pbr/concrete",
+      "repo": "zuujis-cc0/ambientcg-materials-concrete",
+      "ref": "d1ceaaa85373c38fa812616db114e285edd8365a",
+      "files": [
+        "Concrete002/1K-JPG/Concrete002_1K-JPG_Color.jpg",
+        "Concrete002/1K-JPG/Concrete002_1K-JPG_NormalGL.jpg",
+        "Concrete002/1K-JPG/Concrete002_1K-JPG_Roughness.jpg",
+        "Concrete003/1K-JPG/Concrete003_1K-JPG_Color.jpg",
+        "Concrete003/1K-JPG/Concrete003_1K-JPG_NormalGL.jpg",
+        "Concrete003/1K-JPG/Concrete003_1K-JPG_Roughness.jpg"
+      ],
+      "notices": [
+        "LICENSE",
+        "MANIFEST.tsv"
+      ],
+      "license": "CC0-1.0",
+      "author": "ambientCG",
+      "kind": "texture"
+    },
+    {
+      "key": "pbr/paving-stones",
+      "repo": "zuujis-cc0/ambientcg-materials-paving-stones",
+      "ref": "da62ac0b2a4186f7498a96b3d510bdbad06cb685",
+      "files": [
+        "PavingStones001/1K-JPG/PavingStones001_1K-JPG_Color.jpg",
+        "PavingStones001/1K-JPG/PavingStones001_1K-JPG_NormalGL.jpg",
+        "PavingStones001/1K-JPG/PavingStones001_1K-JPG_Roughness.jpg",
+        "PavingStones002/1K-JPG/PavingStones002_1K-JPG_Color.jpg",
+        "PavingStones002/1K-JPG/PavingStones002_1K-JPG_NormalGL.jpg",
+        "PavingStones002/1K-JPG/PavingStones002_1K-JPG_Roughness.jpg"
+      ],
+      "notices": [
+        "LICENSE",
+        "MANIFEST.tsv"
+      ],
+      "license": "CC0-1.0",
+      "author": "ambientCG",
+      "kind": "texture"
+    }
+  ]
+}

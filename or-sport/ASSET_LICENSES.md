@@ -97,3 +97,7 @@ Mixamo 非 CC0。可用於符合 Adobe 條款的成品遊戲；不得將原始�
 ## AAA 人物與街景 CC0 套件
 
 [來源及匯入規格](assets/model-library/aaa/packages/people-streets/README.md)：Kenney 與 Kay Lousberg 的 CC0 模型保留原始授權和來源，按固定 Git SHA 校驗。材質／骨架修改及遊戲整合另行 QA。Mixamo 規則不變。
+
+## AAA 寫實人體與街景材質
+
+[素材包](assets/model-library/aaa/packages/realism/README.md)：MakeHuman／MPFB 與 CharacterCreator 僅匯入 CC0 資料，Khronos CC BY 道具保留作者及授權連結；ambientCG CC0 材質。Mixamo 相容骨架不代表 Adobe 原始素材。實際匯入以 catalog.json 為準。

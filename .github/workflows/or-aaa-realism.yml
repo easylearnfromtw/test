@@ -1,0 +1,29 @@
+name: OR AAA realistic characters and street details
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'or-sport/tools/import_realism_assets.py'
+      - 'or-sport/assets/model-library/aaa/packages/realism/sources.json'
+permissions:
+  contents: write
+concurrency:
+  group: or-aaa-realism-import
+  cancel-in-progress: false
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 or-sport/tools/import_realism_assets.py
+      - name: Commit verified assets
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add or-sport/assets/model-library/aaa/packages/realism or-sport/assets/model-library/catalog.json or-sport/assets-manifest.json
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "OR AAA: import verified realistic character, rig, prop and PBR data"
+          git pull --rebase origin main
+          git push origin HEAD:main
