@@ -89,3 +89,7 @@ Mixamo 非 CC0。可用於符合 Adobe 條款的成品遊戲；不得將原始�
 ## AAA 擴充素材
 
 [AAA 資產來源與管線](assets/model-library/aaa/README.md)。Kenney 模型與音效 CC0；Khronos 個別模型 CC0 或 CC BY 4.0；[必要署名](assets/model-library/aaa/CREDITS.md)。外部索引並非已取得所有素材或授權。CC BY 使用時須提醒並保存署名及修改記錄。
+
+## 00GameDevs 官網匯出物件與 Shader
+
+[來源與匯入流程](assets/model-library/packages/00gamedevs-web/README.md)。原始匯出程式 MIT，保留原始授權及第三方聲明。官網 UI、品牌不屬授權範圍。已登錄但未校驗下載的項目不得當作本地素材使用。

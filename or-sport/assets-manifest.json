@@ -359,12 +359,12 @@
       "local-copy": 92,
       "provider-reference": 43,
       "restricted-reference": 39,
-      "source-reference": 13,
+      "source-reference": 23,
       "existing-source": 228,
       "existing-local": 104
     },
-    "projectCount": 23,
-    "totalEntries": 563,
+    "projectCount": 24,
+    "totalEntries": 573,
     "notes": "Verified reusable model copies; restricted sources indexed only; procedural sources require extraction.",
     "humanoid": {
       "path": "or-sport/assets/model-library/packages/or-humanoid",
@@ -397,6 +397,24 @@
       "ccBy": 1,
       "sourceStatus": "Provider listings are discovery only; per-asset evidence is required.",
       "policy": "CC0 first; CC BY allowed with attribution and change record; no NC, ND or restricted raw redistribution; copyleft reviewed per distribution."
+    },
+    "providers": {
+      "00gamedevs-web": {
+        "name": "00GameDevs",
+        "homepage": "https://00gamedevs.com/zh-TW/",
+        "origin": "https://00gamedevs.com",
+        "license": "MIT for exported original code only; preserve embedded notices",
+        "catalog": "https://00gamedevs.com/ai/catalog.v2.json",
+        "index": "https://00gamedevs.com/ai/index.json",
+        "guide": "https://00gamedevs.com/ai/integration.zh-TW.md",
+        "path": "or-sport/assets/model-library/packages/00gamedevs-web",
+        "existingVfx": "or-sport/assets/vfx/00gamedevs/catalog.html",
+        "syncScript": "or-sport/tools/import_00gamedevs_web.py",
+        "verifiedDownloads": 0,
+        "sourceEntries": 10,
+        "status": "source registered; official catalog/download verification pending; existing GitHub VFX unchanged",
+        "dependency": "Three.js r187 / WebGL2"
+      }
     }
   }
 }

@@ -1,0 +1,16 @@
+{
+  "name": "00GameDevs",
+  "homepage": "https://00gamedevs.com/zh-TW/",
+  "origin": "https://00gamedevs.com",
+  "license": "MIT for exported original code only; preserve embedded notices",
+  "catalog": "https://00gamedevs.com/ai/catalog.v2.json",
+  "index": "https://00gamedevs.com/ai/index.json",
+  "guide": "https://00gamedevs.com/ai/integration.zh-TW.md",
+  "path": "or-sport/assets/model-library/packages/00gamedevs-web",
+  "existingVfx": "or-sport/assets/vfx/00gamedevs/catalog.html",
+  "syncScript": "or-sport/tools/import_00gamedevs_web.py",
+  "verifiedDownloads": 0,
+  "sourceEntries": 10,
+  "status": "source registered; official catalog/download verification pending; existing GitHub VFX unchanged",
+  "dependency": "Three.js r187 / WebGL2"
+}
