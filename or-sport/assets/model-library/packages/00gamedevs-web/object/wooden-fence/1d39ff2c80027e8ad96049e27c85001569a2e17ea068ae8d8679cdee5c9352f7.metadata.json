@@ -1,0 +1,55 @@
+{
+  "kind": "object",
+  "id": "wooden-fence",
+  "source": "https://00gamedevs.com/downloads/objects/wooden-fence.js",
+  "license": "MIT",
+  "sha256": "1d39ff2c80027e8ad96049e27c85001569a2e17ea068ae8d8679cdee5c9352f7",
+  "contentVersion": "82ae71c9f55f94460a7b5fb07c69a050424471d1b96fd325a07c766ce168a3a2",
+  "integration": {
+    "type": "scene-object",
+    "factory": "default: createGameObject",
+    "methods": [
+      "update",
+      "reset",
+      "dispose",
+      "setOptions"
+    ],
+    "units": "meters",
+    "up": "+Y",
+    "origin": "base-center",
+    "materialFamily": "watercolor",
+    "firePoints": false
+  },
+  "dependencies": {
+    "three": "0.187.0"
+  },
+  "parameters": {
+    "primary": {
+      "type": "color",
+      "format": "#RRGGBB",
+      "default": "#b49370"
+    },
+    "secondary": {
+      "type": "color",
+      "format": "#RRGGBB",
+      "default": "#927960"
+    },
+    "accent": {
+      "type": "color",
+      "format": "#RRGGBB",
+      "default": "#6a7d82"
+    }
+  },
+  "defaultOptions": {
+    "primary": "#b49370",
+    "secondary": "#927960",
+    "accent": "#6a7d82"
+  },
+  "load": {
+    "level": "unassessed",
+    "reason": {
+      "zh": "尚未評估",
+      "en": "Not assessed"
+    }
+  }
+}

@@ -1,0 +1,75 @@
+{
+  "kind": "shader",
+  "id": "pixel-outline",
+  "source": "https://00gamedevs.com/downloads/shaders/pixel-outline.js",
+  "license": "MIT",
+  "sha256": "c2f15fafa0d76b5af6c38d2e607a7b3f19cde62cc3cd5e46c05b851bd3c0614b",
+  "contentVersion": "82ae71c9f55f94460a7b5fb07c69a050424471d1b96fd325a07c766ce168a3a2",
+  "integration": {
+    "type": "scene-renderer",
+    "factory": "named: createWebPixelOutlinePipeline(renderer, scene, camera)",
+    "materialFactory": "named: createWebPixelToonMaterial(colorHex, shadowHex, rimHex)",
+    "methods": [
+      "resize",
+      "render",
+      "setOptions",
+      "dispose"
+    ],
+    "output": "opaque frame; screen or a caller-owned render target",
+    "notes": "WebGL2. Assign pixel toon materials to rigid opaque meshes. Resize with framebuffer pixel dimensions, set material.uniforms.uTime.value in seconds and call pipeline.render() instead of renderer.render(). Alpha stores a glow mask. Use a solid background color and draw HUD afterward. No skinning, morphs, transparent compositing or XR. Caller owns scene, camera, renderer and mesh materials. The default export creates a sample demo only."
+  },
+  "dependencies": {
+    "three": "0.187.0"
+  },
+  "parameters": {
+    "pixelSize": {
+      "type": "integer",
+      "min": 1,
+      "max": 8,
+      "default": 2
+    },
+    "depthEdge": {
+      "type": "number",
+      "min": 0,
+      "max": 2,
+      "default": 0.95
+    },
+    "normalEdge": {
+      "type": "number",
+      "min": 0,
+      "max": 2,
+      "default": 0.68
+    },
+    "bevelStrength": {
+      "type": "number",
+      "min": 0,
+      "max": 1,
+      "default": 0.24
+    },
+    "glowIntensity": {
+      "type": "number",
+      "min": 0,
+      "max": 2,
+      "default": 0.36
+    },
+    "outlineColor": {
+      "type": "color",
+      "format": "#RRGGBB",
+      "default": "#120f1c"
+    },
+    "maxWidth": {
+      "type": "integer",
+      "min": 120,
+      "default": 640
+    }
+  },
+  "defaultOptions": {
+    "pixelSize": 2,
+    "depthEdge": 0.95,
+    "normalEdge": 0.68,
+    "bevelStrength": 0.24,
+    "glowIntensity": 0.36,
+    "outlineColor": "#120f1c"
+  },
+  "load": null
+}

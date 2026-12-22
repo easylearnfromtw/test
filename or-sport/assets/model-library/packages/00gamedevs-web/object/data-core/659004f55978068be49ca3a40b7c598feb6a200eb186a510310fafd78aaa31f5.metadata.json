@@ -1,0 +1,55 @@
+{
+  "kind": "object",
+  "id": "data-core",
+  "source": "https://00gamedevs.com/downloads/objects/data-core.js",
+  "license": "MIT",
+  "sha256": "659004f55978068be49ca3a40b7c598feb6a200eb186a510310fafd78aaa31f5",
+  "contentVersion": "82ae71c9f55f94460a7b5fb07c69a050424471d1b96fd325a07c766ce168a3a2",
+  "integration": {
+    "type": "scene-object",
+    "factory": "default: createGameObject",
+    "methods": [
+      "update",
+      "reset",
+      "dispose",
+      "setOptions"
+    ],
+    "units": "meters",
+    "up": "+Y",
+    "origin": "base-center",
+    "materialFamily": "scifi",
+    "firePoints": false
+  },
+  "dependencies": {
+    "three": "0.187.0"
+  },
+  "parameters": {
+    "primary": {
+      "type": "color",
+      "format": "#RRGGBB",
+      "default": "#a4a6ba"
+    },
+    "secondary": {
+      "type": "color",
+      "format": "#RRGGBB",
+      "default": "#323447"
+    },
+    "accent": {
+      "type": "color",
+      "format": "#RRGGBB",
+      "default": "#b59bff"
+    }
+  },
+  "defaultOptions": {
+    "primary": "#a4a6ba",
+    "secondary": "#323447",
+    "accent": "#b59bff"
+  },
+  "load": {
+    "level": "unassessed",
+    "reason": {
+      "zh": "尚未評估",
+      "en": "Not assessed"
+    }
+  }
+}

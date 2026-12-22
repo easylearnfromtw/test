@@ -1,0 +1,58 @@
+{
+  "kind": "object",
+  "id": "laser-turret",
+  "source": "https://00gamedevs.com/downloads/objects/laser-turret.js",
+  "license": "MIT",
+  "sha256": "e7fd8f62e74bdc13aa1ed8ee9f6a2e1b0aa930d0971e7fd04e270858f312ca37",
+  "contentVersion": "82ae71c9f55f94460a7b5fb07c69a050424471d1b96fd325a07c766ce168a3a2",
+  "integration": {
+    "type": "scene-object",
+    "factory": "default: createGameObject",
+    "methods": [
+      "update",
+      "reset",
+      "dispose",
+      "setOptions",
+      "fire",
+      "stopFire"
+    ],
+    "units": "meters",
+    "up": "+Y",
+    "origin": "base-center",
+    "firePointForward": "+Z",
+    "materialFamily": "scifi",
+    "firePoints": true
+  },
+  "dependencies": {
+    "three": "0.187.0"
+  },
+  "parameters": {
+    "primary": {
+      "type": "color",
+      "format": "#RRGGBB",
+      "default": "#a5b2c0"
+    },
+    "secondary": {
+      "type": "color",
+      "format": "#RRGGBB",
+      "default": "#303b49"
+    },
+    "accent": {
+      "type": "color",
+      "format": "#RRGGBB",
+      "default": "#6cd9fa"
+    }
+  },
+  "defaultOptions": {
+    "primary": "#a5b2c0",
+    "secondary": "#303b49",
+    "accent": "#6cd9fa"
+  },
+  "load": {
+    "level": "unassessed",
+    "reason": {
+      "zh": "尚未評估",
+      "en": "Not assessed"
+    }
+  }
+}

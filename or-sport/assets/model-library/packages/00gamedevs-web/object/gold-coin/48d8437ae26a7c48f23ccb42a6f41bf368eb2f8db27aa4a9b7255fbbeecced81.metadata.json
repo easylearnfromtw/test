@@ -1,0 +1,55 @@
+{
+  "kind": "object",
+  "id": "gold-coin",
+  "source": "https://00gamedevs.com/downloads/objects/gold-coin.js",
+  "license": "MIT",
+  "sha256": "48d8437ae26a7c48f23ccb42a6f41bf368eb2f8db27aa4a9b7255fbbeecced81",
+  "contentVersion": "82ae71c9f55f94460a7b5fb07c69a050424471d1b96fd325a07c766ce168a3a2",
+  "integration": {
+    "type": "scene-object",
+    "factory": "default: createGameObject",
+    "methods": [
+      "update",
+      "reset",
+      "dispose",
+      "setOptions"
+    ],
+    "units": "meters",
+    "up": "+Y",
+    "origin": "base-center",
+    "materialFamily": "watercolor",
+    "firePoints": false
+  },
+  "dependencies": {
+    "three": "0.187.0"
+  },
+  "parameters": {
+    "primary": {
+      "type": "color",
+      "format": "#RRGGBB",
+      "default": "#d9bd77"
+    },
+    "secondary": {
+      "type": "color",
+      "format": "#RRGGBB",
+      "default": "#bca16d"
+    },
+    "accent": {
+      "type": "color",
+      "format": "#RRGGBB",
+      "default": "#f1db98"
+    }
+  },
+  "defaultOptions": {
+    "primary": "#d9bd77",
+    "secondary": "#bca16d",
+    "accent": "#f1db98"
+  },
+  "load": {
+    "level": "unassessed",
+    "reason": {
+      "zh": "尚未評估",
+      "en": "Not assessed"
+    }
+  }
+}

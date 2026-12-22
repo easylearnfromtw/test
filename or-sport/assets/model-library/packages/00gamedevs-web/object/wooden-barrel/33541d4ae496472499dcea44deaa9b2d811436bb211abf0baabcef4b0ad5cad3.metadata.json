@@ -1,0 +1,55 @@
+{
+  "kind": "object",
+  "id": "wooden-barrel",
+  "source": "https://00gamedevs.com/downloads/objects/wooden-barrel.js",
+  "license": "MIT",
+  "sha256": "33541d4ae496472499dcea44deaa9b2d811436bb211abf0baabcef4b0ad5cad3",
+  "contentVersion": "82ae71c9f55f94460a7b5fb07c69a050424471d1b96fd325a07c766ce168a3a2",
+  "integration": {
+    "type": "scene-object",
+    "factory": "default: createGameObject",
+    "methods": [
+      "update",
+      "reset",
+      "dispose",
+      "setOptions"
+    ],
+    "units": "meters",
+    "up": "+Y",
+    "origin": "base-center",
+    "materialFamily": "watercolor",
+    "firePoints": false
+  },
+  "dependencies": {
+    "three": "0.187.0"
+  },
+  "parameters": {
+    "primary": {
+      "type": "color",
+      "format": "#RRGGBB",
+      "default": "#af8d68"
+    },
+    "secondary": {
+      "type": "color",
+      "format": "#RRGGBB",
+      "default": "#d0b18a"
+    },
+    "accent": {
+      "type": "color",
+      "format": "#RRGGBB",
+      "default": "#6d8389"
+    }
+  },
+  "defaultOptions": {
+    "primary": "#af8d68",
+    "secondary": "#d0b18a",
+    "accent": "#6d8389"
+  },
+  "load": {
+    "level": "unassessed",
+    "reason": {
+      "zh": "尚未評估",
+      "en": "Not assessed"
+    }
+  }
+}

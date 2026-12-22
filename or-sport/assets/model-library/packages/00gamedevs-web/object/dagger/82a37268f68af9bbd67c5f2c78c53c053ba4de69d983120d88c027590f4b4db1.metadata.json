@@ -1,0 +1,55 @@
+{
+  "kind": "object",
+  "id": "dagger",
+  "source": "https://00gamedevs.com/downloads/objects/dagger.js",
+  "license": "MIT",
+  "sha256": "82a37268f68af9bbd67c5f2c78c53c053ba4de69d983120d88c027590f4b4db1",
+  "contentVersion": "82ae71c9f55f94460a7b5fb07c69a050424471d1b96fd325a07c766ce168a3a2",
+  "integration": {
+    "type": "scene-object",
+    "factory": "default: createGameObject",
+    "methods": [
+      "update",
+      "reset",
+      "dispose",
+      "setOptions"
+    ],
+    "units": "meters",
+    "up": "+Y",
+    "origin": "grip",
+    "materialFamily": "watercolor",
+    "firePoints": false
+  },
+  "dependencies": {
+    "three": "0.187.0"
+  },
+  "parameters": {
+    "primary": {
+      "type": "color",
+      "format": "#RRGGBB",
+      "default": "#bbcbcb"
+    },
+    "secondary": {
+      "type": "color",
+      "format": "#RRGGBB",
+      "default": "#91766a"
+    },
+    "accent": {
+      "type": "color",
+      "format": "#RRGGBB",
+      "default": "#bca47d"
+    }
+  },
+  "defaultOptions": {
+    "primary": "#bbcbcb",
+    "secondary": "#91766a",
+    "accent": "#bca47d"
+  },
+  "load": {
+    "level": "unassessed",
+    "reason": {
+      "zh": "尚未評估",
+      "en": "Not assessed"
+    }
+  }
+}

@@ -1,0 +1,58 @@
+{
+  "kind": "object",
+  "id": "railgun-turret",
+  "source": "https://00gamedevs.com/downloads/objects/railgun-turret.js",
+  "license": "MIT",
+  "sha256": "eabd7a91bba52028ade886a2bcafcf5016be8eeff7f454d3c9dadecde5774343",
+  "contentVersion": "82ae71c9f55f94460a7b5fb07c69a050424471d1b96fd325a07c766ce168a3a2",
+  "integration": {
+    "type": "scene-object",
+    "factory": "default: createGameObject",
+    "methods": [
+      "update",
+      "reset",
+      "dispose",
+      "setOptions",
+      "fire",
+      "stopFire"
+    ],
+    "units": "meters",
+    "up": "+Y",
+    "origin": "base-center",
+    "firePointForward": "+Z",
+    "materialFamily": "scifi",
+    "firePoints": true
+  },
+  "dependencies": {
+    "three": "0.187.0"
+  },
+  "parameters": {
+    "primary": {
+      "type": "color",
+      "format": "#RRGGBB",
+      "default": "#8194a0"
+    },
+    "secondary": {
+      "type": "color",
+      "format": "#RRGGBB",
+      "default": "#303c43"
+    },
+    "accent": {
+      "type": "color",
+      "format": "#RRGGBB",
+      "default": "#96e4d6"
+    }
+  },
+  "defaultOptions": {
+    "primary": "#8194a0",
+    "secondary": "#303c43",
+    "accent": "#96e4d6"
+  },
+  "load": {
+    "level": "unassessed",
+    "reason": {
+      "zh": "尚未評估",
+      "en": "Not assessed"
+    }
+  }
+}

@@ -1,0 +1,55 @@
+{
+  "kind": "object",
+  "id": "spear",
+  "source": "https://00gamedevs.com/downloads/objects/spear.js",
+  "license": "MIT",
+  "sha256": "631aefc74eb6d180a2db4ea27985a5f9e8986a5bef93a867595c88c56717fe6e",
+  "contentVersion": "82ae71c9f55f94460a7b5fb07c69a050424471d1b96fd325a07c766ce168a3a2",
+  "integration": {
+    "type": "scene-object",
+    "factory": "default: createGameObject",
+    "methods": [
+      "update",
+      "reset",
+      "dispose",
+      "setOptions"
+    ],
+    "units": "meters",
+    "up": "+Y",
+    "origin": "grip",
+    "materialFamily": "watercolor",
+    "firePoints": false
+  },
+  "dependencies": {
+    "three": "0.187.0"
+  },
+  "parameters": {
+    "primary": {
+      "type": "color",
+      "format": "#RRGGBB",
+      "default": "#adc2c6"
+    },
+    "secondary": {
+      "type": "color",
+      "format": "#RRGGBB",
+      "default": "#a5896c"
+    },
+    "accent": {
+      "type": "color",
+      "format": "#RRGGBB",
+      "default": "#c9b68d"
+    }
+  },
+  "defaultOptions": {
+    "primary": "#adc2c6",
+    "secondary": "#a5896c",
+    "accent": "#c9b68d"
+  },
+  "load": {
+    "level": "unassessed",
+    "reason": {
+      "zh": "尚未評估",
+      "en": "Not assessed"
+    }
+  }
+}

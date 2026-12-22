@@ -1,0 +1,120 @@
+{
+  "kind": "object",
+  "id": "goblin-raider",
+  "source": "https://00gamedevs.com/downloads/objects/goblin-raider.js",
+  "license": "MIT",
+  "sha256": "b4ce4dcdddb5d0541ee00735209ba503c6c870035619736a87b525dc74b6de8c",
+  "contentVersion": "82ae71c9f55f94460a7b5fb07c69a050424471d1b96fd325a07c766ce168a3a2",
+  "integration": {
+    "type": "scene-object",
+    "factory": "default: createGameObject",
+    "methods": [
+      "update",
+      "reset",
+      "dispose",
+      "setOptions",
+      "setTime",
+      "setAnimation",
+      "getAnimations",
+      "getAnimationEvents",
+      "onAnimationEvent",
+      "getSpawnTransform",
+      "setQuality"
+    ],
+    "units": "meters",
+    "up": "+Y",
+    "origin": "base-center",
+    "materialFamily": "goblin-raider",
+    "firePoints": false,
+    "properties": [
+      "group",
+      "settings",
+      "sockets",
+      "currentAnimation",
+      "cycleDuration"
+    ],
+    "duration": 2.4,
+    "timeUnit": "seconds",
+    "playback": "loop",
+    "animations": [
+      "idle",
+      "walk",
+      "cackle_taunt",
+      "slash_attack",
+      "death",
+      "demo_sequence"
+    ],
+    "notes": "Thick-painted stylized Goblin Raider with a pyro-furnace backpack, jagged saw-scimitar, fire-bomb and 6 seamless animations (idle, walk, cackle_taunt, slash_attack, death, demo_sequence). Call update(deltaSeconds) or setTime(seconds), switch clips with setAnimation(name, { fade }), listen for taunt_peak / attack_impact / death_ground_impact via onAnimationEvent, or attach external VFX to sockets.weaponImpact / sockets.bombThrow / sockets.taunt via getSpawnTransform(). Self-contained GPU-skinned shaders; no scene lights or external textures required."
+  },
+  "dependencies": {
+    "three": "0.187.0"
+  },
+  "parameters": {
+    "skinColor": {
+      "type": "color",
+      "format": "#RRGGBB",
+      "default": "#4c6e2f"
+    },
+    "armorColor": {
+      "type": "color",
+      "format": "#RRGGBB",
+      "default": "#2d2f36"
+    },
+    "clothColor": {
+      "type": "color",
+      "format": "#RRGGBB",
+      "default": "#752028"
+    },
+    "glowCoreColor": {
+      "type": "color",
+      "format": "#RRGGBB",
+      "default": "#fff3b0"
+    },
+    "glowMidColor": {
+      "type": "color",
+      "format": "#RRGGBB",
+      "default": "#ff6814"
+    },
+    "inkColor": {
+      "type": "color",
+      "format": "#RRGGBB",
+      "default": "#100c16"
+    },
+    "glowIntensity": {
+      "type": "number",
+      "min": 0,
+      "max": 2.2,
+      "default": 1.35
+    },
+    "emberIntensity": {
+      "type": "number",
+      "min": 0,
+      "max": 2,
+      "default": 1.15
+    },
+    "outlineWidth": {
+      "type": "number",
+      "min": 0,
+      "max": 0.04,
+      "default": 0.01
+    }
+  },
+  "defaultOptions": {
+    "skinColor": "#4c6e2f",
+    "armorColor": "#2d2f36",
+    "clothColor": "#752028",
+    "glowCoreColor": "#fff3b0",
+    "glowMidColor": "#ff6814",
+    "inkColor": "#100c16",
+    "glowIntensity": 1.35,
+    "emberIntensity": 1.15,
+    "outlineWidth": 0.01
+  },
+  "load": {
+    "level": "unassessed",
+    "reason": {
+      "zh": "尚未評估",
+      "en": "Not assessed"
+    }
+  }
+}

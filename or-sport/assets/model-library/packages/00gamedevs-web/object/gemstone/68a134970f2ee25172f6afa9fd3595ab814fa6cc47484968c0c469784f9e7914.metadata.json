@@ -1,0 +1,55 @@
+{
+  "kind": "object",
+  "id": "gemstone",
+  "source": "https://00gamedevs.com/downloads/objects/gemstone.js",
+  "license": "MIT",
+  "sha256": "68a134970f2ee25172f6afa9fd3595ab814fa6cc47484968c0c469784f9e7914",
+  "contentVersion": "82ae71c9f55f94460a7b5fb07c69a050424471d1b96fd325a07c766ce168a3a2",
+  "integration": {
+    "type": "scene-object",
+    "factory": "default: createGameObject",
+    "methods": [
+      "update",
+      "reset",
+      "dispose",
+      "setOptions"
+    ],
+    "units": "meters",
+    "up": "+Y",
+    "origin": "base-center",
+    "materialFamily": "watercolor",
+    "firePoints": false
+  },
+  "dependencies": {
+    "three": "0.187.0"
+  },
+  "parameters": {
+    "primary": {
+      "type": "color",
+      "format": "#RRGGBB",
+      "default": "#82b9bd"
+    },
+    "secondary": {
+      "type": "color",
+      "format": "#RRGGBB",
+      "default": "#b9a083"
+    },
+    "accent": {
+      "type": "color",
+      "format": "#RRGGBB",
+      "default": "#d7d5b0"
+    }
+  },
+  "defaultOptions": {
+    "primary": "#82b9bd",
+    "secondary": "#b9a083",
+    "accent": "#d7d5b0"
+  },
+  "load": {
+    "level": "unassessed",
+    "reason": {
+      "zh": "尚未評估",
+      "en": "Not assessed"
+    }
+  }
+}

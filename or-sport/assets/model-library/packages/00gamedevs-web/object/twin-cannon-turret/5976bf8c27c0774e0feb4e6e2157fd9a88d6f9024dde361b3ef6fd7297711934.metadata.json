@@ -1,0 +1,58 @@
+{
+  "kind": "object",
+  "id": "twin-cannon-turret",
+  "source": "https://00gamedevs.com/downloads/objects/twin-cannon-turret.js",
+  "license": "MIT",
+  "sha256": "5976bf8c27c0774e0feb4e6e2157fd9a88d6f9024dde361b3ef6fd7297711934",
+  "contentVersion": "82ae71c9f55f94460a7b5fb07c69a050424471d1b96fd325a07c766ce168a3a2",
+  "integration": {
+    "type": "scene-object",
+    "factory": "default: createGameObject",
+    "methods": [
+      "update",
+      "reset",
+      "dispose",
+      "setOptions",
+      "fire",
+      "stopFire"
+    ],
+    "units": "meters",
+    "up": "+Y",
+    "origin": "base-center",
+    "firePointForward": "+Z",
+    "materialFamily": "scifi",
+    "firePoints": true
+  },
+  "dependencies": {
+    "three": "0.187.0"
+  },
+  "parameters": {
+    "primary": {
+      "type": "color",
+      "format": "#RRGGBB",
+      "default": "#8b9b96"
+    },
+    "secondary": {
+      "type": "color",
+      "format": "#RRGGBB",
+      "default": "#303c41"
+    },
+    "accent": {
+      "type": "color",
+      "format": "#RRGGBB",
+      "default": "#ebae63"
+    }
+  },
+  "defaultOptions": {
+    "primary": "#8b9b96",
+    "secondary": "#303c41",
+    "accent": "#ebae63"
+  },
+  "load": {
+    "level": "unassessed",
+    "reason": {
+      "zh": "尚未評估",
+      "en": "Not assessed"
+    }
+  }
+}

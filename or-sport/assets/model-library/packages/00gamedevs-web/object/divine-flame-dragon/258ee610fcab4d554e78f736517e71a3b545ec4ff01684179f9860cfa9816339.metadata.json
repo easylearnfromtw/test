@@ -1,0 +1,174 @@
+{
+  "kind": "object",
+  "id": "divine-flame-dragon",
+  "source": "https://00gamedevs.com/downloads/objects/divine-flame-dragon.js",
+  "license": "MIT",
+  "sha256": "258ee610fcab4d554e78f736517e71a3b545ec4ff01684179f9860cfa9816339",
+  "contentVersion": "82ae71c9f55f94460a7b5fb07c69a050424471d1b96fd325a07c766ce168a3a2",
+  "integration": {
+    "type": "scene-object",
+    "factory": "default: createGameObject",
+    "methods": [
+      "update",
+      "reset",
+      "dispose",
+      "setOptions",
+      "setTime",
+      "setAnimation",
+      "getAnimations",
+      "getAnimationEvents",
+      "onAnimationEvent",
+      "getFireballSpawnTransform",
+      "getClawSlamImpactTransform",
+      "getSpawnTransform",
+      "setQuality"
+    ],
+    "units": "meters",
+    "up": "+Y",
+    "origin": "base-center",
+    "materialFamily": "divine-flame-dragon",
+    "firePoints": false,
+    "properties": [
+      "group",
+      "settings",
+      "sockets",
+      "currentAnimation",
+      "cycleDuration"
+    ],
+    "duration": 2.4,
+    "timeUnit": "seconds",
+    "playback": "loop",
+    "animations": [
+      "hover_idle",
+      "land",
+      "ground_roar",
+      "ground_walk",
+      "ground_claw_slam",
+      "ground_breath_attack",
+      "ground_breath_sweep",
+      "ground_death",
+      "takeoff",
+      "hover_to_fly",
+      "fly_forward",
+      "fly_to_hover",
+      "cast_fireball",
+      "breath_attack",
+      "death",
+      "demo_sequence"
+    ],
+    "notes": "Royal gilded obsidian quadruped elder dragon boss (1.35x native scale) with a floating solar halo and 16 seamless animations (hover_idle, land, ground_roar, ground_walk, ground_claw_slam, ground_breath_attack, ground_breath_sweep, ground_death, takeoff, hover_to_fly, fly_forward, fly_to_hover, cast_fireball, breath_attack, death, demo_sequence). Call update(deltaSeconds) or setTime(seconds), switch clips with setAnimation(name, { fade }), listen for fireball_release / breath_start / breath_end / claw_slam_impact / roar_blast_start / death_ground_impact via onAnimationEvent, or attach external VFX to sockets.fireball / sockets.clawImpact via getFireballSpawnTransform() / getClawSlamImpactTransform() / getSpawnTransform(). Self-contained GPU-skinned shaders; no scene lights or external textures required."
+  },
+  "dependencies": {
+    "three": "0.187.0"
+  },
+  "parameters": {
+    "coreColor": {
+      "type": "color",
+      "format": "#RRGGBB",
+      "default": "#fffbe0"
+    },
+    "midColor": {
+      "type": "color",
+      "format": "#RRGGBB",
+      "default": "#ffbe3b"
+    },
+    "outerColor": {
+      "type": "color",
+      "format": "#RRGGBB",
+      "default": "#d42b08"
+    },
+    "armorColor": {
+      "type": "color",
+      "format": "#RRGGBB",
+      "default": "#242836"
+    },
+    "goldColor": {
+      "type": "color",
+      "format": "#RRGGBB",
+      "default": "#e8b84b"
+    },
+    "inkColor": {
+      "type": "color",
+      "format": "#RRGGBB",
+      "default": "#100c16"
+    },
+    "haloIntensity": {
+      "type": "number",
+      "min": 0,
+      "max": 2,
+      "default": 1.15
+    },
+    "goldTrimIntensity": {
+      "type": "number",
+      "min": 0,
+      "max": 2,
+      "default": 1.15
+    },
+    "flameTurbulence": {
+      "type": "number",
+      "min": 0,
+      "max": 2,
+      "default": 1
+    },
+    "magmaIntensity": {
+      "type": "number",
+      "min": 0,
+      "max": 2.5,
+      "default": 1.4
+    },
+    "glowIntensity": {
+      "type": "number",
+      "min": 0,
+      "max": 2,
+      "default": 1.1
+    },
+    "smokeIntensity": {
+      "type": "number",
+      "min": 0,
+      "max": 2,
+      "default": 1
+    },
+    "emberIntensity": {
+      "type": "number",
+      "min": 0,
+      "max": 2,
+      "default": 1.1
+    },
+    "outlineWidth": {
+      "type": "number",
+      "min": 0,
+      "max": 0.06,
+      "default": 0.028
+    },
+    "wingAmplitude": {
+      "type": "number",
+      "min": 0.2,
+      "max": 1.5,
+      "default": 1
+    }
+  },
+  "defaultOptions": {
+    "coreColor": "#fffbe0",
+    "midColor": "#ffbe3b",
+    "outerColor": "#d42b08",
+    "armorColor": "#242836",
+    "goldColor": "#e8b84b",
+    "inkColor": "#100c16",
+    "haloIntensity": 1.15,
+    "goldTrimIntensity": 1.15,
+    "flameTurbulence": 1,
+    "magmaIntensity": 1.4,
+    "glowIntensity": 1.1,
+    "smokeIntensity": 1,
+    "emberIntensity": 1.1,
+    "outlineWidth": 0.028,
+    "wingAmplitude": 1
+  },
+  "load": {
+    "level": "unassessed",
+    "reason": {
+      "zh": "尚未評估",
+      "en": "Not assessed"
+    }
+  }
+}

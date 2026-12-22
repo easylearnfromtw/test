@@ -1,0 +1,58 @@
+{
+  "kind": "object",
+  "id": "arc-turret",
+  "source": "https://00gamedevs.com/downloads/objects/arc-turret.js",
+  "license": "MIT",
+  "sha256": "06661b66b9fdf4a4ca11c18ebb627614d8f99e291077d27f7679d44d5774d06c",
+  "contentVersion": "82ae71c9f55f94460a7b5fb07c69a050424471d1b96fd325a07c766ce168a3a2",
+  "integration": {
+    "type": "scene-object",
+    "factory": "default: createGameObject",
+    "methods": [
+      "update",
+      "reset",
+      "dispose",
+      "setOptions",
+      "fire",
+      "stopFire"
+    ],
+    "units": "meters",
+    "up": "+Y",
+    "origin": "base-center",
+    "firePointForward": "+Z",
+    "materialFamily": "scifi",
+    "firePoints": true
+  },
+  "dependencies": {
+    "three": "0.187.0"
+  },
+  "parameters": {
+    "primary": {
+      "type": "color",
+      "format": "#RRGGBB",
+      "default": "#949db5"
+    },
+    "secondary": {
+      "type": "color",
+      "format": "#RRGGBB",
+      "default": "#343649"
+    },
+    "accent": {
+      "type": "color",
+      "format": "#RRGGBB",
+      "default": "#bd9aff"
+    }
+  },
+  "defaultOptions": {
+    "primary": "#949db5",
+    "secondary": "#343649",
+    "accent": "#bd9aff"
+  },
+  "load": {
+    "level": "unassessed",
+    "reason": {
+      "zh": "尚未評估",
+      "en": "Not assessed"
+    }
+  }
+}

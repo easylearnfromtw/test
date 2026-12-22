@@ -1,0 +1,151 @@
+{
+  "kind": "object",
+  "id": "fire-dragon",
+  "source": "https://00gamedevs.com/downloads/objects/fire-dragon.js",
+  "license": "MIT",
+  "sha256": "d494c8e4aa366c59b7ee015ac7b9c734bbc507f4c786971db9b00d213938b1cf",
+  "contentVersion": "82ae71c9f55f94460a7b5fb07c69a050424471d1b96fd325a07c766ce168a3a2",
+  "integration": {
+    "type": "scene-object",
+    "factory": "default: createGameObject",
+    "methods": [
+      "update",
+      "reset",
+      "dispose",
+      "setOptions",
+      "setTime",
+      "setAnimation",
+      "getAnimations",
+      "getAnimationEvents",
+      "onAnimationEvent",
+      "getFireballSpawnTransform",
+      "setQuality"
+    ],
+    "units": "meters",
+    "up": "+Y",
+    "origin": "base-center",
+    "materialFamily": "fire-dragon",
+    "firePoints": false,
+    "properties": [
+      "group",
+      "settings",
+      "sockets",
+      "currentAnimation",
+      "cycleDuration"
+    ],
+    "duration": 2.4,
+    "timeUnit": "seconds",
+    "playback": "loop",
+    "animations": [
+      "hover_idle",
+      "land",
+      "ground_roar",
+      "ground_walk",
+      "ground_breath_attack",
+      "ground_breath_sweep",
+      "ground_death",
+      "takeoff",
+      "hover_to_fly",
+      "fly_forward",
+      "fly_to_hover",
+      "cast_fireball",
+      "breath_attack",
+      "death",
+      "demo_sequence"
+    ],
+    "notes": "Stylized obsidian and fire dragon with 15 animations (hover_idle, land, ground_roar, ground_walk, ground_breath_attack, ground_breath_sweep, ground_death, takeoff, hover_to_fly, fly_forward, fly_to_hover, cast_fireball, breath_attack, death, demo_sequence). Call update(deltaSeconds) or setTime(seconds), switch clips with setAnimation(name), listen for fireball_release / breath_charge_start / breath_start / breath_end via onAnimationEvent, or attach projectiles to sockets.fireball / getFireballSpawnTransform(). Self-contained shaders; no scene lights or external textures required."
+  },
+  "dependencies": {
+    "three": "0.187.0"
+  },
+  "parameters": {
+    "coreColor": {
+      "type": "color",
+      "format": "#RRGGBB",
+      "default": "#fff5c0"
+    },
+    "midColor": {
+      "type": "color",
+      "format": "#RRGGBB",
+      "default": "#ff9c1a"
+    },
+    "outerColor": {
+      "type": "color",
+      "format": "#RRGGBB",
+      "default": "#d92600"
+    },
+    "armorColor": {
+      "type": "color",
+      "format": "#RRGGBB",
+      "default": "#383e4d"
+    },
+    "inkColor": {
+      "type": "color",
+      "format": "#RRGGBB",
+      "default": "#120e18"
+    },
+    "flameTurbulence": {
+      "type": "number",
+      "min": 0,
+      "max": 2,
+      "default": 1
+    },
+    "magmaIntensity": {
+      "type": "number",
+      "min": 0,
+      "max": 2.5,
+      "default": 1.35
+    },
+    "glowIntensity": {
+      "type": "number",
+      "min": 0,
+      "max": 2,
+      "default": 1
+    },
+    "smokeIntensity": {
+      "type": "number",
+      "min": 0,
+      "max": 2,
+      "default": 1
+    },
+    "emberIntensity": {
+      "type": "number",
+      "min": 0,
+      "max": 2,
+      "default": 1
+    },
+    "outlineWidth": {
+      "type": "number",
+      "min": 0,
+      "max": 0.06,
+      "default": 0.024
+    },
+    "wingAmplitude": {
+      "type": "number",
+      "min": 0.2,
+      "max": 1.5,
+      "default": 1
+    }
+  },
+  "defaultOptions": {
+    "coreColor": "#fff5c0",
+    "midColor": "#ff9c1a",
+    "outerColor": "#d92600",
+    "armorColor": "#383e4d",
+    "inkColor": "#120e18",
+    "flameTurbulence": 1,
+    "magmaIntensity": 1.35,
+    "glowIntensity": 1,
+    "smokeIntensity": 1,
+    "emberIntensity": 1,
+    "outlineWidth": 0.024,
+    "wingAmplitude": 1
+  },
+  "load": {
+    "level": "unassessed",
+    "reason": {
+      "zh": "尚未評估",
+      "en": "Not assessed"
+    }
+  }
+}

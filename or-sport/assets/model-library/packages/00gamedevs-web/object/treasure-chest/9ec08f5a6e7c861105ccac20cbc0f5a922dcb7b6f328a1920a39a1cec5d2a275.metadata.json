@@ -1,0 +1,55 @@
+{
+  "kind": "object",
+  "id": "treasure-chest",
+  "source": "https://00gamedevs.com/downloads/objects/treasure-chest.js",
+  "license": "MIT",
+  "sha256": "9ec08f5a6e7c861105ccac20cbc0f5a922dcb7b6f328a1920a39a1cec5d2a275",
+  "contentVersion": "82ae71c9f55f94460a7b5fb07c69a050424471d1b96fd325a07c766ce168a3a2",
+  "integration": {
+    "type": "scene-object",
+    "factory": "default: createGameObject",
+    "methods": [
+      "update",
+      "reset",
+      "dispose",
+      "setOptions"
+    ],
+    "units": "meters",
+    "up": "+Y",
+    "origin": "base-center",
+    "materialFamily": "watercolor",
+    "firePoints": false
+  },
+  "dependencies": {
+    "three": "0.187.0"
+  },
+  "parameters": {
+    "primary": {
+      "type": "color",
+      "format": "#RRGGBB",
+      "default": "#a48465"
+    },
+    "secondary": {
+      "type": "color",
+      "format": "#RRGGBB",
+      "default": "#688187"
+    },
+    "accent": {
+      "type": "color",
+      "format": "#RRGGBB",
+      "default": "#d3b778"
+    }
+  },
+  "defaultOptions": {
+    "primary": "#a48465",
+    "secondary": "#688187",
+    "accent": "#d3b778"
+  },
+  "load": {
+    "level": "unassessed",
+    "reason": {
+      "zh": "尚未評估",
+      "en": "Not assessed"
+    }
+  }
+}

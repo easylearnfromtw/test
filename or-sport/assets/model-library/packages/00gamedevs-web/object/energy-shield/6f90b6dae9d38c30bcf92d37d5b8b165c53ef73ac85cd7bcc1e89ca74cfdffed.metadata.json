@@ -1,0 +1,55 @@
+{
+  "kind": "object",
+  "id": "energy-shield",
+  "source": "https://00gamedevs.com/downloads/objects/energy-shield.js",
+  "license": "MIT",
+  "sha256": "6f90b6dae9d38c30bcf92d37d5b8b165c53ef73ac85cd7bcc1e89ca74cfdffed",
+  "contentVersion": "82ae71c9f55f94460a7b5fb07c69a050424471d1b96fd325a07c766ce168a3a2",
+  "integration": {
+    "type": "scene-object",
+    "factory": "default: createGameObject",
+    "methods": [
+      "update",
+      "reset",
+      "dispose",
+      "setOptions"
+    ],
+    "units": "meters",
+    "up": "+Y",
+    "origin": "grip",
+    "materialFamily": "scifi",
+    "firePoints": false
+  },
+  "dependencies": {
+    "three": "0.187.0"
+  },
+  "parameters": {
+    "primary": {
+      "type": "color",
+      "format": "#RRGGBB",
+      "default": "#8096a5"
+    },
+    "secondary": {
+      "type": "color",
+      "format": "#RRGGBB",
+      "default": "#303c49"
+    },
+    "accent": {
+      "type": "color",
+      "format": "#RRGGBB",
+      "default": "#63e3d1"
+    }
+  },
+  "defaultOptions": {
+    "primary": "#8096a5",
+    "secondary": "#303c49",
+    "accent": "#63e3d1"
+  },
+  "load": {
+    "level": "unassessed",
+    "reason": {
+      "zh": "尚未評估",
+      "en": "Not assessed"
+    }
+  }
+}

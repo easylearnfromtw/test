@@ -1,0 +1,55 @@
+{
+  "kind": "object",
+  "id": "staff",
+  "source": "https://00gamedevs.com/downloads/objects/staff.js",
+  "license": "MIT",
+  "sha256": "90e4655ef5c1a6411c85732869089b61505546a0652a8ff6e789847926c0d71d",
+  "contentVersion": "82ae71c9f55f94460a7b5fb07c69a050424471d1b96fd325a07c766ce168a3a2",
+  "integration": {
+    "type": "scene-object",
+    "factory": "default: createGameObject",
+    "methods": [
+      "update",
+      "reset",
+      "dispose",
+      "setOptions"
+    ],
+    "units": "meters",
+    "up": "+Y",
+    "origin": "grip",
+    "materialFamily": "watercolor",
+    "firePoints": false
+  },
+  "dependencies": {
+    "three": "0.187.0"
+  },
+  "parameters": {
+    "primary": {
+      "type": "color",
+      "format": "#RRGGBB",
+      "default": "#bbaa82"
+    },
+    "secondary": {
+      "type": "color",
+      "format": "#RRGGBB",
+      "default": "#998168"
+    },
+    "accent": {
+      "type": "color",
+      "format": "#RRGGBB",
+      "default": "#91b5c2"
+    }
+  },
+  "defaultOptions": {
+    "primary": "#bbaa82",
+    "secondary": "#998168",
+    "accent": "#91b5c2"
+  },
+  "load": {
+    "level": "unassessed",
+    "reason": {
+      "zh": "尚未評估",
+      "en": "Not assessed"
+    }
+  }
+}

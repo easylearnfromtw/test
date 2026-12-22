@@ -1,0 +1,55 @@
+{
+  "kind": "object",
+  "id": "plasma-dagger",
+  "source": "https://00gamedevs.com/downloads/objects/plasma-dagger.js",
+  "license": "MIT",
+  "sha256": "f87dc0ce5ca058869d2c488adce4853ffde51f50076c920b181ee3cf7c47a3a9",
+  "contentVersion": "82ae71c9f55f94460a7b5fb07c69a050424471d1b96fd325a07c766ce168a3a2",
+  "integration": {
+    "type": "scene-object",
+    "factory": "default: createGameObject",
+    "methods": [
+      "update",
+      "reset",
+      "dispose",
+      "setOptions"
+    ],
+    "units": "meters",
+    "up": "+Y",
+    "origin": "grip",
+    "materialFamily": "scifi",
+    "firePoints": false
+  },
+  "dependencies": {
+    "three": "0.187.0"
+  },
+  "parameters": {
+    "primary": {
+      "type": "color",
+      "format": "#RRGGBB",
+      "default": "#a4b8c7"
+    },
+    "secondary": {
+      "type": "color",
+      "format": "#RRGGBB",
+      "default": "#33394c"
+    },
+    "accent": {
+      "type": "color",
+      "format": "#RRGGBB",
+      "default": "#9f8dff"
+    }
+  },
+  "defaultOptions": {
+    "primary": "#a4b8c7",
+    "secondary": "#33394c",
+    "accent": "#9f8dff"
+  },
+  "load": {
+    "level": "unassessed",
+    "reason": {
+      "zh": "尚未評估",
+      "en": "Not assessed"
+    }
+  }
+}

@@ -1,0 +1,55 @@
+{
+  "kind": "object",
+  "id": "pine-tree",
+  "source": "https://00gamedevs.com/downloads/objects/pine-tree.js",
+  "license": "MIT",
+  "sha256": "39fcd69f8ce0f77472e0f4fcea54481974de9efa2ee77e002f6dae17969b070d",
+  "contentVersion": "82ae71c9f55f94460a7b5fb07c69a050424471d1b96fd325a07c766ce168a3a2",
+  "integration": {
+    "type": "scene-object",
+    "factory": "default: createGameObject",
+    "methods": [
+      "update",
+      "reset",
+      "dispose",
+      "setOptions"
+    ],
+    "units": "meters",
+    "up": "+Y",
+    "origin": "base-center",
+    "materialFamily": "vegetation",
+    "firePoints": false
+  },
+  "dependencies": {
+    "three": "0.187.0"
+  },
+  "parameters": {
+    "primary": {
+      "type": "color",
+      "format": "#RRGGBB",
+      "default": "#477c59"
+    },
+    "secondary": {
+      "type": "color",
+      "format": "#RRGGBB",
+      "default": "#806044"
+    },
+    "accent": {
+      "type": "color",
+      "format": "#RRGGBB",
+      "default": "#b5b766"
+    }
+  },
+  "defaultOptions": {
+    "primary": "#477c59",
+    "secondary": "#806044",
+    "accent": "#b5b766"
+  },
+  "load": {
+    "level": "unassessed",
+    "reason": {
+      "zh": "尚未評估",
+      "en": "Not assessed"
+    }
+  }
+}

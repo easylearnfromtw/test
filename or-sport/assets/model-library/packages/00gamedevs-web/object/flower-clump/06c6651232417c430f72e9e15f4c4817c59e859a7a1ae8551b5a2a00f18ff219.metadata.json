@@ -1,0 +1,55 @@
+{
+  "kind": "object",
+  "id": "flower-clump",
+  "source": "https://00gamedevs.com/downloads/objects/flower-clump.js",
+  "license": "MIT",
+  "sha256": "06c6651232417c430f72e9e15f4c4817c59e859a7a1ae8551b5a2a00f18ff219",
+  "contentVersion": "82ae71c9f55f94460a7b5fb07c69a050424471d1b96fd325a07c766ce168a3a2",
+  "integration": {
+    "type": "scene-object",
+    "factory": "default: createGameObject",
+    "methods": [
+      "update",
+      "reset",
+      "dispose",
+      "setOptions"
+    ],
+    "units": "meters",
+    "up": "+Y",
+    "origin": "base-center",
+    "materialFamily": "vegetation",
+    "firePoints": false
+  },
+  "dependencies": {
+    "three": "0.187.0"
+  },
+  "parameters": {
+    "primary": {
+      "type": "color",
+      "format": "#RRGGBB",
+      "default": "#c896b4"
+    },
+    "secondary": {
+      "type": "color",
+      "format": "#RRGGBB",
+      "default": "#789579"
+    },
+    "accent": {
+      "type": "color",
+      "format": "#RRGGBB",
+      "default": "#dfc47e"
+    }
+  },
+  "defaultOptions": {
+    "primary": "#c896b4",
+    "secondary": "#789579",
+    "accent": "#dfc47e"
+  },
+  "load": {
+    "level": "unassessed",
+    "reason": {
+      "zh": "尚未評估",
+      "en": "Not assessed"
+    }
+  }
+}

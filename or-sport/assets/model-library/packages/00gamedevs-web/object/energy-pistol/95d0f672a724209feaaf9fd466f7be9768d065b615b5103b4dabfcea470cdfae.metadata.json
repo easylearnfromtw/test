@@ -1,0 +1,58 @@
+{
+  "kind": "object",
+  "id": "energy-pistol",
+  "source": "https://00gamedevs.com/downloads/objects/energy-pistol.js",
+  "license": "MIT",
+  "sha256": "95d0f672a724209feaaf9fd466f7be9768d065b615b5103b4dabfcea470cdfae",
+  "contentVersion": "82ae71c9f55f94460a7b5fb07c69a050424471d1b96fd325a07c766ce168a3a2",
+  "integration": {
+    "type": "scene-object",
+    "factory": "default: createGameObject",
+    "methods": [
+      "update",
+      "reset",
+      "dispose",
+      "setOptions",
+      "fire",
+      "stopFire"
+    ],
+    "units": "meters",
+    "up": "+Y",
+    "origin": "grip",
+    "firePointForward": "+Z",
+    "materialFamily": "scifi",
+    "firePoints": true
+  },
+  "dependencies": {
+    "three": "0.187.0"
+  },
+  "parameters": {
+    "primary": {
+      "type": "color",
+      "format": "#RRGGBB",
+      "default": "#8395aa"
+    },
+    "secondary": {
+      "type": "color",
+      "format": "#RRGGBB",
+      "default": "#293b4a"
+    },
+    "accent": {
+      "type": "color",
+      "format": "#RRGGBB",
+      "default": "#56d8ec"
+    }
+  },
+  "defaultOptions": {
+    "primary": "#8395aa",
+    "secondary": "#293b4a",
+    "accent": "#56d8ec"
+  },
+  "load": {
+    "level": "unassessed",
+    "reason": {
+      "zh": "尚未評估",
+      "en": "Not assessed"
+    }
+  }
+}

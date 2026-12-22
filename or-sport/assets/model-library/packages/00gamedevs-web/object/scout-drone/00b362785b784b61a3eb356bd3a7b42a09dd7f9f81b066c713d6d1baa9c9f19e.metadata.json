@@ -1,0 +1,55 @@
+{
+  "kind": "object",
+  "id": "scout-drone",
+  "source": "https://00gamedevs.com/downloads/objects/scout-drone.js",
+  "license": "MIT",
+  "sha256": "00b362785b784b61a3eb356bd3a7b42a09dd7f9f81b066c713d6d1baa9c9f19e",
+  "contentVersion": "82ae71c9f55f94460a7b5fb07c69a050424471d1b96fd325a07c766ce168a3a2",
+  "integration": {
+    "type": "scene-object",
+    "factory": "default: createGameObject",
+    "methods": [
+      "update",
+      "reset",
+      "dispose",
+      "setOptions"
+    ],
+    "units": "meters",
+    "up": "+Y",
+    "origin": "base-center",
+    "materialFamily": "scifi",
+    "firePoints": false
+  },
+  "dependencies": {
+    "three": "0.187.0"
+  },
+  "parameters": {
+    "primary": {
+      "type": "color",
+      "format": "#RRGGBB",
+      "default": "#8d9da9"
+    },
+    "secondary": {
+      "type": "color",
+      "format": "#RRGGBB",
+      "default": "#29373e"
+    },
+    "accent": {
+      "type": "color",
+      "format": "#RRGGBB",
+      "default": "#64e1df"
+    }
+  },
+  "defaultOptions": {
+    "primary": "#8d9da9",
+    "secondary": "#29373e",
+    "accent": "#64e1df"
+  },
+  "load": {
+    "level": "unassessed",
+    "reason": {
+      "zh": "尚未評估",
+      "en": "Not assessed"
+    }
+  }
+}

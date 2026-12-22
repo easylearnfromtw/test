@@ -1,0 +1,55 @@
+{
+  "kind": "object",
+  "id": "mechanical-hatch",
+  "source": "https://00gamedevs.com/downloads/objects/mechanical-hatch.js",
+  "license": "MIT",
+  "sha256": "4bdc1219a8b3ed080b911cb1a06d9710702d881efd7338bc8b3a691cf128f0b6",
+  "contentVersion": "82ae71c9f55f94460a7b5fb07c69a050424471d1b96fd325a07c766ce168a3a2",
+  "integration": {
+    "type": "scene-object",
+    "factory": "default: createGameObject",
+    "methods": [
+      "update",
+      "reset",
+      "dispose",
+      "setOptions"
+    ],
+    "units": "meters",
+    "up": "+Y",
+    "origin": "base-center",
+    "materialFamily": "scifi",
+    "firePoints": false
+  },
+  "dependencies": {
+    "three": "0.187.0"
+  },
+  "parameters": {
+    "primary": {
+      "type": "color",
+      "format": "#RRGGBB",
+      "default": "#9aabb5"
+    },
+    "secondary": {
+      "type": "color",
+      "format": "#RRGGBB",
+      "default": "#343d47"
+    },
+    "accent": {
+      "type": "color",
+      "format": "#RRGGBB",
+      "default": "#73d7ec"
+    }
+  },
+  "defaultOptions": {
+    "primary": "#9aabb5",
+    "secondary": "#343d47",
+    "accent": "#73d7ec"
+  },
+  "load": {
+    "level": "unassessed",
+    "reason": {
+      "zh": "尚未評估",
+      "en": "Not assessed"
+    }
+  }
+}

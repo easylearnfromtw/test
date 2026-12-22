@@ -1,0 +1,55 @@
+{
+  "kind": "object",
+  "id": "war-hammer",
+  "source": "https://00gamedevs.com/downloads/objects/war-hammer.js",
+  "license": "MIT",
+  "sha256": "8fa805bfe5c7d8d4d203c8b84868d235b61081ac530b4c018bff5278d85c07e7",
+  "contentVersion": "82ae71c9f55f94460a7b5fb07c69a050424471d1b96fd325a07c766ce168a3a2",
+  "integration": {
+    "type": "scene-object",
+    "factory": "default: createGameObject",
+    "methods": [
+      "update",
+      "reset",
+      "dispose",
+      "setOptions"
+    ],
+    "units": "meters",
+    "up": "+Y",
+    "origin": "grip",
+    "materialFamily": "watercolor",
+    "firePoints": false
+  },
+  "dependencies": {
+    "three": "0.187.0"
+  },
+  "parameters": {
+    "primary": {
+      "type": "color",
+      "format": "#RRGGBB",
+      "default": "#91a7af"
+    },
+    "secondary": {
+      "type": "color",
+      "format": "#RRGGBB",
+      "default": "#a28469"
+    },
+    "accent": {
+      "type": "color",
+      "format": "#RRGGBB",
+      "default": "#c4b68f"
+    }
+  },
+  "defaultOptions": {
+    "primary": "#91a7af",
+    "secondary": "#a28469",
+    "accent": "#c4b68f"
+  },
+  "load": {
+    "level": "unassessed",
+    "reason": {
+      "zh": "尚未評估",
+      "en": "Not assessed"
+    }
+  }
+}

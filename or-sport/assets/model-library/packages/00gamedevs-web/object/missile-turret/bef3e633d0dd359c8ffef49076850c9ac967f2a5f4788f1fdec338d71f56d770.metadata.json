@@ -1,0 +1,58 @@
+{
+  "kind": "object",
+  "id": "missile-turret",
+  "source": "https://00gamedevs.com/downloads/objects/missile-turret.js",
+  "license": "MIT",
+  "sha256": "bef3e633d0dd359c8ffef49076850c9ac967f2a5f4788f1fdec338d71f56d770",
+  "contentVersion": "82ae71c9f55f94460a7b5fb07c69a050424471d1b96fd325a07c766ce168a3a2",
+  "integration": {
+    "type": "scene-object",
+    "factory": "default: createGameObject",
+    "methods": [
+      "update",
+      "reset",
+      "dispose",
+      "setOptions",
+      "fire",
+      "stopFire"
+    ],
+    "units": "meters",
+    "up": "+Y",
+    "origin": "base-center",
+    "firePointForward": "+Z",
+    "materialFamily": "scifi",
+    "firePoints": true
+  },
+  "dependencies": {
+    "three": "0.187.0"
+  },
+  "parameters": {
+    "primary": {
+      "type": "color",
+      "format": "#RRGGBB",
+      "default": "#a5a28e"
+    },
+    "secondary": {
+      "type": "color",
+      "format": "#RRGGBB",
+      "default": "#353e43"
+    },
+    "accent": {
+      "type": "color",
+      "format": "#RRGGBB",
+      "default": "#edb66d"
+    }
+  },
+  "defaultOptions": {
+    "primary": "#a5a28e",
+    "secondary": "#353e43",
+    "accent": "#edb66d"
+  },
+  "load": {
+    "level": "unassessed",
+    "reason": {
+      "zh": "尚未評估",
+      "en": "Not assessed"
+    }
+  }
+}

@@ -1,0 +1,55 @@
+{
+  "kind": "object",
+  "id": "stone-arch",
+  "source": "https://00gamedevs.com/downloads/objects/stone-arch.js",
+  "license": "MIT",
+  "sha256": "07d390337c9dcdbf628b315834177fa0a039c816c330973580eb03267d3adbfb",
+  "contentVersion": "82ae71c9f55f94460a7b5fb07c69a050424471d1b96fd325a07c766ce168a3a2",
+  "integration": {
+    "type": "scene-object",
+    "factory": "default: createGameObject",
+    "methods": [
+      "update",
+      "reset",
+      "dispose",
+      "setOptions"
+    ],
+    "units": "meters",
+    "up": "+Y",
+    "origin": "base-center",
+    "materialFamily": "watercolor",
+    "firePoints": false
+  },
+  "dependencies": {
+    "three": "0.187.0"
+  },
+  "parameters": {
+    "primary": {
+      "type": "color",
+      "format": "#RRGGBB",
+      "default": "#b2b4a7"
+    },
+    "secondary": {
+      "type": "color",
+      "format": "#RRGGBB",
+      "default": "#919e98"
+    },
+    "accent": {
+      "type": "color",
+      "format": "#RRGGBB",
+      "default": "#c5bda7"
+    }
+  },
+  "defaultOptions": {
+    "primary": "#b2b4a7",
+    "secondary": "#919e98",
+    "accent": "#c5bda7"
+  },
+  "load": {
+    "level": "unassessed",
+    "reason": {
+      "zh": "尚未評估",
+      "en": "Not assessed"
+    }
+  }
+}

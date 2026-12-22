@@ -1,0 +1,56 @@
+{
+  "kind": "object",
+  "id": "lightweight-sword",
+  "source": "https://00gamedevs.com/downloads/objects/lightweight-sword.js",
+  "license": "MIT",
+  "sha256": "6e6ddae94766d8959b2dca373d9ad56a3142524679d4f19ea534f2875581b4ae",
+  "contentVersion": "82ae71c9f55f94460a7b5fb07c69a050424471d1b96fd325a07c766ce168a3a2",
+  "integration": {
+    "type": "scene-object",
+    "factory": "default: createGameObject",
+    "methods": [
+      "update",
+      "reset",
+      "dispose",
+      "setOptions"
+    ],
+    "units": "meters",
+    "up": "+Y",
+    "origin": "hilt-base",
+    "forward": "+X",
+    "materialFamily": "basic",
+    "firePoints": false
+  },
+  "dependencies": {
+    "three": "0.187.0"
+  },
+  "parameters": {
+    "primary": {
+      "type": "color",
+      "format": "#RRGGBB",
+      "default": "#d7ecf7"
+    },
+    "secondary": {
+      "type": "color",
+      "format": "#RRGGBB",
+      "default": "#354960"
+    },
+    "accent": {
+      "type": "color",
+      "format": "#RRGGBB",
+      "default": "#75a9d2"
+    }
+  },
+  "defaultOptions": {
+    "primary": "#d7ecf7",
+    "secondary": "#354960",
+    "accent": "#75a9d2"
+  },
+  "load": {
+    "level": "unassessed",
+    "reason": {
+      "zh": "尚未評估",
+      "en": "Not assessed"
+    }
+  }
+}

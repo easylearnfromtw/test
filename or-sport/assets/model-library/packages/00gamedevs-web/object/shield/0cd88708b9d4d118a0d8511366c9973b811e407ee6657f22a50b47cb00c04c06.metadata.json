@@ -1,0 +1,55 @@
+{
+  "kind": "object",
+  "id": "shield",
+  "source": "https://00gamedevs.com/downloads/objects/shield.js",
+  "license": "MIT",
+  "sha256": "0cd88708b9d4d118a0d8511366c9973b811e407ee6657f22a50b47cb00c04c06",
+  "contentVersion": "82ae71c9f55f94460a7b5fb07c69a050424471d1b96fd325a07c766ce168a3a2",
+  "integration": {
+    "type": "scene-object",
+    "factory": "default: createGameObject",
+    "methods": [
+      "update",
+      "reset",
+      "dispose",
+      "setOptions"
+    ],
+    "units": "meters",
+    "up": "+Y",
+    "origin": "grip",
+    "materialFamily": "watercolor",
+    "firePoints": false
+  },
+  "dependencies": {
+    "three": "0.187.0"
+  },
+  "parameters": {
+    "primary": {
+      "type": "color",
+      "format": "#RRGGBB",
+      "default": "#8eaab2"
+    },
+    "secondary": {
+      "type": "color",
+      "format": "#RRGGBB",
+      "default": "#c9ae79"
+    },
+    "accent": {
+      "type": "color",
+      "format": "#RRGGBB",
+      "default": "#a88d71"
+    }
+  },
+  "defaultOptions": {
+    "primary": "#8eaab2",
+    "secondary": "#c9ae79",
+    "accent": "#a88d71"
+  },
+  "load": {
+    "level": "unassessed",
+    "reason": {
+      "zh": "尚未評估",
+      "en": "Not assessed"
+    }
+  }
+}

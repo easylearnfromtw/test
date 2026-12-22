@@ -1,0 +1,55 @@
+{
+  "kind": "object",
+  "id": "grass-clump",
+  "source": "https://00gamedevs.com/downloads/objects/grass-clump.js",
+  "license": "MIT",
+  "sha256": "f9db27198a2481dc69af1aa168f11bd78fc3fbec6da900cc9ae4bbeca2eff1e9",
+  "contentVersion": "82ae71c9f55f94460a7b5fb07c69a050424471d1b96fd325a07c766ce168a3a2",
+  "integration": {
+    "type": "scene-object",
+    "factory": "default: createGameObject",
+    "methods": [
+      "update",
+      "reset",
+      "dispose",
+      "setOptions"
+    ],
+    "units": "meters",
+    "up": "+Y",
+    "origin": "base-center",
+    "materialFamily": "vegetation",
+    "firePoints": false
+  },
+  "dependencies": {
+    "three": "0.187.0"
+  },
+  "parameters": {
+    "primary": {
+      "type": "color",
+      "format": "#RRGGBB",
+      "default": "#8fa66c"
+    },
+    "secondary": {
+      "type": "color",
+      "format": "#RRGGBB",
+      "default": "#637e67"
+    },
+    "accent": {
+      "type": "color",
+      "format": "#RRGGBB",
+      "default": "#c6ba79"
+    }
+  },
+  "defaultOptions": {
+    "primary": "#8fa66c",
+    "secondary": "#637e67",
+    "accent": "#c6ba79"
+  },
+  "load": {
+    "level": "unassessed",
+    "reason": {
+      "zh": "尚未評估",
+      "en": "Not assessed"
+    }
+  }
+}

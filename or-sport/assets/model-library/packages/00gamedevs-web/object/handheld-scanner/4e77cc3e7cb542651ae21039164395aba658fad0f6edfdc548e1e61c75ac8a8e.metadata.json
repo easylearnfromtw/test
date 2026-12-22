@@ -1,0 +1,55 @@
+{
+  "kind": "object",
+  "id": "handheld-scanner",
+  "source": "https://00gamedevs.com/downloads/objects/handheld-scanner.js",
+  "license": "MIT",
+  "sha256": "4e77cc3e7cb542651ae21039164395aba658fad0f6edfdc548e1e61c75ac8a8e",
+  "contentVersion": "82ae71c9f55f94460a7b5fb07c69a050424471d1b96fd325a07c766ce168a3a2",
+  "integration": {
+    "type": "scene-object",
+    "factory": "default: createGameObject",
+    "methods": [
+      "update",
+      "reset",
+      "dispose",
+      "setOptions"
+    ],
+    "units": "meters",
+    "up": "+Y",
+    "origin": "grip",
+    "materialFamily": "scifi",
+    "firePoints": false
+  },
+  "dependencies": {
+    "three": "0.187.0"
+  },
+  "parameters": {
+    "primary": {
+      "type": "color",
+      "format": "#RRGGBB",
+      "default": "#b0b5aa"
+    },
+    "secondary": {
+      "type": "color",
+      "format": "#RRGGBB",
+      "default": "#374047"
+    },
+    "accent": {
+      "type": "color",
+      "format": "#RRGGBB",
+      "default": "#f0c469"
+    }
+  },
+  "defaultOptions": {
+    "primary": "#b0b5aa",
+    "secondary": "#374047",
+    "accent": "#f0c469"
+  },
+  "load": {
+    "level": "unassessed",
+    "reason": {
+      "zh": "尚未評估",
+      "en": "Not assessed"
+    }
+  }
+}

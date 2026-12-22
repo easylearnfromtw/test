@@ -1,0 +1,58 @@
+{
+  "kind": "object",
+  "id": "pulse-rifle",
+  "source": "https://00gamedevs.com/downloads/objects/pulse-rifle.js",
+  "license": "MIT",
+  "sha256": "ec0a8ec55322194f491b390ac025d284570df3470793be71e80939d36bce9166",
+  "contentVersion": "82ae71c9f55f94460a7b5fb07c69a050424471d1b96fd325a07c766ce168a3a2",
+  "integration": {
+    "type": "scene-object",
+    "factory": "default: createGameObject",
+    "methods": [
+      "update",
+      "reset",
+      "dispose",
+      "setOptions",
+      "fire",
+      "stopFire"
+    ],
+    "units": "meters",
+    "up": "+Y",
+    "origin": "grip",
+    "firePointForward": "+Z",
+    "materialFamily": "scifi",
+    "firePoints": true
+  },
+  "dependencies": {
+    "three": "0.187.0"
+  },
+  "parameters": {
+    "primary": {
+      "type": "color",
+      "format": "#RRGGBB",
+      "default": "#82908b"
+    },
+    "secondary": {
+      "type": "color",
+      "format": "#RRGGBB",
+      "default": "#283539"
+    },
+    "accent": {
+      "type": "color",
+      "format": "#RRGGBB",
+      "default": "#efb35c"
+    }
+  },
+  "defaultOptions": {
+    "primary": "#82908b",
+    "secondary": "#283539",
+    "accent": "#efb35c"
+  },
+  "load": {
+    "level": "unassessed",
+    "reason": {
+      "zh": "尚未評估",
+      "en": "Not assessed"
+    }
+  }
+}

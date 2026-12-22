@@ -1,0 +1,55 @@
+{
+  "kind": "object",
+  "id": "wooden-table",
+  "source": "https://00gamedevs.com/downloads/objects/wooden-table.js",
+  "license": "MIT",
+  "sha256": "41d1e42fdff25c3e25c25b2f38a0bf7bc74d4f5ce54b6aec00fb3005b73f83c3",
+  "contentVersion": "82ae71c9f55f94460a7b5fb07c69a050424471d1b96fd325a07c766ce168a3a2",
+  "integration": {
+    "type": "scene-object",
+    "factory": "default: createGameObject",
+    "methods": [
+      "update",
+      "reset",
+      "dispose",
+      "setOptions"
+    ],
+    "units": "meters",
+    "up": "+Y",
+    "origin": "base-center",
+    "materialFamily": "watercolor",
+    "firePoints": false
+  },
+  "dependencies": {
+    "three": "0.187.0"
+  },
+  "parameters": {
+    "primary": {
+      "type": "color",
+      "format": "#RRGGBB",
+      "default": "#bb9c78"
+    },
+    "secondary": {
+      "type": "color",
+      "format": "#RRGGBB",
+      "default": "#937b64"
+    },
+    "accent": {
+      "type": "color",
+      "format": "#RRGGBB",
+      "default": "#788c8c"
+    }
+  },
+  "defaultOptions": {
+    "primary": "#bb9c78",
+    "secondary": "#937b64",
+    "accent": "#788c8c"
+  },
+  "load": {
+    "level": "unassessed",
+    "reason": {
+      "zh": "尚未評估",
+      "en": "Not assessed"
+    }
+  }
+}

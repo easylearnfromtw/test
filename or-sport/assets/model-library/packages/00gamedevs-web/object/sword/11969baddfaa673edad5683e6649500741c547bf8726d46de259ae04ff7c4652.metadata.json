@@ -1,0 +1,55 @@
+{
+  "kind": "object",
+  "id": "sword",
+  "source": "https://00gamedevs.com/downloads/objects/sword.js",
+  "license": "MIT",
+  "sha256": "11969baddfaa673edad5683e6649500741c547bf8726d46de259ae04ff7c4652",
+  "contentVersion": "82ae71c9f55f94460a7b5fb07c69a050424471d1b96fd325a07c766ce168a3a2",
+  "integration": {
+    "type": "scene-object",
+    "factory": "default: createGameObject",
+    "methods": [
+      "update",
+      "reset",
+      "dispose",
+      "setOptions"
+    ],
+    "units": "meters",
+    "up": "+Y",
+    "origin": "grip",
+    "materialFamily": "watercolor",
+    "firePoints": false
+  },
+  "dependencies": {
+    "three": "0.187.0"
+  },
+  "parameters": {
+    "primary": {
+      "type": "color",
+      "format": "#RRGGBB",
+      "default": "#b8c9cc"
+    },
+    "secondary": {
+      "type": "color",
+      "format": "#RRGGBB",
+      "default": "#9b7a65"
+    },
+    "accent": {
+      "type": "color",
+      "format": "#RRGGBB",
+      "default": "#d2ba86"
+    }
+  },
+  "defaultOptions": {
+    "primary": "#b8c9cc",
+    "secondary": "#9b7a65",
+    "accent": "#d2ba86"
+  },
+  "load": {
+    "level": "unassessed",
+    "reason": {
+      "zh": "尚未評估",
+      "en": "Not assessed"
+    }
+  }
+}

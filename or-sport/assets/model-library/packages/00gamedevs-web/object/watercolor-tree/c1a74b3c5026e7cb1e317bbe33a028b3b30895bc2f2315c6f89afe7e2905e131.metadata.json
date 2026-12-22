@@ -1,0 +1,120 @@
+{
+  "kind": "object",
+  "id": "watercolor-tree",
+  "source": "https://00gamedevs.com/downloads/objects/watercolor-tree.js",
+  "license": "MIT",
+  "sha256": "c1a74b3c5026e7cb1e317bbe33a028b3b30895bc2f2315c6f89afe7e2905e131",
+  "contentVersion": "82ae71c9f55f94460a7b5fb07c69a050424471d1b96fd325a07c766ce168a3a2",
+  "integration": {
+    "type": "scene-object",
+    "factory": "default: createGameObject",
+    "methods": [
+      "update",
+      "reset",
+      "dispose",
+      "setOptions",
+      "setTime"
+    ],
+    "units": "meters",
+    "up": "+Y",
+    "origin": "base-center",
+    "materialFamily": "watercolor-tree",
+    "firePoints": false,
+    "duration": 10,
+    "timeUnit": "seconds",
+    "playback": "loop",
+    "notes": "Call update(deltaSeconds) or setTime(seconds) and render normally. Uses procedural Canvas 2D textures and needs no scene lights or external files."
+  },
+  "dependencies": {
+    "three": "0.187.0"
+  },
+  "parameters": {
+    "leafLightColor": {
+      "type": "color",
+      "format": "#RRGGBB",
+      "default": "#84c960"
+    },
+    "leafMidColor": {
+      "type": "color",
+      "format": "#RRGGBB",
+      "default": "#4e9657"
+    },
+    "leafShadowColor": {
+      "type": "color",
+      "format": "#RRGGBB",
+      "default": "#264a44"
+    },
+    "barkColor": {
+      "type": "color",
+      "format": "#RRGGBB",
+      "default": "#4a5545"
+    },
+    "barkWhiteColor": {
+      "type": "color",
+      "format": "#RRGGBB",
+      "default": "#e6ebe3"
+    },
+    "glowColor": {
+      "type": "color",
+      "format": "#RRGGBB",
+      "default": "#c8f285"
+    },
+    "windStrength": {
+      "type": "number",
+      "min": 0,
+      "max": 2,
+      "default": 1
+    },
+    "leafDensity": {
+      "type": "number",
+      "min": 0,
+      "max": 1,
+      "default": 1
+    },
+    "swayLag": {
+      "type": "number",
+      "min": 0,
+      "max": 2,
+      "default": 1
+    },
+    "grainStrength": {
+      "type": "number",
+      "min": 0,
+      "max": 1,
+      "default": 0.8
+    },
+    "glowIntensity": {
+      "type": "number",
+      "min": 0,
+      "max": 1,
+      "default": 0.52
+    },
+    "ribbonOpacity": {
+      "type": "number",
+      "min": 0,
+      "max": 1,
+      "default": 1
+    }
+  },
+  "defaultOptions": {
+    "leafLightColor": "#84c960",
+    "leafMidColor": "#4e9657",
+    "leafShadowColor": "#264a44",
+    "barkColor": "#4a5545",
+    "barkWhiteColor": "#e6ebe3",
+    "glowColor": "#c8f285",
+    "windStrength": 1,
+    "leafDensity": 1,
+    "swayLag": 1,
+    "grainStrength": 0.8,
+    "glowIntensity": 0.52,
+    "ribbonOpacity": 1
+  },
+  "load": {
+    "level": "unassessed",
+    "reason": {
+      "zh": "尚未評估",
+      "en": "Not assessed"
+    }
+  }
+}

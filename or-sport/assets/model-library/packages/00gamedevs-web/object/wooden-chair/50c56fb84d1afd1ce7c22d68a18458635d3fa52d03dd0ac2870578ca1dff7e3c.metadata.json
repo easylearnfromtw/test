@@ -1,0 +1,55 @@
+{
+  "kind": "object",
+  "id": "wooden-chair",
+  "source": "https://00gamedevs.com/downloads/objects/wooden-chair.js",
+  "license": "MIT",
+  "sha256": "50c56fb84d1afd1ce7c22d68a18458635d3fa52d03dd0ac2870578ca1dff7e3c",
+  "contentVersion": "82ae71c9f55f94460a7b5fb07c69a050424471d1b96fd325a07c766ce168a3a2",
+  "integration": {
+    "type": "scene-object",
+    "factory": "default: createGameObject",
+    "methods": [
+      "update",
+      "reset",
+      "dispose",
+      "setOptions"
+    ],
+    "units": "meters",
+    "up": "+Y",
+    "origin": "base-center",
+    "materialFamily": "watercolor",
+    "firePoints": false
+  },
+  "dependencies": {
+    "three": "0.187.0"
+  },
+  "parameters": {
+    "primary": {
+      "type": "color",
+      "format": "#RRGGBB",
+      "default": "#b89a76"
+    },
+    "secondary": {
+      "type": "color",
+      "format": "#RRGGBB",
+      "default": "#917963"
+    },
+    "accent": {
+      "type": "color",
+      "format": "#RRGGBB",
+      "default": "#748884"
+    }
+  },
+  "defaultOptions": {
+    "primary": "#b89a76",
+    "secondary": "#917963",
+    "accent": "#748884"
+  },
+  "load": {
+    "level": "unassessed",
+    "reason": {
+      "zh": "尚未評估",
+      "en": "Not assessed"
+    }
+  }
+}

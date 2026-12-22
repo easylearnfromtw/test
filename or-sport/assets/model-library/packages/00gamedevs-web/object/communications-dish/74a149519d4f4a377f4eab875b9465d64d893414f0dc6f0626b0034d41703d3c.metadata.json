@@ -1,0 +1,55 @@
+{
+  "kind": "object",
+  "id": "communications-dish",
+  "source": "https://00gamedevs.com/downloads/objects/communications-dish.js",
+  "license": "MIT",
+  "sha256": "74a149519d4f4a377f4eab875b9465d64d893414f0dc6f0626b0034d41703d3c",
+  "contentVersion": "82ae71c9f55f94460a7b5fb07c69a050424471d1b96fd325a07c766ce168a3a2",
+  "integration": {
+    "type": "scene-object",
+    "factory": "default: createGameObject",
+    "methods": [
+      "update",
+      "reset",
+      "dispose",
+      "setOptions"
+    ],
+    "units": "meters",
+    "up": "+Y",
+    "origin": "base-center",
+    "materialFamily": "scifi",
+    "firePoints": false
+  },
+  "dependencies": {
+    "three": "0.187.0"
+  },
+  "parameters": {
+    "primary": {
+      "type": "color",
+      "format": "#RRGGBB",
+      "default": "#b7bdba"
+    },
+    "secondary": {
+      "type": "color",
+      "format": "#RRGGBB",
+      "default": "#35434b"
+    },
+    "accent": {
+      "type": "color",
+      "format": "#RRGGBB",
+      "default": "#eca85d"
+    }
+  },
+  "defaultOptions": {
+    "primary": "#b7bdba",
+    "secondary": "#35434b",
+    "accent": "#eca85d"
+  },
+  "load": {
+    "level": "unassessed",
+    "reason": {
+      "zh": "尚未評估",
+      "en": "Not assessed"
+    }
+  }
+}

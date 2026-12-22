@@ -1,0 +1,55 @@
+{
+  "kind": "object",
+  "id": "repair-robot",
+  "source": "https://00gamedevs.com/downloads/objects/repair-robot.js",
+  "license": "MIT",
+  "sha256": "60ce26a688e863621b254d37ee97e0188331322805457090ab0fc10164db912f",
+  "contentVersion": "82ae71c9f55f94460a7b5fb07c69a050424471d1b96fd325a07c766ce168a3a2",
+  "integration": {
+    "type": "scene-object",
+    "factory": "default: createGameObject",
+    "methods": [
+      "update",
+      "reset",
+      "dispose",
+      "setOptions"
+    ],
+    "units": "meters",
+    "up": "+Y",
+    "origin": "base-center",
+    "materialFamily": "scifi",
+    "firePoints": false
+  },
+  "dependencies": {
+    "three": "0.187.0"
+  },
+  "parameters": {
+    "primary": {
+      "type": "color",
+      "format": "#RRGGBB",
+      "default": "#a9a18b"
+    },
+    "secondary": {
+      "type": "color",
+      "format": "#RRGGBB",
+      "default": "#354149"
+    },
+    "accent": {
+      "type": "color",
+      "format": "#RRGGBB",
+      "default": "#77dce1"
+    }
+  },
+  "defaultOptions": {
+    "primary": "#a9a18b",
+    "secondary": "#354149",
+    "accent": "#77dce1"
+  },
+  "load": {
+    "level": "unassessed",
+    "reason": {
+      "zh": "尚未評估",
+      "en": "Not assessed"
+    }
+  }
+}

@@ -355,16 +355,16 @@
     "module": "or-sport/assets/model-library/model-library.js",
     "sourceSnapshot": "ffc254dcc5d8f34398cc941f4dd0c7996c1198dc",
     "stats": {
+      "local-copy": 146,
       "source-snapshot": 44,
-      "local-copy": 92,
       "provider-reference": 43,
       "restricted-reference": 39,
-      "source-reference": 23,
+      "source-reference": 13,
       "existing-source": 228,
       "existing-local": 104
     },
     "projectCount": 24,
-    "totalEntries": 573,
+    "totalEntries": 617,
     "notes": "Verified reusable model copies; restricted sources indexed only; procedural sources require extraction.",
     "humanoid": {
       "path": "or-sport/assets/model-library/packages/or-humanoid",
@@ -410,10 +410,12 @@
         "path": "or-sport/assets/model-library/packages/00gamedevs-web",
         "existingVfx": "or-sport/assets/vfx/00gamedevs/catalog.html",
         "syncScript": "or-sport/tools/import_00gamedevs_web.py",
-        "verifiedDownloads": 0,
-        "sourceEntries": 10,
-        "status": "source registered; official catalog/download verification pending; existing GitHub VFX unchanged",
-        "dependency": "Three.js r187 / WebGL2"
+        "verifiedDownloads": 54,
+        "sourceEntries": 54,
+        "status": "verified exported modules; render QA pending",
+        "dependency": "Three.js r187 / WebGL2",
+        "officialAssetCount": 54,
+        "contentVersion": "82ae71c9f55f94460a7b5fb07c69a050424471d1b96fd325a07c766ce168a3a2"
       }
     }
   }

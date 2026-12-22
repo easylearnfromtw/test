@@ -1,0 +1,55 @@
+{
+  "kind": "object",
+  "id": "thruster-pack",
+  "source": "https://00gamedevs.com/downloads/objects/thruster-pack.js",
+  "license": "MIT",
+  "sha256": "dc7c6fd8847d995092cd42c9c437aa307379e176f853658a1ce1f8bf5618b77d",
+  "contentVersion": "82ae71c9f55f94460a7b5fb07c69a050424471d1b96fd325a07c766ce168a3a2",
+  "integration": {
+    "type": "scene-object",
+    "factory": "default: createGameObject",
+    "methods": [
+      "update",
+      "reset",
+      "dispose",
+      "setOptions"
+    ],
+    "units": "meters",
+    "up": "+Y",
+    "origin": "base-center",
+    "materialFamily": "scifi",
+    "firePoints": false
+  },
+  "dependencies": {
+    "three": "0.187.0"
+  },
+  "parameters": {
+    "primary": {
+      "type": "color",
+      "format": "#RRGGBB",
+      "default": "#a49c8b"
+    },
+    "secondary": {
+      "type": "color",
+      "format": "#RRGGBB",
+      "default": "#363b41"
+    },
+    "accent": {
+      "type": "color",
+      "format": "#RRGGBB",
+      "default": "#ffb262"
+    }
+  },
+  "defaultOptions": {
+    "primary": "#a49c8b",
+    "secondary": "#363b41",
+    "accent": "#ffb262"
+  },
+  "load": {
+    "level": "unassessed",
+    "reason": {
+      "zh": "尚未評估",
+      "en": "Not assessed"
+    }
+  }
+}

@@ -1,0 +1,55 @@
+{
+  "kind": "object",
+  "id": "roof-module",
+  "source": "https://00gamedevs.com/downloads/objects/roof-module.js",
+  "license": "MIT",
+  "sha256": "049369df9d1b8a96fbc5bf39f379ddaf63ec9d8b4f239f945d84a2fcdaeeaa30",
+  "contentVersion": "82ae71c9f55f94460a7b5fb07c69a050424471d1b96fd325a07c766ce168a3a2",
+  "integration": {
+    "type": "scene-object",
+    "factory": "default: createGameObject",
+    "methods": [
+      "update",
+      "reset",
+      "dispose",
+      "setOptions"
+    ],
+    "units": "meters",
+    "up": "+Y",
+    "origin": "base-center",
+    "materialFamily": "watercolor",
+    "firePoints": false
+  },
+  "dependencies": {
+    "three": "0.187.0"
+  },
+  "parameters": {
+    "primary": {
+      "type": "color",
+      "format": "#RRGGBB",
+      "default": "#b47d70"
+    },
+    "secondary": {
+      "type": "color",
+      "format": "#RRGGBB",
+      "default": "#8f7764"
+    },
+    "accent": {
+      "type": "color",
+      "format": "#RRGGBB",
+      "default": "#c49f83"
+    }
+  },
+  "defaultOptions": {
+    "primary": "#b47d70",
+    "secondary": "#8f7764",
+    "accent": "#c49f83"
+  },
+  "load": {
+    "level": "unassessed",
+    "reason": {
+      "zh": "尚未評估",
+      "en": "Not assessed"
+    }
+  }
+}
