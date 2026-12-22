@@ -1,3 +1,5 @@
+import {getProfile,slotOf} from '../or-sport/studio-data.js?v=1';
+import {applyStudio} from '../or-sport/studio-model.js?v=1';
 import {applyPedestrian,FAMILY} from '../or-sport/pedestrian-family-model.js?v=10';
 import {applyAuthor} from '../or-sport/author-model.js?v=original-2';
 import {applyNulijie} from '../or-sport/nulijie-model.js?v=original-2';
@@ -1767,7 +1769,7 @@ export function createSharedSportRig(scene,id,options={}){
  r.root.userData.orchidPowerLimbs=id==='sanchongwangxinling';
  const neutral={motionX:0,motionZ:0,act:0,jump:0};poseRig(r,neutral,0);
 
- if(Object.hasOwn(FAMILY,id))applyPedestrian(rig,id);else if(id==='author')applyAuthor(rig);else if(id==='nulijie')applyNulijie(rig);else if(id==='zhangjiahao')applyZhangjiahao(rig);else if(id==='caijiaming')applyCaijiaming(rig);else if(id==='zhangshufen')applyZhangshufen(rig);else if(id==='hanyueliang')applyHanyueliang(rig);else if(id==='caiyisu')applyCaiyisu(rig);else if(id==='milkfrog')milkfrog(rig,egg);else if(themes[id])milkfrog(rig,egg,{...themes[id],kind:id});else if(id==='banana')bananaCat(rig,egg);else if(id==='xuweini')xuWeiniSculpt(rig,egg);else if(id==='duduman')duduMan(rig,egg);else if(['ace','dailuwei','lebronbron'].includes(id))tailoredDancer(rig,egg,id);
+ if(slotOf(id)>=0)applyStudio(T,rig,options.customProfile||getProfile(id)||{});else if(Object.hasOwn(FAMILY,id))applyPedestrian(rig,id);else if(id==='author')applyAuthor(rig);else if(id==='nulijie')applyNulijie(rig);else if(id==='zhangjiahao')applyZhangjiahao(rig);else if(id==='caijiaming')applyCaijiaming(rig);else if(id==='zhangshufen')applyZhangshufen(rig);else if(id==='hanyueliang')applyHanyueliang(rig);else if(id==='caiyisu')applyCaiyisu(rig);else if(id==='milkfrog')milkfrog(rig,egg);else if(themes[id])milkfrog(rig,egg,{...themes[id],kind:id});else if(id==='banana')bananaCat(rig,egg);else if(id==='xuweini')xuWeiniSculpt(rig,egg);else if(id==='duduman')duduMan(rig,egg);else if(['ace','dailuwei','lebronbron'].includes(id))tailoredDancer(rig,egg,id);
  r.root.userData.caiyisuSync?.(neutral,0);
  r.root.updateMatrixWorld(true);
  if(options.baseballTeam===0||options.baseballTeam===1){const team=options.baseballTeam;

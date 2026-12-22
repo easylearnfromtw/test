@@ -1,8 +1,9 @@
+import {customRoster,getProfile,portraitSVG} from './studio-data.js?v=1';
 // Single source of truth for all OR-SPORT games.
 export const KEY='orSportCharacterV1';
 export const ORIGINAL_SERIES='OR-SPORT ORIGINAL';
 const originals=new Set(['caiyisu','hanyueliang','zhangshufen','caijiaming','zhangjiahao','nulijie','author']);
-export const roster=Object.freeze([
+const fixedRoster=Object.freeze([
  {id:'default',name:'經典舞者',portrait:'default-portrait.webp'},
  {id:'milkfrog',name:'奶蛙套裝',portrait:'milkfrog-preview.webp'},
  {id:'bunny',name:'雲朵兔',portrait:'bunny-portrait.webp'},
@@ -38,12 +39,14 @@ export const roster=Object.freeze([
  {id:'wangmeiling',name:'王美玲',portrait:'wangmeiling-portrait.svg',family:'ORCHID 路人甲家族',description:'深藍正式西裝、直筒裙、金色胸針與低跟鞋',isNew:true},
  {id:'newton',name:'牛頓',portrait:'newton-portrait.svg',family:'ORCHID 路人甲家族',description:'長捲髮假髮、歷史風外套與白色領巾',isNew:true}
 ].map(c=>Object.freeze({...c,series:c.family||(originals.has(c.id)?ORIGINAL_SERIES:'OR-トウォソ ORIGINAL')})));
+export const roster=Object.freeze([...fixedRoster,...customRoster()]);
 const ids=new Set(roster.map(x=>x.id));
 const legacy=['orSportKendoCharacter','orSportBasketballCharacter','orGolfCharacter','orSportBowlingCharacter','orSportTTPlayer','ballAvatarV1'];
 let memory='default';
 export function getSelected(){try{const id=localStorage.getItem(KEY);if(ids.has(id))return memory=id;for(const key of legacy){const old=localStorage.getItem(key);if(ids.has(old))return memory=old}}catch{}return memory}
 export function setSelected(id){if(!ids.has(id))return false;memory=id;try{localStorage.setItem(KEY,id)}catch{}window.dispatchEvent(new CustomEvent('orsport-character',{detail:id}));return true}
 export function portrait(id){
+ const custom=getProfile(id);if(custom)return portraitSVG(custom);
  const item=roster.find(x=>x.id===id);
  if(!item)return '';
  if(originals.has(id))return new URL('./'+item.portrait+'?v=original-2',import.meta.url).href;
