@@ -1,6 +1,6 @@
-import {fishColor} from './fish-studio-data.js?v=5';
+import {fishColor,runwayPalette} from './fish-studio-data.js?v=8';
 export function applyFish(T,r,p){
- const {head,pony,torso,arms,legs,root}=r,sk=fishColor(p,'fishSkin'),fi=fishColor(p,'fishFinColor'),li=fishColor(p,'fishLip'),sh=fishColor(p,'fishTop'),pa=fishColor(p,'fishPants'),ink='#313c3b';
+ const look=runwayPalette(p),{head,pony,torso,arms,legs,root}=r,sk=fishColor(p,'fishSkin'),fi=fishColor(p,'fishFinColor'),li=fishColor(p,'fishLip'),sh=look?.top||fishColor(p,'fishTop'),pa=look?.pants||fishColor(p,'fishPants'),ink='#313c3b';
  for(const child of [...head.children])if(child!==pony)head.remove(child);pony.clear();torso.clear();
  const ownedG=new Set(),ownedM=new Set(),mats=new Map();
  const mat=c=>{if(!mats.has(c)){const m=new T.MeshStandardMaterial({color:c,roughness:.82,side:T.DoubleSide});mats.set(c,m);ownedM.add(m)}return mats.get(c)};
@@ -55,34 +55,53 @@ export function applyFish(T,r,p){
   if(p.fishFin===0&&p.fishFinSize===1)for(let i=0;i<6;i++){const y=top-.1-i*(top-bottom)*.13;tube(head,'#9a9b69',[[.031,y,-rz*.79],[.031,y-.035,-rz*1.18],[.031,y-.055,-rz*1.33]],.006)}
  }
  // Torso connects the oversized fish head to the same hip and shoulder anchors.
- const bare=p.fishShirt===4,shirt=bare?sk:sh;
+ const bare=!look&&p.fishShirt===4,shirt=bare?sk:sh;
  lathe(torso,shirt,[[-.21,.22],[-.11,.31],[.2,.34],[.57,.35],[.8,.34],[.96,.25],[1.1,.17]],.80);
- if(!bare&&p.fishPattern===1)for(let i=0;i<3;i++)lathe(torso,'#efe6c8',[[.25+i*.14,.349],[.28+i*.14,.352]],.81);
- if(!bare&&p.fishPattern===3)lathe(torso,'#efe6c8',[[.94,.253],[.98,.22]],.82);
- if(!bare&&p.fishPattern===2&&typeof document!=='undefined'){const canvas=document.createElement('canvas');canvas.width=128;canvas.height=128;const ctx=canvas.getContext('2d');if(ctx){ctx.fillStyle='#fff7dc';ctx.font='bold 88px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(String(Math.round(p.fishNumber)),64,67);const tex=new T.CanvasTexture(canvas);const material=new T.MeshBasicMaterial({map:tex,transparent:true,depthWrite:false});ownedM.add(material);const g=new T.PlaneGeometry(.31,.31);ownedG.add(g);const n=new T.Mesh(g,material);n.position.set(0,.55,.286);torso.add(n);root.userData.fishNumberTexture=tex}}
- if(!bare&&[0,2].includes(p.fishShirt)){
+ if(!look&&!bare&&p.fishPattern===1)for(let i=0;i<3;i++)lathe(torso,'#efe6c8',[[.25+i*.14,.349],[.28+i*.14,.352]],.81);
+ if(!look&&!bare&&p.fishPattern===3)lathe(torso,'#efe6c8',[[.94,.253],[.98,.22]],.82);
+ if(!look&&!bare&&p.fishPattern===2&&typeof document!=='undefined'){const canvas=document.createElement('canvas');canvas.width=128;canvas.height=128;const ctx=canvas.getContext('2d');if(ctx){ctx.fillStyle='#fff7dc';ctx.font='bold 88px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(String(Math.round(p.fishNumber)),64,67);const tex=new T.CanvasTexture(canvas);const material=new T.MeshBasicMaterial({map:tex,transparent:true,depthWrite:false});ownedM.add(material);const g=new T.PlaneGeometry(.31,.31);ownedG.add(g);const n=new T.Mesh(g,material);n.position.set(0,.55,.286);torso.add(n);root.userData.fishNumberTexture=tex}}
+ if(!look&&!bare&&[0,2].includes(p.fishShirt)){
   for(const s of [-1,1]){const m=egg(torso,sh,s*.13,.92,.21,.14,.12,.035);m.rotation.z=s*.53}
   tube(torso,ink,[[0,.87,.26],[0,.78,.28],[0,.69,.28]],.009);
   if(p.fishShirt===2)for(let i=0;i<4;i++)egg(torso,'#e8e4db',0,.65-i*.13,.28,.013,.013,.009)
  }
  lathe(torso,pa,[[-.27,.06],[-.22,.29],[-.09,.32],[.05,.30],[.1,.29]],.82);
  if(p.fishBelt){lathe(torso,'#2d2e31',[[.025,.305],[.105,.305]],.84);const b=mesh(torso,new T.BoxGeometry(.10,.073,.025),'#e3c76e',0,.06,.267);mesh(torso,new T.BoxGeometry(.06,.038,.03),'#3a3431',0,.06,.28)}
+
+ if(look){
+  const style=look.style,fit=p.fishRunwayFit,wide=['volume','shoulder'].includes(style)?1.19:style==='slim'?.92:1,long=['trench','volume','slim'].includes(style)?-.37:-.08,trim=look.trim;
+  const coat=lathe(torso,sh,[[long,.34*wide],[long+.08,.37*wide],[.25,.37*wide],[.58,.39*wide],[.81,.40*wide],[.94,.30*wide],[1.04,.19]],.84);coat.scale.x=fit;
+  const panel=(pts,c,z)=>{const s=new T.Shape();pts.forEach(([x,y],i)=>i?s.lineTo(x,y):s.moveTo(x,y));s.closePath();const g=new T.ExtrudeGeometry(s,{depth:.015,bevelEnabled:false});return mesh(torso,g,c,0,0,z)};
+  const z=.34;panel([[-.16,.95],[.16,.95],[.10,.62],[0,.42],[-.10,.62]],look.inner,z);
+  if(['suit','slim','shoulder','trench','gala','volume'].includes(style)){
+   for(const s of [-1,1])panel([[s*.16,1.0],[s*.28,.82],[s*.17,.77],[s*.22,.67],[s*.025,.42]],sh,z+.018);
+   for(let i=0;i<3;i++)for(const s of [-1,1])egg(torso,trim,s*.075,.42-i*.12,z+.02,.021,.021,.013)
+  }else{tube(torso,trim,[[0,.85,z+.018],[0,.42,z+.018],[0,.08,z+.018]],.011);for(const s of [-1,1]){mesh(torso,new T.BoxGeometry(.14,.13,.038),sh,s*.22,.26,z-.04);tube(torso,trim,[[s*.15,.33,z],[s*.28,.33,z]],.009)}}
+  if(style==='trench')lathe(torso,trim,[[.09,.38],[.16,.38]],.86);
+  if(style==='gala')for(const s of [-1,1])for(let i=0;i<4;i++)tube(torso,trim,[[s*.24,.36+i*.09,z-.02],[s*.16,.40+i*.09,z+.01],[s*.11,.37+i*.09,z+.02]],.007);
+  const accessory=p.fishRunwayDetail||({prep:2,resort:3,gala:4,tech:5}[style]||1);
+  if(accessory===2)panel([[-.035,.92],[.035,.92],[.045,.55],[0,.48],[-.045,.55]],trim,z+.034);
+  if(accessory===3){tube(torso,trim,[[-.13,.94,z],[0,.86,z+.05],[.13,.94,z]],.043);panel([[.025,.88],[.11,.88],[.08,.52],[.025,.63]],trim,z+.04)}
+  if(accessory===4)egg(torso,trim,.21,.74,z+.035,.034,.034,.016);
+  if(accessory===5){tube(torso,trim,[[-.23,.98,z],[0,.54,z+.04],[.26,.10,z]],.023);mesh(torso,new T.BoxGeometry(.22,.25,.11),trim,.23,.17,z+.02)}
+ }
  if(p.fishTail){const shape=new T.Shape();shape.moveTo(0,0);if(p.fishTail===1){shape.quadraticCurveTo(.23,.22,.29,0);shape.quadraticCurveTo(.23,-.22,0,0)}else if(p.fishTail===2){shape.lineTo(.30,.22);shape.lineTo(.23,0);shape.lineTo(.30,-.22);shape.closePath()}else{shape.bezierCurveTo(.16,.24,.39,.16,.34,0);shape.bezierCurveTo(.39,-.16,.16,-.24,0,0)}const g=new T.ExtrudeGeometry(shape,{depth:.03,bevelEnabled:true,bevelSize:.012,bevelThickness:.012,bevelSegments:2});g.rotateY(Math.PI/2);mesh(torso,g,fi,0,.15,-.23)}
  torso.scale.x=[1,.83,1.18,1.14][p.fishBuild];torso.scale.z=p.fishBuild===2?1.18:1;
  for(const a of arms){
   a.sleeve.clear();a.fore.clear();a.hand.clear();
   egg(a.sleeve,fi,0,.48,0,.076,.55,.070);
-  if(!bare&&p.fishShirt!==3)lathe(a.sleeve,sh,[[-.10,.10],[.04,.12],[.35,.115],[.43,.094]],.86);
+  if(!look&&!bare&&p.fishShirt!==3)lathe(a.sleeve,sh,[[-.10,.10],[.04,.12],[.35,.115],[.43,.094]],.86);
   egg(a.fore,fi,0,.50,0,.067,.55,.06);
+  if(look){const w=['shoulder','volume'].includes(look.style)?.155:.112;lathe(a.sleeve,sh,[[-.08,w],[.12,w],[.78,w*.85],[1.04,w*.78]],.86);lathe(a.fore,sh,[[-.03,w*.76],[.5,w*.72],[.88,w*.73]],.90);lathe(a.fore,look.trim,[[.79,w*.77],[.89,w*.80]],.91);if(['tech','track'].includes(look.style))tube(a.sleeve,look.trim,[[0,.08,w],[0,.82,w*.82]],.015)}
   for(let i=-1;i<=1;i++)tube(a.fore,sk,[[i*.024,.08,.056],[i*.024,.52,.063],[i*.024,.92,.053]],.005);
   egg(a.hand,fi,0,.035,0,.09,.12,.045);
   for(let i=-1;i<=1;i++){const m=egg(a.hand,fi,i*.049,.11,0,.035,.079,.035);m.rotation.z=-i*.19}
  }
  for(const l of legs){l.thigh.clear();l.calf.clear();l.shoe.clear();
   egg(l.thigh,pa,0,.47,0,.145,.55,.13);
-  egg(l.calf,p.fishBottom?fi:pa,0,.48,0,.108,.55,.105);
-  egg(l.shoe,fi,0,-.02,.08,.13,.065,.205);
-  for(let i=-1;i<=1;i++)tube(l.shoe,sk,[[i*.04,.039,.02],[i*.045,.045,.13],[i*.049,.016,.23]],.005)
+  egg(l.calf,!look&&p.fishBottom?fi:pa,0,.48,0,look&&['volume','trench'].includes(look.style)?.14:.108,.55,.105);
+  egg(l.shoe,look?look.trim:fi,0,-.02,.08,.13,.065,.205);
+  if(!look)for(let i=-1;i<=1;i++)tube(l.shoe,sk,[[i*.04,.039,.02],[i*.045,.045,.13],[i*.049,.016,.23]],.005)
  }
  root.userData.orSportStudio=true;root.userData.orSportFish=true;root.userData.orchidDispose=()=>{for(const g of ownedG)g.dispose();for(const m of ownedM)m.dispose();root.userData.fishNumberTexture?.dispose()};
 }
