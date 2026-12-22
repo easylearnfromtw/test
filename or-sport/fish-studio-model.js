@@ -1,0 +1,78 @@
+import {fishColor} from './fish-studio-data.js?v=2';
+export function applyFish(T,r,p){
+ const {head,pony,torso,arms,legs,root}=r,sk=fishColor(p,'fishSkin'),fi=fishColor(p,'fishFinColor'),li=fishColor(p,'fishLip'),sh=fishColor(p,'fishTop'),pa=fishColor(p,'fishPants'),ink='#313c3b';
+ for(const child of [...head.children])if(child!==pony)head.remove(child);pony.clear();torso.clear();
+ const ownedG=new Set(),ownedM=new Set(),mats=new Map();
+ const mat=c=>{if(!mats.has(c)){const m=new T.MeshStandardMaterial({color:c,roughness:.82,side:T.DoubleSide});mats.set(c,m);ownedM.add(m)}return mats.get(c)};
+ const sphere=new T.SphereGeometry(1,32,24);ownedG.add(sphere);
+ const mesh=(parent,g,c,x=0,y=0,z=0)=>{ownedG.add(g);const m=new T.Mesh(g,mat(c));m.position.set(x,y,z);parent.add(m);return m};
+ const egg=(parent,c,x,y,z,a,b,d)=>{const m=mesh(parent,sphere,c,x,y,z);m.scale.set(a,b,d);return m};
+ const tube=(parent,c,pts,rad)=>mesh(parent,new T.TubeGeometry(new T.CatmullRomCurve3(pts.map(v=>new T.Vector3(...v))),24,rad,8,false),c);
+ const lathe=(parent,c,points,depth=1)=>{const m=mesh(parent,new T.LatheGeometry(points.map(([y,x])=>new T.Vector2(x,y)),32),c);m.scale.z=depth;return m};
+ const dims=[[.38,.46,.31],[.28,.56,.26],[.29,.59,.27],[.40,.42,.34]][p.fishShape],rx=dims[0]*p.fishWidth,ry=dims[1]*p.fishHeight,rz=dims[2],cy=-.12;
+ const taper=y=>p.fishShape===0?1-.27*y:p.fishShape===2?1-.30*Math.max(0,y):1;
+ const geo=new T.SphereGeometry(1,48,36),at=geo.attributes.position;
+ for(let i=0;i<at.count;i++){const y=at.getY(i);at.setX(i,at.getX(i)*taper(y));at.setZ(i,at.getZ(i)*(1-.08*y))}geo.computeVertexNormals();
+ const bodyHead=mesh(head,geo,sk,0,cy,0);bodyHead.scale.set(rx,ry,rz);
+ const surface=(x,y)=>{const ny=(y-cy)/ry;return rz*(1-.08*ny)*Math.sqrt(Math.max(.035,1-ny*ny-(x/(rx*taper(ny)))**2))};
+ const eR=.124*p.fishEyeSize,ex=Math.min(rx*.46,.112*p.fishEyeGap),ey=cy+ry*.36;
+ for(const s of [-1,1]){
+  const x=s*ex,z=surface(x,ey)+.035,eh=eR*(p.fishEyes===2?1.15:1.03);
+  egg(head,ink,x,ey,z,eR*1.04,eh*1.04,.087);
+  egg(head,'#fff9e9',x,ey,z+.009,eR,eh,.088);
+  const px=x+p.fishGaze*eR*.52,py=ey+(p.fishEyes===1?.023:-.012);
+  egg(head,'#23292b',px,py,z+.087,eR*.37,eR*.39,.018);
+  egg(head,'#fffdf4',px-.013,py+.016,z+.103,.014,.018,.006);
+  if(p.fishEyes===1||p.fishEyes===3){
+   const lid=mesh(head,new T.SphereGeometry(1,32,16,0,Math.PI*2,0,Math.PI*(p.fishEyes===1?.51:.38)),sk,x,ey,z+.006);lid.scale.set(eR*1.025,eh*1.025,.097);lid.rotation.z=p.fishEyes===3?s*.19:0;
+   const y=ey+(p.fishEyes===3?eh*.35:0);tube(head,ink,[[x-eR,y,z+.014],[x,y,z+.106],[x+eR,y,z+.014]],.009)
+  }
+  if(p.fishBrow){const y=ey+eh+.035;const tilt=p.fishBrow===2?s*.025:p.fishBrow===3?-s*.027:0;tube(head,ink,[[x-eR*.82,y-tilt,z],[x,y+.008,z+.035],[x+eR*.82,y+tilt,z]],p.fishBrow===1?.018:.011)}
+ }
+ for(const s of [-1,1])egg(head,ink,s*.023,cy+.025,surface(s*.023,cy+.025)+.008,.008,.015,.006);
+ const mw=rx*.77*p.fishMouthWidth,my=cy-ry*.29,bend=[.095,0,-.09,0][p.fishMouth],th=.034*p.fishLipSize;
+ const curve=(off)=>Array.from({length:11},(_,i)=>{const u=i/5-1,x=u*mw,y=my+bend*u*u+off*(1-u*u*.45);return [x,y,surface(x,y)+.045+.028*(1-u*u)]});
+ if(p.fishMouth===3){egg(head,ink,0,my,surface(0,my)+.045,mw,.068,.042)}
+ for(const off of [th*.55,-th*.55]){tube(head,ink,curve(off),th*.87+.006);tube(head,li,curve(off).map(([x,y,z])=>[x,y,z+.006]),th*.87)}
+ if(p.fishMouth!==3)tube(head,ink,curve(0).map(([x,y,z])=>[x,y,z+th*.76]),.006);
+ if(p.fishSpots===1)for(const s of [-1,1])for(let i=0;i<4;i++){const x=s*rx*(.76+.07*(i%2)),y=cy+.08-i*.064;egg(head,'#987394',x,y,surface(x,y)+.004,.018+(i===1?.009:0),.027,.009)}
+ if(p.fishSpots===2)for(let i=-1;i<=1;i++){const x=i*.075,y=my-.07;tube(head,'#65746a',[[x,y,surface(x,y)+.006],[x+.017,y-.075,surface(x+.017,y-.075)+.008],[x+.008,y-.14,surface(x+.008,y-.14)+.004]],.008)}
+ if(p.fishSpots===3)for(const s of [-1,1])for(let i=0;i<3;i++){const x=s*(rx*.68-i*.032),y=cy-.02;tube(head,ink,[[x,y+.075,surface(x,y+.075)+.007],[x+s*.025,y,surface(x+s*.025,y)+.008],[x,y-.07,surface(x,y-.07)+.007]],.008)}
+ // A thick sculpted dorsal fin in the sagittal plane, with ribbing.
+ if(p.fishFin!==3){
+  const shape=new T.Shape(),top=cy+ry*.85,bottom=cy-ry*.7;
+  shape.moveTo(-rz*.35,top);
+  if(p.fishFin===1){for(let i=0;i<4;i++){const y=top-(top-bottom)*i/4;shape.lineTo(-rz*(1.45+i*.08),y-.07);shape.lineTo(-rz*.92,y-.14)}shape.lineTo(-rz*.25,bottom)}
+  else if(p.fishFin===2){shape.bezierCurveTo(-rz*1.8,top-.05,-rz*2.05,bottom-.18,-rz*1.1,bottom-.28);shape.lineTo(-rz*.26,bottom)}
+  else{shape.bezierCurveTo(-rz*1.65,top-.06,-rz*1.85,bottom+.05,-rz*.55,bottom);shape.lineTo(-rz*.25,bottom)}
+  shape.closePath();const g=new T.ExtrudeGeometry(shape,{depth:.045,bevelEnabled:true,bevelThickness:.012,bevelSize:.012,bevelSegments:2,steps:1,curveSegments:20});
+  g.translate(0,0,-.0225);g.rotateY(-Math.PI/2);mesh(head,g,fi);
+  if(p.fishFin===0)for(let i=0;i<6;i++){const y=top-.1-i*(top-bottom)*.13;tube(head,'#9a9b69',[[.031,y,-rz*.79],[.031,y-.035,-rz*1.18],[.031,y-.055,-rz*1.33]],.006)}
+ }
+ // Torso connects the oversized fish head to the same hip and shoulder anchors.
+ const bare=p.fishShirt===4,shirt=bare?sk:sh;
+ lathe(torso,shirt,[[-.21,.22],[-.11,.31],[.2,.34],[.57,.35],[.8,.34],[.96,.25],[1.1,.17]],.80);
+ if(!bare&&[0,2].includes(p.fishShirt)){
+  for(const s of [-1,1]){const m=egg(torso,sh,s*.13,.92,.21,.14,.12,.035);m.rotation.z=s*.53}
+  tube(torso,ink,[[0,.87,.26],[0,.78,.28],[0,.69,.28]],.009);
+  if(p.fishShirt===2)for(let i=0;i<4;i++)egg(torso,'#e8e4db',0,.65-i*.13,.28,.013,.013,.009)
+ }
+ lathe(torso,pa,[[-.27,.06],[-.22,.29],[-.09,.32],[.05,.30],[.1,.29]],.82);
+ if(p.fishBelt){lathe(torso,'#2d2e31',[[.025,.305],[.105,.305]],.84);const b=mesh(torso,new T.BoxGeometry(.10,.073,.025),'#e3c76e',0,.06,.267);mesh(torso,new T.BoxGeometry(.06,.038,.03),'#3a3431',0,.06,.28)}
+ for(const a of arms){
+  a.sleeve.clear();a.fore.clear();a.hand.clear();
+  egg(a.sleeve,fi,0,.48,0,.076,.55,.070);
+  if(!bare&&p.fishShirt!==3)lathe(a.sleeve,sh,[[-.10,.10],[.04,.12],[.35,.115],[.43,.094]],.86);
+  egg(a.fore,fi,0,.50,0,.067,.55,.06);
+  for(let i=-1;i<=1;i++)tube(a.fore,sk,[[i*.024,.08,.056],[i*.024,.52,.063],[i*.024,.92,.053]],.005);
+  egg(a.hand,fi,0,.035,0,.09,.12,.045);
+  for(let i=-1;i<=1;i++){const m=egg(a.hand,fi,i*.049,.11,0,.035,.079,.035);m.rotation.z=-i*.19}
+ }
+ for(const l of legs){l.thigh.clear();l.calf.clear();l.shoe.clear();
+  egg(l.thigh,pa,0,.47,0,.145,.55,.13);
+  egg(l.calf,p.fishBottom?fi:pa,0,.48,0,.108,.55,.105);
+  egg(l.shoe,fi,0,-.02,.08,.13,.065,.205);
+  for(let i=-1;i<=1;i++)tube(l.shoe,sk,[[i*.04,.039,.02],[i*.045,.045,.13],[i*.049,.016,.23]],.005)
+ }
+ root.userData.orSportStudio=true;root.userData.orSportFish=true;root.userData.orchidDispose=()=>{for(const g of ownedG)g.dispose();for(const m of ownedM)m.dispose()};
+}

@@ -1,3 +1,4 @@
+import {fishFields,fishDefaults,fishPortrait} from './fish-studio-data.js?v=2';
 // OR-SPORT custom athlete schema, storage, and lightweight portrait.
 export const CUSTOM_SERIES='OR-SPORT STUDIO';
 export const STORAGE='orSportStudioV1';
@@ -20,8 +21,8 @@ export const fields=[
 ];
 export const defaults=Object.freeze({name:'我的選手',face:1,skin:1,hair:1,hairColor:0,eyes:1,eyeColor:0,eyeSize:1,eyeSpacing:1,eyeHeight:0,brow:0,browHeight:0,nose:0,noseSize:1,mouth:0,mouthSize:1,beard:0,glasses:0,shirt:0,pants:0,accent:0});
 export function normalize(p={}){
- const out={...defaults};out.name=typeof p.name==='string'?p.name.trim().slice(0,20)||defaults.name:defaults.name;
- for(const [k,,options,hi] of fields){const n=Number(p[k]);if(p[k]==null||!Number.isFinite(n))continue;
+ const isFish=p.species==='fish';const out=isFish?{...fishDefaults}:{...defaults,species:'human'};out.name=typeof p.name==='string'?p.name.trim().slice(0,20)||out.name:out.name;
+ for(const [k,,options,hi] of (isFish?fishFields:fields)){const n=Number(p[k]);if(p[k]==null||!Number.isFinite(n))continue;
  out[k]=Array.isArray(options)?Math.min(options.length-1,Math.max(0,Math.round(n))):Math.min(hi,Math.max(options,n));}
  return out;
 }
@@ -30,9 +31,9 @@ export function slotOf(id){const m=/^studio-([0-7])$/.exec(id||'');return m?Numb
 export function loadSlots(){try{const a=JSON.parse(localStorage.getItem(STORAGE)||'[]');return Array.from({length:SLOT_COUNT},(_,i)=>a?.[i]&&typeof a[i]==='object'?normalize(a[i]):null)}catch{return Array(SLOT_COUNT).fill(null)}}
 export function getProfile(id){return loadSlots()[slotOf(id)]||null}
 export function saveSlot(slot,profile){if(!Number.isInteger(slot)||slot<0||slot>=SLOT_COUNT)throw Error('Invalid slot');const a=loadSlots();a[slot]=profile?normalize(profile):null;localStorage.setItem(STORAGE,JSON.stringify(a));return a[slot]}
-export function customRoster(){return loadSlots().flatMap((p,i)=>p?[Object.freeze({id:customId(i),name:p.name,series:CUSTOM_SERIES,description:'自行設計的 OR-SPORT 選手 · 可於角色工坊修改',isCustom:true})]:[])}
+export function customRoster(){return loadSlots().flatMap((p,i)=>p?[Object.freeze({id:customId(i),name:p.name,series:CUSTOM_SERIES,description:p.species==='fish'?'FISH LAB · 自製路人魚選手':'自行設計的 OR-SPORT 選手 · 可於角色工坊修改',isCustom:true})]:[])}
 export const color=(p,k)=>fields.find(f=>f[0]===k)[2][p[k]];
-export function portraitSVG(input){const p=normalize(input),sk=color(p,'skin'),ha=color(p,'hairColor'),sh=color(p,'shirt'),ac=color(p,'accent'),ey=color(p,'eyeColor'),rx=[42,36,41,34][p.face],ry=[40,46,42,45][p.face],ex=15*p.eyeSpacing,eyy=64-p.eyeHeight*160,er=5*p.eyeSize;
+export function portraitSVG(input){const p=normalize(input);if(p.species==='fish')return fishPortrait(p);const sk=color(p,'skin'),ha=color(p,'hairColor'),sh=color(p,'shirt'),ac=color(p,'accent'),ey=color(p,'eyeColor'),rx=[42,36,41,34][p.face],ry=[40,46,42,45][p.face],ex=15*p.eyeSpacing,eyy=64-p.eyeHeight*160,er=5*p.eyeSize;
  const hair=p.hair===6?'':p.hair===4?'<path d="M19 62Q11 13 64 14Q115 13 109 65L107 102H86L89 42H39L42 102H21Z" fill="'+ha+'"/>':p.hair===3?'<path d="M24 49Q29 15 64 17Q100 17 104 49Q64 35 24 49" fill="'+ha+'"/>':'<path d="M22 58Q13 17 64 15Q111 13 106 58L91 40Q71 56 43 37L26 60Z" fill="'+ha+'"/>';
  const glasses=p.glasses?[-1,1].map(s=>'<rect x="'+(64+s*ex-11)+'" y="'+(eyy-8)+'" width="22" height="16" rx="'+(p.glasses===1?8:3)+'" fill="'+(p.glasses===3?'#29313b':'none')+'" stroke="#29313b" stroke-width="2"/>').join('')+'<path d="M59 '+eyy+'H69" stroke="#29313b" stroke-width="2"/>':'';
  const mouth=p.mouth===1?'M55 88H73':p.mouth===3?'M59 88Q64 82 69 88Q64 94 59 88':'M53 85Q64 '+(p.mouth===2?105:97)+' 75 85';

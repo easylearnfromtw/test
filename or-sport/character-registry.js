@@ -1,4 +1,4 @@
-import {customRoster,getProfile,portraitSVG} from './studio-data.js?v=1';
+import {customRoster,getProfile,portraitSVG} from './studio-data.js?v=2';
 // Single source of truth for all OR-SPORT games.
 export const KEY='orSportCharacterV1';
 export const ORIGINAL_SERIES='OR-SPORT ORIGINAL';

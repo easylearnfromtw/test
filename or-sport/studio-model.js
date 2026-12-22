@@ -1,7 +1,8 @@
+import {applyFish} from './fish-studio-model.js?v=2';
 import {normalize,color} from './studio-data.js?v=1';
 // Build on the stock articulated rig. Only cosmetic geometry and materials change.
 export function applyStudio(T,r,input){
- const p=normalize(input),sk=color(p,'skin'),ha=color(p,'hairColor'),sh=color(p,'shirt'),pa=color(p,'pants'),ac=color(p,'accent'),iris=color(p,'eyeColor');
+ const p=normalize(input);if(p.species==='fish')return applyFish(T,r,p);const sk=color(p,'skin'),ha=color(p,'hairColor'),sh=color(p,'shirt'),pa=color(p,'pants'),ac=color(p,'accent'),iris=color(p,'eyeColor');
  const {head,pony,torso,legs,arms,root}=r;
  // Keep the pony joint alive for existing animation code, but remove its geometry.
  for(const child of [...head.children])if(child!==pony)head.remove(child);
