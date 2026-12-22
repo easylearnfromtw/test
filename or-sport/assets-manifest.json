@@ -355,7 +355,7 @@
     "module": "or-sport/assets/model-library/model-library.js",
     "sourceSnapshot": "ffc254dcc5d8f34398cc941f4dd0c7996c1198dc",
     "stats": {
-      "local-copy": 709,
+      "local-copy": 761,
       "source-snapshot": 44,
       "provider-reference": 43,
       "restricted-reference": 39,
@@ -363,8 +363,8 @@
       "existing-source": 228,
       "existing-local": 104
     },
-    "projectCount": 28,
-    "totalEntries": 1180,
+    "projectCount": 30,
+    "totalEntries": 1232,
     "notes": "Verified reusable model copies; restricted sources indexed only; procedural sources require extraction.",
     "humanoid": {
       "path": "or-sport/assets/model-library/packages/or-humanoid",
@@ -430,9 +430,9 @@
     "realism": {
       "path": "or-sport/assets/model-library/aaa/packages/realism",
       "expectedFiles": 58,
-      "verifiedFiles": 6,
+      "verifiedFiles": 58,
       "sourceRegistry": "or-sport/assets/model-library/aaa/packages/realism/sources.json",
-      "status": "6 files committed; remaining pinned import pending",
+      "status": "complete; runtime QA pending",
       "licenses": [
         "CC0-1.0",
         "CC-BY-4.0"
