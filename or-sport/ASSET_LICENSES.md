@@ -85,3 +85,7 @@ Existing Quaternius athlete reused from ../ball/assets/athlete-quaternius.glb; o
 
 Mixamo 非 CC0。可用於符合 Adobe 條款的成品遊戲；不得將原始角色或動畫作為公開可下載素材庫重新散布。請使用自己的 Adobe 帳號下載，於私有工作區管理，發佈前審查。
 [Adobe FAQ](https://helpx.adobe.com/tw/creative-cloud/faq/mixamo-faq.html) · [OR 使用規則](assets/model-library/packages/mixamo-restricted/README.md)
+
+## AAA 擴充素材
+
+[AAA 資產來源與管線](assets/model-library/aaa/README.md)。Kenney 模型與音效 CC0；Khronos 個別模型 CC0 或 CC BY 4.0；[必要署名](assets/model-library/aaa/CREDITS.md)。外部索引並非已取得所有素材或授權。CC BY 使用時須提醒並保存署名及修改記錄。

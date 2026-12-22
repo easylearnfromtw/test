@@ -356,14 +356,15 @@
     "sourceSnapshot": "ffc254dcc5d8f34398cc941f4dd0c7996c1198dc",
     "stats": {
       "source-snapshot": 44,
+      "local-copy": 92,
+      "provider-reference": 43,
       "restricted-reference": 39,
-      "local-copy": 66,
       "source-reference": 13,
       "existing-source": 228,
       "existing-local": 104
     },
-    "projectCount": 19,
-    "totalEntries": 494,
+    "projectCount": 23,
+    "totalEntries": 563,
     "notes": "Verified reusable model copies; restricted sources indexed only; procedural sources require extraction.",
     "humanoid": {
       "path": "or-sport/assets/model-library/packages/or-humanoid",
@@ -386,6 +387,16 @@
       "faq": "https://helpx.adobe.com/tw/creative-cloud/faq/mixamo-faq.html",
       "terms": "https://community.adobe.com/questions-696/mixamo-faq-licensing-royalties-ownership-eula-and-tos-589400",
       "warning": "Mixamo 非 CC0。可用於符合 Adobe 條款的成品遊戲；不得將原始角色或動畫作為公開可下載素材庫重新散布。請使用自己的 Adobe 帳號下載，於私有工作區管理，發佈前審查。"
+    },
+    "aaa": {
+      "path": "or-sport/assets/model-library/aaa",
+      "sourceRegistry": "or-sport/assets/model-library/aaa/sources.json",
+      "localAssetCount": 26,
+      "providerCount": 43,
+      "cc0": 25,
+      "ccBy": 1,
+      "sourceStatus": "Provider listings are discovery only; per-asset evidence is required.",
+      "policy": "CC0 first; CC BY allowed with attribution and change record; no NC, ND or restricted raw redistribution; copyleft reviewed per distribution."
     }
   }
 }

@@ -13,3 +13,7 @@
 ## 授權提醒
 
 [Mixamo 受限區](packages/mixamo-restricted/README.md)：非 CC0 素材使用前必須提醒並核對授權；共用載入器拒絕直接載入受限檔案。
+
+## AAA 素材管線
+
+[AAA 來源與製作規格](aaa/README.md) · [來源索引](aaa/sources.json) · [CC BY 署名](aaa/CREDITS.md)。來源索引不代表已下載；商用與再散布逐素材核對。
