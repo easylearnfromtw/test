@@ -328,5 +328,24 @@
       "source": "Original broadcast HUD composition and arc timing functions",
       "status": "integrated; browser visual QA pending"
     }
+  ],
+  "vfx": [
+    {
+      "id": "00gamedevs-vfx",
+      "name": "00GameDevs VFX Library",
+      "version": "1.0.0",
+      "source": "https://github.com/00vchannel/00GameDevs-VFX-Library",
+      "upstreamCommit": "2063c0566506f07b13683a44d5ee2d035ed3058b",
+      "license": "MIT",
+      "artist": "00GameDevs (@00vchannel)",
+      "path": "or-sport/assets/vfx/00gamedevs",
+      "catalog": "or-sport/assets/vfx/00gamedevs/catalog.json",
+      "browserCatalog": "or-sport/assets/vfx/00gamedevs/catalog.html",
+      "module": "or-sport/assets/vfx/00gamedevs/or-vfx.js",
+      "effectCount": 100,
+      "runtimeModuleCount": 39,
+      "dependency": "three >= 0.186.0; target 0.187.0",
+      "status": "vendored; source JS blob hashes verified; not wired to existing games; browser QA pending"
+    }
   ]
 }

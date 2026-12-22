@@ -66,3 +66,9 @@ Existing Quaternius athlete reused from ../ball/assets/athlete-quaternius.glb; o
 ## Golf V2.0.2 長線球場景觀
 
 [場景素材清單](assets/field/README.md)列出 Poly Haven 的六個模型、兩種樹木、九組地表與建築材質、四組天空的原始作者、來源、CC0 授權與加工方式。街道和建築輪廓的資料來源見[區域圖資與授權](assets/regions/README.md)。
+
+## 00GameDevs VFX Library（程序式 3D 特效）
+
+- 100 款特效及 39 個共用 JavaScript runtime 模組，MIT，作者 00GameDevs (@00vchannel)。固定 [上游 commit 2063c0566506](https://github.com/00vchannel/00GameDevs-VFX-Library/tree/2063c0566506f07b13683a44d5ee2d035ed3058b)。
+- 本地 [素材目錄](assets/vfx/00gamedevs/catalog.html)、[LICENSE](assets/vfx/00gamedevs/LICENSE)、[NOTICE](assets/vfx/00gamedevs/NOTICE.md)。原始 JS 雜湊已核對；未匯入宣傳素材或原站品牌 UI。
+- Three.js r186+，建議 r187；不直接混用現有 r170 遊戲。匯入素材，不代表已完成遊戲整合或瀏覽器實測。

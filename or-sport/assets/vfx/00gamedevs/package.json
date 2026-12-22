@@ -1,0 +1,8 @@
+{
+  "name": "or-vfx-vendored-00gamedevs",
+  "private": true,
+  "type": "module",
+  "peerDependencies": {
+    "three": ">=0.186.0"
+  }
+}
