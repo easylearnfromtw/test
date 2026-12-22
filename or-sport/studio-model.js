@@ -1,4 +1,4 @@
-import {applyFish} from './fish-studio-model.js?v=2';
+import {applyFish} from './fish-studio-model.js?v=5';
 import {normalize,color} from './studio-data.js?v=1';
 // Build on the stock articulated rig. Only cosmetic geometry and materials change.
 export function applyStudio(T,r,input){
