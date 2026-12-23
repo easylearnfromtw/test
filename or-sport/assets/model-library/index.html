@@ -70,10 +70,15 @@ function classifyTags(x){
  const apply=(set,rules,s=t)=>{for(const [tag,re] of rules)if(re.test(s))set.add(tag)};
  apply(region,[
  ['台灣',/台灣|台湾|臺灣|taiwan|taipei|台北|臺北|基隆|keelung|中興新村|總統府|西門紅樓|龍山寺|茄芷|蘭亭夜市/],
+ ['台北',/taipei|台北|臺北|總統府|西門紅樓|龍山寺/],
+ ['基隆',/keelung|基隆/],
  ['香港',/香港|港式|尖沙咀|中環|天星|張保仔|滙豐總行|環球貿易廣場|中銀大廈|hong[ -]?kong|叮叮電車/],
  ['日本',/日本|東京|銀座|澀谷|晴空塔|陽光 60|tokyo|japan/],
+ ['東京',/東京|銀座|澀谷|晴空塔|陽光 60|tokyo/],
  ['中國大陸',/上海|外灘|東方明珠|豫園|金茂|shanghai|中國大陸/],
- ['美國',/美國|帝國大廈|自由女神|柯林頓城堡|new york|\\bnyc\\b|miami|邁阿密/],
+ ['上海',/上海|外灘|東方明珠|豫園|金茂|shanghai/],
+ ['美國',/美國|帝國大廈|自由女神|柯林頓城堡|new york|\bnyc\b|miami|邁阿密/],
+ ['紐約',/帝國大廈|自由女神|柯林頓城堡|new york|nyc/],
  ['歐洲',/歐洲|巴黎|倫敦|europe|paris|london/],
  ['東亞風格',/寶塔|宮燈|古厝|山門|武林|重簷|夜市|麻將|臺灣|台灣|日本|香港|上海/],
  ['虛構世界',/新霧城|霓虹心臟|零界塔|賽博|cyberpunk|奇幻|fantasy/]
@@ -85,7 +90,7 @@ function classifyTags(x){
  ['住宅社區',/suburban|house|apartment|residential|住宅|公寓|社區|住家/],
  ['商業街區',/commercial|shop|store|market|商業|店|商場|市場|攤位|招牌/],
  ['工業設施',/industrial|factory|warehouse|工業|工廠|倉庫|scaffolding/],
- ['自然戶外',/vegetation|tree|grass|forest|mountain|terrain|wildlife|rock|plant|樟樹|植被|山|草|櫻花|樹|動物|岩|自然/],
+ ['自然戶外',/vegetation|\btrees?\b|\bgrass\b|forest|mountain|terrain|wildlife|\brocks?\b|\bplants?\b|樟樹|植被|山|草|櫻花|樹|動物|岩|自然/],
  ['夜市餐飲',/夜市|雞排|滷味|珍奶|珍珠奶茶|炒泡麵|鳥蛋|餐|烹|煎|出餐|food|restaurant|kitchen/],
  ['運動競技',/or-sport|golf|sports|basketball|tennis|soccer|stadium|運動|球場|高爾夫|競速|泳池|練習輪椅/],
  ['賽車跑道',/stephen racing|race|racing|drift|賽車|賽道|甩尾|渦輪|氮氣|加速板/],
@@ -95,8 +100,8 @@ function classifyTags(x){
  ['角色扮演',/character|humanoid|adventurer|kaykit|角色|人物|骨架|動畫|avatar|mixamo/],
  ['奇幻冒險',/fantasy|adventure|barbarian|mage|knight|rogue|dragon|奇幻|武林|戰旗|神殿|冒險/],
  ['科幻未來',/cyber|sci-fi|spacecraft|neon|新霧城|霓虹|全息|量子|科幻|星際/],
- ['室內空間',/interior|furniture|chair|table|door|window|室內|桌|椅|門|窗|燈具/],
- ['遊戲介面',/ui[\\/／_-]|ui kit|interface|互動頁|主視覺|向量圖|封面|控制項|圖示|字型/],
+ ['室內空間',/interior|furniture|(?:^|[^a-z])(?:chair|table|door|window)(?:[^a-z]|$)|室內|桌|椅背|門|窗|燈具/],
+ ['遊戲介面',/ui[\/／_-]|ui kit|interface|互動頁|主視覺|向量圖|封面|控制項|圖示|字型/],
  ['戰鬥特效',/gun|weapon|explosion|combat|battle|砲|武器|戰場|爆炸|飛彈|護盾/],
  ['場景裝飾',/prop|decor|道具|裝飾|detail|sign|招牌|flag|宮燈/],
  ['聲音設計',/音效|配樂|環境聲|audio|sound|foley/]
@@ -113,21 +118,23 @@ function classifyTags(x){
  ['寫實風格',/aaa realism|寫實|photoreal|realistic/],
  ['霓虹風格',/neon|霓虹/],
  ['人物角色',/character|humanoid|角色|人物|avatar/],
- ['載具',/car-kit|車|載具|vehicle|aircraft|船/],
+ ['載具',/car-kit|\b(?:car|truck|bus|taxi|vehicle|aircraft|ferry|boat|wheelchair|scooter|motorcycle)s?\b|轎車|計程車|的士|巴士|電車|輪椅|代步車|載具|飛機|船/],
  ['無障礙輔具',/wheelchair|輪椅|代步車/],
- ['植物',/tree|vegetation|plant|樟樹|植被|草/],
- ['PBR',/\\bpbr\\b|pbr材質/i],
+ ['植物',/\btrees?\b|vegetation|\bplants?\b|樟樹|植被|草/],
+ ['PBR',/\bpbr\b|pbr材質/i],
  ['LED發光',/lamp8|led發光/],
+ ['路燈設施',/lamp8|street[-_ ]?lamp|street[-_ ]?light|路燈|街燈/],
+ ['道路設施',/city-kit-roads|車道|道路|路燈|traffic infrastructure/],
  ['碰撞模型',/collision|碰撞模型/],
- ['LOD',/\\blod[0-9]?\\b|細節層級/i],
+ ['LOD',/\blod[0-9]?\b|細節層級/i],
  ['粒子特效',/粒子|particle/],
- ['向量圖',/向量圖|\\.svg$/],
+ ['向量圖',/向量圖|\.svg$/],
  ['音樂',/配樂|music/],
  ['環境音',/環境聲|ambience|ambient/]
  ]);
  if(/^(glb|gltf|fbx|blend|obj|stl|png|jpg|webp|svg|ogg|mp3|wav|js|html)$/.test(fmt))feature.add(fmt.toUpperCase());
  else for(const f of ['GLB','GLTF','FBX','BLEND','OBJ'])if(fmt.split(/[^a-z0-9]+/).includes(f.toLowerCase()))feature.add(f);
- if(/cc0/i.test(license)&&!/(?:非\\s*cc0|not\\s*cc0|未證實|未確認|待確認|未取得)/i.test(license)&&!x.requiresReview)feature.add('CC0');
+ if(/cc0/i.test(license)&&!/(?:非\s*cc0|not\s*cc0|未證實|未確認|待確認|未取得)/i.test(license)&&!x.requiresReview)feature.add('CC0');
  else if(/cc.by/i.test(license)&&!x.requiresReview)feature.add('須署名');
  if(x.requiresReview||['restricted-reference','review-reference'].includes(x.status))feature.add(x.status==='restricted-reference'?'授權受限':'授權待確認');
  if(x.thumbnailPath&&!x.requiresReview)feature.add('有縮圖');
