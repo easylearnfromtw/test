@@ -42,6 +42,22 @@ jobs:
             }
             throw Error('Unsupported image header');
           }
+          function oggMetrics(b){
+            let p=0,serial=null,codec=null,sampleRate=0,channels=0,preSkip=0,granule=-1n,nominal=0;
+            while(p+27<=b.length){
+              if(b.toString('ascii',p,p+4)!=='OggS'||b[p+4]!==0)throw Error('Invalid Ogg page');
+              const n=b[p+26],head=p+27+n;if(head>b.length)throw Error('Truncated Ogg segment table');let size=0;for(let i=0;i<n;i++)size+=b[p+27+i];const end=head+size;if(end>b.length)throw Error('Truncated Ogg payload');
+              const s=b.readUInt32LE(p+14),g=b.readBigInt64LE(p+6);
+              if(serial===null){
+                if(size>=30&&b[head]===1&&b.toString('ascii',head+1,head+7)==='vorbis'){serial=s;codec='vorbis';channels=b[head+11];sampleRate=b.readUInt32LE(head+12);nominal=b.readInt32LE(head+20)}
+                else if(size>=19&&b.toString('ascii',head,head+8)==='OpusHead'){serial=s;codec='opus';channels=b[head+9];preSkip=b.readUInt16LE(head+10);sampleRate=48000}
+              }
+              if(serial===s&&g>=0n)granule=g;p=end;
+            }
+            if(!codec||!sampleRate||!channels||granule<0n)throw Error('No supported Vorbis/Opus audio stream');
+            const duration=Math.max(0,(Number(granule)-preSkip)/sampleRate);
+            return {source:'原始音訊檔解析',codec,duration:Math.round(duration*1000)/1000,sampleRate,channels,bitrate:duration>0?Math.round(b.length*8/duration):nominal>0?nominal:null,bitrateMethod:'container bytes / duration'};
+          }
           for(const x of cat.items){
             if(!x.localPath){result.items[x.id]={state:'source-unavailable'};continue}
             try{
@@ -54,7 +70,8 @@ jobs:
               }else if(f==='obj'){
                 const lines=b.toString('utf8').split(/\r?\n/);let vertices=0,normals=0,uv=0,faces=0,triangles=0;for(const line of lines){const q=line.trim().split(/\s+/);if(q[0]==='v')vertices++;else if(q[0]==='vn')normals++;else if(q[0]==='vt')uv++;else if(q[0]==='f'&&q.length>=4){faces++;triangles+=q.length-3}}if(!faces)throw Error('No OBJ faces');m={source:'原始 OBJ 結構解析',triangles,vertices,normals,uv,faces}
               }else if(['jpg','jpeg','png','webp'].includes(f)){const [width,height]=imageSize(b,f);if(!width||!height)throw Error('Invalid image dimensions');m={source:'原始圖片尺寸',width,height}}
-              else if(f==='ogg'||f==='mp3'||f==='wav'){
+              else if(f==='ogg')m=oggMetrics(b);
+              else if(f==='mp3'||f==='wav'){
                 const j=JSON.parse(execFileSync('ffprobe',['-v','error','-show_streams','-show_format','-of','json',p],{encoding:'utf8'}));const a=j.streams.find(s=>s.codec_type==='audio');if(!a)throw Error('No audio stream');m={source:'原始音訊檔解析',duration:Number(j.format.duration||a.duration)||null,sampleRate:Number(a.sample_rate)||null,bitrate:Number(a.bit_rate||j.format.bit_rate)||null,channels:a.channels,codec:a.codec_name};
               }else if(['js','html','py','json','md','txt','mtl'].includes(f)){
                 const s=b.toString('utf8');if(f==='json')JSON.parse(s);m={source:'原始文字檔靜態檢查',bytes:b.length,lines:s.split(/\r?\n/).length,scriptCount:(s.match(/<script\b/gi)||[]).length};
