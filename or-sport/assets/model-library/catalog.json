@@ -5,12 +5,13 @@
   "stats": {
     "local-copy": 781,
     "source-snapshot": 44,
-    "provider-reference": 43,
+    "provider-reference": 44,
     "restricted-reference": 39,
     "source-reference": 13,
     "existing-source": 228,
     "existing-local": 104,
-    "user-authorized": 377
+    "user-authorized": 377,
+    "review-reference": 6
   },
   "byProject": {
     "00GameDevs Web": {
@@ -306,6 +307,12 @@
       "material": 0,
       "source": 0,
       "other": 0
+    },
+    "Ride World": {
+      "mesh": 5,
+      "material": 0,
+      "source": 0,
+      "other": 2
     }
   },
   "items": [
@@ -22284,7 +22291,10 @@
       "publicRedistribution": null,
       "requiresReview": false,
       "usageWarning": "下載前確認版本與單項資產權利，保存來源。",
-      "notes": "High-resolution surfaces and environment assets."
+      "notes": "High-resolution surfaces and environment assets.",
+      "relatedGames": [
+        "https://games.rusirugames.com/rideworld/"
+      ]
     },
     {
       "id": "aaa:source:polyhaven",
@@ -22304,7 +22314,10 @@
       "publicRedistribution": null,
       "requiresReview": false,
       "usageWarning": "下載前確認版本與單項資產權利，保存來源。",
-      "notes": "Photogrammetry and high-resolution assets; API terms separate."
+      "notes": "Photogrammetry and high-resolution assets; API terms separate.",
+      "relatedGames": [
+        "https://games.rusirugames.com/rideworld/"
+      ]
     },
     {
       "id": "aaa:source:khronos",
@@ -41479,6 +41492,201 @@
       ],
       "sourceDescription": "Free 4K vintage Victorian wooden sofa - decorative gothic-style upholstered couch with carved frame, elegant seating prop for period interiors.",
       "thumbnailPath": "or-sport/assets/model-library/aaa/packages/polyhaven/Sofa_01/preview.webp"
+    },
+    {
+      "id": "rideworld:kiri-10",
+      "project": "Ride World",
+      "kind": "mesh",
+      "format": "external",
+      "name": "Kiri ’10",
+      "category": "轎車",
+      "sourcePath": "kiri-10-low-poly-model-7fd6e15785fa4aa9bfd6e31eb7c97ba6",
+      "sourceUrl": "https://sketchfab.com/3d-models/kiri-10-low-poly-model-7fd6e15785fa4aa9bfd6e31eb7c97ba6",
+      "relatedGame": "https://games.rusirugames.com/rideworld/",
+      "author": "Daniel Zhabotinsky",
+      "license": "CC BY 4.0（來源待複核）",
+      "termsUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "status": "review-reference",
+      "localPath": null,
+      "requiresReview": true,
+      "attributionRequired": true,
+      "commercialUse": null,
+      "publicRedistribution": null,
+      "usageWarning": "原始模型頁本次無法讀取；下載前核對單項授權及商標，保留作者、來源、授權與修改紀錄。不得視為已匯入或直接複製遊戲改版模型。",
+      "notes": "Prior Ride World source research; individual source not reverified on 2026-12-23. No binary, thumbnail or geometry QA.",
+      "sourceTags": [
+        "交通工具",
+        "城市街景",
+        "亞洲",
+        "轎車"
+      ]
+    },
+    {
+      "id": "rideworld:kiri-94",
+      "project": "Ride World",
+      "kind": "mesh",
+      "format": "external",
+      "name": "Kiri ’94",
+      "category": "復古轎車",
+      "sourcePath": "kiri-94-low-poly-model-b92072c8cd9d4ee6b3c0be45de48223c",
+      "sourceUrl": "https://sketchfab.com/3d-models/kiri-94-low-poly-model-b92072c8cd9d4ee6b3c0be45de48223c",
+      "relatedGame": "https://games.rusirugames.com/rideworld/",
+      "author": "Daniel Zhabotinsky",
+      "license": "CC BY 4.0（來源待複核）",
+      "termsUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "status": "review-reference",
+      "localPath": null,
+      "requiresReview": true,
+      "attributionRequired": true,
+      "commercialUse": null,
+      "publicRedistribution": null,
+      "usageWarning": "原始模型頁本次無法讀取；下載前核對單項授權及商標，保留作者、來源、授權與修改紀錄。不得視為已匯入或直接複製遊戲改版模型。",
+      "notes": "Prior Ride World source research; individual source not reverified on 2026-12-23. No binary, thumbnail or geometry QA.",
+      "sourceTags": [
+        "交通工具",
+        "城市街景",
+        "亞洲",
+        "復古轎車"
+      ]
+    },
+    {
+      "id": "rideworld:urban-10-cop",
+      "project": "Ride World",
+      "kind": "mesh",
+      "format": "external",
+      "name": "Urban ’10 Cop Enforcer",
+      "category": "警車",
+      "sourcePath": "urban-10-cop-enforcer-low-poly-model-745830362bb342128ef6509345606ffe",
+      "sourceUrl": "https://sketchfab.com/3d-models/urban-10-cop-enforcer-low-poly-model-745830362bb342128ef6509345606ffe",
+      "relatedGame": "https://games.rusirugames.com/rideworld/",
+      "author": "Daniel Zhabotinsky",
+      "license": "CC BY 4.0（來源待複核）",
+      "termsUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "status": "review-reference",
+      "localPath": null,
+      "requiresReview": true,
+      "attributionRequired": true,
+      "commercialUse": null,
+      "publicRedistribution": null,
+      "usageWarning": "原始模型頁本次無法讀取；下載前核對單項授權及商標，保留作者、來源、授權與修改紀錄。不得視為已匯入或直接複製遊戲改版模型。",
+      "notes": "Prior Ride World source research; individual source not reverified on 2026-12-23. No binary, thumbnail or geometry QA.",
+      "sourceTags": [
+        "交通工具",
+        "城市街景",
+        "亞洲",
+        "警車"
+      ]
+    },
+    {
+      "id": "rideworld:lct-3000-95",
+      "project": "Ride World",
+      "kind": "mesh",
+      "format": "external",
+      "name": "LCT 3000 ’95",
+      "category": "貨車",
+      "sourcePath": "lct-3000-95-low-poly-model-663a0953c038434a918cb85725c88ffa",
+      "sourceUrl": "https://sketchfab.com/3d-models/lct-3000-95-low-poly-model-663a0953c038434a918cb85725c88ffa",
+      "relatedGame": "https://games.rusirugames.com/rideworld/",
+      "author": "Daniel Zhabotinsky",
+      "license": "CC BY 4.0（來源待複核）",
+      "termsUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "status": "review-reference",
+      "localPath": null,
+      "requiresReview": true,
+      "attributionRequired": true,
+      "commercialUse": null,
+      "publicRedistribution": null,
+      "usageWarning": "原始模型頁本次無法讀取；下載前核對單項授權及商標，保留作者、來源、授權與修改紀錄。不得視為已匯入或直接複製遊戲改版模型。",
+      "notes": "Prior Ride World source research; individual source not reverified on 2026-12-23. No binary, thumbnail or geometry QA.",
+      "sourceTags": [
+        "交通工具",
+        "城市街景",
+        "亞洲",
+        "貨車"
+      ]
+    },
+    {
+      "id": "rideworld:yamaha-vino-50",
+      "project": "Ride World",
+      "kind": "mesh",
+      "format": "external",
+      "name": "2004 Yamaha Vino 50",
+      "category": "機車",
+      "sourcePath": "2004-yamaha-vino-50-xc50rsa26j5st-46780b20bca2462e95d314227623ae66",
+      "sourceUrl": "https://sketchfab.com/3d-models/2004-yamaha-vino-50-xc50rsa26j5st-46780b20bca2462e95d314227623ae66",
+      "relatedGame": "https://games.rusirugames.com/rideworld/",
+      "author": "jmadden64",
+      "license": "CC BY 4.0（來源待複核）",
+      "termsUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "status": "review-reference",
+      "localPath": null,
+      "requiresReview": true,
+      "attributionRequired": true,
+      "commercialUse": null,
+      "publicRedistribution": null,
+      "usageWarning": "原始模型頁本次無法讀取；下載前核對單項授權及商標，保留作者、來源、授權與修改紀錄。不得視為已匯入或直接複製遊戲改版模型。",
+      "notes": "Prior Ride World source research; individual source not reverified on 2026-12-23. No binary, thumbnail or geometry QA.",
+      "sourceTags": [
+        "交通工具",
+        "城市街景",
+        "亞洲",
+        "機車"
+      ]
+    },
+    {
+      "id": "rideworld:rocketbox-avatars",
+      "project": "Ride World",
+      "kind": "asset-provider",
+      "format": "external",
+      "name": "Microsoft Rocketbox — 115 骨架人物",
+      "category": "人物／NPC",
+      "sourcePath": "Assets",
+      "sourceUrl": "https://github.com/microsoft/Microsoft-Rocketbox",
+      "relatedGame": "https://games.rusirugames.com/rideworld/",
+      "author": "Microsoft",
+      "license": "MIT",
+      "termsUrl": "https://github.com/microsoft/Microsoft-Rocketbox/blob/master/LICENSE.md",
+      "status": "provider-reference",
+      "localPath": null,
+      "requiresReview": false,
+      "attributionRequired": false,
+      "commercialUse": true,
+      "publicRedistribution": true,
+      "usageWarning": "散布時保留 MIT 著作權與授權聲明；未下載，需轉檔並檢查模型。",
+      "notes": "Official repository confirms 115 rigged avatars. Collection reference only; no local files or render QA.",
+      "sourceTags": [
+        "人物",
+        "骨架",
+        "NPC",
+        "多級LOD"
+      ]
+    },
+    {
+      "id": "rideworld:rocketbox-animations",
+      "project": "Ride World",
+      "kind": "animation",
+      "format": "external",
+      "name": "Microsoft Rocketbox — 動作庫",
+      "category": "人物動畫",
+      "sourcePath": "Assets/Animations",
+      "sourceUrl": "https://github.com/microsoft/Microsoft-Rocketbox",
+      "relatedGame": "https://games.rusirugames.com/rideworld/",
+      "author": "Microsoft",
+      "license": "MIT（個別動畫範圍待複核）",
+      "termsUrl": "https://github.com/microsoft/Microsoft-Rocketbox/blob/master/LICENSE.md",
+      "status": "review-reference",
+      "localPath": null,
+      "requiresReview": true,
+      "attributionRequired": false,
+      "commercialUse": null,
+      "publicRedistribution": null,
+      "usageWarning": "動畫檔的授權範圍存在公開詢問，單項查核後再散布。",
+      "notes": "Collection reference only. See https://github.com/microsoft/Microsoft-Rocketbox/issues/24 ; no downloaded files.",
+      "sourceTags": [
+        "人物",
+        "動畫",
+        "NPC"
+      ]
     }
   ],
   "humanoid": {
