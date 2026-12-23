@@ -78,9 +78,10 @@ const groups={all:['全部',()=>true],mesh:['建模',x=>['mesh','rig','animation
 const tabs=[['all','素材庫','all'],['project','專案','project'],['fav','收藏','fav'],['review','授權','code']];let tab='all',group='all',data=[],limit=60,dense=false;let favorites=new Set();try{const saved=JSON.parse(localStorage.getItem('or-frame-favorites-v1')||'[]');if(Array.isArray(saved))favorites=new Set(saved.filter(x=>typeof x==='string'))}catch{}
 const userAuthorized=x=>x.status==='user-authorized'||x.usageAuthorization==='user-confirmed';
 const restricted=x=>!userAuthorized(x)&&(!!x.requiresReview||['restricted-reference','review-reference'].includes(x.status));
-const redistributionLabel=x=>x.publicRedistribution===true?'允許依條款公開散布':x.publicRedistribution===false?'不可公開散布原始檔':'公開散布權未確認';
-const licenseDisplay=x=>userAuthorized(x)?'已取得使用授權（使用者確認）':x.license||'未確認';
-const statusDisplay=x=>characterURLs.get(x.id)?'本機原創模型 · 已連結':userAuthorized(x)?'已授權 · '+(privateReady(x)||x.localPath?'原檔已連結':'原檔待連結'):privateReady(x)?'使用者已授權 · 本機預覽':labels[x.status]||x.status;
+const redistributionLabel=x=>x.ownership==='orchid-original'?'OR 系列內部自由共用':x.publicRedistribution===true?'允許依條款公開散布':x.publicRedistribution===false?'不可公開散布原始檔':'公開散布權未確認';
+const orchidOriginal=x=>x.ownership==='orchid-original';
+const licenseDisplay=x=>orchidOriginal(x)?'ORCHID 原創 · 內部自由使用':userAuthorized(x)?'已取得使用授權（使用者確認）':x.license||'未確認';
+const statusDisplay=x=>orchidOriginal(x)?'ORCHID 原創 · '+(privateReady(x)||x.localPath?'原檔已連結':'原檔待連結'):characterURLs.get(x.id)?'本機原創模型 · 已連結':userAuthorized(x)?'已授權 · '+(privateReady(x)||x.localPath?'原檔已連結':'原檔待連結'):privateReady(x)?'使用者已授權 · 本機預覽':labels[x.status]||x.status;
 const assetKind=x=>['mesh','rig','animation','procedural-object'].includes(x.kind)?'mesh':['texture','image','material'].includes(x.kind)?'image':x.kind==='audio'?'audio':['effect','shader'].includes(x.kind)?'fx':'code';
 function local(p){if(typeof p!=='string'||!p||p.split('/').some(s=>!s||s==='.'||s==='..'))return null;return new URL('../../../'+p.split('/').map(encodeURIComponent).join('/'),location.href).href}
 function url(u){try{const a=new URL(u,location.href);return ['http:','https:'].includes(a.protocol)?a.href:null}catch{return null}}
