@@ -6,7 +6,7 @@
     "local-copy": 761,
     "source-snapshot": 44,
     "provider-reference": 43,
-    "restricted-reference": 39,
+    "restricted-reference": 40,
     "source-reference": 13,
     "existing-source": 228,
     "existing-local": 104
@@ -190,6 +190,12 @@
       "mesh": 0,
       "material": 0,
       "source": 1,
+      "other": 0
+    },
+    "VERGEN Taiwan Vegetation (授權受限)": {
+      "mesh": 1,
+      "material": 0,
+      "source": 0,
       "other": 0
     }
   },
@@ -31483,6 +31489,31 @@
       "notes": "Large mixed WebGL bundle; indexed only.",
       "requiresReview": true,
       "usageWarning": "授權或依賴尚待確認，使用前先審查。"
+    },
+    {
+      "id": "vergen:camphor-01",
+      "project": "VERGEN Taiwan Vegetation (授權受限)",
+      "name": "VERGEN Camphor 01 樟樹｜台灣植被",
+      "kind": "mesh",
+      "format": "blend / fbx / glb",
+      "category": "vegetation / tree / Taiwan",
+      "author": "VERGEN Taiwan Vegetation",
+      "sourceRepo": null,
+      "sourceRef": null,
+      "sourcePath": "VERGEN_Camphor_01",
+      "sourceUrl": "https://event1329211.gumroad.com/l/vergen-taiwan-vegetation",
+      "sha": null,
+      "bytes": 242855187,
+      "status": "restricted-reference",
+      "license": "VERGEN Single-user commercial license — not CC0",
+      "localPath": null,
+      "notes": "使用者已提供免費示範包；公開庫僅索引。尺寸 5.559 × 5.807 × 6.758 m。Blender 4.5 LTS 內嵌貼圖；FBX LOD0–3；GLB LOD2–3 遠景；20 張貼圖。未測試渲染或遊戲引擎相容性。",
+      "usageWarning": "非 CC0；單人商用與修改。禁止分享、轉售或再散布模型、貼圖及修改版（含素材庫）。僅可交付無法抽取或重用原始素材的成品。協作者需各自取得授權。公開網頁遊戲若可下載 GLB，不得直接部署。",
+      "requiresReview": true,
+      "publicRedistribution": false,
+      "availability": "user-supplied-local-only",
+      "licenseEvidence": "使用者上傳試用包內 License.txt、Readme.txt；原檔未上傳 GitHub。",
+      "termsUrl": "https://event1329211.gumroad.com/l/vergen-taiwan-vegetation"
     }
   ],
   "humanoid": {

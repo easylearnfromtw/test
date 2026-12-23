@@ -17,3 +17,7 @@
 ## AAA 素材管線
 
 [AAA 來源與製作規格](aaa/README.md) · [來源索引](aaa/sources.json) · [CC BY 署名](aaa/CREDITS.md)。來源索引不代表已下載；商用與再散布逐素材核對。
+
+## VERGEN 台灣植被（非 CC0）
+
+[樟樹 01 授權與本機使用說明](restricted-references/vergen-camphor-01.md)：單人商用，禁止再散布原始模型及修改版；僅索引，禁止共用載入器直接載入。
