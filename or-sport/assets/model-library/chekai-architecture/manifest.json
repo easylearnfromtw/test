@@ -1,0 +1,485 @@
+{
+  "version": 1,
+  "project": "chekai-portfolio / 台灣房屋",
+  "sourcePath": "chekai-portfolio/index.html",
+  "sourceBlobSha": "97e83db5ec0b0e6a79d8504b4130268eb4af0035",
+  "engine": "Three.js 0.160.1",
+  "license": "Owner-authorized catalog inclusion; no open redistribution license asserted",
+  "sourcePage": "https://easylearnfromtw.github.io/test/chekai-portfolio/",
+  "note": "Original procedural presets copied from FRONTAGE. They are not standalone GLB files; require original GeoBuf, materials, atlas, constants, and generator functions. Source includes original branded shop keys; review before reuse.",
+  "generators": [
+    {
+      "name": "GeoBuf",
+      "line": 1361
+    },
+    {
+      "name": "SKINS",
+      "line": 2024
+    },
+    {
+      "name": "wallWithHoles",
+      "line": 2047
+    },
+    {
+      "name": "shopFront",
+      "line": 2202
+    },
+    {
+      "name": "rooftop",
+      "line": 2242
+    },
+    {
+      "name": "facadeModule",
+      "line": 2301
+    },
+    {
+      "name": "buildBuilding",
+      "line": 2384
+    },
+    {
+      "name": "buildingExtras",
+      "line": 2543
+    },
+    {
+      "name": "buildCity",
+      "line": 3347
+    }
+  ],
+  "presets": [
+    {
+      "seed": 101,
+      "name": "台灣粉紅洗石子・5層騎樓公寓 #101",
+      "floors": 5,
+      "skin": "kPink",
+      "profile": "old",
+      "kind": "building",
+      "width": 18,
+      "sourceLines": [
+        3291,
+        3293
+      ],
+      "sourceUrl": "https://github.com/easylearnfromtw/test/blob/main/chekai-portfolio/index.html#L3291-L3293",
+      "sourceConfig": " {id:'about',x0:-154,x1:-136,floors:5,skin:'kPink',profile:'old',seed:101,bays:4,grime:.95,shops:['seven','food0','cosmed','half'],\n  rooms:[{f:1,b:1,kind:'dining',enc:true},{f:3,b:2,kind:'altar'}],roof:{shed:'green',setback:4.8,tank:'steel',loft:true},board:{type:'roof',w:15.6,h:7.2,layout:'long'},\n  items:[{shape:'square',k:0,x0:-152.6,x1:-149.0,y0:10.6,y1:14.2},{shape:'proj',k:2,x:-136.45,y0:4.6,y1:12.2},{side:-1,shape:'tall',k:1,z0:FZ-1.6,z1:FZ-8.1,y0:4.6,y1:11.0},{side:-1,shape:'tall',k:3,z0:FZ-8.6,z1:FZ-15.1,y0:4.6,y1:11.0}],vines:[{side:-1,y0:SW,y1:4.4,w:14,zs:1.2},{hang:1,x0:-147,x1:-143,h:2.6}],rent:[[-141.2,10.9,0]]},"
+    },
+    {
+      "seed": 202,
+      "name": "台灣黃色・4層透天店屋 #202",
+      "floors": 4,
+      "skin": "kYellow",
+      "profile": "town",
+      "kind": "altar",
+      "width": 5,
+      "sourceLines": [
+        3294,
+        3294
+      ],
+      "sourceUrl": "https://github.com/easylearnfromtw/test/blob/main/chekai-portfolio/index.html#L3294-L3294",
+      "sourceConfig": " {x0:-136,x1:-131,floors:4,skin:'kYellow',profile:'town',seed:202,shops:['shopee'],rooms:[{f:3,b:0,kind:'altar'}],roof:{shed:'red',flowers:true},vines:[{hang:1,x0:-135.6,x1:-131.4,h:3}]},"
+    },
+    {
+      "seed": 203,
+      "name": "台灣灰磚・3層透天店屋 #203",
+      "floors": 3,
+      "skin": "greyBrick",
+      "profile": "town",
+      "kind": "building",
+      "width": 4.5,
+      "sourceLines": [
+        3295,
+        3295
+      ],
+      "sourceUrl": "https://github.com/easylearnfromtw/test/blob/main/chekai-portfolio/index.html#L3295-L3295",
+      "sourceConfig": " {x0:-131,x1:-126.5,floors:3,skin:'greyBrick',profile:'town',seed:203,shops:['buddhist'],roof:{shed:'rust',roofCol:'red'}},"
+    },
+    {
+      "seed": 303,
+      "name": "台灣灰磚・7層騎樓公寓 #303",
+      "floors": 7,
+      "skin": "greyBrick",
+      "profile": "mid",
+      "kind": "building",
+      "width": 18.5,
+      "sourceLines": [
+        3297,
+        3299
+      ],
+      "sourceUrl": "https://github.com/easylearnfromtw/test/blob/main/chekai-portfolio/index.html#L3297-L3299",
+      "sourceConfig": " {id:'web',x0:-123.5,x1:-105,floors:7,skin:'greyBrick',profile:'mid',seed:303,bays:5,grime:.75,shops:['px','px','phone','beef','shutter'],signs:[undefined,undefined,24,32,null],\n  rooms:[{f:1,b:3,kind:'kitchen',enc:true}],roof:{shed:'blue',tank:'blue'},board:{type:'wrap',side:-1,lf:13,ls:5.5,y0:10.4,y1:19.6},\n  items:[0,1,2,3].map(k=>({shape:'wide',k,x0:-109.35,x1:-105.35,y0:4.9+k*2.2,y1:4.9+k*2.2+1.75,d:.36}))},"
+    },
+    {
+      "seed": 204,
+      "name": "台灣米白・5層騎樓公寓 #204",
+      "floors": 5,
+      "skin": "kCream",
+      "profile": "old",
+      "kind": "building",
+      "width": 10,
+      "sourceLines": [
+        3300,
+        3300
+      ],
+      "sourceUrl": "https://github.com/easylearnfromtw/test/blob/main/chekai-portfolio/index.html#L3300-L3300",
+      "sourceConfig": " {x0:-105,x1:-95,floors:5,skin:'kCream',profile:'old',seed:204,grime:1,bays:2,shops:['family','food2'],roof:{shed:'blue'},scaffold:{toF:5}},"
+    },
+    {
+      "seed": 206,
+      "name": "台灣紅磚・3層透天店屋 #206",
+      "floors": 3,
+      "skin": "redBrick",
+      "profile": "town",
+      "kind": "building",
+      "width": 4.5,
+      "sourceLines": [
+        3301,
+        3301
+      ],
+      "sourceUrl": "https://github.com/easylearnfromtw/test/blob/main/chekai-portfolio/index.html#L3301-L3301",
+      "sourceConfig": " {x0:-95,x1:-90.5,floors:3,skin:'redBrick',profile:'town',seed:206,grime:1,shops:['lottery'],roof:{shed:'rust'},vines:[{x0:-94.8,x1:-91,y0:GF,y1:8.6}]},"
+    },
+    {
+      "seed": 404,
+      "name": "台灣藍色馬賽克・10層騎樓公寓 #404",
+      "floors": 10,
+      "skin": "blueMosaic",
+      "profile": "mid",
+      "kind": "worldgym",
+      "width": 13.5,
+      "sourceLines": [
+        3302,
+        3304
+      ],
+      "sourceUrl": "https://github.com/easylearnfromtw/test/blob/main/chekai-portfolio/index.html#L3302-L3304",
+      "sourceConfig": " {id:'experience',x0:-90.5,x1:-77,floors:10,skin:'blueMosaic',profile:'mid',seed:404,bays:3,shops:['worldgym','glassdoor','hair'],gym:{f:1,kind:'worldgym'},\n  rooms:[{f:8,b:2,kind:'dining'}],roof:{shed:'teal',loft:true},board:{type:'flat',layout:'vertical',x0:-87.1,x1:-80.9,y0:8.2,y1:23.4},\n  items:[{shape:'proj',k:0,x:-77.3,y0:8.4,y1:15.8},{shape:'proj',k:1,x:-77.3,y0:16.4,y1:23.8},{shape:'proj',k:2,x:-90.2,y0:9.5,y1:16.9}]},"
+    },
+    {
+      "seed": 207,
+      "name": "台灣薄荷綠・4層透天店屋 #207",
+      "floors": 4,
+      "skin": "kMint",
+      "profile": "town",
+      "kind": "altar",
+      "width": 5.5,
+      "sourceLines": [
+        3305,
+        3305
+      ],
+      "sourceUrl": "https://github.com/easylearnfromtw/test/blob/main/chekai-portfolio/index.html#L3305-L3305",
+      "sourceConfig": " {x0:-77,x1:-71.5,floors:4,skin:'kMint',profile:'town',seed:207,shops:['gold'],rooms:[{f:3,b:0,kind:'altar',enc:true}],roof:{shed:'red'},rent:[[-74.2,7.6,1]]},"
+    },
+    {
+      "seed": 208,
+      "name": "台灣黃色塗裝・3層透天店屋 #208",
+      "floors": 3,
+      "skin": "paintYellow",
+      "profile": "town",
+      "kind": "building",
+      "width": 4.5,
+      "sourceLines": [
+        3306,
+        3306
+      ],
+      "sourceUrl": "https://github.com/easylearnfromtw/test/blob/main/chekai-portfolio/index.html#L3306-L3306",
+      "sourceConfig": " {x0:-71.5,x1:-67,floors:3,skin:'paintYellow',profile:'town',seed:208,shops:['food4'],roof:{shed:'green',flowers:true}},"
+    },
+    {
+      "seed": 12,
+      "name": "街區無窗八層廣告牆建築",
+      "floors": null,
+      "skin": null,
+      "profile": null,
+      "kind": "sep",
+      "width": 24,
+      "sourceLines": [
+        3307,
+        3307
+      ],
+      "sourceUrl": "https://github.com/easylearnfromtw/test/blob/main/chekai-portfolio/index.html#L3307-L3307",
+      "sourceConfig": " {kind:'sep',x0:-67,x1:-43,seed:12},"
+    },
+    {
+      "seed": 209,
+      "name": "台灣米色磁磚・4層透天店屋 #209",
+      "floors": 4,
+      "skin": "creamTile",
+      "profile": "town",
+      "kind": "building",
+      "width": 5,
+      "sourceLines": [
+        3308,
+        3308
+      ],
+      "sourceUrl": "https://github.com/easylearnfromtw/test/blob/main/chekai-portfolio/index.html#L3308-L3308",
+      "sourceConfig": " {x0:-43,x1:-38,floors:4,skin:'creamTile',profile:'town',seed:209,shops:['food5'],roof:{shed:'red'},rent:[[-40.5,10.7,3]]},"
+    },
+    {
+      "seed": 505,
+      "name": "台灣棕磚・9層騎樓公寓 #505",
+      "floors": 9,
+      "skin": "brownBrick",
+      "profile": "mid",
+      "kind": "building",
+      "width": 20,
+      "sourceLines": [
+        3309,
+        3312
+      ],
+      "sourceUrl": "https://github.com/easylearnfromtw/test/blob/main/chekai-portfolio/index.html#L3309-L3312",
+      "sourceConfig": " {id:'academic',x0:-38,x1:-18,floors:9,skin:'brownBrick',profile:'mid',seed:505,bays:5,shops:['watsons','books','glassdoor','drinks','shutter'],signs:[undefined,23,null,31,null],\n  rooms:[{f:2,b:4,kind:'dining',enc:true}],roof:{shed:'white'},banners:[[-35.2,GF+.5,0],[-31.2,GF+.5,3],[-24.8,GF+.5,7],[-20.8,GF+.5,4]],\n  forceMod:(f,i,m)=>f<=2&&(m==='enc'||m==='bal'||m==='blank')?'cage':m,board:{type:'flat',layout:'square',x0:-34.2,x1:-21.8,y0:12.6,y1:23.2},\n  items:[{shape:'wide',k:0,x0:-34.2,x1:-28.4,y0:24.0,y1:26.5},{shape:'wide',k:1,x0:-27.6,x1:-21.8,y0:24.0,y1:26.5},{shape:'proj',k:2,x:-18.3,y0:5,y1:12.4},{shape:'proj',k:3,x:-37.7,y0:5,y1:12.4}]},"
+    },
+    {
+      "seed": 210,
+      "name": "台灣灰色馬賽克・4層透天店屋 #210",
+      "floors": 4,
+      "skin": "greyMosaic",
+      "profile": "town",
+      "kind": "building",
+      "width": 4.5,
+      "sourceLines": [
+        3314,
+        3314
+      ],
+      "sourceUrl": "https://github.com/easylearnfromtw/test/blob/main/chekai-portfolio/index.html#L3314-L3314",
+      "sourceConfig": " {x0:-15,x1:-10.5,floors:4,skin:'greyMosaic',profile:'town',seed:210,shops:['lottery'],roof:{shed:'green'},vsigns:[[1,GF+.4,2,8]]},"
+    },
+    {
+      "seed": 211,
+      "name": "台灣灰泥・3層透天店屋 #211",
+      "floors": 3,
+      "skin": "plaster",
+      "profile": "town",
+      "kind": "kitchen",
+      "width": 4.5,
+      "sourceLines": [
+        3315,
+        3315
+      ],
+      "sourceUrl": "https://github.com/easylearnfromtw/test/blob/main/chekai-portfolio/index.html#L3315-L3315",
+      "sourceConfig": " {x0:-10.5,x1:-6,floors:3,skin:'plaster',profile:'town',seed:211,shops:['sangu'],rooms:[{f:2,b:0,kind:'kitchen'}],roof:{shed:'red'},vines:[{x0:-10.3,x1:-7.2,y0:GF,y1:9.8}]},"
+    },
+    {
+      "seed": 606,
+      "name": "台灣白色馬賽克・4層騎樓公寓 #606",
+      "floors": 4,
+      "skin": "whiteMosaic",
+      "profile": "old",
+      "kind": "building",
+      "width": 16,
+      "sourceLines": [
+        3316,
+        3318
+      ],
+      "sourceUrl": "https://github.com/easylearnfromtw/test/blob/main/chekai-portfolio/index.html#L3316-L3318",
+      "sourceConfig": " {id:'writing',x0:-6,x1:10,floors:4,skin:'whiteMosaic',profile:'old',seed:606,bays:4,grime:1.05,shops:['breakfast','food6','shutter','herbal'],signs:[3,undefined,null,10],\n  rooms:[{f:1,b:1,kind:'kitchen',enc:true},{f:1,b:3,kind:'dining'}],roof:{shed:'green',tank:'steel'},board:{type:'flat',layout:'long',x0:-5.3,x1:9.3,y0:7.75,y1:13.05},\n  items:[{shape:'ticker',k:0,x0:-5.3,x1:9.3,y0:7.12,y1:7.6,d:.4},{shape:'proj',k:1,x:9.7,y0:4.4,y1:11.6}]},"
+    },
+    {
+      "seed": 212,
+      "name": "台灣橘色・5層騎樓公寓 #212",
+      "floors": 5,
+      "skin": "kOrange",
+      "profile": "old",
+      "kind": "altar",
+      "width": 5.5,
+      "sourceLines": [
+        3319,
+        3319
+      ],
+      "sourceUrl": "https://github.com/easylearnfromtw/test/blob/main/chekai-portfolio/index.html#L3319-L3319",
+      "sourceConfig": " {x0:10,x1:15.5,floors:5,skin:'kOrange',profile:'old',seed:212,shops:['hardware'],rooms:[{f:4,b:0,kind:'altar'}],roof:{shed:'red'}},"
+    },
+    {
+      "seed": 213,
+      "name": "台灣紅磚・3層透天店屋 #213",
+      "floors": 3,
+      "skin": "redBrick",
+      "profile": "town",
+      "kind": "building",
+      "width": 4.5,
+      "sourceLines": [
+        3320,
+        3320
+      ],
+      "sourceUrl": "https://github.com/easylearnfromtw/test/blob/main/chekai-portfolio/index.html#L3320-L3320",
+      "sourceConfig": " {x0:15.5,x1:20,floors:3,skin:'redBrick',profile:'town',seed:213,grime:1,shops:['shutter'],roof:{shed:'rust'},vines:[{x0:15.7,x1:19.8,y0:GF,y1:9.4}]},"
+    },
+    {
+      "seed": 214,
+      "name": "台灣綠色塗裝・4層透天店屋 #214",
+      "floors": 4,
+      "skin": "paintGreen",
+      "profile": "town",
+      "kind": "building",
+      "width": 4.5,
+      "sourceLines": [
+        3321,
+        3321
+      ],
+      "sourceUrl": "https://github.com/easylearnfromtw/test/blob/main/chekai-portfolio/index.html#L3321-L3321",
+      "sourceConfig": " {x0:20,x1:24.5,floors:4,skin:'paintGreen',profile:'town',seed:214,shops:['laundry'],roof:{shed:'green'},vsigns:[[-1,GF+.4,2,16]]},"
+    },
+    {
+      "seed": 707,
+      "name": "台灣褐磚・6層騎樓公寓 #707",
+      "floors": 6,
+      "skin": "tanBrick",
+      "profile": "old",
+      "kind": "genghis",
+      "width": 15,
+      "sourceLines": [
+        3322,
+        3324
+      ],
+      "sourceUrl": "https://github.com/easylearnfromtw/test/blob/main/chekai-portfolio/index.html#L3322-L3324",
+      "sourceConfig": " {id:'running',x0:24.5,x1:39.5,floors:6,skin:'tanBrick',profile:'old',seed:707,bays:4,shops:['scooter','scooter','drinks','food8'],signs:[9,null,31,undefined],gym:{f:1,kind:'genghis'},\n  roof:{shed:'red'},board:{type:'wrap',side:1,lf:12,ls:5,y0:9.4,y1:17.6},\n  items:[{side:1,shape:'tall',k:0,z0:FZ-6.9,z1:FZ-13.4,y0:4.6,y1:11.0},{side:1,shape:'tall',k:1,z0:FZ-6.9,z1:FZ-13.4,y0:11.6,y1:18.0}],vines:[{side:1,y0:SW,y1:7,w:5}]},"
+    },
+    {
+      "seed": 808,
+      "name": "台灣米色磁磚・6層騎樓公寓 #808",
+      "floors": 6,
+      "skin": "creamTile",
+      "profile": "old",
+      "kind": "building",
+      "width": 18,
+      "sourceLines": [
+        3327,
+        3330
+      ],
+      "sourceUrl": "https://github.com/easylearnfromtw/test/blob/main/chekai-portfolio/index.html#L3327-L3330",
+      "sourceConfig": " {id:'roles',x0:79,x1:97,floors:6,skin:'creamTile',profile:'old',seed:808,bays:5,shops:['realestate','food9','herbal','glassdoor','shutter'],signs:[29,undefined,10,null,null],\n  rooms:[{f:2,b:0,kind:'altar',enc:true},{f:4,b:4,kind:'kitchen'}],roof:{shed:'green',setback:4.8},board:{type:'roof',w:12.4,h:9.8,layout:'square'},\n  items:[{side:-1,shape:'tall',k:3,z0:FZ-1.4,z1:FZ-7.9,y0:4.6,y1:11.0},{side:-1,shape:'tall',k:4,z0:FZ-1.4,z1:FZ-7.9,y0:11.6,y1:18.0},{shape:'proj',k:0,x:96.7,y0:4.4,y1:11.4},{shape:'proj',k:1,x:96.7,y0:12.0,y1:19.0},{shape:'square',k:2,x0:80.2,x1:83.4,y0:13.4,y1:16.6}],\n  vines:[{side:-1,y0:SW,y1:5,w:9}]},"
+    },
+    {
+      "seed": 216,
+      "name": "台灣天藍・4層透天店屋 #216",
+      "floors": 4,
+      "skin": "kSky",
+      "profile": "town",
+      "kind": "dining",
+      "width": 5,
+      "sourceLines": [
+        3331,
+        3331
+      ],
+      "sourceUrl": "https://github.com/easylearnfromtw/test/blob/main/chekai-portfolio/index.html#L3331-L3331",
+      "sourceConfig": " {x0:97,x1:102,floors:4,skin:'kSky',profile:'town',seed:216,shops:['drinks'],rooms:[{f:1,b:0,kind:'dining'}],roof:{shed:'red'},rent:[[99.5,10.8,2]]},"
+    },
+    {
+      "seed": 217,
+      "name": "台灣黃色塗裝・3層透天店屋 #217",
+      "floors": 3,
+      "skin": "paintYellow",
+      "profile": "town",
+      "kind": "building",
+      "width": 4.5,
+      "sourceLines": [
+        3332,
+        3332
+      ],
+      "sourceUrl": "https://github.com/easylearnfromtw/test/blob/main/chekai-portfolio/index.html#L3332-L3332",
+      "sourceConfig": " {x0:102,x1:106.5,floors:3,skin:'paintYellow',profile:'town',seed:217,shops:['food10'],roof:{shed:'red',flowers:true}},"
+    },
+    {
+      "seed": 218,
+      "name": "台灣米色馬賽克・5層騎樓公寓 #218",
+      "floors": 5,
+      "skin": "beigeMosaic",
+      "profile": "old",
+      "kind": "building",
+      "width": 4.5,
+      "sourceLines": [
+        3333,
+        3333
+      ],
+      "sourceUrl": "https://github.com/easylearnfromtw/test/blob/main/chekai-portfolio/index.html#L3333-L3333",
+      "sourceConfig": " {x0:106.5,x1:111,floors:5,skin:'beigeMosaic',profile:'old',seed:218,shops:['shutter'],roof:{shed:'green'},vsigns:[[1,GF+.4,3,13]]},"
+    },
+    {
+      "seed": 909,
+      "name": "台灣藍色磁磚・8層騎樓公寓 #909",
+      "floors": 8,
+      "skin": "blueTile",
+      "profile": "mid",
+      "kind": "building",
+      "width": 14,
+      "sourceLines": [
+        3334,
+        3336
+      ],
+      "sourceUrl": "https://github.com/easylearnfromtw/test/blob/main/chekai-portfolio/index.html#L3334-L3336",
+      "sourceConfig": " {id:'public',x0:111,x1:125,floors:8,skin:'blueTile',profile:'mid',seed:909,bays:4,shops:['clinic','pharmacy','shutter','noodle'],signs:[14,13,null,33],\n  rooms:[{f:1,b:0,kind:'dining',enc:true},{f:6,b:3,kind:'living'}],roof:{shed:'teal'},board:{type:'flat',layout:'vertical',x0:115,x1:121,y0:7.8,y1:21.8},\n  items:[{shape:'wide',k:0,x0:111.3,x1:115.6,y0:22.25,y1:24.1},{shape:'wide',k:1,x0:115.9,x1:120.2,y0:22.25,y1:24.1},{shape:'wide',k:2,x0:120.5,x1:124.8,y0:22.25,y1:24.1}]},"
+    },
+    {
+      "seed": 219,
+      "name": "台灣綠色馬賽克・4層透天店屋 #219",
+      "floors": 4,
+      "skin": "greenMosaic",
+      "profile": "town",
+      "kind": "altar",
+      "width": 5.5,
+      "sourceLines": [
+        3337,
+        3337
+      ],
+      "sourceUrl": "https://github.com/easylearnfromtw/test/blob/main/chekai-portfolio/index.html#L3337-L3337",
+      "sourceConfig": " {x0:125,x1:130.5,floors:4,skin:'greenMosaic',profile:'town',seed:219,shops:['food11'],rooms:[{f:3,b:0,kind:'altar'}],roof:{shed:'red'}},"
+    },
+    {
+      "seed": 220,
+      "name": "台灣紅磚・3層透天店屋 #220",
+      "floors": 3,
+      "skin": "redBrick",
+      "profile": "town",
+      "kind": "building",
+      "width": 5.5,
+      "sourceLines": [
+        3338,
+        3338
+      ],
+      "sourceUrl": "https://github.com/easylearnfromtw/test/blob/main/chekai-portfolio/index.html#L3338-L3338",
+      "sourceConfig": " {x0:130.5,x1:136,floors:3,skin:'redBrick',profile:'town',seed:220,grime:1,shops:['soy'],roof:{shed:'rust'}},"
+    },
+    {
+      "seed": 1010,
+      "name": "台灣淡紫・6層騎樓公寓 #1010",
+      "floors": 6,
+      "skin": "kLilac",
+      "profile": "old",
+      "kind": "building",
+      "width": 17,
+      "sourceLines": [
+        3340,
+        3342
+      ],
+      "sourceUrl": "https://github.com/easylearnfromtw/test/blob/main/chekai-portfolio/index.html#L3340-L3342",
+      "sourceConfig": " {id:'art',x0:139.5,x1:156.5,floors:6,skin:'kLilac',profile:'old',seed:1010,bays:4,grime:.95,shops:['photo','shutter','buddhist','food12'],signs:[undefined,null,30,undefined],\n  rooms:[{f:1,b:3,kind:'kitchen'},{f:1,b:0,kind:'altar',enc:true}],roof:{shed:'red',loft:true},board:{type:'wrap',side:-1,lf:12.5,ls:5,y0:9.2,y1:15.85},\n  items:[{shape:'square',k:0,x0:141.0,x1:143.6,y0:16.35,y1:18.95},{shape:'square',k:1,x0:144.3,x1:146.9,y0:16.35,y1:18.95},{shape:'square',k:2,x0:147.6,x1:150.2,y0:16.35,y1:18.95},{shape:'proj',k:3,x:156.2,y0:4.4,y1:11.8},{shape:'proj',k:4,x:156.2,y0:12.4,y1:19.0}]},"
+    },
+    {
+      "seed": 221,
+      "name": "台灣青綠・4層透天店屋 #221",
+      "floors": 4,
+      "skin": "kTeal",
+      "profile": "town",
+      "kind": "building",
+      "width": 5,
+      "sourceLines": [
+        3343,
+        3343
+      ],
+      "sourceUrl": "https://github.com/easylearnfromtw/test/blob/main/chekai-portfolio/index.html#L3343-L3343",
+      "sourceConfig": " {x0:156.5,x1:161.5,floors:4,skin:'kTeal',profile:'town',seed:221,shops:['market'],roof:{shed:'red'},vines:[{hang:1,x0:156.8,x1:161.2,h:2.8}]},"
+    },
+    {
+      "seed": 2222,
+      "name": "街區密集店屋組",
+      "floors": null,
+      "skin": null,
+      "profile": null,
+      "kind": "cram",
+      "width": 18.5,
+      "sourceLines": [
+        3344,
+        3344
+      ],
+      "sourceUrl": "https://github.com/easylearnfromtw/test/blob/main/chekai-portfolio/index.html#L3344-L3344",
+      "sourceConfig": " {kind:'cram',x0:161.5,x1:180,seed:2222}"
+    }
+  ]
+}
