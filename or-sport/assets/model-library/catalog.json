@@ -10,7 +10,7 @@
     "source-reference": 13,
     "existing-source": 228,
     "existing-local": 104,
-    "user-authorized": 377,
+    "user-authorized": 378,
     "review-reference": 6
   },
   "byProject": {
@@ -313,9 +313,45 @@
       "material": 0,
       "source": 0,
       "other": 2
+    },
+    "OR 原創人物": {
+      "mesh": 1,
+      "material": 0,
+      "source": 0,
+      "other": 0
     }
   },
   "items": [
+    {
+      "id": "or-original:anime-student-rigged-v1",
+      "project": "OR 原創人物",
+      "kind": "mesh",
+      "format": "glb",
+      "name": "紫黑髮制服少年 · 可動角色 V1",
+      "category": "動漫人物／學生",
+      "sourcePath": "anime_student_rigged.glb",
+      "bytes": 892964,
+      "sha256": "99ae673628e1ba218f1c2b6df1ed669eb5fd1542923640ddd611990f35789f64",
+      "status": "user-authorized",
+      "localPath": null,
+      "license": "依使用者提供設定圖重新建模；私人預覽用途",
+      "requiresReview": false,
+      "publicRedistribution": null,
+      "usageWarning": "本機 GLB 連結；原始檔不公開上傳，公開再散布權未另行確認。",
+      "notes": "程序化重建初版；41 根骨骼、23,364 三角面、11,934 頂點、Idle / Walk / Wave 三組動畫。支援原始 GLB 載入及模型動畫預覽；尚未完成 Blender 動畫變形驗證。",
+      "sourceTags": [
+        "人物",
+        "動漫",
+        "日式制服",
+        "骨架",
+        "四肢可動",
+        "動畫",
+        "NPC",
+        "校園",
+        "原創",
+        "GLB"
+      ]
+    },
     {
       "id": "00gamedevs-web:object:angular-rock",
       "project": "00GameDevs Web",
@@ -41765,7 +41801,7 @@
   },
   "userSuppliedAuthorization": {
     "status": "user-confirmed",
-    "count": 377,
+    "count": 378,
     "previewPermission": "private-authorized",
     "rawRedistribution": "separate per-asset terms"
   },
