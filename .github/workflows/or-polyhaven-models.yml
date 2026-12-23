@@ -1,0 +1,186 @@
+name: OR Poly Haven photoreal model expansion
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/or-polyhaven-models.yml']
+permissions:
+  contents: write
+concurrency:
+  group: or-polyhaven-model-import
+  cancel-in-progress: false
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download and verify original CC0 models
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import json,hashlib,urllib.request,urllib.parse,time,re,struct,base64,shutil
+          from pathlib import Path,PurePosixPath
+          ROOT=Path('or-sport/assets/model-library')
+          PACK=ROOT/'aaa/packages/polyhaven'
+          CAT=ROOT/'catalog.json'
+          UA='OR-Assets/2.1 (https://github.com/easylearnfromtw/test; game asset library)'
+          LIMIT=28*1024*1024
+          TOTAL=180*1024*1024
+          HOSTS={'api.polyhaven.com','dl.polyhaven.org','cdn.polyhaven.com','polyhaven.com'}
+          def get(url,limit=LIMIT):
+            if urllib.parse.urlsplit(url).hostname not in HOSTS:raise ValueError('Unexpected download host')
+            for attempt in range(3):
+              try:
+                req=urllib.request.Request(url,headers={'User-Agent':UA})
+                with urllib.request.urlopen(req,timeout=40) as r:
+                  if urllib.parse.urlsplit(r.geturl()).hostname not in HOSTS:raise ValueError('Unexpected redirect')
+                  data=r.read(limit+1)
+                  if len(data)>limit:raise ValueError('File exceeds budget')
+                  return data
+              except Exception:
+                if attempt==2:raise
+                time.sleep(attempt+1)
+          def api(p):return json.loads(get('https://api.polyhaven.com/'+p,8*1024*1024))
+          def checked(v):
+            b=get(v['url'])
+            if v.get('size') is not None and len(b)!=int(v['size']):raise ValueError('Size mismatch')
+            if not v.get('md5') or hashlib.md5(b).hexdigest()!=v['md5'].lower():raise ValueError('Missing or mismatched source MD5')
+            return b
+          def flat(x,out):
+            if isinstance(x,dict):
+              if isinstance(x.get('url'),str):out.append(x)
+              for v in x.values():
+                if isinstance(v,(list,dict)):flat(v,out)
+            elif isinstance(x,list):
+              for v in x:flat(v,out)
+          def safe_uri(uri):
+            u=urllib.parse.unquote(uri)
+            p=PurePosixPath(u)
+            if p.is_absolute() or '..' in p.parts or '\\' in u or ':' in u or '?' in u or '#' in u:raise ValueError('Unsafe external URI')
+            return p
+          def make_glb(j,blobs):
+            # Preserve original geometry/material definitions; embed binary dependencies into one portable GLB.
+            data=bytearray(); bases=[]
+            for b in j.get('buffers',[]):
+              uri=b.get('uri')
+              if not uri:raise ValueError('Missing buffer URI')
+              raw=blobs[uri] if not uri.startswith('data:') else base64.b64decode(uri.split(',',1)[1])
+              if len(raw)<b['byteLength']:raise ValueError('Truncated buffer')
+              while len(data)%4:data.append(0)
+              bases.append(len(data));data.extend(raw[:b['byteLength']])
+            for v in j.get('bufferViews',[]):
+              old=v.get('buffer',0);v['byteOffset']=v.get('byteOffset',0)+bases[old];v['buffer']=0
+              ext=v.get('extensions',{}).get('EXT_meshopt_compression')
+              if ext:ext['byteOffset']=ext.get('byteOffset',0)+bases[ext.get('buffer',0)];ext['buffer']=0
+            views=j.setdefault('bufferViews',[])
+            for im in j.get('images',[]):
+              uri=im.pop('uri',None)
+              if uri is None:continue
+              raw=blobs[uri] if not uri.startswith('data:') else base64.b64decode(uri.split(',',1)[1])
+              if raw.startswith(b'\x89PNG\r\n\x1a\n'):mime='image/png'
+              elif raw.startswith(b'\xff\xd8'):mime='image/jpeg'
+              elif raw.startswith(b'RIFF') and raw[8:12]==b'WEBP':mime='image/webp'
+              elif raw.startswith(b'\xabKTX 20\xbb\r\n\x1a\n'):mime='image/ktx2'
+              else:raise ValueError('Unsupported image dependency')
+              while len(data)%4:data.append(0)
+              im['bufferView']=len(views);im['mimeType']=mime
+              views.append({'buffer':0,'byteOffset':len(data),'byteLength':len(raw)});data.extend(raw)
+            j['buffers']=[{'byteLength':len(data)}]
+            while len(data)%4:data.append(0)
+            text=json.dumps(j,ensure_ascii=False,separators=(',',':')).encode()
+            text+=b' '*((-len(text))%4)
+            return struct.pack('<4sII',b'glTF',2,12+8+len(text)+8+len(data))+struct.pack('<II',len(text),0x4e4f534a)+text+struct.pack('<II',len(data),0x004e4942)+data
+          def save(p,obj):
+            p.parent.mkdir(parents=True,exist_ok=True)
+            p.write_text(json.dumps(obj,ensure_ascii=False,indent=2)+'\n',encoding='utf8')
+          cat=json.loads(CAT.read_text());old={x['id']:x for x in cat['items']}
+          assets=api('assets?t=models')
+          if not isinstance(assets,dict):raise ValueError('Invalid asset list')
+          groups=[
+            ('street',r'street lamp|street light|fire escape|roller.?shutter|urban apartment|facade|trash can|rubbish|utility box|hydrant|traffic|street sign|bollard|manhole',7),
+            ('nature',r'tree|shrub|bush|fern|potted plant|rock|boulder',6),
+            ('props',r'wooden cabinet|bench|chair|sofa|table|crate|barrel|bicycle|shopping cart|food|dirty football|toolbox|vending machine',7)]
+          selected=[];seen=set()
+          for group,pattern,quota in groups:
+            options=[]
+            for slug,a in assets.items():
+              if not re.fullmatch(r'[a-zA-Z0-9_-]+',slug) or not isinstance(a,dict):continue
+              if 'polyhaven:'+slug in old or slug in seen:continue
+              title=str(a.get('name',slug));t=(title+' '+slug.replace('_',' ')).lower()
+              if not re.search(pattern,t):continue
+              polys=a.get('polycount') or 0
+              if isinstance(polys,(int,float)) and polys>400000:continue
+              options.append((a.get('download_count') or 0,slug,a))
+            options.sort(key=lambda x:(-x[0],x[1]))
+            for _,slug,a in options[:quota+5]:
+              selected.append((group,quota,slug,a));seen.add(slug)
+          report=[];fail=[];counts={};total=0
+          PACK.mkdir(parents=True,exist_ok=True)
+          for group,quota,slug,a in selected:
+            if counts.get(group,0)>=quota or total>=TOTAL:continue
+            target=PACK/slug
+            try:
+              files=api('files/'+slug)
+              gltf=files.get('gltf',{})
+              variant=gltf.get('1k') or gltf.get('2k')
+              if not variant:raise ValueError('No 1K/2K glTF variant')
+              leaves=[];flat(variant,leaves)
+              root=next((v for v in leaves if urllib.parse.urlsplit(v['url']).path.lower().endswith('.gltf')),None)
+              if root is None:raise ValueError('No source glTF')
+              orig=checked(root);j=json.loads(orig)
+              if str(j.get('asset',{}).get('version'))!='2.0' or not j.get('meshes'):raise ValueError('Not a valid mesh')
+              refs=[]
+              for entry in j.get('buffers',[])+j.get('images',[]):
+                uri=entry.get('uri')
+                if uri and not uri.startswith('data:') and uri not in refs:refs.append(uri)
+              blobs={};source_files=[{'url':root['url'],'md5':root['md5'],'sha256':hashlib.sha256(orig).hexdigest(),'bytes':len(orig)}]
+              size=len(orig)
+              for uri in refs:
+                p=safe_uri(uri);name=p.name
+                matches=[v for v in leaves if PurePosixPath(urllib.parse.unquote(urllib.parse.urlsplit(v['url']).path)).name==name]
+                if not matches:raise ValueError('Missing dependency '+name)
+                v=matches[0]
+                if size+int(v.get('size',0))>LIMIT:raise ValueError('Model exceeds individual budget')
+                b=checked(v);blobs[uri]=b;size+=len(b)
+                source_files.append({'uri':uri,'url':v['url'],'md5':v['md5'],'sha256':hashlib.sha256(b).hexdigest(),'bytes':len(b)})
+              glb=make_glb(j,blobs)
+              if len(glb)>LIMIT or total+len(glb)>TOTAL:raise ValueError('GLB exceeds budget')
+              target.mkdir(parents=True,exist_ok=True)
+              dest=target/(slug+'.glb');dest.write_bytes(glb)
+              thumb=None
+              # Official rendered asset thumbnail, never a generated substitute.
+              url=a.get('thumbnail_url') or 'https://cdn.polyhaven.com/asset_img/thumbs/'+slug+'.png?width=512&height=512'
+              try:
+                b=get(url,2*1024*1024)
+                ext='png' if b.startswith(b'\x89PNG') else 'jpg' if b.startswith(b'\xff\xd8') else 'webp' if b.startswith(b'RIFF') and b[8:12]==b'WEBP' else None
+                if ext:
+                  p=target/('preview.'+ext);p.write_bytes(b);thumb=p.as_posix()
+              except Exception:pass
+              author=', '.join(a.get('authors',{})) if isinstance(a.get('authors'),dict) else 'Poly Haven contributors'
+              row={'id':'polyhaven:'+slug,'project':'AAA Poly Haven / '+group,'kind':'mesh','format':'glb','name':a.get('name',slug),'category':a.get('category') or ' / '.join(a.get('categories',[]) or []) or group,'sourcePath':slug,'sourceUrl':'https://polyhaven.com/a/'+slug,'sourceRepo':'Poly Haven','license':'CC0-1.0','licenseUrl':'https://polyhaven.com/license','author':author,'attributionRequired':False,'publicRedistribution':True,'commercialUse':True,'requiresReview':False,'status':'local-copy','localPath':dest.as_posix(),'sha256':hashlib.sha256(glb).hexdigest(),'bytes':len(glb),'notes':'Poly Haven original glTF geometry and PBR textures; source MD5 verified, repackaged as self-contained GLB. Render/FPS QA pending.','sourceFiles':source_files,'sourcePolycount':a.get('polycount'),'sourceTags':a.get('tags',[]),'sourceDescription':a.get('description','')}
+              if thumb:row['thumbnailPath']=thumb
+              old[row['id']]=row;report.append(row);total+=len(glb);counts[group]=counts.get(group,0)+1
+              save(target/'source.json',{'asset':a,'sourceFiles':source_files,'derivedGLB':row['sha256'],'license':'CC0-1.0'})
+              print('IMPORTED',slug,len(glb),flush=True)
+            except Exception as e:
+              fail.append({'id':slug,'reason':str(e)});print('SKIP',slug,str(e),flush=True)
+              if target.exists() and 'polyhaven:'+slug not in old:shutil.rmtree(target)
+          if not report:raise RuntimeError('No verified models imported: '+str(fail[:8]))
+          cat['items']=list(old.values());stats={};projects={}
+          for x in cat['items']:
+            s=x['status'];stats[s]=stats.get(s,0)+1;p=projects.setdefault(x['project'],{'mesh':0,'material':0,'source':0,'other':0});p[{'mesh':'mesh','material':'material','procedural-source':'source'}.get(x['kind'],'other')]+=1
+          cat['stats']=stats;cat['byProject']=projects
+          cat['polyhaven']={'source':'https://polyhaven.com/models','license':'CC0-1.0','verifiedModels':sum(x['id'].startswith('polyhaven:') for x in cat['items']),'lastBatch':len(report),'lastBatchBytes':total,'counts':counts,'credit':'3D assets from Poly Haven'}
+          save(CAT,cat);save(PACK/'import-report.json',{'imported':len(report),'bytes':total,'counts':counts,'items':[{'id':x['id'],'name':x['name'],'bytes':x['bytes'],'thumbnail':bool(x.get('thumbnailPath'))} for x in report],'failures':fail})
+          (PACK/'README.md').write_text('# Poly Haven CC0 model pack\n\nOriginal glTF dependencies verified against provider MD5, repackaged to portable GLB. Official thumbnails when available. 3D assets from [Poly Haven](https://polyhaven.com), [CC0](https://polyhaven.com/license). Source records in each directory. No upstream code executed. Runtime render/FPS QA pending.\n')
+          print('VERIFIED',len(report),'models;',total,'bytes;',counts)
+          PY
+      - name: Commit verified assets
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add or-sport/assets/model-library/aaa/packages/polyhaven or-sport/assets/model-library/catalog.json
+          git commit -m "OR assets: import verified Poly Haven photoreal CC0 GLB models"
+          git pull --rebase origin main
+          git push origin HEAD:main
