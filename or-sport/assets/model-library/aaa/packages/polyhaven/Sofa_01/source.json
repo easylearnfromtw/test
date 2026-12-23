@@ -1,0 +1,90 @@
+{
+  "asset": {
+    "type": 2,
+    "tags": [
+      "wood",
+      "prop",
+      "furniture",
+      "vintage",
+      "gothic",
+      "chair",
+      "couch",
+      "victorian",
+      "decorative"
+    ],
+    "date_published": 1585605600,
+    "name": "Sofa 01",
+    "categories": [
+      "furniture",
+      "seating"
+    ],
+    "authors": {
+      "Kirill Sannikov": "All"
+    },
+    "max_resolution": [
+      4096,
+      4096
+    ],
+    "polycount": 4101,
+    "texel_density": 1881.557650237209,
+    "dimensions": [
+      1571.4675784111023,
+      658.0145359039307,
+      796.515051391907
+    ],
+    "files_hash": "06d253c13e53259a35bd5291b921bf959c4a025a",
+    "description": "Free 4K vintage Victorian wooden sofa - decorative gothic-style upholstered couch with carved frame, elegant seating prop for period interiors.",
+    "category_id": "a995f351-c031-54f6-b317-dc5928df17a3",
+    "category": "Furniture/Seating/Sofas & Couches",
+    "attributes": {
+      "condition": [
+        "worn"
+      ],
+      "material": [
+        "wood",
+        "fabric"
+      ]
+    },
+    "img_version": "4f8a0e72",
+    "download_count": 52351,
+    "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/Sofa_01.png?width=256&height=256&format=webp&v=4f8a0e72"
+  },
+  "sourceFiles": [
+    {
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/Sofa_01/Sofa_01_1k.gltf",
+      "md5": "b5f8106d38a9e8dcb52b883663bbeed1",
+      "sha256": "dc9d331a24fc8994606ae5a283826cb28feb3166782f59d006d0f10cc92cc830",
+      "bytes": 2636
+    },
+    {
+      "uri": "Sofa_01.bin",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/4k/Sofa_01/Sofa_01.bin",
+      "md5": "77b6d42bd17eed825d5d65c769c71f0c",
+      "sha256": "c8af86de6db09a6d49703e0e51cf8acafa23fb2ee945e66a48225dced3a154e1",
+      "bytes": 111264
+    },
+    {
+      "uri": "textures/Sofa_01_nor_gl_1k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/Sofa_01/Sofa_01_nor_gl_1k.jpg",
+      "md5": "7e4aca2b86e09375d25182c7bd4580db",
+      "sha256": "1d89009f9fba3b6967d63cb718606b3049d2423bc031da12ee228718a0571e84",
+      "bytes": 154517
+    },
+    {
+      "uri": "textures/Sofa_01_diff_1k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/Sofa_01/Sofa_01_diff_1k.jpg",
+      "md5": "a4d07c6c0fd696cb6fa4bd5bad1debc3",
+      "sha256": "1772047e7887a9ec44878e0720eda0829abfa744dec6ca03b492a31c4dc51cab",
+      "bytes": 134925
+    },
+    {
+      "uri": "textures/Sofa_01_arm_1k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/Sofa_01/Sofa_01_arm_1k.jpg",
+      "md5": "c7b757edd1f5fb506341be0063b9a3eb",
+      "sha256": "fc5db69e4cf5cf9f881b2d134fae69c4e3b1a96378f131752ef48060bf0c5e39",
+      "bytes": 114593
+    }
+  ],
+  "derivedGLB": "be520a1a5ca65b87947e623f11112b0b8b9647d6eb87db11cff3c2c8df82b84b",
+  "license": "CC0-1.0"
+}

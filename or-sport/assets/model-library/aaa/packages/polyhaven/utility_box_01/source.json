@@ -1,0 +1,103 @@
+{
+  "asset": {
+    "name": "Utility Box 01",
+    "type": 2,
+    "authors": {
+      "James Ray Cock": "All"
+    },
+    "info": null,
+    "date_published": 1700265600,
+    "categories": [
+      "industrial",
+      "structures",
+      "collection: hidden_alley"
+    ],
+    "tags": [
+      "utility",
+      "box",
+      "electrical",
+      "power",
+      "circuit",
+      "breakers",
+      "transformer",
+      "distributionpanel",
+      "junction box",
+      "control panel",
+      "utility box",
+      "infrastructure",
+      "urban",
+      "city",
+      "road"
+    ],
+    "max_resolution": [
+      8192,
+      8192
+    ],
+    "polycount": 4404,
+    "texel_density": 4149.729231924617,
+    "dimensions": [
+      520.0002193450928,
+      431.999996304512,
+      1120.3334331512451
+    ],
+    "sponsors": [
+      "146648879"
+    ],
+    "files_hash": "af6d53ad17db23473c84e6ccf3f09270e76d3583",
+    "description": "Free 8K model of an industrial urban utility box - weathered metal cabinet with rivets, high‑voltage stickers, latch and grime; great for city and road scenes.",
+    "category_id": "a30ab5d7-1df0-58ab-8650-c1aec8dcdd72",
+    "category": "Industrial & Infrastructure/Electrical/Utility & Power Boxes",
+    "collections": [
+      "hidden_alley"
+    ],
+    "attributes": {
+      "condition": [
+        "weathered"
+      ],
+      "material": [
+        "metal"
+      ]
+    },
+    "img_version": "a3a3d6ee",
+    "download_count": 18209,
+    "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/utility_box_01.png?width=256&height=256&format=webp&v=a3a3d6ee"
+  },
+  "sourceFiles": [
+    {
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/utility_box_01/utility_box_01_1k.gltf",
+      "md5": "a9154d210827ea508c59cb5917ca1d0f",
+      "sha256": "5b9f8c45f2640c9dd831dc3450529e45b24c987208ddcf73010fe717ce8c454e",
+      "bytes": 2766
+    },
+    {
+      "uri": "utility_box_01.bin",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/utility_box_01/utility_box_01.bin",
+      "md5": "5fa84789b367c3f04786e3ba92333c50",
+      "sha256": "e4249eb754d7802154eed36bb12070dc24c90fc331f355d60ef7570d61fc0f5c",
+      "bytes": 142552
+    },
+    {
+      "uri": "textures/utility_box_01_nor_gl_1k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/utility_box_01/utility_box_01_nor_gl_1k.jpg",
+      "md5": "688a6e1925ad7bbcd562cb714165330e",
+      "sha256": "1c4e377906c13e864c9c7ffbd31a7d86075f28b948bf54872d6ad3ab38a08124",
+      "bytes": 557001
+    },
+    {
+      "uri": "textures/utility_box_01_diff_1k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/utility_box_01/utility_box_01_diff_1k.jpg",
+      "md5": "3e76f9da5032c98ed48e1b3e4cad2511",
+      "sha256": "6a703a4cdf20c3fc3d0400fa815e5a1834836c96c207bdb57ba9e4a5db3a5532",
+      "bytes": 558681
+    },
+    {
+      "uri": "textures/utility_box_01_arm_1k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/utility_box_01/utility_box_01_arm_1k.jpg",
+      "md5": "f2b9e218e14b40108b5b84344c3d26ec",
+      "sha256": "e65428774e94b6a8aeb7a23802e0af8f1568952ea79e21a7a3475b957e34956b",
+      "bytes": 716061
+    }
+  ],
+  "derivedGLB": "fe56486a579a4779f3b946f3e3b9d695943109a58c4527480746fdf38a8c093d",
+  "license": "CC0-1.0"
+}

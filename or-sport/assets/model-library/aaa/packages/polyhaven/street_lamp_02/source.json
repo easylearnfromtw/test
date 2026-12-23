@@ -1,0 +1,97 @@
+{
+  "asset": {
+    "donated": true,
+    "name": "Street Lamp 02",
+    "type": 2,
+    "authors": {
+      "Josh Dean": "All"
+    },
+    "info": null,
+    "date_published": 1698192000,
+    "categories": [
+      "lighting",
+      "industrial",
+      "collection: hidden_alley"
+    ],
+    "tags": [
+      "street",
+      "road",
+      "light",
+      "lamppost",
+      "outdoor",
+      "pole",
+      "sidewalk",
+      "night",
+      "urban",
+      "city"
+    ],
+    "max_resolution": [
+      8192,
+      8192
+    ],
+    "polycount": 20338,
+    "texel_density": 4313.159071083848,
+    "dimensions": [
+      386.49316132068634,
+      806.7893021069672,
+      1675.0419437885284
+    ],
+    "files_hash": "2128f871d76c756f6779cac3286443d21eb9b40f",
+    "description": "Free 8K wall-mounted Victorian street lamp with ornate wrought-iron bracket, textured dark metal, frosted glass panes and exposed bulb detail.",
+    "category_id": "ca8e62db-af7b-55a5-b668-48f0f26a1c16",
+    "category": "Lighting/Street & Outdoor/Street Lamps",
+    "collections": [
+      "hidden_alley"
+    ],
+    "attributes": {
+      "condition": [
+        "weathered"
+      ],
+      "material": [
+        "metal",
+        "glass"
+      ]
+    },
+    "img_version": "addeb46b",
+    "download_count": 19692,
+    "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/street_lamp_02.png?width=256&height=256&format=webp&v=addeb46b"
+  },
+  "sourceFiles": [
+    {
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/street_lamp_02/street_lamp_02_1k.gltf",
+      "md5": "94023fbd7e6392d9276d91ca36c00144",
+      "sha256": "3a8a42486c5dc4538a8b44aeeef502c64a1c9d0d42fa5610e37886c355337ff8",
+      "bytes": 6429
+    },
+    {
+      "uri": "street_lamp_02.bin",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/street_lamp_02/street_lamp_02.bin",
+      "md5": "5c89269a65d65cdb33d018012f003ef7",
+      "sha256": "e544c04855dcf728ff2724f691f6784690b8ba3ac323a9a332e56b271ffe1d7c",
+      "bytes": 530092
+    },
+    {
+      "uri": "textures/street_lamp_02_nor_gl_1k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/street_lamp_02/street_lamp_02_nor_gl_1k.jpg",
+      "md5": "39389c9a5c2c467ea559ac3ad3a03218",
+      "sha256": "fdd9fb26ca853020ed156fdd84e90ce3f9a68bf94edf71c0ffe72add67e316c6",
+      "bytes": 372301
+    },
+    {
+      "uri": "textures/street_lamp_02_diff_1k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/street_lamp_02/street_lamp_02_diff_1k.jpg",
+      "md5": "381097a4c700b86b1c8f7e0d115b1a0a",
+      "sha256": "19882567313dd43fef60f9fa41a4c55f81a957f9fee539e931fc36a32e386b6c",
+      "bytes": 303714
+    },
+    {
+      "uri": "textures/street_lamp_02_arm_1k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/street_lamp_02/street_lamp_02_arm_1k.jpg",
+      "md5": "d4d49b0153762ebe5ccde8e87af87dd5",
+      "sha256": "a1e2d654e7d5d48a1fdfbf720840192d171df54e5ea5f055145d0472d617eede",
+      "bytes": 657710
+    }
+  ],
+  "derivedGLB": "96274b1f57c1faa511c96c6805debc402b3a092504a111fccc03bc38ced92bfb",
+  "license": "CC0-1.0"
+}

@@ -1,0 +1,94 @@
+{
+  "asset": {
+    "donated": true,
+    "date_published": 1625619600,
+    "sponsors": [
+      "25436656"
+    ],
+    "name": "Food Apple 01",
+    "categories": [
+      "food",
+      "nature"
+    ],
+    "type": 2,
+    "authors": {
+      "Oliver Harries": "All"
+    },
+    "max_resolution": [
+      8192,
+      8192
+    ],
+    "polycount": 7012,
+    "texel_density": 38537.57993415308,
+    "dimensions": [
+      97.56118059158325,
+      95.90170904994011,
+      85.38994403897959
+    ],
+    "files_hash": "caabd8553fb0598968bd2fc19e0dd012f80e9546",
+    "tags": [
+      "food",
+      "fruit",
+      "apple",
+      "fruitbowl",
+      "red",
+      "ripe",
+      "fresh",
+      "organic",
+      "stem",
+      "ripe apple"
+    ],
+    "description": "Free 8K model: realistic ripe red apple with subtle skin blemishes, glossy surface, organic stem and natural color variation.",
+    "category_id": "482e0c49-27e5-54ed-8039-54f7c4560e2d",
+    "category": "Food & Kitchen/Produce/Fruit",
+    "attributes": {
+      "material": [
+        "food"
+      ],
+      "condition": [
+        "clean"
+      ]
+    },
+    "img_version": "e64be072",
+    "download_count": 60401,
+    "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/food_apple_01.png?width=256&height=256&format=webp&v=e64be072"
+  },
+  "sourceFiles": [
+    {
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/food_apple_01/food_apple_01_1k.gltf",
+      "md5": "222a8e136b40f36c1acb87a6036c1106",
+      "sha256": "6a7dc1cda1271c8b08e36e2b9fd44371b7149cca6262c71bc36d971cdac4325f",
+      "bytes": 2705
+    },
+    {
+      "uri": "food_apple_01.bin",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/food_apple_01/food_apple_01.bin",
+      "md5": "26b23e40de43097b0185a0d93cd72d3b",
+      "sha256": "f14ff9647fdd9f5a59ef325f94154e91f1f14cc2563cd3fb572c4fe9ce5756ca",
+      "bytes": 170680
+    },
+    {
+      "uri": "textures/food_apple_01_nor_gl_1k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/food_apple_01/food_apple_01_nor_gl_1k.jpg",
+      "md5": "e456cb63d6a4c298c826b63be0adfaf7",
+      "sha256": "c81b1e51ce7e789b65bfde2f046dcb5ba5773b5c6be3e572313be0600c51721b",
+      "bytes": 63513
+    },
+    {
+      "uri": "textures/food_apple_01_diff_1k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/food_apple_01/food_apple_01_diff_1k.jpg",
+      "md5": "3ddf2b8313f20c95f3e04fb057b32d7b",
+      "sha256": "b7fc17cfb5013958167bbc089ea4d1c193fb1c61ea4f3c974a9894ed9ba82e8a",
+      "bytes": 183791
+    },
+    {
+      "uri": "textures/food_apple_01_rough_1k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/food_apple_01/food_apple_01_rough_1k.jpg",
+      "md5": "e46e242f52a3c2138a1e8c6ce0d82438",
+      "sha256": "2e5a503af38df7b570b0e81cc9563125f0913b466e01140d4e24ea5ebdbec587",
+      "bytes": 53123
+    }
+  ],
+  "derivedGLB": "cae268e64d492d4d151144a807f3b735b0c80d9256f8a40d96c1d78470f9ffba",
+  "license": "CC0-1.0"
+}

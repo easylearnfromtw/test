@@ -1,0 +1,137 @@
+{
+  "imported": 20,
+  "bytes": 42865620,
+  "counts": {
+    "street": 7,
+    "nature": 6,
+    "props": 7
+  },
+  "items": [
+    {
+      "id": "polyhaven:street_lamp_01",
+      "name": "Street Lamp 01",
+      "bytes": 2471576,
+      "thumbnail": true
+    },
+    {
+      "id": "polyhaven:utility_box_02",
+      "name": "Utility Box 02",
+      "bytes": 2028236,
+      "thumbnail": true
+    },
+    {
+      "id": "polyhaven:metal_trash_can",
+      "name": "Metal Trash Can",
+      "bytes": 4988804,
+      "thumbnail": true
+    },
+    {
+      "id": "polyhaven:rollershutter_window_01",
+      "name": "Rollershutter Window 01",
+      "bytes": 2234320,
+      "thumbnail": true
+    },
+    {
+      "id": "polyhaven:street_lamp_02",
+      "name": "Street Lamp 02",
+      "bytes": 2171484,
+      "thumbnail": true
+    },
+    {
+      "id": "polyhaven:utility_box_01",
+      "name": "Utility Box 01",
+      "bytes": 1976064,
+      "thumbnail": true
+    },
+    {
+      "id": "polyhaven:modular_fire_escape",
+      "name": "Modular Fire Escape",
+      "bytes": 4800780,
+      "thumbnail": true
+    },
+    {
+      "id": "polyhaven:potted_plant_02",
+      "name": "Potted Plant 02",
+      "bytes": 2632208,
+      "thumbnail": true
+    },
+    {
+      "id": "polyhaven:rock_moss_set_02",
+      "name": "Rock Moss Set 02",
+      "bytes": 1937540,
+      "thumbnail": true
+    },
+    {
+      "id": "polyhaven:rock_moss_set_01",
+      "name": "Rock Moss Set 01",
+      "bytes": 1933008,
+      "thumbnail": true
+    },
+    {
+      "id": "polyhaven:potted_plant_04",
+      "name": "Potted Plant 04",
+      "bytes": 2119832,
+      "thumbnail": true
+    },
+    {
+      "id": "polyhaven:fern_02",
+      "name": "Fern 02",
+      "bytes": 1143580,
+      "thumbnail": true
+    },
+    {
+      "id": "polyhaven:potted_plant_01",
+      "name": "Potted Plant 01",
+      "bytes": 6322096,
+      "thumbnail": true
+    },
+    {
+      "id": "polyhaven:sofa_02",
+      "name": "Sofa 02",
+      "bytes": 425580,
+      "thumbnail": true
+    },
+    {
+      "id": "polyhaven:wooden_table_02",
+      "name": "Wooden Table 02",
+      "bytes": 484344,
+      "thumbnail": true
+    },
+    {
+      "id": "polyhaven:Barrel_01",
+      "name": "Barrel_01",
+      "bytes": 691964,
+      "thumbnail": true
+    },
+    {
+      "id": "polyhaven:food_apple_01",
+      "name": "Food Apple 01",
+      "bytes": 472828,
+      "thumbnail": true
+    },
+    {
+      "id": "polyhaven:sofa_03",
+      "name": "Sofa 03",
+      "bytes": 818172,
+      "thumbnail": true
+    },
+    {
+      "id": "polyhaven:modern_arm_chair_01",
+      "name": "Modern Arm Chair 01",
+      "bytes": 2696208,
+      "thumbnail": true
+    },
+    {
+      "id": "polyhaven:Sofa_01",
+      "name": "Sofa 01",
+      "bytes": 516996,
+      "thumbnail": true
+    }
+  ],
+  "failures": [
+    {
+      "id": "jacaranda_tree",
+      "reason": "Model exceeds individual budget"
+    }
+  ]
+}

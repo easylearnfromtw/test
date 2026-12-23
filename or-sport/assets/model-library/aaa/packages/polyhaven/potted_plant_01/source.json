@@ -1,0 +1,111 @@
+{
+  "asset": {
+    "date_published": 1626872095,
+    "name": "Potted Plant 01",
+    "categories": [
+      "decorative",
+      "plants",
+      "potted plants",
+      "nature"
+    ],
+    "type": 2,
+    "authors": {
+      "Rico Cilliers": "All"
+    },
+    "tags": [
+      "potplant",
+      "plant",
+      "terracotta",
+      "pot",
+      "vase",
+      "medium",
+      "leaf",
+      "green"
+    ],
+    "max_resolution": [
+      8192,
+      8192
+    ],
+    "polycount": 96030,
+    "texel_density": 15606.764063682307,
+    "dimensions": [
+      588.9185070991516,
+      636.6117596626282,
+      1350.7787585258484
+    ],
+    "files_hash": "9fa70d49cb125b1b74e3aeddef22253ba2db060b",
+    "description": "Free 8K model of a medium potted plant with lush scalloped green leaves in a weathered terracotta pedestal pot, detailed trunk and gravel-filled soil.",
+    "category_id": "3dde8a0d-8ee9-5e81-85c4-3251ec4a5d88",
+    "category": "Nature/Plants/Potted Plants",
+    "attributes": {
+      "condition": [
+        "weathered"
+      ],
+      "material": [
+        "ceramic"
+      ]
+    },
+    "img_version": "217a8182",
+    "download_count": 66081,
+    "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/potted_plant_01.png?width=256&height=256&format=webp&v=217a8182"
+  },
+  "sourceFiles": [
+    {
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/potted_plant_01/potted_plant_01_1k.gltf",
+      "md5": "199e9e3d68f5447142db4066d60ae3f0",
+      "sha256": "23b30294407684b02f14800d6685bd8938da5d2111e17753ac8dd3c37d8c88a0",
+      "bytes": 7969
+    },
+    {
+      "uri": "potted_plant_01.bin",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/potted_plant_01/potted_plant_01.bin",
+      "md5": "18377bd8d99b20a8d5fc5cf03cbf94b2",
+      "sha256": "a8dd1f7ce75f50dc25bbedc20809da02ee4193815c155b883a329925fa5548f7",
+      "bytes": 5345188
+    },
+    {
+      "uri": "textures/potted_plant_01_pot_nor_gl_1k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/potted_plant_01/potted_plant_01_pot_nor_gl_1k.jpg",
+      "md5": "7388c8cba421175fd70969df077988a1",
+      "sha256": "ec02e51751e0822d229d48bea1373b06e2675c3725ff04fd1f87ac516719e620",
+      "bytes": 200349
+    },
+    {
+      "uri": "textures/potted_plant_01_pot_diff_1k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/potted_plant_01/potted_plant_01_pot_diff_1k.jpg",
+      "md5": "67114dcd68232a6da88c627e144e65c4",
+      "sha256": "51c9d80e8abe585bd3dbcebe7cba1d3ed1a22b137c7cb66baf0e462c08dca312",
+      "bytes": 204900
+    },
+    {
+      "uri": "textures/potted_plant_01_pot_rough_1k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/potted_plant_01/potted_plant_01_pot_rough_1k.jpg",
+      "md5": "8f2e400f94843a9239229bfe99d16688",
+      "sha256": "1256199fe3a88a0534bcd4c8bf141cfa9a28b68fce3f286193d0713796fd8561",
+      "bytes": 173192
+    },
+    {
+      "uri": "textures/potted_plant_01_leaves_nor_gl_1k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/potted_plant_01/potted_plant_01_leaves_nor_gl_1k.jpg",
+      "md5": "0a7ea996bb2a4e9e19a5299a5b654406",
+      "sha256": "2faa756e0ee2b8341c752b283b93599157bf56f4083a9f61b825cdfa0c7138ff",
+      "bytes": 177105
+    },
+    {
+      "uri": "textures/potted_plant_01_leaves_diff_1k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/potted_plant_01/potted_plant_01_leaves_diff_1k.jpg",
+      "md5": "8cbaaa24c18c61be4201c473773dbffc",
+      "sha256": "b73891a0a606e139d0fcdd9e6fe503cd1210be3fc9c55fbd033941288231ccaa",
+      "bytes": 124730
+    },
+    {
+      "uri": "textures/potted_plant_01_leaves_rough_1k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/potted_plant_01/potted_plant_01_leaves_rough_1k.jpg",
+      "md5": "6251bfd59ced0360c16d9c286adbb131",
+      "sha256": "765e3bd1bfdad39dd0d1cd755eafd1f9f1d46cbbb6013988cbfd1197de27a1f9",
+      "bytes": 91706
+    }
+  ],
+  "derivedGLB": "796a9e374206f354c94e69e50d24731b609fecd1e8abce8af6af882fec32db10",
+  "license": "CC0-1.0"
+}

@@ -1,0 +1,116 @@
+{
+  "asset": {
+    "donated": true,
+    "date_published": 1667174400,
+    "name": "Modern Arm Chair 01",
+    "categories": [
+      "furniture",
+      "seating",
+      "office"
+    ],
+    "type": 2,
+    "tags": [
+      "wood",
+      "leather",
+      "fancy",
+      "modern",
+      "chair",
+      "contemporary",
+      "wooden",
+      "lounge"
+    ],
+    "info": null,
+    "authors": {
+      "Vibrant Nordic": "All"
+    },
+    "sponsors": [
+      "3267566"
+    ],
+    "max_resolution": [
+      8192,
+      8192
+    ],
+    "polycount": 8916,
+    "texel_density": 2929.070490134976,
+    "dimensions": [
+      820.3444182872772,
+      986.5616858005524,
+      1022.8520567470696
+    ],
+    "files_hash": "6893f36e58dddba95bd0ae1f1ef38537c1852a0b",
+    "description": "Free 8K model, modern wooden armchair with warm oak frame and plush black leather cushions - contemporary lounge styling with clean lines and wear detailing.",
+    "category_id": "11261ec6-df2b-5150-9904-684d2558070d",
+    "category": "Furniture/Seating/Chairs",
+    "attributes": {
+      "condition": [
+        "worn"
+      ],
+      "material": [
+        "wood",
+        "leather"
+      ]
+    },
+    "img_version": "f0268ac6",
+    "download_count": 55115,
+    "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/modern_arm_chair_01.png?width=256&height=256&format=webp&v=f0268ac6"
+  },
+  "sourceFiles": [
+    {
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/modern_arm_chair_01/modern_arm_chair_01_1k.gltf",
+      "md5": "a5ce303bc2962fe98b733fcdfa5a842b",
+      "sha256": "d31be520add2603447b43acedbdacf9516866f7c89e9ea9230c9edbac9cc6e6a",
+      "bytes": 5121
+    },
+    {
+      "uri": "modern_arm_chair_01.bin",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/modern_arm_chair_01/modern_arm_chair_01.bin",
+      "md5": "5a8f2ea1c79ea484140e484b2a621670",
+      "sha256": "8755f2f498c0bb165660379d1b045465751c16bbeaf553c8dd76bb14c16d1ff6",
+      "bytes": 240728
+    },
+    {
+      "uri": "textures/modern_arm_chair_01_legs_nor_gl_1k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/modern_arm_chair_01/modern_arm_chair_01_legs_nor_gl_1k.jpg",
+      "md5": "7cece7eccf75588af5b5df9b095d2c97",
+      "sha256": "af328e8530884907cf0d38a675338bb4e2b03c56ed2d21eb5abf505bb67c11de",
+      "bytes": 560864
+    },
+    {
+      "uri": "textures/modern_arm_chair_01_legs_diff_1k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/modern_arm_chair_01/modern_arm_chair_01_legs_diff_1k.jpg",
+      "md5": "778f1897e07ff81b2bc338f3d463ad1f",
+      "sha256": "6291421a8db6cd9bbbc8c141aa087465d698427249f813d24c6e5ccdbf0bf536",
+      "bytes": 460937
+    },
+    {
+      "uri": "textures/modern_arm_chair_01_legs_arm_1k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/modern_arm_chair_01/modern_arm_chair_01_legs_arm_1k.jpg",
+      "md5": "9c69cb001df175bddf6d1c2436567fb7",
+      "sha256": "c76b65200a52cf649a865baf7f879dc34277b923edaac7ec8164eaf7c51c935d",
+      "bytes": 577931
+    },
+    {
+      "uri": "textures/modern_arm_chair_01_pillow_nor_gl_1k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/modern_arm_chair_01/modern_arm_chair_01_pillow_nor_gl_1k.jpg",
+      "md5": "6804f34108fcc755f0c84dd3c638270c",
+      "sha256": "2717b9d22e1d3533e3c7436a0230b00b1d25bf396246679825c8db08edaba0a8",
+      "bytes": 302377
+    },
+    {
+      "uri": "textures/modern_arm_chair_01_pillow_diff_1k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/modern_arm_chair_01/modern_arm_chair_01_pillow_diff_1k.jpg",
+      "md5": "2e4f64c633c3cb1656ad3eabdb3f0607",
+      "sha256": "f1935436b460ad5c03ac7ff9d1e1b4aaedcdc9a503d79c257beb8cdac2e9e1f7",
+      "bytes": 228851
+    },
+    {
+      "uri": "textures/modern_arm_chair_01_pillow_arm_1k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/modern_arm_chair_01/modern_arm_chair_01_pillow_arm_1k.jpg",
+      "md5": "772495ddbf26ca3de4b31298f10113b9",
+      "sha256": "fec333290ddfd70e78428251874d30d5410d6d0a956dd84922b0d3f3596e4b7a",
+      "bytes": 321223
+    }
+  ],
+  "derivedGLB": "e63d43aa97f499c95f7b02cff070c78fb68017a1f423b261bbd62d8eb4452049",
+  "license": "CC0-1.0"
+}

@@ -1,0 +1,96 @@
+{
+  "asset": {
+    "type": 2,
+    "date_published": 1585605600,
+    "name": "Barrel_01",
+    "categories": [
+      "industrial",
+      "containers"
+    ],
+    "authors": {
+      "Jorge Camacho": "All"
+    },
+    "sponsors": [
+      "3267566",
+      "11167855",
+      "11109006"
+    ],
+    "max_resolution": [
+      8192,
+      8192
+    ],
+    "polycount": 2682,
+    "texel_density": 4804.410195602988,
+    "dimensions": [
+      563.0351305007935,
+      563.0352199077606,
+      880.0000050105155
+    ],
+    "files_hash": "45ce352c4416845813a00e478950b500796b0a60",
+    "tags": [
+      "barrel",
+      "oil",
+      "explosive",
+      "radioactive",
+      "metal",
+      "red barrel",
+      "oil barrel",
+      "drums",
+      "fuel barrel",
+      "explosive barrel",
+      "industrial"
+    ],
+    "description": "Free worn red metal oil drum with explosive hazard marking - realistic, scratched, rusty industrial barrel ideal for games, VFX, and environment scenes.",
+    "category_id": "0348a0e9-773f-5146-9dd0-0d34cbdfee62",
+    "category": "Containers & Storage/Barrels & Drums/Metal Drums",
+    "attributes": {
+      "condition": [
+        "rusted"
+      ],
+      "material": [
+        "metal"
+      ]
+    },
+    "img_version": "29e315a9",
+    "download_count": 62270,
+    "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/Barrel_01.png?width=256&height=256&format=webp&v=29e315a9"
+  },
+  "sourceFiles": [
+    {
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/Barrel_01/Barrel_01_1k.gltf",
+      "md5": "45c109401126ea3e5df2fe2c6b6f6d39",
+      "sha256": "e084945dedd6a3379c6f3e97842cac89df7169797707e123a5e5b42c135d6888",
+      "bytes": 2711
+    },
+    {
+      "uri": "Barrel_01.bin",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/Barrel_01/Barrel_01.bin",
+      "md5": "e9f1036a183a1747aea6d40c556d7410",
+      "sha256": "fe8369c1ac796059b62a091c0db7367dc420aa2cee212672e48f991f4208da98",
+      "bytes": 81756
+    },
+    {
+      "uri": "textures/Barrel_01_explosive_nor_gl_1k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/Barrel_01/Barrel_01_explosive_nor_gl_1k.jpg",
+      "md5": "f49be8d1ab465c944380b9d565c6ab47",
+      "sha256": "fa4750d64c6f568c8de3e36bc631348710329cf2d6d9c8c87bd2e47a96bc4fcb",
+      "bytes": 185578
+    },
+    {
+      "uri": "textures/Barrel_01_explosive_diff_1k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/Barrel_01/Barrel_01_explosive_diff_1k.jpg",
+      "md5": "a36cd738a17cab52dc4c264a03b2848b",
+      "sha256": "a7e5a7b03bbe0c9c56bf1ac09b24121a5d19148428e9e6eac326c803fc297098",
+      "bytes": 179308
+    },
+    {
+      "uri": "textures/Barrel_01_explosive_arm_1k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/Barrel_01/Barrel_01_explosive_arm_1k.jpg",
+      "md5": "ccfe5da162b909fe98f4780e41cc1233",
+      "sha256": "eab507df7719f0e7a3615bd22bb7bc0c09fed83bfc44e72a51451f8069c2d374",
+      "bytes": 243594
+    }
+  ],
+  "derivedGLB": "86c74e00b22de2ce1da5507b98f9179814d3f76631fa064980a3b09108af4d89",
+  "license": "CC0-1.0"
+}

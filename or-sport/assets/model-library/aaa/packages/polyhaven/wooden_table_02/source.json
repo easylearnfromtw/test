@@ -1,0 +1,90 @@
+{
+  "asset": {
+    "donated": true,
+    "type": 2,
+    "tags": [
+      "wooden",
+      "worn",
+      "village",
+      "rural",
+      "natural",
+      "simple"
+    ],
+    "name": "Wooden Table 02",
+    "categories": [
+      "furniture",
+      "table"
+    ],
+    "authors": {
+      "Serhii Khromov": "All"
+    },
+    "date_published": 1630540800,
+    "sponsors": [
+      "3267566"
+    ],
+    "max_resolution": [
+      4096,
+      4096
+    ],
+    "polycount": 196,
+    "texel_density": 2299.708768124882,
+    "dimensions": [
+      1134.41663980484,
+      706.0248255729675,
+      799.5428870490286
+    ],
+    "files_hash": "5d6fb15377acb8e23175454e33d2d38bd3a340d2",
+    "description": "Free 4K model. Simple wooden table with warm brown grain, worn edges, light scuffs and varnished sheen - rectangular top on four straight legs.",
+    "category_id": "dfe0e21f-ebb5-57e6-b76e-1b2c58bae1a3",
+    "category": "Furniture/Tables/Dining Tables",
+    "attributes": {
+      "condition": [
+        "worn"
+      ],
+      "material": [
+        "wood"
+      ]
+    },
+    "img_version": "005eb841",
+    "download_count": 65037,
+    "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/wooden_table_02.png?width=256&height=256&format=webp&v=005eb841"
+  },
+  "sourceFiles": [
+    {
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/wooden_table_02/wooden_table_02_1k.gltf",
+      "md5": "957c5d94784eed976cb4c6f0256a85e7",
+      "sha256": "bb38e301840cb629d72c43c83fdb7fb308518efe2d0bc01e1ed0e9a9e43ed9d3",
+      "bytes": 2687
+    },
+    {
+      "uri": "wooden_table_02.bin",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/4k/wooden_table_02/wooden_table_02.bin",
+      "md5": "a17c24e5366a0f7ad5522b88a4a9ea85",
+      "sha256": "52ed7cc67b3aa403375cf9bd18050e8cc21bcced6532a0183c1a733f0965df6d",
+      "bytes": 7576
+    },
+    {
+      "uri": "textures/wooden_table_02_nor_gl_1k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/wooden_table_02/wooden_table_02_nor_gl_1k.jpg",
+      "md5": "63ac7819b624149e77ae9459472ded6d",
+      "sha256": "9470e08e5dab4ab6a7cafab2a488a50fb54fa8f38890e9032c39dcbf7f5846d2",
+      "bytes": 122129
+    },
+    {
+      "uri": "textures/wooden_table_02_diff_1k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/wooden_table_02/wooden_table_02_diff_1k.jpg",
+      "md5": "07075a87918208594260c86c727e4396",
+      "sha256": "2334ac3e23d69222322515d9bad066b4e90d7d81989fe231b8fb12f39179ad9e",
+      "bytes": 178379
+    },
+    {
+      "uri": "textures/wooden_table_02_arm_1k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/wooden_table_02/wooden_table_02_arm_1k.jpg",
+      "md5": "8ee06c71a226e7f53b2ba53da79a55be",
+      "sha256": "b970a81e4b03f3b8a341c9eb639f112fff1782d681c846255ebc9073cd803ced",
+      "bytes": 174545
+    }
+  ],
+  "derivedGLB": "b34bcb468265352371b0b031bf66872732ac34835b92d6fdea059719edd79cd0",
+  "license": "CC0-1.0"
+}

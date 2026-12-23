@@ -1,0 +1,92 @@
+{
+  "asset": {
+    "type": 2,
+    "tags": [
+      "wood",
+      "furniture",
+      "chair",
+      "prop",
+      "couch",
+      "leather",
+      "fabric"
+    ],
+    "date_published": 1593521418,
+    "name": "Sofa 02",
+    "categories": [
+      "furniture",
+      "seating"
+    ],
+    "authors": {
+      "Kirill Sannikov": "All"
+    },
+    "sponsors": [
+      "9716107"
+    ],
+    "max_resolution": [
+      4096,
+      4096
+    ],
+    "polycount": 2728,
+    "texel_density": 1389.082945945206,
+    "dimensions": [
+      1807.1673512458801,
+      817.7513778209686,
+      709.4888985157013
+    ],
+    "files_hash": "d7e2bb41e7bca3c320b837961bd7f71a064b6fe9",
+    "description": "Free 4K model of a tufted leather sofa with carved wood frame - elegant vintage couch/prop with realistic leather and fabric cushions.",
+    "category_id": "a995f351-c031-54f6-b317-dc5928df17a3",
+    "category": "Furniture/Seating/Sofas & Couches",
+    "attributes": {
+      "condition": [
+        "worn"
+      ],
+      "material": [
+        "leather",
+        "wood",
+        "fabric"
+      ]
+    },
+    "img_version": "5c7e6c29",
+    "download_count": 88554,
+    "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/sofa_02.png?width=256&height=256&format=webp&v=5c7e6c29"
+  },
+  "sourceFiles": [
+    {
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/sofa_02/sofa_02_1k.gltf",
+      "md5": "ec2590dc8433a523d0fe9e507766c16f",
+      "sha256": "5df114209f9b956ccd4831eaeef469a81339ab371d0056eb6d5d29eee08eb431",
+      "bytes": 4183
+    },
+    {
+      "uri": "sofa_02.bin",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/4k/sofa_02/sofa_02.bin",
+      "md5": "024d6f57a7c2ee7915430cd6e1c2651e",
+      "sha256": "cb337e03211be0309afa1ded2b6cbb2d402c0f794aaf8828fba559d27a42d3f5",
+      "bytes": 74864
+    },
+    {
+      "uri": "textures/sofa_02_nor_gl_1k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/sofa_02/sofa_02_nor_gl_1k.jpg",
+      "md5": "968528a369bced172d34275dba5aebf1",
+      "sha256": "c97a359703a8ce1cee62cbd9dc4013b611d821afb7769810983b464ebc5d0cfe",
+      "bytes": 139858
+    },
+    {
+      "uri": "textures/sofa_02_diff_1k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/sofa_02/sofa_02_diff_1k.jpg",
+      "md5": "0452c7d8dd3ef414d5ed3055085028a1",
+      "sha256": "4ff65c782578b52eee89cb96cc4e258ce1b6848e1a7655019af1f7207c749840",
+      "bytes": 86514
+    },
+    {
+      "uri": "textures/sofa_02_arm_1k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/sofa_02/sofa_02_arm_1k.jpg",
+      "md5": "78799d978a1117ba83dbffed9af0fa33",
+      "sha256": "f2813f32cd9ec42a9080590d0953ac9e272d9baa0b22fdb5910bf325157393c6",
+      "bytes": 121752
+    }
+  ],
+  "derivedGLB": "db2bdf259b54a229cd8da123f6003bd46a2dbd36d846e39f80d53b2835d8bad6",
+  "license": "CC0-1.0"
+}

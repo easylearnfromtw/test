@@ -1,0 +1,95 @@
+{
+  "asset": {
+    "type": 2,
+    "tags": [
+      "vintage",
+      "chair",
+      "couch",
+      "seat",
+      "fancy",
+      "mansion",
+      "manor",
+      "victorian",
+      "antique",
+      "leather"
+    ],
+    "name": "Sofa 03",
+    "categories": [
+      "furniture",
+      "seating"
+    ],
+    "authors": {
+      "Fran Calvente": "All"
+    },
+    "date_published": 1632441600,
+    "sponsors": [
+      "9716107"
+    ],
+    "max_resolution": [
+      8192,
+      8192
+    ],
+    "polycount": 8004,
+    "texel_density": 2473.260796497094,
+    "dimensions": [
+      2731.17733001709,
+      925.0842034816742,
+      1118.2640366605483
+    ],
+    "files_hash": "6304a0e5c6e96371ba5b427ce5baa763f1405e2c",
+    "description": "Free 8K model of a vintage Victorian leather sofa with carved wooden frame, scrolled arms, patterned fringe cushions and rich antique brown finish.",
+    "category_id": "a995f351-c031-54f6-b317-dc5928df17a3",
+    "category": "Furniture/Seating/Sofas & Couches",
+    "attributes": {
+      "condition": [
+        "worn"
+      ],
+      "material": [
+        "leather",
+        "wood",
+        "fabric"
+      ]
+    },
+    "img_version": "8e75f00a",
+    "download_count": 60242,
+    "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/sofa_03.png?width=256&height=256&format=webp&v=8e75f00a"
+  },
+  "sourceFiles": [
+    {
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/sofa_03/sofa_03_1k.gltf",
+      "md5": "27f31e0500c2dd83a21fd3339ade7821",
+      "sha256": "123f491bef4e9bda153bda770a5d12810bfc9b87ce56aa5973aed041ea17fd92",
+      "bytes": 4465
+    },
+    {
+      "uri": "sofa_03.bin",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/sofa_03/sofa_03.bin",
+      "md5": "aeebfb9aed3b40300b0fb73f0e27830e",
+      "sha256": "e524350933d3d2a84c28f13bc042888a4768adeef88d630111015caede1c2e98",
+      "bytes": 228984
+    },
+    {
+      "uri": "textures/sofa_03_nor_gl_1k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/sofa_03/sofa_03_nor_gl_1k.jpg",
+      "md5": "dec3ec9d5d1ad2abf260e58b67e5cd0e",
+      "sha256": "b961f9e9f38233bd58cdc5275614d3a1b37d5304f5ab86fd19d110657d386025",
+      "bytes": 112563
+    },
+    {
+      "uri": "textures/sofa_03_diff_1k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/sofa_03/sofa_03_diff_1k.jpg",
+      "md5": "1f33a1431d98e1560a04b661e786b45b",
+      "sha256": "c0bc221e4cacc3de75aff7744dab1600d008bcf70b5c67fb10ad6847b695a84e",
+      "bytes": 151815
+    },
+    {
+      "uri": "textures/sofa_03_rough_1k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/sofa_03/sofa_03_rough_1k.jpg",
+      "md5": "c3fe733eb2cef0424d5530e067518d60",
+      "sha256": "b03b45c92365cddf787db158d7499915d6ba0d67ec51947453f6598f51361e47",
+      "bytes": 170206
+    }
+  ],
+  "derivedGLB": "8bf6e226b6add7aaf31479dd824e50c8ce6024df48cb609b900976f6991b5a3b",
+  "license": "CC0-1.0"
+}

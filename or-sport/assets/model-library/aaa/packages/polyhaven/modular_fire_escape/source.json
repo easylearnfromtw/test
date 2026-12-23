@@ -1,0 +1,121 @@
+{
+  "asset": {
+    "donated": true,
+    "name": "Modular Fire Escape",
+    "type": 2,
+    "authors": {
+      "Juniix": "All"
+    },
+    "info": null,
+    "date_published": 1694563200,
+    "categories": [
+      "industrial",
+      "structures",
+      "collection: hidden_alley"
+    ],
+    "tags": [
+      "modular",
+      "pieces",
+      "emergency",
+      "building",
+      "urban",
+      "evacuation",
+      "safety",
+      "fire egress",
+      "stairs",
+      "utility",
+      "infrastructure"
+    ],
+    "max_resolution": [
+      8192,
+      8192
+    ],
+    "polycount": 11322,
+    "texel_density": 1675.5374646329205,
+    "dimensions": [
+      6661.200046539307,
+      1420.7648038864136,
+      9756.551027297974
+    ],
+    "sponsors": [
+      "26820710"
+    ],
+    "files_hash": "e093c9b1a65b153f392b8c239fa2a411c432806d",
+    "description": "Free 8K modular fire escape model with grated platforms, straight ladder and angled stair sections, welded railings and subtle weathered metal detail.",
+    "category_id": "a9da3cb8-4e81-5eed-9bed-1ae0e46da9b2",
+    "category": "Architecture/Outdoor Structures/Fire Escapes",
+    "collections": [
+      "hidden_alley"
+    ],
+    "attributes": {
+      "condition": [
+        "weathered"
+      ],
+      "material": [
+        "metal"
+      ]
+    },
+    "img_version": "62ffff29",
+    "download_count": 14654,
+    "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/modular_fire_escape.png?width=256&height=256&format=webp&v=62ffff29"
+  },
+  "sourceFiles": [
+    {
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/modular_fire_escape/modular_fire_escape_1k.gltf",
+      "md5": "498464ece6337d8a5fad13b2c52b9a8f",
+      "sha256": "3a28e24cf2b6fc32c86f4fd378a372f9c3babfb9c2206036c6276d5bb47df2fd",
+      "bytes": 13672
+    },
+    {
+      "uri": "modular_fire_escape.bin",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/modular_fire_escape/modular_fire_escape.bin",
+      "md5": "2aec399d6248cb657cd26eaee303e778",
+      "sha256": "5173033f47b33cbfe47fb38fb18ad99e6d78070ab7e1faf6fcc5a002afe98728",
+      "bytes": 515356
+    },
+    {
+      "uri": "textures/modular_fire_escape_01_nor_gl_1k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/modular_fire_escape/modular_fire_escape_01_nor_gl_1k.jpg",
+      "md5": "84dc137a2781b2b3e8b6287e20cd70a6",
+      "sha256": "2db2bfc1d9d487cec32f68a846883ded440a1d10a328d81d8dcc522be45e7734",
+      "bytes": 685951
+    },
+    {
+      "uri": "textures/modular_fire_escape_01_diff_1k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/modular_fire_escape/modular_fire_escape_01_diff_1k.jpg",
+      "md5": "b84d59c223b8eae20a322f45304b4096",
+      "sha256": "50b15363269bee95c4c4aeb54a4a4df31a3e52680877fe286259c92885c17b74",
+      "bytes": 591379
+    },
+    {
+      "uri": "textures/modular_fire_escape_01_arm_1k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/modular_fire_escape/modular_fire_escape_01_arm_1k.jpg",
+      "md5": "db6c25c26dbbd9d1d3aa35b12cd13fe2",
+      "sha256": "ca4ada942209b9b880b180f0646e1bf7c86f46b7599b12ff56b4ef6ad533c44d",
+      "bytes": 711858
+    },
+    {
+      "uri": "textures/modular_fire_escape_02_nor_gl_1k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/modular_fire_escape/modular_fire_escape_02_nor_gl_1k.jpg",
+      "md5": "573666c02d0db273726be7d48b94d32c",
+      "sha256": "d9024407844f8baf514d005354ea4a729aff3659753e36cbab92fb09d0df3565",
+      "bytes": 939689
+    },
+    {
+      "uri": "textures/modular_fire_escape_02_diff_1k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/modular_fire_escape/modular_fire_escape_02_diff_1k.jpg",
+      "md5": "41d01ed76f372f9671d4bee951c740f7",
+      "sha256": "9e969f5912b61aee6a6aa6dac3d98a4be3a4c92bf3b8f71e80fedc068493aa18",
+      "bytes": 615280
+    },
+    {
+      "uri": "textures/modular_fire_escape_02_arm_1k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/modular_fire_escape/modular_fire_escape_02_arm_1k.jpg",
+      "md5": "049d55eebf33b1070d189f35e4efaabd",
+      "sha256": "b4b65ebcd05e6c4502240a46eebd6535e9f83c0c65e0baaebaf25dae207c7c95",
+      "bytes": 732941
+    }
+  ],
+  "derivedGLB": "745f14c67d4929a1a2cc9fcdb626dc66d46bfe65c01e5185c9970980f1d4882d",
+  "license": "CC0-1.0"
+}

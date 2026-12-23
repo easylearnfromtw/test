@@ -3,7 +3,7 @@
   "sourceSnapshot": "ffc254dcc5d8f34398cc941f4dd0c7996c1198dc",
   "scope": "Public easylearnfromtw GitHub projects and user-supplied FRAME/VERGEN assets with user-confirmed usage authorization; private source binaries excluded from the public repository.",
   "stats": {
-    "local-copy": 761,
+    "local-copy": 781,
     "source-snapshot": 44,
     "provider-reference": 43,
     "restricted-reference": 39,
@@ -193,6 +193,12 @@
       "source": 1,
       "other": 0
     },
+    "VERGEN Taiwan Vegetation": {
+      "mesh": 1,
+      "material": 0,
+      "source": 0,
+      "other": 0
+    },
     "FRAME / OR-SPORT": {
       "mesh": 21,
       "material": 0,
@@ -277,14 +283,26 @@
       "source": 0,
       "other": 1
     },
-    "VERGEN Taiwan Vegetation": {
+    "VERGEN Taiwan Traffic Infrastructure": {
       "mesh": 1,
       "material": 0,
       "source": 0,
       "other": 0
     },
-    "VERGEN Taiwan Traffic Infrastructure": {
-      "mesh": 1,
+    "AAA Poly Haven / street": {
+      "mesh": 7,
+      "material": 0,
+      "source": 0,
+      "other": 0
+    },
+    "AAA Poly Haven / nature": {
+      "mesh": 6,
+      "material": 0,
+      "source": 0,
+      "other": 0
+    },
+    "AAA Poly Haven / props": {
+      "mesh": 7,
       "material": 0,
       "source": 0,
       "other": 0
@@ -39882,6 +39900,1585 @@
       "usageAuthorization": "user-confirmed",
       "authorizationEvidence": "使用者於對話明確確認已取得其提供素材的使用授權；原始檔公開散布權另依原始條款。",
       "previewPermission": "private-authorized"
+    },
+    {
+      "id": "polyhaven:street_lamp_01",
+      "project": "AAA Poly Haven / street",
+      "kind": "mesh",
+      "format": "glb",
+      "name": "Street Lamp 01",
+      "category": "Lighting/Street & Outdoor/Street Lamps",
+      "sourcePath": "street_lamp_01",
+      "sourceUrl": "https://polyhaven.com/a/street_lamp_01",
+      "sourceRepo": "Poly Haven",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://polyhaven.com/license",
+      "author": "Josh Dean",
+      "attributionRequired": false,
+      "publicRedistribution": true,
+      "commercialUse": true,
+      "requiresReview": false,
+      "status": "local-copy",
+      "localPath": "or-sport/assets/model-library/aaa/packages/polyhaven/street_lamp_01/street_lamp_01.glb",
+      "sha256": "d6d234c0d30bb8d7da75e266bc5d0d8b2050fc3f40c203867aed6e0df7087682",
+      "bytes": 2471576,
+      "notes": "Poly Haven original glTF geometry and PBR textures; source MD5 verified, repackaged as self-contained GLB. Render/FPS QA pending.",
+      "sourceFiles": [
+        {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/street_lamp_01/street_lamp_01_1k.gltf",
+          "md5": "d29d1fc30bbdad99a58371754f144e65",
+          "sha256": "5d0358ede168b5e04547780b99d8e6d651cbe644e468e67cb505019047cbd5c8",
+          "bytes": 6419
+        },
+        {
+          "uri": "street_lamp_01.bin",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/street_lamp_01/street_lamp_01.bin",
+          "md5": "324bc6295e3962322514ddcfc7037b23",
+          "sha256": "c283db9b6d95835d9e8fc1692829acadcb21a0623b2daaa7231cec1440488401",
+          "bytes": 748908
+        },
+        {
+          "uri": "textures/street_lamp_01_nor_gl_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/street_lamp_01/street_lamp_01_nor_gl_1k.jpg",
+          "md5": "c27d8102c7e851a8f0f654bb959b9d67",
+          "sha256": "172af0fd7ed4999e9f520b9f56e1f357a6dba87adbd7b8aa87e0a0b95840c63d",
+          "bytes": 438623
+        },
+        {
+          "uri": "textures/street_lamp_01_diff_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/street_lamp_01/street_lamp_01_diff_1k.jpg",
+          "md5": "82efb7531a25cda3ef8af2aff8ecccf7",
+          "sha256": "3e9d3471b33eb1f8075ed741c2b1932103598626d057ca12ef38005ea5fcb165",
+          "bytes": 307889
+        },
+        {
+          "uri": "textures/street_lamp_01_arm_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/street_lamp_01/street_lamp_01_arm_1k.jpg",
+          "md5": "63d980174db10cf22a1b175743c465c9",
+          "sha256": "4b5487a6c7ee300c3cf5449629e01c35409e5c7ac1695edb9fe69d4821853c7c",
+          "bytes": 664324
+        }
+      ],
+      "sourcePolycount": 30610,
+      "sourceTags": [
+        "street",
+        "road",
+        "light",
+        "lamppost",
+        "outdoor",
+        "pole",
+        "sidewalk",
+        "night",
+        " urban",
+        "city"
+      ],
+      "sourceDescription": "Free 8K model: ornate cast-iron street lamp with glass panes, exposed bulb, weathered black finish and detailed base, finial and mounting hardware.",
+      "thumbnailPath": "or-sport/assets/model-library/aaa/packages/polyhaven/street_lamp_01/preview.webp"
+    },
+    {
+      "id": "polyhaven:utility_box_02",
+      "project": "AAA Poly Haven / street",
+      "kind": "mesh",
+      "format": "glb",
+      "name": "Utility Box 02",
+      "category": "Industrial & Infrastructure/Electrical/Utility & Power Boxes",
+      "sourcePath": "utility_box_02",
+      "sourceUrl": "https://polyhaven.com/a/utility_box_02",
+      "sourceRepo": "Poly Haven",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://polyhaven.com/license",
+      "author": "James Ray Cock",
+      "attributionRequired": false,
+      "publicRedistribution": true,
+      "commercialUse": true,
+      "requiresReview": false,
+      "status": "local-copy",
+      "localPath": "or-sport/assets/model-library/aaa/packages/polyhaven/utility_box_02/utility_box_02.glb",
+      "sha256": "ab94ded063a8075c81e28794ef9c7ce9f812d3a2e5983ec04b29833f2c7a0275",
+      "bytes": 2028236,
+      "notes": "Poly Haven original glTF geometry and PBR textures; source MD5 verified, repackaged as self-contained GLB. Render/FPS QA pending.",
+      "sourceFiles": [
+        {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/utility_box_02/utility_box_02_1k.gltf",
+          "md5": "e73af61886eedd147d66e7e295543142",
+          "sha256": "d3f87ce0852709498602f6a096be99a9e13f0ac2619f99edcebad9e89f9faf00",
+          "bytes": 2764
+        },
+        {
+          "uri": "utility_box_02.bin",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/utility_box_02/utility_box_02.bin",
+          "md5": "bff3e7d9375d8c5ea5723ad007e45258",
+          "sha256": "0f0a3f8ecc0358e36e97120aa752c2456a78bf922671e6f77e402b0aa58ecfce",
+          "bytes": 199784
+        },
+        {
+          "uri": "textures/utility_box_02_nor_gl_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/utility_box_02/utility_box_02_nor_gl_1k.jpg",
+          "md5": "6704e7af3075eaf58ff7b7fb791f6610",
+          "sha256": "e7c85b37fa5420591b6fa5dcef7875c927c8dc51f38c39c5844d53284ef37c74",
+          "bytes": 552902
+        },
+        {
+          "uri": "textures/utility_box_02_diff_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/utility_box_02/utility_box_02_diff_1k.jpg",
+          "md5": "119987b82e0faac169e2109ff5961743",
+          "sha256": "78a0c93b1d8d394beee5989c0d3470a9c8c4e902f708acf3c11cd4edafbe08b1",
+          "bytes": 553096
+        },
+        {
+          "uri": "textures/utility_box_02_arm_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/utility_box_02/utility_box_02_arm_1k.jpg",
+          "md5": "062e9ea1df88d177e332b1595bb27a12",
+          "sha256": "f85575f891c97354d2fff11d5d0e2bc5f7d3aeab853ff3d75100c30c177a9cc5",
+          "bytes": 720694
+        }
+      ],
+      "sourcePolycount": 6268,
+      "sourceTags": [
+        "utility",
+        "box",
+        "electrical",
+        "power",
+        "urban",
+        "city",
+        "road",
+        "circuit",
+        "breakers",
+        "transformer",
+        "distributionpanel",
+        "junction box",
+        "control panel",
+        "utility box",
+        "infrastructure"
+      ],
+      "sourceDescription": "Free 8K model of a weathered green electrical utility box - weathered metal with rivets, high‑voltage stickers, latch and grime; great for city and road scenes.",
+      "thumbnailPath": "or-sport/assets/model-library/aaa/packages/polyhaven/utility_box_02/preview.webp"
+    },
+    {
+      "id": "polyhaven:metal_trash_can",
+      "project": "AAA Poly Haven / street",
+      "kind": "mesh",
+      "format": "glb",
+      "name": "Metal Trash Can",
+      "category": "Containers & Storage/Cans, Tins & Bottles/Trash Cans",
+      "sourcePath": "metal_trash_can",
+      "sourceUrl": "https://polyhaven.com/a/metal_trash_can",
+      "sourceRepo": "Poly Haven",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://polyhaven.com/license",
+      "author": "GurJas Studios",
+      "attributionRequired": false,
+      "publicRedistribution": true,
+      "commercialUse": true,
+      "requiresReview": false,
+      "status": "local-copy",
+      "localPath": "or-sport/assets/model-library/aaa/packages/polyhaven/metal_trash_can/metal_trash_can.glb",
+      "sha256": "48173ad9f9ccca791b938795863e631220f9f005dd7667f76920963cdd260ce9",
+      "bytes": 4988804,
+      "notes": "Poly Haven original glTF geometry and PBR textures; source MD5 verified, repackaged as self-contained GLB. Render/FPS QA pending.",
+      "sourceFiles": [
+        {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/metal_trash_can/metal_trash_can_1k.gltf",
+          "md5": "c322802832a61ad7b17711dfbbc52e6b",
+          "sha256": "ccdc55ecfe43db2174c9257891e92551882a874564bb9a7908cafc5268b46c0c",
+          "bytes": 15481
+        },
+        {
+          "uri": "metal_trash_can.bin",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/metal_trash_can/metal_trash_can.bin",
+          "md5": "fbde1679a66ea644223b97ebc8336a77",
+          "sha256": "a9b9f526b655bef865933335f2cfc8c8f0bd1a35fda05b290a93e3061f2b6c8a",
+          "bytes": 378288
+        },
+        {
+          "uri": "textures/metal_trash_can_nor_gl_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/metal_trash_can/metal_trash_can_nor_gl_1k.jpg",
+          "md5": "fa6db04e021f6335ae2d9ad501120cae",
+          "sha256": "b977f17aa9d4718ffc91a62868b7171b4479578b8cffd1d32001d92552af81a4",
+          "bytes": 842945
+        },
+        {
+          "uri": "textures/metal_trash_can_diff_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/metal_trash_can/metal_trash_can_diff_1k.jpg",
+          "md5": "55d375d8d51b268b6ed8a4308155959c",
+          "sha256": "920c895a31b1cd2c000123c0592c70c33d46562752987da98070e7e0eebb662f",
+          "bytes": 551939
+        },
+        {
+          "uri": "textures/metal_trash_can_arm_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/metal_trash_can/metal_trash_can_arm_1k.jpg",
+          "md5": "af676572c13fae2bb584538f03175efc",
+          "sha256": "b23dcdb2ed40c1c6cfbd2d2779c6f075025b7269bfbbed2a70c6bdb7167e47fb",
+          "bytes": 731776
+        },
+        {
+          "uri": "textures/metal_trash_can_rust_nor_gl_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/metal_trash_can/metal_trash_can_rust_nor_gl_1k.jpg",
+          "md5": "25187818d1236815d4a34fd743cadc29",
+          "sha256": "a5497588e00e5e56db72e701457fc8a46d3a1fa7d9dd7bf9d79e02cada09e84b",
+          "bytes": 1085844
+        },
+        {
+          "uri": "textures/metal_trash_can_rust_diff_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/metal_trash_can/metal_trash_can_rust_diff_1k.jpg",
+          "md5": "8b90447d250cb790ca537748a2b16691",
+          "sha256": "51c44248305b111d978f7e0cbfe4a71ab7f49549968ce37c54b635d74c2cfba1",
+          "bytes": 768161
+        },
+        {
+          "uri": "textures/metal_trash_can_rust_arm_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/metal_trash_can/metal_trash_can_rust_arm_1k.jpg",
+          "md5": "ed9f635917cde411f235d4585c90b310",
+          "sha256": "31a6269e98a3a8b2a2d6db8f58724e0151d5312b5137e6d59b5a2ba873989159",
+          "bytes": 620549
+        }
+      ],
+      "sourcePolycount": 13960,
+      "sourceTags": [
+        "bin",
+        "rubbish",
+        "garbage",
+        "disposal",
+        "litter",
+        "dumpster",
+        "outdoor trash can",
+        " urban",
+        "utility"
+      ],
+      "sourceDescription": "Free 8K model of a weathered metal trash can with removable lid, ribbed cylindrical body, dents, heavy rust, grime and realistic industrial wear.",
+      "thumbnailPath": "or-sport/assets/model-library/aaa/packages/polyhaven/metal_trash_can/preview.webp"
+    },
+    {
+      "id": "polyhaven:rollershutter_window_01",
+      "project": "AAA Poly Haven / street",
+      "kind": "mesh",
+      "format": "glb",
+      "name": "Rollershutter Window 01",
+      "category": "Architecture/Windows & Shutters/Roller Shutters",
+      "sourcePath": "rollershutter_window_01",
+      "sourceUrl": "https://polyhaven.com/a/rollershutter_window_01",
+      "sourceRepo": "Poly Haven",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://polyhaven.com/license",
+      "author": "MP",
+      "attributionRequired": false,
+      "publicRedistribution": true,
+      "commercialUse": true,
+      "requiresReview": false,
+      "status": "local-copy",
+      "localPath": "or-sport/assets/model-library/aaa/packages/polyhaven/rollershutter_window_01/rollershutter_window_01.glb",
+      "sha256": "fedb3dfbcbc446695ddf9f75508b5fda33ed60747f5b1dd577a8ec57ee278e10",
+      "bytes": 2234320,
+      "notes": "Poly Haven original glTF geometry and PBR textures; source MD5 verified, repackaged as self-contained GLB. Render/FPS QA pending.",
+      "sourceFiles": [
+        {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/rollershutter_window_01/rollershutter_window_01_1k.gltf",
+          "md5": "5228a7253b40de720ad8247757d218f1",
+          "sha256": "fc80494f223d65c4c62ff3b163f8e51dd8d4d769ae1ad183383c0b6139495f42",
+          "bytes": 4991
+        },
+        {
+          "uri": "rollershutter_window_01.bin",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/rollershutter_window_01/rollershutter_window_01.bin",
+          "md5": "54837c166c34e1a1ca7f6495a82ab6d9",
+          "sha256": "a866c874c77c0f7600cd79b0af502d5f6333257e6ee86a2f00c4752ef50e2fbb",
+          "bytes": 54432
+        },
+        {
+          "uri": "textures/rollershutter_window_01_nor_gl_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/rollershutter_window_01/rollershutter_window_01_nor_gl_1k.jpg",
+          "md5": "ce48690b51f8e17ab3567878158055f1",
+          "sha256": "3acc1e7a93e2dcc8b64fac3a8d6342e4af7ca67b2823178460418a535812ebeb",
+          "bytes": 360410
+        },
+        {
+          "uri": "textures/rollershutter_window_01_diff_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/rollershutter_window_01/rollershutter_window_01_diff_1k.jpg",
+          "md5": "0800d21822ec7199c825caafda90427a",
+          "sha256": "485d89e887227324c40479a7f759d733cfa4206493f3bbe2170e8dfbc69ae1dd",
+          "bytes": 563314
+        },
+        {
+          "uri": "textures/rollershutter_window_01_arm_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/rollershutter_window_01/rollershutter_window_01_arm_1k.jpg",
+          "md5": "4ab04fd28873a76e2d84e47147eae6b0",
+          "sha256": "2b13244dbcfa52dde2475bc6a5b088789ec96600e980d2048504a16cc302844b",
+          "bytes": 592481
+        },
+        {
+          "uri": "textures/rollershutter_window_01_graffiti_diff_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/rollershutter_window_01/rollershutter_window_01_graffiti_diff_1k.jpg",
+          "md5": "10d15a7029c107af920b8f758e96a384",
+          "sha256": "6e8abb45823ad3eb125df82e5d3468151a703aee90a4a812ff34d7e9c32fcb8d",
+          "bytes": 660597
+        }
+      ],
+      "sourcePolycount": 1104,
+      "sourceTags": [
+        "urban",
+        "security",
+        "commercial",
+        "shutters",
+        "garage door",
+        "security shutter",
+        "warehouse door",
+        "roller garage door"
+      ],
+      "sourceDescription": "Free 8K model of an urban roller shutter with weathered metal slats, riveted frame and worn grime; includes a graffiti-covered variant with colorful tags.",
+      "thumbnailPath": "or-sport/assets/model-library/aaa/packages/polyhaven/rollershutter_window_01/preview.webp"
+    },
+    {
+      "id": "polyhaven:street_lamp_02",
+      "project": "AAA Poly Haven / street",
+      "kind": "mesh",
+      "format": "glb",
+      "name": "Street Lamp 02",
+      "category": "Lighting/Street & Outdoor/Street Lamps",
+      "sourcePath": "street_lamp_02",
+      "sourceUrl": "https://polyhaven.com/a/street_lamp_02",
+      "sourceRepo": "Poly Haven",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://polyhaven.com/license",
+      "author": "Josh Dean",
+      "attributionRequired": false,
+      "publicRedistribution": true,
+      "commercialUse": true,
+      "requiresReview": false,
+      "status": "local-copy",
+      "localPath": "or-sport/assets/model-library/aaa/packages/polyhaven/street_lamp_02/street_lamp_02.glb",
+      "sha256": "96274b1f57c1faa511c96c6805debc402b3a092504a111fccc03bc38ced92bfb",
+      "bytes": 2171484,
+      "notes": "Poly Haven original glTF geometry and PBR textures; source MD5 verified, repackaged as self-contained GLB. Render/FPS QA pending.",
+      "sourceFiles": [
+        {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/street_lamp_02/street_lamp_02_1k.gltf",
+          "md5": "94023fbd7e6392d9276d91ca36c00144",
+          "sha256": "3a8a42486c5dc4538a8b44aeeef502c64a1c9d0d42fa5610e37886c355337ff8",
+          "bytes": 6429
+        },
+        {
+          "uri": "street_lamp_02.bin",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/street_lamp_02/street_lamp_02.bin",
+          "md5": "5c89269a65d65cdb33d018012f003ef7",
+          "sha256": "e544c04855dcf728ff2724f691f6784690b8ba3ac323a9a332e56b271ffe1d7c",
+          "bytes": 530092
+        },
+        {
+          "uri": "textures/street_lamp_02_nor_gl_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/street_lamp_02/street_lamp_02_nor_gl_1k.jpg",
+          "md5": "39389c9a5c2c467ea559ac3ad3a03218",
+          "sha256": "fdd9fb26ca853020ed156fdd84e90ce3f9a68bf94edf71c0ffe72add67e316c6",
+          "bytes": 372301
+        },
+        {
+          "uri": "textures/street_lamp_02_diff_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/street_lamp_02/street_lamp_02_diff_1k.jpg",
+          "md5": "381097a4c700b86b1c8f7e0d115b1a0a",
+          "sha256": "19882567313dd43fef60f9fa41a4c55f81a957f9fee539e931fc36a32e386b6c",
+          "bytes": 303714
+        },
+        {
+          "uri": "textures/street_lamp_02_arm_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/street_lamp_02/street_lamp_02_arm_1k.jpg",
+          "md5": "d4d49b0153762ebe5ccde8e87af87dd5",
+          "sha256": "a1e2d654e7d5d48a1fdfbf720840192d171df54e5ea5f055145d0472d617eede",
+          "bytes": 657710
+        }
+      ],
+      "sourcePolycount": 20338,
+      "sourceTags": [
+        "street",
+        "road",
+        "light",
+        "lamppost",
+        "outdoor",
+        "pole",
+        "sidewalk",
+        "night",
+        "urban",
+        "city"
+      ],
+      "sourceDescription": "Free 8K wall-mounted Victorian street lamp with ornate wrought-iron bracket, textured dark metal, frosted glass panes and exposed bulb detail.",
+      "thumbnailPath": "or-sport/assets/model-library/aaa/packages/polyhaven/street_lamp_02/preview.webp"
+    },
+    {
+      "id": "polyhaven:utility_box_01",
+      "project": "AAA Poly Haven / street",
+      "kind": "mesh",
+      "format": "glb",
+      "name": "Utility Box 01",
+      "category": "Industrial & Infrastructure/Electrical/Utility & Power Boxes",
+      "sourcePath": "utility_box_01",
+      "sourceUrl": "https://polyhaven.com/a/utility_box_01",
+      "sourceRepo": "Poly Haven",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://polyhaven.com/license",
+      "author": "James Ray Cock",
+      "attributionRequired": false,
+      "publicRedistribution": true,
+      "commercialUse": true,
+      "requiresReview": false,
+      "status": "local-copy",
+      "localPath": "or-sport/assets/model-library/aaa/packages/polyhaven/utility_box_01/utility_box_01.glb",
+      "sha256": "fe56486a579a4779f3b946f3e3b9d695943109a58c4527480746fdf38a8c093d",
+      "bytes": 1976064,
+      "notes": "Poly Haven original glTF geometry and PBR textures; source MD5 verified, repackaged as self-contained GLB. Render/FPS QA pending.",
+      "sourceFiles": [
+        {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/utility_box_01/utility_box_01_1k.gltf",
+          "md5": "a9154d210827ea508c59cb5917ca1d0f",
+          "sha256": "5b9f8c45f2640c9dd831dc3450529e45b24c987208ddcf73010fe717ce8c454e",
+          "bytes": 2766
+        },
+        {
+          "uri": "utility_box_01.bin",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/utility_box_01/utility_box_01.bin",
+          "md5": "5fa84789b367c3f04786e3ba92333c50",
+          "sha256": "e4249eb754d7802154eed36bb12070dc24c90fc331f355d60ef7570d61fc0f5c",
+          "bytes": 142552
+        },
+        {
+          "uri": "textures/utility_box_01_nor_gl_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/utility_box_01/utility_box_01_nor_gl_1k.jpg",
+          "md5": "688a6e1925ad7bbcd562cb714165330e",
+          "sha256": "1c4e377906c13e864c9c7ffbd31a7d86075f28b948bf54872d6ad3ab38a08124",
+          "bytes": 557001
+        },
+        {
+          "uri": "textures/utility_box_01_diff_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/utility_box_01/utility_box_01_diff_1k.jpg",
+          "md5": "3e76f9da5032c98ed48e1b3e4cad2511",
+          "sha256": "6a703a4cdf20c3fc3d0400fa815e5a1834836c96c207bdb57ba9e4a5db3a5532",
+          "bytes": 558681
+        },
+        {
+          "uri": "textures/utility_box_01_arm_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/utility_box_01/utility_box_01_arm_1k.jpg",
+          "md5": "f2b9e218e14b40108b5b84344c3d26ec",
+          "sha256": "e65428774e94b6a8aeb7a23802e0af8f1568952ea79e21a7a3475b957e34956b",
+          "bytes": 716061
+        }
+      ],
+      "sourcePolycount": 4404,
+      "sourceTags": [
+        "utility",
+        "box",
+        "electrical",
+        "power",
+        "circuit",
+        "breakers",
+        "transformer",
+        "distributionpanel",
+        "junction box",
+        "control panel",
+        "utility box",
+        "infrastructure",
+        "urban",
+        "city",
+        "road"
+      ],
+      "sourceDescription": "Free 8K model of an industrial urban utility box - weathered metal cabinet with rivets, high‑voltage stickers, latch and grime; great for city and road scenes.",
+      "thumbnailPath": "or-sport/assets/model-library/aaa/packages/polyhaven/utility_box_01/preview.webp"
+    },
+    {
+      "id": "polyhaven:modular_fire_escape",
+      "project": "AAA Poly Haven / street",
+      "kind": "mesh",
+      "format": "glb",
+      "name": "Modular Fire Escape",
+      "category": "Architecture/Outdoor Structures/Fire Escapes",
+      "sourcePath": "modular_fire_escape",
+      "sourceUrl": "https://polyhaven.com/a/modular_fire_escape",
+      "sourceRepo": "Poly Haven",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://polyhaven.com/license",
+      "author": "Juniix",
+      "attributionRequired": false,
+      "publicRedistribution": true,
+      "commercialUse": true,
+      "requiresReview": false,
+      "status": "local-copy",
+      "localPath": "or-sport/assets/model-library/aaa/packages/polyhaven/modular_fire_escape/modular_fire_escape.glb",
+      "sha256": "745f14c67d4929a1a2cc9fcdb626dc66d46bfe65c01e5185c9970980f1d4882d",
+      "bytes": 4800780,
+      "notes": "Poly Haven original glTF geometry and PBR textures; source MD5 verified, repackaged as self-contained GLB. Render/FPS QA pending.",
+      "sourceFiles": [
+        {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/modular_fire_escape/modular_fire_escape_1k.gltf",
+          "md5": "498464ece6337d8a5fad13b2c52b9a8f",
+          "sha256": "3a28e24cf2b6fc32c86f4fd378a372f9c3babfb9c2206036c6276d5bb47df2fd",
+          "bytes": 13672
+        },
+        {
+          "uri": "modular_fire_escape.bin",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/modular_fire_escape/modular_fire_escape.bin",
+          "md5": "2aec399d6248cb657cd26eaee303e778",
+          "sha256": "5173033f47b33cbfe47fb38fb18ad99e6d78070ab7e1faf6fcc5a002afe98728",
+          "bytes": 515356
+        },
+        {
+          "uri": "textures/modular_fire_escape_01_nor_gl_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/modular_fire_escape/modular_fire_escape_01_nor_gl_1k.jpg",
+          "md5": "84dc137a2781b2b3e8b6287e20cd70a6",
+          "sha256": "2db2bfc1d9d487cec32f68a846883ded440a1d10a328d81d8dcc522be45e7734",
+          "bytes": 685951
+        },
+        {
+          "uri": "textures/modular_fire_escape_01_diff_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/modular_fire_escape/modular_fire_escape_01_diff_1k.jpg",
+          "md5": "b84d59c223b8eae20a322f45304b4096",
+          "sha256": "50b15363269bee95c4c4aeb54a4a4df31a3e52680877fe286259c92885c17b74",
+          "bytes": 591379
+        },
+        {
+          "uri": "textures/modular_fire_escape_01_arm_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/modular_fire_escape/modular_fire_escape_01_arm_1k.jpg",
+          "md5": "db6c25c26dbbd9d1d3aa35b12cd13fe2",
+          "sha256": "ca4ada942209b9b880b180f0646e1bf7c86f46b7599b12ff56b4ef6ad533c44d",
+          "bytes": 711858
+        },
+        {
+          "uri": "textures/modular_fire_escape_02_nor_gl_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/modular_fire_escape/modular_fire_escape_02_nor_gl_1k.jpg",
+          "md5": "573666c02d0db273726be7d48b94d32c",
+          "sha256": "d9024407844f8baf514d005354ea4a729aff3659753e36cbab92fb09d0df3565",
+          "bytes": 939689
+        },
+        {
+          "uri": "textures/modular_fire_escape_02_diff_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/modular_fire_escape/modular_fire_escape_02_diff_1k.jpg",
+          "md5": "41d01ed76f372f9671d4bee951c740f7",
+          "sha256": "9e969f5912b61aee6a6aa6dac3d98a4be3a4c92bf3b8f71e80fedc068493aa18",
+          "bytes": 615280
+        },
+        {
+          "uri": "textures/modular_fire_escape_02_arm_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/modular_fire_escape/modular_fire_escape_02_arm_1k.jpg",
+          "md5": "049d55eebf33b1070d189f35e4efaabd",
+          "sha256": "b4b65ebcd05e6c4502240a46eebd6535e9f83c0c65e0baaebaf25dae207c7c95",
+          "bytes": 732941
+        }
+      ],
+      "sourcePolycount": 11322,
+      "sourceTags": [
+        "modular",
+        "pieces",
+        "emergency",
+        "building",
+        "urban",
+        "evacuation",
+        "safety",
+        "fire egress",
+        "stairs",
+        "utility",
+        "infrastructure"
+      ],
+      "sourceDescription": "Free 8K modular fire escape model with grated platforms, straight ladder and angled stair sections, welded railings and subtle weathered metal detail.",
+      "thumbnailPath": "or-sport/assets/model-library/aaa/packages/polyhaven/modular_fire_escape/preview.webp"
+    },
+    {
+      "id": "polyhaven:potted_plant_02",
+      "project": "AAA Poly Haven / nature",
+      "kind": "mesh",
+      "format": "glb",
+      "name": "Potted Plant 02",
+      "category": "Nature/Plants/Potted Plants",
+      "sourcePath": "potted_plant_02",
+      "sourceUrl": "https://polyhaven.com/a/potted_plant_02",
+      "sourceRepo": "Poly Haven",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://polyhaven.com/license",
+      "author": "Rico Cilliers",
+      "attributionRequired": false,
+      "publicRedistribution": true,
+      "commercialUse": true,
+      "requiresReview": false,
+      "status": "local-copy",
+      "localPath": "or-sport/assets/model-library/aaa/packages/polyhaven/potted_plant_02/potted_plant_02.glb",
+      "sha256": "dd9a5dc288f57a07ecd8eda2c98a6c1ee8d548344f1a4bba4f08b2e3bee894fe",
+      "bytes": 2632208,
+      "notes": "Poly Haven original glTF geometry and PBR textures; source MD5 verified, repackaged as self-contained GLB. Render/FPS QA pending.",
+      "sourceFiles": [
+        {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/potted_plant_02/potted_plant_02_1k.gltf",
+          "md5": "9999d7e6c51018a85551840e1bdae656",
+          "sha256": "c533dcce0d1aa4379eb7db04601a04983f8df2422b28578de922655a416e64a9",
+          "bytes": 6653
+        },
+        {
+          "uri": "potted_plant_02.bin",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/potted_plant_02/potted_plant_02.bin",
+          "md5": "cdbd4619b2596c9c469ad34676085fa8",
+          "sha256": "9c9812482c78a59789ed32fa842b4cbd9365e09c900c31ebb998e5efe627fe97",
+          "bytes": 1852244
+        },
+        {
+          "uri": "textures/potted_plant_02_pot_nor_gl_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/potted_plant_02/potted_plant_02_pot_nor_gl_1k.jpg",
+          "md5": "fbb44ccc1c6564b2837b79a11ed45d58",
+          "sha256": "981a68721c8b7b9ac26b96d0210334599d5e8f529362f505082c071a0a58e86c",
+          "bytes": 108343
+        },
+        {
+          "uri": "textures/potted_plant_02_pot_diff_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/potted_plant_02/potted_plant_02_pot_diff_1k.jpg",
+          "md5": "97e149c93eb0d962e491d4c82d3ce477",
+          "sha256": "684949bf24821d7e951d46915366b5a388d2e4ccaaa9d5284e718c83604705e9",
+          "bytes": 155244
+        },
+        {
+          "uri": "textures/potted_plant_02_pot_rough_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/potted_plant_02/potted_plant_02_pot_rough_1k.jpg",
+          "md5": "68ed80fa32791fb0e81df61a75de40b4",
+          "sha256": "4e92ad8ee0f098050785d9a025e2c5a7d55bc7a7f7e1916cc7627fc7824a938f",
+          "bytes": 114886
+        },
+        {
+          "uri": "textures/potted_plant_02_leaves_nor_gl_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/potted_plant_02/potted_plant_02_leaves_nor_gl_1k.jpg",
+          "md5": "2420d5c0ab87426f5318a5e91d1ea3bb",
+          "sha256": "e0fe090ff7a511729c9bbe59df7288b400430fdab178529443dec75e0f06007d",
+          "bytes": 127232
+        },
+        {
+          "uri": "textures/potted_plant_02_leaves_diff_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/potted_plant_02/potted_plant_02_leaves_diff_1k.jpg",
+          "md5": "e8a026bd7bfa6497729d855c59da03ce",
+          "sha256": "3643dce6e6c0a9f40129bd837ec1a11802e8f43ea43cb29e58219d82e0ac632b",
+          "bytes": 167700
+        },
+        {
+          "uri": "textures/potted_plant_02_leaves_rough_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/potted_plant_02/potted_plant_02_leaves_rough_1k.jpg",
+          "md5": "ba934a78cc6496d934c014eb8a33af37",
+          "sha256": "ac8959f70c0e91e77f3cd6fd3f73578b8aed64ac6c33fc34ac027a4e88276960",
+          "bytes": 102396
+        }
+      ],
+      "sourcePolycount": 69806,
+      "sourceTags": [
+        "potplant",
+        "plant",
+        "pot",
+        "vase",
+        "medium",
+        "leaf",
+        "green",
+        "terracotta"
+      ],
+      "sourceDescription": "Free 8K model. Realistic terracotta pot with weathered rim, textured soil, and variegated green, heart-shaped leaves with pronounced veins.",
+      "thumbnailPath": "or-sport/assets/model-library/aaa/packages/polyhaven/potted_plant_02/preview.webp"
+    },
+    {
+      "id": "polyhaven:rock_moss_set_02",
+      "project": "AAA Poly Haven / nature",
+      "kind": "mesh",
+      "format": "glb",
+      "name": "Rock Moss Set 02",
+      "category": "Nature/Rocks & Stone/Stone Sets",
+      "sourcePath": "rock_moss_set_02",
+      "sourceUrl": "https://polyhaven.com/a/rock_moss_set_02",
+      "sourceRepo": "Poly Haven",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://polyhaven.com/license",
+      "author": "Kless Gyzen",
+      "attributionRequired": false,
+      "publicRedistribution": true,
+      "commercialUse": true,
+      "requiresReview": false,
+      "status": "local-copy",
+      "localPath": "or-sport/assets/model-library/aaa/packages/polyhaven/rock_moss_set_02/rock_moss_set_02.glb",
+      "sha256": "d9fc80dfa3d613a4071bebce75980c4ce2f6987d7dbc14aadd33617dd41ffca6",
+      "bytes": 1937540,
+      "notes": "Poly Haven original glTF geometry and PBR textures; source MD5 verified, repackaged as self-contained GLB. Render/FPS QA pending.",
+      "sourceFiles": [
+        {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/rock_moss_set_02/rock_moss_set_02_1k.gltf",
+          "md5": "257569e8c064d0cf198ff866446a5f96",
+          "sha256": "c3b992a7622e94f7d8da97a47277a2a5177a513af0312a127ec908d4056c97db",
+          "bytes": 11608
+        },
+        {
+          "uri": "rock_moss_set_02.bin",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/rock_moss_set_02/rock_moss_set_02.bin",
+          "md5": "a63878339f14feceab7347cc28110eaa",
+          "sha256": "2df9d8eaaca4207529b0f613d4886d3962d0b9ffc0cdfd2bc4bf35dbcd391cb5",
+          "bytes": 1316572
+        },
+        {
+          "uri": "textures/rock_moss_set_02_nor_gl_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/rock_moss_set_02/rock_moss_set_02_nor_gl_1k.jpg",
+          "md5": "936601de53528f15a12d16a7e187a4f1",
+          "sha256": "dd2503789089fb72ef469efd14364d393e769c0de8781a251475cac7e0b6f51d",
+          "bytes": 273527
+        },
+        {
+          "uri": "textures/rock_moss_set_02_diff_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/rock_moss_set_02/rock_moss_set_02_diff_1k.jpg",
+          "md5": "50a31622ba7d6f3b8157035ce375de4d",
+          "sha256": "91dd2cc77d5198b067d77e5bdb3fa8ee7b8950aeff5aec2c1ccaddb76dcca481",
+          "bytes": 194307
+        },
+        {
+          "uri": "textures/rock_moss_set_02_rough_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/rock_moss_set_02/rock_moss_set_02_rough_1k.jpg",
+          "md5": "5de4c0669f19304230fa550a8f3ac0f4",
+          "sha256": "12252219a98a560940359973e83af831abdcfab0ead3f0a2a7b135a0143105f1",
+          "bytes": 146226
+        }
+      ],
+      "sourcePolycount": 57647,
+      "sourceTags": [
+        "rocks",
+        "outdoor",
+        "stones",
+        "pebbles",
+        "rock",
+        "dirt"
+      ],
+      "sourceDescription": "Free 8K set of weathered moss-covered rocks and stones, with varied shapes, earthy tones, dirt-streaked surfaces and detailed, realistic crevices.",
+      "thumbnailPath": "or-sport/assets/model-library/aaa/packages/polyhaven/rock_moss_set_02/preview.webp"
+    },
+    {
+      "id": "polyhaven:rock_moss_set_01",
+      "project": "AAA Poly Haven / nature",
+      "kind": "mesh",
+      "format": "glb",
+      "name": "Rock Moss Set 01",
+      "category": "Nature/Rocks & Stone/Stone Sets",
+      "sourcePath": "rock_moss_set_01",
+      "sourceUrl": "https://polyhaven.com/a/rock_moss_set_01",
+      "sourceRepo": "Poly Haven",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://polyhaven.com/license",
+      "author": "Kless Gyzen",
+      "attributionRequired": false,
+      "publicRedistribution": true,
+      "commercialUse": true,
+      "requiresReview": false,
+      "status": "local-copy",
+      "localPath": "or-sport/assets/model-library/aaa/packages/polyhaven/rock_moss_set_01/rock_moss_set_01.glb",
+      "sha256": "451599a92e375059fda4c11fc9265e35dde547df6dbc65a6f0572b4d72ae9e88",
+      "bytes": 1933008,
+      "notes": "Poly Haven original glTF geometry and PBR textures; source MD5 verified, repackaged as self-contained GLB. Render/FPS QA pending.",
+      "sourceFiles": [
+        {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/rock_moss_set_01/rock_moss_set_01_1k.gltf",
+          "md5": "75113cc1c21806cca5d8badad4737af7",
+          "sha256": "c36675aca9c6b2be7785c2534cf413b03ec82a5a2a5407a2b1c0cdb0346c9727",
+          "bytes": 9987
+        },
+        {
+          "uri": "rock_moss_set_01.bin",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/rock_moss_set_01/rock_moss_set_01.bin",
+          "md5": "207a51c9f56d34732e9814bbf9cc07b1",
+          "sha256": "de8360e6175879aaf02c171911069cf5f1852547f9ca7f10e440085dbcc3315e",
+          "bytes": 1466380
+        },
+        {
+          "uri": "textures/rock_moss_set_01_nor_gl_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/rock_moss_set_01/rock_moss_set_01_nor_gl_1k.jpg",
+          "md5": "eb7ebd31ad08e78d0497900652ff1568",
+          "sha256": "eb4aad3f207f1dc5b624d74ae240372171626a66912bd71adf7bd3e518181d6e",
+          "bytes": 209975
+        },
+        {
+          "uri": "textures/rock_moss_set_01_diff_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/rock_moss_set_01/rock_moss_set_01_diff_1k.jpg",
+          "md5": "b8742301e6b4bc5683d2de712e83f772",
+          "sha256": "40cea65d8aa4ee73a93b04af19963834d061eee9779c3fc2c1cba76eef812ccc",
+          "bytes": 168099
+        },
+        {
+          "uri": "textures/rock_moss_set_01_rough_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/rock_moss_set_01/rock_moss_set_01_rough_1k.jpg",
+          "md5": "ed9d8a2c863262f76f881346e8047c6a",
+          "sha256": "4d6ec46623abd8e2cdb855f59c7ce31873ad61b36b60e4de579e9e776a497c6b",
+          "bytes": 82624
+        }
+      ],
+      "sourcePolycount": 63127,
+      "sourceTags": [
+        "rocks",
+        "outdoor",
+        "stones",
+        "pebbles",
+        "rock",
+        "dirt"
+      ],
+      "sourceDescription": "Free 8K set of mossy forest rocks: six weathered stones with varied silhouettes, earthy textures, subtle green moss, dirt and realistic erosion.",
+      "thumbnailPath": "or-sport/assets/model-library/aaa/packages/polyhaven/rock_moss_set_01/preview.webp"
+    },
+    {
+      "id": "polyhaven:potted_plant_04",
+      "project": "AAA Poly Haven / nature",
+      "kind": "mesh",
+      "format": "glb",
+      "name": "Potted Plant 04",
+      "category": "Nature/Plants/Potted Plants",
+      "sourcePath": "potted_plant_04",
+      "sourceUrl": "https://polyhaven.com/a/potted_plant_04",
+      "sourceRepo": "Poly Haven",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://polyhaven.com/license",
+      "author": "James Ray Cock",
+      "attributionRequired": false,
+      "publicRedistribution": true,
+      "commercialUse": true,
+      "requiresReview": false,
+      "status": "local-copy",
+      "localPath": "or-sport/assets/model-library/aaa/packages/polyhaven/potted_plant_04/potted_plant_04.glb",
+      "sha256": "fa2767cb3d4c20197a58914b88488bb06dc86ab051313ba6a834950015b1d254",
+      "bytes": 2119832,
+      "notes": "Poly Haven original glTF geometry and PBR textures; source MD5 verified, repackaged as self-contained GLB. Render/FPS QA pending.",
+      "sourceFiles": [
+        {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/potted_plant_04/potted_plant_04_1k.gltf",
+          "md5": "077d481764145f6e5e256593aab427bb",
+          "sha256": "b3a3bc3e97da75844999c4da07b7104b6c023f729a7c045979929b9504184339",
+          "bytes": 7081
+        },
+        {
+          "uri": "potted_plant_04.bin",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/potted_plant_04/potted_plant_04.bin",
+          "md5": "03774ca8e28e2aa30fb26cb68d5e0093",
+          "sha256": "158c1d27503d4845eb3573f00c01ae3f4f77f1d6ca8754c67bf1762745946f7f",
+          "bytes": 241800
+        },
+        {
+          "uri": "textures/potted_plant_04_nor_gl_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/potted_plant_04/potted_plant_04_nor_gl_1k.jpg",
+          "md5": "1c0b87906fd92c7b7ce5508110976474",
+          "sha256": "66e4627f6691a2d8104a6c53a39b41daddbd5bad8103e73f372c39166a3dcb07",
+          "bytes": 817786
+        },
+        {
+          "uri": "textures/potted_plant_04_diff_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/potted_plant_04/potted_plant_04_diff_1k.jpg",
+          "md5": "4a72fb3667fd3686ca4014f6676f59c4",
+          "sha256": "8693a971557fbafb12a24a2e23c1a04ab6b04ecdc4d26808c5ad3516a4971f24",
+          "bytes": 577545
+        },
+        {
+          "uri": "textures/potted_plant_04_arm_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/potted_plant_04/potted_plant_04_arm_1k.jpg",
+          "md5": "ed0030c6085bba45b6f63f3043b0b237",
+          "sha256": "7f3288345570ef700c851ea382ed267490ffc8c901ccc31f2ec5507e4d098e48",
+          "bytes": 478413
+        }
+      ],
+      "sourcePolycount": 6097,
+      "sourceTags": [
+        "cactus",
+        "aloe",
+        "succulent",
+        "potplant",
+        "small",
+        "pot",
+        "plant",
+        "decor"
+      ],
+      "sourceDescription": "Free 8K potted succulent model - small zebra haworthia in a weathered ceramic pot. Realistic textures and natural detail; ideal for interior decor scenes.",
+      "thumbnailPath": "or-sport/assets/model-library/aaa/packages/polyhaven/potted_plant_04/preview.webp"
+    },
+    {
+      "id": "polyhaven:fern_02",
+      "project": "AAA Poly Haven / nature",
+      "kind": "mesh",
+      "format": "glb",
+      "name": "Fern 02",
+      "category": "Nature/Plants/Ferns",
+      "sourcePath": "fern_02",
+      "sourceUrl": "https://polyhaven.com/a/fern_02",
+      "sourceRepo": "Poly Haven",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://polyhaven.com/license",
+      "author": "Rob Tuytel, Rico Cilliers",
+      "attributionRequired": false,
+      "publicRedistribution": true,
+      "commercialUse": true,
+      "requiresReview": false,
+      "status": "local-copy",
+      "localPath": "or-sport/assets/model-library/aaa/packages/polyhaven/fern_02/fern_02.glb",
+      "sha256": "68b47695e77263eaf2294ed7431255793b54fe5165aece19ace01637b24e6808",
+      "bytes": 1143580,
+      "notes": "Poly Haven original glTF geometry and PBR textures; source MD5 verified, repackaged as self-contained GLB. Render/FPS QA pending.",
+      "sourceFiles": [
+        {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/fern_02/fern_02_1k.gltf",
+          "md5": "cf276874d37bfb73c299504a6b355b77",
+          "sha256": "33974295ee19670af4877705fc7d91f33f42d6302f0d44a625e072271223031f",
+          "bytes": 6899
+        },
+        {
+          "uri": "fern_02.bin",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/fern_02/fern_02.bin",
+          "md5": "c061e9255f7d36ae9ce0e92ef3e100b2",
+          "sha256": "fe1abb762bcbbc7ad9e86925c8080437a62add257d9280e9142fdc85c226e64c",
+          "bytes": 176176
+        },
+        {
+          "uri": "textures/fern_02_nor_gl_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/fern_02/fern_02_nor_gl_1k.jpg",
+          "md5": "43aed63dff79554f6064627515afd9d7",
+          "sha256": "45bce132c6e96a0864bc89ab5da51361ab3f4afa83a6669ae499ab5ca811f621",
+          "bytes": 367222
+        },
+        {
+          "uri": "textures/fern_02_diff_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/fern_02/fern_02_diff_1k.jpg",
+          "md5": "82c18a6cfd5ae91c37c0e078f591181c",
+          "sha256": "a828a6e7b4c01c826911e2eac4b3afc7457dab7b3b392a31c681ed88b7d50029",
+          "bytes": 315705
+        },
+        {
+          "uri": "textures/fern_02_arm_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/fern_02/fern_02_arm_1k.jpg",
+          "md5": "1bbb2b22951f450720d28e17d93a2987",
+          "sha256": "ebfb5d76ce9cbdaec20bcd22dce9b755f0b1b8650ef29ca13555e3e6961025d7",
+          "bytes": 280359
+        }
+      ],
+      "sourcePolycount": 6232,
+      "sourceTags": [
+        "plant",
+        "fern",
+        "foliage",
+        "jungle",
+        "shrub",
+        "bush",
+        "leaf",
+        "leaves",
+        "green",
+        "nature",
+        "forest",
+        "outdoor"
+      ],
+      "sourceDescription": "Free 8K model of four realistic fern clumps featuring detailed serrated fronds, varied silhouettes and rich dappled green foliage.",
+      "thumbnailPath": "or-sport/assets/model-library/aaa/packages/polyhaven/fern_02/preview.webp"
+    },
+    {
+      "id": "polyhaven:potted_plant_01",
+      "project": "AAA Poly Haven / nature",
+      "kind": "mesh",
+      "format": "glb",
+      "name": "Potted Plant 01",
+      "category": "Nature/Plants/Potted Plants",
+      "sourcePath": "potted_plant_01",
+      "sourceUrl": "https://polyhaven.com/a/potted_plant_01",
+      "sourceRepo": "Poly Haven",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://polyhaven.com/license",
+      "author": "Rico Cilliers",
+      "attributionRequired": false,
+      "publicRedistribution": true,
+      "commercialUse": true,
+      "requiresReview": false,
+      "status": "local-copy",
+      "localPath": "or-sport/assets/model-library/aaa/packages/polyhaven/potted_plant_01/potted_plant_01.glb",
+      "sha256": "796a9e374206f354c94e69e50d24731b609fecd1e8abce8af6af882fec32db10",
+      "bytes": 6322096,
+      "notes": "Poly Haven original glTF geometry and PBR textures; source MD5 verified, repackaged as self-contained GLB. Render/FPS QA pending.",
+      "sourceFiles": [
+        {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/potted_plant_01/potted_plant_01_1k.gltf",
+          "md5": "199e9e3d68f5447142db4066d60ae3f0",
+          "sha256": "23b30294407684b02f14800d6685bd8938da5d2111e17753ac8dd3c37d8c88a0",
+          "bytes": 7969
+        },
+        {
+          "uri": "potted_plant_01.bin",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/potted_plant_01/potted_plant_01.bin",
+          "md5": "18377bd8d99b20a8d5fc5cf03cbf94b2",
+          "sha256": "a8dd1f7ce75f50dc25bbedc20809da02ee4193815c155b883a329925fa5548f7",
+          "bytes": 5345188
+        },
+        {
+          "uri": "textures/potted_plant_01_pot_nor_gl_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/potted_plant_01/potted_plant_01_pot_nor_gl_1k.jpg",
+          "md5": "7388c8cba421175fd70969df077988a1",
+          "sha256": "ec02e51751e0822d229d48bea1373b06e2675c3725ff04fd1f87ac516719e620",
+          "bytes": 200349
+        },
+        {
+          "uri": "textures/potted_plant_01_pot_diff_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/potted_plant_01/potted_plant_01_pot_diff_1k.jpg",
+          "md5": "67114dcd68232a6da88c627e144e65c4",
+          "sha256": "51c9d80e8abe585bd3dbcebe7cba1d3ed1a22b137c7cb66baf0e462c08dca312",
+          "bytes": 204900
+        },
+        {
+          "uri": "textures/potted_plant_01_pot_rough_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/potted_plant_01/potted_plant_01_pot_rough_1k.jpg",
+          "md5": "8f2e400f94843a9239229bfe99d16688",
+          "sha256": "1256199fe3a88a0534bcd4c8bf141cfa9a28b68fce3f286193d0713796fd8561",
+          "bytes": 173192
+        },
+        {
+          "uri": "textures/potted_plant_01_leaves_nor_gl_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/potted_plant_01/potted_plant_01_leaves_nor_gl_1k.jpg",
+          "md5": "0a7ea996bb2a4e9e19a5299a5b654406",
+          "sha256": "2faa756e0ee2b8341c752b283b93599157bf56f4083a9f61b825cdfa0c7138ff",
+          "bytes": 177105
+        },
+        {
+          "uri": "textures/potted_plant_01_leaves_diff_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/potted_plant_01/potted_plant_01_leaves_diff_1k.jpg",
+          "md5": "8cbaaa24c18c61be4201c473773dbffc",
+          "sha256": "b73891a0a606e139d0fcdd9e6fe503cd1210be3fc9c55fbd033941288231ccaa",
+          "bytes": 124730
+        },
+        {
+          "uri": "textures/potted_plant_01_leaves_rough_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/potted_plant_01/potted_plant_01_leaves_rough_1k.jpg",
+          "md5": "6251bfd59ced0360c16d9c286adbb131",
+          "sha256": "765e3bd1bfdad39dd0d1cd755eafd1f9f1d46cbbb6013988cbfd1197de27a1f9",
+          "bytes": 91706
+        }
+      ],
+      "sourcePolycount": 96030,
+      "sourceTags": [
+        "potplant",
+        "plant",
+        "terracotta",
+        "pot",
+        "vase",
+        "medium",
+        "leaf",
+        "green"
+      ],
+      "sourceDescription": "Free 8K model of a medium potted plant with lush scalloped green leaves in a weathered terracotta pedestal pot, detailed trunk and gravel-filled soil.",
+      "thumbnailPath": "or-sport/assets/model-library/aaa/packages/polyhaven/potted_plant_01/preview.webp"
+    },
+    {
+      "id": "polyhaven:sofa_02",
+      "project": "AAA Poly Haven / props",
+      "kind": "mesh",
+      "format": "glb",
+      "name": "Sofa 02",
+      "category": "Furniture/Seating/Sofas & Couches",
+      "sourcePath": "sofa_02",
+      "sourceUrl": "https://polyhaven.com/a/sofa_02",
+      "sourceRepo": "Poly Haven",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://polyhaven.com/license",
+      "author": "Kirill Sannikov",
+      "attributionRequired": false,
+      "publicRedistribution": true,
+      "commercialUse": true,
+      "requiresReview": false,
+      "status": "local-copy",
+      "localPath": "or-sport/assets/model-library/aaa/packages/polyhaven/sofa_02/sofa_02.glb",
+      "sha256": "db2bdf259b54a229cd8da123f6003bd46a2dbd36d846e39f80d53b2835d8bad6",
+      "bytes": 425580,
+      "notes": "Poly Haven original glTF geometry and PBR textures; source MD5 verified, repackaged as self-contained GLB. Render/FPS QA pending.",
+      "sourceFiles": [
+        {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/sofa_02/sofa_02_1k.gltf",
+          "md5": "ec2590dc8433a523d0fe9e507766c16f",
+          "sha256": "5df114209f9b956ccd4831eaeef469a81339ab371d0056eb6d5d29eee08eb431",
+          "bytes": 4183
+        },
+        {
+          "uri": "sofa_02.bin",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/4k/sofa_02/sofa_02.bin",
+          "md5": "024d6f57a7c2ee7915430cd6e1c2651e",
+          "sha256": "cb337e03211be0309afa1ded2b6cbb2d402c0f794aaf8828fba559d27a42d3f5",
+          "bytes": 74864
+        },
+        {
+          "uri": "textures/sofa_02_nor_gl_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/sofa_02/sofa_02_nor_gl_1k.jpg",
+          "md5": "968528a369bced172d34275dba5aebf1",
+          "sha256": "c97a359703a8ce1cee62cbd9dc4013b611d821afb7769810983b464ebc5d0cfe",
+          "bytes": 139858
+        },
+        {
+          "uri": "textures/sofa_02_diff_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/sofa_02/sofa_02_diff_1k.jpg",
+          "md5": "0452c7d8dd3ef414d5ed3055085028a1",
+          "sha256": "4ff65c782578b52eee89cb96cc4e258ce1b6848e1a7655019af1f7207c749840",
+          "bytes": 86514
+        },
+        {
+          "uri": "textures/sofa_02_arm_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/sofa_02/sofa_02_arm_1k.jpg",
+          "md5": "78799d978a1117ba83dbffed9af0fa33",
+          "sha256": "f2813f32cd9ec42a9080590d0953ac9e272d9baa0b22fdb5910bf325157393c6",
+          "bytes": 121752
+        }
+      ],
+      "sourcePolycount": 2728,
+      "sourceTags": [
+        "wood",
+        "furniture",
+        "chair",
+        "prop",
+        "couch",
+        "leather",
+        "fabric"
+      ],
+      "sourceDescription": "Free 4K model of a tufted leather sofa with carved wood frame - elegant vintage couch/prop with realistic leather and fabric cushions.",
+      "thumbnailPath": "or-sport/assets/model-library/aaa/packages/polyhaven/sofa_02/preview.webp"
+    },
+    {
+      "id": "polyhaven:wooden_table_02",
+      "project": "AAA Poly Haven / props",
+      "kind": "mesh",
+      "format": "glb",
+      "name": "Wooden Table 02",
+      "category": "Furniture/Tables/Dining Tables",
+      "sourcePath": "wooden_table_02",
+      "sourceUrl": "https://polyhaven.com/a/wooden_table_02",
+      "sourceRepo": "Poly Haven",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://polyhaven.com/license",
+      "author": "Serhii Khromov",
+      "attributionRequired": false,
+      "publicRedistribution": true,
+      "commercialUse": true,
+      "requiresReview": false,
+      "status": "local-copy",
+      "localPath": "or-sport/assets/model-library/aaa/packages/polyhaven/wooden_table_02/wooden_table_02.glb",
+      "sha256": "b34bcb468265352371b0b031bf66872732ac34835b92d6fdea059719edd79cd0",
+      "bytes": 484344,
+      "notes": "Poly Haven original glTF geometry and PBR textures; source MD5 verified, repackaged as self-contained GLB. Render/FPS QA pending.",
+      "sourceFiles": [
+        {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/wooden_table_02/wooden_table_02_1k.gltf",
+          "md5": "957c5d94784eed976cb4c6f0256a85e7",
+          "sha256": "bb38e301840cb629d72c43c83fdb7fb308518efe2d0bc01e1ed0e9a9e43ed9d3",
+          "bytes": 2687
+        },
+        {
+          "uri": "wooden_table_02.bin",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/4k/wooden_table_02/wooden_table_02.bin",
+          "md5": "a17c24e5366a0f7ad5522b88a4a9ea85",
+          "sha256": "52ed7cc67b3aa403375cf9bd18050e8cc21bcced6532a0183c1a733f0965df6d",
+          "bytes": 7576
+        },
+        {
+          "uri": "textures/wooden_table_02_nor_gl_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/wooden_table_02/wooden_table_02_nor_gl_1k.jpg",
+          "md5": "63ac7819b624149e77ae9459472ded6d",
+          "sha256": "9470e08e5dab4ab6a7cafab2a488a50fb54fa8f38890e9032c39dcbf7f5846d2",
+          "bytes": 122129
+        },
+        {
+          "uri": "textures/wooden_table_02_diff_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/wooden_table_02/wooden_table_02_diff_1k.jpg",
+          "md5": "07075a87918208594260c86c727e4396",
+          "sha256": "2334ac3e23d69222322515d9bad066b4e90d7d81989fe231b8fb12f39179ad9e",
+          "bytes": 178379
+        },
+        {
+          "uri": "textures/wooden_table_02_arm_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/wooden_table_02/wooden_table_02_arm_1k.jpg",
+          "md5": "8ee06c71a226e7f53b2ba53da79a55be",
+          "sha256": "b970a81e4b03f3b8a341c9eb639f112fff1782d681c846255ebc9073cd803ced",
+          "bytes": 174545
+        }
+      ],
+      "sourcePolycount": 196,
+      "sourceTags": [
+        "wooden",
+        "worn",
+        "village",
+        "rural",
+        "natural",
+        "simple"
+      ],
+      "sourceDescription": "Free 4K model. Simple wooden table with warm brown grain, worn edges, light scuffs and varnished sheen - rectangular top on four straight legs.",
+      "thumbnailPath": "or-sport/assets/model-library/aaa/packages/polyhaven/wooden_table_02/preview.webp"
+    },
+    {
+      "id": "polyhaven:Barrel_01",
+      "project": "AAA Poly Haven / props",
+      "kind": "mesh",
+      "format": "glb",
+      "name": "Barrel_01",
+      "category": "Containers & Storage/Barrels & Drums/Metal Drums",
+      "sourcePath": "Barrel_01",
+      "sourceUrl": "https://polyhaven.com/a/Barrel_01",
+      "sourceRepo": "Poly Haven",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://polyhaven.com/license",
+      "author": "Jorge Camacho",
+      "attributionRequired": false,
+      "publicRedistribution": true,
+      "commercialUse": true,
+      "requiresReview": false,
+      "status": "local-copy",
+      "localPath": "or-sport/assets/model-library/aaa/packages/polyhaven/Barrel_01/Barrel_01.glb",
+      "sha256": "86c74e00b22de2ce1da5507b98f9179814d3f76631fa064980a3b09108af4d89",
+      "bytes": 691964,
+      "notes": "Poly Haven original glTF geometry and PBR textures; source MD5 verified, repackaged as self-contained GLB. Render/FPS QA pending.",
+      "sourceFiles": [
+        {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/Barrel_01/Barrel_01_1k.gltf",
+          "md5": "45c109401126ea3e5df2fe2c6b6f6d39",
+          "sha256": "e084945dedd6a3379c6f3e97842cac89df7169797707e123a5e5b42c135d6888",
+          "bytes": 2711
+        },
+        {
+          "uri": "Barrel_01.bin",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/Barrel_01/Barrel_01.bin",
+          "md5": "e9f1036a183a1747aea6d40c556d7410",
+          "sha256": "fe8369c1ac796059b62a091c0db7367dc420aa2cee212672e48f991f4208da98",
+          "bytes": 81756
+        },
+        {
+          "uri": "textures/Barrel_01_explosive_nor_gl_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/Barrel_01/Barrel_01_explosive_nor_gl_1k.jpg",
+          "md5": "f49be8d1ab465c944380b9d565c6ab47",
+          "sha256": "fa4750d64c6f568c8de3e36bc631348710329cf2d6d9c8c87bd2e47a96bc4fcb",
+          "bytes": 185578
+        },
+        {
+          "uri": "textures/Barrel_01_explosive_diff_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/Barrel_01/Barrel_01_explosive_diff_1k.jpg",
+          "md5": "a36cd738a17cab52dc4c264a03b2848b",
+          "sha256": "a7e5a7b03bbe0c9c56bf1ac09b24121a5d19148428e9e6eac326c803fc297098",
+          "bytes": 179308
+        },
+        {
+          "uri": "textures/Barrel_01_explosive_arm_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/Barrel_01/Barrel_01_explosive_arm_1k.jpg",
+          "md5": "ccfe5da162b909fe98f4780e41cc1233",
+          "sha256": "eab507df7719f0e7a3615bd22bb7bc0c09fed83bfc44e72a51451f8069c2d374",
+          "bytes": 243594
+        }
+      ],
+      "sourcePolycount": 2682,
+      "sourceTags": [
+        "barrel",
+        "oil",
+        "explosive",
+        "radioactive",
+        "metal",
+        "red barrel",
+        "oil barrel",
+        "drums",
+        "fuel barrel",
+        "explosive barrel",
+        "industrial"
+      ],
+      "sourceDescription": "Free worn red metal oil drum with explosive hazard marking - realistic, scratched, rusty industrial barrel ideal for games, VFX, and environment scenes.",
+      "thumbnailPath": "or-sport/assets/model-library/aaa/packages/polyhaven/Barrel_01/preview.webp"
+    },
+    {
+      "id": "polyhaven:food_apple_01",
+      "project": "AAA Poly Haven / props",
+      "kind": "mesh",
+      "format": "glb",
+      "name": "Food Apple 01",
+      "category": "Food & Kitchen/Produce/Fruit",
+      "sourcePath": "food_apple_01",
+      "sourceUrl": "https://polyhaven.com/a/food_apple_01",
+      "sourceRepo": "Poly Haven",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://polyhaven.com/license",
+      "author": "Oliver Harries",
+      "attributionRequired": false,
+      "publicRedistribution": true,
+      "commercialUse": true,
+      "requiresReview": false,
+      "status": "local-copy",
+      "localPath": "or-sport/assets/model-library/aaa/packages/polyhaven/food_apple_01/food_apple_01.glb",
+      "sha256": "cae268e64d492d4d151144a807f3b735b0c80d9256f8a40d96c1d78470f9ffba",
+      "bytes": 472828,
+      "notes": "Poly Haven original glTF geometry and PBR textures; source MD5 verified, repackaged as self-contained GLB. Render/FPS QA pending.",
+      "sourceFiles": [
+        {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/food_apple_01/food_apple_01_1k.gltf",
+          "md5": "222a8e136b40f36c1acb87a6036c1106",
+          "sha256": "6a7dc1cda1271c8b08e36e2b9fd44371b7149cca6262c71bc36d971cdac4325f",
+          "bytes": 2705
+        },
+        {
+          "uri": "food_apple_01.bin",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/food_apple_01/food_apple_01.bin",
+          "md5": "26b23e40de43097b0185a0d93cd72d3b",
+          "sha256": "f14ff9647fdd9f5a59ef325f94154e91f1f14cc2563cd3fb572c4fe9ce5756ca",
+          "bytes": 170680
+        },
+        {
+          "uri": "textures/food_apple_01_nor_gl_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/food_apple_01/food_apple_01_nor_gl_1k.jpg",
+          "md5": "e456cb63d6a4c298c826b63be0adfaf7",
+          "sha256": "c81b1e51ce7e789b65bfde2f046dcb5ba5773b5c6be3e572313be0600c51721b",
+          "bytes": 63513
+        },
+        {
+          "uri": "textures/food_apple_01_diff_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/food_apple_01/food_apple_01_diff_1k.jpg",
+          "md5": "3ddf2b8313f20c95f3e04fb057b32d7b",
+          "sha256": "b7fc17cfb5013958167bbc089ea4d1c193fb1c61ea4f3c974a9894ed9ba82e8a",
+          "bytes": 183791
+        },
+        {
+          "uri": "textures/food_apple_01_rough_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/food_apple_01/food_apple_01_rough_1k.jpg",
+          "md5": "e46e242f52a3c2138a1e8c6ce0d82438",
+          "sha256": "2e5a503af38df7b570b0e81cc9563125f0913b466e01140d4e24ea5ebdbec587",
+          "bytes": 53123
+        }
+      ],
+      "sourcePolycount": 7012,
+      "sourceTags": [
+        "food",
+        "fruit",
+        "apple",
+        "fruitbowl",
+        "red",
+        "ripe",
+        "fresh",
+        "organic",
+        "stem",
+        "ripe apple"
+      ],
+      "sourceDescription": "Free 8K model: realistic ripe red apple with subtle skin blemishes, glossy surface, organic stem and natural color variation.",
+      "thumbnailPath": "or-sport/assets/model-library/aaa/packages/polyhaven/food_apple_01/preview.webp"
+    },
+    {
+      "id": "polyhaven:sofa_03",
+      "project": "AAA Poly Haven / props",
+      "kind": "mesh",
+      "format": "glb",
+      "name": "Sofa 03",
+      "category": "Furniture/Seating/Sofas & Couches",
+      "sourcePath": "sofa_03",
+      "sourceUrl": "https://polyhaven.com/a/sofa_03",
+      "sourceRepo": "Poly Haven",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://polyhaven.com/license",
+      "author": "Fran Calvente",
+      "attributionRequired": false,
+      "publicRedistribution": true,
+      "commercialUse": true,
+      "requiresReview": false,
+      "status": "local-copy",
+      "localPath": "or-sport/assets/model-library/aaa/packages/polyhaven/sofa_03/sofa_03.glb",
+      "sha256": "8bf6e226b6add7aaf31479dd824e50c8ce6024df48cb609b900976f6991b5a3b",
+      "bytes": 818172,
+      "notes": "Poly Haven original glTF geometry and PBR textures; source MD5 verified, repackaged as self-contained GLB. Render/FPS QA pending.",
+      "sourceFiles": [
+        {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/sofa_03/sofa_03_1k.gltf",
+          "md5": "27f31e0500c2dd83a21fd3339ade7821",
+          "sha256": "123f491bef4e9bda153bda770a5d12810bfc9b87ce56aa5973aed041ea17fd92",
+          "bytes": 4465
+        },
+        {
+          "uri": "sofa_03.bin",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/sofa_03/sofa_03.bin",
+          "md5": "aeebfb9aed3b40300b0fb73f0e27830e",
+          "sha256": "e524350933d3d2a84c28f13bc042888a4768adeef88d630111015caede1c2e98",
+          "bytes": 228984
+        },
+        {
+          "uri": "textures/sofa_03_nor_gl_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/sofa_03/sofa_03_nor_gl_1k.jpg",
+          "md5": "dec3ec9d5d1ad2abf260e58b67e5cd0e",
+          "sha256": "b961f9e9f38233bd58cdc5275614d3a1b37d5304f5ab86fd19d110657d386025",
+          "bytes": 112563
+        },
+        {
+          "uri": "textures/sofa_03_diff_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/sofa_03/sofa_03_diff_1k.jpg",
+          "md5": "1f33a1431d98e1560a04b661e786b45b",
+          "sha256": "c0bc221e4cacc3de75aff7744dab1600d008bcf70b5c67fb10ad6847b695a84e",
+          "bytes": 151815
+        },
+        {
+          "uri": "textures/sofa_03_rough_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/sofa_03/sofa_03_rough_1k.jpg",
+          "md5": "c3fe733eb2cef0424d5530e067518d60",
+          "sha256": "b03b45c92365cddf787db158d7499915d6ba0d67ec51947453f6598f51361e47",
+          "bytes": 170206
+        }
+      ],
+      "sourcePolycount": 8004,
+      "sourceTags": [
+        "vintage",
+        "chair",
+        "couch",
+        "seat",
+        "fancy",
+        "mansion",
+        "manor",
+        "victorian",
+        "antique",
+        "leather"
+      ],
+      "sourceDescription": "Free 8K model of a vintage Victorian leather sofa with carved wooden frame, scrolled arms, patterned fringe cushions and rich antique brown finish.",
+      "thumbnailPath": "or-sport/assets/model-library/aaa/packages/polyhaven/sofa_03/preview.webp"
+    },
+    {
+      "id": "polyhaven:modern_arm_chair_01",
+      "project": "AAA Poly Haven / props",
+      "kind": "mesh",
+      "format": "glb",
+      "name": "Modern Arm Chair 01",
+      "category": "Furniture/Seating/Chairs",
+      "sourcePath": "modern_arm_chair_01",
+      "sourceUrl": "https://polyhaven.com/a/modern_arm_chair_01",
+      "sourceRepo": "Poly Haven",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://polyhaven.com/license",
+      "author": "Vibrant Nordic",
+      "attributionRequired": false,
+      "publicRedistribution": true,
+      "commercialUse": true,
+      "requiresReview": false,
+      "status": "local-copy",
+      "localPath": "or-sport/assets/model-library/aaa/packages/polyhaven/modern_arm_chair_01/modern_arm_chair_01.glb",
+      "sha256": "e63d43aa97f499c95f7b02cff070c78fb68017a1f423b261bbd62d8eb4452049",
+      "bytes": 2696208,
+      "notes": "Poly Haven original glTF geometry and PBR textures; source MD5 verified, repackaged as self-contained GLB. Render/FPS QA pending.",
+      "sourceFiles": [
+        {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/modern_arm_chair_01/modern_arm_chair_01_1k.gltf",
+          "md5": "a5ce303bc2962fe98b733fcdfa5a842b",
+          "sha256": "d31be520add2603447b43acedbdacf9516866f7c89e9ea9230c9edbac9cc6e6a",
+          "bytes": 5121
+        },
+        {
+          "uri": "modern_arm_chair_01.bin",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/modern_arm_chair_01/modern_arm_chair_01.bin",
+          "md5": "5a8f2ea1c79ea484140e484b2a621670",
+          "sha256": "8755f2f498c0bb165660379d1b045465751c16bbeaf553c8dd76bb14c16d1ff6",
+          "bytes": 240728
+        },
+        {
+          "uri": "textures/modern_arm_chair_01_legs_nor_gl_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/modern_arm_chair_01/modern_arm_chair_01_legs_nor_gl_1k.jpg",
+          "md5": "7cece7eccf75588af5b5df9b095d2c97",
+          "sha256": "af328e8530884907cf0d38a675338bb4e2b03c56ed2d21eb5abf505bb67c11de",
+          "bytes": 560864
+        },
+        {
+          "uri": "textures/modern_arm_chair_01_legs_diff_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/modern_arm_chair_01/modern_arm_chair_01_legs_diff_1k.jpg",
+          "md5": "778f1897e07ff81b2bc338f3d463ad1f",
+          "sha256": "6291421a8db6cd9bbbc8c141aa087465d698427249f813d24c6e5ccdbf0bf536",
+          "bytes": 460937
+        },
+        {
+          "uri": "textures/modern_arm_chair_01_legs_arm_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/modern_arm_chair_01/modern_arm_chair_01_legs_arm_1k.jpg",
+          "md5": "9c69cb001df175bddf6d1c2436567fb7",
+          "sha256": "c76b65200a52cf649a865baf7f879dc34277b923edaac7ec8164eaf7c51c935d",
+          "bytes": 577931
+        },
+        {
+          "uri": "textures/modern_arm_chair_01_pillow_nor_gl_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/modern_arm_chair_01/modern_arm_chair_01_pillow_nor_gl_1k.jpg",
+          "md5": "6804f34108fcc755f0c84dd3c638270c",
+          "sha256": "2717b9d22e1d3533e3c7436a0230b00b1d25bf396246679825c8db08edaba0a8",
+          "bytes": 302377
+        },
+        {
+          "uri": "textures/modern_arm_chair_01_pillow_diff_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/modern_arm_chair_01/modern_arm_chair_01_pillow_diff_1k.jpg",
+          "md5": "2e4f64c633c3cb1656ad3eabdb3f0607",
+          "sha256": "f1935436b460ad5c03ac7ff9d1e1b4aaedcdc9a503d79c257beb8cdac2e9e1f7",
+          "bytes": 228851
+        },
+        {
+          "uri": "textures/modern_arm_chair_01_pillow_arm_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/modern_arm_chair_01/modern_arm_chair_01_pillow_arm_1k.jpg",
+          "md5": "772495ddbf26ca3de4b31298f10113b9",
+          "sha256": "fec333290ddfd70e78428251874d30d5410d6d0a956dd84922b0d3f3596e4b7a",
+          "bytes": 321223
+        }
+      ],
+      "sourcePolycount": 8916,
+      "sourceTags": [
+        "wood",
+        "leather",
+        "fancy",
+        "modern",
+        "chair",
+        "contemporary",
+        "wooden",
+        "lounge"
+      ],
+      "sourceDescription": "Free 8K model, modern wooden armchair with warm oak frame and plush black leather cushions - contemporary lounge styling with clean lines and wear detailing.",
+      "thumbnailPath": "or-sport/assets/model-library/aaa/packages/polyhaven/modern_arm_chair_01/preview.webp"
+    },
+    {
+      "id": "polyhaven:Sofa_01",
+      "project": "AAA Poly Haven / props",
+      "kind": "mesh",
+      "format": "glb",
+      "name": "Sofa 01",
+      "category": "Furniture/Seating/Sofas & Couches",
+      "sourcePath": "Sofa_01",
+      "sourceUrl": "https://polyhaven.com/a/Sofa_01",
+      "sourceRepo": "Poly Haven",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://polyhaven.com/license",
+      "author": "Kirill Sannikov",
+      "attributionRequired": false,
+      "publicRedistribution": true,
+      "commercialUse": true,
+      "requiresReview": false,
+      "status": "local-copy",
+      "localPath": "or-sport/assets/model-library/aaa/packages/polyhaven/Sofa_01/Sofa_01.glb",
+      "sha256": "be520a1a5ca65b87947e623f11112b0b8b9647d6eb87db11cff3c2c8df82b84b",
+      "bytes": 516996,
+      "notes": "Poly Haven original glTF geometry and PBR textures; source MD5 verified, repackaged as self-contained GLB. Render/FPS QA pending.",
+      "sourceFiles": [
+        {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/Sofa_01/Sofa_01_1k.gltf",
+          "md5": "b5f8106d38a9e8dcb52b883663bbeed1",
+          "sha256": "dc9d331a24fc8994606ae5a283826cb28feb3166782f59d006d0f10cc92cc830",
+          "bytes": 2636
+        },
+        {
+          "uri": "Sofa_01.bin",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/4k/Sofa_01/Sofa_01.bin",
+          "md5": "77b6d42bd17eed825d5d65c769c71f0c",
+          "sha256": "c8af86de6db09a6d49703e0e51cf8acafa23fb2ee945e66a48225dced3a154e1",
+          "bytes": 111264
+        },
+        {
+          "uri": "textures/Sofa_01_nor_gl_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/Sofa_01/Sofa_01_nor_gl_1k.jpg",
+          "md5": "7e4aca2b86e09375d25182c7bd4580db",
+          "sha256": "1d89009f9fba3b6967d63cb718606b3049d2423bc031da12ee228718a0571e84",
+          "bytes": 154517
+        },
+        {
+          "uri": "textures/Sofa_01_diff_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/Sofa_01/Sofa_01_diff_1k.jpg",
+          "md5": "a4d07c6c0fd696cb6fa4bd5bad1debc3",
+          "sha256": "1772047e7887a9ec44878e0720eda0829abfa744dec6ca03b492a31c4dc51cab",
+          "bytes": 134925
+        },
+        {
+          "uri": "textures/Sofa_01_arm_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/Sofa_01/Sofa_01_arm_1k.jpg",
+          "md5": "c7b757edd1f5fb506341be0063b9a3eb",
+          "sha256": "fc5db69e4cf5cf9f881b2d134fae69c4e3b1a96378f131752ef48060bf0c5e39",
+          "bytes": 114593
+        }
+      ],
+      "sourcePolycount": 4101,
+      "sourceTags": [
+        "wood",
+        "prop",
+        "furniture",
+        "vintage",
+        "gothic",
+        "chair",
+        "couch",
+        "victorian",
+        "decorative"
+      ],
+      "sourceDescription": "Free 4K vintage Victorian wooden sofa - decorative gothic-style upholstered couch with carved frame, elegant seating prop for period interiors.",
+      "thumbnailPath": "or-sport/assets/model-library/aaa/packages/polyhaven/Sofa_01/preview.webp"
     }
   ],
   "humanoid": {
@@ -39963,5 +41560,18 @@
     "count": 377,
     "previewPermission": "private-authorized",
     "rawRedistribution": "separate per-asset terms"
+  },
+  "polyhaven": {
+    "source": "https://polyhaven.com/models",
+    "license": "CC0-1.0",
+    "verifiedModels": 20,
+    "lastBatch": 20,
+    "lastBatchBytes": 42865620,
+    "counts": {
+      "street": 7,
+      "nature": 6,
+      "props": 7
+    },
+    "credit": "3D assets from Poly Haven"
   }
 }
