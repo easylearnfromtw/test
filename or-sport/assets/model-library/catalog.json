@@ -11,7 +11,7 @@
     "existing-source": 228,
     "existing-local": 104,
     "user-authorized": 379,
-    "review-reference": 6
+    "review-reference": 8
   },
   "byProject": {
     "00GameDevs Web": {
@@ -319,6 +319,12 @@
       "material": 0,
       "source": 0,
       "other": 0
+    },
+    "chekai-portfolio": {
+      "mesh": 0,
+      "material": 0,
+      "source": 0,
+      "other": 2
     }
   },
   "items": [
@@ -41756,6 +41762,50 @@
         "動畫",
         "NPC"
       ]
+    },
+    {
+      "id": "chekai-portfolio:goblin-default.svg",
+      "project": "chekai-portfolio",
+      "kind": "image",
+      "format": "svg",
+      "name": "哥布林預設圖示",
+      "category": "角色圖示／UI",
+      "sourcePath": "chekai-portfolio/assets/goblin-default.svg",
+      "sourceUrl": "https://github.com/easylearnfromtw/test/blob/main/chekai-portfolio/assets/goblin-default.svg",
+      "sourceRepo": "easylearnfromtw/test",
+      "sha": "5ceaccea2345a1a7ba45de056afc867b46c45f70",
+      "bytes": 1077,
+      "status": "review-reference",
+      "license": "All rights reserved — 須確認使用授權",
+      "termsUrl": "https://github.com/easylearnfromtw/test/blob/main/chekai-portfolio/AI_POLICY.txt",
+      "requiresReview": true,
+      "localPath": null,
+      "publicRedistribution": false,
+      "commercialUse": null,
+      "usageWarning": "同一儲存庫內的檔案來源索引；未複製原檔、未建立預覽。權利人另有權利保留及個資聲明，跨遊戲使用或公開再散布前須取得明確授權。",
+      "notes": "Metadata-only reference requested by user. Image content not inspected; no render or quality evaluation. Personal photographs, certificates, encoded photo chunks and portfolio data excluded."
+    },
+    {
+      "id": "chekai-portfolio:art/1794468210492-社團設計.webp",
+      "project": "chekai-portfolio",
+      "kind": "image",
+      "format": "webp",
+      "name": "社團設計",
+      "category": "平面設計／作品",
+      "sourcePath": "chekai-portfolio/assets/art/1794468210492-社團設計.webp",
+      "sourceUrl": "https://github.com/easylearnfromtw/test/blob/main/chekai-portfolio/assets/art/1794468210492-%E7%A4%BE%E5%9C%98%E8%A8%AD%E8%A8%88.webp",
+      "sourceRepo": "easylearnfromtw/test",
+      "sha": "c0f952c4ed110bf0b94f97eea0b55931c9b53f32",
+      "bytes": 1696427,
+      "status": "review-reference",
+      "license": "All rights reserved — 須確認使用授權",
+      "termsUrl": "https://github.com/easylearnfromtw/test/blob/main/chekai-portfolio/AI_POLICY.txt",
+      "requiresReview": true,
+      "localPath": null,
+      "publicRedistribution": false,
+      "commercialUse": null,
+      "usageWarning": "同一儲存庫內的檔案來源索引；未複製原檔、未建立預覽。權利人另有權利保留及個資聲明，跨遊戲使用或公開再散布前須取得明確授權。",
+      "notes": "Metadata-only reference requested by user. Image content not inspected; no render or quality evaluation. Personal photographs, certificates, encoded photo chunks and portfolio data excluded."
     }
   ],
   "humanoid": {
