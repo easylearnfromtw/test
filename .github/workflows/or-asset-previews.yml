@@ -1,0 +1,123 @@
+name: OR real asset screenshot gallery
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/or-asset-previews.yml'
+      - 'or-sport/assets/model-library/catalog.json'
+permissions:
+  contents: write
+concurrency:
+  group: or-real-asset-previews
+  cancel-in-progress: false
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install pinned rendering dependencies
+        run: |
+          mkdir -p /tmp/or-render
+          cd /tmp/or-render
+          npm install --no-audit --no-fund three@0.179.1 playwright@1.55.0 sharp@0.34.3
+          npx playwright install --with-deps chromium
+      - name: Render original models and verify images
+        shell: bash
+        run: |
+          cat > /tmp/or-render/render.mjs <<'NODE'
+          import fs from 'node:fs/promises';
+          import path from 'node:path';
+          import http from 'node:http';
+          import crypto from 'node:crypto';
+          import {chromium} from 'playwright';
+          import sharp from 'sharp';
+          const root=process.cwd(),base='or-sport/assets/model-library/',out=base+'real-previews/';
+          const catalog=JSON.parse(await fs.readFile(base+'catalog.json','utf8'));
+          await fs.mkdir(out,{recursive:true});
+          let previous={items:{}};try{previous=JSON.parse(await fs.readFile(out+'index.json','utf8'))}catch{}
+          const result={version:1,items:{},summary:{}};
+          const html='<!doctype html><html><head><meta charset="UTF-8"><style>body{margin:0;background:#f2f2f4}canvas{display:block}</style><script type="importmap">{"imports":{"three":"/vendor/three/build/three.module.js","three/addons/":"/vendor/three/examples/jsm/"}}</script></head><body><script type="module" src="/renderer.js"></script></body></html>';
+          const renderer=`
+          import * as T from "three";
+          import {GLTFLoader} from "three/addons/loaders/GLTFLoader.js";
+          import {DRACOLoader} from "three/addons/loaders/DRACOLoader.js";
+          import {KTX2Loader} from "three/addons/loaders/KTX2Loader.js";
+          import {MeshoptDecoder} from "three/addons/libs/meshopt_decoder.module.js";
+          import {OBJLoader} from "three/addons/loaders/OBJLoader.js";
+          import {MTLLoader} from "three/addons/loaders/MTLLoader.js";
+          import {RoomEnvironment} from "three/addons/environments/RoomEnvironment.js";
+          const r=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});
+          r.setSize(420,420);r.setPixelRatio(1);r.outputColorSpace=T.SRGBColorSpace;r.toneMapping=T.ACESFilmicToneMapping;r.toneMappingExposure=1.1;document.body.append(r.domElement);
+          const s=new T.Scene();s.background=new T.Color(0xf2f2f4);const pm=new T.PMREMGenerator(r);const room=new RoomEnvironment();s.environment=pm.fromScene(room,.04).texture;room.dispose();
+          s.add(new T.HemisphereLight(0xffffff,0x777777,1.5));
+          const l=new T.DirectionalLight(0xffffff,2.1);l.position.set(4,7,5);s.add(l);
+          const cam=new T.PerspectiveCamera(35,1,.001,10000);
+          const loader=new GLTFLoader();const draco=new DRACOLoader().setDecoderPath("/vendor/three/examples/jsm/libs/draco/gltf/");loader.setDRACOLoader(draco);loader.setMeshoptDecoder(MeshoptDecoder);const ktx=new KTX2Loader().setTranscoderPath("/vendor/three/examples/jsm/libs/basis/").detectSupport(r);loader.setKTX2Loader(ktx);
+          let current=null,center=null,rad=1;
+          function release(){if(!current)return;s.remove(current);current.traverse(o=>{if(o.geometry)o.geometry.dispose();for(const m of (Array.isArray(o.material)?o.material:[o.material]))if(m){for(const x of Object.values(m))if(x?.isTexture)x.dispose();m.dispose()}});current=null}
+          window.loadAsset=async function(url,fmt,mtl){release();if(fmt==="obj"){const ol=new OBJLoader();if(mtl){const ml=await new MTLLoader().loadAsync(mtl);ml.preload();ol.setMaterials(ml)}current=await ol.loadAsync(url)}else{const a=await loader.loadAsync(url);current=a.scene||a.scenes?.[0]}if(!current)throw Error("Missing model scene");s.add(current);current.updateMatrixWorld(true);const box=new T.Box3().setFromObject(current);if(box.isEmpty())throw Error("Empty geometry");center=box.getCenter(new T.Vector3());rad=box.getBoundingSphere(new T.Sphere()).radius;if(!Number.isFinite(rad)||rad<=0)throw Error("Invalid bounds");return {radius:rad}};
+          window.renderAngle=function(yaw,pitch){const a=yaw*Math.PI/180,b=pitch*Math.PI/180,d=rad/Math.sin(17.5*Math.PI/180)*1.18;cam.position.copy(center).add(new T.Vector3(Math.sin(a)*Math.cos(b),Math.sin(b),Math.cos(a)*Math.cos(b)).multiplyScalar(d));cam.near=Math.max(.00001,d-rad*2);cam.far=d+rad*4;cam.updateProjectionMatrix();cam.lookAt(center);r.render(s,cam);return r.domElement.toDataURL("image/png")};
+          window.releaseAsset=release;window.ready=true;
+          `.trim();
+          const types={'.js':'text/javascript','.mjs':'text/javascript','.wasm':'application/wasm','.glb':'model/gltf-binary','.gltf':'model/gltf+json','.png':'image/png','.jpg':'image/jpeg','.webp':'image/webp','.json':'application/json'};
+          const server=http.createServer(async(req,res)=>{try{const u=new URL(req.url,'http://127.0.0.1');if(u.pathname==='/'){res.setHeader('Content-Type','text/html');res.end(html);return}if(u.pathname==='/renderer.js'){res.setHeader('Content-Type','text/javascript');res.end(renderer);return}const vendor=u.pathname.startsWith('/vendor/'),dir=vendor?'/tmp/or-render/node_modules':root;const rel=decodeURIComponent(u.pathname.slice(vendor?8:1));const f=path.resolve(dir,rel);if(!f.startsWith(dir+path.sep))throw Error('invalid path');const b=await fs.readFile(f);res.setHeader('Content-Type',types[path.extname(f)]||'application/octet-stream');res.end(b)}catch{res.statusCode=404;res.end('Not found')}});
+          await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));const origin='http://127.0.0.1:'+server.address().port;
+          const browser=await chromium.launch({headless:true,args:['--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-dev-shm-usage']});
+          let page;
+          async function fresh(){if(page)await page.close().catch(()=>{});page=await browser.newPage({viewport:{width:420,height:420},deviceScaleFactor:1});await page.goto(origin);await page.waitForFunction(()=>window.ready===true,{timeout:20000})}
+          const url=p=>origin+'/'+p.split('/').map(encodeURIComponent).join('/');
+          const fileExists=async p=>{try{await fs.access(p);return true}catch{return false}};
+          async function validImage(p){try{const m=await sharp(p).metadata();return m.width>8&&m.height>8}catch{return false}}
+          const angles=[['斜角',35,20],['正面',0,8],['側面',90,8],['背面',180,8]];
+          function fingerprint(x){return x.sha256||x.sha||String(x.bytes||'')}
+          async function renderModel(x,key){
+            const f=String(x.format).toLowerCase(),large=(x.bytes||0)>4*1024*1024;
+            const old=previous.items[x.id];const n=large?4:1;
+            if(old?.fingerprint===fingerprint(x)&&old.views?.length>=n&&await Promise.all(old.views.map(v=>validImage(v.path))).then(a=>a.every(Boolean)))return old;
+            let mtl=null;if(f==='obj'){const s=await fs.readFile(x.localPath,'utf8');const hit=s.match(/^mtllib\s+(.+)$/m);if(hit){const p=path.join(path.dirname(x.localPath),hit[1].trim());if(await fileExists(p))mtl=url(p)}}
+            const timed=(p,ms)=>Promise.race([p,new Promise((_,rej)=>setTimeout(()=>rej(Error('Render timeout')),ms))]);
+            await timed(page.evaluate(([u,f,m])=>window.loadAsset(u,f,m),[url(x.localPath),f,mtl]),40000);
+            const views=[];
+            for(const [label,yaw,pitch] of angles.slice(0,n)){
+              const data=await timed(page.evaluate(([a,b])=>window.renderAngle(a,b),[yaw,pitch]),10000);
+              const b=Buffer.from(data.split(',')[1],'base64'),dest=out+key+'-'+views.length+'.webp';
+              const stat=await sharp(b).stats();if(stat.channels.slice(0,3).every(c=>c.stdev<1.5))throw Error('Blank render');
+              await sharp(b).webp({quality:83}).toFile(dest);views.push({label,path:dest});
+            }
+            await page.evaluate(()=>window.releaseAsset());return {state:'rendered',fingerprint:fingerprint(x),views,source:'original-model-render',geometryOnly:f==='obj'&&!mtl};
+          }
+          try{
+            await fresh();
+            for(const x of catalog.items){
+              if(!x.localPath){result.items[x.id]={state:'no-public-source'};continue}
+              if(x.requiresReview||['restricted-reference','review-reference'].includes(x.status)){result.items[x.id]={state:'restricted'};continue}
+              const f=String(x.format).toLowerCase(),key=crypto.createHash('sha256').update(x.id).digest('hex').slice(0,24);
+              const thumb=x.thumbnailPath&&await validImage(x.thumbnailPath);
+              const model=['mesh','animation'].includes(x.kind)&&['glb','gltf','obj'].includes(f);
+              try{
+                if(model&&(!thumb||(x.bytes||0)>4*1024*1024)){result.items[x.id]=await renderModel(x,key);console.log('RENDER',x.id,result.items[x.id].views.length)}
+                else if(thumb)result.items[x.id]={state:'original-image',fingerprint:fingerprint(x),views:[{label:'來源縮圖',path:x.thumbnailPath}]};
+                else if(['png','jpg','jpeg','webp','gif','avif'].includes(f)&&await validImage(x.localPath))result.items[x.id]={state:'original-image',fingerprint:fingerprint(x),views:[{label:'原始圖片',path:x.localPath}]};
+                else result.items[x.id]={state:'non-image-source',fingerprint:fingerprint(x)};
+              }catch(e){result.items[x.id]={state:thumb?'original-image':'render-error',fingerprint:fingerprint(x),reason:String(e.message).slice(0,240),views:thumb?[{label:'來源縮圖',path:x.thumbnailPath}]:[]};console.log('FAIL',x.id,String(e.message));await fresh()}
+            }
+          }finally{await browser.close();server.close()}
+          for(const v of Object.values(result.items))result.summary[v.state]=(result.summary[v.state]||0)+1;
+          await fs.writeFile(out+'index.json',JSON.stringify(result)+'\n');console.log('SUMMARY',JSON.stringify(result.summary));
+          NODE
+          node /tmp/or-render/render.mjs
+      - name: Commit real screenshots and preview index
+        run: |
+          git config user.name "OR preview renderer"
+          git config user.email "actions@users.noreply.github.com"
+          git add or-sport/assets/model-library/real-previews
+          if ! git diff --cached --quiet; then
+            git commit -m "Bake real model screenshots and validate preview coverage"
+            git pull --rebase origin main
+            git push origin HEAD:main
+          fi
