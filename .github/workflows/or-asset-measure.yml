@@ -1,0 +1,76 @@
+name: OR Asset measurement
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/or-asset-measure.yml'
+      - 'or-sport/assets/model-library/catalog.json'
+permissions:
+  contents: write
+jobs:
+  measure:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Parse original assets
+        shell: bash
+        run: |
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          import path from 'node:path';
+          import crypto from 'node:crypto';
+          import {execFileSync} from 'node:child_process';
+          const base='or-sport/assets/model-library/';
+          const cat=JSON.parse(fs.readFileSync(base+'catalog.json','utf8'));
+          const html=fs.readFileSync(base+'index.html','utf8');
+          const start=html.indexOf('function gltfMetrics(j){'),end=html.indexOf('function gradeDetail(',start);
+          if(start<0||end<0)throw Error('Missing metric implementation');
+          const gltfMetrics=new Function(html.slice(start,end)+';return gltfMetrics')();
+          const result={version:2,items:{},summary:{}};
+          function imageSize(b,f){
+            if(f==='png'&&b.length>=24&&b.readUInt32BE(0)===0x89504e47)return [b.readUInt32BE(16),b.readUInt32BE(20)];
+            if(f==='jpg'||f==='jpeg'){
+              if(b.readUInt16BE(0)!==0xffd8)throw Error('Invalid JPEG');
+              let p=2;while(p+4<b.length){if(b[p++]!==255)continue;while(b[p]===255)p++;const m=b[p++];if(m===0xd9||m===0xda)break;if(m===0x01||(m>=0xd0&&m<=0xd7))continue;const n=b.readUInt16BE(p);if(n<2||p+n>b.length)break;if([0xc0,0xc1,0xc2,0xc3,0xc5,0xc6,0xc7,0xc9,0xca,0xcb,0xcd,0xce,0xcf].includes(m)&&n>=7)return [b.readUInt16BE(p+5),b.readUInt16BE(p+3)];p+=n}
+            }
+            if(f==='webp'&&b.toString('ascii',0,4)==='RIFF'&&b.toString('ascii',8,12)==='WEBP'){
+              const tag=b.toString('ascii',12,16);if(tag==='VP8X')return [1+b.readUIntLE(24,3),1+b.readUIntLE(27,3)];if(tag==='VP8L'&&b[20]===47){const v=b.readUInt32LE(21);return [(v&16383)+1,((v>>>14)&16383)+1]}if(tag==='VP8 '&&b.length>=30)return [b.readUInt16LE(26)&16383,b.readUInt16LE(28)&16383];
+            }
+            throw Error('Unsupported image header');
+          }
+          for(const x of cat.items){
+            if(!x.localPath){result.items[x.id]={state:'source-unavailable'};continue}
+            try{
+              const p=path.resolve(x.localPath);if(!p.startsWith(process.cwd()+path.sep))throw Error('Unsafe path');
+              const b=fs.readFileSync(p),f=String(x.format).toLowerCase(),sha256=crypto.createHash('sha256').update(b).digest('hex');
+              let m;
+              if(f==='glb'||f==='gltf'){
+                let j;if(f==='gltf')j=JSON.parse(b.toString('utf8'));else{if(b.length<20||b.readUInt32LE(0)!==0x46546c67||b.readUInt32LE(4)!==2||b.readUInt32LE(16)!==0x4e4f534a||b.readUInt32LE(12)+20>b.length)throw Error('Invalid GLB');j=JSON.parse(b.subarray(20,20+b.readUInt32LE(12)).toString('utf8'))}
+                try{m=gltfMetrics(j)}catch(e){if(x.kind==='animation'||x.kind==='rig'){m={source:'原始動畫／骨架結構解析',animations:(j.animations||[]).length,joints:Math.max(0,...(j.skins||[]).map(s=>s.joints?.length||0)),nodes:(j.nodes||[]).length}}else throw e}
+              }else if(f==='obj'){
+                const lines=b.toString('utf8').split(/\r?\n/);let vertices=0,normals=0,uv=0,faces=0,triangles=0;for(const line of lines){const q=line.trim().split(/\s+/);if(q[0]==='v')vertices++;else if(q[0]==='vn')normals++;else if(q[0]==='vt')uv++;else if(q[0]==='f'&&q.length>=4){faces++;triangles+=q.length-3}}if(!faces)throw Error('No OBJ faces');m={source:'原始 OBJ 結構解析',triangles,vertices,normals,uv,faces}
+              }else if(['jpg','jpeg','png','webp'].includes(f)){const [width,height]=imageSize(b,f);if(!width||!height)throw Error('Invalid image dimensions');m={source:'原始圖片尺寸',width,height}}
+              else if(f==='ogg'||f==='mp3'||f==='wav'){
+                const j=JSON.parse(execFileSync('ffprobe',['-v','error','-show_streams','-show_format','-of','json',p],{encoding:'utf8'}));const a=j.streams.find(s=>s.codec_type==='audio');if(!a)throw Error('No audio stream');m={source:'原始音訊檔解析',duration:Number(j.format.duration||a.duration)||null,sampleRate:Number(a.sample_rate)||null,bitrate:Number(a.bit_rate||j.format.bit_rate)||null,channels:a.channels,codec:a.codec_name};
+              }else if(['js','html','py','json','md','txt','mtl'].includes(f)){
+                const s=b.toString('utf8');if(f==='json')JSON.parse(s);m={source:'原始文字檔靜態檢查',bytes:b.length,lines:s.split(/\r?\n/).length,scriptCount:(s.match(/<script\b/gi)||[]).length};
+              }else m={source:'原始二進位檔完整性檢查',bytes:b.length};
+              result.items[x.id]={state:'measured',fingerprint:x.sha256||x.sha||x.bytes||'',metrics:{...m,sha256}};
+            }catch(e){result.items[x.id]={state:'error',reason:String(e.message).slice(0,200)}}
+          }
+          for(const x of Object.values(result.items))result.summary[x.state]=(result.summary[x.state]||0)+1;
+          fs.writeFileSync(base+'quality-measurements.json',JSON.stringify(result)+'\n');console.log(JSON.stringify(result.summary));
+          NODE
+      - name: Commit measured metadata only
+        run: |
+          git config user.name "OR asset measurement"
+          git config user.email "actions@users.noreply.github.com"
+          git add or-sport/assets/model-library/quality-measurements.json
+          if ! git diff --cached --quiet; then
+            git commit -m "Record original asset measurements"
+            git push origin HEAD:main
+          fi
