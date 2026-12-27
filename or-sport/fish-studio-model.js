@@ -1,11 +1,26 @@
-import {fishColor,runwayPalette} from './fish-studio-data.js?v=10.1';
-import {garmentLimb} from './garment-mesh.js?v=1';
+import {fishColor,runwayPalette} from './fish-studio-data.js?v=11.3';
+import {garmentLimb,clothMaterial} from './garment-mesh.js?v=1';
+// Monotone profile interpolation: smooth long silhouettes without overshooting seams.
+export function smoothStudioProfile(points,steps=5){
+ const out=[];for(let i=0;i<points.length-1;i++){const [y,r]=points[i],[ny,nr]=points[i+1],dy=ny-y,d=(nr-r)/dy;
+ const prev=i?(r-points[i-1][1])/(y-points[i-1][0]):d,next=i+2<points.length?(points[i+2][1]-nr)/(points[i+2][0]-ny):d;
+ const slope=(a,b)=>a*b<=0?0:2*a*b/(a+b),m0=slope(prev,d),m1=slope(d,next);
+ for(let j=0;j<steps;j++){const t=j/steps,t2=t*t,t3=t2*t,value=(2*t3-3*t2+1)*r+(t3-2*t2+t)*dy*m0+(-2*t3+3*t2)*nr+(t3-t2)*dy*m1;
+ out.push([y+dy*t,Math.max(0,Math.min(Math.max(r,nr),Math.max(Math.min(r,nr),value)))])}}
+ out.push(points[points.length-1]);return out;
+}
+// Soft, deterministic pigment variation, no additional texture downloads.
+export function studioPigment(T,g,base,shade){
+ const pos=g.attributes.position,colors=new Float32Array(pos.count*3),c=new T.Color(base);
+ for(let i=0;i<pos.count;i++){const f=Math.max(.6,Math.min(1.22,shade(pos.getX(i),pos.getY(i),pos.getZ(i))));colors[i*3]=Math.min(1,c.r*f);colors[i*3+1]=Math.min(1,c.g*f);colors[i*3+2]=Math.min(1,c.b*f)}
+ g.setAttribute('color',new T.BufferAttribute(colors,3));return g;
+}
 // Continuous limb surfaces follow the existing rig's root-local joint positions.
 export function installStudioLimbs(T,r,style){
  const {root,body,arms,legs}=r,limbs=[];
- const make=(name,radii,paint,fold)=>garmentLimb(root,name,radii,paint,{rows:24,cols:16,thickness:.004,fold,cuff:false});
- for(const a of arms)limbs.push({a,surface:make('Studio continuous arm '+a.s,style.armRadii,style.armPaint,style.armFold)});
- for(const l of legs)limbs.push({l,surface:make('Studio continuous leg '+l.s,style.legRadii,style.legPaint,style.legFold)});
+ const make=(name,radii,paint,fold,fabric,skin)=>{const surface=garmentLimb(root,name,radii,paint,{rows:30,cols:20,thickness:.004,fold,cuff:false,fabric:fabric||'jersey'});if(skin){surface.material.bumpMap=null;surface.material.bumpScale=0;surface.material.roughness=.64}return surface};
+ for(const a of arms)limbs.push({a,surface:make('Studio continuous arm '+a.s,style.armRadii,style.armPaint,style.armFold,style.armFabric,style.armSkin)});
+ for(const l of legs)limbs.push({l,surface:make('Studio continuous leg '+l.s,style.legRadii,style.legPaint,style.legFold,style.legFabric,style.legSkin)});
  const priorSync=root.userData.caiyisuSync,priorDispose=root.userData.orchidDispose;
  function chain(start,mid,end,inset){
   const d=mid.clone().sub(start),a=start.clone();
@@ -33,16 +48,21 @@ export function applyFish(T,r,p){
  for(const child of [...head.children])if(child!==pony)head.remove(child);pony.clear();torso.clear();
  const ownedG=new Set(),ownedM=new Set(),mats=new Map();
  const mat=c=>{if(!mats.has(c)){const m=new T.MeshStandardMaterial({color:c,roughness:.82,side:T.DoubleSide});mats.set(c,m);ownedM.add(m)}return mats.get(c)};
- const sphere=new T.SphereGeometry(1,32,24);ownedG.add(sphere);
+ const sphere=new T.SphereGeometry(1,40,28);ownedG.add(sphere);
  const mesh=(parent,g,c,x=0,y=0,z=0)=>{ownedG.add(g);const m=new T.Mesh(g,mat(c));m.position.set(x,y,z);parent.add(m);return m};
  const egg=(parent,c,x,y,z,a,b,d)=>{const m=mesh(parent,sphere,c,x,y,z);m.scale.set(a,b,d);return m};
- const tube=(parent,c,pts,rad)=>mesh(parent,new T.TubeGeometry(new T.CatmullRomCurve3(pts.map(v=>new T.Vector3(...v))),24,rad,8,false),c);
- const lathe=(parent,c,points,depth=1)=>{const m=mesh(parent,new T.LatheGeometry(points.map(([y,x])=>new T.Vector2(x,y)),32),c);m.scale.z=depth;return m};
+ const tube=(parent,c,pts,rad)=>mesh(parent,new T.TubeGeometry(new T.CatmullRomCurve3(pts.map(v=>new T.Vector3(...v))),32,rad,10,false),c);
+ const cloth=(m,fabric,c)=>{const material=clothMaterial(fabric,c,false);ownedM.add(material);m.material=material;return m};
+ const satin=(m,roughness)=>{const material=m.material.clone();material.roughness=roughness;ownedM.add(material);m.material=material;return m};
+ const tinted=(m)=>{const material=new T.MeshStandardMaterial({color:0xffffff,vertexColors:true,roughness:.63,side:T.DoubleSide});ownedM.add(material);m.material=material;return m};
+ const taperTube=(parent,c,pts,radius)=>{const path=new T.CatmullRomCurve3(pts.map(v=>new T.Vector3(...v))),segments=40,sides=12,g=new T.TubeGeometry(path,segments,radius,sides,false),a=g.attributes.position;for(let i=0;i<=segments;i++){const t=i/segments,q=path.getPointAt(t),f=.58+.42*Math.pow(Math.sin(Math.PI*t),.55);for(let j=0;j<=sides;j++){const k=i*(sides+1)+j;a.setXYZ(k,q.x+(a.getX(k)-q.x)*f,q.y+(a.getY(k)-q.y)*f,q.z+(a.getZ(k)-q.z)*f)}}g.computeVertexNormals();return mesh(parent,g,c)};
+ const lathe=(parent,c,points,depth=1)=>{const m=mesh(parent,new T.LatheGeometry((points.length>=5?smoothStudioProfile(points):points).map(([y,x])=>new T.Vector2(x,y)),48),c);m.scale.z=depth;return m};
  const dims=[[.38,.46,.31],[.28,.56,.26],[.29,.59,.27],[.40,.42,.34]][p.fishShape],rx=dims[0]*p.fishWidth,ry=dims[1]*p.fishHeight,rz=dims[2],cy=-.12;
  const taper=y=>p.fishShape===0?1-.27*y:p.fishShape===2?1-.30*Math.max(0,y):1;
- const geo=new T.SphereGeometry(1,48,36),at=geo.attributes.position;
+ const geo=new T.SphereGeometry(1,64,44),at=geo.attributes.position;
  for(let i=0;i<at.count;i++){const y=at.getY(i);at.setX(i,at.getX(i)*taper(y));at.setZ(i,at.getZ(i)*(1-.08*y))}geo.computeVertexNormals();
- const bodyHead=mesh(head,geo,sk,0,cy,0);bodyHead.scale.set(rx,ry,rz);
+ studioPigment(T,geo,sk,(x,y,z)=>1+.075*y+.055*Math.max(0,z)-.045*Math.abs(x)+.012*Math.sin(x*31+y*23)*Math.sin(z*29-y*17));
+ const bodyHead=tinted(mesh(head,geo,sk,0,cy,0));bodyHead.scale.set(rx,ry,rz);
  const surface=(x,y)=>{const ny=(y-cy)/ry;return rz*(1-.08*ny)*Math.sqrt(Math.max(.035,1-ny*ny-(x/(rx*taper(ny)))**2))};
  // Facial transform controls have independent neutral pivots, separate from the motion rig.
  const eyes=[];
@@ -67,7 +87,7 @@ export function applyFish(T,r,p){
  for(const s of [-1,1]){
   const start=head.children.length,x=s*ex,z=surface(x,ey)+.035,eh=eR*(p.fishEyes===2?1.15:1.03);
   egg(head,ink,x,ey,z,eR*1.04,eh*1.04,.087);
-  egg(head,'#fff9e9',x,ey,z+.009,eR,eh,.088);
+  satin(egg(head,'#fff9e9',x,ey,z+.009,eR,eh,.088),.32);
   if(p.fishEyes===1){
    const gx=p.fishGaze*.52,gy=-.12,pr=.37*p.fishPupil,ph=.39*p.fishPupil/1.03,cut=tiredCut-.025;
    eyePatch(x,ey,z+.009,eR,eh,'#23292b',clippedEyePatch(gx,gy,pr,ph,cut),.0018);
@@ -80,7 +100,7 @@ export function applyFish(T,r,p){
    tube(head,ink,seam,.0045);
   }else{
    const px=x+p.fishGaze*eR*.52,py=ey-.012;
-   egg(head,'#23292b',px,py,z+.087,eR*.37*p.fishPupil,eR*.39*p.fishPupil,.018);
+   satin(egg(head,'#23292b',px,py,z+.087,eR*.37*p.fishPupil,eR*.39*p.fishPupil,.018),.29);
    egg(head,'#fffdf4',px-.013,py+.016,z+.103,.014,.018,.006);
    if(p.fishEyes===3){
     const lid=mesh(head,new T.SphereGeometry(1,32,16,0,Math.PI*2,0,Math.PI*.38),sk,x,ey,z+.006);lid.scale.set(eR*1.025,eh*1.025,.097);lid.rotation.z=s*.19;
@@ -95,7 +115,7 @@ export function applyFish(T,r,p){
  const mouthStart=head.children.length;
  const curve=(off)=>Array.from({length:11},(_,i)=>{const u=i/5-1,x=u*mw,y=my+bend*u*u+off*(1-u*u*.45);return [x,y,surface(x,y)+.045+.028*(1-u*u)]});
  if(p.fishMouth===3){egg(head,ink,0,my,surface(0,my)+.045,mw,.068,.042)}
- for(const off of [th*.55,-th*.55]){tube(head,ink,curve(off),th*.87+.006);tube(head,li,curve(off).map(([x,y,z])=>[x,y,z+.006]),th*.87)}
+ for(const off of [th*.55,-th*.55]){taperTube(head,ink,curve(off),th*.87+.004);satin(taperTube(head,li,curve(off).map(([x,y,z])=>[x,y,z+.006]),th*.87),.48)}
  if(p.fishMouth!==3)tube(head,ink,curve(0).map(([x,y,z])=>[x,y,z+th*.76]),.006);
  const mouth=pivotNew(mouthStart,0,my,surface(0,my)+.045,'FishFaceMouth');
  if(p.fishSpots===1)for(const s of [-1,1])for(let i=0;i<4;i++){const x=s*rx*(.76+.07*(i%2)),y=cy+.08-i*.064;egg(head,'#987394',x,y,surface(x,y)+.004,.018+(i===1?.009:0),.027,.009)}
@@ -115,13 +135,15 @@ export function applyFish(T,r,p){
   if(p.fishFin===1){for(let i=0;i<4;i++){const y=top-(top-bottom)*i/4;shape.lineTo(-rz*(1.45+i*.08),y-.07);shape.lineTo(-rz*.92,y-.14)}shape.lineTo(-rz*.25,bottom)}
   else if(p.fishFin===2){shape.bezierCurveTo(-rz*1.8,top-.05,-rz*2.05,bottom-.18,-rz*1.1,bottom-.28);shape.lineTo(-rz*.26,bottom)}
   else{shape.bezierCurveTo(-rz*1.65,top-.06,-rz*1.85,bottom+.05,-rz*.55,bottom);shape.lineTo(-rz*.25,bottom)}
-  shape.closePath();const g=new T.ExtrudeGeometry(shape,{depth:.045,bevelEnabled:true,bevelThickness:.012,bevelSize:.012,bevelSegments:2,steps:1,curveSegments:20});
-  g.translate(0,0,-.0225);g.rotateY(-Math.PI/2);const finMesh=mesh(head,g,fi);finMesh.scale.set(1,p.fishFinSize,p.fishFinSize);
-  if(p.fishFin===0&&p.fishFinSize===1)for(let i=0;i<6;i++){const y=top-.1-i*(top-bottom)*.13;tube(head,'#9a9b69',[[.031,y,-rz*.79],[.031,y-.035,-rz*1.18],[.031,y-.055,-rz*1.33]],.006)}
+  shape.closePath();const g=new T.ExtrudeGeometry(shape,{depth:.045,bevelEnabled:true,bevelThickness:.012,bevelSize:.012,bevelSegments:4,steps:1,curveSegments:28});
+  g.translate(0,0,-.0225);g.rotateY(-Math.PI/2);studioPigment(T,g,fi,(x,y,z)=>1+.08*Math.sin((y-top)*48+z*12)-.13*Math.max(0,Math.min(1,(-z/rz-.55)/1.25))+.04*Math.abs(x)/.04);
+  const finMesh=tinted(mesh(head,g,fi));finMesh.scale.set(1,p.fishFinSize,p.fishFinSize);
  }
  // Torso connects the oversized fish head to the same hip and shoulder anchors.
  const bare=!look&&p.fishShirt===4,shirt=bare?sk:sh;
- lathe(torso,shirt,[[-.21,.22],[-.11,.31],[.2,.34],[.57,.35],[.8,.34],[.96,.25],[1.1,.17]],.80);
+ const torsoShell=lathe(torso,shirt,[[-.21,.22],[-.11,.31],[.2,.34],[.57,.35],[.8,.34],[.96,.25],[1.1,.17]],.80);
+ if(!bare)cloth(torsoShell,p.fishShirt===2?'poplin':'jersey',shirt);
+ if(!look&&!bare){const seamColor=new T.Color(sh).multiplyScalar(.83);const hem=lathe(torso,'#ffffff',[[-.105,.313],[-.075,.317]],.803);hem.material=mat(seamColor.getHex());if(p.fishShirt===1||p.fishShirt===3)lathe(torso,sh,[[.954,.254],[.979,.233]],.81);}
  egg(torso,sk,0,1.08,.012,.145,.17,.113);
  if(!look&&!bare&&p.fishPattern===1)for(let i=0;i<3;i++)lathe(torso,'#efe6c8',[[.25+i*.14,.349],[.28+i*.14,.352]],.81);
  if(!look&&!bare&&p.fishPattern===3)lathe(torso,'#efe6c8',[[.94,.253],[.98,.22]],.82);
@@ -131,13 +153,13 @@ export function applyFish(T,r,p){
   tube(torso,ink,[[0,.87,.26],[0,.78,.28],[0,.69,.28]],.009);
   if(p.fishShirt===2)for(let i=0;i<4;i++)egg(torso,'#e8e4db',0,.65-i*.13,.28,.013,.013,.009)
  }
- lathe(torso,pa,[[-.27,.06],[-.22,.29],[-.09,.32],[.05,.30],[.1,.29]],.82);
+ cloth(lathe(torso,pa,[[-.27,.06],[-.22,.29],[-.09,.32],[.05,.30],[.1,.29]],.82),'wool',pa);
  if(p.fishBelt){lathe(torso,'#2d2e31',[[.025,.305],[.105,.305]],.84);const b=mesh(torso,new T.BoxGeometry(.10,.073,.025),'#e3c76e',0,.06,.267);mesh(torso,new T.BoxGeometry(.06,.038,.03),'#3a3431',0,.06,.28)}
 
  if(look){
   const style=look.style,fit=p.fishRunwayFit,wide=['volume','shoulder'].includes(style)?1.19:style==='slim'?.92:1,long=['trench','volume','slim'].includes(style)?-.37:-.08,trim=look.trim;
-  const coat=lathe(torso,sh,[[long,.34*wide],[long+.08,.37*wide],[.25,.37*wide],[.58,.39*wide],[.81,.40*wide],[.94,.30*wide],[1.04,.19]],.84);coat.scale.x=fit;
-  const panel=(pts,c,z)=>{const s=new T.Shape();pts.forEach(([x,y],i)=>i?s.lineTo(x,y):s.moveTo(x,y));s.closePath();const g=new T.ExtrudeGeometry(s,{depth:.015,bevelEnabled:false});return mesh(torso,g,c,0,0,z)};
+  const coat=lathe(torso,sh,[[long,.34*wide],[long+.08,.37*wide],[.25,.37*wide],[.58,.39*wide],[.81,.40*wide],[.94,.30*wide],[1.04,.19]],.84);coat.scale.x=fit;cloth(coat,['tech','track'].includes(style)?'nylon':style==='resort'?'poplin':'wool',sh);
+  const panel=(pts,c,z)=>{const s=new T.Shape();pts.forEach(([x,y],i)=>i?s.lineTo(x,y):s.moveTo(x,y));s.closePath();const g=new T.ExtrudeGeometry(s,{depth:.015,bevelEnabled:true,bevelSize:.003,bevelThickness:.003,bevelSegments:2});return mesh(torso,g,c,0,0,z)};
   const z=.34;panel([[-.16,.95],[.16,.95],[.10,.62],[0,.42],[-.10,.62]],look.inner,z);
   if(['suit','slim','shoulder','trench','gala','volume'].includes(style)){
    for(const s of [-1,1])panel([[s*.16,1.0],[s*.28,.82],[s*.17,.77],[s*.22,.67],[s*.025,.42]],sh,z+.018);
@@ -151,19 +173,19 @@ export function applyFish(T,r,p){
   if(accessory===4)egg(torso,trim,.21,.74,z+.035,.034,.034,.016);
   if(accessory===5){tube(torso,trim,[[-.23,.98,z],[0,.54,z+.04],[.26,.10,z]],.023);mesh(torso,new T.BoxGeometry(.22,.25,.11),trim,.23,.17,z+.02)}
  }
- if(p.fishTail){const shape=new T.Shape();shape.moveTo(0,0);if(p.fishTail===1){shape.quadraticCurveTo(.23,.22,.29,0);shape.quadraticCurveTo(.23,-.22,0,0)}else if(p.fishTail===2){shape.lineTo(.30,.22);shape.lineTo(.23,0);shape.lineTo(.30,-.22);shape.closePath()}else{shape.bezierCurveTo(.16,.24,.39,.16,.34,0);shape.bezierCurveTo(.39,-.16,.16,-.24,0,0)}const g=new T.ExtrudeGeometry(shape,{depth:.03,bevelEnabled:true,bevelSize:.012,bevelThickness:.012,bevelSegments:2});g.rotateY(Math.PI/2);mesh(torso,g,fi,0,.15,-.23)}
+ if(p.fishTail){const shape=new T.Shape();shape.moveTo(0,0);if(p.fishTail===1){shape.quadraticCurveTo(.23,.22,.29,0);shape.quadraticCurveTo(.23,-.22,0,0)}else if(p.fishTail===2){shape.lineTo(.30,.22);shape.lineTo(.23,0);shape.lineTo(.30,-.22);shape.closePath()}else{shape.bezierCurveTo(.16,.24,.39,.16,.34,0);shape.bezierCurveTo(.39,-.16,.16,-.24,0,0)}const g=new T.ExtrudeGeometry(shape,{depth:.03,bevelEnabled:true,bevelSize:.012,bevelThickness:.012,bevelSegments:2});g.rotateY(Math.PI/2);studioPigment(T,g,fi,(x,y,z)=>1+.07*Math.cos(Math.atan2(y,-z)*20)-.12*Math.min(1,Math.abs(z)/.35));tinted(mesh(torso,g,fi,0,.15,-.23))}
  torso.scale.x=[1,.83,1.18,1.14][p.fishBuild];torso.scale.z=p.fishBuild===2?1.18:1;
  for(const a of arms){
   a.sleeve.clear();a.fore.clear();a.hand.clear();
   // Continuous surface replaces the separated sleeve and forearm shells.
   egg(a.hand,fi,0,-.018,0,.061,.073,.050);
   egg(a.hand,fi,0,.035,0,.09,.12,.045);
-  for(let i=-1;i<=1;i++){const m=egg(a.hand,fi,i*.049,.11,0,.035,.079,.035);m.rotation.z=-i*.19}
+  for(let i=-1;i<=1;i++){const m=egg(a.hand,fi,i*.049,.11,0,.035,.079,.035);m.rotation.z=-i*.19;const shade=new T.Color(fi).multiplyScalar(.8).getHex();tube(a.hand,shade,[[i*.022,.025,.044],[i*.036,.074,.044],[i*.049,.115,.032]],.0028)}
  }
  for(const l of legs){l.thigh.clear();l.calf.clear();l.shoe.clear();
   egg(l.shoe,look?pa:(!look&&p.fishBottom?fi:pa),0,.014,0,.079,.068,.075);
   egg(l.shoe,look?look.trim:fi,0,-.02,.08,.13,.065,.205);
-  if(!look)for(let i=-1;i<=1;i++)tube(l.shoe,sk,[[i*.04,.039,.02],[i*.045,.045,.13],[i*.049,.016,.23]],.005)
+  if(!look)for(let i=-1;i<=1;i++)tube(l.shoe,new T.Color(fi).multiplyScalar(.76).getHex(),[[i*.035,.039,.035],[i*.044,.041,.13],[i*.048,.020,.233]],.0035);else{egg(l.shoe,new T.Color(look.trim).multiplyScalar(.55).getHex(),0,-.066,.085,.128,.020,.204);for(let j=0;j<3;j++)tube(l.shoe,pa,[[-.057,.037,.075+j*.033],[0,.043,.075+j*.033],[.057,.037,.075+j*.033]],.004)}
  }
  // Absolute transforms from neutral: repeated edits cannot accumulate drift.
  const bounded=(v,limit)=>Number.isFinite(v)?Math.max(-limit,Math.min(limit,v)):0;
@@ -175,6 +197,6 @@ export function applyFish(T,r,p){
  const legWide=look&&['volume','trench'].includes(look.style);
  installStudioLimbs(T,r,{shoulderSeat:Math.min(.28,.26*torso.scale.x),armRadii,
  armPaint:(u,a)=>longSleeve?(u>.88&&u<.96?look.trim:['tech','track'].includes(look.style)&&Math.cos(a)>.985?look.trim:sh):shortSleeve&&u<.24?sh:fi,
- armFold:longSleeve?.003:0,legRadii:[.145,.148,.130,legWide?.132:.109,legWide?.13:.109,.086,.064],
+ armFold:longSleeve?.003:0,armFabric:longSleeve&&['tech','track'].includes(look.style)?'nylon':longSleeve?'wool':'jersey',armSkin:!longSleeve,legFabric:look?'wool':'jersey',legRadii:[.145,.148,.130,legWide?.132:.109,legWide?.13:.109,.086,.064],
  legPaint:u=>!look&&p.fishBottom&&u>.54?fi:pa,legFold:look?.003:.001});
 }
