@@ -1,4 +1,28 @@
 import {fishColor,runwayPalette} from './fish-studio-data.js?v=10.1';
+import {garmentLimb} from './garment-mesh.js?v=1';
+// Continuous limb surfaces follow the existing rig's root-local joint positions.
+export function installStudioLimbs(T,r,style){
+ const {root,body,arms,legs}=r,limbs=[];
+ const make=(name,radii,paint,fold)=>garmentLimb(root,name,radii,paint,{rows:24,cols:16,thickness:.004,fold,cuff:false});
+ for(const a of arms)limbs.push({a,surface:make('Studio continuous arm '+a.s,style.armRadii,style.armPaint,style.armFold)});
+ for(const l of legs)limbs.push({l,surface:make('Studio continuous leg '+l.s,style.legRadii,style.legPaint,style.legFold)});
+ const priorSync=root.userData.caiyisuSync,priorDispose=root.userData.orchidDispose;
+ function chain(start,mid,end,inset){
+  const d=mid.clone().sub(start),a=start.clone();
+  if(d.lengthSq()>1e-8)a.addScaledVector(d.normalize(),-inset);
+  return [a,start.clone().lerp(mid,.55),mid.clone(),mid.clone().lerp(end,.55),end.clone()];
+ }
+ root.userData.caiyisuSync=(p,t)=>{
+  priorSync?.(p,t);
+  for(const item of limbs){
+   if(item.a){const a=item.a,start=a.sleeve.position.clone(),seat=new T.Vector3(a.s*style.shoulderSeat,.808,0).applyQuaternion(body.quaternion).add(body.position);
+    const pts=chain(start,a.fore.position,a.hand.position,.035);pts[0].lerp(seat,.75);item.surface.update(pts);
+   }else{const l=item.l;item.surface.update(chain(l.thigh.position,l.calf.position,l.shoe.position,.045))}
+  }
+ };
+ root.userData.orchidDispose=()=>{for(const item of limbs)item.surface.dispose();priorDispose?.()};
+ root.userData.caiyisuSync();
+}
 export function applyFish(T,r,p){
  const look=runwayPalette(p),{head,pony,torso,arms,legs,root}=r,sk=fishColor(p,'fishSkin'),fi=fishColor(p,'fishFinColor'),li=fishColor(p,'fishLip'),sh=look?.top||fishColor(p,'fishTop'),pa=look?.pants||fishColor(p,'fishPants'),ink='#313c3b';
  for(const child of [...head.children])if(child!==pony)head.remove(child);pony.clear();torso.clear();
@@ -125,17 +149,13 @@ export function applyFish(T,r,p){
  torso.scale.x=[1,.83,1.18,1.14][p.fishBuild];torso.scale.z=p.fishBuild===2?1.18:1;
  for(const a of arms){
   a.sleeve.clear();a.fore.clear();a.hand.clear();
-  egg(a.sleeve,fi,0,.48,0,.076,.55,.070);
-  if(!look&&!bare&&p.fishShirt!==3)lathe(a.sleeve,sh,[[-.10,.10],[.04,.12],[.35,.115],[.43,.094]],.86);
-  egg(a.fore,fi,0,.50,0,.067,.55,.06);
-  if(look){const w=['shoulder','volume'].includes(look.style)?.155:.112;lathe(a.sleeve,sh,[[-.08,w],[.12,w],[.78,w*.85],[1.04,w*.78]],.86);lathe(a.fore,sh,[[-.03,w*.76],[.5,w*.72],[.88,w*.73]],.90);lathe(a.fore,look.trim,[[.79,w*.77],[.89,w*.80]],.91);if(['tech','track'].includes(look.style))tube(a.sleeve,look.trim,[[0,.08,w],[0,.82,w*.82]],.015)}
-  for(let i=-1;i<=1;i++)tube(a.fore,sk,[[i*.024,.08,.056],[i*.024,.52,.063],[i*.024,.92,.053]],.005);
+  // Continuous surface replaces the separated sleeve and forearm shells.
+  egg(a.hand,fi,0,-.018,0,.061,.073,.050);
   egg(a.hand,fi,0,.035,0,.09,.12,.045);
   for(let i=-1;i<=1;i++){const m=egg(a.hand,fi,i*.049,.11,0,.035,.079,.035);m.rotation.z=-i*.19}
  }
  for(const l of legs){l.thigh.clear();l.calf.clear();l.shoe.clear();
-  egg(l.thigh,pa,0,.47,0,.145,.55,.13);
-  egg(l.calf,!look&&p.fishBottom?fi:pa,0,.48,0,look&&['volume','trench'].includes(look.style)?.14:.108,.55,.105);
+  egg(l.shoe,look?pa:(!look&&p.fishBottom?fi:pa),0,.014,0,.079,.068,.075);
   egg(l.shoe,look?look.trim:fi,0,-.02,.08,.13,.065,.205);
   if(!look)for(let i=-1;i<=1;i++)tube(l.shoe,sk,[[i*.04,.039,.02],[i*.045,.045,.13],[i*.049,.016,.23]],.005)
  }
@@ -144,4 +164,11 @@ export function applyFish(T,r,p){
  head.userData.fishFaceRig={apply(q){for(const eye of eyes){eye.group.rotation.z=eye.side*bounded(q.fishEyeTilt,.25);eye.group.position.z=eye.z+bounded(q.fishEyeDepth,.04)}mouth.group.rotation.z=bounded(q.fishMouthTilt,.25);mouth.group.position.z=mouth.z+bounded(q.fishMouthDepth,.04)}};
  head.userData.fishFaceRig.apply(p);
  root.userData.orSportStudio=true;root.userData.orSportFish=true;root.userData.orchidDispose=()=>{for(const g of ownedG)g.dispose();for(const m of ownedM)m.dispose();root.userData.fishNumberTexture?.dispose()};
+ const wide=look&&['shoulder','volume'].includes(look.style),longSleeve=!!look,shortSleeve=!look&&!bare&&p.fishShirt!==3,armStart=wide?.15:longSleeve?.112:shortSleeve?.112:.078;
+ const armRadii=[armStart,armStart*.94,longSleeve?armStart*.80:.073,longSleeve?armStart*.77:.068,longSleeve?armStart*.72:.064,.053,.049];
+ const legWide=look&&['volume','trench'].includes(look.style);
+ installStudioLimbs(T,r,{shoulderSeat:Math.min(.28,.26*torso.scale.x),armRadii,
+ armPaint:(u,a)=>longSleeve?(u>.88&&u<.96?look.trim:['tech','track'].includes(look.style)&&Math.cos(a)>.985?look.trim:sh):shortSleeve&&u<.24?sh:fi,
+ armFold:longSleeve?.003:0,legRadii:[.145,.148,.130,legWide?.132:.109,legWide?.13:.109,.086,.064],
+ legPaint:u=>!look&&p.fishBottom&&u>.54?fi:pa,legFold:look?.003:.001});
 }
