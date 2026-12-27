@@ -1,4 +1,4 @@
-import {fishColor,runwayPalette} from './fish-studio-data.js?v=9';
+import {fishColor,runwayPalette} from './fish-studio-data.js?v=10.1';
 export function applyFish(T,r,p){
  const look=runwayPalette(p),{head,pony,torso,arms,legs,root}=r,sk=fishColor(p,'fishSkin'),fi=fishColor(p,'fishFinColor'),li=fishColor(p,'fishLip'),sh=look?.top||fishColor(p,'fishTop'),pa=look?.pants||fishColor(p,'fishPants'),ink='#313c3b';
  for(const child of [...head.children])if(child!==pony)head.remove(child);pony.clear();torso.clear();
@@ -18,17 +18,45 @@ export function applyFish(T,r,p){
  // Facial transform controls have independent neutral pivots, separate from the motion rig.
  const eyes=[];
  const pivotNew=(start,x,y,z,name)=>{const children=head.children.slice(start),g=new T.Group();g.name=name;g.position.set(x,y,z);head.add(g);for(const child of children){g.add(child);child.position.sub(g.position)}return {group:g,z};};
+ // The tired eye uses a fitted upper cap and surface-conforming pupil patches.
+ // All patch coordinates are normalized to the white eyeball's elliptical surface.
+ const tiredCut=-.12;
+ function clippedEyePatch(cx,cy,rx,ry,cut){
+  const poly=Array.from({length:64},(_,i)=>{const a=i*Math.PI*2/64;return [cx+rx*Math.cos(a),cy+ry*Math.sin(a)]});
+  const out=[];for(let i=0;i<poly.length;i++){const a=poly[i],b=poly[(i+1)%poly.length],inside=a[1]<=cut,next=b[1]<=cut;if(inside)out.push(a);if(inside!==next){const t=(cut-a[1])/(b[1]-a[1]);out.push([a[0]+t*(b[0]-a[0]),cut])}}
+  return out;
+ }
+ function eyePatch(x,y,z,ew,eh,color,poly,lift){
+  if(poly.length<3)return;
+  const c=poly.reduce((v,p)=>[v[0]+p[0]/poly.length,v[1]+p[1]/poly.length],[0,0]),pos=[],indices=[],rings=10,n=poly.length;
+  const vertex=(u,v)=>{pos.push(u*ew,v*eh,.088*Math.sqrt(Math.max(0,1-u*u-v*v))+lift)};
+  vertex(c[0],c[1]);for(let r=1;r<=rings;r++)for(const q of poly)vertex(c[0]+(q[0]-c[0])*r/rings,c[1]+(q[1]-c[1])*r/rings);
+  for(let j=0;j<n;j++){const k=(j+1)%n;indices.push(0,1+j,1+k);for(let r=1;r<rings;r++){const a=1+(r-1)*n+j,b=1+(r-1)*n+k,c=1+r*n+j,d=1+r*n+k;indices.push(a,c,d,a,d,b)}}
+  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setIndex(indices);g.computeVertexNormals();mesh(head,g,color,x,y,z);
+ }
  const eR=.124*p.fishEyeSize,ex=Math.min(rx*.46,.112*p.fishEyeGap),ey=cy+ry*.36+p.fishEyeLevel;
  for(const s of [-1,1]){
   const start=head.children.length,x=s*ex,z=surface(x,ey)+.035,eh=eR*(p.fishEyes===2?1.15:1.03);
   egg(head,ink,x,ey,z,eR*1.04,eh*1.04,.087);
   egg(head,'#fff9e9',x,ey,z+.009,eR,eh,.088);
-  const px=x+p.fishGaze*eR*.52,py=ey+(p.fishEyes===1?.023:-.012);
-  egg(head,'#23292b',px,py,z+.087,eR*.37*p.fishPupil,eR*.39*p.fishPupil,.018);
-  egg(head,'#fffdf4',px-.013,py+.016,z+.103,.014,.018,.006);
-  if(p.fishEyes===1||p.fishEyes===3){
-   const lid=mesh(head,new T.SphereGeometry(1,32,16,0,Math.PI*2,0,Math.PI*(p.fishEyes===1?.51:.38)),sk,x,ey,z+.006);lid.scale.set(eR*1.025,eh*1.025,.097);lid.rotation.z=p.fishEyes===3?s*.19:0;
-   const y=ey+(p.fishEyes===3?eh*.35:0);tube(head,ink,[[x-eR,y,z+.014],[x,y,z+.106],[x+eR,y,z+.014]],.009)
+  if(p.fishEyes===1){
+   const gx=p.fishGaze*.52,gy=-.12,pr=.37*p.fishPupil,ph=.39*p.fishPupil/1.03,cut=tiredCut-.025;
+   eyePatch(x,ey,z+.009,eR,eh,'#23292b',clippedEyePatch(gx,gy,pr,ph,cut),.0018);
+   // Highlight is also clipped to the exposed pupil: no white glint through the lid.
+   eyePatch(x,ey,z+.009,eR,eh,'#fffdf4',clippedEyePatch(gx-pr*.34,gy-ph*.42,pr*.15,ph*.15,cut),.0035);
+   const shell=1.035,theta=Math.acos(tiredCut/shell),edgeX=eR*shell*Math.sin(theta),edgeZ=.094*Math.sin(theta),edgeY=ey+eh*tiredCut;
+   const lid=mesh(head,new T.SphereGeometry(1,48,24,0,Math.PI*2,0,theta),sk,x,ey,z+.009);
+   lid.scale.set(eR*shell,eh*shell,.094);
+   const seam=Array.from({length:25},(_,i)=>{const a=Math.PI*i/24;return [x-edgeX*Math.cos(a),edgeY,z+.009+edgeZ*Math.sin(a)]});
+   tube(head,ink,seam,.0045);
+  }else{
+   const px=x+p.fishGaze*eR*.52,py=ey-.012;
+   egg(head,'#23292b',px,py,z+.087,eR*.37*p.fishPupil,eR*.39*p.fishPupil,.018);
+   egg(head,'#fffdf4',px-.013,py+.016,z+.103,.014,.018,.006);
+   if(p.fishEyes===3){
+    const lid=mesh(head,new T.SphereGeometry(1,32,16,0,Math.PI*2,0,Math.PI*.38),sk,x,ey,z+.006);lid.scale.set(eR*1.025,eh*1.025,.097);lid.rotation.z=s*.19;
+    const y=ey+eh*.35;tube(head,ink,[[x-eR,y,z+.014],[x,y,z+.106],[x+eR,y,z+.014]],.009)
+   }
   }
   if(p.fishBrow){const y=ey+eh+.035;const tilt=p.fishBrow===2?s*.025:p.fishBrow===3?-s*.027:0;tube(head,ink,[[x-eR*.82,y-tilt,z],[x,y+.008,z+.035],[x+eR*.82,y+tilt,z]],p.fishBrow===1?.018:.011)}
   eyes.push({...pivotNew(start,x,ey,z,'FishFaceEye'+(s<0?'L':'R')),side:s});
