@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#e6eff4"><title>OR-SPORT | 角色工坊</title><script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"}}</script><style>
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#183a62"><title>OR-SPORT | 角色工坊</title><script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"}}</script><style>
 *{box-sizing:border-box}body{margin:0;background:#e6eff4;color:#193445;font:15px system-ui,sans-serif}header{display:flex;align-items:center;justify-content:space-between;padding:18px max(18px,env(safe-area-inset-left));background:#fff;border-bottom:1px solid #cddde6}header a{color:#235a79;text-decoration:none;font-weight:700}small{letter-spacing:.1em;color:#637e8e}h1{margin:2px 0;font-size:25px}main{max-width:1120px;margin:auto;padding:18px;display:grid;grid-template-columns:minmax(260px,1fr) minmax(300px,1.2fr);gap:18px}.panel{background:#fff;border:1px solid #d3e2e9;border-radius:22px;padding:16px;box-shadow:0 10px 35px #34556b0c}.preview{position:sticky;top:12px;align-self:start}.stage{height:clamp(260px,48vh,440px);position:relative;background:radial-gradient(ellipse at 50% 25%,#fff,#c5e0ea);border-radius:16px;overflow:hidden;display:grid;place-items:center;touch-action:pan-y}.stage canvas{width:100%;height:100%;position:absolute;inset:0;touch-action:none}.stage img{width:min(65%,230px);border-radius:24px}.stage img[hidden]{display:none}.bar{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}button,select,input{font:inherit}button,select{border:1px solid #bdd1db;border-radius:10px;background:#f6fafc;color:#173b50;padding:9px 12px;cursor:pointer}button[aria-pressed=true],button.primary{background:#17678d;color:white;border-color:#17678d}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #efb448;outline-offset:2px}button:disabled{opacity:.5;cursor:not-allowed}.primary{font-weight:800;flex:1}.danger{color:#9d3444}.slots{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}.slots button{display:grid;justify-items:center;gap:4px;min-width:0;padding:7px 3px}.slots img{width:44px;height:44px;border-radius:9px}.slots span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px}.name{width:100%;padding:12px;border:1px solid #bdd1db;border-radius:10px;background:#f8fbfc;margin:6px 0 12px}.tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:5px}.tabs button{flex-shrink:0}.field{padding:13px 0;border-bottom:1px solid #e2edf1}.field label{display:block;font-weight:700;margin-bottom:8px}.choices{display:flex;gap:6px;flex-wrap:wrap}.choices button.swatch{width:42px;height:42px;padding:4px;background:white}.swatch i{display:block;border-radius:6px;width:100%;height:100%;border:1px solid #0002}.choices button.swatch[aria-pressed=true]{outline:2px solid #17678d;outline-offset:1px}.range{display:flex;align-items:center;gap:12px}.range input{width:100%;accent-color:#17678d}.range output{min-width:50px;text-align:right}.hint{font-size:12px;color:#607988;line-height:1.6}#status{min-height:1.5em;color:#1d685d;font-weight:700}@media(max-width:700px){main{grid-template-columns:1fr;padding:10px;gap:10px}.preview{position:static}.stage{height:250px}.panel{padding:12px}.bar{margin:8px 0}}
 
 /* Studio V3: visual choice grid and progressive editing. */
@@ -233,7 +233,109 @@ button{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
  body.keyboard-open .preview,body.keyboard-open .bottomActions{display:none}body.keyboard-open main{grid-template-columns:minmax(0,1fr)}
  #photoDialog{max-height:94dvh;padding:9px 12px}#photoCanvas{max-height:62dvh}
 }
-</style></head><body><header><div><small>ORCHID SPORTS DIVISION / FISH LAB / ATELIER / STUDIO V10.1 · FACE LAB</small><h1>角色工坊</h1></div><div class="headerActions"><button id="photoFit" type="button">照片參考</button><button id="toolsJump" type="button">角色庫</button><a href="./characters.html?v=studio8">‹ 角色中心</a></div></header><main><section class="panel preview"><div class="stage" id="stage"><img id="portrait" alt="自訂角色預覽"><div class="stageTop"><span id="previewMode">2D 預覽</span><div class="stageActions"><button id="expandPreview" type="button" aria-pressed="false">放大預覽</button><button id="resetView" type="button" aria-label="重設視角">回正 ↺</button></div></div><span class="editBadge" id="editBadge" hidden></span></div><div class="compactBar"><button id="undo" disabled>↶ 復原</button><button id="redo" disabled>↷ 重做</button><button id="zoom" aria-pressed="true">全身</button><details class="viewMenu" id="viewMenu"><summary>視角／工具</summary><div class="viewMenuPanel"><button id="front">正面</button><button id="side">側面</button><button id="back">背面</button><button id="rotate" aria-pressed="true">自動旋轉</button><button id="direct" aria-pressed="false">直接塑形</button><button id="compare" aria-pressed="false">原始造型</button></div></details></div><div class="hint" id="hint">拖曳旋轉 3D 模型 · 自訂造型不影響能力值</div><p id="status" role="status" aria-live="polite"></p></section><section class="panel editor" id="editor"><div class="controlsTitle editorHead"><h2>角色設計</h2><span class="activeChip">STUDIO V10.1 · FACE LAB</span></div><details id="mobileTools" open><summary>角色庫、風格與工具</summary><div class="mobileToolsInner"><details class="sectionToggle" id="collection"><summary id="collectionLabel">我的角色 · 8 個欄位</summary><div class="slots" id="slots"></div><div class="slotActions"><button id="duplicate">複製到空欄位</button><button class="danger" id="delete">刪除選手</button></div><label for="name">選手名稱</label><input class="name" id="name" maxlength="20" autocomplete="off"><div class="bar" id="species" role="group" aria-label="角色種類"></div></details><details class="styleShelf" id="styleShelf" open><summary>選擇風格 · 8 款起始造型</summary><div class="bar" id="presets"></div></details><div id="expressionShelf"><div class="sectionTitle">一鍵表情</div><div class="quickExpressions" id="expressions"></div></div><details class="sectionToggle"><summary>進階工具</summary><div class="bar"><button id="random">隨機全身</button><button id="reset">重設造型</button></div></details><details id="recipe"><summary>角色代碼 · 分享與匯入</summary><p class="hint">將造型轉成可跨裝置分享的純文字代碼，不含帳號資料。匯入只修改草稿，按儲存才會覆蓋欄位。</p><textarea id="recipeText" spellcheck="false" aria-label="角色代碼" placeholder="貼上 OR3: 開頭的角色代碼"></textarea><div class="bar"><button id="exportCode">產生並複製</button><button id="importCode">匯入造型</button></div></details></div></details><div class="draftNotice" id="draftNotice" hidden>已恢復未儲存草稿。<button id="discardDraft">捨棄草稿</button></div><div class="tabs" id="tabs" role="group" aria-label="編輯分類"></div><div class="quickbar"><button id="quickMode" aria-pressed="true">快速設計</button><button id="advancedMode" aria-pressed="false">精細調整</button><button id="randomQuick">隨機造型</button><button id="atelierJump" type="button">時裝</button></div><div class="stepbar"><span id="stepLabel"></span><div class="bar"><button id="randomGroup">隨機本類</button><button id="clearLocks">解鎖</button></div></div><div class="progressTrack" aria-hidden="true"><div id="progress"></div></div><nav id="fieldNavigator" aria-label="選擇編輯零件"><div class="fieldPills" id="fieldPills"></div><div class="fieldCounter"><button id="prevField" aria-label="上一個零件">‹ 零件</button><span id="fieldCount"></span><button id="nextField" aria-label="下一個零件">零件 ›</button></div></nav><div id="controls"></div><div class="navSteps"><button id="previousStep">‹ 上一類</button><button id="nextStep">下一類 ›</button></div><p class="hint localNote">角色保存在此瀏覽器。切換至其他裝置不會自動同步。使用後，支援共用角色骨架的場館會載入你的選手。</p></section></main><footer class="bottomActions"><div class="saveInner"><span class="saveState" id="saveState">尚未修改</span><button class="primary" id="save">儲存角色</button><button class="primary" id="equip">儲存並使用</button></div></footer>
+
+/* V11 SHOWROOM — original OR-SPORT arcade presentation. */
+:root{--arcade-ink:#17304e;--arcade-gold:#ffd74c;--arcade-cyan:#40e4f7}
+html{background:#16345b}
+body{height:100dvh;min-height:0;display:flex;flex-direction:column;overflow:hidden;color:#eff8ff;background:radial-gradient(ellipse at 17% 23%,#69d6e866,transparent 47%),radial-gradient(ellipse at 86% 3%,#14c0d17a,transparent 43%),radial-gradient(ellipse at 16% 73%,#9570be65,transparent 50%),linear-gradient(155deg,#244a7a 0%,#356f93 43%,#293e63 70%,#30415f 100%);isolation:isolate;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+body::before{content:'';position:fixed;z-index:-1;inset:0;pointer-events:none;background:linear-gradient(90deg,transparent 0 13%,#e3f8ff17 13% 14%,transparent 14% 31%,#e3f8ff12 31% 32%,transparent 32% 66%,#83e6ff18 66% 68%,transparent 68%),linear-gradient(0deg,#132b50aa 0%,transparent 40%),repeating-linear-gradient(0deg,transparent 0 21vh,#78d7ef14 21vh 21.7vh);opacity:.85}
+header{background:transparent;border:0;flex:none;min-height:54px;padding:7px 18px;gap:10px;position:relative;color:white}
+header h1{font-size:clamp(18px,3.1vw,29px);font-weight:850;letter-spacing:.025em;text-shadow:0 2px 8px #132c55aa;margin:0}header small{color:#d8f3ff;font-size:10px;letter-spacing:.11em}
+header a,.headerActions button,#toolsJump{display:inline-flex;align-items:center;justify-content:center;min-height:35px;color:#fff;background:#16365777;border:1px solid #c5f2ff45;border-radius:18px;font-weight:700;font-size:12px;padding:6px 11px;white-space:nowrap}
+main{flex:1;min-height:0;width:100%;max-width:1220px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1.22fr) minmax(290px,1fr);grid-template-rows:minmax(0,1fr);gap:clamp(10px,2vw,28px);padding:0 clamp(12px,3vw,44px) 14px;overflow:hidden;align-items:stretch}
+.panel.preview{display:flex;flex-direction:column;position:relative;align-self:stretch;min-height:0;height:100%;width:100%;max-width:none;background:none;border:0;border-radius:0;box-shadow:none;padding:0;overflow:visible}
+.stage,.preview-expanded .stage{width:100%;flex:1;height:auto;min-height:70px;border-radius:0;background:radial-gradient(ellipse at 50% 82%,#96dff12b,transparent 61%);overflow:hidden;isolation:isolate}
+.stage:not(.has3d)::before{content:'';position:absolute;left:15%;right:15%;bottom:5%;height:16%;background:linear-gradient(170deg,#ffd748 0 10%,#487c9a 12% 50%,#263d5a 100%);border-radius:50%;box-shadow:0 8px 0 #1d324b,0 13px 15px #14213b70;z-index:0}
+.stage img{position:relative;z-index:1;max-height:87%;height:auto;width:auto;max-width:80%;object-fit:contain;border-radius:16px}
+.stage canvas{z-index:1}
+.stage .stageTop{top:5px!important;left:5px!important;right:5px!important;z-index:3}
+.stage .stageTop span{background:#18375f99;color:#fff;border:1px solid #c7f3ff38;font-size:10px;font-weight:700;padding:4px 9px}
+.stageTop button,.preview .compactBar button,.preview .viewMenu>summary{color:#eaf9ff;background:#173654a1;border:1px solid #c6edff42;border-radius:18px;font-weight:700;min-height:38px;padding:5px 8px;font-size:12px}
+.preview .compactBar{grid-template-columns:repeat(4,minmax(0,1fr));flex:none;gap:6px;margin:5px 0 0}
+.preview .compactBar button[aria-pressed=true],.preview .viewMenu[open]>summary{background:#d8f5ff;color:#173b5b;border-color:#fff}
+.viewMenuPanel{z-index:12}.preview .viewMenuPanel button{background:#e6f4ff;color:#183b58;border:1px solid #a5c7db;border-radius:10px}
+.preview #hint{display:none}.preview #status{position:absolute;bottom:47px;left:5px;max-width:90%;z-index:4;color:white;background:#143251b8;font-size:11px;min-height:0;max-height:24px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-radius:10px;padding:4px 8px;margin:0;pointer-events:none}
+.preview #status:empty{display:none}.stage .editBadge{z-index:3}
+.editorShell{min-width:0;min-height:0;display:flex;flex-direction:column;position:relative;overflow:hidden;border:1px solid #dff8ff99;border-radius:clamp(16px,2.4vw,28px);padding:8px;background:linear-gradient(155deg,#ccecffd9,#a5c1e3c2 48%,#becce1ed);color:var(--arcade-ink);box-shadow:0 10px 35px #10284970,inset 0 1px 2px #ffffffa8;backdrop-filter:blur(12px)}
+.showTabs{display:grid;grid-template-columns:1fr 1fr .83fr;gap:3px;flex:none;background:#365d8c80;border-radius:22px;padding:4px;min-width:0}
+.showTabs button{min-width:0;min-height:38px;white-space:nowrap;padding:5px 4px;border:0;border-radius:18px;background:transparent;color:#f8fbff;font-size:clamp(11px,1.5vw,15px);font-weight:850;box-shadow:none}
+.showTabs button[aria-pressed=true]{background:linear-gradient(#fff,#e7f5ff);color:#274165;box-shadow:0 2px 4px #25486b4d}
+#editor.panel.editor{flex:1;min-height:0;height:auto;min-width:0;display:flex;flex-direction:column;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#6c91b6 transparent;background:transparent;border:0;box-shadow:none;border-radius:0;padding:7px 4px 5px;color:var(--arcade-ink);gap:0}
+#editor>.editorHead{display:none}
+#showroom{display:none;flex:1;min-height:0;flex-direction:column;gap:6px;order:-5}
+body:not([data-showroom=detail]) #editor> :not(#showroom){display:none!important}
+body:not([data-showroom=detail]) #showroom{display:flex}
+body:not([data-showroom=detail]) #editor{overflow:hidden}
+.galleryHead{display:flex;justify-content:space-between;align-items:center;gap:8px;flex:none;padding:0 4px}
+.galleryHead h2,.dyeShelf h3{font-size:clamp(12px,1.6vw,16px);margin:0;font-weight:850;color:#284a6e}
+#galleryCount{font-size:11px;color:#355878;font-weight:650}
+.lookGallery{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(5px,1vw,10px);align-content:start;padding:4px 4px 9px;scrollbar-width:thin;scrollbar-color:#7295b7 transparent}
+.lookGallery .lookCard{min-width:0;display:flex;flex-direction:column;align-items:center;gap:3px;background:transparent;border:0;border-radius:10px;padding:2px;color:#244263;font-size:11px;font-weight:750;line-height:1.15;box-shadow:none;text-align:center}
+.lookCard .lookDisc{display:grid;place-items:center;width:100%;aspect-ratio:1;border-radius:50%;overflow:hidden;background:#f7e7ca;border:2px solid #fff8;box-shadow:0 2px 4px #284a6b25;transition:border-color .12s,transform .12s}
+.lookCard .lookDisc img{width:100%;height:100%;object-fit:cover;display:block}
+.lookGallery .lookCard[aria-pressed=true]{background:transparent;color:#17304e}
+.lookGallery .lookCard[aria-pressed=true] .lookDisc{border:3px solid #ffd446;box-shadow:0 0 0 2px #fff9e9,0 2px 9px #5d471b55;transform:scale(.97)}
+.lookGallery .lookCard:active .lookDisc{transform:scale(.94)}
+.lookLabel{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dyeShelf{flex:none;min-width:0;background:#e9f3ff55;border-radius:13px;padding:5px 8px;box-shadow:inset 0 1px 0 #ffffff55}
+.dyeShelf h3{font-size:12px;margin:0 0 4px}
+#dyeGallery{display:flex;gap:10px;overflow-x:auto;padding:3px 3px 5px;scrollbar-width:none}
+#dyeGallery button{flex:0 0 auto;width:clamp(30px,4vw,47px);height:clamp(30px,4vw,47px);padding:0;border-radius:50%;border:2px solid #f8fcffb0;background:var(--swatch);box-shadow:0 1px 3px #203c5a44}
+#dyeGallery button[aria-pressed=true]{border:3px solid #ffda43;box-shadow:0 0 0 2px #fff7db}
+#dyeGallery .dyeName{width:auto;min-width:58px;border-radius:12px;background:#f5faff;color:#25456b;padding:3px 9px;font-size:11px;font-weight:750}
+#dyeGallery .dyeName[aria-pressed=true]{background:#fff2b1}
+.editorShell .bottomActions{position:relative;inset:auto;flex:none;background:none;backdrop-filter:none;border:0;padding:5px 3px 0;box-shadow:none}
+.editorShell .saveInner{display:grid;grid-template-columns:auto 1fr .85fr 1.3fr;gap:6px;width:100%;max-width:none;align-items:center}
+.editorShell .saveState{min-width:0;max-width:70px;color:#375473;font-weight:700;font-size:10px;white-space:normal}
+.editorShell .bottomActions button{min-height:42px;min-width:0;font-size:clamp(12px,1.5vw,16px);font-weight:900;letter-spacing:.025em;border-radius:24px;border:1px solid #ffffffa6;box-shadow:0 3px 5px #26446755,inset 0 1px 0 #ffffffa6;padding:5px 8px;color:#123a59}
+.editorShell #showBack{background:linear-gradient(#8cf6ff,#28cce9)}
+.editorShell #save{background:linear-gradient(#f5fcff,#c8e9f7)}
+.editorShell #equip{background:linear-gradient(#fff392,#ffd335);color:#553d11}
+#editor .tabs{background:#e0edffcc;color:#183b60;border-radius:12px;position:sticky;top:0;z-index:5;margin:0;padding:5px;box-shadow:none;flex:none;order:0}
+#editor #fieldNavigator{display:block;background:#e0edffdc;border-radius:10px;position:sticky;top:48px;z-index:4;order:1;margin:0;padding:0 4px}
+#editor #fieldNavigator .fieldPills{padding:4px 0}
+#editor #controls{order:2;flex:none}
+#editor .quickbar{order:3;flex:none}
+#editor .stepbar{order:4;flex:none}
+#editor .progressTrack{order:5;flex:none}
+#editor .navSteps{order:6;flex:none}
+#editor #mobileTools{order:7;flex:none;border:1px solid #ffffff80;border-radius:12px;background:#e5f1ff8c;padding:5px 8px;margin:6px 0}
+#editor #mobileTools>summary{display:block;min-height:36px;line-height:36px;font-weight:800;color:#29476a}
+#editor .draftNotice{order:8}
+#editor .localNote{order:9;color:#36516e}
+#editor .fieldHelp{color:#344f70}
+#editor .field{border-color:#ffffff72}
+#editor .tabs button,#editor .fieldPills button,#editor .quickbar button{min-height:36px}
+#editor .range output{color:#17314e}
+#editor .choiceGrid .visualChoice[aria-pressed=true]::after{display:none}
+#editor .field[hidden]{display:none!important}
+#photoDialog{color:#17364a}
+@media(orientation:landscape) and (max-height:600px){
+ header{min-height:38px;padding:2px 9px}header h1{font-size:18px}header small{display:none}
+ header a,.headerActions button,#toolsJump{min-height:32px;font-size:11px;padding:4px 9px}
+ main{grid-template-columns:minmax(0,1.23fr) minmax(235px,1fr);gap:9px;padding:0 9px 6px}
+ .editorShell{padding:5px;border-radius:18px}.showTabs{padding:3px;gap:2px}.showTabs button{min-height:34px;font-size:12px}
+ #editor.panel.editor{padding:5px 2px 2px}.galleryHead{padding:0 4px}.galleryHead h2{font-size:12px}
+ #showroom{gap:4px}.lookGallery{gap:4px;padding:3px 4px 5px}
+ .lookGallery .lookCard{font-size:10px;padding:1px;gap:2px}.lookCard .lookDisc{width:min(100%,68px)}
+ .dyeShelf{padding:3px 6px}.dyeShelf h3{font-size:11px;margin-bottom:2px}#dyeGallery{gap:8px;padding:2px 3px 3px}#dyeGallery button{width:32px;height:32px}
+ .editorShell .bottomActions{padding:4px 2px 0}.editorShell .bottomActions button{min-height:35px;font-size:13px}.editorShell .saveInner{gap:4px}.editorShell .saveState{font-size:9px;max-width:52px}
+ .preview .compactBar button,.preview .viewMenu>summary{min-height:35px;font-size:11px}
+ .preview-expanded main{grid-template-columns:minmax(0,1.55fr) minmax(235px,1fr)}
+ #editor .tabs button,#editor .fieldPills button{min-height:36px}
+}
+@media(orientation:portrait) and (max-width:760px){
+ header{min-height:42px;padding:4px 9px}header h1{font-size:18px}header small{display:none}header a,.headerActions button,#toolsJump{font-size:10px;min-height:32px;padding:4px 7px}.headerActions{gap:4px}
+ main,.preview-expanded main{display:flex;flex-direction:column;gap:5px;padding:0 8px 7px}
+ .panel.preview{flex:none;height:34dvh;min-height:135px;max-height:320px}.preview-expanded .panel.preview{height:42dvh}.editorShell{flex:1;min-height:0;border-radius:17px;padding:6px}
+ .stageTop button{min-height:30px;font-size:10px}.preview .compactBar{gap:4px;margin-top:3px}.preview .compactBar button,.preview .viewMenu>summary{min-height:33px;font-size:11px}
+ .lookGallery{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}.lookCard .lookDisc{width:min(100%,72px)}.lookGallery .lookCard{font-size:10px}
+ .showTabs button{min-height:35px;font-size:13px}.editorShell .bottomActions button{min-height:38px}.editorShell .saveState{max-width:62px}.dyeShelf{padding:4px 7px}
+ body.keyboard-open .panel.preview{display:none}
+}
+@media(orientation:landscape){body.keyboard-open main{grid-template-columns:minmax(0,1fr)}body.keyboard-open .panel.preview{display:none}}
+@media(prefers-reduced-motion:reduce){.lookCard .lookDisc{transition:none}}
+</style></head><body data-showroom="face"><header><div><small>ORCHID SPORTS DIVISION / FISH LAB / ATELIER / STUDIO V11 · SHOWROOM</small><h1>選擇你的角色</h1></div><div class="headerActions"><button id="photoFit" type="button">照片參考</button><button id="toolsJump" type="button">角色庫</button><a href="./characters.html?v=studio8">‹ 角色中心</a></div></header><main><section class="panel preview"><div class="stage" id="stage"><img id="portrait" alt="自訂角色預覽"><div class="stageTop"><span id="previewMode">2D 預覽</span><div class="stageActions"><button id="expandPreview" type="button" aria-pressed="false">放大預覽</button><button id="resetView" type="button" aria-label="重設視角">回正 ↺</button></div></div><span class="editBadge" id="editBadge" hidden></span></div><div class="compactBar"><button id="undo" disabled>↶ 復原</button><button id="redo" disabled>↷ 重做</button><button id="zoom" aria-pressed="true">全身</button><details class="viewMenu" id="viewMenu"><summary>視角／工具</summary><div class="viewMenuPanel"><button id="front">正面</button><button id="side">側面</button><button id="back">背面</button><button id="rotate" aria-pressed="true">自動旋轉</button><button id="direct" aria-pressed="false">直接塑形</button><button id="compare" aria-pressed="false">原始造型</button></div></details></div><div class="hint" id="hint">拖曳旋轉 3D 模型 · 自訂造型不影響能力值</div><p id="status" role="status" aria-live="polite"></p></section><div class="editorShell"><nav class="showTabs" aria-label="造型工作區"><button id="showFace" aria-pressed="true">調整臉部</button><button id="showClothes" aria-pressed="false">服裝染色</button><button id="showFine" aria-pressed="false">精細調整</button></nav><section class="panel editor" id="editor"><section id="showroom" aria-label="造型快速選擇"><div class="galleryHead"><h2 id="galleryTitle">選擇表情</h2><span id="galleryCount"></span></div><div class="lookGallery" id="lookGallery" role="group" aria-label="造型預設"></div><div class="dyeShelf"><h3 id="dyeTitle">膚色</h3><div id="dyeGallery" role="group" aria-label="選擇顏色"></div></div></section><div class="controlsTitle editorHead"><h2>角色設計</h2><span class="activeChip">STUDIO V11 · SHOWROOM</span></div><details id="mobileTools" open><summary>角色庫、風格與工具</summary><div class="mobileToolsInner"><details class="sectionToggle" id="collection"><summary id="collectionLabel">我的角色 · 8 個欄位</summary><div class="slots" id="slots"></div><div class="slotActions"><button id="duplicate">複製到空欄位</button><button class="danger" id="delete">刪除選手</button></div><label for="name">選手名稱</label><input class="name" id="name" maxlength="20" autocomplete="off"><div class="bar" id="species" role="group" aria-label="角色種類"></div></details><details class="styleShelf" id="styleShelf" open><summary>選擇風格 · 8 款起始造型</summary><div class="bar" id="presets"></div></details><div id="expressionShelf"><div class="sectionTitle">一鍵表情</div><div class="quickExpressions" id="expressions"></div></div><details class="sectionToggle"><summary>進階工具</summary><div class="bar"><button id="random">隨機全身</button><button id="reset">重設造型</button></div></details><details id="recipe"><summary>角色代碼 · 分享與匯入</summary><p class="hint">將造型轉成可跨裝置分享的純文字代碼，不含帳號資料。匯入只修改草稿，按儲存才會覆蓋欄位。</p><textarea id="recipeText" spellcheck="false" aria-label="角色代碼" placeholder="貼上 OR3: 開頭的角色代碼"></textarea><div class="bar"><button id="exportCode">產生並複製</button><button id="importCode">匯入造型</button></div></details></div></details><div class="draftNotice" id="draftNotice" hidden>已恢復未儲存草稿。<button id="discardDraft">捨棄草稿</button></div><div class="tabs" id="tabs" role="group" aria-label="編輯分類"></div><div class="quickbar"><button id="quickMode" aria-pressed="true">快速設計</button><button id="advancedMode" aria-pressed="false">精細調整</button><button id="randomQuick">隨機造型</button><button id="atelierJump" type="button">時裝</button></div><div class="stepbar"><span id="stepLabel"></span><div class="bar"><button id="randomGroup">隨機本類</button><button id="clearLocks">解鎖</button></div></div><div class="progressTrack" aria-hidden="true"><div id="progress"></div></div><nav id="fieldNavigator" aria-label="選擇編輯零件"><div class="fieldPills" id="fieldPills"></div><div class="fieldCounter"><button id="prevField" aria-label="上一個零件">‹ 零件</button><span id="fieldCount"></span><button id="nextField" aria-label="下一個零件">零件 ›</button></div></nav><div id="controls"></div><div class="navSteps"><button id="previousStep">‹ 上一類</button><button id="nextStep">下一類 ›</button></div><p class="hint localNote">角色保存在此瀏覽器。切換至其他裝置不會自動同步。使用後，支援共用角色骨架的場館會載入你的選手。</p></section><footer class="bottomActions"><div class="saveInner"><span class="saveState" id="saveState">尚未修改</span><button id="showBack" type="button">返回</button><button class="primary" id="save">儲存</button><button class="primary" id="equip">完成</button></div></footer></div></main>
 <dialog id="photoDialog" aria-labelledby="photoTitle"><div class="photoHead"><h2 id="photoTitle">照片比例參考</h2><button id="photoClose" type="button">關閉</button></div><div class="photoGrid"><div class="photoSurface"><p id="photoEmpty">選取一張正面、光線清楚的照片</p><canvas id="photoCanvas" hidden aria-label="依照提示標記面部位置"></canvas></div><div><label for="photoFile">選擇本機照片</label><input id="photoFile" type="file" accept="image/*"><p class="hint">照片僅於本機記憶體處理，不上傳、不儲存。請依序標記八個位置。這是比例推算，不是 AI 人臉辨識。</p><p id="photoStep" role="status" aria-live="polite">尚未選取照片</p><p id="photoSummary"></p><div class="bar"><button id="photoUndo" disabled>退回一點</button><button id="photoReset" disabled>重新標記</button></div><button class="primary" id="photoApply" disabled>套用比例至角色草稿</button><p class="hint">保留已鎖定項目及既有服裝、顏色。可透過復原取消。</p></div></div></dialog>
 <script type="module">
 import {fields,defaults,normalize,loadSlots,saveSlot,customId,slotOf,portraitSVG} from './studio-data.js?v=10.1';
@@ -244,11 +346,11 @@ const activeGroups=()=>draft.species==='fish'?fishGroups:humanGroups,activeField
 const mobileMedia=matchMedia('(max-width:700px), (orientation:landscape) and (max-height:600px) and (max-width:1200px)');
 const landscapeMedia=matchMedia('(orientation:landscape) and (max-height:600px) and (max-width:1200px)');
 let selectedField=null;
-let slot=Math.max(0,slotOf(new URL(location.href).searchParams.get('character'))),draft=loadSlots()[slot]||{...fishDefaults},tab=0,dirty=false,turn=!mobileMedia.matches&&!matchMedia('(prefers-reduced-motion: reduce)').matches,zoom=!mobileMedia.matches,angle=.15,drag=null,render3D=()=>{};
+let slot=Math.max(0,slotOf(new URL(location.href).searchParams.get('character'))),draft=loadSlots()[slot]||{...fishDefaults},tab=0,dirty=false,turn=false,zoom=false,angle=.15,drag=null,render3D=()=>{};
 
 
 const DRAFT_KEY='orSportStudioDraftV4';
-let advanced=landscapeMedia.matches;let past=[],future=[],lastSnapshot=normalize(draft),original=normalize(draft),locks=new Set(),direct=false,comparing=false,gesture=null,zoomScale=1,draftTimer=null,viewDirty=true;
+let advanced=false;let showroomTab='face',showroomPrevious='face';let past=[],future=[],lastSnapshot=normalize(draft),original=normalize(draft),locks=new Set(),direct=false,comparing=false,gesture=null,zoomScale=1,draftTimer=null,viewDirty=true;
 function drafts(){try{const v=JSON.parse(localStorage.getItem(DRAFT_KEY)||'{}');return v&&typeof v==='object'&&!Array.isArray(v)?v:{}}catch{return {}}}
 function writeDraft(i,p){try{const a=drafts();if(p)a[i]={profile:normalize(p),time:Date.now()};else delete a[i];localStorage.setItem(DRAFT_KEY,JSON.stringify(a));return true}catch{return false}}
 function persistDraft(){clearTimeout(draftTimer);draftTimer=null;const ok=writeDraft(slot,dirty?draft:null);$('saveState').textContent=dirty?(ok?'草稿已備份':'草稿未備份'):'已儲存';$('saveState').dataset.dirty=String(dirty)}
@@ -265,9 +367,56 @@ function directFields(){if(draft.species==='fish'){return [['fishWidth','fishHei
 function directHint(){const f=directFields();if(!f)return '請選擇眼睛、嘴巴或魚身分類';const names=f.map(k=>activeFields().find(x=>x[0]===k)?.[1]);return '橫向拖曳：'+names[0]+' ／ 縱向：'+names[1]}
 function endCompare(){if(comparing){comparing=false;historyUI()}}
 
-function preview(){ $('portrait').src=portraitSVG(shown());render3D() }
+function preview(){ $('portrait').src=portraitSVG(shown());render3D();if(showroomTab!=='detail')showroomPaint() }
 function changed(merge=false){endCompare();checkpoint(merge);dirty=!same(snap(),original);status(dirty?'尚未儲存':'已回復原始造型');historyUI();queueDraft();preview()}
 function button(label,onClick,pressed){const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=onClick;if(pressed!==undefined)b.setAttribute('aria-pressed',String(pressed));return b}
+const fishLooks=[
+ ['自然',{fishEyes:0,fishBrow:0,fishMouth:1,fishGaze:0}],['傻笑',{fishEyes:0,fishBrow:0,fishMouth:0,fishGaze:0}],['厭世',{fishEyes:1,fishBrow:0,fishMouth:1,fishGaze:0}],['委屈',{fishEyes:3,fishBrow:2,fishMouth:2,fishGaze:0}],
+ ['驚訝',{fishEyes:2,fishBrow:0,fishMouth:3,fishGaze:0}],['不耐煩',{fishEyes:1,fishBrow:1,fishMouth:2,fishGaze:0}],['挑眉',{fishEyes:0,fishBrow:3,fishMouth:1,fishGaze:0}],['苦瓜臉',{fishEyes:3,fishBrow:2,fishMouth:2,fishGaze:.35}],
+ ['得意',{fishEyes:1,fishBrow:3,fishMouth:0,fishGaze:0}],['呆望',{fishEyes:2,fishBrow:0,fishMouth:1,fishGaze:.4}],['側目',{fishEyes:1,fishBrow:0,fishMouth:1,fishGaze:-.45}],['開懷',{fishEyes:0,fishBrow:3,fishMouth:3,fishGaze:0}]
+];
+const humanLooks=[
+ ['自然',{eyes:1,brow:0,mouth:1}],['微笑',{eyes:0,brow:0,mouth:0}],['厭世',{eyes:2,brow:0,mouth:1}],['委屈',{eyes:3,brow:0,mouth:1}],
+ ['開懷',{eyes:0,brow:3,mouth:2}],['挑眉',{eyes:1,brow:1,mouth:0}],['冷淡',{eyes:2,brow:2,mouth:1}],['俏皮',{eyes:1,brow:1,mouth:3}],
+ ['驚訝',{eyes:0,brow:1,mouth:3}],['含蓄',{eyes:3,brow:3,mouth:0}],['專注',{eyes:2,brow:2,mouth:0}],['甜笑',{eyes:1,brow:3,mouth:2}]
+];
+function showroomSet(next){
+ if(!['face','clothes','detail'].includes(next))return;
+ if(showroomTab!=='detail')showroomPrevious=showroomTab;
+ showroomTab=next;document.body.dataset.showroom=next;
+ for(const [id,v] of [['showFace','face'],['showClothes','clothes'],['showFine','detail']])$(id).setAttribute('aria-pressed',String(v===next));
+ $('editor').scrollTop=0;
+ if(next==='detail'){mode(true);controls()}else{direct=false;historyUI();setZoom(false);showroomPaint()}
+}
+function showroomApply(p,view){
+ const next={...draft};let blocked=0;
+ for(const [k,v] of Object.entries(p)){if(locks.has(k)){if(next[k]!==v)blocked++;continue}next[k]=v}
+ draft=normalize(next);controls();changed();if(blocked)status('已保留 '+blocked+' 個鎖定項目');else status(view==='clothes'?'已套用服裝':'已套用造型');
+}
+function showroomPaint(){
+ const fish=draft.species==='fish',clothes=showroomTab==='clothes',catalog=activeFields(),gallery=$('lookGallery'),colors=$('dyeGallery');
+ const field=k=>catalog.find(f=>f[0]===k)?.[2]||[];
+ let choices=clothes?(fish?[...field('fishShirt').map((n,i)=>[n,{fishRunway:0,fishShirt:i}]),...field('fishRunway').map((n,i)=>[n,{fishRunway:i}]).slice(1)]:field('shirt').map((n,i)=>['上衣 '+(i+1),{shirt:i}])):(fish?fishLooks:humanLooks);
+ $('galleryTitle').textContent=clothes?'選擇服裝':'選擇表情';$('galleryCount').textContent=choices.length+' 款';
+ const scroll=gallery.scrollTop,cs=colors.scrollLeft;const active=document.activeElement;const focus=active?.dataset?.showLook;
+ gallery.replaceChildren(...choices.map(([name,p],i)=>{
+ const match=Object.entries(p).every(([k,v])=>draft[k]===v),b=button('',()=>showroomApply(p,showroomTab),match),disc=document.createElement('span'),img=document.createElement('img'),label=document.createElement('span');
+ b.className='lookCard';b.dataset.showLook=String(i);b.setAttribute('aria-label',name);
+ disc.className='lookDisc';img.alt='';img.decoding='async';img.src=portraitSVG({...draft,...p},clothes?(fish?'fishRunway':'shirt'):(fish?'fishEyes':'eyes'));
+ disc.append(img);label.className='lookLabel';label.textContent=name;b.append(disc,label);return b
+ }));
+ gallery.scrollTop=scroll;if(focus!==undefined)gallery.querySelector('[data-show-look="'+focus+'"]')?.focus({preventScroll:true});
+ const colorKey=clothes?(fish?(draft.fishRunway?'fishRunwayColor':'fishTop'):'shirt'):(fish?'fishSkin':'skin');
+ $('dyeTitle').textContent=clothes?'服裝配色':'膚色';
+ colors.replaceChildren(...field(colorKey).map((v,i)=>{
+ const b=button(v.startsWith('#')?'':v,()=>showroomApply({[colorKey]:i},showroomTab),draft[colorKey]===i);
+ if(v.startsWith('#'))b.style.setProperty('--swatch',v);else b.className='dyeName';
+ b.setAttribute('aria-label',v.startsWith('#')?'顏色 '+(i+1):v);return b
+ }));
+ colors.scrollLeft=cs;
+}
+$('showFace').onclick=()=>showroomSet('face');$('showClothes').onclick=()=>showroomSet('clothes');$('showFine').onclick=()=>showroomSet('detail');
+$('showBack').onclick=()=>{if(showroomTab==='detail'){showroomSet(showroomPrevious);return}if(showroomTab==='clothes'){showroomSet('face');return}if(!dirty||confirm('尚未正式儲存，確定返回角色中心？')){persistDraft();location.href='./characters.html?v=studio11'}};
 function slots(){const list=loadSlots();$('slots').replaceChildren();list.forEach((p,i)=>{const b=button('',()=>{if(i===slot)return;persistDraft();restoreSlot(i)},i===slot);const img=document.createElement('img');img.src=portraitSVG(p||fishDefaults);img.alt='';const s=document.createElement('span');s.textContent=p?p.name:'＋ '+(i+1);b.append(img,s);b.dataset.draft=String(!!drafts()[i]);try{b.dataset.equipped=String(localStorage.getItem('orSportCharacterV1')===customId(i))}catch{}$('slots').append(b)});$('delete').disabled=!list[slot];$('duplicate').disabled=!list.some((p,i)=>!p&&!drafts()[i]&&i!==slot)}
 function species(){const fish=draft.species==='fish';$('atelierJump').hidden=!fish;$('styleShelf').hidden=!fish;$('expressionShelf').hidden=!fish;$('species').replaceChildren(button('人類模式',()=>switchSpecies(false),!fish),button('路人魚模式',()=>switchSpecies(true),fish));$('presets').replaceChildren(...(fish?fishPresets.map(p=>{const b=button('',()=>{draft={...fishDefaults,...p};tab=0;selectedField=null;refresh();changed();if(mobileMedia.matches){$('mobileTools').open=false;$('editor').scrollTop=0;setZoom(false)}});b.className='preset';const img=document.createElement('img');img.src=portraitSVG({...fishDefaults,...p});img.alt='';const label=document.createElement('span');label.textContent=p.name;b.append(img,label);return b}):[]))}
 function switchSpecies(fish){if((draft.species==='fish')===fish)return;draft={...(fish?fishDefaults:defaults),name:fish?'路人魚':'我的選手'};tab=0;refresh();changed()}
@@ -295,7 +444,7 @@ $('expressions').replaceChildren(...expressions.map(([label,p])=>button(label,()
 $('random').onclick=()=>randomize();$('randomGroup').onclick=()=>randomize(true);
 $('clearLocks').onclick=()=>{locks.clear();controls();status('已解除所有隨機鎖定')};
 $('undo').onclick=()=>{if(!past.length)return;future.push(snap());restore(past.pop())};$('redo').onclick=()=>{if(!future.length)return;past.push(snap());restore(future.pop())};
-$('direct').onclick=()=>{$('viewMenu').open=false;direct=!direct;if(direct)mode(true);endCompare();historyUI();preview();status(direct?directHint():'旋轉預覽模式')};
+$('direct').onclick=()=>{$('viewMenu').open=false;direct=!direct;if(direct)showroomSet('detail');endCompare();historyUI();preview();status(direct?directHint():'旋轉預覽模式')};
 $('compare').onclick=()=>{$('viewMenu').open=false;comparing=!comparing;historyUI();preview();status(comparing?'正在查看原始／上次儲存的造型':dirty?'尚未儲存':'目前造型')};
 function encodeRecipe(){return 'OR3:'+btoa(Array.from(new TextEncoder().encode(JSON.stringify(snap())),x=>String.fromCharCode(x)).join(''))}
 $('exportCode').onclick=async()=>{const s=encodeRecipe();$('recipeText').value=s;$('recipeText').focus();$('recipeText').select();try{await navigator.clipboard.writeText(s);status('角色代碼已複製')}catch{status('代碼已選取，請手動複製')}};
@@ -303,7 +452,7 @@ $('importCode').onclick=()=>{try{const s=$('recipeText').value.trim();if(!s.star
 
 
 $('collection').open=!mobileMedia.matches;$('mobileTools').open=!mobileMedia.matches;$('quickMode').setAttribute('aria-pressed',String(!advanced));$('advancedMode').setAttribute('aria-pressed',String(advanced));
-$('toolsJump').onclick=()=>{$('mobileTools').open=true;$('collection').open=true;$('mobileTools').scrollIntoView({block:'start',behavior:'auto'})};document.addEventListener('pointerdown',ev=>{if($('viewMenu').open&&!$('viewMenu').contains(ev.target))$('viewMenu').open=false});
+$('toolsJump').onclick=()=>{showroomSet('detail');$('mobileTools').open=true;$('collection').open=true;$('mobileTools').scrollIntoView({block:'start',behavior:'auto'})};document.addEventListener('pointerdown',ev=>{if($('viewMenu').open&&!$('viewMenu').contains(ev.target))$('viewMenu').open=false});
 $('prevField').onclick=()=>shiftField(-1);$('nextField').onclick=()=>shiftField(1);
 $('expandPreview').onclick=()=>{const expanded=document.body.classList.toggle('preview-expanded');$('expandPreview').setAttribute('aria-pressed',String(expanded));$('expandPreview').textContent=expanded?'縮小預覽':'放大預覽';viewDirty=true};
 const adaptLayout=()=>{$('mobileTools').open=!mobileMedia.matches;document.body.classList.remove('preview-expanded');$('expandPreview').setAttribute('aria-pressed','false');$('expandPreview').textContent='放大預覽';controls();viewDirty=true};
@@ -344,19 +493,24 @@ $('photoClose').onclick=()=>$('photoDialog').close();$('photoDialog').addEventLi
 $('photoFile').onchange=async()=>{const file=$('photoFile').files?.[0];if(!file)return;const token=++photoToken;photoImage=null;photoPoints=[];photoDraw();if(file.size>25*1024*1024){$('photoStep').textContent='請選擇小於 25 MB 的照片';return}const url=URL.createObjectURL(file);try{const image=new Image();image.src=url;await image.decode();if(token!==photoToken)return;const scale=Math.min(1,1200/Math.max(image.naturalWidth,image.naturalHeight));pc.width=Math.max(1,Math.round(image.naturalWidth*scale));pc.height=Math.max(1,Math.round(image.naturalHeight*scale));photoImage=image;photoDraw()}catch{if(token===photoToken)$('photoStep').textContent='無法讀取此照片格式，請改用 JPEG 或 PNG'}finally{URL.revokeObjectURL(url)}};
 pc.addEventListener('click',e=>{if(!photoImage||photoPoints.length>=8)return;const rect=pc.getBoundingClientRect(),scale=Math.min(rect.width/pc.width,rect.height/pc.height),x=(e.clientX-rect.left-(rect.width-pc.width*scale)/2)/scale,y=(e.clientY-rect.top-(rect.height-pc.height*scale)/2)/scale;if(x<0||x>pc.width||y<0||y>pc.height)return;photoPoints.push({x,y});photoDraw()});
 $('photoUndo').onclick=()=>{photoPoints.pop();photoDraw()};$('photoReset').onclick=()=>{photoPoints=[];photoDraw()};
-$('photoApply').onclick=()=>{if(!photoResult)return;const p={...draft};for(const [k,v] of Object.entries(photoResult.params))if(!locks.has(k))p[k]=v;draft=normalize(p);$('photoDialog').close();advanced=true;$('quickMode').setAttribute('aria-pressed','false');$('advancedMode').setAttribute('aria-pressed','true');chooseTab(draft.species==='fish'?1:2);changed();status('已套用照片比例，可繼續微調或復原')};
+$('photoApply').onclick=()=>{if(!photoResult)return;const p={...draft};for(const [k,v] of Object.entries(photoResult.params))if(!locks.has(k))p[k]=v;draft=normalize(p);$('photoDialog').close();advanced=true;$('quickMode').setAttribute('aria-pressed','false');$('advancedMode').setAttribute('aria-pressed','true');showroomSet('detail');chooseTab(draft.species==='fish'?1:2);changed();status('已套用照片比例，可繼續微調或復原')};
 function setView(a){$('viewMenu').open=false;angle=a;turn=false;viewDirty=true;$('rotate').setAttribute('aria-pressed','false');$('rotate').textContent='自動旋轉';status('視角已調整');for(const [id,value] of [['front',0],['side',Math.PI/2],['back',Math.PI]])$(id).setAttribute('aria-pressed',String(a===value))}
 $('front').onclick=()=>setView(0);$('side').onclick=()=>setView(Math.PI/2);$('back').onclick=()=>setView(Math.PI);$('resetView').onclick=()=>{zoomScale=1;setView(0)};
 $('rotate').onclick=()=>{$('viewMenu').open=false;turn=!turn;viewDirty=true;for(const id of ['front','side','back'])$(id).setAttribute('aria-pressed','false');$('rotate').setAttribute('aria-pressed',String(turn));$('rotate').textContent=turn?'暫停旋轉':'自動旋轉'};$('rotate').setAttribute('aria-pressed',String(turn));$('rotate').textContent=turn?'暫停旋轉':'自動旋轉';
-landscapeMedia.addEventListener?.('change',e=>{if(e.matches){mode(true);$('editor').scrollTop=0}});
+landscapeMedia.addEventListener?.('change',()=>{if(showroomTab==='detail')controls();else showroomPaint();$('editor').scrollTop=0;viewDirty=true});
 function setZoom(next){zoom=next;zoomScale=1;viewDirty=true;$('zoom').setAttribute('aria-pressed',String(zoom));$('zoom').textContent=zoom?'全身':'近看臉部'}$('zoom').onclick=()=>setZoom(!zoom);setZoom(zoom);
-restoreSlot(slot);
+restoreSlot(slot);showroomSet('face');
 try{
  const T=await import('three'),{createDanceAvatar}=await import('../ball/dance-avatars.js?v=studio10.1');
  const scene=new T.Scene(),camera=new T.PerspectiveCamera(35,1,.1,50),renderer=new T.WebGLRenderer({alpha:true,antialias:true,powerPreference:'low-power'});renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.6));renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;scene.add(new T.HemisphereLight(0xeaf6ff,0xd0aa94,2.2));const key=new T.DirectionalLight(0xfff2e3,2.7);key.position.set(3,4,5);scene.add(key);const rim=new T.DirectionalLight(0xc1e6ff,1.4);rim.position.set(-4,3,-4);scene.add(rim);
+ // Real three-dimensional display plinth, separate from the avatar.
+ const plinth=new T.Group(),plinthBase=new T.Mesh(new T.CylinderGeometry(1,1.12,1,64),new T.MeshStandardMaterial({color:0x284d73,roughness:.48,metalness:.2})),plinthTop=new T.Mesh(new T.CylinderGeometry(.98,.98,.08,64),new T.MeshStandardMaterial({color:0x4c88a9,roughness:.54})),plinthTrim=new T.Mesh(new T.TorusGeometry(.96,.022,8,64),new T.MeshStandardMaterial({color:0xffce35,roughness:.4,metalness:.22}));
+ plinthBase.position.y=-.5;plinthTop.position.y=-.025;plinthTrim.position.y=.018;plinthTrim.rotation.x=-Math.PI/2;plinth.add(plinthBase,plinthTop,plinthTrim);
+ for(let i=0;i<6;i++){const a=i*Math.PI/3,mark=new T.Mesh(new T.BoxGeometry(.2,.18,.045),new T.MeshStandardMaterial({color:i%2?0x43d7ee:0xffce35,roughness:.6}));mark.position.set(Math.sin(a)*1.06,-.52,Math.cos(a)*1.06);mark.rotation.y=a;plinth.add(mark)}
+ scene.add(plinth);plinth.visible=false;
  const rigKeys=new Set(['fishEyeTilt','fishEyeDepth','fishMouthTilt','fishMouthDepth']);
  let builtProfile=null;
- let actor=null,pending=true,lastBuild=0,hasRendered=false,bodyFrame=null,headFrame=null;const canvas=renderer.domElement;canvas.setAttribute('aria-label','可拖曳的 3D 選手預覽');$('stage').append(canvas);canvas.hidden=true;$('previewMode').textContent='載入 3D…';
+ let actor=null,pending=true,lastBuild=0,hasRendered=false,bodyFrame=null,headFrame=null,showFrame=null;const canvas=renderer.domElement;canvas.setAttribute('aria-label','可拖曳的 3D 選手預覽');$('stage').append(canvas);canvas.hidden=true;$('previewMode').textContent='載入 3D…';
  function resize(){const r=$('stage').getBoundingClientRect();if(r.width<1||r.height<1)return;renderer.setSize(r.width,r.height,false);camera.aspect=r.width/Math.max(1,r.height);camera.updateProjectionMatrix();viewDirty=true}new ResizeObserver(resize).observe($('stage'));resize();
  
  const touches=new Map();let pinch=null;canvas.addEventListener('pointerdown',e=>{touches.set(e.pointerId,{x:e.clientX,y:e.clientY});if(touches.size===2){const [a,b]=[...touches.values()];pinch={d:Math.max(12,Math.hypot(a.x-b.x,a.y-b.y)),z:zoomScale};gesture=null;drag=null;canvas.setPointerCapture(e.pointerId)}});canvas.addEventListener('pointermove',e=>{if(!touches.has(e.pointerId))return;touches.set(e.pointerId,{x:e.clientX,y:e.clientY});if(pinch&&touches.size===2){const [a,b]=[...touches.values()];zoomScale=Math.max(.65,Math.min(1.8,pinch.z*pinch.d/Math.max(12,Math.hypot(a.x-b.x,a.y-b.y))));viewDirty=true}});const release=e=>{touches.delete(e.pointerId);if(touches.size<2)pinch=null};canvas.addEventListener('pointerup',release);canvas.addEventListener('pointercancel',release);canvas.addEventListener('wheel',e=>{e.preventDefault();zoomScale=Math.max(.65,Math.min(1.8,zoomScale*Math.exp(e.deltaY*.001)));viewDirty=true},{passive:false});
@@ -366,8 +520,8 @@ try{
 
  render3D=()=>{pending=true};
  let last=0;renderer.setAnimationLoop(t=>{if(document.hidden||document.body.classList.contains('keyboard-open')||t-last<25)return;const dt=Math.min(60,t-last||16);last=t;
- if(pending&&t-lastBuild>65){pending=false;lastBuild=t;try{const next=normalize(shown()),rig=actor?.gazeHead?.userData?.fishFaceRig;const reuse=rig&&builtProfile&&next.species==='fish'&&Object.keys(next).every(k=>rigKeys.has(k)||next[k]===builtProfile[k]);if(reuse){rig.apply(next)}else{if(actor)actor.dispose();actor=createDanceAvatar(customId(slot),{customProfile:next});scene.add(actor.visual)}builtProfile=next;actor.visual.rotation.y=0;actor.update({motionX:0,motionZ:0,act:0,jump:0},0);actor.visual.updateMatrixWorld(true);const frameFor=(obj)=>{const b=new T.Box3().setFromObject(obj);return {size:b.getSize(new T.Vector3()),center:b.getCenter(new T.Vector3())}};bodyFrame=frameFor(actor.visual);headFrame=actor.gazeHead?frameFor(actor.gazeHead):null;$('portrait').hidden=true;canvas.hidden=false;$('previewMode').textContent='即時 3D';viewDirty=true;hasRendered=false}catch(e){actor?.dispose();actor=null;builtProfile=null;canvas.hidden=true;$('portrait').hidden=false;$('previewMode').textContent='2D 備援';$('hint').textContent='3D 預覽暫時不可用；仍可使用 2D 頭像與儲存功能。';console.warn(e)}}
- if(!actor)return;if(!turn&&!viewDirty&&hasRendered)return;if(turn&&drag===null&&!pinch)angle+=dt*.00045;actor.visual.rotation.y=angle;actor.update({motionX:0,motionZ:0,act:0,jump:0},t/1000);actor.visual.updateMatrixWorld(true);const frame=(zoom&&headFrame?headFrame:bodyFrame);const size=frame?.size||new T.Vector3(.8,1.83,.8),center=frame?.center||new T.Vector3(0,.915,0);const half=Math.tan(T.MathUtils.degToRad(camera.fov/2)),width=Math.max(size.x,size.z),dist=(Math.max(size.y/(2*half),width/(2*half*Math.max(.1,camera.aspect)))*1.12+width*.45)*zoomScale;camera.position.set(0,center.y,Math.max(.25,dist));camera.lookAt(0,center.y,0);renderer.render(scene,camera);viewDirty=false;hasRendered=true
+ if(pending&&t-lastBuild>65){pending=false;lastBuild=t;try{const next=normalize(shown()),rig=actor?.gazeHead?.userData?.fishFaceRig;const reuse=rig&&builtProfile&&next.species==='fish'&&Object.keys(next).every(k=>rigKeys.has(k)||next[k]===builtProfile[k]);if(reuse){rig.apply(next)}else{if(actor)actor.dispose();actor=createDanceAvatar(customId(slot),{customProfile:next});scene.add(actor.visual)}builtProfile=next;actor.visual.rotation.y=0;actor.update({motionX:0,motionZ:0,act:0,jump:0},0);actor.visual.updateMatrixWorld(true);const frameFor=(obj)=>{const b=new T.Box3().setFromObject(obj);return {size:b.getSize(new T.Vector3()),center:b.getCenter(new T.Vector3())}};bodyFrame=frameFor(actor.visual);headFrame=actor.gazeHead?frameFor(actor.gazeHead):null;const bounds=new T.Box3().setFromObject(actor.visual),radius=Math.max(.35,Math.max(bodyFrame.size.x,bodyFrame.size.z)*.67),height=Math.max(.10,bodyFrame.size.y*.11);plinth.position.set(bodyFrame.center.x,bounds.min.y-height*.015,bodyFrame.center.z);plinth.scale.set(radius,height,radius);plinth.updateMatrixWorld(true);const combined=bounds.clone().union(new T.Box3().setFromObject(plinth));showFrame={size:combined.getSize(new T.Vector3()),center:combined.getCenter(new T.Vector3())};$('stage').classList.add('has3d');$('portrait').hidden=true;canvas.hidden=false;$('previewMode').textContent='即時 3D';viewDirty=true;hasRendered=false}catch(e){actor?.dispose();actor=null;builtProfile=null;plinth.visible=false;$('stage').classList.remove('has3d');canvas.hidden=true;$('portrait').hidden=false;$('previewMode').textContent='2D 備援';$('hint').textContent='3D 預覽暫時不可用；仍可使用 2D 頭像與儲存功能。';console.warn(e)}}
+ if(!actor)return;if(!turn&&!viewDirty&&hasRendered)return;if(turn&&drag===null&&!pinch)angle+=dt*.00045;actor.visual.rotation.y=angle;actor.update({motionX:0,motionZ:0,act:0,jump:0},t/1000);actor.visual.updateMatrixWorld(true);plinth.visible=!(zoom&&headFrame);const frame=(zoom&&headFrame?headFrame:(showFrame||bodyFrame));const size=frame?.size||new T.Vector3(.8,1.83,.8),center=frame?.center||new T.Vector3(0,.915,0);const half=Math.tan(T.MathUtils.degToRad(camera.fov/2)),width=Math.max(size.x,size.z),dist=(Math.max(size.y/(2*half),width/(2*half*Math.max(.1,camera.aspect)))*1.12+width*.45)*zoomScale;camera.position.set(0,center.y,Math.max(.25,dist));camera.lookAt(0,center.y,0);renderer.render(scene,camera);viewDirty=false;hasRendered=true
  });
 }catch(e){$('previewMode').textContent='2D 備援';$('hint').textContent='此裝置無法載入 3D 預覽；仍可使用 2D 頭像及儲存功能。';console.warn(e)}
 </script></body></html>
