@@ -1,4 +1,4 @@
-import {fishColor,runwayPalette} from './fish-studio-data.js?v=8';
+import {fishColor,runwayPalette} from './fish-studio-data.js?v=9';
 export function applyFish(T,r,p){
  const look=runwayPalette(p),{head,pony,torso,arms,legs,root}=r,sk=fishColor(p,'fishSkin'),fi=fishColor(p,'fishFinColor'),li=fishColor(p,'fishLip'),sh=look?.top||fishColor(p,'fishTop'),pa=look?.pants||fishColor(p,'fishPants'),ink='#313c3b';
  for(const child of [...head.children])if(child!==pony)head.remove(child);pony.clear();torso.clear();
@@ -15,9 +15,12 @@ export function applyFish(T,r,p){
  for(let i=0;i<at.count;i++){const y=at.getY(i);at.setX(i,at.getX(i)*taper(y));at.setZ(i,at.getZ(i)*(1-.08*y))}geo.computeVertexNormals();
  const bodyHead=mesh(head,geo,sk,0,cy,0);bodyHead.scale.set(rx,ry,rz);
  const surface=(x,y)=>{const ny=(y-cy)/ry;return rz*(1-.08*ny)*Math.sqrt(Math.max(.035,1-ny*ny-(x/(rx*taper(ny)))**2))};
+ // Facial transform controls have independent neutral pivots, separate from the motion rig.
+ const eyes=[];
+ const pivotNew=(start,x,y,z,name)=>{const children=head.children.slice(start),g=new T.Group();g.name=name;g.position.set(x,y,z);head.add(g);for(const child of children){g.add(child);child.position.sub(g.position)}return {group:g,z};};
  const eR=.124*p.fishEyeSize,ex=Math.min(rx*.46,.112*p.fishEyeGap),ey=cy+ry*.36+p.fishEyeLevel;
  for(const s of [-1,1]){
-  const x=s*ex,z=surface(x,ey)+.035,eh=eR*(p.fishEyes===2?1.15:1.03);
+  const start=head.children.length,x=s*ex,z=surface(x,ey)+.035,eh=eR*(p.fishEyes===2?1.15:1.03);
   egg(head,ink,x,ey,z,eR*1.04,eh*1.04,.087);
   egg(head,'#fff9e9',x,ey,z+.009,eR,eh,.088);
   const px=x+p.fishGaze*eR*.52,py=ey+(p.fishEyes===1?.023:-.012);
@@ -28,19 +31,24 @@ export function applyFish(T,r,p){
    const y=ey+(p.fishEyes===3?eh*.35:0);tube(head,ink,[[x-eR,y,z+.014],[x,y,z+.106],[x+eR,y,z+.014]],.009)
   }
   if(p.fishBrow){const y=ey+eh+.035;const tilt=p.fishBrow===2?s*.025:p.fishBrow===3?-s*.027:0;tube(head,ink,[[x-eR*.82,y-tilt,z],[x,y+.008,z+.035],[x+eR*.82,y+tilt,z]],p.fishBrow===1?.018:.011)}
+  eyes.push({...pivotNew(start,x,ey,z,'FishFaceEye'+(s<0?'L':'R')),side:s});
  }
  for(const s of [-1,1])egg(head,ink,s*.023,cy+.025,surface(s*.023,cy+.025)+.008,.008,.015,.006);
  const mw=rx*.77*p.fishMouthWidth,my=cy-ry*.29+p.fishMouthLevel,bend=[.095,0,-.09,0][p.fishMouth],th=.034*p.fishLipSize;
+ const mouthStart=head.children.length;
  const curve=(off)=>Array.from({length:11},(_,i)=>{const u=i/5-1,x=u*mw,y=my+bend*u*u+off*(1-u*u*.45);return [x,y,surface(x,y)+.045+.028*(1-u*u)]});
  if(p.fishMouth===3){egg(head,ink,0,my,surface(0,my)+.045,mw,.068,.042)}
  for(const off of [th*.55,-th*.55]){tube(head,ink,curve(off),th*.87+.006);tube(head,li,curve(off).map(([x,y,z])=>[x,y,z+.006]),th*.87)}
  if(p.fishMouth!==3)tube(head,ink,curve(0).map(([x,y,z])=>[x,y,z+th*.76]),.006);
+ const mouth=pivotNew(mouthStart,0,my,surface(0,my)+.045,'FishFaceMouth');
  if(p.fishSpots===1)for(const s of [-1,1])for(let i=0;i<4;i++){const x=s*rx*(.76+.07*(i%2)),y=cy+.08-i*.064;egg(head,'#987394',x,y,surface(x,y)+.004,.018+(i===1?.009:0),.027,.009)}
  if(p.fishSpots===2)for(let i=-1;i<=1;i++){const x=i*.075,y=my-.07;tube(head,'#65746a',[[x,y,surface(x,y)+.006],[x+.017,y-.075,surface(x+.017,y-.075)+.008],[x+.008,y-.14,surface(x+.008,y-.14)+.004]],.008)}
  if(p.fishSpots===3)for(const s of [-1,1])for(let i=0;i<3;i++){const x=s*(rx*.68-i*.032),y=cy-.02;tube(head,ink,[[x,y+.075,surface(x,y+.075)+.007],[x+s*.025,y,surface(x+s*.025,y)+.008],[x,y-.07,surface(x,y-.07)+.007]],.008)}
 
  if(p.fishCheeks)for(const s of [-1,1]){const x=s*rx*.72,y=my+.055,z=surface(x,y)+.006;if(p.fishCheeks===1)egg(head,'#dc9297',x,y,z,.045,.025,.009);if(p.fishCheeks===2)for(let i=0;i<6;i++){const xx=x+(i%3-1)*.014,yy=y+Math.floor(i/3)*.016;egg(head,'#795c4c',xx,yy,surface(xx,yy)+.006,.005,.005,.004)}if(p.fishCheeks===3)egg(head,fi,x,y,z,.037,.056,.011)}
+ const teethStart=head.children.length;
  if(p.fishTeeth){const z=surface(0,my)+.093,n=p.fishTeeth===1?2:6;for(let i=0;i<n;i++){const x=(i-(n-1)/2)*.026;mesh(head,new T.BoxGeometry(.023,.035,.018),'#fff9e8',x,my-.014,z-Math.abs(x)*.19)}}
+ for(const child of head.children.slice(teethStart)){mouth.group.add(child);child.position.sub(mouth.group.position)}
  if(p.fishGlasses){for(const s of [-1,1]){const x=s*ex,z=surface(x,ey)+.151;if(p.fishGlasses===1)mesh(head,new T.TorusGeometry(eR*1.05,.009,8,32),ink,x,ey,z);else{const w=eR*1.04,h=eR*.78;tube(head,ink,[[x-w,ey-h,z],[x-w,ey+h,z],[x+w,ey+h,z],[x+w,ey-h,z],[x-w,ey-h,z]],.009);if(p.fishGlasses===3)egg(head,'#283a48',x,ey,z-.008,w,h,.012)}tube(head,ink,[[x+s*eR,ey,z],[s*rx,ey,.035],[s*rx*.9,ey,-.045]],.009)}tube(head,ink,[[-ex+eR,ey,rz+.15],[0,ey+.012,rz+.16],[ex-eR,ey,rz+.15]],.007)}
  if(p.fishHat){const hy=cy+ry*.86;if(p.fishHat===1){egg(head,sh,0,hy,0,rx*.74,.10,rz*.79);egg(head,sh,0,hy-.035,rz*.74,rx*.76,.022,rz*.53)}if(p.fishHat===2){egg(head,sh,0,hy+.035,0,rx*.73,.17,rz*.75);egg(head,'#ece7d8',0,hy+.19,0,.045,.045,.045);egg(head,sh,0,hy-.035,0,rx*.80,.035,rz*.80)}if(p.fishHat===3){const ring=mesh(head,new T.TorusGeometry(1,.095,10,48),sh,0,hy-.055,0);ring.rotation.x=Math.PI/2;ring.scale.set(rx*.77,rz*.77,.38)}}
  // A thick sculpted dorsal fin in the sagittal plane, with ribbing.
@@ -103,5 +111,9 @@ export function applyFish(T,r,p){
   egg(l.shoe,look?look.trim:fi,0,-.02,.08,.13,.065,.205);
   if(!look)for(let i=-1;i<=1;i++)tube(l.shoe,sk,[[i*.04,.039,.02],[i*.045,.045,.13],[i*.049,.016,.23]],.005)
  }
+ // Absolute transforms from neutral: repeated edits cannot accumulate drift.
+ const bounded=(v,limit)=>Number.isFinite(v)?Math.max(-limit,Math.min(limit,v)):0;
+ head.userData.fishFaceRig={apply(q){for(const eye of eyes){eye.group.rotation.z=eye.side*bounded(q.fishEyeTilt,.25);eye.group.position.z=eye.z+bounded(q.fishEyeDepth,.04)}mouth.group.rotation.z=bounded(q.fishMouthTilt,.25);mouth.group.position.z=mouth.z+bounded(q.fishMouthDepth,.04)}};
+ head.userData.fishFaceRig.apply(p);
  root.userData.orSportStudio=true;root.userData.orSportFish=true;root.userData.orchidDispose=()=>{for(const g of ownedG)g.dispose();for(const m of ownedM)m.dispose();root.userData.fishNumberTexture?.dispose()};
 }
