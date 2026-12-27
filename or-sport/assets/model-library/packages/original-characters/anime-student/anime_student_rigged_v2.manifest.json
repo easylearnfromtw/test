@@ -43,5 +43,5 @@
     "studio_helpers_excluded_from_glb": true,
     "visual_review_required": "Open the PNGs and inspect the GLB in the target engine before release."
   },
-  "sha256": "02ee40d2bc4af9656ab9a2fe20c37a5fc1708ed4997e06979524d0f28d8d1742"
+  "sha256": "b0e432acaaed354030e599a297db9d190e3afd6f335ba0bb75c3c6e846719c86"
 }

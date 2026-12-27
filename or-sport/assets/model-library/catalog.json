@@ -9,7 +9,7 @@
     "restricted-reference": 39,
     "source-reference": 33,
     "existing-source": 258,
-    "existing-local": 105,
+    "existing-local": 106,
     "user-authorized": 379,
     "review-reference": 6
   },
@@ -315,7 +315,7 @@
       "other": 2
     },
     "OR 原創人物": {
-      "mesh": 2,
+      "mesh": 3,
       "material": 0,
       "source": 0,
       "other": 0
@@ -341,6 +341,39 @@
   },
   "items": [
     {
+      "id": "or-original:anime-student-rigged-v3",
+      "project": "OR 原創人物",
+      "kind": "mesh",
+      "format": "glb",
+      "name": "紫黑髮制服少年 · V3",
+      "category": "動漫人物／學生",
+      "sourceRepo": "easylearnfromtw/test",
+      "sourcePath": "or-sport/assets/model-library/packages/original-characters/anime-student/v3/anime_student_rigged_v3.glb",
+      "sha": "b2b8a6190df73cda6576b758513c9daf5c958d50",
+      "sha256": "1d130f96edc53480d33faf855634910e97fc910c3cf59bc3c8e7e782c0f4899c",
+      "bytes": 15448524,
+      "status": "existing-local",
+      "localPath": "or-sport/assets/model-library/packages/original-characters/anime-student/v3/anime_student_rigged_v3.glb",
+      "thumbnailPath": "or-sport/assets/model-library/packages/original-characters/anime-student/v3/renders/focus.png",
+      "license": "依委託製作，供本專案預覽使用。",
+      "requiresReview": false,
+      "publicRedistribution": null,
+      "usageWarning": "本項目未另授權公開再散布。設定圖與特寫原圖未收錄。",
+      "notes": "157 公分。按全身圖約 6.6 頭身重建。40 根骨骼，眨眼、微笑、驚訝三種表情，待機、原地走路、揮手及整理領帶站姿。採頂點色和單面輪廓，適合近景。",
+      "sourceTags": [
+        "人物",
+        "動漫",
+        "日式制服",
+        "骨架",
+        "動畫",
+        "校園",
+        "GLB",
+        "臉部形變",
+        "紫黑髮",
+        "V3"
+      ]
+    },
+    {
       "id": "or-original:anime-student-rigged-v2",
       "project": "OR 原創人物",
       "kind": "mesh",
@@ -348,15 +381,15 @@
       "name": "紫黑髮制服少年 · 精細化 V2",
       "category": "動漫人物／學生",
       "sourcePath": "anime_student_rigged_v2.glb",
-      "bytes": 1446912,
-      "sha256": "b0e432acaaed354030e599a297db9d190e3afd6f335ba0bb75c3c6e846719c86",
+      "bytes": 3357452,
+      "sha256": "c1570eb6b5aecfc0aa56d3fe96f410feb25c5d7cb252b15460914eedcd2489ee",
       "status": "user-authorized",
-      "localPath": "packages/original-characters/anime-student/anime_student_rigged_v2.glb",
+      "localPath": null,
       "license": "依使用者提供設定圖重新建模；私人預覽用途",
       "requiresReview": false,
       "publicRedistribution": null,
       "usageWarning": "本機 GLB 連結；原始檔不公開上傳，公開再散布權未另行確認。",
-      "notes": "V2 程序式原創重建；非直接移植素材庫網格。GLB round-trip：79 個 mesh primitive、41 根骨骼、2 個臉部形變目標、Idle/Walk/Wave 三組動作、全網格 UV。已完成 Blender 視覺 QA 與結構 QA；目標引擎仍需最後驗證。",
+      "notes": "V1 精細化衍生版。參考素材庫 base_body_anim、OR-athlete 與 hair_bob01 的已測量技術結構；非直接移植原始網格。50,968 三角面、25,740 頂點、41 根骨骼、3 張內嵌法線貼圖、2 個臉部形變目標、4 組動畫。已檢查索引與蒙皮權重；實際動畫及材質渲染待 Blender 驗證。",
       "sourceTags": [
         "人物",
         "動漫",

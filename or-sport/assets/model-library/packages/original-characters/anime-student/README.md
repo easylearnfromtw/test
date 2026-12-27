@@ -1,4 +1,8 @@
-# 紫黑髮制服少年 · 精細化 V2
+# 紫黑髮制服少年
+
+[最新 V3 模型、局部特寫與檢查報告](v3/README.md) · [全身與表情一覽](v3/renders/sheet.jpg)
+
+## 歷史版本 V2
 
 依使用者提供的角色設定表製作的原創程序式重建。這個資料夾是 `easylearnfromtw/test` 的 OR 共用 3D 建模素材庫工作副本，包含可編輯的 Blender 場景、GLB 交換檔、manifest、QA 報告和多視角預覽。
 
