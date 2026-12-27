@@ -1,4 +1,4 @@
-import {customRoster,getProfile,portraitSVG} from './studio-data.js?v=8';
+import {customRoster,getProfile,portraitSVG} from './studio-data.js?v=10.1';
 // Single source of truth for all OR-SPORT games.
 export const KEY='orSportCharacterV1';
 export const ORIGINAL_SERIES='OR-SPORT ORIGINAL';
@@ -39,12 +39,13 @@ const fixedRoster=Object.freeze([
  {id:'wangmeiling',name:'王美玲',portrait:'wangmeiling-portrait.svg',family:'ORCHID 路人甲家族',description:'深藍正式西裝、直筒裙、金色胸針與低跟鞋',isNew:true},
  {id:'newton',name:'牛頓',portrait:'newton-portrait.svg',family:'ORCHID 路人甲家族',description:'長捲髮假髮、歷史風外套與白色領巾',isNew:true}
 ].map(c=>Object.freeze({...c,series:c.family||(originals.has(c.id)?ORIGINAL_SERIES:'OR-トウォソ ORIGINAL')})));
-export const roster=Object.freeze([...fixedRoster,...customRoster()]);
+export let roster=Object.freeze([...fixedRoster,...customRoster()]);
 const ids=new Set(roster.map(x=>x.id));
+export function refreshRoster(){const next=customRoster(),old=roster.slice(fixedRoster.length);if(next.length!==old.length||next.some((c,i)=>c.id!==old[i].id||c.name!==old[i].name||c.description!==old[i].description)){roster=Object.freeze([...fixedRoster,...next]);ids.clear();for(const c of roster)ids.add(c.id)}return roster}
 const legacy=['orSportKendoCharacter','orSportBasketballCharacter','orGolfCharacter','orSportBowlingCharacter','orSportTTPlayer','ballAvatarV1'];
 let memory='default';
-export function getSelected(){try{const id=localStorage.getItem(KEY);if(ids.has(id))return memory=id;for(const key of legacy){const old=localStorage.getItem(key);if(ids.has(old))return memory=old}}catch{}return memory}
-export function setSelected(id){if(!ids.has(id))return false;memory=id;try{localStorage.setItem(KEY,id)}catch{}window.dispatchEvent(new CustomEvent('orsport-character',{detail:id}));return true}
+export function getSelected(){try{const id=localStorage.getItem(KEY);if(typeof id==='string'&&id.startsWith('studio-')&&(!ids.has(id)||!getProfile(id)))refreshRoster();if(ids.has(id))return memory=id;for(const key of legacy){const old=localStorage.getItem(key);if(ids.has(old))return memory=old}}catch{}return ids.has(memory)?memory:'default'}
+export function setSelected(id){if(!ids.has(id))refreshRoster();if(!ids.has(id))return false;memory=id;try{localStorage.setItem(KEY,id)}catch{}window.dispatchEvent(new CustomEvent('orsport-character',{detail:id}));return true}
 export function portrait(id){
  const custom=getProfile(id);if(custom)return portraitSVG(custom);
  const item=roster.find(x=>x.id===id);
