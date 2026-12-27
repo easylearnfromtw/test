@@ -1,5 +1,5 @@
-import {applyFish,installStudioLimbs} from './fish-studio-model.js?v=11.2';
-import {normalize,color} from './studio-data.js?v=10.1';
+import {applyFish,installStudioLimbs,studioPigment} from './fish-studio-model.js?v=11.3';
+import {normalize,color} from './studio-data.js?v=11.3';
 // Build on the stock articulated rig. Only cosmetic geometry and materials change.
 export function applyStudio(T,r,input){
  const p=normalize(input);if(p.species==='fish')return applyFish(T,r,p);const sk=color(p,'skin'),ha=color(p,'hairColor'),sh=color(p,'shirt'),pa=color(p,'pants'),ac=color(p,'accent'),iris=color(p,'eyeColor');
@@ -9,23 +9,25 @@ export function applyStudio(T,r,input){
  pony.clear();
  const ownedG=new Set(),ownedM=new Set(),mats=new Map();
  const mat=c=>{if(!mats.has(c)){const m=new T.MeshStandardMaterial({color:c,roughness:.78});mats.set(c,m);ownedM.add(m)}return mats.get(c)};
- const sphere=new T.SphereGeometry(1,24,16);ownedG.add(sphere);
+ const sphere=new T.SphereGeometry(1,40,28);ownedG.add(sphere);
  const mesh=(g,c,x,y,z,parent=head)=>{ownedG.add(g);const m=new T.Mesh(g,mat(c));m.position.set(x,y,z);m.castShadow=true;parent.add(m);return m};
  const egg=(c,x,y,z,a,b,d,parent=head)=>{const m=mesh(sphere,c,x,y,z,parent);m.scale.set(a,b,d);return m};
  const line=(c,pts,radius)=>mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts.map(v=>new T.Vector3(...v))),16,radius,8,false),c,0,0,0);
  const box=(c,x,y,z,w,h,d)=>mesh(new T.BoxGeometry(w,h,d),c,x,y,z);
  const shape=[[.211,.222,.190],[.185,.247,.181],[.205,.225,.185],[.179,.244,.177]][p.face];
  const [rx,ry,rz]=shape;
- if(p.face===2){const g=new T.SphereGeometry(1,32,24);const a=g.attributes.position;for(let i=0;i<a.count;i++){for(const [j,v] of [a.getX(i),a.getY(i),a.getZ(i)].entries()){const n=Math.sign(v)*Math.pow(Math.abs(v),.72);if(j===0)a.setX(i,n);if(j===1)a.setY(i,n);if(j===2)a.setZ(i,n)}}g.computeVertexNormals();const m=mesh(g,sk,0,0,0);m.scale.set(rx,ry,rz)}else if(p.face===3){const g=new T.SphereGeometry(1,32,24),a=g.attributes.position;for(let i=0;i<a.count;i++){const y=a.getY(i);a.setX(i,a.getX(i)*(y<0?1+y*.31:1))}g.computeVertexNormals();const m=mesh(g,sk,0,0,0);m.scale.set(rx,ry,rz)}else egg(sk,0,0,0,rx,ry,rz);
- for(const s of [-1,1]){egg(sk,s*rx,-.025,0,.039,.065,.042);egg(sk,s*(rx+.021),-.027,.024,.015,.038,.011)}
+ if(p.face===2){const g=new T.SphereGeometry(1,48,32);const a=g.attributes.position;for(let i=0;i<a.count;i++){for(const [j,v] of [a.getX(i),a.getY(i),a.getZ(i)].entries()){const n=Math.sign(v)*Math.pow(Math.abs(v),.72);if(j===0)a.setX(i,n);if(j===1)a.setY(i,n);if(j===2)a.setZ(i,n)}}g.computeVertexNormals();const m=mesh(g,sk,0,0,0);m.scale.set(rx,ry,rz)}else if(p.face===3){const g=new T.SphereGeometry(1,48,32),a=g.attributes.position;for(let i=0;i<a.count;i++){const y=a.getY(i);a.setX(i,a.getX(i)*(y<0?1+y*.31:1))}g.computeVertexNormals();const m=mesh(g,sk,0,0,0);m.scale.set(rx,ry,rz)}else egg(sk,0,0,0,rx,ry,rz);
+ // Separate pigment material for the main face; preserve original hair and face proportions.
+ const faceMesh=head.children.find(n=>n.isMesh);if(faceMesh){const g=faceMesh.geometry.clone();ownedG.add(g);studioPigment(T,g,sk,(x,y,z)=>1+.055*y+.045*Math.max(0,z)-.035*Math.abs(x));const m=new T.MeshStandardMaterial({color:0xffffff,vertexColors:true,roughness:.7});ownedM.add(m);faceMesh.geometry=g;faceMesh.material=m}
+ for(const s of [-1,1]){egg(sk,s*rx,-.025,0,.039,.065,.042);egg(new T.Color(sk).multiplyScalar(.88).getHex(),s*(rx+.021),-.027,.024,.015,.038,.011);egg(sk,s*(rx+.025),-.047,.027,.010,.016,.008)}
  const surface=(x,y)=>rz*Math.sqrt(Math.max(.08,1-(x/rx)**2-(y/ry)**2));
  const ex=.075*p.eyeSpacing,ey=.035+p.eyeHeight,ew=.044*p.eyeSize,eh=[.039,.029,.017,.027][p.eyes]*p.eyeSize;
  for(const s of [-1,1]){
   const x=s*ex,z=surface(x,ey);
   const e=egg('#fff8ee',x,ey,z-.002,ew,eh,.022);e.rotation.z=s*(p.eyes===3?-.24:p.eyes===1?.12:0);
-  egg(iris,x,ey,z+.018,ew*.46,eh*.82,.009);
+  egg(new T.Color(iris).multiplyScalar(.64).getHex(),x,ey,z+.017,ew*.49,eh*.85,.009);egg(iris,x,ey,z+.020,ew*.43,eh*.76,.007);
   egg('#181721',x,ey,z+.025,ew*.24,eh*.48,.007);
-  egg('#ffffff',x-.008,ey+.009,z+.031,.007,.008,.003);
+  egg('#ffffff',x-.008,ey+.007,z+.031,.006,.006,.003);
   const by=ey+eh+.035+p.browHeight,bz=surface(x,by)+.012,bw=.043;
   line(ha,[[x-bw,by+s*(p.brow===1?-.016:0),bz],[x,by+(p.brow===1?.016:.004),bz+.006],[x+bw,by+s*(p.brow===1?.016:0),bz]],p.brow===2?.012:p.brow===3?.004:.007);
  }
@@ -59,5 +61,5 @@ export function applyStudio(T,r,input){
  for(const a of arms){a.sleeve.clear();a.fore.clear();egg(sk,0,-.015,0,.059,.075,.048,a.hand)}
  for(const l of legs){l.thigh.clear();l.calf.clear();egg(pa,0,.018,0,.096,.075,.093,l.shoe)}
  egg(sk,0,1.075,.015,.108,.17,.096,torso);
- installStudioLimbs(T,r,{shoulderSeat:.28,armRadii:[.147,.155,.145,.139,.133,.082,.066],armPaint:u=>u>.85&&u<.92?ac:sh,armFold:.003,legRadii:[.19,.223,.216,.21,.235,.15,.098],legPaint:(u,a)=>Math.abs(Math.sin(a))<.065?ac:pa,legFold:.003});
+ installStudioLimbs(T,r,{shoulderSeat:.28,armRadii:[.147,.155,.145,.139,.133,.082,.066],armPaint:u=>u>.85&&u<.92?ac:sh,armFold:.003,armFabric:'jersey',legFabric:'jersey',legRadii:[.19,.223,.216,.21,.235,.15,.098],legPaint:(u,a)=>Math.abs(Math.sin(a))<.065?ac:pa,legFold:.003});
 }
