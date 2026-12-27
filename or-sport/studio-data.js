@@ -1,4 +1,4 @@
-import {fishFields,fishDefaults,fishPortrait} from './fish-studio-data.js?v=9';
+import {fishFields,fishDefaults,fishPortrait} from './fish-studio-data.js?v=10.1';
 // OR-SPORT custom athlete schema, storage, and lightweight portrait.
 export const CUSTOM_SERIES='OR-SPORT STUDIO';
 export const STORAGE='orSportStudioV1';
