@@ -21,3 +21,7 @@
 ## VERGEN 台灣植被（非 CC0）
 
 [樟樹 01 授權與本機使用說明](restricted-references/vergen-camphor-01.md)：單人商用，禁止再散布原始模型及修改版；僅索引，禁止共用載入器直接載入。
+
+## OR-SPORT ORIGINAL：喵天蘇護
+
+共用模型來源 `or-sport/miaotiansuhu-model.js`，角色 ID `miaotiansuhu`、素材 ID `or-original:miaotiansuhu`。角色工廠與素材庫引用同一份程序式來源；更新模型時同步更新縮圖、索引 SHA/bytes（如有變動），不另複製模型到各場館。角色預設不加入共用隨機對手池，不變更既有角色選擇或儲存鍵。實機渲染及場館相容性仍需測試。使用者提供照片僅作造型參考，不上傳原圖。
