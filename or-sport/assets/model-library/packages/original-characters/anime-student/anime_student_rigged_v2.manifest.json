@@ -1,0 +1,47 @@
+{
+  "id": "or-original:anime-student-rigged-v2",
+  "name": "紫黑髮制服少年 · 精細化 V2",
+  "model": "anime_student_rigged_v2.glb",
+  "height_m": 1.57,
+  "mesh_objects": 79,
+  "approx_vertices": 9436,
+  "approx_triangles_before_modifiers": 18556,
+  "bones": 41,
+  "blend_shapes": [
+    "Smile",
+    "Blink"
+  ],
+  "animations": [
+    "Idle",
+    "Wave",
+    "Walk"
+  ],
+  "palette_hex": {
+    "hair": "#3F314A",
+    "eye": "#8C796C",
+    "skin": "#FEEDE8",
+    "blush": "#F7B9BB",
+    "shirt": "#FFFFFF",
+    "blazer": "#2C3247",
+    "tie": "#5B4E7A",
+    "slacks": "#2A2A3A",
+    "shoes": "#1A1A1A"
+  },
+  "provenance": {
+    "design_reference": "user-supplied character design sheet",
+    "library": "https://github.com/easylearnfromtw/test/tree/main/or-sport/assets/model-library",
+    "structural_references": [
+      "or-sport/assets/model-library/packages/or-humanoid/README.md",
+      "or-sport/assets/model-library/aaa/packages/realism/README.md"
+    ],
+    "direct_mesh_copy": false,
+    "note": "Original procedural reconstruction; referenced packages were used only for pipeline conventions and structural checks."
+  },
+  "qa": {
+    "front_side_back_3q_head_renders": true,
+    "metric_units": true,
+    "studio_helpers_excluded_from_glb": true,
+    "visual_review_required": "Open the PNGs and inspect the GLB in the target engine before release."
+  },
+  "sha256": "02ee40d2bc4af9656ab9a2fe20c37a5fc1708ed4997e06979524d0f28d8d1742"
+}

@@ -1,0 +1,70 @@
+{
+  "file": "/workspace/easylearnfromtw-test/or-sport/assets/model-library/packages/original-characters/anime-student/anime_student_rigged_v2.glb",
+  "pass": true,
+  "checks": {
+    "glb_exists": true,
+    "finite_geometry": true,
+    "metric_height_1_57m": true,
+    "ground_clearance": true,
+    "rig_has_41_bones": true,
+    "required_blend_shapes": true,
+    "required_actions": true,
+    "all_meshes_have_uv": true,
+    "required_materials": true,
+    "studio_helpers_not_in_glb": true
+  },
+  "object_count": 81,
+  "mesh_count": 79,
+  "ignored_importer_helpers": [
+    "Icosphere"
+  ],
+  "armature_count": 1,
+  "bone_count": 41,
+  "actions": [
+    "Idle_AnimeStudent_Rig",
+    "Walk_AnimeStudent_Rig",
+    "Wave_AnimeStudent_Rig"
+  ],
+  "action_stems": [
+    "Idle",
+    "Walk",
+    "Wave"
+  ],
+  "blend_shapes": [
+    "Basis",
+    "Blink",
+    "Smile"
+  ],
+  "uv_missing": [],
+  "materials": [
+    "M_Blazer_DarkNavy",
+    "M_Blazer_Lapel",
+    "M_Blush_Subtle",
+    "M_Crest_Gold",
+    "M_Eyeliner",
+    "M_Hair_VioletBlack",
+    "M_Iris_WarmGrayBrown",
+    "M_Shirt_White",
+    "M_Shoes_Black",
+    "M_Skin_Pale",
+    "M_Slacks_BlackishGray",
+    "M_Tie_MutedViolet"
+  ],
+  "bounds_m": {
+    "min": [
+      -0.3579793870449066,
+      -0.22708065807819366,
+      0.03300000727176666
+    ],
+    "max": [
+      0.3579793870449066,
+      0.20183871686458588,
+      1.6640000343322754
+    ],
+    "dimensions": [
+      0.7159587740898132,
+      0.42891937494277954,
+      1.63100004196167
+    ]
+  }
+}
