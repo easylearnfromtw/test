@@ -39,7 +39,36 @@ export function createGolfGlobe(host,{regions,counts,onSelect}){
   const half=1.24/zoom,aspect=w/h;camera.left=-half*aspect;camera.right=half*aspect;camera.top=half;camera.bottom=-half;camera.updateProjectionMatrix();camera.position.copy(vector(lon,lat,4));camera.lookAt(0,0,0);camera.updateMatrixWorld();
   sun.position.copy(camera.position).add(new T.Vector3(0,2,1));renderer.render(scene,camera);
   normal.copy(camera.position).normalize();
-  for(const p of pins){const v=p.position.clone().project(camera),show=p.position.dot(normal)>.22&&Math.abs(v.x)<.96&&Math.abs(v.y)<.94;p.node.hidden=!show;if(show){p.node.style.left=((v.x+1)*50)+'%';p.node.style.top=((1-v.y)*50)+'%'}}
+  const visiblePins=[];
+  for(const p of pins){
+   const v=p.position.clone().project(camera),show=p.position.dot(normal)>.22&&Math.abs(v.x)<.96&&Math.abs(v.y)<.94;
+   if(p.node.hidden===show)p.node.hidden=!show;
+   if(show)visiblePins.push({p,ax:(v.x+1)*w*.5,ay:(1-v.y)*h*.5});
+  }
+  // Read the dimensions together before moving the labels. Reserve the
+  // control strip as well, including after a resize or a globe rotation.
+  const cw=controls.offsetWidth/2,ch=controls.offsetHeight/2;
+  const used=[{x:controls.offsetLeft+cw,y:controls.offsetTop+ch,halfW:cw+3,halfH:ch+3}];
+  for(const pin of visiblePins){
+   pin.halfW=pin.p.node.offsetWidth*.5+3;
+   pin.halfH=pin.p.node.offsetHeight*.5+3;
+  }
+  for(const {p,ax,ay,halfW,halfH} of visiblePins){
+   let best=Infinity,x=ax,y=ay;
+   // Try nearby rows and columns. The line stays anchored to the projected
+   // coordinate even when nearby cities share almost the same screen pixel.
+   for(let j=-6;j<=6;j++)for(let i=-3;i<=3;i++){
+    const a=clamp(ax+i*(halfW+16),halfW,w-halfW),b=clamp(ay+j*halfH*2,halfH,h-halfH-24);
+    const cost=(a-ax)**2+(b-ay)**2;
+    if(cost>=best||used.some(q=>Math.abs(q.x-a)<q.halfW+halfW&&Math.abs(q.y-b)<q.halfH+halfH))continue;
+    x=a;y=b;best=cost;
+   }
+   if(!Number.isFinite(best)){p.node.hidden=true;continue}
+   used.push({x,y,halfW,halfH});
+   p.node.style.left=x+'px';p.node.style.top=y+'px';
+   p.node.style.setProperty('--length',Math.hypot(ax-x,ay-y)+'px');
+   p.node.style.setProperty('--bearing',Math.atan2(ay-y,ax-x)+'rad');
+  }
  }
  function pickRegion(e){const b=renderer.domElement.getBoundingClientRect();pointer.set((e.clientX-b.left)/b.width*2-1,-(e.clientY-b.top)/b.height*2+1);ray.setFromCamera(pointer,camera);const hit=ray.intersectObject(sphere)[0];if(!hit?.uv)return;const x=clamp(Math.floor(hit.uv.x*W),0,W-1),y=clamp(Math.floor((1-hit.uv.y)*H),0,H-1);const pixel=pc.getImageData(x,y,1,1).data;if(pixel[3]<200)return;const r=active[pixel[0]-1];if(r)onSelect(r.id)}
  const surface=renderer.domElement;let drag=null;

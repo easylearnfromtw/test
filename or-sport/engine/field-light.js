@@ -44,6 +44,14 @@ export function dressField(shader,kit,rampart){
     float onTurf=clamp(max(turf,orWindMask)*(1.-lip),0.,1.);
     float onStreet=clamp(max(pavement,orWeights.z)*(1.-turf)*(1.-lip),0.,1.);
     float onStone=${nature||kit.plan.desert?'0.':'(1.-turf)*(1.-onStreet)*(1.-lip)*smoothstep(.3,1.4,orElevation)*smoothstep(.136,.225,groundColor.r)'};
+    ${kit.plan.beach?`
+      // A bright beach would otherwise be classified as a paved square.
+      // Preserve the actual footpaths painted over the dunes.
+      float beach=smoothstep(.1,.56,orWeights.y)*(1.-onStreet)*(1.-turf);
+      onStone*=1.-beach;
+      float ripple=filteredSine(dot(gpw,vec2(9.4,3.8))+1.6*sin(gpw.x*.62+gpw.y*.84));
+      diffuseColor.rgb*=1.+beach*(.034*ripple+.11*fibre+clamp((gritLum-.28)*.52,-.12,.16)*grainWeight);
+    `:''}
     onTurf*=1.-onStone;
     ${kit.shade?`
       vec2 around=(gpw-neighbourCentre)/768.;

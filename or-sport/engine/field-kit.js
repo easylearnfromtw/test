@@ -5,7 +5,7 @@ import * as T from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {sculptCollider} from './sculpt-collision.js?v=191';
 
-import {fieldManifest} from './field-manifest.js?v=207';
+import {fieldManifest} from './field-manifest.js?v=210';
 
 export async function loadFieldKit(course){
   const plan=fieldManifest(course);

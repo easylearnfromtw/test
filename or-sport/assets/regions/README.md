@@ -65,3 +65,24 @@
 
 - `giza/moon.jpg` 取自 [NASA Scientific Visualization Studio, Moon Phase and Libration, 2024](https://svs.gsfc.nasa.gov/5187/) 第 610 幀。製作為 NASA’s Scientific Visualization Studio, Ernie Wright，月球資料來自 Lunar Reconnaissance Orbiter。
 - `giza/signs.ttf` 是 [Noto Sans Egyptian Hieroglyphs](https://github.com/google/fonts/tree/main/ofl/notosansegyptianhieroglyphs) 的字形子集。Copyright 2022 The Noto Project Authors，使用 [SIL Open Font License 1.1](giza/OFL.txt)。
+
+### 倫敦、開普敦、拉斯維加斯、澳門、台南、高雄、重慶與邁阿密
+
+這八座場地各有 18 洞。起訖點與投影中心見 [voyage-routes.js](../../engine/voyage-routes.js)。每洞的果嶺接續下一洞的發球臺。路線長度按球道中心線計算。以 `golf.html?course=miami` 可直接進入球場，附加 `&hole=2` 可單獨遊玩第二洞。
+
+| 球場 | 識別碼 | 長度 | 起點與終點 |
+| --- | --- | ---: | --- |
+| 英國・倫敦 | london | 8.5 km | 泰晤士河南岸至倫敦塔橋 |
+| 南非・開普敦 | capetown | 11.8 km | 綠點海濱至桌山纜車下站 |
+| 拉斯維加斯 | lasvegas | 11.0 km | 大道南端至巨型球幕 |
+| 澳門 | macau | 13.5 km | 大三巴街至路氹金光大道 |
+| 台南 | tainan | 18.0 km | 安平老街至奇美博物館 |
+| 高雄 | kaohsiung | 16.1 km | 蓮池潭至八五大樓 |
+| 重慶 | chongqing | 9.9 km | 嘉陵江濱江路至李子壩 |
+| 邁阿密 | miami | 11.5 km | 南灘至布里克爾金融區 |
+
+道路、水體、綠地及建築輪廓 © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright)。來源為 Geofabrik 的[大倫敦](https://download.geofabrik.de/europe/united-kingdom/england/greater-london.html)、[內華達州](https://download.geofabrik.de/north-america/us/nevada.html)、[澳門](https://download.geofabrik.de/asia/china/macau.html)、[台灣](https://download.geofabrik.de/asia/taiwan.html)、[重慶](https://download.geofabrik.de/asia/china/chongqing.html)與 BBBike 的[開普敦](https://download.bbbike.org/osm/bbbike/CapeTown/)和[邁阿密](https://download.bbbike.org/osm/bbbike/Miami/)摘錄。各場地的 `street.json` 為投影、簡化與裁切後的衍生資料庫，依 [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) 提供。建築和街道的細節集中在球道沿線。部分高度、外觀和街屋為估算與場景創作。
+
+高程使用上述 Mapzen Terrarium 第 12 級資料，重採樣至約 22 公尺格距。都市區平滑屋頂雜訊，橋面與水面分開處理。重慶及拉斯維加斯分別以海拔 155 與 550 公尺為區域零點。果嶺、坡度、岸線、橋接道路和球道彎折經遊戲調整。
+
+地標由各地的 `*-landmarks.js` 程式建模，網格同時供畫面和碰撞使用。噴泉水花和光柱僅用於顯示。八張選場圖片皆為遊戲內場景取景。

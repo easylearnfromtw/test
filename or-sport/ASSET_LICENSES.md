@@ -67,6 +67,10 @@ Existing Quaternius athlete reused from ../ball/assets/athlete-quaternius.glb; o
 
 [場景素材清單](assets/field/README.md)列出 Poly Haven 的六個模型、兩種樹木、九組地表與建築材質、四組天空的原始作者、來源、CC0 授權與加工方式。街道和建築輪廓的資料來源見[區域圖資與授權](assets/regions/README.md)。
 
+## Golf V2.1.0 世界巡迴新球場
+
+倫敦、開普敦、拉斯維加斯、澳門、台南、重慶、高雄及邁阿密的街道、水系、綠地和建物外框 © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright)。衍生圖資採 [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/)。高程取自 [Mapzen Terrain Tiles](https://registry.opendata.aws/terrain-tiles/)。各地摘錄、格距及調整詳見[區域地圖資料](assets/regions/README.md)。地標由程式建模，選場縮圖取自遊戲畫面，沿用[場景素材清單](assets/field/README.md)中的天空、植栽和表面材質。
+
 ## 00GameDevs VFX Library（程序式 3D 特效）
 
 - 100 款特效及 39 個共用 JavaScript runtime 模組，MIT，作者 00GameDevs (@00vchannel)。固定 [上游 commit 2063c0566506](https://github.com/00vchannel/00GameDevs-VFX-Library/tree/2063c0566506f07b13683a44d5ee2d035ed3058b)。

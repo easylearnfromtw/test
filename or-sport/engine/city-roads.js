@@ -152,8 +152,12 @@ export function paintCityRoads(ctx,course,field,roads,bounds,close){
   ctx.restore();
 }
 
-const signColor={colosseum:'#735948',etoile:'#193d65',pyramid:'#193d65',forbidden:'#344e7a',newyork:'#146341',detroit:'#16593c',shanghai:'#274d6e',nanjing:'#235749'};
-const lampColor={colosseum:0x50453e,etoile:0x2d423c,pyramid:0x2d423c,forbidden:0x493b35,newyork:0x39454d,detroit:0x374041,shanghai:0x384545,nanjing:0x464849};
+const signColor={colosseum:'#735948',etoile:'#193d65',pyramid:'#193d65',forbidden:'#344e7a',newyork:'#146341',detroit:'#16593c',shanghai:'#274d6e',nanjing:'#235749',
+  london:'#202d46',capetown:'#175c4b',lasvegas:'#107354',macau:'#3c5482',tainan:'#087459',kaohsiung:'#10715b',chongqing:'#1b5794',miami:'#116e62'};
+const lampColor={colosseum:0x50453e,etoile:0x2d423c,pyramid:0x2d423c,forbidden:0x493b35,newyork:0x39454d,detroit:0x374041,shanghai:0x384545,nanjing:0x464849,
+  london:0x273b36,capetown:0x526465,lasvegas:0x6f757d,macau:0x29514c,tainan:0x504a3c,kaohsiung:0x607176,chongqing:0x573931,miami:0x748b8f};
+const locality={london:'CITY OF LONDON',capetown:'STAD KAAPSTAD',lasvegas:'CLARK COUNTY',macau:'澳門  ·  MACAU',
+  tainan:'臺南市  TAINAN',kaohsiung:'高雄市  KAOHSIUNG',chongqing:'重庆市  CHONGQING',miami:'MIAMI-DADE COUNTY'};
 function streetBoards(course,labels){
   const canvas=document.createElement('canvas');canvas.width=1024;canvas.height=512;
   const ctx=canvas.getContext('2d');
@@ -166,7 +170,8 @@ function streetBoards(course,labels){
       ctx.strokeStyle='#e7e8d7';ctx.lineWidth=2;ctx.strokeRect(x+2,y+2,252,60);
       ctx.fillStyle='#e7eedf';ctx.font='750 28px "Noto Sans CJK SC", sans-serif';ctx.textAlign='center';
       ctx.fillText(label,x+128,y+36,218);
-      ctx.font='500 10px sans-serif';ctx.fillText(course.style==='paris'?'VILLE DE PARIS':course.style==='rome'?'ROMA':course.usCity?(course.id==='newyork'?'MANHATTAN':'CITY OF DETROIT'):'← 東　EAST         WEST　西 →',x+128,y+52,218);
+      const town=locality[course.id]??(course.style==='paris'?'VILLE DE PARIS':course.style==='rome'?'ROMA':course.usCity?(course.id==='newyork'?'MANHATTAN':'CITY OF DETROIT'):'← 東　EAST         WEST　西 →');
+      ctx.font='500 10px sans-serif';ctx.fillText(town,x+128,y+52,218);
     });
     map.needsUpdate=true;
   }
@@ -193,7 +198,8 @@ export function addCityFurniture(stage,course,field,trees,props){
   function available(x,z,buffer=.7){
     const y=field.ground(x,z);
     if(field.openPlaza(x,z)||y<.15||field.surface(x,z,y)==='water')return false;
-    if(field.laneAt(x,z)?.d<8.5)return false;
+    const near=field.laneAt(x,z);
+    if(near&&near.d<max(8.5,near.l.h.width+buffer))return false;
     return ![...field.blocks.range(x-buffer,z-buffer,x+buffer,z+buffer)]
       .some(b=>inside(b.p,x,z)||inside(b.p,x+buffer,z)||inside(b.p,x,z+buffer));
   }

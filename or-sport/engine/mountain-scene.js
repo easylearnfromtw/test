@@ -1,6 +1,6 @@
 import {surfaceFilter} from './surface-filter.js?v=204';
 import * as T from 'three';
-import {surfaceWeights} from './realism.js?v=206';
+import {surfaceWeights} from './realism.js?v=210';
 import {noise, smooth} from './mountain-terrain.js?v=167';
 import {marbleBelt,marbleExposure,marbleShader} from './taroko-marble.js?v=204';
 
@@ -22,6 +22,15 @@ function tint(c,s,x,y,z,n) {
   }
   if(c.id==='iceland'&&s==='sand'){
     return paint.setHex(0x393b41).multiplyScalar(.93+cloud*.39+fleck*.18);
+  }
+  if(c.id==='miami'&&s==='sand')return paint.setHex(0xffe2ad).multiplyScalar(.96+.091*cloud+.051*fleck);
+  if(c.id==='capetown'&&y>110&&(s==='rock'||s==='deepRough')){
+    const patch=noise(x/61+y/26,z/44)+cloud*.29;
+    const ledge=sin(y*.153+.0057*x+patch*.37);
+    const crag=smooth(.05,.31,1-n.y+patch*.076+y*.000059);
+    paint.copy(fern).lerp(moss,.47+.26*patch).lerp(granite,crag);
+    paint.lerp(shale,crag*(.46+.23*ledge));
+    return paint.multiplyScalar((.89+.22*cloud+.14*patch+.079*fleck)*(.71+.29*n.y));
   }
   if(c.desert){
     const wind=sin(.033*x+.016*z+cloud*3),face=smooth(.05,.31,1-n.y);
@@ -60,6 +69,12 @@ function tint(c,s,x,y,z,n) {
       paint.copy(fir).lerp(fern,smooth(-.5,.13,leaf));
       paint.lerp(ochre,.59*smooth(.15,.57,leaf)).lerp(shale,smooth(.19,.52,1-n.y));
       return paint.multiplyScalar((.82+.14*cloud+.11*fleck)*(.6+.4*n.y));
+    }
+    if(c.voyage){
+      const green=c.id==='london'||c.id==='capetown'||c.id==='miami';
+      const base=s==='street'?0x66686a:s==='deepRough'?0x61814e:s==='rock'?0x8d8778:
+        c.id==='lasvegas'?0xc5a17c:green?0x779854:c.id==='chongqing'?0x848579:0x9c9881;
+      return paint.setHex(base).multiplyScalar(.95+.152*cloud+.071*fleck);
     }
     if(c.heritageCity||c.usCity||c.id==='shanghai'||c.id==='nanjing'){
       const city=c.heritageCity||c.usCity||c.id==='shanghai'||x<840;

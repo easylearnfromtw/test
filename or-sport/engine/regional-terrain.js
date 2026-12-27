@@ -1,12 +1,21 @@
+import {buildSites} from './voyage-kit.js?v=210';
+import {miamiLandmarks} from './miami-landmarks.js?v=210';
+import {tainanLandmarks} from './tainan-landmarks.js?v=210';
+import {kaohsiungLandmarks} from './kaohsiung-landmarks.js?v=210';
+import {chongqingLandmarks} from './chongqing-landmarks.js?v=210';
+import {londonLandmarks} from './london-landmarks.js?v=210';
+import {capetownLandmarks} from './capetown-landmarks.js?v=210';
+import {lasvegasLandmarks} from './lasvegas-landmarks.js?v=210';
+import {macauLandmarks} from './macau-landmarks.js?v=210';
 import {carveCanyon} from './giza-canyon.js?v=207';
 import {gizaMonuments} from './giza.js?v=207';
 import {riverfrontHouses} from './detroit-streets.js?v=205';
 import {districtRoofs} from './district-roofs.js?v=202';
 import {heritageStructures} from './heritage-landmarks.js?v=202';
 import {atlanticStructures} from './atlantic-landmarks.js?v=201';
-import {cityLot,hasCityDetail,neighbourhood,overlapsCorridor,streetCourse} from './city-districts.js?v=201';
+import {cityLot,hasCityDetail,neighbourhood,overlapsCorridor,streetCourse} from './city-districts.js?v=210';
 import {coastSampler,riverSampler} from './hydrography.js?v=191';
-import {bridgeRise,makeBridge} from './bridge.js?v=191';
+import {bridgeRise,makeBridge} from './bridge.js?v=210';
 import {makeBuddha} from './buddha.js?v=191';
 import {sculptCollider} from './sculpt-collision.js?v=191';
 import {addLandmarks} from './regional-landmarks.js?v=202';
@@ -19,12 +28,14 @@ const {abs, floor, round, min, max, hypot} = Math;
 const mix = (a,b,t) => a+(b-a)*t;
 const clamp = (x,lo,hi) => min(hi,max(lo,x));
 const sea = 0;
+const voyages={london:londonLandmarks,capetown:capetownLandmarks,lasvegas:lasvegasLandmarks,macau:macauLandmarks,
+  miami:miamiLandmarks,tainan:tainanLandmarks,kaohsiung:kaohsiungLandmarks,chongqing:chongqingLandmarks};
 const tileSize = 500;
 const ellipse = (x,z,q) => hypot((x-q[0])/q[2],(z-q[1])/q[3]);
 
 export async function loadRegion(id) {
   const folder = new URL(id==='ginza'?'../assets/tokyo/':'../assets/regions/'+id+'/',import.meta.url);
-  const version=id==='giza'?206:['colosseum','etoile','mutianyu','forbidden','pyramid'].includes(id)?201:['iceland','newyork','detroit'].includes(id)?200:id==='shanghai'||id==='nanjing'?194:191;
+  const version=voyages[id]?210:id==='giza'?206:['colosseum','etoile','mutianyu','forbidden','pyramid'].includes(id)?201:['iceland','newyork','detroit'].includes(id)?200:id==='shanghai'||id==='nanjing'?194:191;
   const [geometry,dem] = await Promise.all([id==='ginza'?'streets.json':'street.json','elevation.bin'].map(async file => {
     const response = await fetch(new URL(file+'?v='+version,folder));
     if(!response.ok)throw new Error(file+' HTTP '+response.status);
@@ -83,6 +94,9 @@ export function makeRegionalTerrain(course,data) {
   }
   for(const p of data.parks||[])parks.add({...polygonBounds(p),p});
   for(const p of data.water)water.add({...polygonBounds(p),p});
+  // The hotel lake sits above sea level, on a gently sloping desert floor.
+  const lake=course.lake;
+  const inLake=(x,z)=>lake&&abs(x-lake.x)<lake.rx&&abs(z-lake.z)<lake.rz;
   // The projected palace walls enclose pedestrian courts. Keep the mapped
   // paths and hard surface, excluding motor traffic and its street furniture.
   const court=id==='forbidden'&&holes.length?{
@@ -200,9 +214,20 @@ export function makeRegionalTerrain(course,data) {
     let raw=elevation(x,z);
     const nearPier=id==='hongkong'&&abs(x-harbourX)<490&&z-harbourZ>-18&&z-harbourZ<530;
     if(shoreline&&!nearPier)raw=shoreline(x,z,raw);
-    const wet=raw<=.2||(course.heritageCity||id==='shanghai'||raw<6)&&water.near(x,z).some(q=>inside(q.p,x,z));
+    const wet=raw<=.2||(course.voyage||course.heritageCity||id==='shanghai'||raw<6)&&water.near(x,z).some(q=>inside(q.p,x,z));
     const grain=noise(x/37,z/41)*.9+noise(x/11,z/10)*.28;
-    let y=wet?-1.2:raw+grain*(mountain?2.45:.7);
+    let y=wet?(lake?.level??sea)-1.2:raw+grain*(mountain?2.45:.7);
+    if(inLake(x,z)){
+      // Sample across the shoreline, including seams between water polygons.
+      // The waterline then cuts through a sloping bank instead of alternating
+      // between full-height terrace and lake bed at adjacent grid vertices.
+      let coverage=0;
+      for(let u=x-4;u<=x+4;u+=2)for(let v=z-4;v<=z+4;v+=2){
+        if(water.near(u,v).some(q=>inside(q.p,u,v)))coverage++;
+      }
+      const shore=coverage/25;
+      y=mix(raw+.5*grain,lake.level-2.5,shore);
+    }
     if(course.desert){
       // Leeward dunes beyond the plateau. Fairways blend back to the surveyed grade below.
       const rim=smooth(0,470,max(-x-660,z-960,-z-370));
@@ -275,14 +300,15 @@ export function makeRegionalTerrain(course,data) {
   const spanX=width/countX, spanZ=depth/countZ, tiles=[];
   for(let j=0;j<countZ;j++)for(let i=0;i<countX;i++){
     const x0=left+i*spanX,z0=top+j*spanZ,cx=x0+spanX/2,cz=z0+spanZ/2;
-    let n=mountain||iceland||course.rampart?6:3;
+    let n=id==='capetown'?12:mountain||iceland||course.rampart||course.voyage?6:3;
     for(const l of lanes){
       const d=segmentDistance(cx,cz,l.a,l.b,l.x,l.z);
       if(d<900)n=max(n,16);
       if(d<395)n=max(n,course.rampart?96:48);
       if(min(hypot(cx-l.h.tee[0],cz-l.h.tee[1]),hypot(cx-l.h.cup[0],cz-l.h.cup[1]))<370)n=96;
     }
-    if(riverBank&&n<48){
+    if(lake&&abs(cx-lake.x)<spanX/2+lake.rx&&abs(cz-lake.z)<spanZ/2+lake.rz)n=96;
+    if((riverBank||course.voyage&&!lake)&&n<48){
       // Keep the river's diagonal embankment smooth beyond the detailed lane.
       let wet=false,dry=false;
       for(let a=0;a<=4;a++)for(let b=0;b<=4;b++){
@@ -290,7 +316,7 @@ export function makeRegionalTerrain(course,data) {
         if(y<1.7)wet=true;
         if(y> -1.6)dry=true;
       }
-      if(wet&&dry)n=48;
+      if(wet&&dry)n=riverBank?48:24;
     }
     // Every shared edge is sampled at the coarser tile's spacing.
     if(n===16)n=24;
@@ -346,10 +372,17 @@ export function makeRegionalTerrain(course,data) {
       if(y>sea&&d<l.h.width&&(!l.bridge||min(q.u,1-q.u)*l.h.length<25))return l.bridge?'deck':l.h.roadPlay||roadDistance(x,z)<0?'street':'fairway';
     }
     const bank=channel?readTile(x,z,true):-50;
-    if(y<=sea||bank>0||iceland&&pool(x,z)<1)return 'water';
+    if(y<=sea||inLake(x,z)&&y<lake.level||bank>0||iceland&&pool(x,z)<1)return 'water';
     if(id==='penghu'&&hypot(x-holes[0].tee[0],z-holes[0].tee[1])<130)return 'sand';
+    // South Beach dunes follow the bend east of Ocean Drive. The water
+    // mask, green and mown line of play take precedence over dry sand.
+    if(id==='miami'&&z> -1140&&z<1960&&x>3048-.17*z+.000055*z*z+5*noise(x/56,z/42))return 'sand';
     if(roadDistance(x,z,cityDetail?.9:0)<0)return 'street';
     if(course.desert)return 'sand';
+    if(id==='capetown'&&y>135){
+      const slope=abs(ground(x+5,z)-ground(x-5,z))+abs(ground(x,z+5)-ground(x,z-5));
+      return slope>7.6||y>680&&slope>4?'rock':'deepRough';
+    }
     if(iceland){
       if(y<4.1||y<29&&z>240&&x< -2000)return 'sand';
       if(y>370||abs(ground(x+6,z)-ground(x-6,z))+abs(ground(x,z+6)-ground(x,z-6))>5.4)return 'rock';
@@ -378,7 +411,8 @@ export function makeRegionalTerrain(course,data) {
   }
   const roofs=course.heritageCity?districtRoofs(course):null;
   const structures=[];
-  const reserves=holes.length?addLandmarks(course,ground,blocks,rectangle,structures):[];
+  const sites=voyages[id]?buildSites(course,ground,structures,voyages[id]):[];
+  const reserves=course.voyage?sites:holes.length?addLandmarks(course,ground,blocks,rectangle,structures):[];
   for(const [index,item] of data.blocks.entries()){
     const p=course.tokyo?item:item.slice(1),height=course.tokyo?0:item[0];
     const b=polygonBounds(p),x=(b.x0+b.x1)*.5,z=(b.z0+b.z1)*.5,q=laneAt(x,z);
@@ -467,7 +501,7 @@ export function makeRegionalTerrain(course,data) {
       }
     }
   }
-  if(cityDetail&&!course.usCity&&!course.heritageCity){
+  if(cityDetail&&!course.usCity&&!course.heritageCity&&!course.voyage){
     // Local gap filling along mapped streets. Limit it to established
     // built-up districts and anchor lots to the actual street orientation.
     const occupancy=spatialGrid(45);
@@ -527,6 +561,7 @@ export function makeRegionalTerrain(course,data) {
   // Reserve the open arena, courtyards and forecourts when placing trees,
   // cars and street lamps. None should appear on an upper terrace.
   function openPlaza(x,z){
+    if(course.voyage)return sites.some(p=>hypot(x-p.x,z-p.z)<p.radius+4);
     if(!course.heritageCity)return false;
     const [a,b]=holes[0].tee;
     const radius=id==='colosseum'?108:id==='etoile'?104:id==='pyramid'?154:113;
@@ -547,6 +582,9 @@ export function makeRegionalTerrain(course,data) {
     if(ceiling===Infinity&&structures.length){
       const q=laneAt(x,z);
       if(q?.l.bridge&&q.d<9)ceiling=q.l.h.grade(q.u*q.l.h.length)+1;
+      // Riverside play goes under both the metro and road decks at Qiansimen.
+      // A ball already in flight supplies its own ceiling and can land on either.
+      if(id==='chongqing'&&q?.l.i===0&&q.d<23)ceiling=y+8;
       // The last green lies beneath the Eiffel Tower observation decks.
       // Free-flight sweeps still test all girders at their actual height.
       if(id==='pyramid'&&hypot(x-harbourX,z-harbourZ)<90)ceiling=y+4;
@@ -651,6 +689,6 @@ export function makeRegionalTerrain(course,data) {
     return true;
   }
   const support=(x,z,ceiling)=>solidHeight(x,z,ground(x,z),ceiling);
-  return {support,structures,outside,openPlaza,court,ground,surface,solidHeight,lie,tiles,blocks,roads:roadIndex,water,parks,
+  return {support,structures,sites,outside,openPlaza,court,ground,surface,solidHeight,lie,tiles,blocks,roads:roadIndex,water,parks,
     roadDistance,addStreetSolid,crossings:data.city?.crossings??[],lanes,laneAt,collide,cameraLimit,followTerrain:true};
 }

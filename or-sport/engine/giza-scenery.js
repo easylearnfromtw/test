@@ -5,7 +5,7 @@ const {sin,cos,PI}=Math;
 
 // One mesh shared by the groves. Each frond bends from its midrib down to
 // the tips of paired leaflets. The trunk and crown scale with their collider.
-function datePalm(mobile){
+export function datePalm(mobile,avenue=false){
   const {quad,finish}=structure('吉薩・椰棗樹',0,0,0);
   const ring=(j,h,r)=>[cos(j*PI/4)*r,h,sin(j*PI/4)*r];
   for(let i=0;i<32;i++){
@@ -13,9 +13,10 @@ function datePalm(mobile){
     for(let j=0;j<8;j++)quad(ring(j,h,r),ring(j,h+.32,r+.058),
       ring(j+1,h+.32,r+.058),ring(j+1,h,r),[0x805138,0x855a39,0x966d47][(i+j)%3]);
   }
-  const count=mobile?7:11;
-  for(let i=0;i<22;i++){
-    const angle=i*2.4,dx=cos(angle),dz=sin(angle),t=i/22;
+  const count=avenue?(mobile?4:6):mobile?7:11;
+  const fronds=avenue?14:22;
+  for(let i=0;i<fronds;i++){
+    const angle=i*2.4,dx=cos(angle),dz=sin(angle),t=i/fronds;
     const color=[0x6d832c,0x49672b,0x728433,0x617a34,0x96a33e][i%5];
     const point=(u,s=0,down=0)=>{
       const r=u*(2.1+1.74*sin(t*3));

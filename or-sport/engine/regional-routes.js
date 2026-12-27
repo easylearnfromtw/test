@@ -1,3 +1,5 @@
+import {VOYAGES} from './voyage-routes.js?v=210';
+
 // Geographic anchors in degrees. Distances and elevations are in metres.
 // Each stop becomes the following tee. The optional last field marks a deck.
 function journey(stops){
@@ -6,6 +8,7 @@ function journey(stops){
   ]);
 }
 export const REGIONAL_SITES = {
+  ...VOYAGES,
   giza: {
     name: '吉薩・古夫金字塔', en: 'GIZA · THE GREAT PYRAMID',
     description: '從滿月下的阿努比斯柱廊開球，穿越赤砂岩峽谷、法老王座與獅身人面像，繞回古夫金字塔北入口',

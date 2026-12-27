@@ -30,7 +30,7 @@ test('scenery packs stay local, credited and under 2 MB per course',()=>{
     }
     assert.ok(bytes<2_000_000,c.id);
   }
-  assert.deepEqual(venues.sort(),['colosseum','detroit','etoile','forbidden','giza','iceland','mutianyu','newyork','pyramid']);
+  assert.deepEqual(venues.sort(),['capetown','chongqing','colosseum','detroit','etoile','forbidden','giza','iceland','kaohsiung','lasvegas','london','macau','miami','mutianyu','newyork','pyramid','tainan']);
   assert.deepEqual([...used].sort(),readdirSync(root).filter(f=>f!=='README.md').sort());
 });
 

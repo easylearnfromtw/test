@@ -1,6 +1,6 @@
 import {gizaMoon} from './giza-finish.js?v=207';
 import {auroraShader} from './aurora.js?v=203';
-import {domeShader,setDome,dressField} from './field-light.js?v=206';
+import {domeShader,setDome,dressField} from './field-light.js?v=210';
 import * as T from 'three';
 import {groundEdges} from './ground-edges.js?v=207';
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),mix=(a,b,t)=>a+(b-a)*t;
@@ -18,7 +18,18 @@ export const SKY_PROFILES={
 export function qualityBounds(mode,mobile,dpr=1){const max=Math.min(Math.max(1,dpr),mode==='eco'?1.25:mode==='high'?(mobile?2:2.5):(mobile?1.75:2));return{min:mode==='auto'?Math.min(max,1.25):max,max}}
 export function nextScale(scale,ms,bounds){if(ms>30)return Math.max(bounds.min,scale-.15);if(ms<18.2)return Math.min(bounds.max,scale+.08);return scale}
 export function surfaceWeights(s){return s==='jungle'||s==='deepRough'||s==='rough'?[1,0,0]:s==='sand'?[0,.58,0]:s==='rock'?[0,1,0]:s==='street'?[0,1,1]:s==='water'?[0,.4,0]:[0,0,0]}
-export function ambientLevels(id,weather,wind,active=true){if(!active)return[0,0,0,0];const w=clamp(wind/12,0,1),coast=['iceland','maldives','heping','penghu','hongkong'].includes(id),lake=id==='alps';return[.022+.060*w,coast?.055+.022*w:lake?.018:0,weather==='rain'?.105:weather==='snow'?.012:0,id==='ginza'?.047:0]}
+export function ambientLevels(id,weather,wind,active=true,hole=0){
+  if(!active)return[0,0,0,0];
+  const w=clamp(wind/12,0,1);
+  const coast=['iceland','maldives','heping','penghu','hongkong'].includes(id)||
+    id==='miami'&&hole<5||id==='capetown'&&hole<6||id==='kaohsiung'&&(hole===12||hole===13);
+  const bay=id==='miami'&&hole>=6&&hole<17||id==='capetown'&&hole>=6&&hole<9||
+    id==='kaohsiung'&&hole>=14||id==='macau'&&hole>=9&&hole<=13;
+  const city=['london','lasvegas','tainan','kaohsiung','macau','chongqing','miami'].includes(id)||
+    id==='capetown'&&hole<15;
+  return [.022+.060*w,coast?.055+.022*w:bay||id==='alps'?.018:0,
+    weather==='rain'?.105:weather==='snow'?.012:0,id==='ginza'?.047:city&&!coast?.028:0];
+}
 function random(seed){return()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}}
 function textureFromData(data,n,color=false){const t=new T.DataTexture(data,n,n,T.RGBAFormat);t.wrapS=t.wrapT=T.RepeatWrapping;t.magFilter=T.LinearFilter;t.minFilter=T.LinearMipmapLinearFilter;t.generateMipmaps=true;t.colorSpace=color?T.SRGBColorSpace:T.NoColorSpace;t.needsUpdate=true;return t}
 function grassMaps(n=128){const color=new Uint8Array(n*n*4),normal=new Uint8Array(n*n*4);for(let i=0;i<n*n;i++){color.set([245,245,245,255],i*4);normal.set([128,128,255,255],i*4)}return[textureFromData(color,n,true),textureFromData(normal,n)]}
@@ -171,6 +182,13 @@ export function createRealism({windAxis,scene,renderer,course,terrain,surface,su
     }
     kit.light=dir;
     hemi.intensity*=.83;hemi.groundColor.setHex(0x736654);
+    if(course.voyage&&key==='night'){
+      // Warm streetlight reflected by the pavement keeps the player's
+      // hands and club legible against the dark greens.
+      hemi.intensity=1.21;
+      hemi.groundColor.setHex(0xcb9773);
+      hemi.color.setHex(0xa5b4d2);
+    }
     if(course.desert){
       hemi.intensity*=.81;sun.intensity*=1.25;
       if(key==='night'){
@@ -199,5 +217,5 @@ export function createRealism({windAxis,scene,renderer,course,terrain,surface,su
  return{weather,update,setQuality,dispose(){disposed=true;scene.environment=null;env?.dispose();pmrem?.dispose();sky.mesh.removeFromParent();sky.mesh.geometry.dispose();sky.mesh.material.dispose();ground.dispose()}}}
 export function createAmbience(context){const sampleRate=context.sampleRate,buffer=context.createBuffer(1,sampleRate*3,sampleRate),a=buffer.getChannelData(0),r=random(958);let prev=0;for(let i=0;i<a.length;i++){prev=.72*prev+.28*(r()*2-1);a[i]=prev*.85}const master=context.createGain();master.gain.value=0;master.connect(context.destination);const nodes=[['lowpass',430],['lowpass',260],['highpass',1250],['bandpass',150]].map(([type,f])=>{const src=context.createBufferSource(),filter=context.createBiquadFilter(),g=context.createGain();src.buffer=buffer;src.loop=true;filter.type=type;filter.frequency.value=f;filter.Q.value=.65;g.gain.value=0;src.connect(filter).connect(g).connect(master);src.start();return{src,filter,g}});let enabled=false,nextBird=5,lastClock=-1;
  function setEnabled(v){enabled=!!v;if(!enabled)master.gain.setTargetAtTime(0,context.currentTime,.12)}
- function update({id,weather,wind,active,clock}){const now=context.currentTime,levels=ambientLevels(id,weather,wind,active&&enabled);master.gain.setTargetAtTime(active&&enabled?1:0,now,.15);for(let i=0;i<nodes.length;i++){let level=levels[i];if(i===1)level*=.66+.34*Math.sin(clock*.8)**2;nodes[i].g.gain.setTargetAtTime(level,now,.18)}nodes[0].filter.frequency.setTargetAtTime(260+wind*70,now,.3);if(clock<lastClock)nextBird=clock+5;lastClock=clock;if(active&&enabled&&id!=='ginza'&&['sun','cloud','wind','sunset'].includes(weather)&&clock>nextBird){nextBird=clock+6+(Math.sin(clock*12.9)+1)*3;const o=context.createOscillator(),g=context.createGain();o.type='sine';o.frequency.setValueAtTime(2200,now);o.frequency.exponentialRampToValueAtTime(3300,now+.075);o.frequency.exponentialRampToValueAtTime(1900,now+.19);g.gain.setValueAtTime(.0001,now);g.gain.exponentialRampToValueAtTime(.012,now+.025);g.gain.exponentialRampToValueAtTime(.0001,now+.22);o.connect(g).connect(master);o.start(now);o.stop(now+.23);o.onended=()=>{o.disconnect();g.disconnect()}}}
+ function update({id,hole,weather,wind,active,clock}){const now=context.currentTime,levels=ambientLevels(id,weather,wind,active&&enabled,hole);master.gain.setTargetAtTime(active&&enabled?1:0,now,.15);for(let i=0;i<nodes.length;i++){let level=levels[i];if(i===1)level*=.66+.34*Math.sin(clock*.8)**2;nodes[i].g.gain.setTargetAtTime(level,now,.18)}nodes[0].filter.frequency.setTargetAtTime(260+wind*70,now,.3);if(clock<lastClock)nextBird=clock+5;lastClock=clock;if(active&&enabled&&id!=='ginza'&&['sun','cloud','wind','sunset'].includes(weather)&&clock>nextBird){nextBird=clock+6+(Math.sin(clock*12.9)+1)*3;const o=context.createOscillator(),g=context.createGain();o.type='sine';o.frequency.setValueAtTime(2200,now);o.frequency.exponentialRampToValueAtTime(3300,now+.075);o.frequency.exponentialRampToValueAtTime(1900,now+.19);g.gain.setValueAtTime(.0001,now);g.gain.exponentialRampToValueAtTime(.012,now+.025);g.gain.exponentialRampToValueAtTime(.0001,now+.22);o.connect(g).connect(master);o.start(now);o.stop(now+.23);o.onended=()=>{o.disconnect();g.disconnect()}}}
  return{setEnabled,update,dispose(){for(const n of nodes){try{n.src.stop()}catch{}n.src.disconnect();n.filter.disconnect();n.g.disconnect()}master.disconnect()}}}

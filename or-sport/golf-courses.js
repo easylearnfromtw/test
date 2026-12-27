@@ -1,4 +1,4 @@
-import {expandCourse} from './engine/world-sites.js?v=207';
+import {expandCourse} from './engine/world-sites.js?v=210';
 export const COURSES=[
   {
     "id": "maldives",
@@ -448,6 +448,14 @@ export const COURSES=[
       ]
     ]
   },
+  {id:'london',color:0xab8251,tag:'西敏橋／泰晤士河',temp:16,wind:[2,7],weather:['sun','cloud','sunset','night','rain']},
+  {id:'capetown',color:0x2a8486,tag:'大西洋／桌山',temp:22,wind:[3,10],weather:['sun','wind','sunset','cloud','mist']},
+  {id:'lasvegas',color:0xa36291,tag:'霓虹夜景／音樂噴泉',temp:29,wind:[1,6],weather:['night','sun','sunset','cloud']},
+  {id:'macau',color:0xa76848,tag:'葡式老城／路氹夜景',temp:25,wind:[2,8],weather:['sun','cloud','sunset','night','wind']},
+  {id:'tainan',color:0xb76245,tag:'府城古蹟／運河',temp:28,wind:[1,6],weather:['sun','cloud','sunset','night','rain']},
+  {id:'chongqing',color:0xca764d,tag:'山城夜景／兩江',temp:23,wind:[1,5],weather:['night','sun','sunset','cloud','mist']},
+  {id:'kaohsiung',color:0x307f9c,tag:'蓮池潭／港灣',temp:28,wind:[2,8],weather:['sun','wind','sunset','night','cloud']},
+  {id:'miami',color:0x219fa0,tag:'白沙南灘／跨海群島',temp:27,wind:[3,9],weather:['sun','wind','sunset','night','cloud']},
   {id:'taipei',color:0x5b969e,tag:'都市／高樓',temp:26,wind:[2,7],weather:['sun','cloud','sunset','night']},
   {id:'taroko',color:0x66856c,tag:'高山／峽谷',temp:15,wind:[3,11],weather:['sun','mist','cloud','wind','sunset']},
   {id:'penghu',color:0x228eb2,tag:'島嶼／跨海橋',temp:27,wind:[5,13],weather:['sun','wind','cloud','sunset']},

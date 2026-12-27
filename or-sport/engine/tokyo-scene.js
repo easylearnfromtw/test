@@ -1,19 +1,20 @@
 import {courtMaterial,courtLamps} from './giza-finish.js?v=207';
 import {drawGiza,pyramidShadows} from './giza.js?v=207';
-import {dateGroves} from './giza-scenery.js?v=207';
+import {dateGroves,datePalm} from './giza-scenery.js?v=210';
+import {senadoPaving,vegasLights} from './voyage-scenery.js?v=210';
 import {districtShadows} from './district-shadows.js?v=206';
-import {skyline} from './field-skyline.js?v=202';
-import {addCoast} from './field-kit.js?v=207';
+import {skyline} from './field-skyline.js?v=210';
+import {addCoast} from './field-kit.js?v=210';
 import {treeCrown,fieldProps} from './field-planting.js?v=204';
-import {architectureFinish,structureFinish} from './field-surfaces.js?v=207';
-import {hasCityDetail} from './city-districts.js?v=201';
-import {cityCrossings,paintCityRoads,addCityFurniture} from './city-roads.js?v=202a';
-import {paintCityFacades} from './city-facades.js?v=202';
+import {architectureFinish,structureFinish} from './field-surfaces.js?v=210';
+import {hasCityDetail} from './city-districts.js?v=210';
+import {cityCrossings,paintCityRoads,addCityFurniture} from './city-roads.js?v=210';
+import {paintCityFacades} from './city-facades.js?v=210';
 import {glazingDepth,insetGlazing} from './recessed-glazing.js?v=204';
 import {bakeRoadAtlas} from './road-atlas.js?v=201';
 import {canopyGeometry} from './roadside-trees.js?v=191';
-import {districtSigns} from './district-signs.js?v=206';
-import {firGeometry} from './mountain-scene.js?v=206';
+import {districtSigns} from './district-signs.js?v=210';
+import {firGeometry} from './mountain-scene.js?v=210';
 import * as T from 'three';
 import {hash,segmentDistance} from './tokyo-field.js?v=191';
 
@@ -72,6 +73,7 @@ export function drawTokyo(ctx,c,field,x0,z0,x1,z1,map=false,close=false){
       ctx.strokeStyle=h.roadPlay===2?'#a9a396':'#65686b';ctx.stroke();
     }
     paintCityRoads(ctx,c,field,roads,[x0,z0,x1,z1],close);
+    if(c.id==='macau')senadoPaving(ctx,c.holes[6].cup);
     ctx.restore();return;
   }
   ctx.lineJoin='round';ctx.lineCap='round';
@@ -306,6 +308,8 @@ function buildings(lots,materials,detroit){
 // positions once so changing the camera never changes what a shot can hit.
 function avenues(stage,c,field,trees,kit,props,mobile){
   const broad=kit?.textures.broadleaf?treeCrown(kit.textures.broadleaf,false):null;
+  const boulevard=c.id==='lasvegas'||c.id==='miami';
+  const tropical=boulevard||c.id==='tainan'||c.id==='kaohsiung'||c.id==='macau';
   const fir=kit?.textures.fir?treeCrown(kit.textures.fir,true):null;
   const chunks=new Map(),nearby=[];
   // Keep the windows of the riverfront service houses visible from the tee.
@@ -326,11 +330,11 @@ function avenues(stage,c,field,trees,kit,props,mobile){
     return item;
   };
   for(const [id,h] of c.holes.entries()){
-    const leaves=[],posts=[],lanterns=[],bands=[],woods=[];
-    chunks.set(id,[leaves,posts,bands,lanterns,woods]);
+    const leaves=[],posts=[],lanterns=[],bands=[],woods=[],palms=[];
+    chunks.set(id,[leaves,posts,bands,lanterns,woods,palms]);
     // Sparse lava plains in Iceland. Street forest is confined to actual parks in Manhattan.
     if(c.id==='iceland'||c.desert)continue;
-    const urbanPark=c.usCity&&id<=1||c.heritageCity&&!h.roadPlay&&!h.bridge;
+    const urbanPark=c.usCity&&id<=1||(c.heritageCity||c.voyage&&!boulevard)&&!h.roadPlay&&!h.bridge;
     const city=!urbanPark&&(h.roadPlay||c.urban||c.tokyo||c.id==='taipei'||c.id==='heping'&&id<=1||c.id==='hongkong'&&(id===4||id>=18));
     const palette=c.style==='rome'?[0x4c6334,0x6f813e,0x36513d]:
       c.style==='paris'?[0x647a36,0x9b903b,0x3f6239]:
@@ -405,6 +409,18 @@ function avenues(stage,c,field,trees,kit,props,mobile){
       const lane=field.laneAt(x,z);
       if(lane&&lane.d<lane.l.h.width+1.7)continue;
       if(t<240&&segmentDistance(x,z,...h.tee,...h.at(208))<6)continue;
+      // Keep the ocean side of South Beach open. Inland palms border
+      // the playable strip, including the dry dunes beside the first tees.
+      const dune=c.id==='miami'&&kind==='sand'&&x>2720;
+      if(dune&&x>ax)continue;
+      if(tropical&&!h.bridge&&(boulevard||seed<.33)&&(dune||kind==='rough'||kind==='deepRough')&&
+         !field.openPlaza(x,z)&&!inView(x,z)&&field.roadDistance(x,z)>1.1&&
+         (!lane||lane.d>=lane.l.h.width+2.6)){
+        const scale=.79+hash(j+side*525,id*313)*.52;
+        trees.add(x,base,z,10.5*scale,.26*scale,2.37*scale,.68);
+        add(palms,x,base,z,scale,scale,scale,0xffffff,seed*6);
+        continue;
+      }
       if(h.bridge||field.openPlaza(x,z)||['roof','water','street','green','tee','sand','fairway'].includes(kind)||base>3100)continue;
       if(c.id==='taroko'&&kind==='rock')continue;
       if(city&&j%3===0){
@@ -439,11 +455,12 @@ function avenues(stage,c,field,trees,kit,props,mobile){
   const bright=new T.MeshBasicMaterial();
   const pine=new T.MeshLambertMaterial({vertexColors:true,flatShading:true,side:T.DoubleSide});
   const shapes=[canopyGeometry(false),new T.CylinderGeometry(.32,.56,1,8),new T.BoxGeometry(),new T.BoxGeometry(),firGeometry(false)];
+  if(tropical)shapes.push(datePalm(mobile,true));
   const groups=[];
   for(const chunk of chunks.values())chunk.forEach((items,k)=>{
     if(!items.length)return;
     const crown=k===4?fir:k===0?broad:null;
-    const batch=new T.InstancedMesh(crown?.geometry||shapes[k],crown?.material||(k===4||k===0?pine:k===3?bright:dark),items.length);
+    const batch=new T.InstancedMesh(crown?.geometry||shapes[k],crown?.material||(k===5||k===4||k===0?pine:k===3?bright:dark),items.length);
     items.forEach(([m,t],i)=>{batch.setMatrixAt(i,m);batch.setColorAt(i,crown?new T.Color(.60+t.r*1.12,.60+t.g*.93,.48+t.b):t)});
     batch.castShadow=k!==3&&k!==4;batch.receiveShadow=k!==3;batch.computeBoundingSphere();
     stage.add(batch);groups.push(batch);
@@ -477,12 +494,15 @@ export function createTokyo(stage,c,field,terrain,mobile,trees){
   const props=fieldProps(stage,c,field,kit,mobile,trees);
   const streetFurniture=detailed?addCityFurniture(stage,c,field,trees,props):null;
   const furniture=avenues(stage,c,field,trees,kit,props,mobile);
+  const updateLights=c.id==='lasvegas'?vegasLights(stage,field,kit?.time??{value:0},mobile):null;
   if(c.desert){
     const palms=dateGroves(stage,c,field,trees,mobile,furniture);
     if(kit)kit.shade=districtShadows(field,kit,palms,mobile,pyramidShadows);
   }
   const regalia=c.desert?courtMaterial(kit):null;
   if(regalia)courtLamps(stage,field.structures);
+  const lamps={value:.24};
+  const landmarkMaterial=c.voyage?structureFinish('',kit,c,lamps):null;
   for(const {mesh,x,y,z} of field.structures){
     if(mesh.batched)continue;
     const g=new T.BufferGeometry();
@@ -490,7 +510,8 @@ export function createTokyo(stage,c,field,terrain,mobile,trees){
     for(const key of ['position','color'])g.setAttribute(key,new T.BufferAttribute(mesh[key],3));
     g.computeVertexNormals();
     if(mesh.ornament)g.setAttribute('ornament',new T.BufferAttribute(mesh.ornament,3));
-    const statue=new T.Mesh(g,mesh.ornament?regalia:structureFinish(mesh.name,kit,c));
+    if(mesh.finishIndex)g.setAttribute('finishIndex',new T.BufferAttribute(mesh.finishIndex,1));
+    const statue=new T.Mesh(g,mesh.finishIndex?landmarkMaterial:mesh.ornament?regalia:structureFinish(mesh.name,kit,c));
     statue.name=mesh.name||'昂坪 · 天壇大佛';statue.position.set(x,y,z);
     statue.castShadow=statue.receiveShadow=true;stage.add(statue);
   }
@@ -591,6 +612,8 @@ export function createTokyo(stage,c,field,terrain,mobile,trees){
     b.removeFromParent();b.traverse(o=>{o.geometry.dispose();if(o.isInstancedMesh)o.dispose()});batches.delete(id);
   }
   function focus(h,x,z,survey,weather){
+    lamps.value=weather==='night'?(c.id==='chongqing'?1.23:1.78):weather==='sunset'?.84:.18;
+    updateLights?.(x,z,weather);
     updateCornerAd(h);
     kit?.shade?.focus(x,z,weather);
     props?.focus(x,z);
@@ -608,7 +631,7 @@ export function createTokyo(stage,c,field,terrain,mobile,trees){
     const span=c.desert?1800:survey?1200:640,id=[u,v,span].join(':');
     if(key===id)return;
     key=id;lastU=u;lastV=v;spanCurrent=span;
-    const reach=c.rampart?4900:c.id==='iceland'?7150:c.id==='taroko'?6800:c.id==='hongkong'?4600:3000;
+    const reach=c.id==='capetown'?11700:c.voyage?5500:c.rampart?4900:c.id==='iceland'?7150:c.id==='taroko'?6800:c.id==='hongkong'?4600:3000;
     for(const mesh of ground){
       const {center,radius}=mesh.geometry.boundingSphere;
       mesh.visible=hypot(center.x-u,center.z-v)<reach+radius;
@@ -621,7 +644,7 @@ export function createTokyo(stage,c,field,terrain,mobile,trees){
     const groups=new Map();
     // A facade uses the same geometry as it moves between the skyline and
     // the near view. Retain the outer cells for one more step at the boundary.
-    const radius=c.heritageCity?920:c.rampart?2050:c.id==='iceland'?1600:c.id==='newyork'?870:c.id==='detroit'?1380:c.id==='shanghai'?1800:c.id==='hongkong'?2180:c.id==='taipei'?2010:c.tokyo?1260:c.id==='heping'?1380:span;
+    const radius=c.heritageCity||c.voyage?920:c.rampart?2050:c.id==='iceland'?1600:c.id==='newyork'?870:c.id==='detroit'?1380:c.id==='shanghai'?1800:c.id==='hongkong'?2180:c.id==='taipei'?2010:c.tokyo?1260:c.id==='heping'?1380:span;
     const geoSpan=max(radius,span);
     const nearX=floor((u-geoSpan)/320),nearZ=floor((v-geoSpan)/320),farX=Math.ceil((u+geoSpan)/320),farZ=Math.ceil((v+geoSpan)/320);
     for(const lot of field.blocks.range(nearX*320,nearZ*320,farX*320,farZ*320)){

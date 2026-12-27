@@ -13,7 +13,11 @@ const settings={
 export function dressCourse(c){
   if(c.regional){
     const water={giza:0x357e80,colosseum:0x517868,etoile:0x367c88,pyramid:0x427c8a,forbidden:0x4e817e,mutianyu:0x486663,iceland:0x276578,newyork:0x395c74,detroit:0x2b7782,heping:0x27798a,taipei:0x529493,taroko:0x387e94,penghu:0x1ca6a9,hongkong:0x277986,ginza:0x46788a};
-    return {...c,designed:true,water:water[c.id],waterLevel:0,sky:0x99cbe4,
+    const coast={london:0x4e716e,capetown:0x257984,lasvegas:0x287880,macau:0x4e8b8b,
+      tainan:0x438279,kaohsiung:0x286c80,chongqing:0x48645d,miami:0x13acc1};
+    const lake=c.lake;
+    return {...c,designed:true,water:coast[c.id]??water[c.id],waterLevel:lake?.level??0,
+      waterAreas:lake?[[lake.x,lake.z,lake.rx,lake.rz]]:c.waterAreas,sky:0x99cbe4,
       weather:c.tokyo?['sun','sunset','night','cloud']:c.weather};
   }
   const settingsForCourse=settings[c.id];

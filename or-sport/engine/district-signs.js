@@ -1,6 +1,14 @@
 // Local shopfronts and station nameplates. The 2 x 4 atlas serves a whole
 // district, including the signs placed directly on landmark facades.
 const titles={
+  tainan:[['安平古堡','FORT ZEELANDIA'],['樹屋','ANPING TREE HOUSE'],['府城','TAINAN'],['神農街','SHENNONG ST'],['赤崁樓','CHIKAN TOWER'],['林百貨','HAYASHI'],['孔廟','CONFUCIUS TEMPLE'],['奇美博物館','CHIMEI MUSEUM']],
+  kaohsiung:[['蓮池潭','LOTUS POND'],['龍虎塔','DRAGON & TIGER'],['高雄','KAOHSIUNG'],['美麗島','FORMOSA BOULEVARD'],['愛河','LOVE RIVER'],['鹽埕','YANCHENG'],['駁二','PIER-2'],['亞洲新灣區','ASIA NEW BAY AREA']],
+  chongqing:[['洪崖洞','HONGYADONG'],['千厮门','QIANSIMEN'],['朝天门','CHAOTIANMEN'],['两江','TWO RIVERS'],['解放碑','JIEFANGBEI'],['十八梯','SHIBATI'],['人民广场','PEOPLE’S SQUARE'],['李子坝','LIZIBA']],
+  miami:[['MIAMI','SOUTH BEACH'],['OCEAN','OCEAN DRIVE'],['ART DECO','HISTORIC DISTRICT'],['LINCOLN','LINCOLN ROAD'],['VENETIAN','ISLANDS'],['BISCAYNE','BAY'],['BAYSIDE','MARKETPLACE'],['BRICKELL','FINANCIAL DISTRICT']],
+  london:[['WESTMINSTER','BRIDGE ROAD'],['THE MALL','ST JAMES’S'],['LONDON','TRAFALGAR SQUARE'],['COVENT GARDEN','MARKET'],['THE STRAND','CHARING CROSS'],['FLEET ST','CITY OF LONDON'],['ST PAUL’S','CATHEDRAL'],['TOWER HILL','RIVER THAMES']],
+  capetown:[['KAAPSTAD','CAPE TOWN'],['GREEN POINT','STADIUM'],['V&A','WATERFRONT'],['CLOCK TOWER','VICTORIA BASIN'],['BO-KAAP','WALE STREET'],['CITY HALL','GRAND PARADE'],['GARDENS','GOVERNMENT AVENUE'],['TAFELBERG','TABLE MOUNTAIN']],
+  lasvegas:[['WELCOME','LAS VEGAS'],['THE STRIP','LAS VEGAS BLVD'],['SUNSET','NEVADA'],['SHOWTIME','LIVE MUSIC'],['FLAMINGO','ROAD'],['SANDS','AVENUE'],['PARADISE','ROAD'],['NEON','AFTER DARK']],
+  macau:[['大三巴','RUÍNAS DE SÃO PAULO'],['議事亭前地','LARGO DO SENADO'],['東望洋','GUIA'],['新馬路','ALMEIDA RIBEIRO'],['媽閣','BARRA'],['南灣湖','LAGO NAM VAN'],['氹仔','TAIPA'],['路氹','COTAI']],
   giza:[["الجيزة","GIZA"],["خوفو","KHUFU"],["خفرع","KHAFRE"],["منقرع","MENKAURE"],["أبو الهول","GREAT SPHINX"],["الأهرامات","PYRAMIDS"],["مصر","EGYPT"],["القاهرة","CAIRO"]],
   colosseum:[['ROMA','COLOSSEO'],['FORO','FORO ROMANO'],['TEVERE','PONTE SISTO'],['PANTHEON','PIAZZA DELLA ROTONDA'],['TREVI','FONTANA'],['SPAGNA','PIAZZA'],['CASTELLO','SANT’ANGELO'],['VATICANO','SAN PIETRO']],
   etoile:[['ÉTOILE','ARC DE TRIOMPHE'],['TERNES','AVENUE'],['MONCEAU','PARC'],['OPÉRA','GARNIER'],['PARIS','MONTMARTRE'],['VENDÔME','PLACE'],['CLICHY','PLACE'],['SACRÉ-CŒUR','BASILIQUE']],
@@ -24,7 +32,7 @@ const titles={
 export function districtSigns(c,g){
   const labels=titles[c.id];
   const base=['#193b56','#a51c32','#174869','#135049','#78402a','#cf391a','#226c74','#4c2948'];
-  const urban=c.usCity||c.tokyo||c.id==='taipei'||c.id==='hongkong';
+  const urban=c.voyage||c.usCity||c.tokyo||c.id==='taipei'||c.id==='hongkong';
   for(let i=0;i<labels.length;i++){
     const x=i%2*768,y=(i>>1)*256;
     g.save();g.translate(x,y);g.beginPath();g.rect(0,0,768,256);g.clip();

@@ -17,6 +17,14 @@ const facadeStyles=[
 ];
 const paris=['CAFÉ','FLEURS','PÂTISSERIE','LIBRAIRIE','MODE','BISTROT','HÔTEL','THÉ'];
 const signs={
+  tainan:['府城','古早味','擔仔麵','老茶行','豆花','布莊','棺材板','虱目魚粥'],
+  kaohsiung:['港都','海產粥','旗津','冰品','鹽埕茶室','帆船','船舶五金','書店'],
+  chongqing:['山城','老火锅','小面','茶馆','江景','码头','老街','磁器铺'],
+  miami:['OCEAN','CAFÉ','SURF','SOUTH','HELADOS','BEACH','FLORIDA','HOTEL'],
+  london:['BAKERY','THE PUB','BOOKS','TEA ROOM','COFFEE','RECORDS','GALLERY','FISH & CHIPS'],
+  capetown:['KOFFIE','MARKET','BAKERY','VARS VIS','CRAFTS','ROOIBOS','CAFÉ','SURF'],
+  lasvegas:['NEON','DINER','TICKETS','LOUNGE','GRILL','SHOWS','HOTEL','ARCADE'],
+  macau:['葡式餅家','茶餐廳','手信','PASTELARIA','咖啡室','茶樓','LIVRARIA','花店'],
   etoile:paris,pyramid:paris,
   colosseum:['CAFFÈ','FORNO','TRATTORIA','GELATO','ROMA','LIBRI','VINO','PASTA'],
   forbidden:['茶楼','京华','文房','老字号','书局','糕点','瓷器','茶庄'],

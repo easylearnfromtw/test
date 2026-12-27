@@ -4,7 +4,7 @@ import * as T from 'three';
 // tiles. Match the mapped outlines and heights, without sub-pixel windows.
 // Exactly one representation per cell, including during a survey or replay.
 export function skyline(stage,course,field){
-  if(!course.usCity)return null;
+  if(!course.usCity&&!course.voyage)return null;
   const tiles=new Map(),mat=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide});
   const w=course.width*.5,d=course.depth*.5;
   for(const lot of field.blocks.range(-w,-d,w,d)){

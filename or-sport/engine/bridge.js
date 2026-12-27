@@ -3,10 +3,11 @@
 const {sin,cos,PI,abs,hypot,ceil,min,max}=Math;
 const slab=0xadb7b7,steel=0x657988,cable=0xc8d1d2,ivory=0xf6f1dc;
 const linear=v=>v>10?((v/255+.055)/1.055)**2.4:v/3294.6;
-export function structure(name,x0,y0,z0){
+export function structure(name,x0,y0,z0,faceColor){
   const vertices=[],colors=[],indices=[];
   function quad(a,b,c,d,color){
     const k=vertices.length/3;
+    if(faceColor)color=faceColor(color);
     const r=linear(color>>16),g=linear(color>>8&255),blue=linear(color&255);
     for(const [x,y,z] of [a,b,c,d]){
       vertices.push(x-x0,y-y0,z-z0);colors.push(r,g,blue);
@@ -37,6 +38,8 @@ export function structure(name,x0,y0,z0){
 }
 
 export function bridgeRise(h){
+  if(h.name.endsWith('嘉樂庇總督大橋南端'))return 30;
+  if(h.name.endsWith('港灣鐘樓'))return 1.72;
   if(h.name.endsWith('青馬大橋'))return 27;
   if(h.name.endsWith('昂船洲大橋西')||h.name.startsWith('昂船洲大橋西'))return 60;
   if(h.name.endsWith('汲水門大橋'))return 23;
@@ -47,6 +50,8 @@ export function makeBridge(h){
   const {length:L,tee:[x0,z0],name}=h;
   const {join,beam,finish}=structure(name,x0,0,z0);
   const tsing=name.endsWith('青馬大橋'),penghu=name.endsWith('澎湖跨海大橋');
+  const westminster=name.endsWith('西敏橋・大笨鐘');
+  const iron=westminster?0x467c69:steel;
   const stone=name.startsWith('昂船洲大橋西'),kap=name.endsWith('汲水門大橋');
   const stayed=stone||kap,span=tsing?1377:stone?1018:kap?430:0;
   const left=(L-span)/2,right=L-left;
@@ -70,9 +75,17 @@ export function makeBridge(h){
     strip(-9,0,18,.16,0x4c5157);
     for(const side of [-1,1]){
       strip(side*9.56-.49,.21,.98,.43,slab);
-      strip(side*9.67-.115,1.13,.23,.19,steel);
-      strip(side*9.60-.065,.69,.13,.12,steel);
-      beam(a(side*9.67,.15),a(side*9.67,1.1),.17,.19,steel);
+      strip(side*9.67-.115,1.13,.23,.19,iron);
+      strip(side*9.60-.065,.69,.13,.12,iron);
+      beam(a(side*9.67,.15),a(side*9.67,1.1),.17,.19,iron);
+      if(westminster){
+        strip(side*9.88-.14,-.28,.28,1.47,iron);
+        strip(side*10.04-.06,-.54,.12,.12,0xba9a57);
+        for(let j=1;j<8;j++){
+          const p=section(19.5+(L-39)*(i+j/8)/n);
+          beam(p(side*9.67,.21),p(side*9.67,.98),.07,.09,iron);
+        }
+      }
       strip(side*8.59-.08,.012,.16,.022,ivory);
       if(i%2===0)strip(side*3.5-.095,.012,.19,.022,0xdfb658);
       if(tsing){
@@ -81,7 +94,39 @@ export function makeBridge(h){
       }
     }
   }
-  for(let s=51;s<L-32;s+=tsing?86:42){
+  if(westminster){
+    // Seven iron arches over the Thames. All three lanterns sit along
+    // each parapet so even their brackets stay clear of the driving line.
+    for(let i=0;i<=7;i++){
+      const s=86+i*38,p=section(s);
+      beam(p(-11,-h.grade(s)-.9),p(11,-h.grade(s)-.9),4.8,7.4,0x98897b);
+      beam(p(-11.4,-3),p(11.4,-3),5.2,2.8,0xc4b79e);
+      for(const side of [-1,1]){
+        const d=9.68*side;
+        if(i<7){
+          const rib=t=>at(s+t*38,side*9.95,-1.96-2.55*(2*t-1)**2);
+          for(let j=0;j<12;j++){
+            beam(rib(j/12),rib((j+1)/12),.78,.56,iron);
+            beam(rib(j/12),at(s+j*38/12,side*9.95,-1.46),.26,.23,iron);
+          }
+        }
+        for(const u of [s,...(i===0?[30,58]:i===7?[390,428]:[])]){
+          const post=(ds,y)=>at(u+ds,d,y);
+          beam(post(0,.18),post(0,1.49),.53,.53,iron);
+          beam(post(0,1.49),post(0,4.95),.21,.21,iron);
+          beam(post(0,1.45),post(0,1.61),.57,.57,0xcfb676);
+          for(const k of [-1,0,1]){
+            const y=k?4.15:4.84;
+            if(k)beam(post(0,3.26),post(k,y),.13,.13,iron);
+            beam(post(k,y-.12),post(k,y),.53,.53,iron);
+            beam(post(k,y),post(k,y+.7),.42,.42,0xffedbf);
+            beam(post(k,y+.7),post(k,y+.84),.56,.56,iron);
+            beam(post(k,y+.84),post(k,y+1.02),.19,.19,0xd1ac58);
+          }
+        }
+      }
+    }
+  }else for(let s=51;s<L-32;s+=tsing?86:42){
     if(span&&s>left-30&&s<right+30)continue;
     const p=section(s);
     for(const d of [-6,6])beam(p(d,-h.grade(s)-3),p(d,-thick),2.4,3.6,slab);

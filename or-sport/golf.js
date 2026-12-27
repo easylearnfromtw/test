@@ -1,16 +1,16 @@
 import {auroraStrength} from './engine/aurora.js?v=203';
-import {loadFieldKit} from './engine/field-kit.js?v=207';
+import {loadFieldKit} from './engine/field-kit.js?v=210';
 import {roster as sharedRoster,getSelected,setSelected} from './character-registry.js?v=pedestrian-4&sheepV5=1';
 import * as T from 'three';
 import {mountAtlas} from './engine/tokyo-atlas.js?v=191';
-import {loadRegion,makeRegionalTerrain} from './engine/regional-terrain.js?v=207';
+import {loadRegion,makeRegionalTerrain} from './engine/regional-terrain.js?v=210';
 import {PUTTING_COURSES,puttingHeading,puttingOut,startPuttingShot,stepPuttingShot} from './engine/putting-course.js?v=192';
 import {PUTT_DT} from './engine/putting-physics.js?v=192';
 import {createPuttingScene} from './engine/putting-scene.js?v=204';
 import {createPuttingCamera} from './engine/putting-camera.js?v=199';
 import {findRelief} from './engine/relief.js?v=191';
 import {createShotCamera,terrainViewLimit} from './engine/golf-camera.js?v=196';
-import {createTokyo,drawTokyo} from './engine/tokyo-scene.js?v=207';
+import {createTokyo,drawTokyo} from './engine/tokyo-scene.js?v=210';
 let tokyoScene=null,puttingScene=null,trainingRetry=false,singleHole=null;
 const shotCamera=createShotCamera(),cameraAnchor=new T.Vector3();
 const puttingCamera=createPuttingCamera();
@@ -23,10 +23,10 @@ try{
 const GSI_URL='https://maps.gsi.go.jp/development/vt.html';
 import {syncArenaAds} from './arena-ads-v13.js?v=164';
 import {previewEnabled,previewRender,previewError} from './scene-preview-v11.js?v=11';
-import {createMapLoader,paintStage} from './engine/map-loader.js?v=207';
+import {createMapLoader,paintStage} from './engine/map-loader.js?v=210';
 import {prepareWorld,makeWorldSurface,buildWorldScenery} from './engine/large-world.js?v=204';
 import {createEnvironment} from './engine/asset-loader.js?v=11';
-import {createOcean} from './engine/ocean.js?v=204';
+import {createOcean} from './engine/ocean.js?v=210';
 import {createNature} from './engine/nature.js?v=204';
 import {createUrban,roadWidth,buildingHeight} from './engine/urban.js?v=8';
 import {createClubModels} from './engine/clubs.js?v=142';
@@ -43,10 +43,10 @@ let groundMeter=null,groundMeterUnavailable=false;
 import {playableHeight,undulation} from './engine/rolling-terrain.js?v=125';
 let meterMode='idle',meterCursor=0,meterLocked=0,meterDir=1,arcPointer=null,lastMeterLimit=1,mapContour=false;
 let golferDetail=null,coastRockPlacements=[];
-import {createRealism} from './engine/realism.js?v=207';
+import {createRealism} from './engine/realism.js?v=210';
 import {createTreeField,terrainWind} from './engine/golf-environment.js?v=136';
 import {createImpacts} from './engine/golf-impacts.js?v=136';
-import {createGolfAudio} from './engine/golf-audio.js?v=205';
+import {createGolfAudio} from './engine/golf-audio.js?v=210';
 import {SWING_DURATION,swingPose,scoreName,scoreDelta,makeTour,addLeg,tourTotals,shotStats,makeShotFX} from './engine/world-tour.js?v=10';
 let tour=null,shotFX=null,lastShot=null,cameraMode='cinematic',roundSaved=false,renderFailed=false;try{cameraMode=localStorage.getItem('orGolfCamera')==='classic'?'classic':'cinematic'}catch{}
 // Rotating a wave axis each frame shifts phase by kilometres at distant holes.
@@ -57,18 +57,18 @@ let realism=null,qualityMode='auto',treeField=null,impacts=null,discOpen=false;
 try{qualityMode=localStorage.getItem('orGolfQuality')||'auto'}catch{}
 const golfAudio=createGolfAudio(previewEnabled);
 let clubModels=null;
-import {COURSES as venues} from './golf-courses.js?v=207';
-import {dressCourse} from './engine/destination-terrain.js?v=206';
+import {COURSES as venues} from './golf-courses.js?v=210';
+import {dressCourse} from './engine/destination-terrain.js?v=210';
 import {mountainCourse, makeMountainSurface} from './engine/mountain-terrain.js?v=167';
-import {makeMountainGround, dressMountainMaterial, buildMountainScenery} from './engine/mountain-scene.js?v=206';
+import {makeMountainGround, dressMountainMaterial, buildMountainScenery} from './engine/mountain-scene.js?v=210';
 
 const COURSES=venues.map(c=>['central','alps'].includes(c.id)?mountainCourse(c):dressCourse(c));
 const tourHoles=COURSES.reduce((sum,c)=>sum+c.holes.length,0);
 const trainingHole=()=>course?.training?course.holes[hole]:null;
 function golfURL(c){
-  if(!c)return '?v=207';
+  if(!c)return '?v=210';
   const mode=c.training?'training':'course',id=c.tokyo?'tokyo':c.id;
-  return '?'+mode+'='+id+(singleHole!==null?'&hole='+(singleHole+1):'')+(tour?'&tour=1':'')+'&v=207';
+  return '?'+mode+'='+id+(singleHole!==null?'&hole='+(singleHole+1):'')+(tour?'&tour=1':'')+'&v=210';
 }
 function cameraPose(aspect,charge=0){
   const pose=addressCamera(aspect,charge);
@@ -371,6 +371,10 @@ if(course.training){
   sun.color.setHex(course.id==='louvre'?0xfff3e7:course.id==='rome'?0xffdaac:0xffe5c0);
 }
 if(course.regional)scene.fog.density=course.desert?(weather===WEATHER.night?.00095:.00054):course.rampart?(weather===WEATHER.mist?.0018:.00052):course.id==='iceland'?(weather===WEATHER.mist?.0015:.00036):course.id==='taroko'?.00034:course.id==='penghu'?.00042:course.id==='hongkong'?.00052:course.weather[weatherIndex]==='rain'?.0021:course.id==='taipei'?.00072:course.usCity?.00061:.0011;
+if(course.voyage){
+  const haze={capetown:.000115,chongqing:.00046,london:.00054,lasvegas:.00034,macau:.00043,miami:.00027};
+  scene.fog.density=weather===WEATHER.mist?.00142:weather===WEATHER.rain?.00163:(haze[course.id]??.00047);
+}
 if(course.desert&&hole>=5&&hole<=8){
   scene.fog.density=.0046;
   scene.fog.color.setHex(weather===WEATHER.night?0xb1683e:0xf7ac64);
@@ -848,7 +852,7 @@ function runFrame(t){if(!course)return;if(!canSwing()||overview)groundMeter?.hid
  impacts?.update(dt);
  if(!previewEnabled&&!surveyCamera&&!shot&&!swing&&!between&&!finished)aimPreview();else{aimLine.visible=false;ghost.visible=false}updateGolfer(dt);
  const w=windAt();
- golfAudio.update({id:course.id,weather:course.weather[weatherIndex],wind:w.mag,clock},
+ golfAudio.update({id:course.id,hole,weather:course.weather[weatherIndex],wind:w.mag,clock},
     shot,shot?.phase==='roll'?playSurface(shot.x,shot.z):null);
  if(course.world||course.training)stabilizeShadows(ball.position);realism?.update(dt,w,clock,rawMs);const f=flag.userData.cloth;if(f){const a=f.geometry.attributes.position;for(let i=0;i<a.count;i++)a.setZ(i,Math.sin(a.getX(i)*6-clock*4)*(.025+w.mag*.013));a.needsUpdate=true}if(precip.visible){precip.position.copy((surveyCamera||camera).position);const a=precip.geometry.attributes.position;for(let i=0;i<a.count;i++){let x=a.getX(i)+w.x*dt*.3,y=a.getY(i)-dt*(course.weather[weatherIndex]==='snow'?2:12),z=a.getZ(i)+w.z*dt*.3;if(y< -6)y=30;if(x>48)x=-48;if(x<-48)x=48;if(z<-105)z=64;if(z>64)z=-105;a.setXYZ(i,x,y,z)}a.needsUpdate=true}
  urbanEnvironment?.update(clock,weather);natureEnvironment?.update(dt,w,clock,camera);if(oceanEnvironment)oceanEnvironment.update(dt,w,weather,clock,sun);else if(waterMesh){waterMesh.material.roughness=.24+.065*Math.sin(clock*.7)}if(!relief)updateView(dt);if(clock-lastHud>.12){lastHud=clock;updateHUD();drawCourseMap();updateGreenGrid()}if(noticeUntil&&clock>noticeUntil){$('notice').textContent='';noticeUntil=0}}
@@ -1194,12 +1198,14 @@ function back(){
 }
 $('qualitySelect').value=['auto','eco','high'].includes(qualityMode)?qualityMode:'auto';$('qualitySelect').onchange=()=>{qualityMode=$('qualitySelect').value;try{localStorage.setItem('orGolfQuality',qualityMode)}catch{}realism?.setQuality(qualityMode);applyPuttingQuality()};$('back').onclick=back;$('return').onclick=back;$('restart').onclick=()=>{if(worldLoading||!activeCourse)return;if(course?.training&&!finished&&(trainingRetry||paused&&!shot&&!swing)){restartPuttingStage();return}if(tour&&tour.cards.length===tour.ids.length){tour=makeTour(COURSES);start(COURSES[0],true)}else if(tour){if(tour.cards.length>tour.index)tour.cards.pop();start(activeCourse,true)}else start(activeCourse)};$('nextVenue').onclick=()=>{if(!tour||!finished||tour.cards.length!==tour.index+1||tour.index+1>=tour.ids.length)return;tour.index++;start(COURSES.find(c=>c.id===tour.ids[tour.index]),true)};$('tourStart').onclick=()=>{singleHole=null;tour=makeTour(COURSES);start(COURSES[0],true)};$('cameraSelect').value=cameraMode;$('cameraSelect').onchange=()=>{cameraMode=$('cameraSelect').value;try{localStorage.setItem('orGolfCamera',cameraMode)}catch{}};$('pause').onclick=()=>{if(!course||finished||worldLoading)return;cancelMapTap();cancelGesture();paused=true;golfAudio.setActive(false);$('nextVenue').hidden=true;$('scoreCard').hidden=true;$('resultRestartLabel').textContent=course.training&&!shot&&!swing?'重練本關':tour?'重打本場':'重新開始';$('resultTitle').textContent='PAUSED';$('resultScore').textContent=total+' 桿';$('resultNote').textContent=course.name+' · 第 '+(hole+1)+' / '+course.holes.length+(course.training?' 關 · 本關 ':' 洞 · 本洞 ')+strokes+' 桿 · '+(course.training?'距定點 ':'距旗 ')+Math.hypot(ball.position.x-course.holes[hole].cup[0],ball.position.z-course.holes[hole].cup[1]).toFixed(1)+' m';$('resume').hidden=false;$('overlay').hidden=false};$('resume').onclick=()=>{paused=false;golfAudio.setActive(true);golfAudio.unlock();$('overlay').hidden=true;resize()};$('mapLoad').onclick=loadGeo;$('photoToggle').onclick=()=>{cancelGesture();$('photoPanel').hidden=false};$('photoClose').onclick=()=>{$('photoPanel').hidden=true};
 $('tourCount').textContent='WORLD TOUR · '+tourHoles+' HOLES';
+$('destinationCount').textContent='WORLD TOUR · '+COURSES.length+' DESTINATIONS';
+$('tourTitle').textContent=COURSES.length+' 座球場巡迴賽';
 function createCourseCard(c){
   const button=document.createElement('button');
   button.className='course';button.type='button';button.dataset.course=c.id;
   button.style.setProperty('--tone','#'+c.color.toString(16).padStart(6,'0'));
   const image=new Image();
-  image.src='./assets/course-views/'+(c.tokyo?'tokyo':c.id)+'.jpg?v='+(c.training?199:c.desert?207:c.id==='iceland'?203:c.id==='forbidden'?'202a':c.heritageCity||c.rampart||c.usCity?202:195);
+  image.src='./assets/course-views/'+(c.tokyo?'tokyo':c.id)+'.jpg?v='+(c.training?199:c.voyage?210:c.desert?207:c.id==='iceland'?203:c.id==='forbidden'?'202a':c.heritageCity||c.rampart||c.usCity?202:195);
   image.alt='';
   image.onerror=()=>image.remove();
   const tag=document.createElement('span');

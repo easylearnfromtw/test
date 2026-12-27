@@ -1,20 +1,22 @@
 
-import {COURSES} from './golf-courses.js?v=207';
+import {COURSES} from './golf-courses.js?v=210';
 import {WORLD_SHAPES} from './golf-world-shapes.js?v=2';
 const NS='http://www.w3.org/2000/svg';
 
 const regions=[
- {id:'TWN',name:'台灣',en:'TAIWAN',lon:120.95,lat:23.7,ids:['central','heping','taipei','taroko','penghu'],planned:[]},
+ {id:'TWN',name:'台灣',en:'TAIWAN',lon:120.95,lat:23.7,ids:['tainan','kaohsiung','central','heping','taipei','taroko','penghu']},
  {id:'JPN',name:'日本',en:'JAPAN',lon:138,lat:36,ids:['ginza','kyoto']},
  {id:'CHE',name:'瑞士',en:'SWITZERLAND',lon:8.1,lat:46.8,ids:['alps']},
  {id:'MDV',name:'馬爾地夫',en:'MALDIVES',lon:73.2,lat:5.8,ids:['maldives']},
- {id:'CHN',name:'中國',en:'CHINA',lon:104,lat:35,ids:['nanjing','shanghai','mutianyu','forbidden'],training:[['萬里長城','wall'],['北京故宮','palace']]},
+ {id:'CHN',name:'中國',en:'CHINA',lon:104,lat:35,ids:['chongqing','nanjing','shanghai','mutianyu','forbidden'],training:[['萬里長城','wall'],['北京故宮','palace']]},
  {id:'HKG',name:'香港',en:'HONG KONG',lon:114.16,lat:22.32,ids:['hongkong']},
+ {id:'MAC',name:'澳門',en:'MACAU',lon:113.54,lat:22.19,ids:['macau']},
  {id:'FRA',name:'法國',en:'FRANCE',lon:2.35,lat:48.86,ids:['etoile','pyramid'],training:[['羅浮宮','louvre'],['巴黎凱旋門','arc']]},
  {id:'ITA',name:'義大利',en:'ITALY',lon:12.49,lat:41.89,ids:['colosseum'],training:[['羅馬競技場','rome']]},
- {id:'GBR',name:'英國',en:'UNITED KINGDOM',lon:-0.12,lat:51.5,ids:[],planned:[['倫敦','英國大笨鐘']]},
+ {id:'GBR',name:'英國',en:'UNITED KINGDOM',lon:-0.12,lat:51.5,ids:['london']},
+ {id:'ZAF',name:'南非',en:'SOUTH AFRICA',lon:18.42,lat:-33.92,ids:['capetown']},
  {id:'ISL',name:'冰島',en:'ICELAND',lon:-19,lat:65,ids:['iceland']},
- {id:'USA',name:'美國',en:'UNITED STATES',lon:-87,lat:40,ids:['newyork','detroit']},
+ {id:'USA',name:'美國',en:'UNITED STATES',lon:-97,lat:39,ids:['lasvegas','miami','newyork','detroit']},
  {id:'EGY',name:'埃及',en:'EGYPT',lon:31.13,lat:29.98,ids:['giza']},
  {id:'THA',name:'泰國',en:'THAILAND',lon:100.5,lat:13.75,ids:[],planned:[['曼谷','場地細節待定']]}
 ];
@@ -32,6 +34,24 @@ function mount(){
  const cards=[...root.querySelectorAll(':scope > .course')];
  if(cards.length!==COURSES.length)return;
  cards.forEach((card,i)=>card.dataset.golfRegion=regionOf(COURSES[i])?.id||'OTHER');
+ const newCourses=COURSES.filter(c=>c.voyage);
+ const shortcuts=el('section','gm-new'),gridNew=el('div','gm-new-grid');
+ shortcuts.setAttribute('aria-label','新球場快速開球');
+ shortcuts.append(el('h2','','新球場'),el('small','',newCourses.length+' 座 · 每座 18 洞'),gridNew);
+ for(const c of newCourses){
+  const card=cards.find(button=>button.dataset.course===c.id);
+  const quick=el('button','gm-start');
+  quick.type='button';quick.setAttribute('aria-label','前往'+c.name+'球場');
+  quick.style.setProperty('--tone',card.style.getPropertyValue('--tone'));
+  const photo=new Image();photo.alt='';photo.onerror=()=>photo.remove();
+  photo.src=card.querySelector('img')?.src||'./assets/course-views/'+c.id+'.jpg?v=210';
+  const label=el('span',''),[region,city]=c.name.split('・');
+  if(city)label.append(el('small','',region));
+  label.append(city||region);
+  quick.append(photo,label);quick.addEventListener('click',()=>card.click());
+  gridNew.append(quick);
+ }
+ root.before(shortcuts);
  const wrap=el('section','gm-wrap');wrap.id='golfWorldSelector';wrap.setAttribute('aria-label','世界球場地圖');
  const head=el('div','gm-head'),copy=el('div');copy.append(el('small','','WORLD MAP / SELECT REGION'),el('h2','','選擇球場所在地區'),el('p','','點擊綠色地區遊玩，或查看琥珀色規劃中場地。'));
  const tools=el('div','gm-tools'),worldBtn=el('button','','世界'),asiaBtn=el('button','','東亞放大');
@@ -47,9 +67,13 @@ function mount(){
  function bind(node,r){node.dataset.region=r.id;node.setAttribute('role','button');node.setAttribute('tabindex','0');node.setAttribute('aria-label',r.name+'，'+regionText(r));node.setAttribute('aria-pressed','false');node.addEventListener('click',()=>select(r.id));node.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();select(r.id)}});clickable.push(node)}
  for(const [id,d] of WORLD_SHAPES){const r=byId.get(id),available=state(id)!=='closed',path=svgEl('path',{d,'fill-rule':'evenodd','class':'gm-country '+state(id)});if(r){path.dataset.region=id;const title=svgEl('title');title.textContent=r.name+' · '+regionText(r);path.append(title)}if(available){bind(path,r);active.append(path)}else land.append(path)}
  map.append(land,active,markers);
+ // Keep the point on its true coordinate and move only the touch target.
+ const offsets={MAC:[-11,12],HKG:[9,10],TWN:[10,-6],FRA:[-10,8],GBR:[-8,-8],CHE:[4,-6],ITA:[6,6]};
  for(const r of regions){
   const [x,y]=xy(r.lon,r.lat),available=state(r.id)!=='closed';
-  const group=svgEl('g',{transform:'translate('+x+' '+y+')','class':'gm-pin '+state(r.id)});
+  const [dx,dy]=offsets[r.id]||[0,0];
+  const group=svgEl('g',{transform:'translate('+(x+dx)+' '+(y+dy)+')','class':'gm-pin '+state(r.id)});
+  if(dx||dy)group.append(svgEl('line',{x1:-dx,y1:-dy,x2:0,y2:0,class:'gm-leader'}),svgEl('circle',{cx:-dx,cy:-dy,r:1.4,class:'gm-origin'}));
   group.dataset.region=r.id;
   if(available){bind(group,r);group.append(svgEl('circle',{'class':'gm-hit',r:10}),svgEl('circle',{'class':'gm-halo',r:6}),svgEl('circle',{'class':'gm-dot',r:2.7}));}
   else{group.append(svgEl('circle',{'class':'gm-dot',r:2.1}));group.setAttribute('aria-hidden','true')}
@@ -67,8 +91,8 @@ function mount(){
  async function setMode(next){
   mode=next;mapBtn.setAttribute('aria-pressed',String(next==='map'));globeBtn.setAttribute('aria-pressed',String(next==='globe'));frame.hidden=tools.hidden=next!=='map';globeHost.hidden=next!=='globe';globeStatus.hidden=true;
   if(next==='map'){globe?.hide();return}
-  if(!globe){globeStatus.textContent='載入 3D 地球…';globeStatus.hidden=false;try{if(!pending)pending=import('./golf-globe-selector.js?v=2').then(m=>m.createGolfGlobe(globeHost,{regions,counts:new Map(regions.map(r=>[r.id,(counts.get(r.id)||0)+(r.training?.length||0)])),onSelect:select}));globe=await pending;}catch(e){console.warn('Globe unavailable',e);pending=null;globeHost.replaceChildren();if(mode==='globe'){await setMode('map');globeStatus.textContent='此裝置暫時無法顯示 3D 地球，已切回平面地圖。';globeStatus.hidden=false}return}}
-  if(mode==='globe'){globeStatus.hidden=true;globe.show();globe.select(chosen);if(chosen)globe.focus(chosen)}
+  if(!globe){globeStatus.textContent='載入 3D 地球…';globeStatus.hidden=false;try{if(!pending)pending=import('./golf-globe-selector.js?v=210').then(m=>m.createGolfGlobe(globeHost,{regions,counts:new Map(regions.map(r=>[r.id,(counts.get(r.id)||0)+(r.training?.length||0)])),onSelect:select}));globe=await pending;}catch(e){console.warn('Globe unavailable',e);pending=null;globeHost.replaceChildren();if(mode==='globe'){await setMode('map');globeStatus.textContent='此裝置暫時無法顯示 3D 地球，已切回平面地圖。';globeStatus.hidden=false}return}}
+  if(mode==='globe'){globeStatus.hidden=true;globe.select(chosen);if(chosen)globe.focus(chosen);globe.show()}
  }
  mapBtn.addEventListener('click',()=>setMode('map'));globeBtn.addEventListener('click',()=>setMode('globe'));
  function zoom(isAsia){map.setAttribute('viewBox',isAsia?'635 60 205 155':'0 0 900 400');frame.classList.toggle('gm-zoom',isAsia);worldBtn.setAttribute('aria-pressed',String(!isAsia));asiaBtn.setAttribute('aria-pressed',String(isAsia));}
@@ -85,7 +109,7 @@ function mount(){
   if(drills.length){
     const list=el('div','gm-planned-list');
     for(const [name,id] of drills){
-      const card=el('a','gm-planned-card gm-drill-card');card.href='./golf?training='+id+'&v=207';
+      const card=el('a','gm-planned-card gm-drill-card');card.href='./golf?training='+id+'&v=210';
       card.append(el('small','','推桿訓練'),el('strong','',name));list.append(card);
     }
     plannedPanel.append(list);

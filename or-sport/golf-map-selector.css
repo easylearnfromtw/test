@@ -1,4 +1,18 @@
 
+.gm-new{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:baseline;margin:22px 0}
+.gm-new h2{font-size:19px;margin:0}.gm-new small{font-size:12px;letter-spacing:.04em}
+.gm-new-grid{width:100%;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:8px}
+.gm-start{position:relative;padding:0;isolation:isolate;overflow:hidden;background:var(--tone);aspect-ratio:1.19;border-radius:12px;text-align:left}
+.gm-start img,.gm-start::after{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-1}
+.gm-start::after{content:'';background:linear-gradient(0deg,#05202be6,transparent 81%)}
+.gm-start span{position:absolute;bottom:9px;left:9px;color:white;font-size:clamp(12px,1.52vw,16px);font-weight:750;text-shadow:0 1px 4px #031b22ce}
+.gm-start small{display:block;font-size:.78em;font-weight:550;line-height:1.3}
+.gm-start:hover,.gm-start:focus-visible{outline:2px solid #cde8a5}
+.gm-leader{stroke:#ecffcc;stroke-width:1.3;pointer-events:none}.gm-origin{fill:#244934;pointer-events:none}
+.gm-globe-pin::before{content:'';position:absolute;z-index:-1;left:50%;top:50%;width:var(--length);height:1px;background:linear-gradient(90deg,transparent 15px,#daf4b2 15px);transform-origin:left;transform:rotate(var(--bearing));pointer-events:none}
+@media(max-width:840px){.gm-new-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.gm-start{aspect-ratio:1.68}}
+@media(max-width:520px){.gm-start{aspect-ratio:1.04}.gm-start span{bottom:6px;left:5px}}
+@media(max-width:360px){.gm-start span{font-size:11px;left:4px}}
 .gm-wrap{margin:16px 0 12px;padding:clamp(12px,2.5vw,24px);border:1px solid #b8d5cb35;border-radius:22px;background:linear-gradient(145deg,#203941,#122832);box-shadow:0 16px 38px #06131b35}
 .gm-head,.gm-detail{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .gm-head h2{font-size:clamp(21px,3.5vw,32px);margin:4px 0;letter-spacing:-.045em}
@@ -60,5 +74,7 @@
 .gm-planned-card{padding:16px;background:linear-gradient(145deg,#354039,#253338);border:1px solid #b68b574d;border-radius:14px;min-height:112px;display:grid;align-content:start;gap:5px}
 .gm-planned-card small{color:#d9b184;font-size:9px}.gm-planned-card strong{font-size:22px}.gm-planned-card p{margin:0;color:#cbd3ce;font-size:13px}
 @media(max-width:480px){.gm-planned-list{grid-template-columns:1fr}.gm-legend{gap:9px;flex-wrap:wrap}.gm-chip span{font-size:9px;white-space:normal}}
+@media(max-width:374px){.gm-chip{padding:8px 6px}.gm-chip strong{font-size:14px}.gm-chip small{letter-spacing:.01em}}
+@media(max-width:319px){.gm-chips{grid-template-columns:repeat(2,minmax(0,1fr))}.gm-new-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .gm-drill-card{text-decoration:none;color:inherit;background:#1b3f42}
 .gm-drill-card:focus-visible{outline:2px solid #eaef9d}

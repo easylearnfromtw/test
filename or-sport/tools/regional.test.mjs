@@ -10,6 +10,19 @@ import {findRelief} from '../engine/relief.js';
 import {startShot,stepBall} from '../golf-physics.js';
 
 const regions=COURSES.filter(c=>c.regional);
+const voyages={london:'Westminster Bridge Road',capetown:'Beach Road',lasvegas:'South Las Vegas Boulevard',macau:'嘉樂庇總督大橋',
+  tainan:'安億橋',kaohsiung:'中正四路',chongqing:'嘉陵江滨江路',miami:'Venetian Way'};
+const skylineChecks={
+  london:['伊麗莎白塔（大笨鐘）',94],capetown:['開普敦市政廳',32],
+  lasvegas:['巴黎艾菲爾鐵塔',160],macau:['澳門旅遊塔',330],
+  tainan:['奇美博物館',35],kaohsiung:['高雄85大樓',370],
+  chongqing:['解放碑',27],miami:['自由塔',80]
+};
+test('Eight new destinations have 144 holes in the world tour',()=>{
+  const fields=regions.filter(c=>c.voyage);
+  assert.deepEqual(fields.map(c=>c.id).sort(),Object.keys(voyages).sort());
+  assert.equal(fields.reduce((n,c)=>n+c.holes.length,0),144);
+});
 const count={giza:18,colosseum:18,etoile:18,mutianyu:18,forbidden:18,pyramid:18,iceland:28,newyork:18,detroit:20,ginza:23,heping:6,taipei:4,taroko:34,penghu:26,hongkong:26,shanghai:8,kyoto:20,nanjing:7};
 
 test('Every drill has a distinct full-size course with all clubs and 18 linked holes',()=>{
@@ -28,14 +41,14 @@ for(const c of regions)test(c.name+' · real scale, routed holes, colliders and 
   data.heights=new Int16Array(raster.buffer,raster.byteOffset,raster.length/2);
   assert.equal(data.heights.length,(data.nx+1)*(data.nz+1));
   assert.ok(data.blocks.length>100&&data.roads.length>500);
-  assert.equal(c.holes.length,count[c.id]);
+  assert.equal(c.holes.length,voyages[c.id]?18:count[c.id]);
   const field=makeRegionalTerrain(c,data);
   if(hasCityDetail(c)){
-    const street={colosseum:'Via dei Fori Imperiali',etoile:'Avenue de Wagram',pyramid:'Rue de Rivoli',
+    const street={...voyages,colosseum:'Via dei Fori Imperiali',etoile:'Avenue de Wagram',pyramid:'Rue de Rivoli',
       forbidden:'景山西街',shanghai:'南京东路',nanjing:'长江路',newyork:'Broadway',detroit:'Woodward Avenue'}[c.id];
     assert.ok(data.city.names.includes(street));
     assert.ok(field.crossings.length>20);
-    assert.ok(Object.keys(data.city.buildings).length>1500);
+    assert.ok(Object.keys(data.city.buildings).length>(c.id==='lasvegas'?1000:1500));
     assert.ok(field.roads.range(-c.width/2,-c.depth/2,c.width/2,c.depth/2).size>1000);
   }
   if(c.id==='forbidden'){
@@ -86,11 +99,12 @@ for(const c of regions)test(c.name+' · real scale, routed holes, colliders and 
     assert.ok(Number.isFinite(drive.x+drive.y+drive.z));
     assert.ok(Math.hypot(drive.x-x,drive.z-z)>8,h.name);
   }
-  const minimum={giza:7200,colosseum:9500,etoile:8500,mutianyu:13000,forbidden:8000,pyramid:9300,
+  const minimum={london:8200,capetown:11000,lasvegas:11000,macau:13300,tainan:17700,kaohsiung:15700,chongqing:9700,miami:11400,
+    giza:7200,colosseum:9500,etoile:8500,mutianyu:13000,forbidden:8000,pyramid:9300,
     iceland:40000,newyork:11000,detroit:13000}[c.id];
   if(minimum){
     assert.ok(total>minimum);
-    if(c.heritageCity||c.rampart)assert.equal(c.routeKm,Math.round(total/100)/10);
+    if(c.voyage||c.heritageCity||c.rampart)assert.equal(c.routeKm,Math.round(total/100)/10);
     for(const h of c.holes){
       for(let d=0;d<=h.length;d+=3)for(const edge of [-1,-.5,0,.5,1]){
         const lie=field.lie(...h.at(d,h.width*edge));
@@ -105,6 +119,37 @@ for(const c of regions)test(c.name+' · real scale, routed holes, colliders and 
     };
     const structures=field.structures.map(item=>item.mesh.name);
     const first=c.holes[0],last=c.holes.at(-1);
+    if(c.voyage){
+      for(let i=1;i<c.holes.length;i++)assert.deepEqual(c.holes[i].tee,c.holes[i-1].cup);
+      for(const [i,key] of Object.entries(c.startWeather)){
+        assert.ok(c.holes[i]&&c.weather[key],c.name+' weather at hole '+i);
+      }
+      assert.ok(field.sites.length>=5);
+      const landmarks=field.structures.filter(s=>s.mesh.finishIndex);
+      assert.equal(landmarks.length,field.sites.length);
+      for(const {mesh} of landmarks){
+        const n=mesh.position.length/3;
+        assert.ok(n>0&&mesh.position.every(Number.isFinite)&&mesh.color.every(Number.isFinite),mesh.name);
+        assert.equal(mesh.finishIndex.length,n,mesh.name);
+        assert.ok(mesh.finishIndex.every(v=>v<=2)&&mesh.index.every(v=>v<n),mesh.name);
+      }
+      const [name,minHeight]=skylineChecks[c.id],body=landmarks.find(s=>s.mesh.name===name);
+      assert.ok(body,name);
+      const {x,z}=body,roof=field.solidHeight(x,z);
+      assert.ok(roof-field.ground(x,z)>minHeight,name);
+      const hit=body.sweep({x,z,y:roof+2},{x,z,y:roof-1},.115);
+      assert.ok(hit&&hit.t>0&&hit.t<1,name+' roof collision');
+      for(const h of c.holes.filter(h=>h.bridge)){
+        const p=h.at(h.length/2);
+        assert.equal(field.lie(...p),'deck',h.name);
+        assert.ok(Math.abs(field.solidHeight(...p)-h.grade(h.length/2))<.18,h.name);
+      }
+      if(c.id==='miami'){
+        assert.equal(field.lie(3010,1165),'sand');
+        assert.equal(field.lie(3106,1165),'water');
+      }
+      if(c.id==='lasvegas')assert.equal(field.lie(c.lake.x+11,c.lake.z+12),'water');
+    }
     if(c.desert){
       assert.equal(c.routeKm,Math.round(total/100)/10);
       assert.ok(data.ruins.length>200);
