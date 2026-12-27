@@ -1,4 +1,4 @@
-import {fishColor,runwayPalette} from './fish-studio-data.js?v=11.3';
+import {fishColor,runwayPalette} from './fish-studio-data.js?v=12.0';
 import {garmentLimb,clothMaterial} from './garment-mesh.js?v=1';
 // Monotone profile interpolation: smooth long silhouettes without overshooting seams.
 export function smoothStudioProfile(points,steps=5){

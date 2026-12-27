@@ -1,4 +1,4 @@
-import {fishFields,fishDefaults,fishPortrait} from './fish-studio-data.js?v=11.3';
+import {fishFields,fishDefaults,fishPortrait} from './fish-studio-data.js?v=12.0';
 // OR-SPORT custom athlete schema, storage, and lightweight portrait.
 export const CUSTOM_SERIES='OR-SPORT STUDIO';
 export const STORAGE='orSportStudioV1';
@@ -33,10 +33,12 @@ export function getProfile(id){return loadSlots()[slotOf(id)]||null}
 export function saveSlot(slot,profile){if(!Number.isInteger(slot)||slot<0||slot>=SLOT_COUNT)throw Error('Invalid slot');const a=loadSlots();a[slot]=profile?normalize(profile):null;localStorage.setItem(STORAGE,JSON.stringify(a));return a[slot]}
 export function customRoster(){return loadSlots().flatMap((p,i)=>p?[Object.freeze({id:customId(i),name:p.name,series:CUSTOM_SERIES,description:p.species==='fish'?'FISH LAB · 自製路人魚選手':'自行設計的 OR-SPORT 選手 · 可於角色工坊修改',isCustom:true})]:[])}
 export const color=(p,k)=>fields.find(f=>f[0]===k)[2][p[k]];
-export function portraitSVG(input,focus=''){const p=normalize(input);if(p.species==='fish')return fishPortrait(p,focus);const sk=color(p,'skin'),ha=color(p,'hairColor'),sh=color(p,'shirt'),ac=color(p,'accent'),ey=color(p,'eyeColor'),rx=[42,36,41,34][p.face],ry=[40,46,42,45][p.face],ex=15*p.eyeSpacing,eyy=64-p.eyeHeight*160,er=5*p.eyeSize;
+const portraitCache=new Map(),PORTRAIT_CACHE_LIMIT=192;
+function cachePortrait(key,value){portraitCache.set(key,value);if(portraitCache.size>PORTRAIT_CACHE_LIMIT)portraitCache.delete(portraitCache.keys().next().value);return value}
+export function portraitSVG(input,focus=''){const p=normalize(input),key=focus+'|'+JSON.stringify(p),cached=portraitCache.get(key);if(cached)return cached;if(p.species==='fish')return cachePortrait(key,fishPortrait(p,focus));const sk=color(p,'skin'),ha=color(p,'hairColor'),sh=color(p,'shirt'),ac=color(p,'accent'),ey=color(p,'eyeColor'),rx=[42,36,41,34][p.face],ry=[40,46,42,45][p.face],ex=15*p.eyeSpacing,eyy=64-p.eyeHeight*160,er=5*p.eyeSize;
  const hair=p.hair===6?'':p.hair===4?'<path d="M19 62Q11 13 64 14Q115 13 109 65L107 102H86L89 42H39L42 102H21Z" fill="'+ha+'"/>':p.hair===3?'<path d="M24 49Q29 15 64 17Q100 17 104 49Q64 35 24 49" fill="'+ha+'"/>':'<path d="M22 58Q13 17 64 15Q111 13 106 58L91 40Q71 56 43 37L26 60Z" fill="'+ha+'"/>';
  const glasses=p.glasses?[-1,1].map(s=>'<rect x="'+(64+s*ex-11)+'" y="'+(eyy-8)+'" width="22" height="16" rx="'+(p.glasses===1?8:3)+'" fill="'+(p.glasses===3?'#29313b':'none')+'" stroke="#29313b" stroke-width="2"/>').join('')+'<path d="M59 '+eyy+'H69" stroke="#29313b" stroke-width="2"/>':'';
  const mouth=p.mouth===1?'M55 88H73':p.mouth===3?'M59 88Q64 82 69 88Q64 94 59 88':'M53 85Q64 '+(p.mouth===2?105:97)+' 75 85';
  const svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128"><rect width="128" height="128" rx="20" fill="#dbe8ef"/><path d="M14 128Q17 102 50 98H78Q111 102 114 128" fill="'+sh+'"/><path d="M48 104L64 117L80 104" fill="none" stroke="'+ac+'" stroke-width="4"/><ellipse cx="64" cy="62" rx="'+rx+'" ry="'+ry+'" fill="'+sk+'"/>'+hair+[-1,1].map(s=>'<path d="M'+(64+s*ex-8)+' '+(eyy-13-p.browHeight*160)+'q8 -3 16 0" stroke="'+ha+'" stroke-width="'+(p.brow===2?4:2)+'" stroke-linecap="round" fill="none"/><ellipse cx="'+(64+s*ex)+'" cy="'+eyy+'" rx="'+(er*(p.eyes===2?1.25:1))+'" ry="'+(er*(p.eyes===2?.52:1))+'" fill="'+ey+'"/><circle cx="'+(63+s*ex)+'" cy="'+(eyy-1)+'" r="1.4" fill="white"/>').join('')+'<ellipse cx="64" cy="77" rx="'+(3*p.noseSize)+'" ry="2" fill="#965c4a" opacity=".55"/>'+(p.beard?'<path d="M48 91Q64 110 80 91Q64 103 48 91" fill="'+ha+'"/>':'')+'<path d="'+mouth+'" fill="none" stroke="#743e40" stroke-width="2.8" stroke-linecap="round"/>'+glasses+'</svg>';
- return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
+ return cachePortrait(key,'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg));
 }
