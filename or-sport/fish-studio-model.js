@@ -12,12 +12,17 @@ export function installStudioLimbs(T,r,style){
   if(d.lengthSq()>1e-8)a.addScaledVector(d.normalize(),-inset);
   return [a,start.clone().lerp(mid,.55),mid.clone(),mid.clone().lerp(end,.55),end.clone()];
  }
+ function updateIfChanged(item,pts){
+  const values=pts.flatMap(v=>[v.x,v.y,v.z]);
+  if(item.last&&values.every((v,i)=>Math.abs(v-item.last[i])<.0001))return;
+  item.surface.update(pts);item.last=values;
+ }
  root.userData.caiyisuSync=(p,t)=>{
   priorSync?.(p,t);
   for(const item of limbs){
    if(item.a){const a=item.a,start=a.sleeve.position.clone(),seat=new T.Vector3(a.s*style.shoulderSeat,.808,0).applyQuaternion(body.quaternion).add(body.position);
-    const pts=chain(start,a.fore.position,a.hand.position,.035);pts[0].lerp(seat,.75);item.surface.update(pts);
-   }else{const l=item.l;item.surface.update(chain(l.thigh.position,l.calf.position,l.shoe.position,.045))}
+    const pts=chain(start,a.fore.position,a.hand.position,.035);pts[0].lerp(seat,.75);updateIfChanged(item,pts);
+   }else{const l=item.l;updateIfChanged(item,chain(l.thigh.position,l.calf.position,l.shoe.position,.045))}
   }
  };
  root.userData.orchidDispose=()=>{for(const item of limbs)item.surface.dispose();priorDispose?.()};
@@ -117,6 +122,7 @@ export function applyFish(T,r,p){
  // Torso connects the oversized fish head to the same hip and shoulder anchors.
  const bare=!look&&p.fishShirt===4,shirt=bare?sk:sh;
  lathe(torso,shirt,[[-.21,.22],[-.11,.31],[.2,.34],[.57,.35],[.8,.34],[.96,.25],[1.1,.17]],.80);
+ egg(torso,sk,0,1.08,.012,.145,.17,.113);
  if(!look&&!bare&&p.fishPattern===1)for(let i=0;i<3;i++)lathe(torso,'#efe6c8',[[.25+i*.14,.349],[.28+i*.14,.352]],.81);
  if(!look&&!bare&&p.fishPattern===3)lathe(torso,'#efe6c8',[[.94,.253],[.98,.22]],.82);
  if(!look&&!bare&&p.fishPattern===2&&typeof document!=='undefined'){const canvas=document.createElement('canvas');canvas.width=128;canvas.height=128;const ctx=canvas.getContext('2d');if(ctx){ctx.fillStyle='#fff7dc';ctx.font='bold 88px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(String(Math.round(p.fishNumber)),64,67);const tex=new T.CanvasTexture(canvas);const material=new T.MeshBasicMaterial({map:tex,transparent:true,depthWrite:false});ownedM.add(material);const g=new T.PlaneGeometry(.31,.31);ownedG.add(g);const n=new T.Mesh(g,material);n.position.set(0,.55,.286);torso.add(n);root.userData.fishNumberTexture=tex}}
