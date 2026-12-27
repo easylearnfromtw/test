@@ -1,4 +1,4 @@
-import {applyFish} from './fish-studio-model.js?v=10.1';
+import {applyFish,installStudioLimbs} from './fish-studio-model.js?v=11.2';
 import {normalize,color} from './studio-data.js?v=10.1';
 // Build on the stock articulated rig. Only cosmetic geometry and materials change.
 export function applyStudio(T,r,input){
@@ -56,4 +56,8 @@ export function applyStudio(T,r,input){
  const repaint=(g,main)=>g.traverse(n=>{if(!n.isMesh||!n.material?.color)return;const h=n.material.color.getHex();const c=h===0x7b7172?sk:h===0x171620?main:h===0xff3d24?ac:h===0xfaf6ef?ac:null;if(c)n.material=mat(c)});
  repaint(torso,sh);for(const a of arms){repaint(a.sleeve,sh);repaint(a.fore,sh);repaint(a.hand,sh)}for(const l of legs){repaint(l.thigh,pa);repaint(l.calf,pa);repaint(l.shoe,pa)}
  root.userData.orSportStudio=true;root.userData.orchidDispose=()=>{for(const g of ownedG)g.dispose();for(const m of ownedM)m.dispose()};
+ for(const a of arms){a.sleeve.clear();a.fore.clear();egg(sk,0,-.015,0,.059,.075,.048,a.hand)}
+ for(const l of legs){l.thigh.clear();l.calf.clear();egg(pa,0,.018,0,.096,.075,.093,l.shoe)}
+ egg(sk,0,1.075,.015,.108,.17,.096,torso);
+ installStudioLimbs(T,r,{shoulderSeat:.28,armRadii:[.147,.155,.145,.139,.133,.082,.066],armPaint:u=>u>.85&&u<.92?ac:sh,armFold:.003,legRadii:[.19,.223,.216,.21,.235,.15,.098],legPaint:(u,a)=>Math.abs(Math.sin(a))<.065?ac:pa,legFold:.003});
 }
