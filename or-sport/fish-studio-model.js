@@ -9,6 +9,13 @@ export function smoothStudioProfile(points,steps=5){
  out.push([y+dy*t,Math.max(0,Math.min(Math.max(r,nr),Math.max(Math.min(r,nr),value)))])}}
  out.push(points[points.length-1]);return out;
 }
+// Evaluate the actual fitted garment profile for seams and attachments.
+export function studioGarmentFront(profile,x,y,fit=1,depth=.84){
+ const yy=Math.max(profile[0][0],Math.min(profile[profile.length-1][0],y));let i=0;
+ while(i<profile.length-2&&yy>profile[i+1][0])i++;
+ const [a,r]=profile[i],[b,q]=profile[i+1],u=(yy-a)/(b-a),radius=r+(q-r)*u;
+ return depth*Math.sqrt(Math.max(0,radius*radius-(x/fit)**2));
+}
 // Soft, deterministic pigment variation, no additional texture downloads.
 export function studioPigment(T,g,base,shade){
  const pos=g.attributes.position,colors=new Float32Array(pos.count*3),c=new T.Color(base);
@@ -36,8 +43,8 @@ export function installStudioLimbs(T,r,style){
   priorSync?.(p,t);
   for(const item of limbs){
    if(item.a){const a=item.a,start=a.sleeve.position.clone(),seat=new T.Vector3(a.s*style.shoulderSeat,.808,0).applyQuaternion(body.quaternion).add(body.position);
-    const pts=chain(start,a.fore.position,a.hand.position,.035);pts[0].lerp(seat,.75);updateIfChanged(item,pts);
-   }else{const l=item.l;updateIfChanged(item,chain(l.thigh.position,l.calf.position,l.shoe.position,.045))}
+    const pts=chain(start,a.fore.position,a.hand.position,.035);pts[0].lerp(seat,.92);updateIfChanged(item,pts);
+   }else{const l=item.l;updateIfChanged(item,chain(l.thigh.position,l.calf.position,l.shoe.position,.075))}
   }
  };
  root.userData.orchidDispose=()=>{for(const item of limbs)item.surface.dispose();priorDispose?.()};
@@ -141,37 +148,57 @@ export function applyFish(T,r,p){
  }
  // Torso connects the oversized fish head to the same hip and shoulder anchors.
  const bare=!look&&p.fishShirt===4,shirt=bare?sk:sh;
- const torsoShell=lathe(torso,shirt,[[-.21,.22],[-.11,.31],[.2,.34],[.57,.35],[.8,.34],[.96,.25],[1.1,.17]],.80);
- if(!bare)cloth(torsoShell,p.fishShirt===2?'poplin':'jersey',shirt);
- if(!look&&!bare){const seamColor=new T.Color(sh).multiplyScalar(.83);const hem=lathe(torso,'#ffffff',[[-.105,.313],[-.075,.317]],.803);hem.material=mat(seamColor.getHex());if(p.fishShirt===1||p.fishShirt===3)lathe(torso,sh,[[.954,.254],[.979,.233]],.81);}
+ const waistBelt=!look&&p.fishBelt,hemY=waistBelt?.105:-.105;
+ const shirtProfile=bare?[[-.21,.22],[-.11,.31],[.2,.34],[.57,.35],[.8,.34],[.96,.25],[1.1,.135]]:[[hemY,.315],[hemY+.028,.329],[.30,.34],[.57,.35],[.80,.34],[.96,.25],[1.04,.16],[1.05,.135]];
+ const torsoShell=lathe(torso,look?look.inner:shirt,look?[[.04,.27],[.35,.29],[.78,.30],[.95,.21],[1.05,.135]]:shirtProfile,.80);
+ if(!bare)cloth(torsoShell,p.fishShirt===2?'poplin':'jersey',look?look.inner:shirt);
+ // A rolled hem and an inward-turned neckline meet the underlying body, not a floating band.
+ if(!look&&!bare){
+  const seamColor=new T.Color(sh).multiplyScalar(.92).getHex();
+  cloth(lathe(torso,seamColor,[[hemY-.007,.31],[hemY,.319],[hemY+.012,.326],[hemY+.025,.329]],.805),'jersey',seamColor);
+  const collarColor=p.fishPattern===3?'#efe6c8':sh;
+  cloth(lathe(torso,collarColor,[[1.016,.181],[1.035,.171],[1.052,.149],[1.049+.004,.126]],.82),'jersey',collarColor);
+ }
  egg(torso,sk,0,1.08,.012,.145,.17,.113);
  if(!look&&!bare&&p.fishPattern===1)for(let i=0;i<3;i++)lathe(torso,'#efe6c8',[[.25+i*.14,.349],[.28+i*.14,.352]],.81);
- if(!look&&!bare&&p.fishPattern===3)lathe(torso,'#efe6c8',[[.94,.253],[.98,.22]],.82);
+ 
  if(!look&&!bare&&p.fishPattern===2&&typeof document!=='undefined'){const canvas=document.createElement('canvas');canvas.width=128;canvas.height=128;const ctx=canvas.getContext('2d');if(ctx){ctx.fillStyle='#fff7dc';ctx.font='bold 88px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(String(Math.round(p.fishNumber)),64,67);const tex=new T.CanvasTexture(canvas);const material=new T.MeshBasicMaterial({map:tex,transparent:true,depthWrite:false});ownedM.add(material);const g=new T.PlaneGeometry(.31,.31);ownedG.add(g);const n=new T.Mesh(g,material);n.position.set(0,.55,.286);torso.add(n);root.userData.fishNumberTexture=tex}}
  if(!look&&!bare&&[0,2].includes(p.fishShirt)){
-  for(const s of [-1,1]){const m=egg(torso,sh,s*.13,.92,.21,.14,.12,.035);m.rotation.z=s*.53}
-  tube(torso,ink,[[0,.87,.26],[0,.78,.28],[0,.69,.28]],.009);
-  if(p.fishShirt===2)for(let i=0;i<4;i++)egg(torso,'#e8e4db',0,.65-i*.13,.28,.013,.013,.009)
+  const frontProfile=smoothStudioProfile(shirtProfile),front=(x,y)=>studioGarmentFront(frontProfile,x,y,1,.80);
+  const foldColor=new T.Color(sh).multiplyScalar(.91).getHex();
+  for(const s of [-1,1]){const shape=new T.Shape();shape.moveTo(s*.035,1.036);shape.lineTo(s*.148,.996);shape.lineTo(s*.168,.917);shape.lineTo(s*.075,.861);shape.closePath();const g=new T.ShapeGeometry(shape,12),pos=g.attributes.position;for(let j=0;j<pos.count;j++)pos.setZ(j,front(pos.getX(j),pos.getY(j))+.009);g.computeVertexNormals();cloth(mesh(torso,g,sh),p.fishShirt===2?'poplin':'jersey',sh);tube(torso,foldColor,[[s*.148,.996,front(s*.148,.996)+.012],[s*.168,.917,front(s*.168,.917)+.012],[s*.075,.861,front(s*.075,.861)+.012]],.004)}
+  const placket=p.fishShirt===2?[.89,.72,.55,.38]:[.89,.81,.73];tube(torso,foldColor,placket.map(y=>[0,y,front(0,y)+.008]),.008);
+  for(const y of placket.slice(1))egg(torso,p.fishShirt===2?'#e8e4db':foldColor,0,y,front(0,y)+.016,.010,.010,.006)
  }
- cloth(lathe(torso,pa,[[-.27,.06],[-.22,.29],[-.09,.32],[.05,.30],[.1,.29]],.82),'wool',pa);
- if(p.fishBelt){lathe(torso,'#2d2e31',[[.025,.305],[.105,.305]],.84);const b=mesh(torso,new T.BoxGeometry(.10,.073,.025),'#e3c76e',0,.06,.267);mesh(torso,new T.BoxGeometry(.06,.038,.03),'#3a3431',0,.06,.28)}
+ cloth(lathe(torso,pa,[[-.27,.08],[-.22,.285],[-.09,.315],[.05,.315],[.113,.30]],.80),'wool',pa);
+ if(p.fishBelt&&!look){lathe(torso,'#2d2e31',[[.025,.32],[.035,.332],[.092,.328],[.108,.319]],.83);mesh(torso,new T.BoxGeometry(.10,.073,.020),'#e3c76e',0,.066,.283);mesh(torso,new T.BoxGeometry(.06,.038,.025),'#3a3431',0,.066,.294)}
+ else if(!look&&bare)cloth(lathe(torso,pa,[[.075,.309],[.095,.316],[.115,.303]],.81),'wool',pa);
 
  if(look){
   const style=look.style,fit=p.fishRunwayFit,wide=['volume','shoulder'].includes(style)?1.19:style==='slim'?.92:1,long=['trench','volume','slim'].includes(style)?-.37:-.08,trim=look.trim;
-  const coat=lathe(torso,sh,[[long,.34*wide],[long+.08,.37*wide],[.25,.37*wide],[.58,.39*wide],[.81,.40*wide],[.94,.30*wide],[1.04,.19]],.84);coat.scale.x=fit;cloth(coat,['tech','track'].includes(style)?'nylon':style==='resort'?'poplin':'wool',sh);
-  const panel=(pts,c,z)=>{const s=new T.Shape();pts.forEach(([x,y],i)=>i?s.lineTo(x,y):s.moveTo(x,y));s.closePath();const g=new T.ExtrudeGeometry(s,{depth:.015,bevelEnabled:true,bevelSize:.003,bevelThickness:.003,bevelSegments:2});return mesh(torso,g,c,0,0,z)};
+  const coatProfile=[[long,.34*wide],[long+.08,.37*wide],[.25,.37*wide],[.58,.39*wide],[.81,.40*wide],[.94,.30*wide],[1.04,.19],[1.055,.139]];
+  const coat=lathe(torso,sh,coatProfile,.84);coat.scale.x=fit;const fabric=['tech','track'].includes(style)?'nylon':style==='resort'?'poplin':'wool';cloth(coat,fabric,sh);
+  const profile=smoothStudioProfile(coatProfile),front=(x,y)=>studioGarmentFront(profile,x,y,fit,.84);
+  // Densely subdivided lapels and lining follow the curved coat, including fit changes.
+  const panel=(pts,c,z)=>{const shape=new T.Shape();pts.forEach(([x,y],i)=>i?shape.lineTo(x,y):shape.moveTo(x,y));shape.closePath();const raw=new T.ShapeGeometry(shape),src=raw.attributes.position,ix=raw.index,out=[],offset=Math.max(.003,z-.34+.005);
+   const vertex=(i)=>[src.getX(i),src.getY(i)],mid=(a,b)=>[(a[0]+b[0])/2,(a[1]+b[1])/2],emit=(a)=>{const x=a[0]*fit,y=a[1];out.push(x,y,front(x,y)+offset)};
+   function triangle(a,b,c,d){if(!d){emit(a);emit(b);emit(c);return}const ab=mid(a,b),bc=mid(b,c),ca=mid(c,a);triangle(a,ab,ca,d-1);triangle(ab,b,bc,d-1);triangle(ca,bc,c,d-1);triangle(ab,bc,ca,d-1)}
+   const count=ix?ix.count:src.count;for(let i=0;i<count;i+=3)triangle(vertex(ix?ix.getX(i):i),vertex(ix?ix.getX(i+1):i+1),vertex(ix?ix.getX(i+2):i+2),3);raw.dispose();const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(out,3));g.computeVertexNormals();return mesh(torso,g,c)};
+  const onCoat=(x,y,lift=.008)=>[x*fit,y,front(x*fit,y)+lift];
+  const stitch=(c,pts,r=.004,lift=.008)=>tube(torso,c,pts.map(([x,y])=>onCoat(x,y,lift)),r);
+  const buttonAt=(c,x,y,rx,ry,rz,lift=.015)=>egg(torso,c,...onCoat(x,y,lift),rx,ry,rz);
   const z=.34;panel([[-.16,.95],[.16,.95],[.10,.62],[0,.42],[-.10,.62]],look.inner,z);
   if(['suit','slim','shoulder','trench','gala','volume'].includes(style)){
    for(const s of [-1,1])panel([[s*.16,1.0],[s*.28,.82],[s*.17,.77],[s*.22,.67],[s*.025,.42]],sh,z+.018);
-   for(let i=0;i<3;i++)for(const s of [-1,1])egg(torso,trim,s*.075,.42-i*.12,z+.02,.021,.021,.013)
-  }else{tube(torso,trim,[[0,.85,z+.018],[0,.42,z+.018],[0,.08,z+.018]],.011);for(const s of [-1,1]){mesh(torso,new T.BoxGeometry(.14,.13,.038),sh,s*.22,.26,z-.04);tube(torso,trim,[[s*.15,.33,z],[s*.28,.33,z]],.009)}}
-  if(style==='trench')lathe(torso,trim,[[.09,.38],[.16,.38]],.86);
-  if(style==='gala')for(const s of [-1,1])for(let i=0;i<4;i++)tube(torso,trim,[[s*.24,.36+i*.09,z-.02],[s*.16,.40+i*.09,z+.01],[s*.11,.37+i*.09,z+.02]],.007);
+   for(let i=0;i<3;i++)for(const s of [-1,1])buttonAt(trim,s*.075,.42-i*.12,.017,.017,.008,.021)
+  }else{stitch(trim,[[0,.85],[0,.42],[0,.08]],.006,.010);for(const s of [-1,1]){panel([[s*.15,.33],[s*.27,.33],[s*.26,.20],[s*.15,.20]],sh,z+.006);stitch(trim,[[s*.15,.33],[s*.27,.33]],.004,.014)}}
+  if(style==='trench'){const band=lathe(torso,trim,[[.09,.37*wide+.003],[.16,.37*wide+.004]],.844);band.scale.x=fit;}
+  if(style==='gala')for(const s of [-1,1])for(let i=0;i<4;i++)stitch(trim,[[s*.24,.36+i*.09],[s*.16,.40+i*.09],[s*.11,.37+i*.09]],.004,.018);
   const accessory=p.fishRunwayDetail||({prep:2,resort:3,gala:4,tech:5}[style]||1);
   if(accessory===2)panel([[-.035,.92],[.035,.92],[.045,.55],[0,.48],[-.045,.55]],trim,z+.034);
-  if(accessory===3){tube(torso,trim,[[-.13,.94,z],[0,.86,z+.05],[.13,.94,z]],.043);panel([[.025,.88],[.11,.88],[.08,.52],[.025,.63]],trim,z+.04)}
-  if(accessory===4)egg(torso,trim,.21,.74,z+.035,.034,.034,.016);
-  if(accessory===5){tube(torso,trim,[[-.23,.98,z],[0,.54,z+.04],[.26,.10,z]],.023);mesh(torso,new T.BoxGeometry(.22,.25,.11),trim,.23,.17,z+.02)}
+  if(accessory===3){stitch(trim,[[-.13,.94],[0,.86],[.13,.94]],.030,.028);panel([[.025,.88],[.11,.88],[.08,.52],[.025,.63]],trim,z+.04)}
+  if(accessory===4)buttonAt(trim,.21,.74,.029,.029,.012,.025);
+  if(accessory===5){stitch(trim,[[-.18,.96],[0,.54],[.26,.10]],.017,.016);const bag=mesh(torso,new T.BoxGeometry(.19,.22,.075),trim,...onCoat(.23,.17,.047));bag.rotation.y=.12}
  }
  if(p.fishTail){const shape=new T.Shape();shape.moveTo(0,0);if(p.fishTail===1){shape.quadraticCurveTo(.23,.22,.29,0);shape.quadraticCurveTo(.23,-.22,0,0)}else if(p.fishTail===2){shape.lineTo(.30,.22);shape.lineTo(.23,0);shape.lineTo(.30,-.22);shape.closePath()}else{shape.bezierCurveTo(.16,.24,.39,.16,.34,0);shape.bezierCurveTo(.39,-.16,.16,-.24,0,0)}const g=new T.ExtrudeGeometry(shape,{depth:.03,bevelEnabled:true,bevelSize:.012,bevelThickness:.012,bevelSegments:2});g.rotateY(Math.PI/2);studioPigment(T,g,fi,(x,y,z)=>1+.07*Math.cos(Math.atan2(y,-z)*20)-.12*Math.min(1,Math.abs(z)/.35));tinted(mesh(torso,g,fi,0,.15,-.23))}
  torso.scale.x=[1,.83,1.18,1.14][p.fishBuild];torso.scale.z=p.fishBuild===2?1.18:1;
@@ -193,10 +220,10 @@ export function applyFish(T,r,p){
  head.userData.fishFaceRig.apply(p);
  root.userData.orSportStudio=true;root.userData.orSportFish=true;root.userData.orchidDispose=()=>{for(const g of ownedG)g.dispose();for(const m of ownedM)m.dispose();root.userData.fishNumberTexture?.dispose()};
  const wide=look&&['shoulder','volume'].includes(look.style),longSleeve=!!look,shortSleeve=!look&&!bare&&p.fishShirt!==3,armStart=wide?.15:longSleeve?.112:shortSleeve?.112:.078;
- const armRadii=[armStart,armStart*.94,longSleeve?armStart*.80:.073,longSleeve?armStart*.77:.068,longSleeve?armStart*.72:.064,.053,.049];
+ const armRadii=longSleeve?[armStart,armStart*.96,armStart*.86,armStart*.82,armStart*.78,armStart*.75,armStart*.70,.064,.052]:shortSleeve?[armStart,armStart*.96,.102,.078,.072,.069,.064,.055,.049]:[.078,.077,.074,.071,.068,.065,.060,.054,.049];
  const legWide=look&&['volume','trench'].includes(look.style);
- installStudioLimbs(T,r,{shoulderSeat:Math.min(.28,.26*torso.scale.x),armRadii,
- armPaint:(u,a)=>longSleeve?(u>.88&&u<.96?look.trim:['tech','track'].includes(look.style)&&Math.cos(a)>.985?look.trim:sh):shortSleeve&&u<.24?sh:fi,
+ installStudioLimbs(T,r,{shoulderSeat:Math.min(.29,.255*torso.scale.x*(look?p.fishRunwayFit:1)),armRadii,
+ armPaint:(u,a)=>longSleeve?(u>.87&&u<.95?look.trim:['tech','track'].includes(look.style)&&Math.cos(a)>.985?look.trim:sh):shortSleeve&&u<.30?(u>.24?new T.Color(sh).multiplyScalar(.91).getHex():sh):fi,
  armFold:longSleeve?.003:0,armFabric:longSleeve&&['tech','track'].includes(look.style)?'nylon':longSleeve?'wool':'jersey',armSkin:!longSleeve,legFabric:look?'wool':'jersey',legRadii:[.145,.148,.130,legWide?.132:.109,legWide?.13:.109,.086,.064],
- legPaint:u=>!look&&p.fishBottom&&u>.54?fi:pa,legFold:look?.003:.001});
+ legPaint:u=>!look&&p.fishBottom&&u>.54?fi:!look&&p.fishBottom&&u>.49?new T.Color(pa).multiplyScalar(.92).getHex():pa,legFold:look?.003:.001});
 }
