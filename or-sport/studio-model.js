@@ -1,4 +1,4 @@
-import {applyFish,installStudioLimbs,studioPigment} from './fish-studio-model.js?v=11.3';
+import {applyFish,installStudioLimbs,studioPigment} from './fish-studio-model.js?v=11.4';
 import {normalize,color} from './studio-data.js?v=11.3';
 // Build on the stock articulated rig. Only cosmetic geometry and materials change.
 export function applyStudio(T,r,input){
@@ -61,5 +61,7 @@ export function applyStudio(T,r,input){
  for(const a of arms){a.sleeve.clear();a.fore.clear();egg(sk,0,-.015,0,.059,.075,.048,a.hand)}
  for(const l of legs){l.thigh.clear();l.calf.clear();egg(pa,0,.018,0,.096,.075,.093,l.shoe)}
  egg(sk,0,1.075,.015,.108,.17,.096,torso);
- installStudioLimbs(T,r,{shoulderSeat:.28,armRadii:[.147,.155,.145,.139,.133,.082,.066],armPaint:u=>u>.85&&u<.92?ac:sh,armFold:.003,armFabric:'jersey',legFabric:'jersey',legRadii:[.19,.223,.216,.21,.235,.15,.098],legPaint:(u,a)=>Math.abs(Math.sin(a))<.065?ac:pa,legFold:.003});
+ const band=(c,pts,depth)=>{const m=mesh(new T.LatheGeometry(pts.map(([y,r])=>new T.Vector2(r,y)),40),c,0,0,0,torso);m.scale.z=depth;return m};
+ band(sh,[[.970,.145],[1.005,.141],[1.020,.122],[1.024,.107]],.90);
+ installStudioLimbs(T,r,{shoulderSeat:.255,armRadii:[.147,.154,.145,.139,.132,.112,.091,.074,.066],armPaint:u=>u>.85&&u<.92?ac:sh,armFold:.003,armFabric:'jersey',legFabric:'jersey',legRadii:[.19,.223,.216,.21,.235,.15,.098],legPaint:(u,a)=>Math.abs(Math.sin(a))<.065?ac:pa,legFold:.003});
 }
