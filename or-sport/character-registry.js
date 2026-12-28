@@ -25,7 +25,7 @@ const fixedRoster=Object.freeze([
  {id:'zhangjiahao',name:'張家豪',portrait:'zhangjiahao-studio.webp',description:'黑色厚絨連帽外套、立體拉鍊、白髮和細框眼鏡',isNew:true},
  {id:'nulijie',name:'努力姐',portrait:'nulijie-studio.webp',description:'藍灰拼接運動外套、滾邊口袋、圓框眼鏡和低馬尾',isNew:true},
  {id:'author',name:'作者',portrait:'author-studio.webp',description:'中分層次長髮、細鬍渣、車縫炭灰西裝和黑色針織上衣',isNew:true},
- {id:'miaotiansuhu',name:'喵天蘇護',portrait:'miaotiansuhu-portrait.svg',description:'黑色短毛、金綠貓眼、尖耳、露齒笑容與可活動前肢',isNew:true,manualOnly:true},
+ {id:'miaotiansuhu',name:'喵天蘇護',portrait:'miaotiansuhu-portrait.svg',description:'寫實黑貓短毛、窄金綠眼、尖耳、自然露齒笑容與擬人前肢',isNew:true,manualOnly:true},
  {id:'wangxiaoming',name:'王小明',portrait:'wangxiaoming-portrait.svg',family:'ORCHID 路人甲家族',isNew:true},
  {id:'laimeiling',name:'賴美玲',portrait:'laimeiling-portrait.svg',family:'ORCHID 路人甲家族',isNew:true},
  {id:'zhangzhihao',name:'張志豪',portrait:'zhangzhihao-portrait.svg',family:'ORCHID 路人甲家族',isNew:true},
@@ -51,7 +51,7 @@ export function portrait(id){
  const custom=getProfile(id);if(custom)return portraitSVG(custom);
  const item=roster.find(x=>x.id===id);
  if(!item)return '';
- if(originals.has(id))return new URL('./'+item.portrait+'?v=original-2',import.meta.url).href;
+ if(originals.has(id))return new URL('./'+item.portrait+(id==='miaotiansuhu'?'?v=miaotiansuhu-2':'?v=original-2'),import.meta.url).href;
  if(item.family)return new URL('./'+item.portrait+'?v=1',import.meta.url).href;
  return new URL('../ball/portraits/'+id+(['banana','xuweini'].includes(id)?'.svg':'.webp'),import.meta.url).href;
 }
