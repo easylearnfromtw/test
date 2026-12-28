@@ -1,6 +1,8 @@
 # 紫黑髮制服少年
 
-[最新 V3 模型、局部特寫與檢查報告](v3/README.md) · [全身與表情一覽](v3/renders/sheet.jpg)
+[最新 V4 模型與使用說明](v4/README.md) · [全身、表情與制服細節](v4/renders/sheet.jpg) · [動作短片](v4/renders/study.mp4) · [驗證紀錄](v4/QA.md)
+
+[歷史版本 V3](v3/README.md) · [V3 全身與表情一覽](v3/renders/sheet.jpg)
 
 ## 歷史版本 V2
 

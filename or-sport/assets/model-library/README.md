@@ -6,7 +6,7 @@
 - restricted-reference：EXODUS 專案限定授權，僅索引，不可跨遊戲使用，需另取得作者許可。
 - source-reference / review-reference：混合來源或待授權審查。
 
-不另授予第三方權利。原專案保持不變；未生成新 GLB 或完成實機渲染、骨架、尺寸與引擎相容性測試。私有專案未掃描。程序式檔案為候選來源，並非逐一抽取其中每個模型。外部專案來源 SHA 記錄於索引。
+不另授予第三方權利。原始索引作業未變更來源專案，也未逐項生成 GLB 或測試渲染、骨架、尺寸與引擎相容性。私有專案未掃描。程序式檔案為候選來源，並非逐一抽取其中每個模型。外部專案來源 SHA 記錄於索引。個別新增模型的測試範圍請見各套件說明。
 
 [素材目錄](index.html) · [VFX](../vfx/00gamedevs/catalog.html)
 
@@ -21,6 +21,12 @@
 ## VERGEN 台灣植被（非 CC0）
 
 [樟樹 01 授權與本機使用說明](restricted-references/vergen-camphor-01.md)：單人商用，禁止再散布原始模型及修改版；僅索引，禁止共用載入器直接載入。
+
+## OR 原創人物 · 紫黑髮制服少年 V4
+
+[模型與操作說明](packages/original-characters/anime-student/v4/README.md) · [造型總覽](packages/original-characters/anime-student/v4/renders/sheet.jpg) · [動作短片](packages/original-characters/anime-student/v4/renders/study.mp4) · [Blender 和 WebGL 驗證](packages/original-characters/anime-student/v4/QA.md)
+
+素材 ID `or-original:anime-student-rigged-v4`。共用載入器提供完整 GLB，素材目錄的互動預覽載入網頁版。兩版皆有 41 根骨骼、四個臉部形態鍵與外套開合控制。僅供專案預覽，未另授予公開再散布權。
 
 ## OR-SPORT ORIGINAL：喵天蘇護
 

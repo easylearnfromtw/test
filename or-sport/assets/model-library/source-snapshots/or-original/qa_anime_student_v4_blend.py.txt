@@ -1,0 +1,51 @@
+"""Open the native project in Blender, then execute this script in background mode.
+Set QA_OUT to a folder to save additional small camera proofs.
+"""
+import bpy, os
+from pathlib import Path
+scene=bpy.context.scene
+rig=scene.objects['Student']
+face=scene.objects['Expression'].data.shape_keys.key_blocks
+jackets=[o.data.shape_keys.key_blocks['Unbutton'] for o in scene.objects if o.type=='MESH' and o.data.shape_keys and o.data.shape_keys.key_blocks.get('Unbutton')]
+names=['Blink','Smile','Surprise','Thinking']
+print('QA blend',bpy.data.filepath,scene.camera.name,len(bpy.data.cameras),rig.animation_data.action,len(jackets),[b.name for b in rig.data.collections])
+assert len(bpy.data.cameras)==7 and len(jackets)==8
+assert len(bpy.data.actions)==6 and len(bpy.data.collections)==9
+assert not rig.animation_data.action
+assert all(abs(face[name].value)<1e-5 for name in names)
+assert all(abs(k.value)<1e-5 for k in jackets)
+assert all(o.hide_get() for o in scene.objects if o.name.endswith(' • contour'))
+assert all(not o.hide_render for o in scene.objects if o.type=='MESH')
+assert all((p.matrix_basis.translation.length<1e-5 and abs(p.matrix_basis.to_quaternion().angle)<1e-4) for p in rig.pose.bones)
+for control in ['Unbutton']+names:
+    rig[control]=.76
+    rig.update_tag()
+    bpy.context.view_layer.update()
+    assert all(abs(k.value-.76)<1e-4 for k in (jackets if control=='Unbutton' else [face[control]])),control
+    rig[control]=0.
+    rig.update_tag()
+    bpy.context.view_layer.update()
+out=Path(os.environ['QA_OUT']) if os.environ.get('QA_OUT') else None
+if out:out.mkdir(parents=True,exist_ok=True)
+scene.render.resolution_percentage=48
+scene.cycles.samples=4
+def render(name,lens):
+    if not out:return
+    scene.camera=next(c for c in scene.objects if c.type=='CAMERA' and c.name.startswith(lens))
+    scene.render.filepath=str(out/(name+'.png'))
+    bpy.ops.render.render(write_still=True)
+render('neutral','01')
+render('look','03')
+for clip,frame,expression,amount,camera in [
+    ('Relaxed',1,'',0,'06'),('Wave',38,'Smile',.89,'02'),('Idle',27,'Blink',1,'03'),
+    ('Thinking',1,'Thinking',1,'02'),('Portrait',1,'',0,'06'),('Walk',10,'',0,'01')]:
+    rig.animation_data.action=bpy.data.actions[clip]
+    scene.frame_set(frame)
+    for n in names: assert abs(face[n].value-(amount if n==expression else 0))<1e-5,(clip,n,face[n].value)
+    assert all(abs(k.value-int(clip=='Relaxed'))<1e-5 for k in jackets)
+    deps=bpy.context.evaluated_depsgraph_get()
+    heights=[min(v.co.z for v in scene.objects['Loafer'+t].evaluated_get(deps).data.vertices) for t in ['.L','.R']]
+    assert abs(min(heights))<.00001
+    print('QA action',clip,frame,expression,amount,heights)
+    render(clip,camera)
+print('QA blend pass')

@@ -1,0 +1,438 @@
+// Build an offline review sheet from the packaged V4 asset. See v4/QA.md.
+import fs from 'node:fs'
+import path from 'node:path'
+import {fileURLToPath} from 'node:url'
+import {createRequire} from 'node:module'
+import {createHash} from 'node:crypto'
+import {build} from 'esbuild'
+
+const here = path.dirname(fileURLToPath(import.meta.url))
+const pkg = process.argv[2]
+const output = process.argv[3]
+if (!pkg || !output) throw Error('Usage: node preview.mjs <v4 folder> <output.html>')
+const name = 'anime_student_rigged_v4_web'
+const raw = fs.readFileSync(path.join(pkg, name + '.glb'))
+const qa = JSON.parse(fs.readFileSync(path.join(pkg, name + '.qa.json')))
+if (createHash('sha256').update(raw).digest('hex') !== qa.sha256) throw Error('GLB differs from QA report')
+const poster = fs.readFileSync(path.join(pkg, 'renders/sheet.jpg')).toString('base64')
+const require = createRequire(import.meta.url)
+const threeLicense = fs.readFileSync(path.resolve(path.dirname(require.resolve('three')), '../LICENSE'),'utf8')
+const bundle = await build({
+  stdin: { resolveDir: here, contents: [
+    "import * as T from 'three'",
+    "import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'",
+    '(' + interactive.toString() + ')().catch(failed)',
+    failed.toString()
+  ].join(';\n') },
+  format: 'iife', target: 'es2020', bundle: true, write: false, minify: true
+})
+const html = `<!doctype html>
+<html lang="zh-Hant"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data: blob:">
+<title>紫黑髮制服少年 · OR 04</title>
+<!-- Three.js r188 and GLTFLoader
+${threeLicense}
+-->
+<style>
+*{box-sizing:border-box}
+:root{--ink:#352b42;--violet:#514061;--muted:#716374;--paper:#faf7f4;--rule:#c9beca;--accent:#d6b281;--soft:#ede6eb}
+body{margin:0;color:var(--ink);font:15px/1.4 system-ui,"PingFang TC","Microsoft JhengHei",sans-serif;background:var(--paper)}
+h1,b,.serif{font-family:"Noto Serif CJK TC","Songti TC","PMingLiU",serif}
+h1{font-size:clamp(18px,2.2vw,29px);margin:0;font-weight:700;letter-spacing:.095em;white-space:nowrap}
+button{border:0;outline-offset:2px;background:none;color:inherit;text-wrap:nowrap;font:inherit;font-weight:500;font-size:14px;cursor:pointer;min-height:38px;display:inline-flex;gap:7px;align-items:center;justify-content:center;padding:5px 14px;border-radius:5px}
+button:hover{background:#eae2e9}
+button[aria-pressed=true]{background:var(--violet);color:white}
+button:focus-visible,#stage:focus-visible{outline:2px solid #886493}
+button:disabled{opacity:.5;cursor:default}
+button svg{width:18px;height:18px;stroke:currentColor;stroke-width:1.6;fill:none;stroke-linejoin:round;stroke-linecap:round}
+button[hidden],[hidden]{display:none!important}
+#app{min-height:540px;height:100vh;height:100dvh;display:flex;flex-direction:column;max-width:1920px;margin:auto}
+header,nav,.line,footer,.brand,.tools,.choices,.views{display:flex;align-items:center}
+header{padding:13px clamp(15px,3.3vw,64px);gap:16px;justify-content:space-between;background:var(--paper);border-bottom:1px solid var(--rule)}
+.brand{gap:15px}.mark{display:block;width:21px;height:19px;transform:skew(-33deg);background:repeating-linear-gradient(to right,var(--violet) 0 3px, transparent 3px 8px);margin:0 7px}
+.meta{padding-left:16px;border-left:1px solid var(--rule);font:italic 17px Georgia,serif;letter-spacing:.045em;color:var(--muted)}
+.tools{gap:5px}
+.tools button{padding:6px 11px}
+#stage{isolation:isolate;overflow:hidden;position:relative;flex:1;min-height:290px;touch-action:none;cursor:grab;background:radial-gradient(ellipse at 49% 40%,#fffaf7 0,#f0e8e7 100%)}
+#stage:active{cursor:grabbing}
+#studio{background:radial-gradient(ellipse at 54% 45%,#fbf6f1,#e7dfe6 80%,#ded4df);position:absolute;inset:0 0 0 38%;border-left:1px solid #cdbfcb}
+canvas{position:absolute;inset:0;pointer-events:none}
+#shadow{position:absolute;width:110px;height:14px;background:radial-gradient(ellipse at center, #25183169,#25183100 72%);transform:translate(-50%,-45%)}
+.folio{position:absolute;top:20px;left:2.3%;display:flex;flex-direction:column;letter-spacing:.12em;font-size:12px;pointer-events:none}
+.folio i{font:italic 30px Georgia,serif;color:#503f58;letter-spacing:0}
+.folio span{display:inline-block;padding-top:5px;border-top:1px solid #ab9baf;color:var(--muted);margin-top:5px}
+#guide{font-size:12px;color:var(--muted);letter-spacing:.04em;white-space:nowrap}
+.views{position:absolute;top:13px;right:17px;background:#fffcf9ed;border:1px solid #38293e21;border-radius:7px;padding:3px;box-shadow:0 3px 15px #3923330b;gap:1px}
+.views button{font-size:13px;min-height:33px;padding:4px 12px}
+#dock{padding:13px clamp(15px,3.3vw,64px) 10px;border-top:1px solid var(--rule)}
+.line{gap:16px;min-height:45px;flex-wrap:wrap}
+.line b{font-size:16px;letter-spacing:.14em;white-space:nowrap;min-width:52px;padding-right:16px;border-right:1px solid var(--rule);font-weight:600}
+.choices{gap:4px}
+#play,#coat{margin-left:auto;background:#eadfe9;color:var(--violet);font-size:14px}
+#coat[aria-pressed=true]{background:var(--violet);color:white}
+#weight{width:clamp(62px,10vw,155px);cursor:pointer;accent-color:var(--violet);margin:0 4px}
+#weight:disabled{opacity:.3}
+footer{justify-content:space-between;gap:12px;border-top:1px solid #ded5dc;margin-top:10px;padding:9px 0 1px;color:var(--muted);font-size:12px;letter-spacing:.03em}
+footer strong{font:600 12px Georgia,serif;letter-spacing:.22em}
+#splash{position:absolute;inset:0;display:grid;place-content:center;text-align:center;background:var(--paper);z-index:4;color:var(--violet);font-size:16px}
+#splash img{width:100%;max-height:72vh;object-fit:contain}
+#splash p{margin:8px auto;padding:0 12px}
+@media(min-width:1350px){.line{gap:20px}.choices{gap:9px}button{font-size:15px;padding:6px 18px}#dock{padding-top:16px}}
+@media(max-width:980px){.meta{display:none}.line{gap:8px}.choices{gap:1px}button{padding:4px 10px}.tools button{padding:6px 8px}.folio{top:12px}.views{right:10px;top:10px}}
+@media(max-width:760px){
+header{padding:11px 14px;gap:4px}.brand{gap:5px}.mark{height:15px;transform:skew(-33deg) scale(.75);margin-left:2px}
+.tools{gap:0}.tools button{padding:6px 9px}.tools span,.folio,footer strong{display:none}
+#studio{left:0;border:0}
+.views{left:50%;right:auto;transform:translateX(-50%);top:9px;padding:2px;gap:2px}
+.views button{min-height:33px;padding:4px 12px}
+#guide{font-size:11px}#note{display:none}
+#dock{padding:9px 11px max(env(safe-area-inset-bottom),9px)}
+.line{display:grid;grid-template-columns:auto 1fr auto;gap:5px 8px;min-height:0}
+.line b{min-width:0;font-size:14px;padding-right:6px;border:0;grid-column:1}
+.choices{grid-column:1/-1;grid-row:2;display:grid;grid-auto-flow:column;grid-auto-columns:1fr}
+.choices button{padding:5px 0;min-height:36px;font-size:13px}
+#coat,#play{grid-column:3;grid-row:1;min-height:30px;font-size:12px;padding:4px 10px}
+#weight{grid-column:2;grid-row:1;width:95%}
+.line+.line{padding-top:7px;margin-top:5px;border-top:1px solid #ded5dc}
+footer{margin-top:7px;padding-top:6px;justify-content:center;font-size:11px}
+}
+@media(max-height:630px) and (min-width:761px){#app{min-height:435px}header{padding-block:5px}#dock{padding-block:5px}footer{display:none}.line{min-height:38px}}
+</style></head>
+<body><main id="app">
+<header>
+<div class="brand"><i class="mark"></i><h1>紫黑髮制服少年</h1><span class="meta">Character study &nbsp; / &nbsp; 04</span></div>
+<nav class="tools" aria-label="檢視工具">
+<button id="spin" aria-label="自動旋轉" title="自動旋轉" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="m15 4 4 4-4 4M19 8C14 5 2 7 2 13s15 7 19 2q1-1 1-3"/></svg><span>自動旋轉</span></button>
+<button id="reset" aria-label="重設" title="重設"><svg viewBox="0 0 24 24"><path d="M3 10a9 9 0 1 1 .5 6M3 4v6h6"/></svg><span>重設</span></button>
+<button id="save" aria-label="儲存透明背景 PNG" title="儲存透明背景 PNG"><svg viewBox="0 0 24 24"><path d="M3 16v4h18v-4M12 3v12m-5-5 5 5 5-5"/></svg><span>儲存 PNG</span></button>
+</nav></header>
+<section id="stage" tabindex="0" aria-label="3D 角色。拖曳或按方向鍵旋轉，滾輪或加減鍵縮放，雙擊還原鏡頭。">
+<div id="studio"></div><div id="shadow"></div><canvas id="surface"></canvas>
+<div class="folio"><i>04</i><span>157 CM</span></div>
+<nav id="views" class="views" aria-label="鏡頭"></nav>
+<div id="splash"><p role="status">正在讀取模型…</p></div>
+</section>
+<section id="dock">
+<div class="line"><b>姿勢</b><div class="choices" id="poses" role="group" aria-label="姿勢"></div><button id="play" hidden>暫停</button></div>
+<div class="line"><b>表情</b><div class="choices" id="expressions" role="group" aria-label="表情"></div>
+<input type="range" min="0" max="100" value="100" step="1" id="weight" aria-label="表情強度" disabled>
+<button id="coat" aria-pressed="false">敞開外套</button></div>
+<footer><strong>OR &nbsp; ORIGINAL　 /　V.04</strong><span id="guide"></span><span id="note">網頁版模型　·　專案預覽用</span></footer>
+</section>
+</main>
+<script type="application/octet-stream" id="glb">${raw.toString('base64')}</script>
+<script type="application/octet-stream" id="sheet">${poster}</script>
+<script>${bundle.outputFiles[0].text.replace(/<\/script/gi, '<\\/script')}</script>
+</body></html>`
+fs.writeFileSync(output,html)
+
+function failed(error) {
+  console.error(error)
+  const splash = document.querySelector('#splash')
+  splash.hidden = false
+  splash.innerHTML = '<img alt="V4 模型總覽"><p>互動預覽需要支援 WebGL 2 的瀏覽器，這裡先顯示模型實際渲染圖。</p>'
+  splash.querySelector('img').src = 'data:image/jpeg;base64,' + document.getElementById('sheet').textContent
+  document.querySelectorAll('button,input').forEach(b=>b.disabled=true)
+}
+
+async function interactive() {
+  const el = id => document.getElementById(id)
+  const stage = el('stage')
+  const canvas = el('surface')
+  const renderer = new T.WebGLRenderer({canvas, alpha:true, antialias:true, preserveDrawingBuffer:true})
+  renderer.autoClear = false
+  const scene = new T.Scene()
+  const camera = new T.OrthographicCamera(-1,1,1,-1,.01,20)
+  function decode(source) {
+    if (Uint8Array.fromBase64) return Uint8Array.fromBase64(source)
+    const str = atob(source)
+    const bytes = new Uint8Array(str.length)
+    for (let i=0; i<str.length; i++) bytes[i]=str.charCodeAt(i)
+    return bytes
+  }
+  const data = decode(el('glb').textContent)
+  el('glb').remove()
+  const gltf = await new GLTFLoader().parseAsync(data.buffer,'')
+  scene.add(gltf.scene)
+  scene.updateMatrixWorld(true)
+  const mixer = new T.AnimationMixer(gltf.scene)
+  const anims = Object.fromEntries(gltf.animations.map(c=>[c.name,mixer.clipAction(c)]))
+  const face = scene.getObjectByName('Expression')
+  const head = face.skeleton.bones.find(b=>b.name==='Head')
+  const coat = []
+  scene.traverse(o=>{
+    if (o.isSkinnedMesh) o.frustumCulled = false
+    if (o.morphTargetDictionary?.Unbutton !== undefined) coat.push(o)
+  })
+  const narrow = matchMedia('(max-width:760px)')
+  let pose = '', shape = '', detail = 'head', opened = false, spin = false, running = false
+  let split, width, height, left, raf, t0
+  const clamp = T.MathUtils.clamp
+  const config = {
+    full: [0, 2, .785, 1.743, .63],
+    head: [14, 3, 1.391, .414, .365],
+    eyes: [15, 3, 1.421, .174, .226],
+    coat: [18, 3, 1.11, .58, .494],
+    shoes: [31, 9, .121, .318, .45]
+  }
+  const create = key=>{
+    const [yaw, pitch, y, span, minWidth] = config[key]
+    const point = new T.Vector3(0,y,0)
+    if (key==='head'||key==='eyes') head.worldToLocal(point)
+    return {key, yaw, pitch, point, span, minWidth, zoom:1, dx:0, dy:0}
+  }
+  const refs = Object.fromEntries(Object.keys(config).map(k=>[k,create(k)]))
+  const fresh = key=>({...refs[key]})
+  let figure = fresh('full'), close = fresh(detail)
+  const angle = T.MathUtils.degToRad
+  function renderView(v,x,w) {
+    const cut = !split ? 49 : (x ? 38 : 0)
+    const ratio = w/(height-cut)
+    // Preserve the toe at maximum stride, even when viewed in profile.
+    const a = angle(v.yaw), p = angle(v.pitch)
+    const shoes = v.key==='shoes'
+    const walking = shoes && pose==='Walk'
+    let minWidth = v.minWidth
+    if (walking) minWidth=.237*Math.abs(Math.cos(a))+.837*Math.abs(Math.sin(a))
+    else if (shoes && (pose==='Portrait'||pose==='Relaxed')) minWidth=.52
+    const span = Math.max(walking ? .437 : v.span,v.minWidth/ratio,minWidth/ratio)/v.zoom
+    const scale = span/(height-cut)
+    const half = scale*height/2
+    const dir = new T.Vector3(Math.sin(a)*Math.cos(p),Math.sin(p),Math.cos(a)*Math.cos(p))
+    const goal = v.point.clone()
+    if (v.key==='head'||v.key==='eyes') head.localToWorld(goal)
+    if (v.key==='full' && pose==='Wave') goal.x = -.063
+    if (walking) goal.y=.147
+    const right = new T.Vector3(Math.cos(a),0,-Math.sin(a))
+    const up = new T.Vector3().crossVectors(dir,right)
+    goal.addScaledVector(right, v.dx)
+    goal.addScaledVector(up, v.dy+cut*scale*.5)
+    camera.top = half
+    camera.bottom = -half
+    camera.left = -scale*w/2
+    camera.right = scale*w/2
+    camera.position.copy(goal).addScaledVector(dir,3)
+    camera.lookAt(goal)
+    camera.updateProjectionMatrix()
+    renderer.setViewport(x,0,w,height)
+    renderer.setScissor(x,0,w,height)
+    renderer.render(scene,camera)
+    if (v.key==='full' && !x) {
+      const shoe = new T.Vector3().project(camera)
+      const s = el('shadow')
+      s.style.left = w*(1+shoe.x)/2+'px'
+      s.style.top = height*(1-shoe.y)/2+'px'
+      s.style.width = .374/scale+'px'
+      s.style.height = .047/scale+'px'
+      s.style.opacity = v.pitch >= 0 ? 1 : 0
+    }
+    v.scale = scale
+  }
+  function paint() {
+    const weights = face.morphTargetInfluences
+    const saved = weights.slice()
+    if (shape) {
+      weights.fill(0)
+      weights[face.morphTargetDictionary[shape]] = +el('weight').value/100
+    }
+    for(const mesh of coat) {
+      mesh.morphTargetInfluences[mesh.morphTargetDictionary.Unbutton] = Number(opened || pose==='Relaxed')
+    }
+    renderer.setScissorTest(false)
+    renderer.clear()
+    renderer.setScissorTest(true)
+    if (split) renderView(figure,0,left)
+    el('shadow').hidden = !split && detail!=='full'
+    renderView(close,left,width-left)
+    for (let i=0;i<weights.length;i++) weights[i] = saved[i]
+  }
+  function frame(t) {
+    const dt = t0===undefined ? 0 : Math.min((t-t0)*.001,.15)
+    t0=t
+    raf=null
+    if (document.hidden) { t0=undefined; return }
+    if (spin) { figure.yaw+=dt*27; close.yaw+=dt*27 }
+    if (running) mixer.update(dt)
+    scene.updateMatrixWorld(true)
+    paint()
+    if (spin || running) redraw()
+    else t0=undefined
+  }
+  function redraw() {
+    if (!raf) raf=requestAnimationFrame(frame)
+  }
+  function resize() {
+    split=!narrow.matches
+    width=stage.clientWidth
+    height=stage.clientHeight
+    left=split ? Math.round(width*.38) : 0
+    renderer.setPixelRatio(Math.min(devicePixelRatio*1.25, 2.2, 2400/Math.max(width,height)))
+    renderer.setSize(width,height)
+    el('guide').textContent=split ? '拖曳旋轉　Shift 拖曳平移　滾輪縮放　雙擊復位' : '拖曳旋轉　雙指縮放與平移　輕點兩次復位'
+    redraw()
+  }
+  function buttons(id,labels,choose) {
+    const group = el(id)
+    for(const [key,label] of Object.entries(labels)) {
+      const b = document.createElement('button')
+      b.textContent = label
+      b.dataset.key = key
+      b.onclick = ()=>choose(key)
+      group.append(b)
+    }
+  }
+  function highlight(id,key) {
+    for(const b of el(id).children) b.setAttribute('aria-pressed',String(b.dataset.key===key))
+  }
+  function shot(key) {
+    detail=key
+    close=fresh(key)
+    if (key==='full' && split) close.yaw=32
+    highlight('views',key)
+    redraw()
+  }
+  function selectShape(key) {
+    shape=key
+    el('weight').disabled=!key
+    el('weight').value=100
+    highlight('expressions',key)
+    redraw()
+  }
+  function toggles() {
+    const fixed=pose==='Relaxed'
+    el('coat').setAttribute('aria-pressed',String(opened || fixed))
+    el('coat').textContent=fixed ? '插袋開襟' : (opened ? '扣上外套' : '敞開外套')
+    el('coat').disabled=fixed
+    el('play').textContent=running ? '暫停' : '繼續'
+    el('spin').setAttribute('aria-pressed',String(spin))
+    redraw()
+  }
+  function selectPose(key) {
+    mixer.stopAllAction()
+    pose=key
+    opened=false
+    selectShape('')
+    running=['Idle','Walk','Wave'].includes(key)
+    if (key) anims[key].reset().play()
+    mixer.setTime(0)
+    el('play').hidden=!running
+    highlight('poses',key)
+    if (split) figure=fresh('full')
+    if (key==='Relaxed'||key==='Portrait') {
+      figure.yaw=28
+      if (!split) { shot('full'); close.yaw=28 }
+    } else if (key==='Thinking') shot('head')
+    else if (key==='Walk') {
+      figure.yaw=57
+      if (!split) { shot('full'); close.yaw=57 }
+    } else if (!split && key==='Wave') shot('full')
+    else if (!key && detail==='full') shot('full')
+    toggles()
+  }
+  function reset() {
+    spin=false
+    figure=fresh('full')
+    selectPose('')
+    shot(split?'head':'full')
+  }
+  buttons('views',{full:'全身',head:'頭像',eyes:'眉眼',coat:'制服',shoes:'皮鞋'},shot)
+  buttons('poses',{'':'站立',Relaxed:'插袋',Thinking:'托腮',Portrait:'領帶',Idle:'待機',Walk:'步行',Wave:'揮手'},selectPose)
+  buttons('expressions',{'':'隨姿勢',Smile:'微笑',Surprise:'驚訝',Thinking:'思考',Blink:'閉眼'},selectShape)
+  el('weight').oninput=redraw
+  el('play').onclick=()=>{running=!running;toggles()}
+  el('spin').onclick=()=>{spin=!spin;toggles()}
+  el('coat').onclick=()=>{opened=!opened;toggles()}
+  el('reset').onclick=reset
+  const points=new Map()
+  let active=close, lastTap=0
+  const target=e=>e.clientX-stage.getBoundingClientRect().left<left ? figure : close
+  function restore(v) {
+    if (v===figure) figure=fresh('full')
+    else shot(detail)
+    spin=false
+    toggles()
+  }
+  function rotate(v,dx,dy) {
+    v.yaw-=dx*.45
+    v.pitch=clamp(v.pitch+dy*.32,-79,86)
+  }
+  function zoom(v,s) { v.zoom=clamp(v.zoom*s,.48,3.5) }
+  stage.onpointerdown=e=>{
+    if(e.target.closest('button,nav') || e.button!==0) return
+    stage.setPointerCapture(e.pointerId)
+    if (!points.size) active=target(e)
+    points.set(e.pointerId,{x:e.clientX,y:e.clientY,moved:0})
+    spin=false
+    toggles()
+  }
+  stage.onpointermove=e=>{
+    const q=points.get(e.pointerId)
+    if (!q) return
+    const dx=e.clientX-q.x,dy=e.clientY-q.y
+    const other=[...points.values()].find(f=>f!==q)
+    q.moved+=Math.abs(dx)+Math.abs(dy)
+    if (other) {
+      const before=Math.hypot(q.x-other.x,q.y-other.y)
+      if (before>4) zoom(active,Math.hypot(e.clientX-other.x,e.clientY-other.y)/before)
+    }
+    if (other||e.shiftKey) {
+      const step=active.scale*(other ? .5 : 1)
+      active.dx-=dx*step
+      active.dy+=dy*step
+    } else rotate(active,dx,dy)
+    q.x=e.clientX
+    q.y=e.clientY
+    redraw()
+  }
+  stage.onlostpointercapture=e=>points.delete(e.pointerId)
+  stage.onpointerup=e=>{
+    const p=points.get(e.pointerId)
+    if(!p) return
+    if (p.moved<6 && e.pointerType!=='mouse' && points.size===1) {
+      const t=performance.now()
+      if (lastTap && t-lastTap<350) { restore(active); lastTap=0 }
+      else lastTap=t
+    }
+    points.delete(e.pointerId)
+  }
+  stage.ondblclick=e=>{if(!e.target.closest('button,nav') && e.pointerType!=='touch') restore(target(e))}
+  stage.addEventListener('wheel',e=>{
+    e.preventDefault()
+    zoom(target(e),Math.exp(-e.deltaY*.001))
+    redraw()
+  },{passive:false})
+  stage.onkeydown=e=>{
+    if(e.target!==stage) return
+    switch(e.key) {
+      case 'ArrowLeft':rotate(close,16,0); break
+      case 'ArrowRight':rotate(close,-16,0); break
+      case 'ArrowUp':rotate(close,0,15); break
+      case 'ArrowDown':rotate(close,0,-15); break
+      case '+':case '=':zoom(close,1.15); break
+      case '-':zoom(close,1/1.15); break
+      case 'Home':reset(); break
+      default:return
+    }
+    e.preventDefault()
+    redraw()
+  }
+  el('save').onclick=()=>{
+    paint()
+    canvas.toBlob(blob=>{
+      if (!blob) return
+      const link=document.createElement('a')
+      link.href=URL.createObjectURL(blob)
+      link.download='student-v4-'+(pose||'standing')+'-'+detail+'.png'
+      link.click()
+      setTimeout(()=>URL.revokeObjectURL(link.href),30000)
+    })
+  }
+  document.addEventListener('visibilitychange',redraw)
+  canvas.addEventListener('webglcontextrestored',redraw)
+  new ResizeObserver(resize).observe(stage)
+  resize()
+  reset()
+  el('splash').hidden=true
+  el('sheet').remove()
+}

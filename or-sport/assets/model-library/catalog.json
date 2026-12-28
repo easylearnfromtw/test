@@ -9,7 +9,7 @@
     "restricted-reference": 39,
     "source-reference": 33,
     "existing-source": 258,
-    "existing-local": 106,
+    "existing-local": 107,
     "user-authorized": 379,
     "review-reference": 6
   },
@@ -315,7 +315,7 @@
       "other": 2
     },
     "OR 原創人物": {
-      "mesh": 3,
+      "mesh": 4,
       "material": 0,
       "source": 0,
       "other": 0
@@ -340,6 +340,71 @@
     }
   },
   "items": [
+    {
+      "id": "or-original:anime-student-rigged-v4",
+      "project": "OR 原創人物",
+      "kind": "mesh",
+      "format": "glb",
+      "name": "紫黑髮制服少年 · V4",
+      "category": "動漫人物／學生",
+      "sourceRepo": "easylearnfromtw/test",
+      "sourcePath": "or-sport/assets/model-library/packages/original-characters/anime-student/v4/anime_student_rigged_v4.glb",
+      "sha": "e0fe1fcaf5bb196ae826514c246a7fa924ce9348",
+      "sha256": "d4198219f668e36a14e463ad6ee732d9c99be1a0d4f4977f06939ff1fb1779b2",
+      "bytes": 29410388,
+      "status": "existing-local",
+      "localPath": "or-sport/assets/model-library/packages/original-characters/anime-student/v4/anime_student_rigged_v4.glb",
+      "thumbnailPath": "or-sport/assets/model-library/packages/original-characters/anime-student/v4/renders/turn.png",
+      "license": "依委託製作，供本專案預覽使用。",
+      "requiresReview": false,
+      "publicRedistribution": null,
+      "usageWarning": "本項目未另授權公開再散布。設定圖與特寫原圖未收錄。",
+      "notes": "依正面設定圖約 6.6 頭身建模，含髮頂高 157 公分。41 根骨骼，四種表情與外套開合。含插袋交叉站姿、整理領帶、托腮、待機、步行、揮手。互動預覽使用輕量版，模型原檔保留完整幾何。",
+      "sourceTags": [
+        "人物",
+        "動漫",
+        "日式制服",
+        "骨架",
+        "動畫",
+        "校園",
+        "GLB",
+        "臉部形變",
+        "紫黑髮",
+        "V4",
+        "插袋",
+        "思考",
+        "學生制服"
+      ],
+      "characterPreview": {
+        "web": {
+          "sha": "9a30dfb6e973b645fafbd8e0d06ceb4f0c098077",
+          "sha256": "18c15a74349bd81008b46547cb2bf03580360889bbf81cc28587f25b3620a57c",
+          "bytes": 7521684,
+          "localPath": "or-sport/assets/model-library/packages/original-characters/anime-student/v4/anime_student_rigged_v4_web.glb"
+        },
+        "blend": {
+          "sha": "a74028f9cb23f8de44afd9d338b256d085756d1e",
+          "sha256": "f6ea10d5872ed38c20da97b83a8f100b81ce643808c48b289345a35d1ccb7b80",
+          "bytes": 15539418,
+          "localPath": "or-sport/assets/model-library/packages/original-characters/anime-student/v4/anime_student_rigged_v4.blend"
+        },
+        "filmPath": "or-sport/assets/model-library/packages/original-characters/anime-student/v4/renders/study.mp4",
+        "headHeight": 1.427,
+        "staticPoses": [
+          "Relaxed",
+          "Portrait",
+          "Thinking"
+        ],
+        "clips": {
+          "Relaxed": "開襟插袋",
+          "Thinking": "托腮思考",
+          "Portrait": "整理領帶",
+          "Idle": "待機眨眼",
+          "Wave": "揮手微笑",
+          "Walk": "原地步行"
+        }
+      }
+    },
     {
       "id": "or-original:anime-student-rigged-v3",
       "project": "OR 原創人物",

@@ -1,0 +1,42 @@
+{
+  "file": "anime_student_rigged_v4_web.glb",
+  "sha256": "18c15a74349bd81008b46547cb2bf03580360889bbf81cc28587f25b3620a57c",
+  "bytes": 7521684,
+  "blender": "4.3.2",
+  "primitives": 43,
+  "vertices": 126629,
+  "triangles": 229327,
+  "rigBones": 41,
+  "animations": [
+    "Idle",
+    "Portrait",
+    "Relaxed",
+    "Thinking",
+    "Walk",
+    "Wave"
+  ],
+  "shapeKeys": [
+    "Blink",
+    "Smile",
+    "Surprise",
+    "Thinking",
+    "Unbutton"
+  ],
+  "groundM": -0.0,
+  "heightM": 1.5700002,
+  "maxWeightError": 3e-08,
+  "finitePositions": true,
+  "zeroAreaTriangles": 0,
+  "morphChannels": {
+    "Idle": 1,
+    "Portrait": 0,
+    "Relaxed": 8,
+    "Thinking": 1,
+    "Walk": 0,
+    "Wave": 1
+  },
+  "allSkinned": true,
+  "allUV": true,
+  "allVertexColors": true,
+  "externalFiles": 0
+}

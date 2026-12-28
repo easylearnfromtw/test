@@ -1,0 +1,112 @@
+// Run as an ES module with three and gltf-validator installed beside it.
+import fs from 'node:fs'
+import path from 'node:path'
+import assert from 'node:assert/strict'
+import { createHash } from 'node:crypto'
+import { AnimationMixer, LoopOnce, Vector3, REVISION } from 'three'
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
+import validator from 'gltf-validator'
+
+const fps = 24
+const clipFrames = { Idle: 72, Walk: 32, Wave: 64, Relaxed: 2, Portrait: 2, Thinking: 2 }
+const round = x => Number(x.toFixed(6))
+
+async function inspect(file) {
+  const bytes = fs.readFileSync(file)
+  const report = await validator.validateBytes(bytes, {maxIssues: 10000})
+  const {numErrors, numWarnings, numInfos, numHints, messages} = report.issues
+  assert.equal(numErrors + numWarnings, 0, JSON.stringify(messages.slice(0, 8)))
+  const infoCodes = [...new Set(messages.map(m => m.code))]
+  const model = await new GLTFLoader().parseAsync(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength), '')
+  const {scene, animations} = model
+  const head = scene.getObjectByName('Expression')
+  const boneRig = head.skeleton
+  assert.equal(boneRig.bones.length, 41)
+  const rest = boneRig.bones.map((b, i) => [b.name, b.parent.name,
+    b.position.toArray(), b.quaternion.toArray(), b.scale.toArray(), boneRig.boneInverses[i].toArray()])
+  const rigSha256 = createHash('sha256').update(JSON.stringify(rest)).digest('hex')
+  const shoes = []
+  const coat = []
+  const meshes = []
+  scene.traverse(o => {
+    if (!o.isMesh) return
+    assert(o.isSkinnedMesh, o.name)
+    assert(o.material.isMeshBasicMaterial)
+    assert(o.geometry.getAttribute('color'))
+    meshes.push(o)
+    if (o.name.startsWith('Loafer')) shoes.push(o)
+    if (o.morphTargetDictionary?.Unbutton !== undefined) coat.push(o)
+  })
+  assert.equal(shoes.length, 2)
+  assert.equal(coat.length, 8)
+  assert.deepEqual(Object.keys(head.morphTargetDictionary).sort(), ['Blink', 'Smile', 'Surprise', 'Thinking'])
+  assert.deepEqual(animations.map(a => a.name).sort(), Object.keys(clipFrames).sort())
+  const mixer = new AnimationMixer(scene)
+  const v = new Vector3()
+  function floor(o) {
+    let low = Infinity
+    for (let i = 0; i < o.geometry.attributes.position.count; ++i) {
+      o.getVertexPosition(i, v)
+      v.applyMatrix4(o.matrixWorld)
+      low = Math.min(low, v.y)
+    }
+    return low * 1000
+  }
+  const clips = {}
+  for (const clip of animations) {
+    const frames = clipFrames[clip.name]
+    assert(Math.abs(clip.duration * fps - frames) < 0.0001, clip.name)
+    const action = mixer.clipAction(clip).setLoop(LoopOnce, 1)
+    action.clampWhenFinished = true
+    action.reset().play()
+    let maxError = 0
+    let maxLift = 0
+    const expression = {}
+    let first
+    const soleHeights = []
+    for (let i = 0; i <= frames; ++i) {
+      mixer.setTime(i / fps)
+      scene.updateMatrixWorld(true)
+      head.skeleton.update()
+      const matrices = head.skeleton.boneMatrices
+      assert(matrices.every(Number.isFinite))
+      if (i === 0) first = matrices.slice()
+      if (i === frames) {
+        assert(matrices.every((x, j) => Math.abs(first[j] - x) < 0.0001), clip.name + ' loop')
+      }
+      const heights = shoes.map(floor)
+      soleHeights.push(heights.map(round))
+      maxError = Math.max(maxError, Math.abs(Math.min(...heights)))
+      maxLift = Math.max(maxLift, ...heights)
+      for (const o of coat) {
+        const value = o.morphTargetInfluences[o.morphTargetDictionary.Unbutton]
+        assert(Math.abs(value - Number(clip.name === 'Relaxed')) < 1e-5, o.name)
+      }
+      for (const [name, j] of Object.entries(head.morphTargetDictionary)) {
+        const weight = head.morphTargetInfluences[j]
+        assert(weight >= 0 && weight <= 1)
+        if (weight > 0.0001) expression[name] = round(Math.max(weight, expression[name] || 0))
+      }
+    }
+    if (process.env.DEBUG_STEPS) console.log(clip.name, soleHeights.slice(0, 33))
+    assert(maxError < 0.05, clip.name + ' ground ' + maxError)
+    assert(clip.name === 'Walk' ? maxLift > 30 && maxLift < 55 : maxLift < 0.05, clip.name + ' lift ' + maxLift)
+    const expected = {Idle:{Blink:1}, Wave:{Smile:0.89}, Thinking:{Thinking:1}}
+    assert.deepEqual(expression, expected[clip.name] || {})
+    clips[clip.name] = {samples: frames+1, maxGroundErrorMm: round(maxError), maxLiftMm: round(maxLift),
+      expressionPeaks: expression, openJacket: clip.name === 'Relaxed', looping: true}
+    mixer.stopAllAction()
+  }
+  const result = { file: path.basename(file), sha256: createHash('sha256').update(bytes).digest('hex'),
+    validator: {version: report.validatorVersion, numErrors, numWarnings, numInfos, numHints, infoCodes},
+    three: REVISION, rigSha256, meshes: meshes.length, jacketParts: coat.length, fps, clips }
+  const output = file.replace(/\.glb$/i, '.motion.json')
+  assert.notEqual(output, file)
+  fs.writeFileSync(output, JSON.stringify(result, null, 2)+'\n')
+  console.log(JSON.stringify(result))
+  return rigSha256
+}
+assert(process.argv[2], 'Expected a GLB path')
+const rigs = new Set()
+for (const file of process.argv.slice(2)) rigs.add(await inspect(file))
+assert.equal(rigs.size, 1, 'Joint order, hierarchy or rest transforms differ between variants')

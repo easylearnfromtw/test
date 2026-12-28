@@ -1,0 +1,292 @@
+{
+  "id": "or-original:anime-student-rigged-v4",
+  "name": "紫黑髮制服少年 · V4",
+  "model": "anime_student_rigged_v4.glb",
+  "sha256": "d4198219f668e36a14e463ad6ee732d9c99be1a0d4f4977f06939ff1fb1779b2",
+  "bytes": 29410388,
+  "vertices": 396035,
+  "triangles": 750393,
+  "qa": "anime_student_rigged_v4.qa.json",
+  "motionQA": "anime_student_rigged_v4.motion.json",
+  "rigSha256": "aa1b3103cd31869bbc4b01dcf3b490d7049a4a121ac4797126773aae3a9b023f",
+  "blenderSource": "anime_student_rigged_v4.blend",
+  "blendSha256": "f6ea10d5872ed38c20da97b83a8f100b81ce643808c48b289345a35d1ccb7b80",
+  "blendBytes": 15539418,
+  "blenderVersion": "4.3.2",
+  "generator": "or-sport/assets/model-library/source-snapshots/or-original/anime_student_v4.py.txt",
+  "web": {
+    "model": "anime_student_rigged_v4_web.glb",
+    "sha256": "18c15a74349bd81008b46547cb2bf03580360889bbf81cc28587f25b3620a57c",
+    "bytes": 7521684,
+    "vertices": 126629,
+    "triangles": 229327,
+    "qa": "anime_student_rigged_v4_web.qa.json",
+    "motionQA": "anime_student_rigged_v4_web.motion.json",
+    "rigSha256": "aa1b3103cd31869bbc4b01dcf3b490d7049a4a121ac4797126773aae3a9b023f"
+  },
+  "height_m": 1.57,
+  "bones": 41,
+  "skinnedMeshes": 43,
+  "blend_shapes": [
+    "Blink",
+    "Smile",
+    "Surprise",
+    "Thinking",
+    "Unbutton"
+  ],
+  "facialControls": [
+    "Blink",
+    "Smile",
+    "Surprise",
+    "Thinking"
+  ],
+  "jacketControl": {
+    "name": "Unbutton",
+    "meshes": 8
+  },
+  "animations": [
+    "Idle",
+    "Portrait",
+    "Relaxed",
+    "Thinking",
+    "Walk",
+    "Wave"
+  ],
+  "staticPoses": [
+    "Relaxed",
+    "Portrait",
+    "Thinking"
+  ],
+  "fps": 24,
+  "preview": "renders/sheet.jpg",
+  "video": "renders/study.mp4",
+  "turntable": "renders/turntable.webp",
+  "referenceImagesIncluded": false,
+  "publicRedistribution": null,
+  "documentationAndReports": [
+    {
+      "file": "README.md",
+      "bytes": 5719,
+      "sha256": "8e801e1964250cb1d688373a1d406694bbfca0243451d55f0607913f388b0528"
+    },
+    {
+      "file": "QA.md",
+      "bytes": 6221,
+      "sha256": "175ffe9d2d2feaebfef9e0c48c8b0ec9b975141cb8a2b0b2f186c077762bd01e"
+    },
+    {
+      "file": "anime_student_rigged_v4.qa.json",
+      "bytes": 787,
+      "sha256": "60c8f0d52e4f5e43d6690a9e0c2fed3917fae309b0f4a27f381cf4d4dbe6ad0a"
+    },
+    {
+      "file": "anime_student_rigged_v4_web.qa.json",
+      "bytes": 790,
+      "sha256": "04f56e85522a97325ad06e7c28b60873b973f0f7a14196010a78381c43d3dc88"
+    },
+    {
+      "file": "anime_student_rigged_v4.motion.json",
+      "bytes": 1654,
+      "sha256": "0470cdc6192bc9ead42f5d5c2d3a38d69c4c8d5f6b58248db8386bcb9a17d286"
+    },
+    {
+      "file": "anime_student_rigged_v4_web.motion.json",
+      "bytes": 1659,
+      "sha256": "f8ae95508634c662aa7350ebd1f981ecdb0f6146be5f36a8e9c713ca480d18de"
+    }
+  ],
+  "renders": [
+    {
+      "file": "renders/back.png",
+      "bytes": 264768,
+      "sha256": "094928805b48c98d21c53eea5b96b17e4d37e8370671decf5cfe36e0c937ddde"
+    },
+    {
+      "file": "renders/badge.png",
+      "bytes": 210940,
+      "sha256": "e218b2adff973aef35c46334dc6abfe2a0f55b826dcc4070d1c71c8af5f9f7da"
+    },
+    {
+      "file": "renders/blink.png",
+      "bytes": 546798,
+      "sha256": "c7b81e24b06ea0917d33e1e7472c8613afc8aedc6cb4dc1d9ab5a8b78b416a96"
+    },
+    {
+      "file": "renders/bust.png",
+      "bytes": 521202,
+      "sha256": "6cf26d31e867e76d4863352705a09d412e8da46336380abec78e12427c5d2c22"
+    },
+    {
+      "file": "renders/buttons.png",
+      "bytes": 117681,
+      "sha256": "4e152f9a28aa5718298835743cbe34ee56dcb8c4721ff2db5d658d72cc5ca72d"
+    },
+    {
+      "file": "renders/crown.png",
+      "bytes": 479531,
+      "sha256": "242d905783c6b5b1e6714a05b76cf8f6632df1aa62c9d8779210d8d45a523217"
+    },
+    {
+      "file": "renders/front.png",
+      "bytes": 327069,
+      "sha256": "61d6a18c742f66979abaf421bf46b6c1f198a491452de022f2bfff4467c53e25"
+    },
+    {
+      "file": "renders/glb_cycles.png",
+      "bytes": 546574,
+      "sha256": "75119f9cf0cef352ba8f27f8d0689558393000f1ff03daf5f27f8d460e3bb03e"
+    },
+    {
+      "file": "renders/glb_web.png",
+      "bytes": 571629,
+      "sha256": "ecea98e1a4844e4b385b629269b34f0470128207f219e07dd1067bb9e9959115"
+    },
+    {
+      "file": "renders/head.png",
+      "bytes": 558690,
+      "sha256": "ba5ae46ea310e665452698364ea1697275a3512f4679f38417291955154941ff"
+    },
+    {
+      "file": "renders/lapel.png",
+      "bytes": 369657,
+      "sha256": "dd52733ced88ba2f07d687195aa68a45a08c5da917be3cc6fed5da56cb70429f"
+    },
+    {
+      "file": "renders/match.png",
+      "bytes": 769547,
+      "sha256": "2efe94633fbf06ef53a377ccc427feefbddaceaa918f2463b54fb37e99b61bcf"
+    },
+    {
+      "file": "renders/open.png",
+      "bytes": 350980,
+      "sha256": "19974b06e9419561f56b28029c49b2978eca21cfa9c4a33895d4d498f1491c93"
+    },
+    {
+      "file": "renders/pockets.png",
+      "bytes": 456059,
+      "sha256": "188528210bdd8be304ab1e6c455ba51c2a0789565d2b114a6145ccec80bf7b22"
+    },
+    {
+      "file": "renders/portrait.png",
+      "bytes": 346452,
+      "sha256": "5a9c2d26794e01669d325cd127062b7c458524b9e36b4a9817e23a23671874ec"
+    },
+    {
+      "file": "renders/profile.png",
+      "bytes": 441471,
+      "sha256": "d78cf41ac341b3cf001c1b4381c66d4945099e1595ca1178d6d5078da75443f3"
+    },
+    {
+      "file": "renders/rear.png",
+      "bytes": 398649,
+      "sha256": "3394040b4a040fefbc67c922b2f3d304305092a03a207d553802c17cf3077518"
+    },
+    {
+      "file": "renders/relaxed.png",
+      "bytes": 377645,
+      "sha256": "0f59f6be1c3f896bc1e262aa159d160bf242890dea0fc4c1f1df6e1682c7cea0"
+    },
+    {
+      "file": "renders/sheet.jpg",
+      "bytes": 884839,
+      "sha256": "bf7f5dbfb63d2c3028d0c300bb3a66f7a5dff7e8aeda75e365ae84edd1222767"
+    },
+    {
+      "file": "renders/sheet_face.png",
+      "bytes": 777664,
+      "sha256": "9c91abfd0991ff2d0b9803818199d7c6cdd6d69a83f18bbbecab8ffb3e47d416"
+    },
+    {
+      "file": "renders/shoe.png",
+      "bytes": 170121,
+      "sha256": "87c3d3981a972ff3acee58c42b0dc4c187eb07f71aa8c43c1d8537b29fd063c9"
+    },
+    {
+      "file": "renders/side.png",
+      "bytes": 245526,
+      "sha256": "290636185c3a994eedd62b80e9dde61c6d36c22f489a4a4dc44b9cc3c53e3911"
+    },
+    {
+      "file": "renders/smile.png",
+      "bytes": 557979,
+      "sha256": "1b8bf3cfbe27bac8e1c353121f81bc915b1d25a6375d381d52596f541baa3dbd"
+    },
+    {
+      "file": "renders/study.mp4",
+      "bytes": 9381815,
+      "sha256": "781b1db4ea970427945ab05a65c008d99ea31dc99d6a4defc68be15b0094e7e7"
+    },
+    {
+      "file": "renders/surprise.png",
+      "bytes": 560134,
+      "sha256": "61b46928676e9ef7bc1a5d8ad920a610677069bbfde6e6ba704c375be96d5d0b"
+    },
+    {
+      "file": "renders/thinking.png",
+      "bytes": 657759,
+      "sha256": "c5e653b414278e510d2e7ac12e29c6e89bb4e8488278bb54ad59c5bd4136be1b"
+    },
+    {
+      "file": "renders/three_quarter.png",
+      "bytes": 325630,
+      "sha256": "be93bd4147b7a246c2a269a51fb0f88e44da7b4c8f83f2e661eee0f41291b692"
+    },
+    {
+      "file": "renders/turn.png",
+      "bytes": 522477,
+      "sha256": "bdf905a1e9d34f8d2e7ed205294c3fb3fcb7cf3c650081160c5d7cedb22c8db9"
+    },
+    {
+      "file": "renders/turntable.webp",
+      "bytes": 2010328,
+      "sha256": "233687642dbf0f2336e525e4fc9833b9897027e3baa9f12e3f59013bee83f756"
+    },
+    {
+      "file": "renders/walk.png",
+      "bytes": 374382,
+      "sha256": "f8360e25be97c8be713f371caf91fe9b12b0a9cb10eaab062986b52ad138481e"
+    },
+    {
+      "file": "renders/wave.png",
+      "bytes": 256797,
+      "sha256": "c3722e84d00e8cebe30eb42f4f8e932e6d4f63be2b09a7b410b0262319b90fad"
+    },
+    {
+      "file": "renders/web_lite.png",
+      "bytes": 548699,
+      "sha256": "f3e72a803a83598d3df95e0d4d51b7911bd0d15f7a5b4325bb4d14c108a99c3d"
+    }
+  ],
+  "sources": [
+    {
+      "file": "or-sport/assets/model-library/source-snapshots/or-original/anime_student_v4.py.txt",
+      "bytes": 101029,
+      "sha256": "4a68204e341070b779414d54551f203a017a39ea2a1a0c2c3bd5e52843843eff"
+    },
+    {
+      "file": "or-sport/assets/model-library/source-snapshots/or-original/qa_anime_student_v4.py.txt",
+      "bytes": 5737,
+      "sha256": "ba470a6d424d9b093fd96e9280c6423b233ffc11d7dabe8bb33a22adf3e4a765"
+    },
+    {
+      "file": "or-sport/assets/model-library/source-snapshots/or-original/qa_anime_student_v4_blend.py.txt",
+      "bytes": 2739,
+      "sha256": "807c17a83dbda13e8da65a88521fc7e94e80967f9eb3dd449309765a82b02c8a"
+    },
+    {
+      "file": "or-sport/assets/model-library/source-snapshots/or-original/qa_anime_student_v4.mjs.txt",
+      "bytes": 5238,
+      "sha256": "485d460ac63a1cc0a496f3a3d2b3b6b98362fd1bd39aa36e654af9324f20eda4"
+    },
+    {
+      "file": "or-sport/assets/model-library/source-snapshots/or-original/preview_anime_student_v4.mjs.txt",
+      "bytes": 20752,
+      "sha256": "24136688abb69b1e591fb29871ae7f6e336b901cb1d0e9bc09bc8a6747e66abe"
+    },
+    {
+      "file": "or-sport/assets/model-library/source-snapshots/or-original/cycles_contour_v3.py.txt",
+      "bytes": 1389,
+      "sha256": "842a8f09eb645a502640b8d6328c7e5326a76eed9450e86ba3351b22e115cf38"
+    }
+  ]
+}

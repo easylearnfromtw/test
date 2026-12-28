@@ -1,0 +1,75 @@
+{
+  "file": "anime_student_rigged_v4.glb",
+  "sha256": "d4198219f668e36a14e463ad6ee732d9c99be1a0d4f4977f06939ff1fb1779b2",
+  "validator": {
+    "version": "2.0.0-dev.3.10",
+    "numErrors": 0,
+    "numWarnings": 0,
+    "numInfos": 43,
+    "numHints": 0,
+    "infoCodes": [
+      "UNUSED_OBJECT"
+    ]
+  },
+  "three": "188",
+  "rigSha256": "aa1b3103cd31869bbc4b01dcf3b490d7049a4a121ac4797126773aae3a9b023f",
+  "meshes": 43,
+  "jacketParts": 8,
+  "fps": 24,
+  "clips": {
+    "Idle": {
+      "samples": 73,
+      "maxGroundErrorMm": 0.000096,
+      "maxLiftMm": 0,
+      "expressionPeaks": {
+        "Blink": 1
+      },
+      "openJacket": false,
+      "looping": true
+    },
+    "Portrait": {
+      "samples": 3,
+      "maxGroundErrorMm": 0.000102,
+      "maxLiftMm": 0.001466,
+      "expressionPeaks": {},
+      "openJacket": false,
+      "looping": true
+    },
+    "Relaxed": {
+      "samples": 3,
+      "maxGroundErrorMm": 0.000223,
+      "maxLiftMm": 0.003252,
+      "expressionPeaks": {},
+      "openJacket": true,
+      "looping": true
+    },
+    "Thinking": {
+      "samples": 3,
+      "maxGroundErrorMm": 0.000096,
+      "maxLiftMm": 0,
+      "expressionPeaks": {
+        "Thinking": 1
+      },
+      "openJacket": false,
+      "looping": true
+    },
+    "Walk": {
+      "samples": 33,
+      "maxGroundErrorMm": 0.00029,
+      "maxLiftMm": 40.980353,
+      "expressionPeaks": {},
+      "openJacket": false,
+      "looping": true
+    },
+    "Wave": {
+      "samples": 65,
+      "maxGroundErrorMm": 0.000096,
+      "maxLiftMm": 0,
+      "expressionPeaks": {
+        "Smile": 0.89
+      },
+      "openJacket": false,
+      "looping": true
+    }
+  }
+}
