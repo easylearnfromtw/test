@@ -1,5 +1,5 @@
 import {getProfile,slotOf} from '../or-sport/studio-data.js?v=11.3';
-import {applyStudio} from '../or-sport/studio-model.js?v=11.3';
+import {applyStudio} from '../or-sport/studio-model.js?v=11.4';
 import {applyPedestrian,FAMILY} from '../or-sport/pedestrian-family-model.js?v=10';
 import {applyMiaotiansuhu} from '../or-sport/miaotiansuhu-model.js?v=2';
 import {applyAuthor} from '../or-sport/author-model.js?v=original-2';
