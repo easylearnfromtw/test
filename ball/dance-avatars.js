@@ -1,7 +1,7 @@
 import {getProfile,slotOf} from '../or-sport/studio-data.js?v=11.3';
 import {applyStudio} from '../or-sport/studio-model.js?v=11.3';
 import {applyPedestrian,FAMILY} from '../or-sport/pedestrian-family-model.js?v=10';
-import {applyMiaotiansuhu} from '../or-sport/miaotiansuhu-model.js?v=1';
+import {applyMiaotiansuhu} from '../or-sport/miaotiansuhu-model.js?v=2';
 import {applyAuthor} from '../or-sport/author-model.js?v=original-2';
 import {applyNulijie} from '../or-sport/nulijie-model.js?v=original-2';
 import {applyZhangjiahao} from '../or-sport/zhangjiahao-model.js?v=original-2';
@@ -1725,7 +1725,7 @@ function makeRig(scene,side){
 
  return {root,body,head,torso,legs,arms,pony,makeTexture:image=>{const t=new T.Texture(image);t.colorSpace=T.SRGBColorSpace;t.needsUpdate=true;return t}};
 }
-export {roster as danceRoster} from '../or-sport/character-registry.js?v=miaotiansuhu-1';
+export {roster as danceRoster} from '../or-sport/character-registry.js?v=miaotiansuhu-2';
 function poseRig(r,p,t){if(p.bowling){poseBowling(r,p.bowling);return;}const {body,head,pony,legs,arms}=r,power=!!r.root.userData.orchidPowerLimbs;const active=p.act>0,kind=p.rallyAct,run=Math.min(1,Math.hypot(p.motionX||0,p.motionZ||0)/4.6),step=Math.sin(t*13),u=active?Math.max(0,Math.min(1,1-p.act/.42)):0,pulse=active?Math.sin(Math.PI*u):0,serve=p.serveStage,fall=!!p.fall,dive=!!p.dive,air=p.jump>.04;const shuffle=p.pickleShuffle&&!fall&&!dive&&!air?p.pickleShuffle:null,shuffleRun=shuffle?Math.max(0,Math.min(1,shuffle.strength||0)):0,shufflePhase=shuffle?.phase||0,shuffleStep=Math.sin(shufflePhase),crouch=shuffle?.06:fall?.30:dive?.28:p.serveReceive?.34:kind==='receive'&&active?.32*pulse:0;
  body.position.set(shuffle?.018*shuffleStep*shuffleRun:.045*step*run,1.70-(shuffle?.012*shuffleRun*Math.cos(shufflePhase*2):.035*run*Math.cos(t*26))-crouch,0);
  body.rotation.set(.05+(shuffle?.05*shuffleRun:.16*run)+.18*crouch,0,shuffle?.025*shuffleStep*shuffleRun:.05*step*run);head.rotation.set(-.03-.10*pulse,0,-.04*step*run);pony.rotation.set(.12+.12*run,0,.12*step*run);
@@ -1768,6 +1768,7 @@ function poseBowling(r,b){
 export function createSharedSportRig(scene,id,options={}){
  const r=makeRig(scene,0),rig={...r,actorSide:0,baseballTeam:options.baseballTeam};
  r.root.userData.orchidPowerLimbs=id==='sanchongwangxinling';
+ if(id==='miaotiansuhu'&&options.referencePreview===true)r.root.userData.miaotiansuhuReferencePreview=true;
  const neutral={motionX:0,motionZ:0,act:0,jump:0};poseRig(r,neutral,0);
 
  if(slotOf(id)>=0)applyStudio(T,rig,options.customProfile||getProfile(id)||{});else if(Object.hasOwn(FAMILY,id))applyPedestrian(rig,id);else if(id==='miaotiansuhu')applyMiaotiansuhu(rig);else if(id==='author')applyAuthor(rig);else if(id==='nulijie')applyNulijie(rig);else if(id==='zhangjiahao')applyZhangjiahao(rig);else if(id==='caijiaming')applyCaijiaming(rig);else if(id==='zhangshufen')applyZhangshufen(rig);else if(id==='hanyueliang')applyHanyueliang(rig);else if(id==='caiyisu')applyCaiyisu(rig);else if(id==='milkfrog')milkfrog(rig,egg);else if(themes[id])milkfrog(rig,egg,{...themes[id],kind:id});else if(id==='banana')bananaCat(rig,egg);else if(id==='xuweini')xuWeiniSculpt(rig,egg);else if(id==='duduman')duduMan(rig,egg);else if(['ace','dailuwei','lebronbron'].includes(id))tailoredDancer(rig,egg,id);
