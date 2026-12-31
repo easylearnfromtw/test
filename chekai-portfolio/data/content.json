@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated_at": "2026-10-13T15:30:00.000Z",
+  "updated_at": "2026-12-31T10:36:00.000Z",
   "site": {
     "intro_kicker": "PORTFOLIO CITY · 2026",
     "name": "林哲愷",
@@ -157,6 +157,20 @@
           "subtitle": "飲食探索與地圖式網頁作品",
           "url": "",
           "type": "coming_soon",
+          "published": true
+        },
+        {
+          "title": "OR-SPORT",
+          "subtitle": "3D 互動運動遊戲與虛擬運動城市",
+          "url": "https://easylearnfromtw.github.io/test/or-sport/",
+          "type": "",
+          "published": true
+        },
+        {
+          "title": "FRAME｜OR 素材庫",
+          "subtitle": "3D 建模、角色與場景素材資料庫",
+          "url": "https://easylearnfromtw.github.io/test/or-sport/assets/model-library/",
+          "type": "",
           "published": true
         }
       ]
