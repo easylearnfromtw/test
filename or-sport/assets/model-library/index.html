@@ -41,6 +41,7 @@ dialog{background:var(--card);color:var(--ink);border:0;border-radius:28px;width
 .tagcard .tagpill[aria-pressed=true]{color:var(--tint);background:var(--fill)}
 .stat,.tagpanel{border:1px solid var(--line);box-shadow:none}
 .mosaic{gap:2px;background:var(--studio)}
+.preview-toolbar a{display:inline-flex;align-items:center;min-height:40px;padding:7px 9px;font-size:13px}
 .preview .media-message,.preview-toolbar{background:var(--card)}
 .preview model-viewer{--poster-color:#f2f2f4}
 
@@ -146,14 +147,99 @@ function control(label,fn){const b=make('button',label);b.type='button';b.onclic
 function sizeLabel(n){return Number.isFinite(n)&&n>=0?(n>=1048576?(n/1048576).toFixed(1)+' MB':n>=1024?(n/1024).toFixed(1)+' KB':n+' B'):'未記錄'}
 async function storedAngles(x){const k=previewKey(x),arr=[];for(const label of ['斜角','正面','側面','背面']){const u=await cachedPreview(k+'|'+label);if(u)arr.push({label,url:u})}if(arr.length)localAngleCache.set(k,arr);return arr}
 function galleryPanel(x,views){const p=make('div',null,'real-gallery'),main=make('img',null,'real-gallery-main'),strip=make('div',null,'real-gallery-row'),note=make('p',views.length+' 張真實來源／模型截圖 · 不必下載完整模型','real-gallery-note');main.alt=x.name;let idx=0;function select(i){idx=i;main.src=views[i].url;[...strip.children].forEach((b,n)=>b.setAttribute('aria-pressed',String(i===n)));note.textContent=views[i].label+' · '+(i+1)+' / '+views.length+' 張真實預覽'}for(const [i,v] of views.entries()){const b=make('button'),im=make('img');b.type='button';im.src=v.url;im.loading='lazy';im.alt=v.label;b.append(im,make('span',v.label));b.onclick=()=>select(i);strip.append(b)}main.onerror=()=>{note.textContent='這張截圖未能載入；請選擇其他視角或開啟原檔'};p.append(main);if(views.length>1)p.append(strip);p.append(note);select(0);return p}
-function staticFirstPreview(x){const p=make('div',null,'preview'),views=actualViews(x);if(views.length)p.append(galleryPanel(x,views));else if(imagePath(x))p.append(galleryPanel(x,[{label:'來源縮圖',url:imagePath(x)}]));else p.append(make('p','正在檢查已儲存的真實截圖…','media-message'));const bar=make('div',null,'preview-toolbar');const button=control('載入互動 3D（選用）',async()=>{button.disabled=true;try{thumbFailed.delete(previewKey(x));if(privateReady(x))await ensurePrivate(x,false);if(!modelPath(x))throw Error('原始模型格式不支援互動預覽');const live=preview(x,true);p.append(live)}catch(e){button.disabled=false;button.textContent='互動3D未載入 · 重試'}});bar.append(button);p.append(bar);if(!views.length)storedAngles(x).then(a=>{if(!p.isConnected)return;if(a.length){p.querySelector('.real-gallery,.media-message')?.remove();p.prepend(galleryPanel(x,a))}else if(!imagePath(x)){const msg=p.querySelector('.media-message');if(msg)msg.textContent='此模型尚無快取截圖，可點擊載入互動3D；公開模型截圖由批次流程補齊。'}});return p}
+// The optional smaller GLB is used only in the interactive viewer.
+// Downloads, measurements and loadGLTF keep the full-resolution asset.
+function characterExtras(x){
+ if(!allowed(x)||x.kind!=='mesh'||!x.characterPreview)return null;
+ const info=x.characterPreview;
+ const web=local(info.web?.localPath);
+ if(!web)return null;
+ return {...info,webURL:web};
+}
+function characterFiles(x,bar){
+ const info=characterExtras(x);
+ if(!info)return;
+ const study=local(info.studyPath);
+ addLink(bar,'正面精修對照',local(info.revisionPath));
+ if(study)addLink(bar,'視線與髮流',study+'?view=gaze');
+ addLink(bar,'眼神與髮流示範',local(info.gazePath));
+ addLink(bar,'臉型對照短片',local(info.comparisonPath));
+ addLink(bar,'動作短片',local(info.filmPath));
+ addLink(bar,'網頁版 GLB',info.webURL);
+ addLink(bar,'完整版 GLB',local(x.localPath));
+ addLink(bar,'Blender 原檔',local(info.blend?.localPath));
+}
+function modelClips(v,extra,clips,bar){
+ const sel=make('select');
+ sel.setAttribute('aria-label','動畫片段');
+ const none=make('option','靜止');
+ none.value='';
+ sel.append(none);
+ for(const clip of clips){
+  const option=make('option',extra?.clips?.[clip]||clip);
+  option.value=clip;
+  sel.append(option);
+ }
+ const playback=control('暫停動畫',()=>{
+  if(extra&&v.paused)v.play();
+  else v.pause();
+  if(extra)playback.textContent=v.paused?'繼續播放':'暫停動畫';
+ });
+ sel.onchange=async()=>{
+  const clip=sel.value;
+  if(!extra){
+   if(clip){v.animationName=clip;v.play()}
+   else v.pause();
+   return;
+  }
+  // Freeze a two-frame pose so the viewer can return to its idle resolution.
+  const still=!clip||extra.staticPoses?.includes(clip);
+  playback.hidden=still;
+  playback.textContent='暫停動畫';
+  if(still)v.pause();
+  v.animationName=clip||'Idle';
+  await v.updateComplete;
+  if(sel.value!==clip)return;
+  v.currentTime=0;
+  if(!still)v.play();
+ };
+ playback.hidden=!!extra;
+ bar.append(sel,playback);
+}
+function characterShots(v,info,bar){
+ if(!info||!Number.isFinite(info.headHeight))return;
+ const focus=(height,angle,orbit,fov,depth=.025,inclination=87)=>{
+  v.cameraTarget='0m '+height+'m '+depth+'m';
+  v.cameraOrbit=angle+'deg '+inclination+'deg '+orbit+'m';
+  v.fieldOfView=fov+'deg';
+  v.jumpCameraToGoal?.();
+ };
+ bar.append(control('臉部特寫',()=>info.studyPath?focus(info.headHeight-.03,0,1.65,13.5,.025,90):focus(info.headHeight,16,1.65,13)),
+            control('側臉特寫',()=>focus(info.headHeight,90,1.65,11.5,.006,90)),
+            control('制服細節',()=>focus(info.headHeight*.765,19,2.15,16)));
+ if(info.studyPath){
+  // model-viewer defaults to 12 degrees, which shows nearly the entire head.
+  v.minFieldOfView='2deg';
+  bar.append(
+   control('眼部特寫',()=>{
+    const orbit=1.8;
+    const aspect=v.clientWidth/Math.max(1,v.clientHeight);
+    // Keep both eyes in view on a phone and both brows in a wide viewport.
+    const height=Math.max(.064,.145/Math.max(.25,aspect));
+    const fov=2*Math.atan(height/(2*orbit))*180/Math.PI;
+    focus(info.headHeight-.019,0,orbit,fov,.075,90);
+   }),
+   control('後髮層次',()=>focus(info.headHeight,156,1.65,12,.002,86)));
+ }
+}
+function staticFirstPreview(x){const p=make('div',null,'preview'),views=actualViews(x);if(views.length)p.append(galleryPanel(x,views));else if(imagePath(x))p.append(galleryPanel(x,[{label:'來源縮圖',url:imagePath(x)}]));else p.append(make('p','正在檢查已儲存的真實截圖…','media-message'));const bar=make('div',null,'preview-toolbar');const extra=characterExtras(x);const button=control(extra?'載入互動 3D（'+sizeLabel(extra.web.bytes)+'）':'載入互動 3D（選用）',async()=>{button.disabled=true;try{thumbFailed.delete(previewKey(x));if(privateReady(x))await ensurePrivate(x,false);if(!modelPath(x))throw Error('原始模型格式不支援互動預覽');const live=preview(x,true);p.append(live);if(extra)live.scrollIntoView({block:'nearest'})}catch(e){button.disabled=false;button.textContent='互動3D未載入 · 重試'}});bar.append(button);characterFiles(x,bar);p.append(bar);if(!views.length)storedAngles(x).then(a=>{if(!p.isConnected)return;if(a.length){p.querySelector('.real-gallery,.media-message')?.remove();p.prepend(galleryPanel(x,a))}else if(!imagePath(x)){const msg=p.querySelector('.media-message');if(msg)msg.textContent='此模型尚無快取截圖，可點擊載入互動3D；公開模型截圖由批次流程補齊。'}});return p}
 const sourceFormats=new Set(['js','mjs','html','py','json','md','txt','mtl','obj']);
 function actualSource(x){return !restricted(x)&&x.localPath&&sourceFormats.has(String(x.format).toLowerCase())?local(x.localPath):null}
 function sourcePreview(x){const p=make('div',null,'preview'),pre=make('pre','正在讀取原始內容…','source-excerpt');p.append(make('p','真實原始檔內容（非效果模擬）','media-message'),pre);fetch(actualSource(x),{headers:{Range:'bytes=0-8191'}}).then(async r=>{if(!r.ok)throw Error('HTTP '+r.status);const reader=r.body?.getReader();if(!reader){pre.textContent=(await r.text()).slice(0,5000);return}let size=0,buf=[];try{while(size<8192){const q=await reader.read();if(q.done)break;buf.push(q.value);size+=q.value.length}}finally{await reader.cancel().catch(()=>{})}const bytes=new Uint8Array(size);let o=0;for(const v of buf){bytes.set(v,o);o+=v.length}pre.textContent=new TextDecoder().decode(bytes).slice(0,5000)}).catch(e=>pre.textContent='原始內容無法讀取：'+e.message);return p}
 
 function preview(x,forceLive=false){if(privateEffect(x)&&forceLive){const p=make('div',null,'preview'),f=make('iframe');f.setAttribute('sandbox','allow-scripts');f.title=x.name+' 原始互動特效';p.append(f,make('p','原作特效 · 本機沙盒預覽','media-message'));fetch(privateEffect(x)).then(r=>r.text()).then(html=>{if(!p.isConnected)return;const csp='<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'unsafe-inline\'; style-src \'unsafe-inline\'; img-src data: blob:; media-src data: blob:; font-src data:; connect-src \'none\'">';f.srcdoc=/<head[^>]*>/i.test(html)?html.replace(/<head[^>]*>/i,m=>m+csp):csp+html}).catch(()=>{p.append(make('p','原作特效無法讀取','media-message'))});return p}const m=modelPath(x),i=imagePath(x),a=audioPath(x),views=actualViews(x);if(!forceLive&&((m&&(views.length||i||(x.bytes||0)>4*1024*1024))||(privateReady(x)&&privateEntries.get(x.id)?.kind==='model'&&views.length)))return staticFirstPreview(x);if(!forceLive&&privateReady(x)&&['audio','fx'].includes(privateEntries.get(x.id)?.kind)&&views.length){const p=galleryPanel(x,views),b=control(privateEntries.get(x.id).kind==='audio'?'播放原始音訊':'運行原作特效',async()=>{b.disabled=true;try{await ensurePrivate(x,false);p.append(preview(x,true))}catch(e){b.disabled=false;b.textContent='原始檔讀取失敗 · 重試'}});p.append(b);return p}if(!m&&views.length&&!forceLive){const p=galleryPanel(x,views);if(a){const player=make('audio');player.controls=true;player.preload='none';player.src=a;p.append(player)}else if(actualSource(x)){const b=control('查看原始檔內容',()=>{p.append(sourcePreview(x));b.disabled=true});p.append(b)}return p}if(!forceLive&&privateEffect(x))return preview(x,true);if(!m&&!i&&!a&&actualSource(x)){const p=make('div',null,'preview no-preview'),b=control('查看原始程式碼',()=>{p.append(sourcePreview(x));b.disabled=true});p.append(make('p','此素材尚無真實效果截圖。','media-message'),b);return p}if(!m&&!i&&!a){const p=make('div',null,'preview no-preview');p.append(make('p',userAuthorized(x)?'已取得使用授權；請匯入私人原始素材包以連結真實預覽。':restricted(x)?'僅提供素材索引：授權未確認或不允許公開原始檔。':'目前沒有可讀取的原始預覽檔。','media-message'));return p}
 const p=make('div',null,'preview');
-if(m){const msg=make('p','正在準備 3D 檢視器…','media-message'),bar=make('div',null,'preview-toolbar');if(i){const im=make('img',null,'heroimg');im.alt=x.name;im.src=i;im.onerror=()=>im.remove();p.append(im)}p.append(msg,bar);ensureViewer().then(()=>{if(!p.isConnected)return;const v=document.createElement('model-viewer');v.setAttribute('alt',x.name);v.setAttribute('camera-controls','');v.setAttribute('touch-action','pan-y');v.setAttribute('shadow-intensity','1');v.setAttribute('exposure','1');v.setAttribute('interaction-prompt','none');v.setAttribute('loading','eager');if(i)v.setAttribute('poster',i);p.prepend(v);let spinning=false;const spin=control('自動旋轉',()=>{spinning=!spinning;v.toggleAttribute('auto-rotate',spinning);spin.setAttribute('aria-pressed',String(spinning))});spin.setAttribute('aria-pressed','false');bar.append(spin,control('正面',()=>{v.cameraOrbit='0deg 75deg auto';v.jumpCameraToGoal?.()}),control('側面',()=>{v.cameraOrbit='90deg 75deg auto';v.jumpCameraToGoal?.()}),control('俯視',()=>{v.cameraOrbit='0deg 10deg auto';v.jumpCameraToGoal?.()}),control('重置',()=>{v.cameraOrbit='auto auto auto';v.fieldOfView='auto';v.cameraTarget='auto auto auto';v.jumpCameraToGoal?.()}));v.addEventListener('progress',e=>{const n=e.detail?.totalProgress;if(Number.isFinite(n))msg.textContent='載入模型 '+Math.round(n*100)+'%'});v.addEventListener('load',()=>{p.querySelector('img.heroimg')?.remove();if(x.kind==='mesh'&&readMetrics(x)?.source!=='原始 glTF JSON 解析')inspectModel(x).then(()=>refreshScore(x)).catch(()=>{});msg.textContent='拖曳旋轉・雙指縮放・視角控制';const clips=v.availableAnimations||[];if(clips.length){const sel=make('select');sel.setAttribute('aria-label','動畫片段');const none=make('option','靜止');none.value='';sel.append(none);for(const c of clips){const o=make('option',c);o.value=c;sel.append(o)}sel.onchange=()=>{if(sel.value){v.animationName=sel.value;v.play()}else v.pause()};bar.append(sel,control('暫停動畫',()=>v.pause()));msg.textContent+='・'+clips.length+' 個動畫片段'}try{const d=v.getDimensions();if(d&&[d.x,d.y,d.z].every(Number.isFinite))msg.textContent+=' · '+[d.x,d.y,d.z].map(n=>n.toFixed(2)).join(' × ')+' 模型單位'}catch{}});v.addEventListener('error',()=>{v.remove();msg.textContent='互動3D載入失敗；保留原始截圖或原始檔連結。'});v.src=m;msg.textContent='正在載入模型…'}).catch(e=>{msg.textContent=e.message+'；仍可使用原始檔連結。'});return p}
+if(m){const msg=make('p','正在準備 3D 檢視器…','media-message'),bar=make('div',null,'preview-toolbar');if(i){const im=make('img',null,'heroimg');im.alt=x.name;im.src=i;im.onerror=()=>im.remove();p.append(im)}p.append(msg,bar);ensureViewer().then(()=>{if(!p.isConnected)return;const v=document.createElement('model-viewer'),extra=characterExtras(x);v.setAttribute('alt',x.name);if(extra){v.cameraOrbit='0deg 90deg auto';v.animationCrossfadeDuration=0};v.setAttribute('camera-controls','');v.setAttribute('touch-action','pan-y');v.setAttribute('shadow-intensity','1');v.setAttribute('exposure','1');v.setAttribute('interaction-prompt','none');v.setAttribute('loading','eager');if(i)v.setAttribute('poster',i);p.prepend(v);let spinning=false;const spin=control('自動旋轉',()=>{spinning=!spinning;v.toggleAttribute('auto-rotate',spinning);spin.setAttribute('aria-pressed',String(spinning))});spin.setAttribute('aria-pressed','false');bar.append(spin,control('正面',()=>{v.cameraOrbit='0deg 75deg auto';v.jumpCameraToGoal?.()}),control('側面',()=>{v.cameraOrbit='90deg 75deg auto';v.jumpCameraToGoal?.()}),control('俯視',()=>{v.cameraOrbit='0deg 10deg auto';v.jumpCameraToGoal?.()}),control('重置',()=>{v.cameraOrbit=extra?'0deg 90deg auto':'auto auto auto';v.fieldOfView='auto';v.cameraTarget='auto auto auto';v.jumpCameraToGoal?.()}));characterShots(v,extra,bar);v.addEventListener('progress',e=>{const n=e.detail?.totalProgress;if(!v.loaded&&Number.isFinite(n))msg.textContent='載入模型 '+Math.round(n*100)+'%'});v.addEventListener('load',()=>{p.querySelector('img.heroimg')?.remove();if(x.kind==='mesh'&&readMetrics(x)?.source!=='原始 glTF JSON 解析')inspectModel(x).then(()=>refreshScore(x)).catch(()=>{});msg.textContent='拖曳旋轉・雙指縮放・視角控制';const clips=v.availableAnimations||[];if(clips.length){modelClips(v,extra,clips,bar);msg.textContent+='・'+clips.length+' 個動畫片段'}try{const d=v.getDimensions();if(d&&[d.x,d.y,d.z].every(Number.isFinite))msg.textContent+=' · '+[d.x,d.y,d.z].map(n=>n.toFixed(2)).join(' × ')+' 模型單位'}catch{}});v.addEventListener('error',()=>{v.remove();msg.textContent='互動3D載入失敗；保留原始截圖或原始檔連結。'});v.src=extra?.webURL||m;msg.textContent='正在載入模型…'}).catch(e=>{msg.textContent=e.message+'；仍可使用原始檔連結。'});return p}
 if(a){p.classList.add('audio-preview');const player=make('audio');player.controls=true;player.preload='none';player.src=a;const msg=make('p','按播放鍵試聽；波形由原始音訊計算。','media-message');const canvas=make('canvas');canvas.width=640;canvas.height=140;canvas.hidden=true;const wave=control('產生音訊波形',async()=>{wave.disabled=true;let ctx;try{const C=window.AudioContext||window.webkitAudioContext;if(!C)throw Error('此瀏覽器不支援 Web Audio');ctx=new C();await ctx.resume();const response=await fetch(a);if(!response.ok)throw Error('HTTP '+response.status);const b=await ctx.decodeAudioData(await response.arrayBuffer()),samples=b.getChannelData(0),c=canvas.getContext('2d');canvas.hidden=false;c.clearRect(0,0,640,140);c.fillStyle=getComputedStyle(p).getPropertyValue('--tint').trim()||'#0071e8';for(let x=0;x<160;x++){let peak=0;const start=Math.floor(x*samples.length/160),end=Math.floor((x+1)*samples.length/160);for(let z=start;z<end;z++)peak=Math.max(peak,Math.abs(samples[z]));const ht=Math.max(2,peak*136);c.fillRect(x*4,70-ht/2,2,ht)}msg.textContent='原始音訊波形 · '+b.duration.toFixed(1)+' 秒 · '+b.numberOfChannels+' 聲道'}catch(e){msg.textContent='波形無法產生：'+e.message}finally{wave.disabled=false;if(ctx)ctx.close().catch(()=>{})}});const bar=make('div',null,'preview-toolbar');bar.append(wave);p.append(player,canvas,bar,msg);return p}
 const im=make('img',null,'texture-full');im.alt=x.name;im.src=i;const msg=make('p','素材圖片預覽','media-message');im.onload=()=>{msg.textContent=im.naturalWidth+' × '+im.naturalHeight+' px';recordImageMetrics(x,im)};im.onerror=()=>msg.textContent='圖片無法載入';p.append(im,msg);return p}
 
@@ -280,7 +366,7 @@ function gltfMetrics(j){
  return {source:'原始 glTF JSON 解析',triangles,renderTriangles,drawCalls,instances,positionVertices,primitives,materials:mat.length,maps:channels.size,channels:[...channels],textures:(j.textures||[]).length,usedTextures:used.size,texturedMats,alphaMats,normalMats,normalRatio:normal/weighted,uvRatio:uv/weighted,tangentRatio:tangent/weighted,colorRatio:color/weighted,skinRatio:skinAttrs/weighted,joints:Math.max(0,...(j.skins||[]).map(s=>s.joints?.length||0)),animations:(j.animations||[]).length,morphTargets,nonTriangles,compressed,textureCompression,extensions:ext};
 }
 function measurementState(x){const m=readMetrics(x);if(m?.source?.startsWith('原始'))return 'measured';if(m)return 'partial';if(privateReady(x)||x.localPath)return publicMeasured.get(x.id)?.state==='error'?'error':'pending';return 'unavailable'}
-async function loadPublicMeasurements(){const urls=['https://raw.githubusercontent.com/easylearnfromtw/test/main/or-sport/assets/model-library/quality-measurements.json','quality-measurements.json'];for(const u of urls){try{const r=await fetch(u,{cache:'no-cache'});if(!r.ok)continue;const j=await r.json();if(j.version!==2||!j.items)continue;publicMeasured.clear();for(const [k,v] of Object.entries(j.items))publicMeasured.set(k,v);measurementSummary=j.summary;return true}catch{}}return false}
+async function loadPublicMeasurements(){const urls=['quality-measurements.json','https://raw.githubusercontent.com/easylearnfromtw/test/main/or-sport/assets/model-library/quality-measurements.json'];for(const u of urls){try{const r=await fetch(u,{cache:'no-cache'});if(!r.ok)continue;const j=await r.json();if(j.version!==2||!j.items)continue;publicMeasured.clear();for(const [k,v] of Object.entries(j.items))publicMeasured.set(k,v);measurementSummary=j.summary;return true}catch{}}return false}
 function gradeDetail(x,profile=activeProfile()){
  const p=profiles[profile]||profiles.balanced,m=readMetrics(x),isModel=x.kind==='mesh',isImage=['image','texture'].includes(x.kind),blocked=!(characterURLs.get(x.id))&&!privateReady(x)&&(restricted(x)||!allowed(x)||!x.localPath);
  let score=null,surface=null,technical=null,performance=null,recommend=null,confidence='尚未分析原檔',parts=[],sub={},type=isModel?'model':isImage?'image':'other';
@@ -358,5 +444,5 @@ if(tab==='project'){const map=new Map();for(const x of data)map.set(x.project,(m
 const list=data.filter(x=>basicMatch(x)&&tagMatch(x));$('count').textContent=list.length.toLocaleString()+' / '+data.length.toLocaleString()+' 筆';$('section').textContent=tab==='fav'?'我的收藏':tab==='review'?'使用授權與再散布管理':groups[group][0]+'素材';const sort=$('sort').value;if(sort==='visual'){const rank=x=>['mesh','animation','rig','procedural-object'].includes(x.kind)&&(imagePath(x)||modelPath(x)||privateEntries.get(x.id)?.kind==='model')?0:imagePath(x)&&['image','texture','material'].includes(x.kind)||privateEntries.get(x.id)?.kind==='image'?1:audioPath(x)||privateEntries.get(x.id)?.kind==='audio'?2:imagePath(x)||privateReady(x)?3:isCodeRecord(x)?6:restricted(x)?5:4;list.sort((a,b)=>rank(a)-rank(b))}else if(['recommend','detail','surface','technical','performance'].includes(sort)){const key=sort==='detail'?'score':sort;list.sort((a,b)=>(gradeDetail(b)[key]??-1)-(gradeDetail(a)[key]??-1))}else if(sort==='name')list.sort((a,b)=>String(a.name).localeCompare(String(b.name),'zh-Hant'));else if(sort==='size')list.sort((a,b)=>(b.bytes||0)-(a.bytes||0));lastGallery=list;for(const x of list.slice(0,limit))g.append(tile(x));if(!list.length)g.append(make('p',tab==='fav'?'尚無符合條件的收藏。':'找不到符合條件的素材。','empty'));$('more').hidden=limit>=list.length;$('moreStatus').textContent='顯示 '+Math.min(limit,list.length).toLocaleString()+' / '+list.length.toLocaleString()+' 筆；僅顯示真實素材預覽。'}
 $('autoThumb').onclick=()=>{autoThumb=!autoThumb;try{localStorage.setItem('or-preview-auto-v1',autoThumb?'on':'off')}catch{}if(autoThumb)thumbFailed.clear();render()};$('tagq').oninput=renderTags;$('tagreset').onclick=()=>{clearTags();limit=60;render()};$('tagtoggle').onclick=()=>{tagExpanded=!tagExpanded;renderTags()};$('visualOnly').onclick=()=>{visualOnly=!visualOnly;limit=60;render()};$('sort').onchange=()=>{limit=60;render()};$('scoreFilter').onchange=()=>{limit=60;render()};for(const id of ['q','project','kind','status'])$(id).addEventListener(id==='q'?'input':'change',()=>{limit=60;render()});$('clear').onclick=()=>{$('q').value='';limit=60;render();$('q').focus()};$('more').onclick=appendGallery;if('IntersectionObserver'in window){const moreObserver=new IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting)&&!$('more').hidden){appendGallery()}},{rootMargin:'250px 0px'});moreObserver.observe($('more'))}$('density').onclick=()=>{dense=!dense;render()};$('close').onclick=()=>$('detail').close();$('detail').addEventListener('close',()=>{$('detailBody').querySelectorAll('audio').forEach(a=>a.pause());$('detailBody').querySelectorAll('model-viewer').forEach(v=>v.pause?.());$('detailBody').replaceChildren()});
 $('info').onclick=()=>{$('detailTitle').textContent='關於 FRAME / OR';const d=$('detailBody');d.replaceChildren(make('p','沿用 FRAME 的視覺設計；共用素材資料來自 OR catalog.json。收藏僅儲存於此瀏覽器。'));const links=[['使用與授權','README.md'],['VFX 素材庫','../vfx/00gamedevs/catalog.html'],['00GameDevs 物件／Shader','packages/00gamedevs-web/README.md'],['AAA 管線','aaa/README.md'],['CC BY 署名','aaa/CREDITS.md'],['AAA 寫實人體／PBR','aaa/packages/realism/README.md'],['人物與街景 CC0','aaa/packages/people-streets/README.md'],['FRAME / Lamp8 授權','restricted-references/frame-lamp8.md'],['JSON 素材總目錄','catalog.json']];for(const [s,u] of links)addLink(d,s,url(u));$('detail').showModal()};
-try{const r=await fetch('catalog.json',{cache:'no-cache'});if(!r.ok)throw Error('HTTP '+r.status);const j=await r.json();if(!Array.isArray(j.items))throw Error('資料格式錯誤');data=j.items;await Promise.all([loadPublicMeasurements(),loadPreviewIndex()]);for(const id of Object.keys(characterVersions)){try{const c=await characterStored(id);if(c)await characterMount(id,c)}catch(e){console.warn('角色本機連結未恢復',e)}}try{const pack=await privateGet();if(pack){await mountPrivate(pack);$('privateStatus').textContent=privateEntries.size+' 筆私人素材已恢復'}}catch(e){$('privateStatus').textContent='私人素材需重新匯入'}for(const [id,k] of [['project','project'],['kind','kind'],['status','status']])fillSelect(id,k);render();const requested=new URLSearchParams(location.search).get('asset');if(characterVersions[requested]){const item=data.find(x=>x.id===requested);if(item){$('q').value=item.name;render();await show(item)}}}catch(e){$('count').textContent='讀取失敗';$('grid').append(make('p','無法讀取素材總目錄：'+e.message+'。請重新整理。','empty'));nav()}
+try{const r=await fetch('catalog.json',{cache:'no-cache'});if(!r.ok)throw Error('HTTP '+r.status);const j=await r.json();if(!Array.isArray(j.items))throw Error('資料格式錯誤');data=j.items;await Promise.all([loadPublicMeasurements(),loadPreviewIndex()]);for(const id of Object.keys(characterVersions)){try{const c=await characterStored(id);if(c)await characterMount(id,c)}catch(e){console.warn('角色本機連結未恢復',e)}}try{const pack=await privateGet();if(pack){await mountPrivate(pack);$('privateStatus').textContent=privateEntries.size+' 筆私人素材已恢復'}}catch(e){$('privateStatus').textContent='私人素材需重新匯入'}for(const [id,k] of [['project','project'],['kind','kind'],['status','status']])fillSelect(id,k);render();const requested=new URLSearchParams(location.search).get('asset');if(characterVersions[requested]||['or-original:anime-student-rigged-v3','or-original:anime-student-rigged-v4'].includes(requested)){const item=data.find(x=>x.id===requested);if(item){$('q').value=item.name;render();await show(item)}}}catch(e){$('count').textContent='讀取失敗';$('grid').append(make('p','無法讀取素材總目錄：'+e.message+'。請重新整理。','empty'));nav()}
 </script></body></html>

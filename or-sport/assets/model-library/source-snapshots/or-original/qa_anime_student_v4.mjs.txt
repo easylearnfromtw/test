@@ -1,0 +1,241 @@
+// Run as an ES module with three and gltf-validator installed beside it.
+import fs from 'node:fs'
+import path from 'node:path'
+import assert from 'node:assert/strict'
+import { createHash } from 'node:crypto'
+import { AnimationMixer, LoopOnce, Vector3, Ray, REVISION } from 'three'
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
+import validator from 'gltf-validator'
+
+const fps = 24
+const clipFrames = { Idle: 72, Walk: 32, Wave: 64, SoftSmile: 144, Relaxed: 2, Portrait: 2, Thinking: 2 }
+const round = x => Number(x.toFixed(6))
+
+// Trace the actual animated surfaces from a fixed frontal orthographic camera.
+// Test the pupil centres against hair, skin and lids separately. The curved
+// iris mesh and its catchlights move together and should not occlude themselves.
+function frontSightlines(meshes, eyes) {
+  const lids = eyes.morphTargetDictionary
+  const eyePositions = eyes.geometry.attributes.position
+  const irisMove = eyes.geometry.morphAttributes.position[lids.LookLeft]
+  const skin = meshes.find(o => o.name === 'Porcelain')
+  const hair = meshes.filter(o => o.name.startsWith('Hair'))
+  assert.equal(hair.length, 6)
+  const iris = Uint8Array.from({length: eyePositions.count}, (_, i) => Math.abs(irisMove.getX(i)) > .002)
+  const centres = [-1, 1].map(sign => {
+    // Fit the painted pupil location to the exported limbus, independent
+    // of mesh density, absolute eye size, and the small height asymmetry.
+    let left = Infinity, right = -Infinity, bottom = Infinity, top = -Infinity
+    for (let i = 0; i < iris.length; i++) {
+      if (!iris[i] || sign * eyePositions.getX(i) < 0) continue
+      const x = eyePositions.getX(i), y = eyePositions.getY(i)
+      left = Math.min(left, x)
+      right = Math.max(right, x)
+      bottom = Math.min(bottom, y)
+      top = Math.max(top, y)
+    }
+    const px = (left + right) * .5 - sign * (right - left) * .5 * .85 / 12.23
+    const py = (top + bottom) * .5 - (top - bottom) * .5 * 1.11 / 10.98
+    let index = -1, distance = .00034
+    for (let i = 0; i < iris.length; i++) if (iris[i]) {
+      const d = Math.hypot(eyePositions.getX(i) - px, eyePositions.getY(i) - py)
+      if (d < distance) { distance = d; index = i }
+    }
+    assert(index >= 0)
+    return index
+  })
+  const p = new Vector3(), a = new Vector3(), b = new Vector3(), c = new Vector3()
+  const ray = new Ray(new Vector3(), new Vector3(0, 0, 1))
+  const layers = [skin, ...hair, eyes].map(o => {
+    const {attributes, index} = o.geometry
+    const world = new Float64Array(attributes.position.count*3)
+    return points => {
+      for (let i=0; i < attributes.position.count; ++i) {
+        o.getVertexPosition(i, p).applyMatrix4(o.matrixWorld).toArray(world, 3*i)
+      }
+      return points.map(point => {
+        const {x,y,z} = point
+        ray.origin.copy(point)
+        const ids = index.array
+        for (let j=0; j<ids.length; j+=3) {
+          const l=3*ids[j], m=3*ids[j+1], n=3*ids[j+2]
+          if (o===eyes && iris[ids[j]]) continue
+          if (Math.max(world[l+2],world[m+2],world[n+2])<z ||
+              x<Math.min(world[l],world[m],world[n]) || x>Math.max(world[l],world[m],world[n]) ||
+              y<Math.min(world[l+1],world[m+1],world[n+1]) || y>Math.max(world[l+1],world[m+1],world[n+1])) continue
+          if (ray.intersectTriangle(a.fromArray(world,l),b.fromArray(world,m),c.fromArray(world,n),false,p)) return true
+        }
+        return false
+      })
+    }
+  })
+  let samples=0, clear=0, closed=0
+  return {
+    check(frame) {
+      const points=centres.map(i => eyes.getVertexPosition(i,new Vector3()).applyMatrix4(eyes.matrixWorld))
+      const masks=layers.map(trace => trace(points))
+      const covered=masks.pop()
+      const blink=eyes.morphTargetInfluences[lids.Blink]
+      assert(!masks.flat().some(Boolean), 'Skin or hair over pupil at frame '+frame)
+      if (blink<.1) assert(!covered.some(Boolean), 'Pupil under lid at frame '+frame)
+      if (blink>.999) assert(covered.every(Boolean), 'Pupil visible through blink at frame '+frame)
+      samples+=2
+      clear+=covered.filter(v=>!v).length
+      closed+=2*Number(blink>.999)
+    },
+    results() { return {samples, visible:clear, underLid:samples-clear, fullyClosed:closed, hairOrSkinOcclusions:0} }
+  }
+}
+
+async function inspect(file) {
+  const bytes = fs.readFileSync(file)
+  const report = await validator.validateBytes(bytes, {maxIssues: 10000})
+  const {numErrors, numWarnings, numInfos, numHints, messages} = report.issues
+  assert.equal(numErrors + numWarnings, 0, JSON.stringify(messages.slice(0, 8)))
+  const infoCodes = [...new Set(messages.map(m => m.code))]
+  const model = await new GLTFLoader().parseAsync(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength), '')
+  const {scene, animations} = model
+  const head = scene.getObjectByName('Expression')
+  const boneRig = head.skeleton
+  assert.equal(boneRig.bones.length, 41)
+  const rest = boneRig.bones.map((b, i) => [b.name, b.parent.name,
+    b.position.toArray(), b.quaternion.toArray(), b.scale.toArray(), boneRig.boneInverses[i].toArray()])
+  const rigSha256 = createHash('sha256').update(JSON.stringify(rest)).digest('hex')
+  const shoes = []
+  const coat = []
+  const meshes = []
+  scene.traverse(o => {
+    if (!o.isMesh) return
+    assert(o.isSkinnedMesh, o.name)
+    assert(o.material.isMeshBasicMaterial)
+    assert(o.geometry.getAttribute('color'))
+    meshes.push(o)
+    if (o.name.startsWith('Loafer')) shoes.push(o)
+    if (o.morphTargetDictionary?.Unbutton !== undefined) coat.push(o)
+  })
+  const sections = meshes.filter(o => o.morphTargetDictionary?.Breeze !== undefined)
+  assert.equal(sections.length, 4)
+  const tuft = sections[0]
+  assert.deepEqual(Object.keys(tuft.morphTargetDictionary), ['Breeze', 'Flutter'])
+  assert.equal(shoes.length, 2)
+  assert.equal(coat.length, 8)
+  assert.deepEqual(Object.keys(head.morphTargetDictionary).sort(), ['Blink', 'LookDown', 'LookLeft', 'LookRight', 'LookUp', 'Smile', 'Surprise', 'Thinking'])
+  assert.deepEqual(animations.map(a => a.name).sort(), Object.keys(clipFrames).sort())
+  const mixer = new AnimationMixer(scene)
+  const v = new Vector3()
+  function floor(o) {
+    let low = Infinity
+    for (let i = 0; i < o.geometry.attributes.position.count; ++i) {
+      o.getVertexPosition(i, v)
+      v.applyMatrix4(o.matrixWorld)
+      low = Math.min(low, v.y)
+    }
+    return low * 1000
+  }
+  const sight=frontSightlines(meshes, head)
+  const clips = {}
+  for (const clip of animations) {
+    const frames = clipFrames[clip.name]
+    assert(Math.abs(clip.duration * fps - frames) < 0.0001, clip.name)
+    const action = mixer.clipAction(clip).setLoop(LoopOnce, 1)
+    action.clampWhenFinished = true
+    action.reset().play()
+    let maxError = 0
+    let maxLift = 0
+    const expression = {}
+    const gaze = {}
+    let gazeStart
+    const peaks = {}
+    const peakAt = {}
+    let first
+    const soleHeights = []
+    const shut = []
+    for (let i = 0; i <= frames; ++i) {
+      mixer.setTime(i / fps)
+      scene.updateMatrixWorld(true)
+      head.skeleton.update()
+      const matrices = head.skeleton.boneMatrices
+      assert(matrices.every(Number.isFinite))
+      if (i === 0) first = matrices.slice()
+      if (i === frames) {
+        assert(matrices.every((x, j) => Math.abs(first[j] - x) < 0.0001), clip.name + ' loop')
+      }
+      const heights = shoes.map(floor)
+      soleHeights.push(heights.map(round))
+      maxError = Math.max(maxError, Math.abs(Math.min(...heights)))
+      maxLift = Math.max(maxLift, ...heights)
+      for (const o of coat) {
+        const value = o.morphTargetInfluences[o.morphTargetDictionary.Unbutton]
+        assert(Math.abs(value - Number(clip.name === 'Relaxed')) < 1e-5, o.name)
+      }
+      for (const [name, j] of Object.entries(tuft.morphTargetDictionary)) {
+        const weight = tuft.morphTargetInfluences[j]
+        assert(weight >= 0 && weight <= 1)
+        for (const o of sections) assert(Math.abs(o.morphTargetInfluences[o.morphTargetDictionary[name]] - weight) < 1e-5, o.name)
+        if (i === 0 || i === frames) assert(weight < 1e-5, clip.name + ' hair seam')
+        if (weight > (peaks[name] || 0) + 1e-5) {
+          peaks[name] = round(weight)
+          peakAt[name] = i
+        }
+      }
+      for (const [name, j] of Object.entries(head.morphTargetDictionary)) {
+        const weight = head.morphTargetInfluences[j]
+        assert(weight >= 0 && weight <= 1)
+        const dst = name.startsWith('Look') ? gaze : expression
+        if (weight > 0.0001) dst[name] = round(Math.max(weight, dst[name] || 0))
+      }
+      if (clip.name === 'SoftSmile') {
+        sight.check(i)
+        const amount = name => head.morphTargetInfluences[head.morphTargetDictionary[name]]
+        assert(Math.min(amount('Smile'), amount('Blink')) < 1e-5, 'Smile / blink overlap')
+        if (amount('Blink') > .9999) shut.push(i)
+        if (i === 47) assert(Math.abs(amount('LookRight') - .49) < 1e-5 && amount('LookUp') > .34)
+        if (i === 81) assert(Math.abs(amount('Smile') - .78) < 1e-5)
+      }
+      if (i === 0) gazeStart = head.morphTargetInfluences.slice()
+      if (i === frames) assert(head.morphTargetInfluences.every((x,j) =>
+        Math.abs(x - gazeStart[j]) < .0001), clip.name + ' expression seam')
+    }
+    if (process.env.DEBUG_STEPS) console.log(clip.name, soleHeights.slice(0, 33))
+    assert(maxError < 0.05, clip.name + ' ground ' + maxError)
+    assert(clip.name === 'Walk' ? maxLift > 30 && maxLift < 55 : maxLift < 0.05, clip.name + ' lift ' + maxLift)
+    if (clip.name === 'SoftSmile') {
+      assert.deepEqual(shut, [45, 46, 123])
+      assert.deepEqual(peakAt, {Breeze:63, Flutter:69})
+    }
+    const expected = {Idle:{Blink:1}, SoftSmile:{Smile:.78, Blink:1}, Wave:{Smile:0.89}, Thinking:{Thinking:1}}
+    assert.deepEqual(expression, expected[clip.name] || {})
+    const looks = {
+      SoftSmile: { LookLeft: .63, LookDown: .44, LookRight: .49, LookUp: .35 },
+      Idle: { LookLeft: .54, LookUp: .12, LookRight: .29, LookDown: .22 },
+      Walk: { LookRight: .24, LookDown: .16, LookLeft: .16 },
+      Wave: { LookUp: .26, LookRight: .19, LookLeft: .43 },
+      Thinking: { LookRight: .43, LookUp: .37 }
+    }
+    assert.deepEqual(gaze, looks[clip.name] || {})
+    const hair = {
+      SoftSmile: { Breeze: .83, Flutter: .72 },
+      Idle: { Breeze: 0.74, Flutter: 0.67 },
+      Wave: { Breeze: 0.99, Flutter: 0.89 },
+      Walk: { Breeze: 0.72, Flutter: 0.68 }
+    }
+    assert.deepEqual(peaks, hair[clip.name] || {})
+    if (hair[clip.name]) assert(peakAt.Flutter > peakAt.Breeze)
+    clips[clip.name] = {samples: frames+1, maxGroundErrorMm: round(maxError), maxLiftMm: round(maxLift),
+      expressionPeaks: expression, gazePeaks: gaze, hairPeaks: peaks, hairPeakFrames: peakAt, openJacket: clip.name === 'Relaxed', looping: true}
+    if (clip.name === 'SoftSmile') clips[clip.name].frontalPupils=sight.results()
+    mixer.stopAllAction()
+  }
+  const result = { file: path.basename(file), sha256: createHash('sha256').update(bytes).digest('hex'),
+    validator: {version: report.validatorVersion, numErrors, numWarnings, numInfos, numHints, infoCodes},
+    three: REVISION, rigSha256, meshes: meshes.length, jacketParts: coat.length, fps, clips }
+  const output = file.replace(/\.glb$/i, '.motion.json')
+  assert.notEqual(output, file)
+  fs.writeFileSync(output, JSON.stringify(result, null, 2)+'\n')
+  console.log(JSON.stringify(result))
+  return rigSha256
+}
+assert(process.argv[2], 'Expected a GLB path')
+const rigs = new Set()
+for (const file of process.argv.slice(2)) rigs.add(await inspect(file))
+assert.equal(rigs.size, 1, 'Joint order, hierarchy or rest transforms differ between variants')

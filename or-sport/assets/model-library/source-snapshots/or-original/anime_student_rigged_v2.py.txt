@@ -1,0 +1,775 @@
+"""Procedural Blender source for the OR original anime student V2.
+
+This file intentionally lives under source-snapshots as .py.txt.  It is a
+reproducible build source, not an automatically executed repository script.
+It creates a 1.57 m stylised school-boy character from the supplied turn-around
+sheet, a small 41-bone part-weighted rig, facial blend shapes, three simple
+actions, a GLB export, a complete Blender scene, and a five-view QA render set.
+"""
+
+from pathlib import Path
+import hashlib
+import json
+import math
+import os
+import sys
+
+import bpy
+from mathutils import Vector
+
+
+# ---------------------------------------------------------------------------
+# Paths and scene constants
+
+SCRIPT_PATH = Path(__file__).resolve()
+MODEL_LIBRARY = SCRIPT_PATH.parents[2]
+ASSET_DIR = Path(os.environ.get(
+    "ANIME_STUDENT_ASSET_DIR",
+    str(MODEL_LIBRARY / "packages/original-characters/anime-student"),
+))
+RENDER_DIR = ASSET_DIR / "renders"
+ASSET_DIR.mkdir(parents=True, exist_ok=True)
+RENDER_DIR.mkdir(parents=True, exist_ok=True)
+
+BLEND_PATH = ASSET_DIR / "anime_student_rigged_v2.blend"
+GLB_PATH = ASSET_DIR / "anime_student_rigged_v2.glb"
+MANIFEST_PATH = ASSET_DIR / "anime_student_rigged_v2.manifest.json"
+
+HEIGHT_M = 1.57
+FRONT_Y = -1.0  # the character faces negative Y
+
+CHARACTER = None
+STUDIO = None
+STUDIO_BACK = None
+MESH_PARTS = []
+ARMATURE = None
+
+
+# Palette taken from the supplied character sheet.
+PALETTE = {
+    "hair": (0.247, 0.192, 0.290, 1.0),
+    "hair_highlight": (0.380, 0.290, 0.420, 1.0),
+    "eye": (0.549, 0.475, 0.424, 1.0),
+    "skin": (0.910, 0.785, 0.750, 1.0),
+    "blush": (0.930, 0.420, 0.430, 1.0),
+    "shirt": (0.970, 0.965, 0.960, 1.0),
+    "blazer": (0.150, 0.170, 0.245, 1.0),
+    "lapel": (0.205, 0.215, 0.315, 1.0),
+    "tie": (0.345, 0.285, 0.480, 1.0),
+    "slacks": (0.105, 0.105, 0.145, 1.0),
+    "shoe": (0.025, 0.025, 0.032, 1.0),
+    "gold": (0.620, 0.430, 0.110, 1.0),
+    "lip": (0.245, 0.120, 0.145, 1.0),
+    "studio": (0.790, 0.765, 0.790, 1.0),
+}
+
+
+def say(message):
+    print(f"[anime-student-v2] {message}")
+
+
+def safe_input(node, name, value):
+    socket = node.inputs.get(name)
+    if socket is not None:
+        socket.default_value = value
+
+
+def srgb_to_linear(value):
+    """Convert the sheet's sRGB palette to Blender's scene-linear inputs."""
+    if value <= 0.04045:
+        return value / 12.92
+    return ((value + 0.055) / 1.055) ** 2.4
+
+
+def linear_rgba(color):
+    return tuple(srgb_to_linear(channel) for channel in color[:3]) + (color[3],)
+
+
+def material(name, color, roughness=0.48, metallic=0.0, specular=0.35,
+             subsurface=0.0, sheen=0.0):
+    mat = bpy.data.materials.get(name) or bpy.data.materials.new(name)
+    mat.use_nodes = True
+    nodes = mat.node_tree.nodes
+    bsdf = nodes.get("Principled BSDF")
+    safe_input(bsdf, "Base Color", linear_rgba(color))
+    safe_input(bsdf, "Roughness", roughness)
+    safe_input(bsdf, "Metallic", metallic)
+    safe_input(bsdf, "Specular IOR Level", specular)
+    safe_input(bsdf, "Subsurface Weight", subsurface)
+    safe_input(bsdf, "Sheen Weight", sheen)
+    return mat
+
+
+MATS = {}
+
+
+def move_to_collection(obj, collection):
+    for old in list(obj.users_collection):
+        old.objects.unlink(obj)
+    collection.objects.link(obj)
+
+
+def finish_mesh(obj, mat=None, smooth=True, bevel=0.0, bevel_segments=2):
+    if mat is not None:
+        obj.data.materials.append(mat)
+    if smooth and hasattr(obj.data, "polygons"):
+        for poly in obj.data.polygons:
+            poly.use_smooth = True
+    if bevel > 0.0:
+        mod = obj.modifiers.new("controlled_edge_softness", "BEVEL")
+        mod.width = bevel
+        mod.segments = bevel_segments
+        mod.limit_method = "ANGLE"
+    obj["asset_role"] = "character"
+    obj["qa_source"] = "anime_student_turnaround_sheet"
+    MESH_PARTS.append(obj)
+    return obj
+
+
+def cube(name, loc, scale, mat, bevel=0.0, rotation=(0.0, 0.0, 0.0),
+         bone=None, smooth=False):
+    bpy.ops.mesh.primitive_cube_add(location=loc, rotation=rotation)
+    obj = bpy.context.object
+    obj.name = name
+    obj.scale = scale
+    bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
+    finish_mesh(obj, mat, smooth=smooth, bevel=bevel)
+    if bone:
+        obj["rig_bone"] = bone
+    move_to_collection(obj, CHARACTER)
+    return obj
+
+
+def sphere(name, loc, scale, mat, segments=32, rings=20, bone=None,
+           smooth=True):
+    bpy.ops.mesh.primitive_uv_sphere_add(
+        segments=segments, ring_count=rings, location=loc,
+    )
+    obj = bpy.context.object
+    obj.name = name
+    obj.scale = scale
+    bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
+    finish_mesh(obj, mat, smooth=smooth)
+    if bone:
+        obj["rig_bone"] = bone
+    move_to_collection(obj, CHARACTER)
+    return obj
+
+
+def cone(name, loc, depth, radius_bottom, radius_top, mat,
+         rotation=(0.0, 0.0, 0.0), vertices=24, bone=None):
+    bpy.ops.mesh.primitive_cone_add(
+        vertices=vertices,
+        radius1=radius_bottom,
+        radius2=radius_top,
+        depth=depth,
+        location=loc,
+        rotation=rotation,
+    )
+    obj = bpy.context.object
+    obj.name = name
+    finish_mesh(obj, mat, smooth=True, bevel=0.006, bevel_segments=2)
+    if bone:
+        obj["rig_bone"] = bone
+    move_to_collection(obj, CHARACTER)
+    return obj
+
+
+def prism(name, points_xz, y, depth, mat, bevel=0.002, bone=None):
+    """Extrude a 2D x/z polygon along y; front is the negative-y side."""
+    n = len(points_xz)
+    verts = [(x, y - depth / 2, z) for x, z in points_xz]
+    verts += [(x, y + depth / 2, z) for x, z in points_xz]
+    faces = [list(reversed(range(n))), list(range(n, 2 * n))]
+    for i in range(n):
+        j = (i + 1) % n
+        faces.append([i, j, n + j, n + i])
+    mesh = bpy.data.meshes.new(f"{name}_mesh")
+    mesh.from_pydata(verts, [], faces)
+    mesh.update()
+    obj = bpy.data.objects.new(name, mesh)
+    CHARACTER.objects.link(obj)
+    finish_mesh(obj, mat, smooth=False, bevel=bevel, bevel_segments=2)
+    if bone:
+        obj["rig_bone"] = bone
+    return obj
+
+
+def curve(name, points, radius, mat, bone=None):
+    data = bpy.data.curves.new(name, type="CURVE")
+    data.dimensions = "3D"
+    data.resolution_u = 3
+    data.bevel_depth = radius
+    data.bevel_resolution = 3
+    spline = data.splines.new("BEZIER")
+    spline.bezier_points.add(len(points) - 1)
+    for bp, point in zip(spline.bezier_points, points):
+        bp.co = point
+        bp.handle_left_type = "AUTO"
+        bp.handle_right_type = "AUTO"
+    obj = bpy.data.objects.new(name, data)
+    CHARACTER.objects.link(obj)
+    if mat is not None:
+        data.materials.append(mat)
+    obj["asset_role"] = "character"
+    obj["qa_source"] = "anime_student_turnaround_sheet"
+    if bone:
+        obj["rig_bone"] = bone
+    return obj
+
+
+def hair_lock(name, centers, radii, mat, bone="head"):
+    sides = 8
+    verts = []
+    centers = [Vector(p) for p in centers]
+    for i, center in enumerate(centers):
+        if i == 0:
+            tangent = centers[1] - centers[0]
+        elif i == len(centers) - 1:
+            tangent = centers[-1] - centers[-2]
+        else:
+            tangent = centers[i + 1] - centers[i - 1]
+        tangent.normalize()
+        ref = Vector((0.0, 0.0, 1.0))
+        if abs(tangent.dot(ref)) > 0.94:
+            ref = Vector((1.0, 0.0, 0.0))
+        u = tangent.cross(ref).normalized()
+        v = tangent.cross(u).normalized()
+        r = radii[i]
+        for j in range(sides):
+            angle = 2 * math.pi * j / sides
+            verts.append(tuple(center + u * math.cos(angle) * r +
+                               v * math.sin(angle) * r * 0.68))
+    faces = []
+    for i in range(len(centers) - 1):
+        for j in range(sides):
+            a = i * sides + j
+            b = i * sides + (j + 1) % sides
+            c = (i + 1) * sides + (j + 1) % sides
+            d = (i + 1) * sides + j
+            faces.append((a, b, c, d))
+    faces.append(tuple(reversed(range(sides))))
+    faces.append(tuple((len(centers) - 1) * sides + j for j in range(sides)))
+    mesh = bpy.data.meshes.new(f"{name}_mesh")
+    mesh.from_pydata(verts, [], faces)
+    mesh.update()
+    obj = bpy.data.objects.new(name, mesh)
+    CHARACTER.objects.link(obj)
+    finish_mesh(obj, mat, smooth=True, bevel=0.001)
+    obj["rig_bone"] = bone
+    return obj
+
+
+def setup_collections():
+    global CHARACTER, STUDIO
+    for obj in list(bpy.data.objects):
+        bpy.data.objects.remove(obj, do_unlink=True)
+    for col in list(bpy.data.collections):
+        if col.users == 0:
+            bpy.data.collections.remove(col)
+    CHARACTER = bpy.data.collections.get("CHARACTER")
+    if CHARACTER is None:
+        CHARACTER = bpy.data.collections.new("CHARACTER")
+        bpy.context.scene.collection.children.link(CHARACTER)
+    STUDIO = bpy.data.collections.get("STUDIO")
+    if STUDIO is None:
+        STUDIO = bpy.data.collections.new("STUDIO")
+        bpy.context.scene.collection.children.link(STUDIO)
+
+
+def setup_materials():
+    global MATS
+    MATS = {
+        "hair": material("M_Hair_VioletBlack", PALETTE["hair"], 0.42, sheen=0.18),
+        "hair_highlight": material("M_Hair_LilacHighlight", PALETTE["hair_highlight"], 0.38, sheen=0.22),
+        "eye": material("M_Iris_WarmGrayBrown", PALETTE["eye"], 0.30, sheen=0.10),
+        "skin": material("M_Skin_Pale", PALETTE["skin"], 0.52, subsurface=0.08),
+        "blush": material("M_Blush_Subtle", PALETTE["blush"], 0.58),
+        "shirt": material("M_Shirt_White", PALETTE["shirt"], 0.60),
+        "blazer": material("M_Blazer_DarkNavy", PALETTE["blazer"], 0.62),
+        "lapel": material("M_Blazer_Lapel", PALETTE["lapel"], 0.55),
+        "tie": material("M_Tie_MutedViolet", PALETTE["tie"], 0.48),
+        "slacks": material("M_Slacks_BlackishGray", PALETTE["slacks"], 0.70),
+        "shoe": material("M_Shoes_Black", PALETTE["shoe"], 0.28),
+        "gold": material("M_Crest_Gold", PALETTE["gold"], 0.26, metallic=0.72),
+        "lip": material("M_Lips_Soft", PALETTE["lip"], 0.42),
+        "black": material("M_Eyeliner", (0.015, 0.010, 0.018, 1.0), 0.35),
+        "studio": material("M_Studio_Backdrop", PALETTE["studio"], 0.82),
+    }
+
+
+def add_face():
+    head = sphere("Face_AnimeHead", (0.0, 0.0, 1.405), (0.194, 0.170, 0.218), MATS["skin"], bone="head")
+    # Taper the lower face so the silhouette reads as the slim, youthful sheet
+    # design instead of a generic sphere.
+    for vert in head.data.vertices:
+        if vert.co.z < -0.035:
+            vert.co.x *= 0.82
+            vert.co.y *= 0.92
+        elif vert.co.z > 0.075:
+            vert.co.x *= 0.95
+    head.shape_key_add(name="Basis")
+    smile = head.shape_key_add(name="Smile")
+    blink = head.shape_key_add(name="Blink")
+    for vert in smile.data:
+        if vert.co.y < -0.105 and vert.co.z < -0.04:
+            vert.co.y -= 0.004
+            vert.co.z += 0.002
+    for vert in blink.data:
+        if vert.co.y < -0.12 and abs(vert.co.x) < 0.13 and 0.03 < vert.co.z < 0.15:
+            vert.co.z -= 0.004
+    sphere("Ear_L", (-0.186, 0.0, 1.412), (0.040, 0.025, 0.058), MATS["skin"], bone="head")
+    sphere("Ear_R", (0.186, 0.0, 1.412), (0.040, 0.025, 0.058), MATS["skin"], bone="head")
+
+    for side, sx in (("L", -1.0), ("R", 1.0)):
+        x = sx * 0.073
+        sphere(f"EyeWhite_{side}", (x, -0.163, 1.438), (0.057, 0.013, 0.032), MATS["shirt"], bone="head")
+        sphere(f"Iris_{side}", (x, -0.178, 1.438), (0.027, 0.009, 0.025), MATS["eye"], bone="head")
+        sphere(f"Pupil_{side}", (x, -0.186, 1.438), (0.012, 0.005, 0.016), MATS["black"], segments=20, rings=12, bone="head")
+        sphere(f"EyeCatch_{side}", (x - sx * 0.008, -0.192, 1.450), (0.0045, 0.002, 0.005), MATS["shirt"], segments=12, rings=8, bone="head")
+        curve(
+            f"UpperLid_{side}",
+            [(x - sx * 0.055, -0.183, 1.454), (x, -0.191, 1.470), (x + sx * 0.055, -0.183, 1.454)],
+            0.0045, MATS["black"], bone="head",
+        )
+        curve(
+            f"Brow_{side}",
+            [(x - sx * 0.050, -0.164, 1.492), (x, -0.180, 1.505), (x + sx * 0.050, -0.164, 1.492)],
+            0.006, MATS["hair"], bone="head",
+        )
+        sphere(f"CheekBlush_{side}", (sx * 0.125, -0.176, 1.388), (0.026, 0.004, 0.012), MATS["blush"], segments=20, rings=10, bone="head")
+
+    sphere("NoseSoft", (0.0, -0.178, 1.397), (0.015, 0.012, 0.014), MATS["skin"], segments=16, rings=10, bone="head")
+    curve("MouthNeutral", [(-0.028, -0.183, 1.355), (0.0, -0.190, 1.351), (0.028, -0.183, 1.355)], 0.0038, MATS["lip"], bone="head")
+
+
+def add_hair():
+    # Rounded cap makes the silhouette read as short, soft, layered hair.
+    sphere("HairCap", (0.0, 0.015, 1.500), (0.219, 0.185, 0.164), MATS["hair"], segments=32, rings=20, bone="hair_root")
+    # Crown and side locks.  Tips are asymmetric to preserve the hand-drawn feel.
+    crown = [
+        ((-0.18, -0.01, 1.548), (-0.20, -0.06, 1.485), (-0.16, -0.15, 1.405)),
+        ((-0.13, -0.10, 1.570), (-0.14, -0.16, 1.490), (-0.11, -0.19, 1.370)),
+        ((-0.08, -0.14, 1.582), (-0.09, -0.19, 1.492), (-0.06, -0.205, 1.350)),
+        ((-0.025, -0.16, 1.588), (-0.03, -0.205, 1.490), (-0.02, -0.220, 1.330)),
+        ((0.035, -0.15, 1.586), (0.025, -0.20, 1.490), (0.045, -0.220, 1.355)),
+        ((0.095, -0.12, 1.570), (0.085, -0.18, 1.485), (0.115, -0.205, 1.375)),
+        ((0.15, -0.05, 1.552), (0.16, -0.12, 1.475), (0.185, -0.15, 1.405)),
+    ]
+    for i, pts in enumerate(crown):
+        hair_lock(f"HairBang_{i:02d}", pts, (0.032, 0.023, 0.004), MATS["hair"], "hair_root")
+
+    side_locks = [
+        [(-0.205, -0.01, 1.535), (-0.235, -0.08, 1.455), (-0.215, -0.13, 1.355)],
+        [(-0.214, 0.05, 1.505), (-0.255, 0.02, 1.420), (-0.225, -0.03, 1.330)],
+        [(0.205, -0.01, 1.535), (0.235, -0.08, 1.455), (0.215, -0.13, 1.355)],
+        [(0.214, 0.05, 1.505), (0.255, 0.02, 1.420), (0.225, -0.03, 1.330)],
+    ]
+    for i, pts in enumerate(side_locks):
+        hair_lock(f"HairSide_{i:02d}", pts, (0.036, 0.024, 0.005), MATS["hair"], "hair_root")
+
+    # Back locks keep the turnaround clean instead of leaving a bald rear cap.
+    for i, x in enumerate((-0.17, -0.10, -0.03, 0.04, 0.11, 0.18)):
+        hair_lock(
+            f"HairBack_{i:02d}",
+            [(x, 0.12, 1.555), (x * 1.05, 0.18, 1.475), (x * 1.07, 0.16, 1.375 - abs(x) * 0.04)],
+            (0.034, 0.023, 0.005), MATS["hair"], "hair_root",
+        )
+
+    # Low-contrast lilac strands catch the key light and preserve the reference's
+    # painted highlight rhythm without turning the hair into plastic.
+    for i, x in enumerate((-0.14, -0.045, 0.06, 0.15)):
+        curve(
+            f"HairHighlight_{i:02d}",
+            [(x, -0.175, 1.565), (x * 1.02, -0.205, 1.505), (x * 0.96, -0.215, 1.455)],
+            0.004, MATS["hair_highlight"], bone="hair_root",
+        )
+
+
+def add_shoes_and_legs():
+    for side, sx in (("L", -0.105), ("R", 0.105)):
+        # Fitted charcoal slacks; a second darker cuff creates a clean shoe break.
+        cone(f"Trouser_{side}", (sx, 0.0, 0.445), 0.615, 0.072, 0.088, MATS["slacks"], vertices=20, bone=f"shin.{side}")
+        cube(f"TrouserCuff_{side}", (sx, -0.002, 0.155), (0.071, 0.078, 0.035), MATS["slacks"], bevel=0.008, bone=f"shin.{side}")
+        # Black loafers, with a visible sole and a shallow vamp strap.
+        sphere(f"LoaferUpper_{side}", (sx, -0.050, 0.090), (0.087, 0.145, 0.050), MATS["shoe"], segments=24, rings=14, bone=f"foot.{side}")
+        cube(f"LoaferSole_{side}", (sx, -0.054, 0.046), (0.089, 0.150, 0.013), MATS["black"], bevel=0.007, bone=f"foot.{side}")
+        cube(f"LoaferStrap_{side}", (sx, -0.151, 0.112), (0.064, 0.012, 0.009), MATS["shoe"], bevel=0.004, bone=f"foot.{side}")
+
+
+def add_uniform_and_body():
+    # Pelvis / shirt core behind the open lapels.
+    cube("Pelvis_Base", (0.0, 0.0, 0.775), (0.175, 0.105, 0.105), MATS["shirt"], bevel=0.018, bone="pelvis")
+    cube("Shirt_Core", (0.0, -0.004, 1.045), (0.165, 0.105, 0.205), MATS["shirt"], bevel=0.018, bone="chest")
+    cube("Blazer_Body", (0.0, 0.018, 1.020), (0.225, 0.135, 0.265), MATS["blazer"], bevel=0.020, bone="chest")
+    cube("Blazer_Hem", (0.0, 0.015, 0.785), (0.205, 0.128, 0.042), MATS["blazer"], bevel=0.010, bone="spine")
+
+    # White collar, dark lapels, and the muted-violet regimental tie.
+    prism("Collar_L", [(-0.012, 1.270), (-0.112, 1.255), (-0.070, 1.205), (0.0, 1.235)], -0.145, 0.015, MATS["shirt"], bone="chest")
+    prism("Collar_R", [(0.012, 1.270), (0.112, 1.255), (0.070, 1.205), (0.0, 1.235)], -0.145, 0.015, MATS["shirt"], bone="chest")
+    prism("Lapel_L", [(-0.015, 1.245), (-0.155, 1.190), (-0.085, 0.990), (-0.012, 1.082)], -0.151, 0.016, MATS["lapel"], bone="chest")
+    prism("Lapel_R", [(0.015, 1.245), (0.155, 1.190), (0.085, 0.990), (0.012, 1.082)], -0.151, 0.016, MATS["lapel"], bone="chest")
+    cube("TieKnot", (0.0, -0.173, 1.235), (0.033, 0.013, 0.030), MATS["tie"], bevel=0.006, bone="chest")
+    prism("TieBody", [(-0.024, 1.208), (0.024, 1.208), (0.033, 1.002), (0.0, 0.970), (-0.033, 1.002)], -0.174, 0.019, MATS["tie"], bevel=0.003, bone="chest")
+    # Two fine seam strips make the 3/4 silhouette read as tailored rather than a box.
+    curve("BlazerSeam_L", [(-0.205, -0.145, 1.215), (-0.215, -0.148, 1.015), (-0.190, -0.140, 0.810)], 0.0025, MATS["lapel"], bone="chest")
+    curve("BlazerSeam_R", [(0.205, -0.145, 1.215), (0.215, -0.148, 1.015), (0.190, -0.140, 0.810)], 0.0025, MATS["lapel"], bone="chest")
+
+    # Pockets and brass buttons.
+    for side, sx in (("L", -0.135), ("R", 0.135)):
+        cube(f"Pocket_{side}", (sx, -0.151, 0.895), (0.065, 0.010, 0.026), MATS["lapel"], bevel=0.006, bone="chest")
+    for i, z in enumerate((1.085, 1.015, 0.945)):
+        sphere(f"GoldButton_{i}", (0.0, -0.176, z), (0.012, 0.006, 0.012), MATS["gold"], segments=16, rings=10, bone="chest")
+
+    # School crest on the character's left chest (viewer right in front view).
+    cx, cz = -0.136, 1.145
+    prism("SchoolCrest_Shield", [(cx - 0.032, cz + 0.030), (cx + 0.032, cz + 0.030), (cx + 0.026, cz - 0.020), (cx, cz - 0.050), (cx - 0.026, cz - 0.020)], -0.177, 0.012, MATS["gold"], bevel=0.002, bone="chest")
+    prism("SchoolCrest_Inner", [(cx - 0.021, cz + 0.018), (cx + 0.021, cz + 0.018), (cx + 0.017, cz - 0.015), (cx, cz - 0.034), (cx - 0.017, cz - 0.015)], -0.185, 0.008, MATS["lapel"], bevel=0.001, bone="chest")
+    curve("CrestLaurel_L", [(cx - 0.022, -0.191, cz - 0.018), (cx - 0.034, -0.191, cz + 0.005), (cx - 0.020, -0.191, cz + 0.022)], 0.002, MATS["gold"], bone="chest")
+    curve("CrestLaurel_R", [(cx + 0.022, -0.191, cz - 0.018), (cx + 0.034, -0.191, cz + 0.005), (cx + 0.020, -0.191, cz + 0.022)], 0.002, MATS["gold"], bone="chest")
+    sphere("CrestMedallion", (cx, -0.193, cz + 0.005), (0.007, 0.003, 0.007), MATS["gold"], segments=12, rings=8, bone="chest")
+
+    # Neck, sleeves, cuffs and hands.
+    cone("Neck", (0.0, 0.0, 1.300), 0.100, 0.075, 0.082, MATS["skin"], vertices=20, bone="neck")
+    for side, sx in (("L", -1.0), ("R", 1.0)):
+        arm_x = sx * 0.275
+        cone(f"Sleeve_{side}", (arm_x, 0.015, 1.025), 0.355, 0.054, 0.074, MATS["blazer"], rotation=(0.0, sx * 0.055, 0.0), bone=f"upper_arm.{side}")
+        cube(f"Cuff_{side}", (sx * 0.285, -0.002, 0.850), (0.057, 0.052, 0.028), MATS["shirt"], bevel=0.010, bone=f"forearm.{side}")
+        for i in range(3):
+            sphere(f"CuffButton_{side}_{i}", (sx * (0.300 + 0.009 * i), -0.058, 0.855), (0.005, 0.003, 0.005), MATS["gold"], segments=10, rings=8, bone=f"forearm.{side}")
+        sphere(f"Hand_{side}", (sx * 0.285, 0.010, 0.790), (0.050, 0.041, 0.068), MATS["skin"], segments=20, rings=14, bone=f"hand.{side}")
+        for i in range(3):
+            finger_x = sx * (0.262 + i * 0.018)
+            sphere(f"Finger_{side}_{i}", (finger_x, -0.006, 0.748 + 0.004 * i), (0.012, 0.018, 0.040), MATS["skin"], segments=12, rings=8, bone=f"hand.{side}")
+
+
+def create_armature():
+    global ARMATURE
+    data = bpy.data.armatures.new("AnimeStudent_Rig")
+    ARMATURE = bpy.data.objects.new("AnimeStudent_Rig", data)
+    CHARACTER.objects.link(ARMATURE)
+    bpy.context.view_layer.objects.active = ARMATURE
+    ARMATURE.select_set(True)
+    bpy.ops.object.mode_set(mode="EDIT")
+    bones = {}
+
+    def add_bone(name, head, tail, parent=None):
+        bone = data.edit_bones.new(name)
+        bone.head = head
+        bone.tail = tail
+        if parent:
+            bone.parent = bones[parent]
+            bone.use_connect = False
+        bones[name] = bone
+        return bone
+
+    add_bone("root", (0, 0, 0.02), (0, 0, 0.16))
+    add_bone("pelvis", (0, 0, 0.70), (0, 0, 0.86), "root")
+    add_bone("spine", (0, 0, 0.86), (0, 0, 1.05), "pelvis")
+    add_bone("chest", (0, 0, 1.05), (0, 0, 1.22), "spine")
+    add_bone("neck", (0, 0, 1.22), (0, 0, 1.34), "chest")
+    add_bone("head", (0, 0, 1.34), (0, 0, 1.53), "neck")
+    add_bone("jaw", (0, -0.03, 1.37), (0, -0.04, 1.42), "head")
+    add_bone("eye.L", (-0.07, -0.14, 1.43), (-0.07, -0.16, 1.46), "head")
+    add_bone("eye.R", (0.07, -0.14, 1.43), (0.07, -0.16, 1.46), "head")
+
+    for side, sx in (("L", -1.0), ("R", 1.0)):
+        add_bone(f"thigh.{side}", (sx * 0.105, 0, 0.77), (sx * 0.105, 0, 0.49), "pelvis")
+        add_bone(f"shin.{side}", (sx * 0.105, 0, 0.49), (sx * 0.105, 0, 0.15), f"thigh.{side}")
+        add_bone(f"foot.{side}", (sx * 0.105, -0.02, 0.15), (sx * 0.105, -0.13, 0.06), f"shin.{side}")
+        add_bone(f"toe.{side}", (sx * 0.105, -0.13, 0.06), (sx * 0.105, -0.20, 0.06), f"foot.{side}")
+        add_bone(f"clavicle.{side}", (0, 0, 1.20), (sx * 0.21, 0, 1.18), "chest")
+        add_bone(f"upper_arm.{side}", (sx * 0.21, 0, 1.18), (sx * 0.28, 0, 0.98), f"clavicle.{side}")
+        add_bone(f"forearm.{side}", (sx * 0.28, 0, 0.98), (sx * 0.285, 0, 0.82), f"upper_arm.{side}")
+        add_bone(f"hand.{side}", (sx * 0.285, 0, 0.82), (sx * 0.285, 0, 0.74), f"forearm.{side}")
+        for finger_i in range(5):
+            offset = (finger_i - 2) * 0.012
+            add_bone(f"finger{finger_i+1}.{side}", (sx * (0.285 + offset), -0.005, 0.76), (sx * (0.285 + offset), -0.005, 0.70), f"hand.{side}")
+
+    for i in range(6):
+        x = (i - 2.5) * 0.06
+        add_bone(f"hair_root.{i}", (x, 0.03, 1.52), (x, 0.05, 1.62), "head")
+
+    bpy.ops.object.mode_set(mode="POSE")
+    for pb in ARMATURE.pose.bones:
+        pb.rotation_mode = "XYZ"
+    bpy.ops.object.mode_set(mode="OBJECT")
+    ARMATURE["asset_role"] = "character_rig"
+    ARMATURE["bone_count_target"] = 41
+    return ARMATURE
+
+
+def bind_parts_to_rig():
+    for obj in MESH_PARTS:
+        bone_name = obj.get("rig_bone")
+        if not bone_name or obj.type != "MESH":
+            continue
+        if ARMATURE.data.bones.get(bone_name) is None:
+            bone_name = "head"
+        vg = obj.vertex_groups.new(name=bone_name)
+        vg.add(list(range(len(obj.data.vertices))), 1.0, "REPLACE")
+        mod = obj.modifiers.new("AnimeStudent_Armature", "ARMATURE")
+        mod.object = ARMATURE
+        obj["skin_binding"] = bone_name
+
+
+def make_action(name, frame_values):
+    action = bpy.data.actions.new(name)
+    ARMATURE.animation_data_create()
+    ARMATURE.animation_data.action = action
+    for bone_name, entries in frame_values.items():
+        pb = ARMATURE.pose.bones.get(bone_name)
+        if pb is None:
+            continue
+        for frame, rotation in entries:
+            pb.rotation_euler = rotation
+            pb.keyframe_insert(data_path="rotation_euler", frame=frame, group=bone_name)
+    ARMATURE.animation_data.action = None
+    track = ARMATURE.animation_data.nla_tracks.new()
+    track.name = name
+    strip = track.strips.new(name, 1, action)
+    strip.action_frame_start = 1
+    strip.action_frame_end = 48
+    strip.frame_start = 1
+    strip.frame_end = 48
+    return action
+
+
+def create_actions():
+    make_action("Idle", {
+        "chest": [(1, (0.0, 0.0, 0.0)), (24, (0.015, 0.0, 0.0)), (48, (0.0, 0.0, 0.0))],
+        "head": [(1, (0.0, 0.0, 0.0)), (24, (-0.012, 0.0, 0.008)), (48, (0.0, 0.0, 0.0))],
+    })
+
+
+def ensure_uvs():
+    """Give every exported mesh a deterministic lightweight UV channel."""
+    for obj in MESH_PARTS:
+        if obj.type != "MESH" or obj.get("asset_role") != "character":
+            continue
+        if obj.data.uv_layers:
+            continue
+        uv_layer = obj.data.uv_layers.new(name="UVMap")
+        for poly in obj.data.polygons:
+            for loop_index in poly.loop_indices:
+                vertex = obj.data.vertices[obj.data.loops[loop_index].vertex_index]
+                uv_layer.data[loop_index].uv = (
+                    (vertex.co.x * 2.0 + 0.5) % 1.0,
+                    (vertex.co.z * 2.0 + 0.5) % 1.0,
+                )
+    make_action("Wave", {
+        "upper_arm.R": [(1, (0.0, 0.0, 0.0)), (12, (-0.55, 0.0, -0.20)), (48, (-0.55, 0.0, -0.20))],
+        "forearm.R": [(1, (0.0, 0.0, 0.0)), (20, (0.0, 0.0, 0.45)), (32, (0.0, 0.0, -0.35)), (44, (0.0, 0.0, 0.45)), (48, (0.0, 0.0, 0.45))],
+    })
+    make_action("Walk", {
+        "thigh.L": [(1, (0.22, 0.0, 0.0)), (13, (-0.22, 0.0, 0.0)), (25, (0.22, 0.0, 0.0)), (37, (-0.22, 0.0, 0.0)), (48, (0.22, 0.0, 0.0))],
+        "thigh.R": [(1, (-0.22, 0.0, 0.0)), (13, (0.22, 0.0, 0.0)), (25, (-0.22, 0.0, 0.0)), (37, (0.22, 0.0, 0.0)), (48, (-0.22, 0.0, 0.0))],
+        "upper_arm.L": [(1, (-0.18, 0.0, 0.0)), (13, (0.18, 0.0, 0.0)), (25, (-0.18, 0.0, 0.0)), (37, (0.18, 0.0, 0.0)), (48, (-0.18, 0.0, 0.0))],
+        "upper_arm.R": [(1, (0.18, 0.0, 0.0)), (13, (-0.18, 0.0, 0.0)), (25, (0.18, 0.0, 0.0)), (37, (-0.18, 0.0, 0.0)), (48, (0.18, 0.0, 0.0))],
+    })
+
+
+def look_at(obj, target):
+    direction = Vector(target) - obj.location
+    obj.rotation_euler = direction.to_track_quat("-Z", "Y").to_euler()
+
+
+def add_studio():
+    global STUDIO_BACK
+    floor = cube("StudioFloor", (0.0, 0.0, -0.035), (4.0, 4.0, 0.035), MATS["studio"], bevel=0.01)
+    move_to_collection(floor, STUDIO)
+    back = cube("StudioBack", (0.0, 1.35, 2.5), (4.0, 0.06, 2.6), MATS["studio"], bevel=0.02)
+    move_to_collection(back, STUDIO)
+    STUDIO_BACK = back
+    # The studio helpers must never be exported with the character.
+    floor["asset_role"] = "studio"
+    back["asset_role"] = "studio"
+
+    world = bpy.data.worlds.get("AnimeStudentWorld") or bpy.data.worlds.new("AnimeStudentWorld")
+    bpy.context.scene.world = world
+    world.use_nodes = True
+    bg = world.node_tree.nodes.get("Background")
+    safe_input(bg, "Color", (0.040, 0.032, 0.050, 1.0))
+    safe_input(bg, "Strength", 0.18)
+
+    def area(name, loc, energy, size, color):
+        bpy.ops.object.light_add(type="AREA", location=loc)
+        light = bpy.context.object
+        light.name = name
+        light.data.energy = energy
+        light.data.shape = "DISK"
+        light.data.size = size
+        light.data.color = color
+        look_at(light, (0.0, 0.0, 0.95))
+        move_to_collection(light, STUDIO)
+        return light
+
+    area("Key_Light", (2.6, -3.3, 3.4), 430, 3.2, (1.0, 0.82, 0.88))
+    area("Fill_Light", (-2.4, -2.2, 2.0), 230, 3.5, (0.72, 0.80, 1.0))
+    area("Rim_Light", (0.8, 2.8, 3.2), 500, 2.6, (0.72, 0.55, 1.0))
+
+    bpy.ops.object.camera_add(location=(0.0, -4.2, 1.03))
+    camera = bpy.context.object
+    camera.name = "QA_Camera"
+    camera.data.lens = 58
+    camera.data.sensor_width = 36
+    look_at(camera, (0.0, 0.0, 0.84))
+    move_to_collection(camera, STUDIO)
+    bpy.context.scene.camera = camera
+    return camera
+
+
+def render_view(camera, name, location, target, lens=58, width=640, height=880):
+    camera.location = location
+    camera.data.lens = lens
+    look_at(camera, target)
+    scene = bpy.context.scene
+    scene.render.resolution_x = width
+    scene.render.resolution_y = height
+    scene.render.resolution_percentage = 100
+    scene.render.image_settings.file_format = "PNG"
+    scene.render.film_transparent = False
+    if STUDIO_BACK is not None:
+        STUDIO_BACK.hide_render = name == "back"
+    scene.render.filepath = str(RENDER_DIR / f"{name}.png")
+    bpy.ops.render.render(write_still=True)
+    if STUDIO_BACK is not None:
+        STUDIO_BACK.hide_render = False
+    say(f"rendered {name}")
+
+
+def configure_scene():
+    scene = bpy.context.scene
+    scene.unit_settings.system = "METRIC"
+    scene.unit_settings.scale_length = 1.0
+    scene.render.engine = "BLENDER_EEVEE_NEXT"
+    scene.render.image_settings.file_format = "PNG"
+    scene.render.film_transparent = False
+    scene.render.resolution_percentage = 100
+    scene.render.image_settings.color_mode = "RGBA"
+    scene.render.fps = 24
+    scene.frame_start = 1
+    scene.frame_end = 48
+    try:
+        scene.view_settings.look = "AgX - Medium High Contrast"
+    except Exception:
+        pass
+
+
+def export_glb():
+    bpy.ops.object.select_all(action="DESELECT")
+    for obj in CHARACTER.objects:
+        if obj.type in {"MESH", "ARMATURE"}:
+            obj.select_set(True)
+    bpy.context.view_layer.objects.active = ARMATURE
+    try:
+        bpy.ops.export_scene.gltf(
+            filepath=str(GLB_PATH),
+            export_format="GLB",
+            use_selection=True,
+            export_apply=True,
+            export_animations=True,
+            export_skins=True,
+            export_morph=True,
+            export_nla_strips=True,
+            export_materials="EXPORT",
+        )
+    except TypeError:
+        # Blender minor versions occasionally rename one optional glTF flag.
+        bpy.ops.export_scene.gltf(
+            filepath=str(GLB_PATH),
+            export_format="GLB",
+            use_selection=True,
+            export_apply=True,
+            export_animations=True,
+            export_skins=True,
+            export_morph=True,
+        )
+    say(f"exported {GLB_PATH}")
+
+
+def save_manifest():
+    mesh_triangles = 0
+    mesh_vertices = 0
+    mesh_count = 0
+    for obj in MESH_PARTS:
+        if obj.type != "MESH":
+            continue
+        if obj.get("asset_role") != "character":
+            continue
+        mesh_count += 1
+        mesh_vertices += len(obj.data.vertices)
+        mesh_triangles += sum(max(0, len(p.vertices) - 2) for p in obj.data.polygons)
+    bone_count = len(ARMATURE.data.bones) if ARMATURE else 0
+    sha256 = hashlib.sha256(GLB_PATH.read_bytes()).hexdigest() if GLB_PATH.exists() else None
+    manifest = {
+        "id": "or-original:anime-student-rigged-v2",
+        "name": "紫黑髮制服少年 · 精細化 V2",
+        "model": "anime_student_rigged_v2.glb",
+        "height_m": HEIGHT_M,
+        "mesh_objects": mesh_count,
+        "approx_vertices": mesh_vertices,
+        "approx_triangles_before_modifiers": mesh_triangles,
+        "bones": bone_count,
+        "blend_shapes": ["Smile", "Blink"],
+        "animations": ["Idle", "Wave", "Walk"],
+        "palette_hex": {
+            "hair": "#3F314A",
+            "eye": "#8C796C",
+            "skin": "#FEEDE8",
+            "blush": "#F7B9BB",
+            "shirt": "#FFFFFF",
+            "blazer": "#2C3247",
+            "tie": "#5B4E7A",
+            "slacks": "#2A2A3A",
+            "shoes": "#1A1A1A",
+        },
+        "provenance": {
+            "design_reference": "user-supplied character design sheet",
+            "library": "https://github.com/easylearnfromtw/test/tree/main/or-sport/assets/model-library",
+            "structural_references": [
+                "or-sport/assets/model-library/packages/or-humanoid/README.md",
+                "or-sport/assets/model-library/aaa/packages/realism/README.md",
+            ],
+            "direct_mesh_copy": False,
+            "note": "Original procedural reconstruction; referenced packages were used only for pipeline conventions and structural checks.",
+        },
+        "qa": {
+            "front_side_back_3q_head_renders": True,
+            "metric_units": True,
+            "studio_helpers_excluded_from_glb": True,
+            "visual_review_required": "Open the PNGs and inspect the GLB in the target engine before release.",
+        },
+        "sha256": sha256,
+    }
+    MANIFEST_PATH.write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
+
+
+def main():
+    setup_collections()
+    setup_materials()
+    configure_scene()
+    add_face()
+    add_hair()
+    add_shoes_and_legs()
+    add_uniform_and_body()
+    create_armature()
+    bind_parts_to_rig()
+    create_actions()
+    camera = add_studio()
+    # Frame 1 is the neutral sheet pose for all comparison renders.
+    bpy.context.scene.frame_set(1)
+    render_view(camera, "front", (0.0, -4.2, 1.03), (0.0, 0.0, 0.84))
+    render_view(camera, "three_quarter", (2.75, -3.35, 1.28), (0.0, 0.0, 0.86), lens=60)
+    render_view(camera, "side", (4.15, 0.0, 1.03), (0.0, 0.0, 0.84), lens=62)
+    render_view(camera, "back", (0.0, 4.2, 1.03), (0.0, 0.0, 0.84), lens=58)
+    render_view(camera, "head_closeup", (0.0, -1.38, 1.43), (0.0, 0.0, 1.43), lens=78, width=720, height=720)
+    ensure_uvs()
+    export_glb()
+    save_manifest()
+    bpy.ops.wm.save_as_mainfile(filepath=str(BLEND_PATH))
+    say(f"saved {BLEND_PATH}")
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,159 @@
+{
+  "file": "anime_student_rigged_v4_web.glb",
+  "sha256": "f721fff0f4499d71575f250b886687215271aaf2600c71193fdc42ed80aaf483",
+  "validator": {
+    "version": "2.0.0-dev.3.10",
+    "numErrors": 0,
+    "numWarnings": 0,
+    "numInfos": 43,
+    "numHints": 0,
+    "infoCodes": [
+      "UNUSED_OBJECT"
+    ]
+  },
+  "three": "188",
+  "rigSha256": "aa1b3103cd31869bbc4b01dcf3b490d7049a4a121ac4797126773aae3a9b023f",
+  "meshes": 43,
+  "jacketParts": 8,
+  "fps": 24,
+  "clips": {
+    "Idle": {
+      "samples": 73,
+      "maxGroundErrorMm": 0.000096,
+      "maxLiftMm": 0,
+      "expressionPeaks": {
+        "Blink": 1
+      },
+      "gazePeaks": {
+        "LookLeft": 0.54,
+        "LookUp": 0.12,
+        "LookDown": 0.22,
+        "LookRight": 0.29
+      },
+      "hairPeaks": {
+        "Breeze": 0.74,
+        "Flutter": 0.67
+      },
+      "hairPeakFrames": {
+        "Breeze": 39,
+        "Flutter": 45
+      },
+      "openJacket": false,
+      "looping": true
+    },
+    "Portrait": {
+      "samples": 3,
+      "maxGroundErrorMm": 0.000101,
+      "maxLiftMm": 0.001231,
+      "expressionPeaks": {},
+      "gazePeaks": {},
+      "hairPeaks": {},
+      "hairPeakFrames": {},
+      "openJacket": false,
+      "looping": true
+    },
+    "Relaxed": {
+      "samples": 3,
+      "maxGroundErrorMm": 0.000221,
+      "maxLiftMm": 0.002535,
+      "expressionPeaks": {},
+      "gazePeaks": {},
+      "hairPeaks": {},
+      "hairPeakFrames": {},
+      "openJacket": true,
+      "looping": true
+    },
+    "SoftSmile": {
+      "samples": 145,
+      "maxGroundErrorMm": 0.000096,
+      "maxLiftMm": 0,
+      "expressionPeaks": {
+        "Blink": 1,
+        "Smile": 0.78
+      },
+      "gazePeaks": {
+        "LookLeft": 0.63,
+        "LookDown": 0.44,
+        "LookRight": 0.49,
+        "LookUp": 0.35
+      },
+      "hairPeaks": {
+        "Breeze": 0.83,
+        "Flutter": 0.72
+      },
+      "hairPeakFrames": {
+        "Breeze": 63,
+        "Flutter": 69
+      },
+      "openJacket": false,
+      "looping": true,
+      "frontalPupils": {
+        "samples": 290,
+        "visible": 274,
+        "underLid": 16,
+        "fullyClosed": 6,
+        "hairOrSkinOcclusions": 0
+      }
+    },
+    "Thinking": {
+      "samples": 3,
+      "maxGroundErrorMm": 0.000096,
+      "maxLiftMm": 0,
+      "expressionPeaks": {
+        "Thinking": 1
+      },
+      "gazePeaks": {
+        "LookRight": 0.43,
+        "LookUp": 0.37
+      },
+      "hairPeaks": {},
+      "hairPeakFrames": {},
+      "openJacket": false,
+      "looping": true
+    },
+    "Walk": {
+      "samples": 33,
+      "maxGroundErrorMm": 0.000264,
+      "maxLiftMm": 40.980441,
+      "expressionPeaks": {},
+      "gazePeaks": {
+        "LookRight": 0.24,
+        "LookDown": 0.16,
+        "LookLeft": 0.16
+      },
+      "hairPeaks": {
+        "Breeze": 0.72,
+        "Flutter": 0.68
+      },
+      "hairPeakFrames": {
+        "Breeze": 6,
+        "Flutter": 10
+      },
+      "openJacket": false,
+      "looping": true
+    },
+    "Wave": {
+      "samples": 65,
+      "maxGroundErrorMm": 0.000096,
+      "maxLiftMm": 0,
+      "expressionPeaks": {
+        "Smile": 0.89
+      },
+      "gazePeaks": {
+        "LookUp": 0.26,
+        "LookLeft": 0.43,
+        "LookRight": 0.19
+      },
+      "hairPeaks": {
+        "Breeze": 0.99,
+        "Flutter": 0.89
+      },
+      "hairPeakFrames": {
+        "Breeze": 16,
+        "Flutter": 22
+      },
+      "openJacket": false,
+      "looping": true
+    }
+  }
+}

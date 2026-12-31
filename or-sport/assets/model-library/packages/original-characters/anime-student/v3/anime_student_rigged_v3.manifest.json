@@ -1,0 +1,28 @@
+{
+  "id": "or-original:anime-student-rigged-v3",
+  "name": "紫黑髮制服少年 · V3",
+  "model": "anime_student_rigged_v3.glb",
+  "sha256": "1d130f96edc53480d33faf855634910e97fc910c3cf59bc3c8e7e782c0f4899c",
+  "bytes": 15448524,
+  "blenderSource": "anime_student_rigged_v3.blend",
+  "blendSha256": "ea755af5c949a308635071fb414445057e3f1d5fa93a5753cd46eedad33d579b",
+  "generator": "or-sport/assets/model-library/source-snapshots/or-original/anime_student_v3.py.txt",
+  "qa": "anime_student_rigged_v3.qa.json",
+  "height_m": 1.57,
+  "bones": 40,
+  "blend_shapes": [
+    "Blink",
+    "Surprise",
+    "Smile"
+  ],
+  "animations": [
+    "Idle",
+    "Portrait",
+    "Walk",
+    "Wave"
+  ],
+  "staticPose": "Portrait",
+  "preview": "renders/sheet.jpg",
+  "referenceImagesIncluded": false,
+  "publicRedistribution": null
+}

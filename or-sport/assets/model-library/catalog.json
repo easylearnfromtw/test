@@ -9,7 +9,7 @@
     "restricted-reference": 39,
     "source-reference": 33,
     "existing-source": 258,
-    "existing-local": 105,
+    "existing-local": 107,
     "user-authorized": 379,
     "review-reference": 6
   },
@@ -315,7 +315,7 @@
       "other": 2
     },
     "OR 原創人物": {
-      "mesh": 2,
+      "mesh": 4,
       "material": 0,
       "source": 0,
       "other": 0
@@ -340,6 +340,116 @@
     }
   },
   "items": [
+    {
+      "id": "or-original:anime-student-rigged-v4",
+      "project": "OR 原創人物",
+      "kind": "mesh",
+      "format": "glb",
+      "name": "紫黑髮制服少年 · V4.5",
+      "category": "動漫人物／學生",
+      "sourceRepo": "easylearnfromtw/test",
+      "sourcePath": "or-sport/assets/model-library/packages/original-characters/anime-student/v4/anime_student_rigged_v4.glb",
+      "sha": "c0bc7532aac17e11a0183201a86d70aabf249519",
+      "sha256": "c906a95630de55ab0bf298995a256c8f8095ae87e26a89117bfc30f3e9c22090",
+      "bytes": 49570016,
+      "status": "existing-local",
+      "localPath": "or-sport/assets/model-library/packages/original-characters/anime-student/v4/anime_student_rigged_v4.glb",
+      "thumbnailPath": "or-sport/assets/model-library/packages/original-characters/anime-student/v4/renders/head.png",
+      "license": "依委託製作，供本專案預覽使用。",
+      "requiresReview": false,
+      "publicRedistribution": null,
+      "usageWarning": "本項目未另授權公開再散布。設定圖與特寫原圖未收錄。",
+      "notes": "V4.5 縮小眼睛和虹膜，調整鼻唇比例，讓下巴圓順。選「抬眼微笑」可看見視線先移動，再帶動頭部。可控制雙眼視線，支援眨眼和斜看。側面保留下顎角。側髮蓋住雙耳，後髮分三層收向頸側。待機、步行與揮手會帶動瀏海和呆毛。高 157 公分，41 根骨骼，七個動作與姿勢。另有四種表情和外套開合。選「視線與髮流」可自行拖曳試看。",
+      "sourceTags": [
+        "人物",
+        "動漫",
+        "日式制服",
+        "骨架",
+        "動畫",
+        "校園",
+        "GLB",
+        "臉部形變",
+        "紫黑髮",
+        "V4",
+        "插袋",
+        "思考",
+        "學生制服",
+        "臉型對照",
+        "側臉",
+        "下顎",
+        "眼神",
+        "視線",
+        "髮流",
+        "V4.5"
+      ],
+      "characterPreview": {
+        "web": {
+          "sha": "3fd27189bac858a2d3ca57ba4eef3345e3fc3e4d",
+          "sha256": "f721fff0f4499d71575f250b886687215271aaf2600c71193fdc42ed80aaf483",
+          "bytes": 14734092,
+          "localPath": "or-sport/assets/model-library/packages/original-characters/anime-student/v4/anime_student_rigged_v4_web.glb"
+        },
+        "blend": {
+          "sha": "d8e946a53f670cc1b067d3795cfce3440ad40604",
+          "sha256": "b0b3c34bdc144e15aa7742f889292a65635845851f63e6ed512463aece1e971e",
+          "bytes": 31210206,
+          "localPath": "or-sport/assets/model-library/packages/original-characters/anime-student/v4/anime_student_rigged_v4.blend"
+        },
+        "filmPath": "or-sport/assets/model-library/packages/original-characters/anime-student/v4/renders/study.mp4",
+        "headHeight": 1.438,
+        "staticPoses": [
+          "Relaxed",
+          "Portrait",
+          "Thinking"
+        ],
+        "clips": {
+          "Relaxed": "開襟插袋",
+          "Thinking": "托腮思考",
+          "Portrait": "整理領帶",
+          "Idle": "待機眨眼與視線",
+          "Wave": "揮手微笑",
+          "Walk": "原地步行",
+          "SoftSmile": "抬眼微笑"
+        },
+        "comparisonPath": "or-sport/assets/model-library/packages/original-characters/anime-student/v4/renders/face_turn.mp4",
+        "gazePath": "or-sport/assets/model-library/packages/original-characters/anime-student/v4/renders/gaze.mp4",
+        "studyPath": "or-sport/assets/model-library/packages/original-characters/anime-student/v4/preview.html",
+        "revisionPath": "or-sport/assets/model-library/packages/original-characters/anime-student/v4/compare.html"
+      }
+    },
+    {
+      "id": "or-original:anime-student-rigged-v3",
+      "project": "OR 原創人物",
+      "kind": "mesh",
+      "format": "glb",
+      "name": "紫黑髮制服少年 · V3",
+      "category": "動漫人物／學生",
+      "sourceRepo": "easylearnfromtw/test",
+      "sourcePath": "or-sport/assets/model-library/packages/original-characters/anime-student/v3/anime_student_rigged_v3.glb",
+      "sha": "b2b8a6190df73cda6576b758513c9daf5c958d50",
+      "sha256": "1d130f96edc53480d33faf855634910e97fc910c3cf59bc3c8e7e782c0f4899c",
+      "bytes": 15448524,
+      "status": "existing-local",
+      "localPath": "or-sport/assets/model-library/packages/original-characters/anime-student/v3/anime_student_rigged_v3.glb",
+      "thumbnailPath": "or-sport/assets/model-library/packages/original-characters/anime-student/v3/renders/focus.png",
+      "license": "依委託製作，供本專案預覽使用。",
+      "requiresReview": false,
+      "publicRedistribution": null,
+      "usageWarning": "本項目未另授權公開再散布。設定圖與特寫原圖未收錄。",
+      "notes": "157 公分。按全身圖約 6.6 頭身重建。40 根骨骼，眨眼、微笑、驚訝三種表情，待機、原地走路、揮手及整理領帶站姿。採頂點色和單面輪廓，適合近景。",
+      "sourceTags": [
+        "人物",
+        "動漫",
+        "日式制服",
+        "骨架",
+        "動畫",
+        "校園",
+        "GLB",
+        "臉部形變",
+        "紫黑髮",
+        "V3"
+      ]
+    },
     {
       "id": "or-original:anime-student-rigged-v2",
       "project": "OR 原創人物",

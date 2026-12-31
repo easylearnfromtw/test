@@ -1,0 +1,32 @@
+"""After importing the V3 GLB, run in Blender's Text Editor to restore Cycles contours.
+The native .blend already has this shader. Other materials are left unchanged.
+"""
+import bpy
+
+def restore_contour(mat):
+    tree=mat.node_tree
+    if tree.nodes.get('Student culling'):
+        return
+    output=next(n for n in tree.nodes if n.type=='OUTPUT_MATERIAL' and n.is_active_output)
+    surface=output.inputs['Surface']
+    source=surface.links[0].from_socket
+    output.location.x+=480
+    mix=tree.nodes.new('ShaderNodeMixShader')
+    mix.name='Student culling'
+    mix.location=(output.location.x-230,output.location.y)
+    geo=tree.nodes.new('ShaderNodeNewGeometry')
+    geo.location=(mix.location.x-200,mix.location.y+360)
+    transparent=tree.nodes.new('ShaderNodeBsdfTransparent')
+    transparent.location=(mix.location.x-200,mix.location.y-290)
+    tree.links.new(geo.outputs['Backfacing'],mix.inputs[0])
+    tree.links.new(source,mix.inputs[1])
+    tree.links.new(transparent.outputs[0],mix.inputs[2])
+    tree.links.new(mix.outputs[0],surface)
+
+for ob in bpy.context.scene.objects:
+    if ob.type!='MESH' or ' • contour' not in ob.name:
+        continue
+    for mat in ob.data.materials:
+        if mat and mat.name.split('.')[0]=='Contour' and mat.use_nodes and mat.use_backface_culling:
+            restore_contour(mat)
+bpy.context.scene.view_settings.view_transform='Standard'

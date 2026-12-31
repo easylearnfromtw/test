@@ -1,0 +1,105 @@
+"""Headless GLB QA for anime_student_rigged_v2."""
+
+from pathlib import Path
+import json
+import math
+import sys
+
+import bpy
+from mathutils import Vector
+
+
+def args_after_separator():
+    if "--" not in sys.argv:
+        return []
+    return sys.argv[sys.argv.index("--") + 1:]
+
+
+args = args_after_separator()
+if not args:
+    raise SystemExit("usage: blender --background --python qa_anime_student_v2.py.txt -- MODEL.glb [REPORT.json]")
+
+glb_path = Path(args[0]).resolve()
+report_path = Path(args[1]).resolve() if len(args) > 1 else glb_path.with_suffix(".qa.json")
+
+bpy.ops.wm.read_factory_settings(use_empty=True)
+bpy.ops.import_scene.gltf(filepath=str(glb_path))
+
+objects = list(bpy.context.scene.objects)
+# Blender 4.3's importer creates an unreferenced unit Icosphere helper while
+# loading this skinned GLB.  It is not present in the GLB JSON and is excluded
+# from geometry bounds/counts rather than being mistaken for character mesh.
+importer_helpers = [
+    obj for obj in objects
+    if obj.name == "Icosphere" and obj.type == "MESH" and not obj.data.materials
+]
+meshes = [obj for obj in objects if obj.type == "MESH" and obj not in importer_helpers]
+armatures = [obj for obj in objects if obj.type == "ARMATURE"]
+
+min_corner = Vector((float("inf"), float("inf"), float("inf")))
+max_corner = Vector((float("-inf"), float("-inf"), float("-inf")))
+finite = True
+for obj in meshes:
+    for vertex in obj.data.vertices:
+        point = obj.matrix_world @ vertex.co
+        finite = finite and all(math.isfinite(v) for v in point)
+        min_corner.x = min(min_corner.x, point.x)
+        min_corner.y = min(min_corner.y, point.y)
+        min_corner.z = min(min_corner.z, point.z)
+        max_corner.x = max(max_corner.x, point.x)
+        max_corner.y = max(max_corner.y, point.y)
+        max_corner.z = max(max_corner.z, point.z)
+
+dimensions = max_corner - min_corner
+armature = armatures[0] if armatures else None
+bone_count = len(armature.data.bones) if armature else 0
+actions = sorted({action.name for action in bpy.data.actions})
+action_stems = {name.split("_AnimeStudent_Rig")[0] for name in actions}
+shape_keys = sorted({key.name for obj in meshes if obj.data.shape_keys for key in obj.data.shape_keys.key_blocks})
+uv_missing = sorted(obj.name for obj in meshes if not obj.data.uv_layers)
+material_names = sorted({mat.name for obj in meshes for mat in obj.data.materials if mat})
+
+required_material_tokens = [
+    "Hair_VioletBlack", "Iris_WarmGrayBrown", "Skin_Pale", "Blazer_DarkNavy",
+    "Tie_MutedViolet", "Slacks_BlackishGray", "Shoes_Black", "Crest_Gold",
+]
+required_actions = {"Idle", "Wave", "Walk"}
+required_shapes = {"Smile", "Blink"}
+
+checks = {
+    "glb_exists": glb_path.exists(),
+    "finite_geometry": finite,
+    "metric_height_1_57m": 1.50 <= dimensions.z <= 1.64,
+    "ground_clearance": min_corner.z >= -0.02,
+    "rig_has_41_bones": bone_count >= 41,
+    "required_blend_shapes": required_shapes.issubset(shape_keys),
+    "required_actions": required_actions.issubset(action_stems),
+    "all_meshes_have_uv": not uv_missing,
+    "required_materials": all(any(token in name for name in material_names) for token in required_material_tokens),
+    "studio_helpers_not_in_glb": not any("Studio" in obj.name for obj in objects),
+}
+
+report = {
+    "file": str(glb_path),
+    "pass": all(checks.values()),
+    "checks": checks,
+    "object_count": len(objects),
+    "mesh_count": len(meshes),
+    "ignored_importer_helpers": [obj.name for obj in importer_helpers],
+    "armature_count": len(armatures),
+    "bone_count": bone_count,
+    "actions": actions,
+    "action_stems": sorted(action_stems),
+    "blend_shapes": shape_keys,
+    "uv_missing": uv_missing,
+    "materials": material_names,
+    "bounds_m": {
+        "min": list(min_corner),
+        "max": list(max_corner),
+        "dimensions": list(dimensions),
+    },
+}
+report_path.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
+print(json.dumps(report, ensure_ascii=False, indent=2))
+if not report["pass"]:
+    raise SystemExit(2)
