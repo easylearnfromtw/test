@@ -4,24 +4,36 @@ Set QA_OUT to a folder to save additional small camera proofs.
 import bpy, os
 from pathlib import Path
 scene=bpy.context.scene
+# Opening the source scene must not depend on the build machine's files.
+assert not bpy.data.libraries
+assert not bpy.utils.blend_paths(absolute=True)
+assert all(img.packed_file or img.source in {'GENERATED','VIEWER'} for img in bpy.data.images)
+assert not any(t.use_module for t in bpy.data.texts)
 rig=scene.objects['Student']
 face=scene.objects['Expression'].data.shape_keys.key_blocks
 jackets=[o.data.shape_keys.key_blocks['Unbutton'] for o in scene.objects if o.type=='MESH' and o.data.shape_keys and o.data.shape_keys.key_blocks.get('Unbutton')]
 names=['Blink','Smile','Surprise','Thinking']
+sections=[scene.objects['Hair • '+part].data.shape_keys.key_blocks
+          for part in ('wisps','fringe','temple','earline')]
+hair=sections[0]
+gusts=['Breeze','Flutter']
+directions=['LookLeft','LookRight','LookUp','LookDown']
+assert all(abs(hair[name].value)<1e-5 for name in gusts)
 print('QA blend',bpy.data.filepath,scene.camera.name,len(bpy.data.cameras),rig.animation_data.action,len(jackets),[b.name for b in rig.data.collections])
-assert len(bpy.data.cameras)==7 and len(jackets)==8
-assert len(bpy.data.actions)==6 and len(bpy.data.collections)==9
+assert len(bpy.data.cameras)==8 and len(jackets)==8
+assert len(bpy.data.actions)==7 and len(bpy.data.collections)==9
 assert not rig.animation_data.action
-assert all(abs(face[name].value)<1e-5 for name in names)
+assert all(abs(face[name].value)<1e-5 for name in names+directions)
 assert all(abs(k.value)<1e-5 for k in jackets)
 assert all(o.hide_get() for o in scene.objects if o.name.endswith(' • contour'))
 assert all(not o.hide_render for o in scene.objects if o.type=='MESH')
 assert all((p.matrix_basis.translation.length<1e-5 and abs(p.matrix_basis.to_quaternion().angle)<1e-4) for p in rig.pose.bones)
-for control in ['Unbutton']+names:
+for control in ['Unbutton']+names+gusts+directions:
     rig[control]=.76
     rig.update_tag()
     bpy.context.view_layer.update()
-    assert all(abs(k.value-.76)<1e-4 for k in (jackets if control=='Unbutton' else [face[control]])),control
+    targets=jackets if control=='Unbutton' else [k[control] for k in (sections if control in gusts else [face])]
+    assert all(abs(k.value-.76)<1e-4 for k in targets),control
     rig[control]=0.
     rig.update_tag()
     bpy.context.view_layer.update()
@@ -38,8 +50,33 @@ render('neutral','01')
 render('look','03')
 for clip,frame,expression,amount,camera in [
     ('Relaxed',1,'',0,'06'),('Wave',38,'Smile',.89,'02'),('Idle',27,'Blink',1,'03'),
+    ('SoftSmile',82,'Smile',.78,'02'),
     ('Thinking',1,'Thinking',1,'02'),('Portrait',1,'',0,'06'),('Walk',10,'',0,'01')]:
     rig.animation_data.action=bpy.data.actions[clip]
+    # Check independent tuft controls and the time lag on each action.
+    peaks={'Idle':[(40,.74),(46,.67)],'Walk':[(7,.72),(11,.68)],'Wave':[(17,.99),(23,.89)],
+           'SoftSmile':[(64,.83),(70,.72)]}
+    for control,(sample,value) in zip(gusts,peaks.get(clip,[(1,0),(1,0)])):
+        scene.frame_set(sample)
+        assert all(abs(k[control].value-value)<1e-5 for k in sections),(clip,control,value)
+    for sample in (1,int(rig.animation_data.action.frame_range[1])):
+        scene.frame_set(sample)
+        assert all(abs(k[c].value)<1e-5 for k in sections for c in gusts),clip
+    if clip=='SoftSmile':
+        assert tuple(rig.animation_data.action.frame_range)==(1.,145.)
+        for sample in (46,47,124):
+            scene.frame_set(sample)
+            assert abs(face['Blink'].value-1)<1e-5
+            assert abs(face['Smile'].value)<1e-5
+    looks={'Idle':(11,dict(LookLeft=.54,LookUp=.12)),
+           'Walk':(14,dict(LookRight=.24,LookDown=.13)),
+           'Wave':(8,dict(LookLeft=.43,LookUp=.26)),
+           'SoftSmile':(48,dict(LookRight=.49,LookUp=.35)),
+           'Thinking':(1,dict(LookRight=.43,LookUp=.37))}
+    at,weights=looks.get(clip,(1,{}))
+    scene.frame_set(at)
+    for n in directions:
+        assert abs(face[n].value-weights.get(n,0))<1e-5,(clip,n,face[n].value)
     scene.frame_set(frame)
     for n in names: assert abs(face[n].value-(amount if n==expression else 0))<1e-5,(clip,n,face[n].value)
     assert all(abs(k.value-int(clip=='Relaxed'))<1e-5 for k in jackets)
@@ -47,5 +84,26 @@ for clip,frame,expression,amount,camera in [
     heights=[min(v.co.z for v in scene.objects['Loafer'+t].evaluated_get(deps).data.vertices) for t in ['.L','.R']]
     assert abs(min(heights))<.00001
     print('QA action',clip,frame,expression,amount,heights)
+    if clip=='Thinking':
+        # Check the skinned surfaces without the decorative contour shells.
+        from mathutils.bvhtree import BVHTree
+        skin,hand=[scene.objects[name].evaluated_get(deps) for name in ('Porcelain','Hand.R')]
+        def world_surface(obj):
+            vertices=[obj.matrix_world @ v.co for v in obj.data.vertices]
+            return BVHTree.FromPolygons(vertices,[f.vertices[:] for f in obj.data.polygons])
+        chin=world_surface(skin)
+        assert not chin.overlap(world_surface(hand)),'Fingertips intersect chin'
+        gaps={'Finger1Tip.R':float('inf'),'Finger2Tip.R':float('inf')}
+        for vertex in hand.data.vertices:
+            group=max(vertex.groups,key=lambda g:g.weight).group
+            finger=hand.vertex_groups[group].name
+            if finger not in gaps:continue
+            p=hand.matrix_world @ vertex.co
+            q,normal,_,gap=chin.find_nearest(p)
+            assert (p-q).dot(normal)>0, finger
+            gaps[finger]=min(gaps[finger],gap*1000)
+        assert all(0<d<.5 for d in gaps.values()),gaps
+        print('QA chin clearance (mm)',{name:round(d,4) for name,d in gaps.items()})
+
     render(clip,camera)
 print('QA blend pass')

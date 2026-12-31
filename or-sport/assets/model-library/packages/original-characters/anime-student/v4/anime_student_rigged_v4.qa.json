@@ -1,22 +1,207 @@
 {
   "file": "anime_student_rigged_v4.glb",
-  "sha256": "d4198219f668e36a14e463ad6ee732d9c99be1a0d4f4977f06939ff1fb1779b2",
-  "bytes": 29410388,
+  "sha256": "c906a95630de55ab0bf298995a256c8f8095ae87e26a89117bfc30f3e9c22090",
+  "bytes": 49570016,
+  "faceWidthMmByHeightAboveChinMm": {
+    "10": 50.615,
+    "20": 71.911,
+    "35": 104.165,
+    "52": 119.381,
+    "70": 131.66,
+    "93": 145.096
+  },
+  "profileDepthMmByHeightAboveChinMm": {
+    "12": 83.244,
+    "18": 82.683,
+    "26": 87.547,
+    "28.5": 86.735,
+    "32.5": 89.197,
+    "41": 86.905,
+    "56": 98.557,
+    "71": 91.075,
+    "86": 83.531
+  },
+  "jaw": {
+    "frontTurnDeg": 28.87,
+    "profileTurnDeg": 33.29
+  },
+  "hairCoverage": {
+    "earChecks": {
+      "angles": 72,
+      "samplesPerAngle": 13762,
+      "rays": 990864,
+      "hairOcclusions": 990864,
+      "visibleSamples": 0,
+      "totalRays": 4954320,
+      "motionTests": [
+        {
+          "breeze": 1,
+          "flutter": 0,
+          "visibleSamples": 0,
+          "minFrontGapMm": 1.7704
+        },
+        {
+          "breeze": 0,
+          "flutter": 1,
+          "visibleSamples": 0,
+          "minFrontGapMm": 2.111
+        },
+        {
+          "breeze": 1,
+          "flutter": 1,
+          "visibleSamples": 0,
+          "minFrontGapMm": 3.5048
+        },
+        {
+          "breeze": 0.5,
+          "flutter": 0.5,
+          "visibleSamples": 0,
+          "minFrontGapMm": 2.6077
+        }
+      ]
+    },
+    "pupilCentreRays": 151560,
+    "frontTipMinVertexGapMm": {
+      "Hair \u2022 earline": 13.6373,
+      "Hair \u2022 fringe": 1.2296,
+      "Hair \u2022 temple": 1.7565
+    },
+    "frontTipChecks": {
+      "rays": 180074,
+      "triangles": 356052,
+      "skinIntersections": 0
+    },
+    "crestRiseMm": 20.388,
+    "maxTravelMm": {
+      "Hair \u2022 wisps": {
+        "Breeze": 18.285,
+        "Flutter": 9.275
+      },
+      "Hair \u2022 fringe": {
+        "Breeze": 5.138,
+        "Flutter": 3.347
+      },
+      "Hair \u2022 temple": {
+        "Breeze": 5.97,
+        "Flutter": 3.478
+      },
+      "Hair \u2022 earline": {
+        "Breeze": 6.546,
+        "Flutter": 5.217
+      }
+    }
+  },
+  "gaze": {
+    "openings": {
+      "cornerWidthsMm": [
+        30.95,
+        30.95
+      ],
+      "innerCornerGapMm": 35.5,
+      "peakHeightsMm": [
+        10.458,
+        10.453
+      ],
+      "blinkMeshHeightsMm": [
+        0.171,
+        0.171
+      ]
+    },
+    "directionPairs": 9,
+    "combinations": 54,
+    "visibleVerticesAtBlink": 0,
+    "interpolation": {
+      "axisLevels": 5,
+      "expressionStates": 17,
+      "combinations": 425,
+      "visiblePupilCentres": 700,
+      "irisIntersections": 0,
+      "visibleVerticesAtBlink": 0
+    },
+    "visibleNeutralPupilCentres": 18,
+    "visibleIrisHeightsMm": [
+      9.1,
+      9.1
+    ],
+    "minVerticalClearanceMm": 2.05,
+    "irisMidpointHeightAboveChinMm": 84.716,
+    "irisSpacingMm": 62.81,
+    "irisDiametersMm": [
+      [
+        13.712,
+        13.957
+      ],
+      [
+        13.712,
+        13.95
+      ]
+    ],
+    "meanIrisTravelMm": {
+      "LookLeft": [
+        -4.685,
+        -4.685
+      ],
+      "LookRight": [
+        4.692,
+        4.692
+      ],
+      "LookUp": [
+        3.626,
+        3.626
+      ],
+      "LookDown": [
+        -4.399,
+        -4.397
+      ]
+    }
+  },
+  "frontHairHeightAboveChinMm": {
+    "centralRoot": 143.071,
+    "centralFringe": 72.485,
+    "viewerLeftOpening": 130.196,
+    "viewerRightOpening": 124.46
+  },
+  "thinkingContact": {
+    "intersections": 0,
+    "nearestTipVertexMm": {
+      "Finger1Tip.R": 0.2249,
+      "Finger2Tip.R": 0.2053
+    }
+  },
+  "lipMotion": {
+    "closedSeamHeightAboveChinMm": 28.82,
+    "closedWidthMm": 33.904,
+    "samplesPerControl": 21,
+    "intersections": 0,
+    "minVertexGapMm": {
+      "Blink": 0.7036,
+      "Smile": 0.6361,
+      "Surprise": 0.3414,
+      "Thinking": 0.7001
+    }
+  },
   "blender": "4.3.2",
   "primitives": 43,
-  "vertices": 396035,
-  "triangles": 750393,
+  "vertices": 599704,
+  "triangles": 1138173,
   "rigBones": 41,
   "animations": [
     "Idle",
     "Portrait",
     "Relaxed",
+    "SoftSmile",
     "Thinking",
     "Walk",
     "Wave"
   ],
   "shapeKeys": [
     "Blink",
+    "Breeze",
+    "Flutter",
+    "LookDown",
+    "LookLeft",
+    "LookRight",
+    "LookUp",
     "Smile",
     "Surprise",
     "Thinking",
@@ -28,12 +213,13 @@
   "finitePositions": true,
   "zeroAreaTriangles": 0,
   "morphChannels": {
-    "Idle": 1,
+    "Idle": 5,
     "Portrait": 0,
     "Relaxed": 8,
+    "SoftSmile": 5,
     "Thinking": 1,
-    "Walk": 0,
-    "Wave": 1
+    "Walk": 5,
+    "Wave": 5
   },
   "allSkinned": true,
   "allUV": true,

@@ -1,25 +1,26 @@
 {
   "id": "or-original:anime-student-rigged-v4",
-  "name": "紫黑髮制服少年 · V4",
+  "name": "紫黑髮制服少年 · V4.5",
+  "revision": "4.5",
   "model": "anime_student_rigged_v4.glb",
-  "sha256": "d4198219f668e36a14e463ad6ee732d9c99be1a0d4f4977f06939ff1fb1779b2",
-  "bytes": 29410388,
-  "vertices": 396035,
-  "triangles": 750393,
+  "sha256": "c906a95630de55ab0bf298995a256c8f8095ae87e26a89117bfc30f3e9c22090",
+  "bytes": 49570016,
+  "vertices": 599704,
+  "triangles": 1138173,
   "qa": "anime_student_rigged_v4.qa.json",
   "motionQA": "anime_student_rigged_v4.motion.json",
   "rigSha256": "aa1b3103cd31869bbc4b01dcf3b490d7049a4a121ac4797126773aae3a9b023f",
   "blenderSource": "anime_student_rigged_v4.blend",
-  "blendSha256": "f6ea10d5872ed38c20da97b83a8f100b81ce643808c48b289345a35d1ccb7b80",
-  "blendBytes": 15539418,
+  "blendSha256": "b0b3c34bdc144e15aa7742f889292a65635845851f63e6ed512463aece1e971e",
+  "blendBytes": 31210206,
   "blenderVersion": "4.3.2",
   "generator": "or-sport/assets/model-library/source-snapshots/or-original/anime_student_v4.py.txt",
   "web": {
     "model": "anime_student_rigged_v4_web.glb",
-    "sha256": "18c15a74349bd81008b46547cb2bf03580360889bbf81cc28587f25b3620a57c",
-    "bytes": 7521684,
-    "vertices": 126629,
-    "triangles": 229327,
+    "sha256": "f721fff0f4499d71575f250b886687215271aaf2600c71193fdc42ed80aaf483",
+    "bytes": 14734092,
+    "vertices": 202722,
+    "triangles": 369629,
     "qa": "anime_student_rigged_v4_web.qa.json",
     "motionQA": "anime_student_rigged_v4_web.motion.json",
     "rigSha256": "aa1b3103cd31869bbc4b01dcf3b490d7049a4a121ac4797126773aae3a9b023f"
@@ -29,11 +30,180 @@
   "skinnedMeshes": 43,
   "blend_shapes": [
     "Blink",
+    "Breeze",
+    "Flutter",
+    "LookDown",
+    "LookLeft",
+    "LookRight",
+    "LookUp",
     "Smile",
     "Surprise",
     "Thinking",
     "Unbutton"
   ],
+  "viewer": {
+    "file": "preview.html",
+    "bytes": 681583,
+    "sha256": "e59d42a39e5c28e42635b839e87277349814cbd100e8d5c0e55e0f28f7d11ced"
+  },
+  "revisionViewer": "compare.html",
+  "previousDraftRenders": "renders/v44_views.webp",
+  "frontComparison": "renders/front_comparison.jpg",
+  "frontalMotion": "renders/soft_smile.mp4",
+  "gazeVideo": "renders/gaze.mp4",
+  "gazeStudy": "renders/gaze_study.jpg",
+  "hairDetail": "renders/backhead.png",
+  "gazeControls": [
+    "LookLeft",
+    "LookRight",
+    "LookUp",
+    "LookDown"
+  ],
+  "gazeReference": "front-view screen axes",
+  "hairControls": [
+    "Breeze",
+    "Flutter"
+  ],
+  "hairSections": [
+    "Hair • wisps",
+    "Hair • fringe",
+    "Hair • temple",
+    "Hair • earline"
+  ],
+  "jaw": {
+    "frontTurnDeg": 28.87,
+    "profileTurnDeg": 33.29
+  },
+  "hairCoverage": {
+    "earChecks": {
+      "angles": 72,
+      "samplesPerAngle": 13762,
+      "rays": 990864,
+      "hairOcclusions": 990864,
+      "visibleSamples": 0,
+      "totalRays": 4954320,
+      "motionTests": [
+        {
+          "breeze": 1,
+          "flutter": 0,
+          "visibleSamples": 0,
+          "minFrontGapMm": 1.7704
+        },
+        {
+          "breeze": 0,
+          "flutter": 1,
+          "visibleSamples": 0,
+          "minFrontGapMm": 2.111
+        },
+        {
+          "breeze": 1,
+          "flutter": 1,
+          "visibleSamples": 0,
+          "minFrontGapMm": 3.5048
+        },
+        {
+          "breeze": 0.5,
+          "flutter": 0.5,
+          "visibleSamples": 0,
+          "minFrontGapMm": 2.6077
+        }
+      ]
+    },
+    "pupilCentreRays": 151560,
+    "frontTipMinVertexGapMm": {
+      "Hair • earline": 13.6373,
+      "Hair • fringe": 1.2296,
+      "Hair • temple": 1.7565
+    },
+    "frontTipChecks": {
+      "rays": 180074,
+      "triangles": 356052,
+      "skinIntersections": 0
+    },
+    "crestRiseMm": 20.388,
+    "maxTravelMm": {
+      "Hair • wisps": {
+        "Breeze": 18.285,
+        "Flutter": 9.275
+      },
+      "Hair • fringe": {
+        "Breeze": 5.138,
+        "Flutter": 3.347
+      },
+      "Hair • temple": {
+        "Breeze": 5.97,
+        "Flutter": 3.478
+      },
+      "Hair • earline": {
+        "Breeze": 6.546,
+        "Flutter": 5.217
+      }
+    }
+  },
+  "gaze": {
+    "openings": {
+      "cornerWidthsMm": [
+        30.95,
+        30.95
+      ],
+      "innerCornerGapMm": 35.5,
+      "peakHeightsMm": [
+        10.458,
+        10.453
+      ],
+      "blinkMeshHeightsMm": [
+        0.171,
+        0.171
+      ]
+    },
+    "directionPairs": 9,
+    "combinations": 54,
+    "visibleVerticesAtBlink": 0,
+    "interpolation": {
+      "axisLevels": 5,
+      "expressionStates": 17,
+      "combinations": 425,
+      "visiblePupilCentres": 700,
+      "irisIntersections": 0,
+      "visibleVerticesAtBlink": 0
+    },
+    "visibleNeutralPupilCentres": 18,
+    "visibleIrisHeightsMm": [
+      9.1,
+      9.1
+    ],
+    "minVerticalClearanceMm": 2.05,
+    "irisMidpointHeightAboveChinMm": 84.716,
+    "irisSpacingMm": 62.81,
+    "irisDiametersMm": [
+      [
+        13.712,
+        13.957
+      ],
+      [
+        13.712,
+        13.95
+      ]
+    ],
+    "meanIrisTravelMm": {
+      "LookLeft": [
+        -4.685,
+        -4.685
+      ],
+      "LookRight": [
+        4.692,
+        4.692
+      ],
+      "LookUp": [
+        3.626,
+        3.626
+      ],
+      "LookDown": [
+        -4.399,
+        -4.397
+      ]
+    }
+  },
   "facialControls": [
     "Blink",
     "Smile",
@@ -48,6 +218,7 @@
     "Idle",
     "Portrait",
     "Relaxed",
+    "SoftSmile",
     "Thinking",
     "Walk",
     "Wave"
@@ -58,6 +229,41 @@
     "Thinking"
   ],
   "fps": 24,
+  "profileComparison": "renders/profile_comparison.jpg",
+  "profileDetail": "renders/jaw.png",
+  "comparison": "renders/face_comparison.jpg",
+  "comparisonVideo": "renders/face_turn.mp4",
+  "previousRevision": {
+    "revision": "4.0",
+    "commit": "1ec0c7456fa5ddf4bca4b1ed93b61c16e48c3c5d",
+    "webSha256": "18c15a74349bd81008b46547cb2bf03580360889bbf81cc28587f25b3620a57c"
+  },
+  "faceWidthMmByHeightAboveChinMm": {
+    "10": 50.615,
+    "20": 71.911,
+    "35": 104.165,
+    "52": 119.381,
+    "70": 131.66,
+    "93": 145.096
+  },
+  "profileDepthMmByHeightAboveChinMm": {
+    "12": 83.244,
+    "18": 82.683,
+    "26": 87.547,
+    "41": 86.905,
+    "56": 98.557,
+    "71": 91.075,
+    "86": 83.531,
+    "28.5": 86.735,
+    "32.5": 89.197
+  },
+  "frontHairHeightAboveChinMm": {
+    "centralRoot": 143.071,
+    "centralFringe": 72.485,
+    "viewerLeftOpening": 130.196,
+    "viewerRightOpening": 124.46
+  },
+  "portrait": "renders/studio.png",
   "preview": "renders/sheet.jpg",
   "video": "renders/study.mp4",
   "turntable": "renders/turntable.webp",
@@ -66,222 +272,282 @@
   "documentationAndReports": [
     {
       "file": "README.md",
-      "bytes": 5719,
-      "sha256": "8e801e1964250cb1d688373a1d406694bbfca0243451d55f0607913f388b0528"
+      "bytes": 12041,
+      "sha256": "9fb9982409584c7eabee8c33e0a6f5aeb9e5b34587454b6e19c25c55dc4dc87c"
     },
     {
       "file": "QA.md",
-      "bytes": 6221,
-      "sha256": "175ffe9d2d2feaebfef9e0c48c8b0ec9b975141cb8a2b0b2f186c077762bd01e"
+      "bytes": 24192,
+      "sha256": "f93ad72d396cb359fcda7ac7e7d4cf937811bc0e58c4d9dcb3ee79dedd627519"
+    },
+    {
+      "file": "compare.html",
+      "bytes": 13324,
+      "sha256": "4966c3c47cce4f82862eedae606719b5cd71c0720e5545169df99b1e27c5f8d1"
     },
     {
       "file": "anime_student_rigged_v4.qa.json",
-      "bytes": 787,
-      "sha256": "60c8f0d52e4f5e43d6690a9e0c2fed3917fae309b0f4a27f381cf4d4dbe6ad0a"
+      "bytes": 4564,
+      "sha256": "4ebcccbac9b020518c4e144237064b803601366d06b594475a81b4d8de4f0e38"
     },
     {
       "file": "anime_student_rigged_v4_web.qa.json",
-      "bytes": 790,
-      "sha256": "04f56e85522a97325ad06e7c28b60873b973f0f7a14196010a78381c43d3dc88"
+      "bytes": 4564,
+      "sha256": "f119eb16e2ec63dc77ad65a9267c59833a23749667543312d4c454e0e20e4211"
     },
     {
       "file": "anime_student_rigged_v4.motion.json",
-      "bytes": 1654,
-      "sha256": "0470cdc6192bc9ead42f5d5c2d3a38d69c4c8d5f6b58248db8386bcb9a17d286"
+      "bytes": 3437,
+      "sha256": "ce00803b45f12cc476ff950e1176fceb48ebf85ad8d84a41b6a0bb71717174da"
     },
     {
       "file": "anime_student_rigged_v4_web.motion.json",
-      "bytes": 1659,
-      "sha256": "f8ae95508634c662aa7350ebd1f981ecdb0f6146be5f36a8e9c713ca480d18de"
+      "bytes": 3442,
+      "sha256": "9f6138a40498cd5f85979d4b4da7dfc2b10649e1bc3417bb60394469d37e85d5"
     }
   ],
   "renders": [
     {
       "file": "renders/back.png",
-      "bytes": 264768,
-      "sha256": "094928805b48c98d21c53eea5b96b17e4d37e8370671decf5cfe36e0c937ddde"
+      "bytes": 262562,
+      "sha256": "d3da3bfcf2178bcd98221c51f36817f463eae197055e9255773d5901f178e638"
+    },
+    {
+      "file": "renders/backhead.png",
+      "bytes": 416133,
+      "sha256": "591306955883a83380edec8f660a00eaefe52cd6daedef104cfd26196e7dbdbb"
     },
     {
       "file": "renders/badge.png",
-      "bytes": 210940,
-      "sha256": "e218b2adff973aef35c46334dc6abfe2a0f55b826dcc4070d1c71c8af5f9f7da"
+      "bytes": 210924,
+      "sha256": "65825bfdcf862eb966978d3284c0be101f7aea511c5b1569de2137b4cd4b2b10"
     },
     {
       "file": "renders/blink.png",
-      "bytes": 546798,
-      "sha256": "c7b81e24b06ea0917d33e1e7472c8613afc8aedc6cb4dc1d9ab5a8b78b416a96"
+      "bytes": 504150,
+      "sha256": "f4008f041582e100757b561ee5903a7fe8b5a42ec60ebc84e286065f1ff3d923"
     },
     {
       "file": "renders/bust.png",
-      "bytes": 521202,
-      "sha256": "6cf26d31e867e76d4863352705a09d412e8da46336380abec78e12427c5d2c22"
+      "bytes": 491560,
+      "sha256": "0a26347a29b792876ae243b879f5accd1f9dfd4e70d43620ba33d773ed53128f"
     },
     {
       "file": "renders/buttons.png",
-      "bytes": 117681,
-      "sha256": "4e152f9a28aa5718298835743cbe34ee56dcb8c4721ff2db5d658d72cc5ca72d"
+      "bytes": 117671,
+      "sha256": "5ce2ec2ad3827f7f30969148818a18f09301f35680f3c6449a84156db6758830"
     },
     {
       "file": "renders/crown.png",
-      "bytes": 479531,
-      "sha256": "242d905783c6b5b1e6714a05b76cf8f6632df1aa62c9d8779210d8d45a523217"
+      "bytes": 428572,
+      "sha256": "ce1e5b79465d45cb3c8b5c5db7a254fa5877854a6ef80575db49ddab80cf8159"
+    },
+    {
+      "file": "renders/face_comparison.jpg",
+      "bytes": 549470,
+      "sha256": "03d3bee933e4994b937b5b3d7f1a835543ab1cab8f8a47ce5dfa068a7e4b18df"
+    },
+    {
+      "file": "renders/face_turn.mp4",
+      "bytes": 3989035,
+      "sha256": "d83d19691269dd6e876bb1797a0802b5d3b325b7bda9a24c8c484cc8a44d502a"
     },
     {
       "file": "renders/front.png",
-      "bytes": 327069,
-      "sha256": "61d6a18c742f66979abaf421bf46b6c1f198a491452de022f2bfff4467c53e25"
+      "bytes": 315504,
+      "sha256": "c97e75a4f1675dbffa63fe66cef93de2e2c05e4d92ea56eb6bf9527ecd0c1460"
+    },
+    {
+      "file": "renders/front_comparison.jpg",
+      "bytes": 756333,
+      "sha256": "70c54c76c69b0edb8849778a59f0e7d59dd79800a5214e6ffdde9504ecda5eb0"
+    },
+    {
+      "file": "renders/gaze.mp4",
+      "bytes": 3011972,
+      "sha256": "0431be4f9fc30893a28f9a8afc2b4041f38692bad05ad268678afa43519358b1"
+    },
+    {
+      "file": "renders/gaze_study.jpg",
+      "bytes": 930888,
+      "sha256": "0c9f0eb6ff8c79f90d2e26410227e9114e4b9d726512d43642cf040cbde9116b"
     },
     {
       "file": "renders/glb_cycles.png",
-      "bytes": 546574,
-      "sha256": "75119f9cf0cef352ba8f27f8d0689558393000f1ff03daf5f27f8d460e3bb03e"
+      "bytes": 499471,
+      "sha256": "eadd97451f3a76175eccf151f4cfc487eb3b7006ab1db756c79b17cbc13e3917"
     },
     {
       "file": "renders/glb_web.png",
-      "bytes": 571629,
-      "sha256": "ecea98e1a4844e4b385b629269b34f0470128207f219e07dd1067bb9e9959115"
+      "bytes": 539565,
+      "sha256": "51a4497f01b98be04794e39996b75c09123cc18095d32902b85842c1d3b75e52"
     },
     {
       "file": "renders/head.png",
-      "bytes": 558690,
-      "sha256": "ba5ae46ea310e665452698364ea1697275a3512f4679f38417291955154941ff"
+      "bytes": 509913,
+      "sha256": "3717800be490f269b8363459bf4779292f08481e2c18e02d1eec31e4eaa7e23b"
+    },
+    {
+      "file": "renders/jaw.png",
+      "bytes": 582371,
+      "sha256": "67a21721f576c56bbb22f9f1099c9f5dd76de13c2c785af02e0ba445095e818f"
     },
     {
       "file": "renders/lapel.png",
-      "bytes": 369657,
-      "sha256": "dd52733ced88ba2f07d687195aa68a45a08c5da917be3cc6fed5da56cb70429f"
+      "bytes": 373225,
+      "sha256": "9fc14efb5d38a1a9738d9225d5c46306eb92cd760845f3b267df83616262d298"
     },
     {
       "file": "renders/match.png",
-      "bytes": 769547,
-      "sha256": "2efe94633fbf06ef53a377ccc427feefbddaceaa918f2463b54fb37e99b61bcf"
+      "bytes": 827701,
+      "sha256": "67528362134111595fc2cfad6de033019509b87d16712d6d7721eaea04191093"
     },
     {
       "file": "renders/open.png",
-      "bytes": 350980,
-      "sha256": "19974b06e9419561f56b28029c49b2978eca21cfa9c4a33895d4d498f1491c93"
+      "bytes": 340083,
+      "sha256": "4a27bb028a39a3eb6dabb7c3de876843d10e996892fb5599752fb6ad9d46d517"
     },
     {
       "file": "renders/pockets.png",
-      "bytes": 456059,
-      "sha256": "188528210bdd8be304ab1e6c455ba51c2a0789565d2b114a6145ccec80bf7b22"
+      "bytes": 456139,
+      "sha256": "915bff49471fc0626f52afb53b12b384d34aa57390e22031e499e0ae0c363b61"
     },
     {
       "file": "renders/portrait.png",
-      "bytes": 346452,
-      "sha256": "5a9c2d26794e01669d325cd127062b7c458524b9e36b4a9817e23a23671874ec"
+      "bytes": 335641,
+      "sha256": "eec6a006ec20923820af301a87035225ab60b1836a5e9da52631485caefe4b35"
     },
     {
       "file": "renders/profile.png",
-      "bytes": 441471,
-      "sha256": "d78cf41ac341b3cf001c1b4381c66d4945099e1595ca1178d6d5078da75443f3"
+      "bytes": 472727,
+      "sha256": "91a78c61517eb30fb436c76c1f997c74b95700dd20099c68ba0d6e91c8108baa"
+    },
+    {
+      "file": "renders/profile_comparison.jpg",
+      "bytes": 645322,
+      "sha256": "4deeaac0c03512bf7296ba861a448a7c9cbdc133ff00b846463c020c04960c9b"
     },
     {
       "file": "renders/rear.png",
-      "bytes": 398649,
-      "sha256": "3394040b4a040fefbc67c922b2f3d304305092a03a207d553802c17cf3077518"
+      "bytes": 429735,
+      "sha256": "65738507b39009a96cfa5780406388452395f93ffb5e8e489c7e71e1c4fb934b"
     },
     {
       "file": "renders/relaxed.png",
-      "bytes": 377645,
-      "sha256": "0f59f6be1c3f896bc1e262aa159d160bf242890dea0fc4c1f1df6e1682c7cea0"
+      "bytes": 368367,
+      "sha256": "90b720a3e86dd852a01f20af5c4a81a6dd825c96dcdc5fda63be56fc1b5ec490"
     },
     {
       "file": "renders/sheet.jpg",
-      "bytes": 884839,
-      "sha256": "bf7f5dbfb63d2c3028d0c300bb3a66f7a5dff7e8aeda75e365ae84edd1222767"
+      "bytes": 839273,
+      "sha256": "b6529864c8751a36f670c403667dca90fd5f581330dced81074698809678630e"
     },
     {
       "file": "renders/sheet_face.png",
-      "bytes": 777664,
-      "sha256": "9c91abfd0991ff2d0b9803818199d7c6cdd6d69a83f18bbbecab8ffb3e47d416"
+      "bytes": 731783,
+      "sha256": "1e3069453a6282423506b0c2b293d9e1850e0f74836d54d691f021c3f84ec93d"
     },
     {
       "file": "renders/shoe.png",
       "bytes": 170121,
-      "sha256": "87c3d3981a972ff3acee58c42b0dc4c187eb07f71aa8c43c1d8537b29fd063c9"
+      "sha256": "b9bc1e5df4f546ef45e57a0e25ae5eacd3966af1fbb99e493bbb855a594ab6d3"
     },
     {
       "file": "renders/side.png",
-      "bytes": 245526,
-      "sha256": "290636185c3a994eedd62b80e9dde61c6d36c22f489a4a4dc44b9cc3c53e3911"
+      "bytes": 245980,
+      "sha256": "bd0b252577bd142d0c9578fa9d195c8515d302b54a444ef122b732062d6294f2"
     },
     {
       "file": "renders/smile.png",
-      "bytes": 557979,
-      "sha256": "1b8bf3cfbe27bac8e1c353121f81bc915b1d25a6375d381d52596f541baa3dbd"
+      "bytes": 509524,
+      "sha256": "7085fd026fd7ca8cc96f0fa6d50274945a4e1209e778dfaaed6ca8ddff7e2204"
+    },
+    {
+      "file": "renders/soft_smile.mp4",
+      "bytes": 2655368,
+      "sha256": "fb1773a622b45aa825d2b1099f94241b8def737a4bc6801ff3600ef47513d9bc"
+    },
+    {
+      "file": "renders/studio.png",
+      "bytes": 1729931,
+      "sha256": "04a19752805329743c5ef9018e698c5977e5fba70215d9630b0577bfde699493"
     },
     {
       "file": "renders/study.mp4",
-      "bytes": 9381815,
-      "sha256": "781b1db4ea970427945ab05a65c008d99ea31dc99d6a4defc68be15b0094e7e7"
+      "bytes": 6904172,
+      "sha256": "4fb4de7748e55c106af9aa8de39c7bc61a829c0f9fd1905f0e03613add7b4266"
     },
     {
       "file": "renders/surprise.png",
-      "bytes": 560134,
-      "sha256": "61b46928676e9ef7bc1a5d8ad920a610677069bbfde6e6ba704c375be96d5d0b"
+      "bytes": 510577,
+      "sha256": "8f59cff7056c468e7a305d15a57daf2890ce8d2d9e5a7932b140a3f4c8386d07"
     },
     {
       "file": "renders/thinking.png",
-      "bytes": 657759,
-      "sha256": "c5e653b414278e510d2e7ac12e29c6e89bb4e8488278bb54ad59c5bd4136be1b"
+      "bytes": 617130,
+      "sha256": "afbc077bcda329e5ea1aa8dfaac8feebc06dfaf9493330435e6a66787ec74094"
     },
     {
       "file": "renders/three_quarter.png",
-      "bytes": 325630,
-      "sha256": "be93bd4147b7a246c2a269a51fb0f88e44da7b4c8f83f2e661eee0f41291b692"
+      "bytes": 317939,
+      "sha256": "e32d03079a7df0fd05947b57d02b5c7c8399f6a5b17041463bad38cb9d22ffb6"
     },
     {
       "file": "renders/turn.png",
-      "bytes": 522477,
-      "sha256": "bdf905a1e9d34f8d2e7ed205294c3fb3fcb7cf3c650081160c5d7cedb22c8db9"
+      "bytes": 512097,
+      "sha256": "f5a934a26e12e5d4b11f06464d9b667a43516f8b60cf33caf9790ac3256b0c35"
     },
     {
       "file": "renders/turntable.webp",
-      "bytes": 2010328,
-      "sha256": "233687642dbf0f2336e525e4fc9833b9897027e3baa9f12e3f59013bee83f756"
+      "bytes": 1970914,
+      "sha256": "1167583b896610cb838049a3e782254346d1714f4a0c8a10f4cb86630d9a7230"
+    },
+    {
+      "file": "renders/v44_views.webp",
+      "bytes": 793758,
+      "sha256": "b82ef2169e65b0d72e5328b4cb49eaa78f79921ffe85a84fab92031626a87b79"
     },
     {
       "file": "renders/walk.png",
-      "bytes": 374382,
-      "sha256": "f8360e25be97c8be713f371caf91fe9b12b0a9cb10eaab062986b52ad138481e"
+      "bytes": 373824,
+      "sha256": "313c166d49f08c79cd8f5a6e36bbcac69e107bb509f711e0aa80ec7440463668"
     },
     {
       "file": "renders/wave.png",
-      "bytes": 256797,
-      "sha256": "c3722e84d00e8cebe30eb42f4f8e932e6d4f63be2b09a7b410b0262319b90fad"
+      "bytes": 247074,
+      "sha256": "b2a65b228dddef9fa8597b268251bd76c750b9d76628da8a9ccbced72339c08f"
     },
     {
       "file": "renders/web_lite.png",
-      "bytes": 548699,
-      "sha256": "f3e72a803a83598d3df95e0d4d51b7911bd0d15f7a5b4325bb4d14c108a99c3d"
+      "bytes": 520803,
+      "sha256": "ebd3f6227362b4b94c87436c9590fa0a1290cf84b770e66490c1511cffcb42fb"
     }
   ],
   "sources": [
     {
       "file": "or-sport/assets/model-library/source-snapshots/or-original/anime_student_v4.py.txt",
-      "bytes": 101029,
-      "sha256": "4a68204e341070b779414d54551f203a017a39ea2a1a0c2c3bd5e52843843eff"
+      "bytes": 145397,
+      "sha256": "f080aee653d4c79c5eff3f22821482dcebb871d7177d92fbb7e9c196b8a98c01"
     },
     {
       "file": "or-sport/assets/model-library/source-snapshots/or-original/qa_anime_student_v4.py.txt",
-      "bytes": 5737,
-      "sha256": "ba470a6d424d9b093fd96e9280c6423b233ffc11d7dabe8bb33a22adf3e4a765"
+      "bytes": 30458,
+      "sha256": "dec8cb16ec318962dd744da56be414c820048d638c560f03d265266eef1b8aba"
     },
     {
       "file": "or-sport/assets/model-library/source-snapshots/or-original/qa_anime_student_v4_blend.py.txt",
-      "bytes": 2739,
-      "sha256": "807c17a83dbda13e8da65a88521fc7e94e80967f9eb3dd449309765a82b02c8a"
+      "bytes": 5920,
+      "sha256": "c7032f42b38dce8c605514fcc169b776c43a6ccd9210dbaf09fdf446e8d92e05"
     },
     {
       "file": "or-sport/assets/model-library/source-snapshots/or-original/qa_anime_student_v4.mjs.txt",
-      "bytes": 5238,
-      "sha256": "485d460ac63a1cc0a496f3a3d2b3b6b98362fd1bd39aa36e654af9324f20eda4"
+      "bytes": 11694,
+      "sha256": "1465717c023d2802eb9ab5b505e716c61b815adbf166db9e31c4b17670abfbe7"
     },
     {
       "file": "or-sport/assets/model-library/source-snapshots/or-original/preview_anime_student_v4.mjs.txt",
-      "bytes": 20752,
-      "sha256": "24136688abb69b1e591fb29871ae7f6e336b901cb1d0e9bc09bc8a6747e66abe"
+      "bytes": 40323,
+      "sha256": "60d48fb1a194a442399b28e8b74f927c90ab817d295f584a483c0b643ece2f9f"
     },
     {
       "file": "or-sport/assets/model-library/source-snapshots/or-original/cycles_contour_v3.py.txt",

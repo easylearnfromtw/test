@@ -345,21 +345,21 @@
       "project": "OR 原創人物",
       "kind": "mesh",
       "format": "glb",
-      "name": "紫黑髮制服少年 · V4",
+      "name": "紫黑髮制服少年 · V4.5",
       "category": "動漫人物／學生",
       "sourceRepo": "easylearnfromtw/test",
       "sourcePath": "or-sport/assets/model-library/packages/original-characters/anime-student/v4/anime_student_rigged_v4.glb",
-      "sha": "e0fe1fcaf5bb196ae826514c246a7fa924ce9348",
-      "sha256": "d4198219f668e36a14e463ad6ee732d9c99be1a0d4f4977f06939ff1fb1779b2",
-      "bytes": 29410388,
+      "sha": "c0bc7532aac17e11a0183201a86d70aabf249519",
+      "sha256": "c906a95630de55ab0bf298995a256c8f8095ae87e26a89117bfc30f3e9c22090",
+      "bytes": 49570016,
       "status": "existing-local",
       "localPath": "or-sport/assets/model-library/packages/original-characters/anime-student/v4/anime_student_rigged_v4.glb",
-      "thumbnailPath": "or-sport/assets/model-library/packages/original-characters/anime-student/v4/renders/turn.png",
+      "thumbnailPath": "or-sport/assets/model-library/packages/original-characters/anime-student/v4/renders/head.png",
       "license": "依委託製作，供本專案預覽使用。",
       "requiresReview": false,
       "publicRedistribution": null,
       "usageWarning": "本項目未另授權公開再散布。設定圖與特寫原圖未收錄。",
-      "notes": "依正面設定圖約 6.6 頭身建模，含髮頂高 157 公分。41 根骨骼，四種表情與外套開合。含插袋交叉站姿、整理領帶、托腮、待機、步行、揮手。互動預覽使用輕量版，模型原檔保留完整幾何。",
+      "notes": "V4.5 縮小眼睛和虹膜，調整鼻唇比例，讓下巴圓順。選「抬眼微笑」可看見視線先移動，再帶動頭部。可控制雙眼視線，支援眨眼和斜看。側面保留下顎角。側髮蓋住雙耳，後髮分三層收向頸側。待機、步行與揮手會帶動瀏海和呆毛。高 157 公分，41 根骨骼，七個動作與姿勢。另有四種表情和外套開合。選「視線與髮流」可自行拖曳試看。",
       "sourceTags": [
         "人物",
         "動漫",
@@ -373,23 +373,30 @@
         "V4",
         "插袋",
         "思考",
-        "學生制服"
+        "學生制服",
+        "臉型對照",
+        "側臉",
+        "下顎",
+        "眼神",
+        "視線",
+        "髮流",
+        "V4.5"
       ],
       "characterPreview": {
         "web": {
-          "sha": "9a30dfb6e973b645fafbd8e0d06ceb4f0c098077",
-          "sha256": "18c15a74349bd81008b46547cb2bf03580360889bbf81cc28587f25b3620a57c",
-          "bytes": 7521684,
+          "sha": "3fd27189bac858a2d3ca57ba4eef3345e3fc3e4d",
+          "sha256": "f721fff0f4499d71575f250b886687215271aaf2600c71193fdc42ed80aaf483",
+          "bytes": 14734092,
           "localPath": "or-sport/assets/model-library/packages/original-characters/anime-student/v4/anime_student_rigged_v4_web.glb"
         },
         "blend": {
-          "sha": "a74028f9cb23f8de44afd9d338b256d085756d1e",
-          "sha256": "f6ea10d5872ed38c20da97b83a8f100b81ce643808c48b289345a35d1ccb7b80",
-          "bytes": 15539418,
+          "sha": "d8e946a53f670cc1b067d3795cfce3440ad40604",
+          "sha256": "b0b3c34bdc144e15aa7742f889292a65635845851f63e6ed512463aece1e971e",
+          "bytes": 31210206,
           "localPath": "or-sport/assets/model-library/packages/original-characters/anime-student/v4/anime_student_rigged_v4.blend"
         },
         "filmPath": "or-sport/assets/model-library/packages/original-characters/anime-student/v4/renders/study.mp4",
-        "headHeight": 1.427,
+        "headHeight": 1.438,
         "staticPoses": [
           "Relaxed",
           "Portrait",
@@ -399,10 +406,15 @@
           "Relaxed": "開襟插袋",
           "Thinking": "托腮思考",
           "Portrait": "整理領帶",
-          "Idle": "待機眨眼",
+          "Idle": "待機眨眼與視線",
           "Wave": "揮手微笑",
-          "Walk": "原地步行"
-        }
+          "Walk": "原地步行",
+          "SoftSmile": "抬眼微笑"
+        },
+        "comparisonPath": "or-sport/assets/model-library/packages/original-characters/anime-student/v4/renders/face_turn.mp4",
+        "gazePath": "or-sport/assets/model-library/packages/original-characters/anime-student/v4/renders/gaze.mp4",
+        "studyPath": "or-sport/assets/model-library/packages/original-characters/anime-student/v4/preview.html",
+        "revisionPath": "or-sport/assets/model-library/packages/original-characters/anime-student/v4/compare.html"
       }
     },
     {

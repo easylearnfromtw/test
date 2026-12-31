@@ -1,4 +1,4 @@
-"""Check the exported V4 student in a fresh Blender session."""
+"""Check the exported V4.5 student in a fresh Blender session."""
 import bpy, hashlib, json, struct, sys
 from pathlib import Path
 import numpy as np
@@ -17,7 +17,7 @@ assert not next(m for m in g['materials'] if m['name']=='Contour')['doubleSided'
 assert all('skin' in o and i in g['scenes'][0]['nodes'] for i,o in enumerate(g['nodes']) if 'mesh' in o)
 assert all({'TEXCOORD_0','COLOR_0','POSITION','JOINTS_0','WEIGHTS_0'}.issubset(p['attributes']) for p in prims)
 actions=sorted(a['name'] for a in g['animations'])
-assert actions==['Idle','Portrait','Relaxed','Thinking','Walk','Wave']
+assert actions==['Idle','Portrait','Relaxed','SoftSmile','Thinking','Walk','Wave']
 counts=lambda p:g['accessors'][p]['count']
 verts=sum(counts(p['attributes']['POSITION']) for p in prims)
 triangles=sum(counts(p['indices'])//3 for p in prims)
@@ -30,6 +30,485 @@ def read(index):
     stride=view.get('byteStride',size*np.dtype(dtype).itemsize)
     start=28+n+view.get('byteOffset',0)+acc.get('byteOffset',0)
     return np.ndarray((acc['count'],size),dtype,raw,start,(stride,np.dtype(dtype).itemsize))
+
+def face_sections():
+    """Intersect the unposed skin with planes measured from the chin in mm."""
+    node=next(n for n in g['nodes'] if n['name']=='Porcelain')
+    primitive=g['meshes'][node['mesh']]['primitives'][0]
+    xyz=read(primitive['attributes']['POSITION']).astype(np.float64)*1000
+    tri=read(primitive['indices']).reshape(-1,3)
+    a,b=xyz[tri].reshape(-1,3),xyz[np.roll(tri,1,axis=1)].reshape(-1,3)
+    widths,depths={},{}
+    levels=(10,20,35,52,70,93)
+    # Fixed sagittal samples make comparisons reproducible at both resolutions.
+    profile=(12,18,26,28.5,32.5,41,56,71,86)
+    for height in sorted(set(levels+profile)):
+        level=xyz[:,1].min()+height
+        cut=(a[:,1]<level)!=(b[:,1]<level)
+        low,high=a[cut],b[cut]
+        t=(level-low[:,1])/(high[:,1]-low[:,1])
+        xz=low[:,[0,2]]+t[:,None]*(high[:,[0,2]]-low[:,[0,2]])
+        xs=xz[:,0]
+        assert abs(xs.min()+xs.max())<.05
+        if height in levels:
+            widths[str(height)]=round(float(np.ptp(xs)),3)
+        if height in profile:
+            depths[str(height)]=round(float(xz[:,1].max()),3)
+    return widths,depths
+
+def front_hair():
+    """Sample the lower silhouette of the front hair and the scalp layer."""
+    skin=next(n for n in g['nodes'] if n['name']=='Porcelain')
+    pos=g['meshes'][skin['mesh']]['primitives'][0]['attributes']['POSITION']
+    reference=float(read(pos)[:,1].min())*1000
+    # Project each triangle edge onto frontal columns at half-mm spacing.
+    # The two largest gaps at the temples frame the exposed forehead.
+    cols=np.arange(-55,55.01,.5)
+    lowest=np.full(cols.shape,np.inf)
+    for node in g['nodes']:
+        if not node.get('name','').startswith('Hair •'):continue
+        prim=g['meshes'][node['mesh']]['primitives'][0]
+        xyz=read(prim['attributes']['POSITION']).astype(np.float64)*1000
+        xyz[:,1]-=reference
+        t=xyz[read(prim['indices']).reshape(-1,3)]
+        a,b=t.reshape(-1,3),np.roll(t,1,axis=1).reshape(-1,3)
+        # Include boundaries even on open sheets, independent of winding.
+        mask=(np.minimum(a[:,0],b[:,0])<=55)&(np.maximum(a[:,0],b[:,0])>-55)&(np.maximum(a[:,2],b[:,2])>0)
+        a,b=a[mask],b[mask]
+        limits=np.searchsorted(cols,np.stack([a[:,0],b[:,0]]))
+        lo,hi=limits.min(axis=0),limits.max(axis=0)
+        count=hi-lo
+        idx=np.repeat(np.arange(len(lo)),count)
+        col=np.arange(len(idx))+np.repeat(lo-np.cumsum(count)+count,count)
+        ab=b[idx]-a[idx]
+        p=a[idx]+ab*((cols[col]-a[idx,0])/ab[:,0])[:,None]
+        cover=np.full(cols.shape,np.inf)
+        np.minimum.at(cover,col[p[:,2]>0],p[p[:,2]>0,1])
+        if node['name']=='Hair • underlayer':root=float(cover[len(cols)//2])
+        lowest=np.minimum(lowest,cover)
+    assert np.isfinite(lowest).all()
+    return {name:round(float(value),3) for name,value in [
+        ('centralRoot',root),('centralFringe',lowest[len(cols)//2]),
+        ('viewerLeftOpening',lowest[cols<=-15].max()),
+        ('viewerRightOpening',lowest[cols>=15].max())]}
+
+
+def jaw_angles():
+    """Approximate turns of the skin contour, excluding all painted edges."""
+    node=next(n for n in g['nodes'] if n['name']=='Porcelain')
+    prim=g['meshes'][node['mesh']]['primitives'][0]
+    pos=read(prim['attributes']['POSITION']).astype(np.float64)*1000
+    pos[:,1]-=pos[:,1].min()
+    mesh=pos[read(prim['indices']).reshape(-1,3)]
+    a,b=mesh.reshape(-1,3),np.roll(mesh,1,axis=1).reshape(-1,3)
+    # Compare the ascending and lower jaw in two projections. For the side
+    # view track the posterior boundary at 86.6% of each section's half-width.
+    def sample(h):
+        keep=(a[:,1]<h)!=(b[:,1]<h)
+        k,l=a[keep],b[keep]
+        cut=k+(l-k)*((h-k[:,1])/(l[:,1]-k[:,1]))[:,None]
+        width=cut[:,0].max()
+        x=width*np.cos(np.pi/6)
+        first,last=cut[::2],cut[1::2]
+        keep=(first[:,0]<x)!=(last[:,0]<x)
+        k,l=first[keep],last[keep]
+        back=np.min(k[:,2]+(l[:,2]-k[:,2])*(x-k[:,0])/(l[:,0]-k[:,0]))
+        return width,-back
+    p,q,r,s=(sample(h) for h in (26,34,41,51))
+    def turn(i):
+        return round(float(np.degrees(np.arctan2(10,s[i]-r[i])-np.arctan2(8,q[i]-p[i]))),2)
+    front,side=turn(0),turn(1)
+    assert 23<front<41 and 25<side<50,(front,side)
+    return dict(frontTurnDeg=front,profileTurnDeg=side)
+
+def pupil_centre(positions,side):
+    """Pupil centre in the iris disc's own 2D coordinate system."""
+    low=positions[:,:2].min(axis=0)
+    high=positions[:,:2].max(axis=0)
+    return (high+low)*.5-(high-low)*.5*np.array([side*.85/12.23,1.11/10.98])
+
+def check_head():
+    """Use the actual exported skins for occlusion and contact tests."""
+    import math
+    from mathutils import Vector
+    from mathutils.bvhtree import BVHTree
+    meshes={node['name']:g['meshes'][node['mesh']] for node in g['nodes'] if 'mesh' in node}
+    def mesh(name):
+        p=meshes[name]['primitives'][0]
+        return read(p['attributes']['POSITION']).astype(np.float64)*1000,read(p['indices']).reshape(-1,3)
+    def tree(xyz,tri):
+        return BVHTree.FromPolygons(xyz,tri,all_triangles=True)
+    face,facets=mesh('Porcelain')
+    origin=face[:,1].min()
+    skin=tree(face,facets)
+    ears,tri=mesh('Ears')
+    samples=np.concatenate((ears,ears[tri].mean(axis=1)))
+    assert len(ears)>500 and (ears[:,0]<-75).any() and (ears[:,0]>75).any()
+    hair,faces=[],[]
+    offset=0
+    top=0
+    clear={}
+    tip_rays=tip_triangles=0
+    def front_clearance(name,xyz,tri):
+        """Check free tips by visibility, distance and triangle intersection."""
+        nonlocal tip_rays,tip_triangles
+        mask=(xyz[:,1]<origin+111)&(xyz[:,2]>61)
+        assert mask.any(),name
+        # Near the recessed eye socket the nearest point can lie on an
+        # edge shared by differently oriented faces. A single triangle's
+        # normal there does not reliably tell us which side a point is on.
+        # The visible forward ends must have a clear path out of the face.
+        gaps=[]
+        for point in xyz[mask]:
+            assert skin.ray_cast(point,(0,0,1))[0] is None,(name,point)
+            gap=skin.find_nearest(point)[3]
+            assert gap>1.,(name,point,gap)
+            gaps.append(gap)
+        tip_rays+=len(gaps)
+        # Include boundary triangles that extend beyond the selected tips.
+        selected=tri[mask[tri].any(axis=1)]
+        collisions=skin.overlap(tree(xyz,selected))
+        assert not collisions,(name,len(collisions))
+        tip_triangles+=len(selected)
+        return min(gaps)
+    for name in meshes:
+        if not name.startswith('Hair •'):continue
+        xyz,tri=mesh(name)
+        hair.append(xyz)
+        faces.append(tri.astype(np.int64)+offset)
+        offset+=len(xyz)
+        if name!='Hair • wisps':top=max(top,xyz[:,1].max())
+        if name in ('Hair • fringe','Hair • temple','Hair • earline'):
+            # Check only the free ends on the front. Roots sit inside the cap.
+            clear[name]=round(front_clearance(name,xyz,tri),4)
+    # Sample the dark centre of each pupil in rest space. Its vertices
+    # continue to identify the same patch in all four gaze morphs.
+    optical=meshes['Expression']
+    lens,_=mesh('Expression')
+    offsets={k:read(t['POSITION']).astype(np.float64)*1000
+             for k,t in zip(optical['extras']['targetNames'],optical['primitives'][0]['targets'])}
+    centres=[]
+    for side in (-1,1):
+        patch=(np.abs(offsets['LookLeft'][:,0])>2)&(side*lens[:,0]>0)
+        centre=pupil_centre(lens[patch],side)
+        patch&=np.sum((lens[:,:2]-centre)**2,axis=1)<1.80**2
+        assert patch.sum()>12,patch.sum()
+        centres.append(patch)
+    def uncovered(locks):
+        tested=0
+        for horizontal in (None,'LookLeft','LookRight'):
+            for vertical in (None,'LookUp','LookDown'):
+                for patch in centres:
+                    pos=lens[patch].copy()
+                    if horizontal:pos+=offsets[horizontal][patch]
+                    if vertical:pos+=offsets[vertical][patch]
+                    for point in pos:
+                        assert locks.ray_cast(point,(0,0,1))[0] is None,(point,horizontal,vertical)
+                        tested+=1
+        return tested
+    def exposure(locks):
+        # Camera yaw is measured from the front. Count a point as exposed
+        # only if neither hair nor the head occludes it along the sightline.
+        exposed=hits=0
+        for degrees in range(-180,180,15):
+            for pitch in (-22,0,22):
+                a,b=math.radians(degrees),math.radians(pitch)
+                direction=Vector((math.sin(a)*math.cos(b),math.sin(b),math.cos(a)*math.cos(b)))
+                for point in samples:
+                    if locks.ray_cast(point,direction)[0] is not None:
+                        hits+=1
+                    elif skin.ray_cast(point,direction)[0] is None:
+                        exposed+=1
+        return hits,exposed
+    all_triangles=np.concatenate(faces)
+    rest=tree(np.concatenate(hair),all_triangles)
+    pupil_samples=uncovered(rest)
+    hits,exposed=exposure(rest)
+    count=len(samples)*72
+    assert exposed==0 and hits>count*.45,(count,hits,exposed)
+    groups=('Hair • wisps','Hair • fringe','Hair • temple','Hair • earline')
+    keys=('Breeze','Flutter')
+    motions={}
+    peak_travel={}
+    # Root positions are stationary. The tuft and short trailing tips are
+    # the only parts of the wisp mesh that move.
+    for name in groups:
+        m=meshes[name]
+        xyz,_=mesh(name)
+        assert m['extras']['targetNames']==list(keys)
+        p=m['primitives'][0]
+        deltas=[read(t['POSITION']).astype(np.float64)*1000 for t in p['targets']]
+        motions[name]=deltas
+        peaks=peak_travel[name]={}
+        base=(xyz[:,1]>origin+160)&(xyz[:,1]<origin+200)
+        if name==groups[0]:
+            uv=read(p['attributes']['TEXCOORD_0'])
+            v=uv[:,1] if uv.dtype.kind=='f' else uv[:,1]/np.iinfo(uv.dtype).max
+            # glTF flips V. Inspect the roots on the tuft separately.
+            base|=(xyz[:,1]>=origin+200)&(v>.9201)
+            rise=float(xyz[:,1].max()-top)
+            assert 15<rise<26,rise
+        else:base=xyz[:,1]>origin+160
+        assert base.any()
+        for key,delta in zip(keys,deltas):
+            dist=np.linalg.norm(delta,axis=1)
+            assert np.max(dist[base])<.001,(name,key)
+            lo,hi=(5,28) if name==groups[0] else (1.4,9)
+            assert lo<dist.max()<hi,(name,key,dist.max())
+            peaks[key]=round(float(dist.max()),3)
+    # In addition to the bind pose, repeat the occlusion check at the
+    # remaining three corners of the control space and its centre. The inner lining
+    # remains rigid. Check the forward ends against the actual cheek skin.
+    variants=[]
+    for a,b in [(1,0),(0,1),(1,1),(.5,.5)]:
+        moved=[]
+        gaps=[]
+        for name in meshes:
+            if not name.startswith('Hair •'):continue
+            xyz,tri=mesh(name)
+            if name in motions:
+                first,second=motions[name]
+                xyz+=a*first+b*second
+                if name!=groups[0]:
+                    gaps.append(front_clearance(name,xyz,tri))
+            moved.append(xyz)
+        posed=tree(np.concatenate(moved),all_triangles)
+        pupil_samples+=uncovered(posed)
+        n,visible=exposure(posed)
+        assert not visible,(a,b,visible)
+        variants.append(dict(breeze=a,flutter=b,visibleSamples=visible,minFrontGapMm=round(min(gaps),4)))
+    return dict(earChecks=dict(angles=72,samplesPerAngle=len(samples),rays=count,
+                                hairOcclusions=hits,visibleSamples=exposed,
+                                totalRays=count*(len(variants)+1),motionTests=variants),
+                pupilCentreRays=pupil_samples,frontTipMinVertexGapMm=clear,
+                frontTipChecks=dict(rays=tip_rays,triangles=tip_triangles,skinIntersections=0),
+                crestRiseMm=round(rise,3),maxTravelMm=peak_travel)
+
+def eye_openings(xyz,tri,blink):
+    """Find each connected scleral patch by the convergence of its two lids."""
+    # Exclude fixed parts and islands that only travel up or down. Use the
+    # vertex graph instead of assuming a particular glTF export order.
+    graph={}
+    for a,b,c in tri.tolist():
+        graph.setdefault(a,[]).extend((b,c))
+        graph.setdefault(b,[]).append(c)
+        graph.setdefault(c,[]).append(a)
+    openings=[]
+    while graph:
+        ids=[]
+        pending=[next(iter(graph))]
+        while pending:
+            i=pending.pop()
+            if i in graph:
+                ids.append(i)
+                pending.extend(graph.pop(i))
+        motion=blink[ids,1]
+        patch=xyz[ids]
+        if motion.min()>-5 or motion.max()<.5 or np.ptp(patch[:,0])<20:continue
+        x,y=patch[:,0],patch[:,1]
+        cols=np.unique(x)
+        gaps=[np.ptp(y[x==v]) for v in cols]
+        closed=y+motion
+        sealed=max(np.ptp(closed[x==v]) for v in cols)
+        assert len(cols)>30 and sealed<.31,(len(cols),sealed)
+        openings.append((float(x.min()),float(x.max()),float(max(gaps)),float(sealed)))
+    assert len(openings)==2,openings
+    openings.sort()
+    return dict(cornerWidthsMm=[round(b-a,3) for a,b,_,_ in openings],
+                innerCornerGapMm=round(openings[1][0]-openings[0][1],3),
+                peakHeightsMm=[round(h,3) for _,_,h,_ in openings],
+                blinkMeshHeightsMm=[round(h,3) for _,_,_,h in openings])
+
+def check_gaze():
+    """Trace the paired irises through diagonal looks, open and closed lids."""
+    from mathutils.bvhtree import BVHTree
+    node=next(n for n in g['nodes'] if n['name']=='Expression')
+    mesh=g['meshes'][node['mesh']]
+    p=mesh['primitives'][0]
+    xyz=read(p['attributes']['POSITION']).astype(np.float64)*1000
+    tri=read(p['indices']).reshape(-1,3)
+    shifts={k:read(t['POSITION']).astype(np.float64)*1000
+            for k,t in zip(mesh['extras']['targetNames'],p['targets'])}
+    axes=('LookLeft','LookRight','LookUp','LookDown')
+    iris=np.abs(shifts['LookLeft'][:,0])>2
+    assert not np.ptp(iris[tri].astype(int),axis=1).any()
+    masks=[iris&(xyz[:,0]*s>0) for s in (-1,1)]
+    assert all(m.sum()>1000 for m in masks)
+    travel={}
+    for key in axes:
+        axis=0 if key in axes[:2] else 1
+        distance=[float(np.mean(shifts[key][m,axis])) for m in masks]
+        sign=-1 if key in ('LookLeft','LookDown') else 1
+        assert all(3.1<d*sign<6.6 for d in distance),(key,distance)
+        assert abs(distance[0]-distance[1])<.2
+        travel[key]=[round(d,3) for d in distance]
+    eye_tri=tri[iris[tri[:,0]]]
+    lid_tri=tri[~iris[tri[:,0]]]
+    openings=eye_openings(xyz,lid_tri,shifts['Blink'])
+    assert all(28.5<d<33.2 for d in openings['cornerWidthsMm']),openings
+    assert 32<openings['innerCornerGapMm']<38,openings
+    assert all(9.4<h<11.7 for h in openings['peakHeightsMm']),openings
+    def surface(positions,triangles):
+        return BVHTree.FromPolygons(positions,triangles,all_triangles=True)
+    # Test actual sightlines at the pupil centres. A vertical series of
+    # orthographic samples also measures the visible height of each iris.
+    skin_node=next(n for n in g['nodes'] if n['name']=='Porcelain')
+    sk=g['meshes'][skin_node['mesh']]['primitives'][0]
+    skin_xyz=read(sk['attributes']['POSITION']).astype(np.float64)*1000
+    skin=surface(skin_xyz,read(sk['indices']).reshape(-1,3))
+    origin=skin_xyz[:,1].min()
+    centres=[]
+    for sign,mask in zip((-1,1),masks):
+        centre=pupil_centre(xyz[mask],sign)
+        dist=np.linalg.norm(xyz[:,:2]-centre,axis=1)
+        nearest=np.where(mask,dist,np.inf).argmin()
+        assert dist[nearest]<.34,(sign,dist[nearest])
+        centres.append(int(nearest))
+    iris_heights=[]
+    visible_centres=0
+    clearance=[]
+    cases=0
+    exposed=0
+    # Include the 54 extreme / half-blink poses in a denser sweep of the
+    # controls used by the viewer. Test opposing directions separately.
+    levels=(-1,-.5,0,.5,1)
+    expressions=[(None,0)]+[(name,w) for name in ('Blink','Smile','Surprise','Thinking')
+                             for w in (.25,.5,.75,1)]
+    total=unobstructed=0
+    for shape,value in expressions:
+        key_pose=shape is None or value==1 or (shape=='Blink' and value==.5)
+        position=xyz+(value*shifts[shape] if shape else 0)
+        for h in levels:
+            hor=position+abs(h)*shifts['LookLeft' if h<0 else 'LookRight']
+            for v in levels:
+                extreme=abs(h)!=.5 and abs(v)!=.5
+                posed=hor+abs(v)*shifts['LookDown' if v<0 else 'LookUp']
+                eyes=surface(posed,eye_tri)
+                covers=surface(posed,lid_tri)
+                collisions=eyes.overlap(covers)
+                assert not collisions,(shape,value,h,v,len(collisions))
+                if shape!='Blink' or value<=.25:
+                    for i in centres:
+                        pt=posed[i]
+                        assert all(obj.ray_cast(pt,(0,0,1))[0] is None
+                                   for obj in (covers,skin)),(shape,value,h,v,i)
+                        unobstructed+=1
+                        if shape is not None or not extreme:
+                            continue
+                        visible_centres+=1
+                        def visible(height):
+                            ray=((pt[0],height,140),(0,0,-1))
+                            hit=eyes.ray_cast(*ray)[3]
+                            return hit is not None and all((s.ray_cast(*ray)[3] or 500)>hit for s in (covers,skin))
+                        scan=[visible(pt[1]+j*.05) for j in range(-340,341)]
+                        # Test both sides of the pupil centre, also at the
+                        # inner lid on extreme diagonal upward looks.
+                        margin=next((j for j in range(341)
+                                     if not scan[340+j] or not scan[340-j]),341)-1
+                        clearance.append(round(margin*.05,2))
+                        if not h and not v:iris_heights.append(round(sum(scan)*.05,2))
+                if shape=='Blink' and value==1:
+                    gaps=sum(covers.ray_cast(p,(0,0,1))[0] is None for p in posed[iris])
+                    exposed+=gaps
+                if extreme and key_pose:
+                    cases+=1
+                total+=1
+    assert (cases,total,unobstructed)==(54,425,700)
+    assert exposed==0,exposed
+    midpoints=[(xyz[use].min(axis=0)+xyz[use].max(axis=0))/2 for use in masks]
+    eye_height=float(np.mean([p[1] for p in midpoints])-origin)
+    ipd=float(midpoints[1][0]-midpoints[0][0])
+    diameters=[np.round(np.ptp(xyz[m,:2],axis=0),3).tolist() for m in masks]
+    assert 80<eye_height<87 and 61<ipd<65,(eye_height,ipd)
+    assert all(12<d<16 for axes in diameters for d in axes),diameters
+    assert visible_centres==18,visible_centres
+    assert min(clearance)>=1.25,clearance
+    assert len(iris_heights)==2 and all(8<h<11.7 for h in iris_heights),iris_heights
+    return dict(openings=openings,directionPairs=9,combinations=cases,visibleVerticesAtBlink=exposed,
+                interpolation=dict(axisLevels=len(levels),expressionStates=len(expressions),
+                                   combinations=total,visiblePupilCentres=unobstructed,
+                                   irisIntersections=0,visibleVerticesAtBlink=exposed),
+                visibleNeutralPupilCentres=visible_centres,visibleIrisHeightsMm=iris_heights,
+                minVerticalClearanceMm=min(clearance),
+                irisMidpointHeightAboveChinMm=round(eye_height,3),irisSpacingMm=round(ipd,3),irisDiametersMm=diameters,
+                meanIrisTravelMm=travel)
+
+
+def check_lip_motion():
+    """Sample the moving mouth patch, including intermediate slider values."""
+    from mathutils import Vector
+    from mathutils.bvhtree import BVHTree
+    meshes={n['name']:g['meshes'][n['mesh']] for n in g['nodes'] if 'mesh' in n}
+    skin=meshes['Porcelain']['primitives'][0]
+    layer=meshes['Expression']
+    patch=layer['primitives'][0]
+    vertices=read(skin['attributes']['POSITION']).astype(np.float64)*1000
+    surface=BVHTree.FromPolygons(vertices,read(skin['indices']).reshape(-1,3),all_triangles=True)
+    xyz=read(patch['attributes']['POSITION']).astype(np.float64)*1000
+    # In the expression layer only the mouth is below the base of the nose.
+    use=xyz[:,1]<vertices[:,1].min()+37
+    faces=read(patch['indices']).reshape(-1,3)
+    assert 0<np.count_nonzero(use)<len(xyz) and not np.any(np.ptp(use[faces].astype(int),axis=1))
+    chinY=vertices[:,1].min()
+    lip=xyz[use]
+    mouth=lip
+    # Interpolate the centre of the closed lip seam at the facial midline.
+    across=np.unique(mouth[:,0])
+    x0=across[across<=0].max()
+    x1=across[across>=0].min()
+    def seam_mid(x):
+        y=mouth[mouth[:,0]==x,1]
+        return (y.min()+y.max())*.5-chinY
+    seam=round(float(np.interp(0,[x0,x1],[seam_mid(x0),seam_mid(x1)])),3)
+    assert np.isfinite(seam) and 27.5<seam<30.2
+    assert 30<np.ptp(lip[:,0])<37
+    tris=(np.cumsum(use)-1)[faces[use[faces[:,0]]]]
+    assert len(tris)>0
+    results={}
+    samples=21
+    for name,target in zip(layer['extras']['targetNames'],patch['targets']):
+        delta=read(target['POSITION'])[use].astype(np.float64)*1000
+        if name.startswith('Look'):
+            assert np.max(np.abs(delta))<.0001
+            continue
+        least=float('inf')
+        for t in np.linspace(0,1,samples):
+            points=xyz[use]+t*delta
+            moving=BVHTree.FromPolygons(points,tris,all_triangles=True)
+            assert not surface.overlap(moving),(name,t)
+            for p in points:
+                q,normal,_,gap=surface.find_nearest(p)
+                assert (Vector(p)-q).dot(normal)>0,(name,t)
+                least=min(least,gap)
+        results[name]=round(least,4)
+    assert set(results)=={'Blink','Smile','Thinking','Surprise'}
+    return dict(closedSeamHeightAboveChinMm=seam,closedWidthMm=round(float(np.ptp(lip[:,0])),3),
+                samplesPerControl=samples,intersections=0,minVertexGapMm=results)
+
+def check_chin_contact(scene):
+    """Measure the posed hand against the skin, excluding drawn contours."""
+    from mathutils.bvhtree import BVHTree
+    deps=bpy.context.evaluated_depsgraph_get()
+    def surface(name):
+        obj=scene.objects[name].evaluated_get(deps)
+        pts=[obj.matrix_world @ v.co for v in obj.data.vertices]
+        faces=[tuple(f.vertices) for f in obj.data.polygons]
+        return obj,pts,BVHTree.FromPolygons(pts,faces)
+    _,_,skin=surface('Porcelain')
+    hand,pts,fingers=surface('Hand.R')
+    intersections=len(skin.overlap(fingers))
+    assert intersections==0,intersections
+    distances={name:[] for name in ('Finger1Tip.R','Finger2Tip.R')}
+    for vertex,p in zip(hand.data.vertices,pts):
+        group=max(vertex.groups,key=lambda g:g.weight).group
+        finger=hand.vertex_groups[group].name
+        if finger in distances:
+            q,normal,_,gap=skin.find_nearest(p)
+            assert (p-q).dot(normal)>0, finger
+            distances[finger].append(gap*1000)
+    gaps={name:round(min(values),4) for name,values in distances.items()}
+    assert all(0<d<.5 for d in gaps.values()),gaps
+    return dict(intersections=intersections,nearestTipVertexMm=gaps)
 
 degenerate=0
 for p in prims:
@@ -46,7 +525,7 @@ for p in prims:
         assert np.isfinite(read(target['POSITION'])).all()
 assert degenerate==0,degenerate
 morph_channels={a['name']:sum(c['target']['path']=='weights' for c in a['channels']) for a in g['animations']}
-assert morph_channels==dict(Idle=1,Walk=0,Wave=1,Relaxed=8,Thinking=1,Portrait=0)
+assert morph_channels==dict(Idle=5,Walk=5,Wave=5,SoftSmile=5,Relaxed=8,Thinking=1,Portrait=0)
 
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -74,7 +553,7 @@ for ob in models:
     points.append(xyz.reshape((-1,3)) @ np.array(ob.matrix_world.to_3x3()).T+np.array(ob.matrix_world.translation))
     for v in m.vertices:
         maxError=max(maxError,abs(1-sum(w.weight for w in v.groups)))
-assert sorted(set(keys))==['Blink','Smile','Surprise','Thinking','Unbutton']
+assert sorted(set(keys))==['Blink','Breeze','Flutter','LookDown','LookLeft','LookRight','LookUp','Smile','Surprise','Thinking','Unbutton']
 assert keys.count('Unbutton')==8
 print('QA shape controls',keys)
 assert maxError<.0001,maxError
@@ -82,7 +561,30 @@ cloud=np.vstack(points)
 ground=cloud[:,2].min()
 height=cloud[:,2].max()-ground
 assert abs(ground)<.0001 and abs(height-1.57)<.0001,(ground,height)
+widths,depths=face_sections()
+hair=front_hair()
+assert 141<hair['centralRoot']<145 and 71<hair['centralFringe']<77,hair
+assert 128<hair['viewerLeftOpening']<133 and 122<hair['viewerRightOpening']<126,hair
+# Read the geometry, independent of ink outlines, camera and lighting.
+chin,fold,lower,seam,upper,base,tip,bridge,root=(depths[str(i)] for i in (12,18,26,28.5,32.5,41,56,71,86))
+assert tip>upper>lower>seam>chin>fold and base<upper,depths
+assert tip>bridge>root and 15<tip-root<17 and 4.5<upper-chin<6.5,depths
+# Preserve a rounded chin while keeping the mandibular taper.
+assert 46<widths['10']<57 and 102<widths['35']<110 and 130<widths['70']<133,widths
+assert all(a<b for a,b in zip(list(widths.values()),list(widths.values())[1:])),widths
+# Select the skeletal action, then restore the original frame for the proof.
+anim=rig.animation_data
+saved,frame=anim.action,scene.frame_current
+anim.action=next(a for a in bpy.data.actions if a.name.startswith('Thinking')
+                 and any(c.data_path.startswith('pose.bones') for c in a.fcurves))
+scene.frame_set(1)
+contact=check_chin_contact(scene)
+anim.action=saved
+scene.frame_set(frame)
 report=dict(file=path.name,sha256=hashlib.sha256(raw).hexdigest(),bytes=length,
+    faceWidthMmByHeightAboveChinMm=widths,profileDepthMmByHeightAboveChinMm=depths,
+    jaw=jaw_angles(),hairCoverage=check_head(),gaze=check_gaze(),
+    frontHairHeightAboveChinMm=hair,thinkingContact=contact,lipMotion=check_lip_motion(),
     blender=bpy.app.version_string,primitives=len(prims),vertices=verts,triangles=triangles,
     rigBones=len(rig.data.bones),animations=actions,shapeKeys=sorted(set(keys)),groundM=round(float(ground),7),
     heightM=round(float(height),7),maxWeightError=round(maxError,9),

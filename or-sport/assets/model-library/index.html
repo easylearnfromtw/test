@@ -159,6 +159,11 @@ function characterExtras(x){
 function characterFiles(x,bar){
  const info=characterExtras(x);
  if(!info)return;
+ const study=local(info.studyPath);
+ addLink(bar,'正面精修對照',local(info.revisionPath));
+ if(study)addLink(bar,'視線與髮流',study+'?view=gaze');
+ addLink(bar,'眼神與髮流示範',local(info.gazePath));
+ addLink(bar,'臉型對照短片',local(info.comparisonPath));
  addLink(bar,'動作短片',local(info.filmPath));
  addLink(bar,'網頁版 GLB',info.webURL);
  addLink(bar,'完整版 GLB',local(x.localPath));
@@ -203,14 +208,29 @@ function modelClips(v,extra,clips,bar){
 }
 function characterShots(v,info,bar){
  if(!info||!Number.isFinite(info.headHeight))return;
- const focus=(height,angle,orbit,fov)=>{
-  v.cameraTarget='0m '+height+'m 0.025m';
-  v.cameraOrbit=angle+'deg 87deg '+orbit+'m';
+ const focus=(height,angle,orbit,fov,depth=.025,inclination=87)=>{
+  v.cameraTarget='0m '+height+'m '+depth+'m';
+  v.cameraOrbit=angle+'deg '+inclination+'deg '+orbit+'m';
   v.fieldOfView=fov+'deg';
   v.jumpCameraToGoal?.();
  };
- bar.append(control('臉部特寫',()=>focus(info.headHeight,16,1.65,13)),
+ bar.append(control('臉部特寫',()=>info.studyPath?focus(info.headHeight-.03,0,1.65,13.5,.025,90):focus(info.headHeight,16,1.65,13)),
+            control('側臉特寫',()=>focus(info.headHeight,90,1.65,11.5,.006,90)),
             control('制服細節',()=>focus(info.headHeight*.765,19,2.15,16)));
+ if(info.studyPath){
+  // model-viewer defaults to 12 degrees, which shows nearly the entire head.
+  v.minFieldOfView='2deg';
+  bar.append(
+   control('眼部特寫',()=>{
+    const orbit=1.8;
+    const aspect=v.clientWidth/Math.max(1,v.clientHeight);
+    // Keep both eyes in view on a phone and both brows in a wide viewport.
+    const height=Math.max(.064,.145/Math.max(.25,aspect));
+    const fov=2*Math.atan(height/(2*orbit))*180/Math.PI;
+    focus(info.headHeight-.019,0,orbit,fov,.075,90);
+   }),
+   control('後髮層次',()=>focus(info.headHeight,156,1.65,12,.002,86)));
+ }
 }
 function staticFirstPreview(x){const p=make('div',null,'preview'),views=actualViews(x);if(views.length)p.append(galleryPanel(x,views));else if(imagePath(x))p.append(galleryPanel(x,[{label:'來源縮圖',url:imagePath(x)}]));else p.append(make('p','正在檢查已儲存的真實截圖…','media-message'));const bar=make('div',null,'preview-toolbar');const extra=characterExtras(x);const button=control(extra?'載入互動 3D（'+sizeLabel(extra.web.bytes)+'）':'載入互動 3D（選用）',async()=>{button.disabled=true;try{thumbFailed.delete(previewKey(x));if(privateReady(x))await ensurePrivate(x,false);if(!modelPath(x))throw Error('原始模型格式不支援互動預覽');const live=preview(x,true);p.append(live);if(extra)live.scrollIntoView({block:'nearest'})}catch(e){button.disabled=false;button.textContent='互動3D未載入 · 重試'}});bar.append(button);characterFiles(x,bar);p.append(bar);if(!views.length)storedAngles(x).then(a=>{if(!p.isConnected)return;if(a.length){p.querySelector('.real-gallery,.media-message')?.remove();p.prepend(galleryPanel(x,a))}else if(!imagePath(x)){const msg=p.querySelector('.media-message');if(msg)msg.textContent='此模型尚無快取截圖，可點擊載入互動3D；公開模型截圖由批次流程補齊。'}});return p}
 const sourceFormats=new Set(['js','mjs','html','py','json','md','txt','mtl','obj']);

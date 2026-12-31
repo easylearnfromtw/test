@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>紫黑髮制服少年  ·  V4.4 與 V4.5 同鏡位對照</title>
+<style>
+:root{--plum:#44354f;--ink:#302636;--muted:#6b5a70;--line:#d5cacf;--paper:#fbf8f6;--accent:#966166;--serif:Georgia,"Noto Serif TC","Noto Serif CJK TC","Songti TC","PMingLiU",serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.6 system-ui,"Noto Sans CJK TC",sans-serif}
+button,input{font:inherit;color:inherit}
+button{border:0;cursor:pointer;background:none;padding:0}
+button:focus-visible,input:focus-visible{outline:3px solid #a17648;outline-offset:3px}
+.wrap{width:min(1240px,94%,calc(100svh + 388px));margin:auto}
+header,footer,.caption,.seg,.toolbar{display:flex;align-items:center}
+header{height:77px;border-bottom:1px solid var(--plum);gap:16px}
+.mark{width:44px;color:var(--plum)}
+header b{font:600 19px var(--serif);letter-spacing:.15em}
+header span{color:var(--muted);font:.9rem Georgia,serif;letter-spacing:.13em}
+header .end{margin-left:auto;font:italic 20px Georgia,serif;letter-spacing:.025em;color:var(--plum)}
+main{margin:clamp(16px,3.2vh,44px) 0;display:grid;grid-template-columns:minmax(0,1fr) minmax(311px,32.5%);align-items:center;gap:clamp(27px,5vw,75px)}
+.board{width:min(100%,max(576px,calc(100svh - 242px)));justify-self:center}
+.stage{position:relative;aspect-ratio:1;background:#f2eded;isolation:isolate;user-select:none;-webkit-user-select:none;--pos:50%;box-shadow:inset 0 0 0 1px var(--line)}
+.pane{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+#earlier{clip-path:inset(0 calc(100% - var(--pos)) 0 0)}
+.pane img{position:absolute;max-width:none;width:100%;height:auto;top:0;left:0;display:block}
+.pane img.atlas{width:300%;height:300%}
+.tags{position:absolute;top:18px;left:16px;right:16px;display:flex;justify-content:space-between;color:#fff;font:italic 16px Georgia,serif;pointer-events:none}
+.tags span{background:#736777;padding:7px 16px 7px 12px;clip-path:polygon(0 0,calc(100% - 8px) 0,100% 50%,calc(100% - 8px) 100%,0 100%)}
+.tags span+span{background:var(--plum);padding:7px 12px 7px 16px;clip-path:polygon(8px 0,100% 0,100% 100%,8px 100%,0 50%)}
+#rule{position:absolute;left:var(--pos);top:0;bottom:0;width:1.5px;transform:translateX(-50%);background:#fffcfa;box-shadow:0 0 3px #2e1836aa;pointer-events:none}
+#thumb{position:absolute;left:clamp(20px,var(--pos),100% - 20px);top:min(94.5%,calc(100% - 22px));width:39px;height:39px;transform:translate(-50%,-50%);background:var(--plum);border:2px solid #fffcfa;box-shadow:0 2px 12px #24152d33;color:white;border-radius:50%;display:grid;place-items:center;pointer-events:none}
+#thumb svg{width:25px}
+#split{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;pointer-events:none}
+.stage{cursor:ew-resize;touch-action:pan-y}
+.stage:has(#split:focus-visible){outline:3px solid #a17648;outline-offset:3px}
+#notice{position:absolute;inset:0;place-content:center;text-align:center;padding:26px;color:var(--plum);background:#f2eded;pointer-events:none}
+#notice:not([hidden]){display:grid}
+.toolbar{justify-content:space-between;gap:12px;margin-top:17px}
+.help{font-size:13px;color:var(--muted);letter-spacing:.055em}
+.seg{border:1px solid #ac9aae;border-radius:6px;overflow:hidden}
+.seg button{padding:6px 13px;min-height:36px;font-size:14px}
+.seg button+button{border-left:1px solid var(--line)}
+button[aria-pressed=true]{background:var(--plum);color:white}
+.seg button:focus-visible{outline-offset:-3px}
+.caption{gap:15px;line-height:1;margin-bottom:14px}
+.caption i{font:italic 24px Georgia,serif;color:var(--accent)}
+.caption small{font-size:12px;letter-spacing:.19em;color:var(--muted)}
+.caption::after{content:"";flex:1;border-top:1px solid var(--line)}
+h1{font:700 clamp(31px,3.1vw,44px)/1.35 var(--serif);letter-spacing:.1em;margin:0}
+h1 em{font:italic .53em Georgia,serif;letter-spacing:.01em;color:var(--muted);margin-left:.75em;white-space:nowrap}
+#note{color:#635468;line-height:1.85;margin:14px 0 22px;min-height:3.7em}
+#choices{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+#choices button{border:1px solid #c9bcc8;min-height:41px;letter-spacing:.08em;border-radius:5px;font-size:14px}
+#choices button[aria-pressed=true]{border-color:var(--plum)}
+@media(hover:hover){button[aria-pressed=false]:hover{background:#eee7ed}}
+table{margin-top:clamp(21px,4vh,45px);width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th,td{font-weight:400;padding:9px 4px;text-align:right;line-height:1.45}
+th:first-child{text-align:left;padding-left:0}
+thead th{border-bottom:1.25px solid var(--plum);font:italic 17px Georgia,serif}
+thead th:first-child{font:500 13px system-ui,sans-serif;letter-spacing:.08em}
+tbody th{font-size:14px}
+td{font:19px Georgia,serif;font-variant-numeric:lining-nums tabular-nums}
+tbody tr{border-bottom:1px solid var(--line)}
+th:nth-child(2),td:nth-child(2){color:#796c7d}
+td:last-child{font-weight:bold;color:var(--plum)}
+.detail{font-size:12.5px;color:var(--muted);line-height:1.75;margin:12px 0 0}
+footer{border-top:1px solid var(--line);justify-content:space-between;font-size:12px;color:var(--muted);letter-spacing:.08em;gap:1em;padding:16px 0 22px}
+footer span:last-child{white-space:nowrap;font:12px Georgia;letter-spacing:.16em}
+@media(max-width:890px){
+ .wrap{width:min(94%,636px)}
+ header{height:61px;gap:10px}
+ header span:not(.end){display:none}
+ header b{font-size:17px}
+ header .end{font-size:16px}
+ .mark{width:34px}
+ main{grid-template-columns:1fr;gap:25px;margin-top:15px}
+ .board{width:100%}
+ aside{display:flex;flex-direction:column}
+ #choices{order:-1;margin-bottom:28px}
+ #note{margin:8px 0;min-height:0}
+ table{margin-top:14px}
+}
+@media(max-width:540px){
+ .wrap{width:92%}
+ header b{letter-spacing:.1em;font-size:16px}
+ main{gap:19px}
+ .toolbar{display:block;margin-top:12px}
+ .seg{width:100%}
+ .seg button{flex:1;min-height:39px}
+ .help{display:block;margin-top:9px;text-align:center;font-size:12px}
+ #choices{gap:6px;margin-bottom:28px}
+ #choices button{font-size:14px;min-height:40px}
+ #thumb{width:33px;height:33px}#thumb svg{width:21px}.tags{top:9px;left:8px;right:8px}
+ .tags span,.tags span+span{padding:5px 10px;font-size:13px}
+ .caption{margin-bottom:9px}
+ #note{font-size:14px}
+ footer span:last-child{display:none}
+}
+@media(max-width:360px){.mark{display:none}header b{font-size:15px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+ <svg class="mark" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 48 32">
+  <path d="M2 24C9 12 13 5 27 4 14 11 12 27 3 30M10 29C21 20 15 5 40 3 26 11 26 25 15 30M26 27C32 21 32 10 46 7 39 12 35 23 26 27Z"/>
+ </svg>
+ <b>紫黑髮制服少年</b><span>CHARACTER STUDY</span><span class="end">V4.4 &nbsp; / &nbsp; V4.5</span>
+</header>
+<main>
+ <section class="board" aria-label="同鏡位渲染比較">
+  <div class="stage" id="stage">
+   <div class="pane"><img id="after" alt="V4.5 正面" draggable="false"></div>
+   <div class="pane" id="earlier"><img id="before" class="atlas" alt="V4.4 正面" draggable="false"></div>
+   <div class="tags" aria-hidden="true"><span id="tagOld">V4.4</span><span id="tagNew">V4.5</span></div>
+   <div id="rule"></div>
+   <div id="thumb"><svg viewBox="0 0 28 26" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 7l-6 6 6 6M19 7l6 6-6 6"/></svg></div>
+   <input id="split" type="range" min="0" max="100" value="50" step="1" aria-label="左側前一稿佔比" aria-describedby="help">
+   <div id="notice" role="status">正在載入正面渲染圖…</div>
+  </div>
+  <div class="toolbar">
+   <div class="seg" role="group" aria-label="切換版本">
+    <button data-pos="100">僅看前稿</button><button data-pos="50">左右對照</button><button data-pos="0">僅看新版</button>
+   </div>
+   <span class="help" id="help">在圖上左右拖曳，或使用方向鍵</span>
+  </div>
+ </section>
+ <aside>
+  <div class="caption"><i id="number">01 / 09</i><small>造型對照</small></div>
+  <div aria-live="polite">
+   <h1><span id="viewName"></span><em id="en" lang="en"></em></h1>
+   <p id="note"></p>
+  </div>
+  <nav id="choices" aria-label="選擇角度或表情"></nav>
+  <table aria-label="正面中性表情的網格尺寸">
+   <thead><tr><th scope="col">正面尺寸 · mm</th><th scope="col">V4.4</th><th scope="col">V4.5</th></tr></thead>
+   <tbody>
+    <tr><th scope="row">單眼寬度</th><td>39.2</td><td>31.0</td></tr>
+    <tr><th scope="row">虹膜寬度</th><td>20.3</td><td>13.7</td></tr>
+    <tr><th scope="row">唇線至下巴</th><td>30.8</td><td>28.8</td></tr>
+    <tr><th scope="row">下巴寬度</th><td>37.7</td><td>50.6</td></tr>
+   </tbody>
+  </table>
+  <p class="detail">取閉口時的正面網格量測。單眼寬度為內外眼角的水平距離，下巴寬度量於最低點上方 10 mm。</p>
+ </aside>
+</main>
+<footer><span>兩版皆以相同的正交鏡頭和比例渲染，左側為 V4.4 製作稿。</span><span>OR ORIGINAL &nbsp; / &nbsp; 157 CM</span></footer>
+</div>
+<script>
+'use strict'
+const views = [
+  ['head','正面','Front','眼睛和虹膜都縮小了。沿著嘴角往下看，下巴末端的弧線也更圓順。'],
+  ['turn','斜側','Three-quarter','從斜側看眼窩到鼻梁的起伏，以及下巴如何接到耳下的轉角。'],
+  ['profile','正側','Profile','沿鼻尖、上下唇到下巴看側臉的起伏。可以看見耳下的轉角如何接到頸部。'],
+  ['jaw','下顎','Jawline','比對下唇下方的凹處和下巴末端，觀察下顎向耳下延伸的斜度。'],
+  ['smile','微笑','Smile','嘴角向兩側展開，下眼瞼微微抬起。可切回正面對照表情變化。'],
+  ['blink','閉眼','Blink','上眼瞼貼到下眼瞼，蓋住虹膜。比較睫毛線與眉毛之間的距離。'],
+  ['surprise','驚訝','Surprise','眉毛抬高、嘴唇張開。這個表情能看清眼尾和虹膜的比例。'],
+  ['rear','後斜','Rear angle','比較耳側外層髮束的厚度，沿著髮尾看向後頸的短髮。'],
+  ['backhead','背面','Back','鬢髮稍微收進來，後腦的長髮束覆在短髮束上，髮尾沿著頸側收束。']
+]
+const byId = id => document.getElementById(id)
+const stage = byId('stage')
+const split = byId('split')
+const notice = byId('notice')
+const before = byId('before')
+const after = byId('after')
+const controls = Array.from(document.querySelectorAll('[data-pos]'))
+const oldSource = 'renders/v44_views.webp'
+const newAtlas = ''
+const buttons = views.map((v,i) => {
+  const button = document.createElement('button')
+  button.type = 'button'
+  button.textContent = v[1]
+  button.addEventListener('click', () => select(i))
+  byId('choices').append(button)
+  return button
+})
+function setSplit(value) {
+  split.value = value
+  const percent = Number(split.value)
+  stage.style.setProperty('--pos',percent+'%')
+  split.setAttribute('aria-valuetext','前一稿 '+percent+'%，新版 '+(100-percent)+'%')
+  byId('tagOld').style.visibility = percent<19 ? 'hidden' : 'visible'
+  byId('tagNew').style.visibility = percent>81 ? 'hidden' : 'visible'
+  byId('rule').hidden = percent===0 || percent===100
+  byId('thumb').style.visibility = percent===0 || percent===100 ? 'hidden' : 'visible'
+  controls.forEach((button,i) => button.setAttribute('aria-pressed',
+    String(i===1 ? percent>0 && percent<100 : Number(button.dataset.pos)===percent)))
+}
+split.addEventListener('input', () => setSplit(split.value))
+controls.forEach(button => button.addEventListener('click', () => setSplit(button.dataset.pos)))
+function drag(event) {
+  const rect = stage.getBoundingClientRect()
+  setSplit(Math.round(100*(event.clientX-rect.left)/rect.width))
+}
+stage.addEventListener('pointerdown',event => {
+  if (!event.isPrimary || event.button!==0) return
+  event.preventDefault()
+  split.focus({preventScroll:true})
+  stage.setPointerCapture(event.pointerId)
+  drag(event)
+})
+stage.addEventListener('pointermove',event => {
+  if (event.isPrimary && stage.hasPointerCapture(event.pointerId)) drag(event)
+})
+function tile(image,index) {
+  image.style.left = (-100*(index%3))+'%'
+  image.style.top = (-100*Math.floor(index/3))+'%'
+}
+let request = 0
+async function select(i) {
+  const token = ++request
+  const [file,name,english,note] = views[i]
+  buttons.forEach((b,j) => b.setAttribute('aria-pressed',String(i===j)))
+  byId('number').textContent = String(i+1).padStart(2,'0')+' / 09'
+  byId('viewName').textContent = name
+  byId('en').textContent = english
+  byId('note').textContent = note
+  before.alt = 'V4.4 '+name
+  after.alt = 'V4.5 '+name
+  tile(before,i)
+  if (newAtlas) tile(after,i)
+  else after.src = 'renders/'+file+'.png'
+  notice.hidden = false
+  notice.textContent = '正在載入'+name+'渲染圖…'
+  try {
+    await Promise.all([before.decode(),after.decode()])
+    if (request===token) notice.hidden = true
+  } catch (error) {
+    if (request===token) notice.textContent = '無法載入渲染圖。請將對照頁和 renders 資料夾放在相同目錄後再開啟。'
+  }
+}
+before.src = oldSource
+if (newAtlas) {
+  after.classList.add('atlas')
+  after.src = newAtlas
+}
+setSplit(50)
+select(0)
+</script>
+</body>
+</html>

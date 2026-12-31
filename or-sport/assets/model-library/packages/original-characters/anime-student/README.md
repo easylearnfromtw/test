@@ -1,8 +1,8 @@
 # 紫黑髮制服少年
 
-[最新 V4 模型與使用說明](v4/README.md) · [全身、表情與制服細節](v4/renders/sheet.jpg) · [動作短片](v4/renders/study.mp4) · [驗證紀錄](v4/QA.md)
+[最新 V4.5 模型與使用說明](v4/README.md) · [滑動比較前後稿](v4/compare.html) · [正面精修](v4/renders/front_comparison.jpg) · [抬眼微笑](v4/renders/soft_smile.mp4) · [視線與髮流近景](v4/renders/gaze.mp4) · [後髮層次](v4/renders/backhead.png) · [側臉與下顎疊圖](v4/renders/profile_comparison.jpg) · [新舊臉型對照](v4/renders/face_comparison.jpg) · [全身、表情與制服細節](v4/renders/sheet.jpg) · [動作短片](v4/renders/study.mp4) · [驗證紀錄](v4/QA.md)
 
-[歷史版本 V3](v3/README.md) · [V3 全身與表情一覽](v3/renders/sheet.jpg)
+[歷史版本 V4](https://github.com/easylearnfromtw/test/blob/1ec0c7456fa5ddf4bca4b1ed93b61c16e48c3c5d/or-sport/assets/model-library/packages/original-characters/anime-student/v4/README.md) · [歷史版本 V3](v3/README.md) · [V3 全身與表情一覽](v3/renders/sheet.jpg)
 
 ## 歷史版本 V2
 

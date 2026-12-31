@@ -1,4 +1,4 @@
-// Build an offline review sheet from the packaged V4 asset. See v4/QA.md.
+// Build an offline review sheet for revision 4.5. See v4/QA.md.
 import fs from 'node:fs'
 import path from 'node:path'
 import {fileURLToPath} from 'node:url'
@@ -9,7 +9,16 @@ import {build} from 'esbuild'
 const here = path.dirname(fileURLToPath(import.meta.url))
 const pkg = process.argv[2]
 const output = process.argv[3]
-if (!pkg || !output) throw Error('Usage: node preview.mjs <v4 folder> <output.html>')
+if (!pkg || !output) throw Error('Usage: node preview.mjs <v4 folder> <output.html> [prior-v4.glb | --library]')
+// Optional comparison uses the unmodified web GLB from the earlier revision.
+// --library keeps the viewer local to the package and fetches only
+// the adjacent GLB. The default download is a self-contained file.
+const library = process.argv[4] === '--library'
+const previous = !library && process.argv[4] ? fs.readFileSync(process.argv[4]) : null
+const priorSHA = '18c15a74349bd81008b46547cb2bf03580360889bbf81cc28587f25b3620a57c'
+if (previous && createHash('sha256').update(previous).digest('hex') !== priorSHA) {
+  throw Error('Comparison requires the original V4 web GLB listed in QA.md')
+}
 const name = 'anime_student_rigged_v4_web'
 const raw = fs.readFileSync(path.join(pkg, name + '.glb'))
 const qa = JSON.parse(fs.readFileSync(path.join(pkg, name + '.qa.json')))
@@ -24,13 +33,16 @@ const bundle = await build({
     '(' + interactive.toString() + ')().catch(failed)',
     failed.toString()
   ].join(';\n') },
+  // In the checked-in viewer, emit GLSL strings with escaped line breaks.
+  // This keeps the shader source intact without literal whitespace-only lines.
+  supported: library ? { 'template-literal': false } : {},
   format: 'iife', target: 'es2020', bundle: true, write: false, minify: true
 })
 const html = `<!doctype html>
 <html lang="zh-Hant"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data: blob:">
-<title>紫黑髮制服少年 · OR 04</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'">
+<title>紫黑髮制服少年 · OR 04.5</title>
 <!-- Three.js r188 and GLTFLoader
 ${threeLicense}
 -->
@@ -54,10 +66,20 @@ header{padding:13px clamp(15px,3.3vw,64px);gap:16px;justify-content:space-betwee
 .meta{padding-left:16px;border-left:1px solid var(--rule);font:italic 17px Georgia,serif;letter-spacing:.045em;color:var(--muted)}
 .tools{gap:5px}
 .tools button{padding:6px 11px}
-#stage{isolation:isolate;overflow:hidden;position:relative;flex:1;min-height:290px;touch-action:none;cursor:grab;background:radial-gradient(ellipse at 49% 40%,#fffaf7 0,#f0e8e7 100%)}
+#stage{isolation:isolate;overflow:hidden;-webkit-user-select:none;user-select:none;position:relative;flex:1;min-height:290px;touch-action:none;cursor:grab;background:radial-gradient(ellipse at 49% 40%,#fffaf7 0,#f0e8e7 100%)}
 #stage:active{cursor:grabbing}
 #studio{background:radial-gradient(ellipse at 54% 45%,#fbf6f1,#e7dfe6 80%,#ded4df);position:absolute;inset:0 0 0 38%;border-left:1px solid #cdbfcb}
 canvas{position:absolute;inset:0;pointer-events:none}
+.paired #studio{left:50%;background:none}
+.paired .folio,.paired #views,.paired #poseLine,.paired #coat{display:none}
+#labels,#mobileVersions,#angleLine{display:none}
+.paired #labels{display:grid;grid-template-columns:1fr 1fr;position:absolute;inset:13px 0 auto;pointer-events:none}
+#labels span{justify-self:center;padding:7px 20px;border-radius:5px;font-size:13px;color:#fff;background:#74647d;letter-spacing:.07em}
+#labels span+span{background:var(--violet)}
+.paired #angleLine{display:flex}
+#angleLine small{margin-left:auto;color:var(--muted);font-size:13px}
+#compare{color:var(--violet);background:#eee6ef}
+#compare[aria-pressed=true]{background:var(--violet);color:white}
 #shadow{position:absolute;width:110px;height:14px;background:radial-gradient(ellipse at center, #25183169,#25183100 72%);transform:translate(-50%,-45%)}
 .folio{position:absolute;top:20px;left:2.3%;display:flex;flex-direction:column;letter-spacing:.12em;font-size:12px;pointer-events:none}
 .folio i{font:italic 30px Georgia,serif;color:#503f58;letter-spacing:0}
@@ -80,7 +102,16 @@ footer strong{font:600 12px Georgia,serif;letter-spacing:.22em}
 #splash p{margin:8px auto;padding:0 12px}
 @media(min-width:1350px){.line{gap:20px}.choices{gap:9px}button{font-size:15px;padding:6px 18px}#dock{padding-top:16px}}
 @media(max-width:980px){.meta{display:none}.line{gap:8px}.choices{gap:1px}button{padding:4px 10px}.tools button{padding:6px 8px}.folio{top:12px}.views{right:10px;top:10px}}
+@media(max-width:1140px){.meta{display:none}}
 @media(max-width:760px){
+.paired #studio{left:0;border:0}
+.paired #mobileVersions{display:flex}
+.paired #labels,.paired #angleLine small{display:none}
+.paired #angleLine{display:grid}
+#mobileVersions button{padding-inline:14px;white-space:nowrap}
+#compare::after{content:'對照';font-size:12px}
+#compare[aria-pressed=true]::after{content:'返回'}
+#compare svg{display:none}
 header{padding:11px 14px;gap:4px}.brand{gap:5px}.mark{height:15px;transform:skew(-33deg) scale(.75);margin-left:2px}
 .tools{gap:0}.tools button{padding:6px 9px}.tools span,.folio,footer strong{display:none}
 #studio{left:0;border:0}
@@ -97,32 +128,90 @@ header{padding:11px 14px;gap:4px}.brand{gap:5px}.mark{height:15px;transform:skew
 .line+.line{padding-top:7px;margin-top:5px;border-top:1px solid #ded5dc}
 footer{margin-top:7px;padding-top:6px;justify-content:center;font-size:11px}
 }
+@media(max-width:365px){.mark{display:none}h1{font-size:16px;letter-spacing:.025em}.tools button{padding-inline:7px}}
 @media(max-height:630px) and (min-width:761px){#app{min-height:435px}header{padding-block:5px}#dock{padding-block:5px}footer{display:none}.line{min-height:38px}}
+
+#eye{color:var(--violet)}
+#eye[aria-expanded=true]{background:var(--violet);color:white}
+#eye[data-active="true"] svg{stroke-width:2.4}
+#eye[data-active="true"][aria-expanded=false]{background:var(--soft);box-shadow:inset 0 -3px var(--accent)}
+.panel{position:absolute;bottom:15px;left:69%;transform:translateX(-50%);background:#fffdfbf5;color:var(--ink);box-shadow:0 3px 16px #35253610;border:1px solid #38293e24;border-radius:10px;cursor:default;display:flex;align-items:center;gap:11px;padding:9px;touch-action:none}
+.panel button{min-height:32px;padding:4px 9px;font-size:13px}
+#hairBar{padding:4px;gap:3px}
+#hairAngles{display:flex;gap:1px;padding-right:4px;border-right:1px solid var(--rule)}
+#pad{display:block;position:relative;border:1px solid #b8aabb;border-radius:7px;width:126px;height:73px;min-width:0;cursor:crosshair;background:linear-gradient(to right,transparent calc(50% - .5px),#c6b8c9 50%,transparent calc(50% + .5px)),linear-gradient(to bottom,transparent calc(50% - .5px),#c6b8c9 50%,transparent calc(50% + .5px)),linear-gradient(170deg,#f7f0f1,#ede4ed)}
+#pad i{position:absolute;display:block;width:14px;height:14px;top:50%;left:50%;transform:translate(-50%,-50%);border:2px solid white;border-radius:50%;background:#684d78;box-shadow:0 0 0 1px #6c4a6f55,0 1px 4px #41304440;pointer-events:none}
+.gazeTools{min-width:183px}
+.gazeTools>div{display:flex;gap:3px;align-items:center;justify-content:space-between}
+.gazeTools b{font-size:16px;letter-spacing:.12em;padding:0 6px}
+#direction{flex:1;font-size:12px;font-variant-numeric:tabular-nums;color:var(--muted);text-align:center;white-space:nowrap}
+.gazeTools>div:first-child{margin-bottom:4px}
+#dismiss{padding:2px;width:30px;min-height:29px}
+#dismiss svg{width:17px;height:17px}
+.paired #eye,.paired .panel{display:none}
+#stage[data-follow="true"]{cursor:crosshair}
+@media(max-width:760px){
+  #eye::after{content:'視線';font-size:12px}
+  #eye svg{display:none}
+  #eye,#compare{padding-inline:7px}
+  .views button{padding-inline:clamp(8px,2.7vw,15px)}
+  .panel{left:50%;bottom:7px}
+  #gaze{padding:7px;gap:9px}
+  #pad{width:clamp(86px,29vw,134px);height:65px}
+  .gazeTools b{font-size:14px;padding-inline:3px}
+  .gazeTools>div:first-child{margin-bottom:1px}
+  .panel button{font-size:12px;padding-inline:8px}
+}
+@media(max-width:365px){
+  header{padding-inline:8px}
+  .tools button{padding-inline:5px}
+  #gaze{max-width:calc(100% - 12px);gap:7px}
+  .gazeTools{min-width:175px}
+  #direction{font-size:11px}
+}
 </style></head>
 <body><main id="app">
 <header>
-<div class="brand"><i class="mark"></i><h1>紫黑髮制服少年</h1><span class="meta">Character study &nbsp; / &nbsp; 04</span></div>
+<div class="brand"><i class="mark"></i><h1>紫黑髮制服少年</h1><span class="meta">Character study &nbsp; / &nbsp; 04.5</span></div>
 <nav class="tools" aria-label="檢視工具">
+<button id="eye" aria-expanded="false" aria-controls="gaze" aria-label="視線" title="調整視線"><svg viewBox="0 0 24 24"><path d="M2 12Q12 -2 22 12Q12 26 2 12Z"/><circle cx="12" cy="12" r="4"/><path d="m16 7 1-1"/></svg><span>視線</span></button>
+<button id="compare" aria-pressed="false" title="臉型對照" aria-label="臉型對照" hidden><svg viewBox="0 0 24 24"><path d="M12 2v20M8 5H3v14h5M16 5h5v14h-5M8 12H6l1-1m-1 1 1 1M16 12h2l-1-1m1 1-1 1"/></svg><span>臉型對照</span></button>
 <button id="spin" aria-label="自動旋轉" title="自動旋轉" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="m15 4 4 4-4 4M19 8C14 5 2 7 2 13s15 7 19 2q1-1 1-3"/></svg><span>自動旋轉</span></button>
 <button id="reset" aria-label="重設" title="重設"><svg viewBox="0 0 24 24"><path d="M3 10a9 9 0 1 1 .5 6M3 4v6h6"/></svg><span>重設</span></button>
 <button id="save" aria-label="儲存透明背景 PNG" title="儲存透明背景 PNG"><svg viewBox="0 0 24 24"><path d="M3 16v4h18v-4M12 3v12m-5-5 5 5 5-5"/></svg><span>儲存 PNG</span></button>
 </nav></header>
 <section id="stage" tabindex="0" aria-label="3D 角色。拖曳或按方向鍵旋轉，滾輪或加減鍵縮放，雙擊還原鏡頭。">
 <div id="studio"></div><div id="shadow"></div><canvas id="surface"></canvas>
-<div class="folio"><i>04</i><span>157 CM</span></div>
+<div class="folio"><i>04.5</i><span>157 CM</span></div>
 <nav id="views" class="views" aria-label="鏡頭"></nav>
+<div id="labels"><span>V4　調整前</span><span>V4.5　調整後</span></div>
+<nav id="mobileVersions" class="views" aria-label="切換臉型"></nav>
+<section id="gaze" class="panel" aria-label="視線控制" hidden>
+  <button id="pad" title="拖曳調整視線，方向鍵微調，Home 回正" aria-label="拖曳或按方向鍵調整視線，Home 回正"><i></i></button>
+  <div class="gazeTools">
+    <div><b>視線</b><output id="direction" aria-live="off"></output>
+      <button id="dismiss" aria-label="收起視線控制" title="收起"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M6 18 18 6"/></svg></button></div>
+    <div><button id="centre">回正</button><button id="follow" aria-pressed="false">跟隨游標</button><button id="autoGaze" aria-pressed="true">隨動作</button></div>
+  </div>
+</section>
+<nav id="hairBar" class="panel" aria-label="髮流角度" hidden>
+  <div id="hairAngles"></div>
+  <button id="breeze" aria-pressed="false" title="切換髮尾的微風預覽"><svg viewBox="0 0 24 24"><path d="M3 9h11a3 3 0 1 0-3-3M3 13h16a2 2 0 1 0-2-2M4 17h9a2 2 0 1 1-2 2"/></svg>微風</button>
+</nav>
 <div id="splash"><p role="status">正在讀取模型…</p></div>
 </section>
 <section id="dock">
-<div class="line"><b>姿勢</b><div class="choices" id="poses" role="group" aria-label="姿勢"></div><button id="play" hidden>暫停</button></div>
+<div class="line" id="angleLine"><b>角度</b><div class="choices" id="angles" role="group" aria-label="對照角度"></div><small>兩版同步旋轉與縮放</small></div>
+<div class="line" id="poseLine"><b>姿勢</b><div class="choices" id="poses" role="group" aria-label="姿勢"></div><button id="play" hidden>暫停</button></div>
 <div class="line"><b>表情</b><div class="choices" id="expressions" role="group" aria-label="表情"></div>
 <input type="range" min="0" max="100" value="100" step="1" id="weight" aria-label="表情強度" disabled>
 <button id="coat" aria-pressed="false">敞開外套</button></div>
-<footer><strong>OR &nbsp; ORIGINAL　 /　V.04</strong><span id="guide"></span><span id="note">網頁版模型　·　專案預覽用</span></footer>
+<footer><strong>OR &nbsp; ORIGINAL　 /　V.04.5</strong><span id="guide"></span><span id="note">網頁版模型　·　專案預覽用</span></footer>
 </section>
 </main>
-<script type="application/octet-stream" id="glb">${raw.toString('base64')}</script>
-<script type="application/octet-stream" id="sheet">${poster}</script>
+${library ? '<script type="application/octet-stream" id="glb" data-model="'+name+'.glb" data-sha="'+qa.sha256+'"></script>' : '<script type="application/octet-stream" id="glb">'+raw.toString('base64')+'</script>'}
+${previous ? '<script type="application/octet-stream" id="previous">' + previous.toString('base64') + '</script>' : ''}
+<script type="application/octet-stream" id="sheet">${library ? '' : poster}</script>
 <script>${bundle.outputFiles[0].text.replace(/<\/script/gi, '<\\/script')}</script>
 </body></html>`
 fs.writeFileSync(output,html)
@@ -131,8 +220,10 @@ function failed(error) {
   console.error(error)
   const splash = document.querySelector('#splash')
   splash.hidden = false
-  splash.innerHTML = '<img alt="V4 模型總覽"><p>互動預覽需要支援 WebGL 2 的瀏覽器，這裡先顯示模型實際渲染圖。</p>'
-  splash.querySelector('img').src = 'data:image/jpeg;base64,' + document.getElementById('sheet').textContent
+  splash.innerHTML = '<img alt="V4.5 模型總覽"><p>互動預覽需要支援 WebGL 2 的瀏覽器，這裡先顯示模型實際渲染圖。</p>'
+  const sheet=document.getElementById('sheet').textContent
+  splash.querySelector('img').src = sheet ? 'data:image/jpeg;base64,' + sheet : 'renders/sheet.jpg'
+  if (!sheet) splash.querySelector('p').textContent='模型未能載入。請從素材庫開啟，並確認瀏覽器支援 WebGL 2。'
   document.querySelectorAll('button,input').forEach(b=>b.disabled=true)
 }
 
@@ -151,8 +242,19 @@ async function interactive() {
     for (let i=0; i<str.length; i++) bytes[i]=str.charCodeAt(i)
     return bytes
   }
-  const data = decode(el('glb').textContent)
-  el('glb').remove()
+  const binary = el('glb')
+  let data
+  if (binary.dataset.model) {
+    const request=await fetch(binary.dataset.model)
+    if (!request.ok) throw Error('Cannot load the model beside the viewer')
+    data=new Uint8Array(await request.arrayBuffer())
+    if (globalThis.crypto?.subtle) {
+      const digest=await crypto.subtle.digest('SHA-256',data)
+      const id=Array.from(new Uint8Array(digest),b=>b.toString(16).padStart(2,'0')).join('')
+      if (binary.dataset.sha!==id) throw Error('Unexpected model revision')
+    }
+  } else data=decode(binary.textContent)
+  binary.remove()
   const gltf = await new GLTFLoader().parseAsync(data.buffer,'')
   scene.add(gltf.scene)
   scene.updateMatrixWorld(true)
@@ -165,30 +267,186 @@ async function interactive() {
     if (o.isSkinnedMesh) o.frustumCulled = false
     if (o.morphTargetDictionary?.Unbutton !== undefined) coat.push(o)
   })
+  // Browsers draw two different views of the same pose. Meshes with
+  // a single, unit-weight joint need just one rigid transform per frame.
+  // Keep the source scene and its animation bindings intact. Update a
+  // position buffer only when the corresponding morph weights change.
+  const rigid=[]
+  function prepareRigid(root) {
+    const nodes=[]
+    root.traverse(o=>{ if(o.isSkinnedMesh)nodes.push(o) })
+    for(const o of nodes) {
+      const src=o.geometry,attr=src.attributes
+      const index=attr.skinIndex.getX(0)
+      let single=true
+      for(let i=0;i<attr.position.count;i++) {
+        if(attr.skinIndex.getX(i)!==index || attr.skinWeight.getX(i)!==1) {
+          single=false
+          break
+        }
+      }
+      if(!single || !o.material.isMeshBasicMaterial) continue
+      const offsets=src.morphAttributes.position || []
+      if(offsets.length && !src.morphTargetsRelative) continue
+      const geom=new T.BufferGeometry()
+      geom.setIndex(src.index)
+      const p=offsets.length ? attr.position.clone() : attr.position
+      if(offsets.length) p.setUsage(T.DynamicDrawUsage)
+      geom.setAttribute('position',p)
+      geom.setAttribute('color',attr.color)
+      geom.computeBoundingSphere()
+      geom.boundingSphere.radius+=.04
+      const proxy=new T.Mesh(geom,o.material)
+      proxy.matrixAutoUpdate=false
+      root.add(proxy)
+      o.visible=false
+      const joint=o.skeleton.bones[index]
+      const inv=o.skeleton.boneInverses[index].clone().multiply(o.bindMatrix)
+      const baked=offsets.map(a=>{
+        if(!a.isInterleavedBufferAttribute) return a.array
+        const f=new Float32Array(a.count*3)
+        for(let i=0;i<a.count;i++){f[3*i]=a.getX(i);f[3*i+1]=a.getY(i);f[3*i+2]=a.getZ(i)}
+        return f
+      })
+      const base=offsets.length ? p.array.slice() : null
+      const previous=[]
+      const fromWorld=new T.Matrix4()
+      rigid.push(()=>{
+        fromWorld.copy(root.matrixWorld).invert()
+        proxy.matrix.multiplyMatrices(fromWorld,joint.matrixWorld).multiply(inv)
+        proxy.matrixWorldNeedsUpdate=true
+        const weights=o.morphTargetInfluences
+        if(!baked.length || weights.every((w,i)=>previous[i]===w)) return
+        const target=p.array
+        target.set(base)
+        for(let i=0;i<weights.length;i++){
+          const weight=weights[i], delta=baked[i]
+          previous[i]=weight
+          if(!weight) continue
+          for(let j=0;j<target.length;j++) target[j]+=weight*delta[j]
+        }
+        p.needsUpdate=true
+      })
+    }
+  }
+  prepareRigid(gltf.scene)
   const narrow = matchMedia('(max-width:760px)')
   let pose = '', shape = '', detail = 'head', opened = false, spin = false, running = false
   let split, width, height, left, raf, t0
+  let comparing=false, prior, priorFace, current=true, preset='front'
   const clamp = T.MathUtils.clamp
+  const gazePanel = el('gaze'), pad = el('pad'), dot = pad.querySelector('i')
+  const dict = face.morphTargetDictionary
+  const hair = []
+  scene.traverse(o=>{ if (o.morphTargetDictionary?.Breeze !== undefined) hair.push(o) })
+  const followsHead = key => ['head','eyes','hair'].includes(key)
+  let mode='clip', lookX=0, lookY=0, air=false, windTime=0, padFinger=null
+  function showGaze(x,y) {
+    dot.style.left='calc(50% + '+(x*(pad.clientWidth/2-8))+'px)'
+    dot.style.top='calc(50% - '+(y*(pad.clientHeight/2-8))+'px)'
+    const dx=Math.round(100*x), dy=Math.round(100*y)
+    const direction=[dx ? (dx<0?'左 ':'右 ')+Math.abs(dx) : '',
+                     dy ? (dy<0?'下 ':'上 ')+Math.abs(dy) : ''].filter(Boolean).join(' · ')
+    el('direction').textContent=direction || '正前方'
+  }
+  function setLook(type,x=0,y=0) {
+    mode=type
+    lookX=clamp(x,-1,1)
+    lookY=clamp(y,-1,1)
+    stage.dataset.follow=String(mode==='follow')
+    el('eye').dataset.active=String(mode!=='clip')
+    el('follow').setAttribute('aria-pressed',String(mode==='follow'))
+    el('autoGaze').setAttribute('aria-pressed',String(mode==='clip'))
+    redraw()
+  }
+  function panel(open) {
+    gazePanel.hidden=!open
+    el('eye').setAttribute('aria-expanded',String(open))
+    if (open && narrow.matches && detail!=='eyes') shot('eyes')
+    else if (open && detail!=='eyes' && detail!=='head') shot('head')
+    redraw()
+  }
+  el('eye').onclick=()=>panel(gazePanel.hidden)
+  el('dismiss').onclick=()=>{ panel(false); el('eye').focus() }
+  el('centre').onclick=()=>setLook('manual')
+  el('autoGaze').onclick=()=>{
+    setLook('clip')
+    if (!pose) selectPose('Idle')
+  }
+  el('follow').onclick=()=>setLook(mode==='follow'?'manual':'follow',lookX,lookY)
+  function readPad(e) {
+    const box=pad.getBoundingClientRect()
+    const x=(e.clientX-box.left-box.width/2)/(box.width/2-9)
+    const y=(box.top+box.height/2-e.clientY)/(box.height/2-9)
+    setLook('manual',Math.abs(x)<.04?0:x,Math.abs(y)<.06?0:y)
+  }
+  pad.onpointerdown=e=>{
+    if (padFinger!==null || e.button!==0) return
+    padFinger=e.pointerId
+    pad.setPointerCapture(e.pointerId)
+    readPad(e)
+  }
+  pad.onpointermove=e=>{ if (padFinger===e.pointerId) readPad(e) }
+  pad.onlostpointercapture=()=>{ padFinger=null }
+  pad.onkeydown=e=>{
+    const step=e.shiftKey ? .025 : .1
+    const dir={ArrowRight:[step,0],ArrowLeft:[-step,0],ArrowUp:[0,step],ArrowDown:[0,-step]}[e.key]
+    if (dir) setLook('manual',lookX+dir[0],lookY+dir[1])
+    else if (['Home','Enter',' '].includes(e.key)) setLook('manual')
+    else return
+    e.preventDefault()
+  }
+  document.addEventListener('keydown',e=>{
+    if(e.key==='Escape' && !gazePanel.hidden){ panel(false); el('eye').focus() }
+  })
+  function follow(e) {
+    if(mode!=='follow' || comparing || e.target.closest('button,nav,.panel')) return
+    const box=stage.getBoundingClientRect()
+    const right=e.clientX-box.left>=left
+    const x=e.clientX-box.left-(right ? left : 0)
+    const y=e.clientY-box.top
+    const free=gazePanel.hidden ? height : height-gazePanel.offsetHeight-19
+    setLook('follow',2.2*(x/(right ? width-left : left)-.5),2.3*(.49-y/free))
+  }
+  function gentle(value) {
+    air=value
+    windTime=0
+    el('breeze').setAttribute('aria-pressed',String(air))
+    redraw()
+  }
+  el('breeze').onclick=()=>gentle(!air)
+  buttons('hairAngles',{back:'背面',quarter:'後斜',side:'側面',front:'正面'},key=>{
+    close=fresh('hair')
+    close.yaw={back:180,quarter:144,side:90,front:0}[key]
+    spin=false
+    highlight('hairAngles',key)
+    toggles()
+  })
   const config = {
     full: [0, 2, .785, 1.743, .63],
-    head: [14, 3, 1.391, .414, .365],
-    eyes: [15, 3, 1.421, .174, .226],
+    head: [0, 0, 1.404, .394, .324],
+    eyes: [0, 0, 1.416, .168, .201],
+    hair: [144, 4, 1.44, .325, .308],
     coat: [18, 3, 1.11, .58, .494],
     shoes: [31, 9, .121, .318, .45]
   }
   const create = key=>{
     const [yaw, pitch, y, span, minWidth] = config[key]
     const point = new T.Vector3(0,y,0)
-    if (key==='head'||key==='eyes') head.worldToLocal(point)
+    if (followsHead(key)) head.worldToLocal(point)
     return {key, yaw, pitch, point, span, minWidth, zoom:1, dx:0, dy:0}
   }
   const refs = Object.fromEntries(Object.keys(config).map(k=>[k,create(k)]))
   const fresh = key=>({...refs[key]})
   let figure = fresh('full'), close = fresh(detail)
   const angle = T.MathUtils.degToRad
-  function renderView(v,x,w) {
-    const cut = !split ? 49 : (x ? 38 : 0)
-    const ratio = w/(height-cut)
+  function renderView(v,x,w,model=scene) {
+    const inset = comparing || !split ? 49 : (x ? 43 : 0)
+    const panelSpace = gazePanel.hidden ? (el('hairBar').hidden ? 0 : 55) : gazePanel.offsetHeight+19
+    const bottom = (split && !x) || comparing ? 0 : panelSpace
+    const cut = Math.min(height-128,inset+bottom)
+    // Keep the physical scale identical when splitting an odd number of pixels.
+    const ratio = (comparing && split ? left : w)/(height-cut)
     // Preserve the toe at maximum stride, even when viewed in profile.
     const a = angle(v.yaw), p = angle(v.pitch)
     const shoes = v.key==='shoes'
@@ -201,13 +459,13 @@ async function interactive() {
     const half = scale*height/2
     const dir = new T.Vector3(Math.sin(a)*Math.cos(p),Math.sin(p),Math.cos(a)*Math.cos(p))
     const goal = v.point.clone()
-    if (v.key==='head'||v.key==='eyes') head.localToWorld(goal)
+    if (followsHead(v.key)) head.localToWorld(goal)
     if (v.key==='full' && pose==='Wave') goal.x = -.063
     if (walking) goal.y=.147
     const right = new T.Vector3(Math.cos(a),0,-Math.sin(a))
     const up = new T.Vector3().crossVectors(dir,right)
     goal.addScaledVector(right, v.dx)
-    goal.addScaledVector(up, v.dy+cut*scale*.5)
+    goal.addScaledVector(up, v.dy+(inset-bottom)*scale*.5)
     camera.top = half
     camera.bottom = -half
     camera.left = -scale*w/2
@@ -217,7 +475,7 @@ async function interactive() {
     camera.updateProjectionMatrix()
     renderer.setViewport(x,0,w,height)
     renderer.setScissor(x,0,w,height)
-    renderer.render(scene,camera)
+    renderer.render(model,camera)
     if (v.key==='full' && !x) {
       const shoe = new T.Vector3().project(camera)
       const s = el('shadow')
@@ -233,30 +491,75 @@ async function interactive() {
     const weights = face.morphTargetInfluences
     const saved = weights.slice()
     if (shape) {
-      weights.fill(0)
+      for (const key of ['Smile','Surprise','Thinking','Blink']) weights[dict[key]]=0
       weights[face.morphTargetDictionary[shape]] = +el('weight').value/100
+    }
+    if (!comparing && mode!=='clip') {
+      weights[dict.LookLeft]=Math.max(0,-lookX)
+      weights[dict.LookRight]=Math.max(0,lookX)
+      weights[dict.LookDown]=Math.max(0,-lookY)
+      weights[dict.LookUp]=Math.max(0,lookY)
+    }
+    if (!gazePanel.hidden) {
+      showGaze(weights[dict.LookRight]-weights[dict.LookLeft],weights[dict.LookUp]-weights[dict.LookDown])
+    }
+    // Manual breeze preview is temporary. Leave the weights used by
+    // the mixer untouched between frames, even while an action is paused.
+    const savedHair = air ? hair.map(m=>m.morphTargetInfluences.slice()) : []
+    if (air) {
+      const gust=t=>.5-.34*Math.cos(t*2.38)-.16*Math.cos(t*4.97)
+      for (const m of hair) {
+        m.morphTargetInfluences[m.morphTargetDictionary.Breeze]=gust(windTime)
+        m.morphTargetInfluences[m.morphTargetDictionary.Flutter]=.91*gust(Math.max(0,windTime-.21))
+      }
     }
     for(const mesh of coat) {
       mesh.morphTargetInfluences[mesh.morphTargetDictionary.Unbutton] = Number(opened || pose==='Relaxed')
     }
+    if (comparing) {
+      for (const [key,i] of Object.entries(face.morphTargetDictionary)) {
+        const j=priorFace.morphTargetDictionary[key]
+        if (j!==undefined) priorFace.morphTargetInfluences[j]=weights[i]
+      }
+    }
+    for (const update of rigid) update()
     renderer.setScissorTest(false)
     renderer.clear()
     renderer.setScissorTest(true)
-    if (split) renderView(figure,0,left)
-    el('shadow').hidden = !split && detail!=='full'
-    renderView(close,left,width-left)
+    el('shadow').hidden = comparing || (!split && detail!=='full')
+    if (comparing) {
+      if (split) renderView(close,0,left,prior)
+      renderView(close,left,width-left,split||current ? scene : prior)
+    } else {
+      if (split) renderView(figure,0,left)
+      renderView(close,left,width-left)
+    }
     for (let i=0;i<weights.length;i++) weights[i] = saved[i]
+    if (air) hair.forEach((m,j)=>savedHair[j].forEach((v,i)=>m.morphTargetInfluences[i]=v))
   }
+  const gl=renderer.getContext()
+  let sync=null
   function frame(t) {
+    // Let the browser process controls between costly frames. Do not
+    // enqueue more work until the previous draw has reached the GPU.
+    if (sync) {
+      const ready=gl.clientWaitSync(sync,0,0)
+      if (ready===gl.TIMEOUT_EXPIRED) { raf=requestAnimationFrame(frame); return }
+      gl.deleteSync(sync)
+      sync=null
+    }
     const dt = t0===undefined ? 0 : Math.min((t-t0)*.001,.15)
     t0=t
     raf=null
     if (document.hidden) { t0=undefined; return }
     if (spin) { figure.yaw+=dt*27; close.yaw+=dt*27 }
     if (running) mixer.update(dt)
+    if (air) windTime+=dt
     scene.updateMatrixWorld(true)
     paint()
-    if (spin || running) redraw()
+    sync=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0)
+    gl.flush()
+    if (spin || running || air) redraw()
     else t0=undefined
   }
   function redraw() {
@@ -266,9 +569,10 @@ async function interactive() {
     split=!narrow.matches
     width=stage.clientWidth
     height=stage.clientHeight
-    left=split ? Math.round(width*.38) : 0
-    renderer.setPixelRatio(Math.min(devicePixelRatio*1.25, 2.2, 2400/Math.max(width,height)))
+    left=split ? (comparing ? Math.floor(width/2) : Math.round(width*.38)) : 0
+    renderer.setPixelRatio(Math.min(Math.max(1,devicePixelRatio), 2, 2304/Math.max(width,height)))
     renderer.setSize(width,height)
+    el('follow').textContent=narrow.matches ? '跟隨觸點' : '跟隨游標'
     el('guide').textContent=split ? '拖曳旋轉　Shift 拖曳平移　滾輪縮放　雙擊復位' : '拖曳旋轉　雙指縮放與平移　輕點兩次復位'
     redraw()
   }
@@ -288,6 +592,13 @@ async function interactive() {
   function shot(key) {
     detail=key
     close=fresh(key)
+    if (key!=='head' && key!=='eyes') {
+      panel(false)
+      if(mode==='follow') setLook('clip')
+    }
+    el('hairBar').hidden=key!=='hair'
+    if (key==='hair') highlight('hairAngles','quarter')
+    gentle(key==='hair' && !running && !matchMedia('(prefers-reduced-motion: reduce)').matches)
     if (key==='full' && split) close.yaw=32
     highlight('views',key)
     redraw()
@@ -305,6 +616,8 @@ async function interactive() {
     el('coat').textContent=fixed ? '插袋開襟' : (opened ? '扣上外套' : '敞開外套')
     el('coat').disabled=fixed
     el('play').textContent=running ? '暫停' : '繼續'
+    if (comparing && spin) highlight('angles',null)
+    if (detail==='hair' && spin) highlight('hairAngles',null)
     el('spin').setAttribute('aria-pressed',String(spin))
     redraw()
   }
@@ -313,12 +626,22 @@ async function interactive() {
     pose=key
     opened=false
     selectShape('')
-    running=['Idle','Walk','Wave'].includes(key)
+    running=['Idle','Walk','Wave','SoftSmile'].includes(key)
     if (key) anims[key].reset().play()
     mixer.setTime(0)
     el('play').hidden=!running
     highlight('poses',key)
     if (split) figure=fresh('full')
+    if (key) gentle(false)
+    if (key==='SoftSmile') {
+      spin=false
+      setLook('clip')
+      shot('head')
+    }
+    if (!gazePanel.hidden && narrow.matches) {
+      toggles()
+      return
+    }
     if (key==='Relaxed'||key==='Portrait') {
       figure.yaw=28
       if (!split) { shot('full'); close.yaw=28 }
@@ -330,15 +653,76 @@ async function interactive() {
     else if (!key && detail==='full') shot('full')
     toggles()
   }
+  function selectAngle(key) {
+    preset=key
+    spin=false
+    close=fresh('head')
+    close.yaw={front:0, quarter:36, side:90, jaw:73, other:-90, reverse:-36, low:22}[key]
+    close.pitch=key==='low' ? -16 : 0
+    const jaw=key==='jaw'
+    close.point=head.worldToLocal(jaw ? new T.Vector3(0,1.392,.047) : new T.Vector3(0,1.435,0))
+    close.span=jaw ? .196 : .318
+    close.minWidth=jaw ? .212 : .294
+
+    highlight('angles',key)
+    toggles()
+  }
+  function comparison(value) {
+    comparing=value
+    current=true
+    el('app').classList.toggle('paired',value)
+    el('compare').setAttribute('aria-pressed',String(value))
+    const label=value ? '返回角色' : '臉型對照'
+    el('compare').querySelector('span').textContent=label
+    el('compare').setAttribute('aria-label',label)
+    el('compare').title=label
+    el('expressions').firstChild.textContent=value ? '自然' : '隨姿勢'
+    highlight('mobileVersions','new')
+    resize()
+    reset()
+  }
+  const toggle=el('compare')
+  toggle.hidden=!el('previous')
+  toggle.onclick=async()=>{
+    if (!prior) {
+      toggle.disabled=true
+      try {
+        const bytes=decode(el('previous').textContent)
+        const file=await new GLTFLoader().parseAsync(bytes.buffer,'')
+        prior=file.scene
+        prior.traverse(o=>{ if(o.isSkinnedMesh)o.frustumCulled=false })
+        priorFace=prior.getObjectByName('Expression')
+        prior.updateMatrixWorld(true)
+        prepareRigid(prior)
+        el('previous').remove()
+      } catch (err) {
+        console.error(err)
+        el('guide').textContent='舊版無法載入，仍可檢視新版。'
+        toggle.hidden=true
+        return
+      } finally { toggle.disabled=false }
+    }
+    comparison(!comparing)
+  }
   function reset() {
     spin=false
+    panel(false)
+    gentle(false)
+    setLook('clip')
     figure=fresh('full')
     selectPose('')
-    shot(split?'head':'full')
+    if (comparing) selectAngle('front')
+    else shot(split?'head':'full')
   }
-  buttons('views',{full:'全身',head:'頭像',eyes:'眉眼',coat:'制服',shoes:'皮鞋'},shot)
-  buttons('poses',{'':'站立',Relaxed:'插袋',Thinking:'托腮',Portrait:'領帶',Idle:'待機',Walk:'步行',Wave:'揮手'},selectPose)
+  buttons('views',{full:'全身',head:'頭像',eyes:'眉眼',hair:'髮流',coat:'制服',shoes:'皮鞋'},shot)
+  buttons('poses',{'':'站立',SoftSmile:'抬眼',Relaxed:'插袋',Thinking:'托腮',Portrait:'領帶',Idle:'待機',Walk:'步行',Wave:'揮手'},selectPose)
   buttons('expressions',{'':'隨姿勢',Smile:'微笑',Surprise:'驚訝',Thinking:'思考',Blink:'閉眼'},selectShape)
+  buttons('angles',{front:'正面',quarter:'左斜',side:'左側',jaw:'下顎',other:'右側',reverse:'右斜',low:'仰視'},selectAngle)
+  buttons('mobileVersions',{old:'V4　調整前',new:'V4.5　調整後'},key=>{
+    current=key==='new'
+    highlight('mobileVersions',key)
+    redraw()
+  })
   el('weight').oninput=redraw
   el('play').onclick=()=>{running=!running;toggles()}
   el('spin').onclick=()=>{spin=!spin;toggles()}
@@ -346,20 +730,24 @@ async function interactive() {
   el('reset').onclick=reset
   const points=new Map()
   let active=close, lastTap=0
-  const target=e=>e.clientX-stage.getBoundingClientRect().left<left ? figure : close
+  const target=e=>!comparing && e.clientX-stage.getBoundingClientRect().left<left ? figure : close
   function restore(v) {
-    if (v===figure) figure=fresh('full')
+    if (comparing) selectAngle(preset)
+    else if (v===figure) figure=fresh('full')
     else shot(detail)
     spin=false
     toggles()
   }
   function rotate(v,dx,dy) {
+    if (comparing && (dx||dy)) highlight('angles',null)
+    if (v.key==='hair' && (dx||dy)) highlight('hairAngles',null)
     v.yaw-=dx*.45
     v.pitch=clamp(v.pitch+dy*.32,-79,86)
   }
   function zoom(v,s) { v.zoom=clamp(v.zoom*s,.48,3.5) }
   stage.onpointerdown=e=>{
-    if(e.target.closest('button,nav') || e.button!==0) return
+    if(e.target.closest('button,nav,.panel') || e.button!==0) return
+    if(mode==='follow' && e.pointerType!=='mouse'){ follow(e); return }
     stage.setPointerCapture(e.pointerId)
     if (!points.size) active=target(e)
     points.set(e.pointerId,{x:e.clientX,y:e.clientY,moved:0})
@@ -368,7 +756,7 @@ async function interactive() {
   }
   stage.onpointermove=e=>{
     const q=points.get(e.pointerId)
-    if (!q) return
+    if (!q) { follow(e); return }
     const dx=e.clientX-q.x,dy=e.clientY-q.y
     const other=[...points.values()].find(f=>f!==q)
     q.moved+=Math.abs(dx)+Math.abs(dy)
@@ -396,9 +784,10 @@ async function interactive() {
     }
     points.delete(e.pointerId)
   }
-  stage.ondblclick=e=>{if(!e.target.closest('button,nav') && e.pointerType!=='touch') restore(target(e))}
+  stage.ondblclick=e=>{if(!e.target.closest('button,nav,.panel') && e.pointerType!=='touch') restore(target(e))}
   stage.addEventListener('wheel',e=>{
     e.preventDefault()
+    if (e.target.closest('.panel')) return
     zoom(target(e),Math.exp(-e.deltaY*.001))
     redraw()
   },{passive:false})
@@ -423,16 +812,22 @@ async function interactive() {
       if (!blob) return
       const link=document.createElement('a')
       link.href=URL.createObjectURL(blob)
-      link.download='student-v4-'+(pose||'standing')+'-'+detail+'.png'
+      const view=el('angles').querySelector('[aria-pressed=true]')?.dataset.key || 'free'
+      const suffix=comparing ? (split ? 'pair' : current ? 'after' : 'before')+'-'+view : (pose||'standing')+'-'+detail
+      link.download='student-v4.5-'+suffix+'.png'
       link.click()
       setTimeout(()=>URL.revokeObjectURL(link.href),30000)
     })
   }
   document.addEventListener('visibilitychange',redraw)
-  canvas.addEventListener('webglcontextrestored',redraw)
+  canvas.addEventListener('webglcontextrestored',()=>{sync=null;redraw()})
   new ResizeObserver(resize).observe(stage)
   resize()
   reset()
+  const view = new URLSearchParams(location.search).get('view')
+  if (view==='gaze') { shot('head'); panel(true) }
+  else if (view==='hair') shot('hair')
+  else if (view==='smile') selectPose('SoftSmile')
   el('splash').hidden=true
   el('sheet').remove()
 }
